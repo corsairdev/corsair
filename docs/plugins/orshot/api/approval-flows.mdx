@@ -1,0 +1,690 @@
+---
+title: "Orshot API: Approval Flows"
+sidebarTitle: "Approval Flows"
+description: "Orshot API reference for Approval Flows: 7 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`approvalFlows.archive`
+
+Archives an approval flow: it disappears from the sidebar, its templates stop being gated by it, and its slug can be reused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalFlows.archive({
+	flow: 'developers',
+	body: { confirm: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  confirm: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flow?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: string | null,
+        stage?: any | null,
+        filters?: {
+          folderIds?: any | null,
+          tags?: any | null
+        } | null,
+        includeEmbedTemplates?: boolean | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: any | null,
+    presetVersion?: any | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`approvalFlows.create`
+
+Creates an approval flow with the stages you list, in order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalFlows.create({
+	body: {
+		name: 'Developers',
+		blocksRenders: false,
+		stages: [{ name: 'To do', category: 'open' }, { name: 'Done', category: 'done' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slug?: string,
+  description?: string,
+  color?: string,
+  blocksRenders?: boolean,
+  settings?: Record<string, JsonValue>,
+  stages: {
+    name?: string,
+    category?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flow?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: any | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: string | null,
+        stage?: any | null,
+        filters?: {
+          folderIds?: any | null,
+          tags?: any | null
+        } | null,
+        includeEmbedTemplates?: boolean | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: any | null,
+    presetVersion?: any | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: any | null,
+    stages?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      color?: any | null,
+      category?: string | null,
+      rules?: {
+        editable?: any | null,
+        render?: any | null,
+        enter?: any | null,
+        approval?: any | null,
+        next?: any | null,
+        onEdit?: any | null,
+        dueHours?: any | null
+      } | null,
+      sortKey?: string | null,
+      archivedAt?: any | null,
+      itemCount?: number | null
+    }[] | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFromPreset
+
+`approvalFlows.createFromPreset`
+
+Creates an approval flow from a ready-made preset (simple, brand-legal, agency-client, marketing; see list presets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalFlows.createFromPreset({
+	body: { preset: 'brand-legal' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  preset: string,
+  version?: number,
+  name?: string,
+  slug?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flow?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: string | null,
+        stage?: any | null,
+        filters?: {
+          folderIds?: any | null,
+          tags?: any | null
+        } | null,
+        includeEmbedTemplates?: boolean | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: string | null,
+    presetVersion?: number | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: any | null,
+    stages?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      color?: any | null,
+      category?: string | null,
+      rules?: {
+        editable?: any | null,
+        render?: any | null,
+        enter?: any | null,
+        approval?: any | null,
+        next?: any | null,
+        onEdit?: any | null,
+        dueHours?: any | null
+      } | null,
+      sortKey?: string | null,
+      archivedAt?: any | null,
+      itemCount?: number | null
+    }[] | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`approvalFlows.duplicate`
+
+Copies an approval flow's structure (stages, rules, and approvers matched by email) into another workspace you manage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalFlows.duplicate({
+	flow: 'brand-and-legal',
+	body: { targetWorkspaceId: 53, includeGrants: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targetWorkspaceId: number,
+  name?: string,
+  slug?: string,
+  includeGrants?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flow?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: string | null,
+        stage?: any | null,
+        filters?: {
+          folderIds?: any | null,
+          tags?: any | null
+        } | null,
+        includeEmbedTemplates?: boolean | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: string | null,
+    presetVersion?: number | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: any | null,
+    stages?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      color?: any | null,
+      category?: string | null,
+      rules?: {
+        editable?: any | null,
+        render?: any | null,
+        enter?: any | null,
+        approval?: any | null,
+        next?: any | null,
+        onEdit?: any | null,
+        dueHours?: any | null
+      } | null,
+      sortKey?: string | null,
+      archivedAt?: any | null,
+      itemCount?: number | null
+    }[] | null
+  } | null,
+  unmatchedGrantees?: string[] | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`approvalFlows.get`
+
+Returns one approval flow with its stages in board order, each stage's rules and how many templates sit in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.approvalFlows.get({ flow: 'brand-and-legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flow?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: string | null,
+        stage?: any | null,
+        filters?: {
+          folderIds?: any | null,
+          tags?: any | null
+        } | null,
+        includeEmbedTemplates?: boolean | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: string | null,
+    presetVersion?: number | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: any | null,
+    stages?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      color?: any | null,
+      category?: string | null,
+      rules?: {
+        editable?: any | null,
+        render?: any | null,
+        enter?: any | null,
+        approval?: any | null,
+        next?: any | null,
+        onEdit?: any | null,
+        dueHours?: any | null
+      } | null,
+      sortKey?: string | null,
+      archivedAt?: any | null,
+      itemCount?: number | null
+    }[] | null,
+    viewer?: {
+      capabilities?: string[] | null,
+      stages?: {
+        1?: any[] | null,
+        2?: any[] | null,
+        3?: any[] | null,
+        4?: any[] | null,
+        5?: any[] | null
+      } | null,
+      canArchive?: boolean | null
+    } | null,
+    overPlanLimit?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`approvalFlows.list`
+
+Lists the workspace's approval flows (for example Brand, Legal) in sidebar order, without stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.approvalFlows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeArchived` | `boolean` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flows?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: any | null,
+        stage?: any | null,
+        filters?: any | null,
+        includeEmbedTemplates?: any | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: string | null,
+    presetVersion?: number | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: any | null,
+    overPlanLimit?: boolean | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`approvalFlows.update`
+
+Changes an approval flow's name, description, colour, whether it blocks API renders, or its settings (how templates enter).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalFlows.update({
+	flow: 'developers',
+	body: { description: 'Templates the dev team wires into automation workflows' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  color?: string,
+  blocksRenders?: boolean,
+  settings?: Record<string, JsonValue>,
+  makeDefault?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flow?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: any | null,
+    blocksRenders?: boolean | null,
+    settings?: {
+      entry?: {
+        mode?: string | null,
+        stage?: any | null,
+        filters?: {
+          folderIds?: any | null,
+          tags?: any | null
+        } | null,
+        includeEmbedTemplates?: boolean | null
+      } | null,
+      onEdit?: string | null
+    } | null,
+    presetSlug?: any | null,
+    presetVersion?: any | null,
+    sortKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    archivedAt?: any | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

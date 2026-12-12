@@ -827,6 +827,7 @@ export const BaseProviders = [
 	'openweathermap',
 	'orbit',
 	'ordinal',
+	'orshot',
 	'oura',
 	'outline',
 	'outlook',
@@ -2120,6 +2121,7 @@ export const ProviderDisplayNames = {
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
 	ordinal: 'Ordinal',
+	orshot: 'Orshot',
 	oura: 'Oura',
 	outline: 'Outline',
 	outlook: 'Outlook',
@@ -3420,6 +3422,7 @@ export type AllProviders =
 	| 'openweathermap'
 	| 'orbit'
 	| 'ordinal'
+	| 'orshot'
 	| 'oura'
 	| 'outline'
 	| 'outlook'

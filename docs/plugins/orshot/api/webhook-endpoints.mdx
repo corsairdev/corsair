@@ -1,0 +1,372 @@
+---
+title: "Orshot API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "Orshot API reference for Webhook Endpoints: 7 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Subscribe an HTTPS endpoint to Orshot workspace events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.create({
+	body: {
+		url: 'https://acme.com/hooks/orshot',
+		description: 'Comments to support',
+		events: ['social.comment.received', 'social.message.received'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  events: (social.comment.received | social.review.received | social.message.received | approval.item.added | approval.item.moved | approval.item.removed | approval.decision.created | approval.decision.revoked | approval.edit.started | approval.override.used | template.render_gate.changed | comment.created | comment.resolved)[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    url?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    events?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Delete a workspace webhook endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhookEndpoints.get`
+
+Get the configuration of one workspace webhook endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    url?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    events?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+List workspace webhook endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    url?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    events?: string[] | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeliveries
+
+`webhookEndpoints.listDeliveries`
+
+List recent delivery outcomes.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.listDeliveries({ limit: 20, status: 'failed', id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `pending \| delivered \| failed` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any[] | null,
+  next_cursor?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`webhookEndpoints.sendTest`
+
+Send a webhook.test event to the endpoint immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.sendTest({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhookEndpoints.update`
+
+Change webhook delivery settings or rotate its signing secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.webhookEndpoints.update({
+	id: '1',
+	body: { description: 'Comments to support', active: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  events?: (social.comment.received | social.review.received | social.message.received | approval.item.added | approval.item.moved | approval.item.removed | approval.decision.created | approval.decision.revoked | approval.edit.started | approval.override.used | template.render_gate.changed | comment.created | comment.resolved)[],
+  description?: string,
+  active?: boolean,
+  rotateSecret?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    url?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    events?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

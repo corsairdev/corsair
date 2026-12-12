@@ -1,0 +1,1291 @@
+---
+title: "Orshot API: Templates"
+sidebarTitle: "Templates"
+description: "Orshot API reference for Templates: 13 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`templates.bulkCreate`
+
+Create up to 50 studio templates in one JSON request
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.bulkCreate({
+	body: {
+		templates: [{
+			name: 'Instagram Post - Square',
+			description: '1:1 aspect ratio for Instagram feed',
+			canvas_width: 1080,
+			canvas_height: 1080,
+		}, {
+			name: 'Instagram Story',
+			description: '9:16 aspect ratio for Instagram stories',
+			canvas_width: 1080,
+			canvas_height: 1920,
+		}, {
+			name: 'Facebook Cover',
+			description: 'Facebook page cover photo',
+			canvas_width: 820,
+			canvas_height: 312,
+		}, {
+			name: 'Twitter Header',
+			description: 'Twitter profile header image',
+			canvas_width: 1500,
+			canvas_height: 500,
+		}, {
+			name: 'LinkedIn Banner',
+			description: 'LinkedIn company page banner',
+			canvas_width: 1128,
+			canvas_height: 191,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  templates: {
+    name?: string,
+    description?: string,
+    canvas_width?: number,
+    canvas_height?: number,
+    pages_data?: {
+      id?: string,
+      name?: string,
+      canvas?: {
+        width?: number,
+        height?: number,
+        backgroundColor?: string
+      },
+      elements?: {
+        id?: string,
+        type?: string,
+        position?: {
+          x?: number,
+          y?: number
+        },
+        dimensions?: {
+          width?: number,
+          height?: number
+        },
+        content?: string,
+        parameterId?: string,
+        parameterizable?: boolean
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  created?: number | null,
+  failed?: number | null,
+  templates?: {
+    id?: number | null,
+    name?: string | null,
+    canvas_width?: number | null,
+    canvas_height?: number | null,
+    thumbnails?: {
+      success?: boolean | null,
+      pages?: any[] | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`templates.create`
+
+Create a single studio template programmatically via API
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.create({
+	body: {
+		name: 'Product Banner',
+		description: 'E-commerce product showcase banner',
+		canvas_width: 1200,
+		canvas_height: 628,
+		embed_user_id: 'your-external-user-id',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeThumbnails` | `boolean` | No | — |
+| `includeVideoThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  canvas_width: number,
+  canvas_height: number,
+  pages_data?: {
+    id?: string,
+    name?: string,
+    canvas?: {
+      width?: number,
+      height?: number,
+      backgroundColor?: string
+    },
+    elements?: {
+      id?: string,
+      name?: string,
+      type?: string,
+      position?: {
+        x?: number,
+        y?: number
+      },
+      dimensions?: {
+        width?: number,
+        height?: number
+      },
+      content?: string,
+      parameterId?: string,
+      parameterizable?: boolean
+    }[],
+    modifications?: JsonValue[]
+  }[],
+  film?: Record<string, JsonValue>,
+  tags?: JsonValue[],
+  thumbnail_url?: string,
+  embed_user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    canvas_width?: number | null,
+    canvas_height?: number | null,
+    tags?: any[] | null,
+    pages_count?: number | null,
+    modifications?: {
+      key?: string | null,
+      id?: string | null,
+      type?: string | null,
+      description?: string | null,
+      helpText?: string | null,
+      help_text?: string | null,
+      element_name?: string | null,
+      example?: string | null,
+      page_number?: number | null,
+      page_id?: string | null
+    }[] | null,
+    created_at?: string | null,
+    thumbnails?: {
+      success?: boolean | null,
+      pages?: {
+        page?: any | null,
+        page_id?: any | null,
+        thumbnail_url?: any | null,
+        error?: any | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Learn how to delete a studio template from your workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.delete({ templateId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  id?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`templates.duplicate`
+
+Duplicate a studio template to create a new one
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `write`
+
+```ts
+await corsair.orshot.api.templates.duplicate({
+	templateId: '123',
+	body: {
+		workspaceId: 890,
+		name: 'New Template Copy',
+		description: 'Duplicated for Q2 campaign',
+		embed_user_id: 'your-external-user-id',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workspaceId?: number,
+  name?: string,
+  description?: string,
+  embed_user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    updated_at?: string | null,
+    workspace_id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generateVariants
+
+`templates.generateVariants`
+
+Generate multiple size variants of a template using AI
+
+Available only to Enterprise-plan workspaces and first-party clients. This operation can use workspace credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.generateVariants({
+	templateId: '12345',
+	body: {
+		variants: [{ width: 1080, height: 1080 }, { width: 1080, height: 1920 }],
+		output: 'pages',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `includeThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variants: {
+    width?: number,
+    height?: number
+  }[],
+  page_number?: number,
+  output?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  source_template_id?: string | null,
+  source_page?: number | null,
+  source_page_id?: string | null,
+  output_mode?: string | null,
+  variants?: {
+    variant_index?: number | null,
+    width?: number | null,
+    height?: number | null,
+    page_index?: number | null,
+    page_id?: string | null,
+    page_name?: string | null,
+    template_id?: number | null,
+    template_name?: string | null,
+    thumbnail_url?: string | null,
+    thumbnails?: {
+      success?: boolean | null,
+      pages?: any[] | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`templates.get`
+
+Retrieve a specific studio template by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.templates.get({ templateId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  workspace_id?: number | null,
+  canvas_width?: number | null,
+  canvas_height?: number | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  thumbnail_url?: string | null,
+  embed_user_id?: any | null,
+  modifications?: {
+    key?: string | null,
+    id?: string | null,
+    type?: string | null,
+    description?: string | null,
+    help_text?: string | null,
+    element_name?: string | null,
+    example?: string | null,
+    page_number?: number | null,
+    page_id?: string | null
+  }[] | null,
+  modifications_json?: {
+  } | null,
+  pages_data?: {
+    page_id?: string | null,
+    name?: string | null,
+    thumbnail_url?: string | null,
+    video_thumbnail_url?: any | null,
+    has_motion?: boolean | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## importCanva
+
+`templates.importCanva`
+
+Turn a public Canva share link into a studio template with one API call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.importCanva({
+	body: {
+		url: 'https://www.canva.com/design/DAGxxxxxxxx/view',
+		name: 'Open house flyer',
+		convertPlaceholders: true,
+		tags: ['real-estate', 'flyer'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  name?: string,
+  convertPlaceholders?: boolean,
+  tags?: string[],
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    pages?: number | null,
+    canvas_width?: number | null,
+    canvas_height?: number | null,
+    fonts?: {
+      substituted?: {
+        font?: any | null,
+        usedInstead?: any | null
+      }[] | null,
+      missingStyles?: {
+        font?: any | null,
+        weight?: any | null,
+        style?: any | null
+      }[] | null
+    } | null,
+    placeholders?: string[] | null,
+    modifications?: {
+      key?: string | null,
+      id?: string | null,
+      type?: string | null,
+      description?: string | null,
+      example?: string | null,
+      element_name?: string | null,
+      page_number?: number | null,
+      page_id?: string | null
+    }[] | null,
+    assets?: {
+      copied?: number | null,
+      total?: number | null,
+      videos?: number | null
+    } | null,
+    tookMs?: number | null
+  } | null,
+  dryRun?: boolean | null,
+  name?: string | null,
+  pages?: number | null,
+  canvas_width?: number | null,
+  canvas_height?: number | null,
+  fonts?: {
+    substituted?: {
+      font?: string | null,
+      usedInstead?: string | null
+    }[] | null,
+    missingStyles?: any[] | null
+  } | null,
+  placeholders?: any[] | null,
+  tookMs?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`templates.list`
+
+Retrieve studio templates from your workspace with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.templates.list({ page: 1, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `embedId` | `string` | No | — |
+| `embedUserId` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    created_at?: string | null,
+    workspace_id?: number | null,
+    canvas_width?: number | null,
+    canvas_height?: number | null,
+    updated_at?: string | null,
+    name?: string | null,
+    description?: string | null,
+    tags?: string[] | null,
+    thumbnail_url?: string | null,
+    embed_user_id?: any | null,
+    pages_data?: {
+      page_id?: any | null,
+      name?: any | null,
+      thumbnail_url?: any | null,
+      video_thumbnail_url?: any | null,
+      has_motion?: any | null
+    }[] | null,
+    modifications?: {
+      key?: any | null,
+      id?: any | null,
+      type?: any | null,
+      description?: any | null,
+      help_text?: any | null,
+      element_name?: any | null,
+      example?: any | null,
+      page_number?: any | null,
+      page_id?: any | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    totalTemplates?: number | null,
+    totalPages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`templates.move`
+
+Move a studio template into a folder, or out of its current folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.orshot.api.templates.move({
+	templateId: 123,
+	body: { folder_id: 11 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  folder_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template_id?: number | null,
+  folder_id?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`templates.update`
+
+Update template metadata, dimensions or complete page structure
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.update({
+	templateId: '12345',
+	body: {
+		name: 'Summer Sale Banner - Updated',
+		description: 'Updated promotional banner for the summer 2026 campaign',
+		tags: ['sale', 'summer', 'promotional'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `includeThumbnails` | `boolean` | No | — |
+| `includeVideoThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  tags?: string[],
+  canvas_width?: number,
+  canvas_height?: number,
+  pages_data?: {
+    id?: string,
+    name?: string,
+    canvas?: {
+      width?: number,
+      height?: number,
+      backgroundColor?: string
+    },
+    elements?: {
+      id?: string,
+      type?: string,
+      position?: {
+        x?: number,
+        y?: number
+      },
+      dimensions?: {
+        width?: number,
+        height?: number
+      },
+      content?: string,
+      parameterId?: string,
+      parameterizable?: boolean
+    }[]
+  }[],
+  film?: Record<string, JsonValue>,
+  embed_user_id?: string,
+  base_updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    tags?: string[] | null,
+    updated_at?: string | null,
+    thumbnails?: {
+      success?: boolean | null,
+      pages?: {
+        page?: any | null,
+        page_id?: any | null,
+        thumbnail_url?: any | null,
+        error?: any | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLayers
+
+`templates.updateLayers`
+
+Add, duplicate, replace, edit, delete or restack layers on a template's pages, including saved animation timing
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.updateLayers({
+	templateId: '12345',
+	body: {
+		operations: [{
+			op: 'update',
+			parameter_id: 'headline',
+			page_id: 'a1b2c3d4-5e6f-7890-abcd-ef1234567890',
+			set: {
+				transitions: {
+					enter: { type: 'slideInUp', duration: 0.6 },
+					showAt: 1.2,
+				},
+				style: { color: '#FFFFFF' },
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `includeThumbnails` | `boolean` | No | — |
+| `includeVideoThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    op?: string,
+    parameter_id?: string,
+    page_id?: string,
+    set?: {
+      transitions?: {
+        enter?: {
+          type?: string,
+          duration?: number
+        },
+        showAt?: number
+      },
+      style?: {
+        color?: string
+      }
+    },
+    page?: number,
+    element?: {
+      type?: string,
+      content?: string,
+      x?: number,
+      y?: number,
+      width?: number,
+      height?: number
+    },
+    position?: {
+      above?: string
+    } | string,
+    element_id?: string
+  }[],
+  base_updated_at?: string,
+  embed_user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  changed?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    updated_at?: string | null,
+    pages?: {
+      page?: number | null,
+      page_id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  results?: {
+    index?: number | null,
+    op?: string | null,
+    status?: string | null,
+    page?: number | null,
+    page_id?: string | null,
+    element_id?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateModifications
+
+`templates.updateModifications`
+
+Update text, images, videos, styles and spoken narration in template layers
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.updateModifications({
+	templateId: '12345',
+	body: {
+		data: [{
+			page: 1,
+			modifications: {
+				headline: 'Flash Sale: 24 Hours Only!',
+				subtitle: 'Don\'t miss out on amazing deals',
+				product_image: 'https://cdn.example.com/sale-banner.png',
+				price: '$49.99',
+			},
+		}],
+		embed_user_id: 'your-external-user-id',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `includeThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    page?: number,
+    modifications?: {
+      headline?: string,
+      subtitle?: string,
+      product_image?: string,
+      price?: string,
+      hero_image?: string,
+      product_1?: string,
+      product_2?: string,
+      email?: string,
+      phone?: string,
+      discount?: string,
+      headline.fontSize?: number,
+      headline.color?: string,
+      discount.backgroundColor?: string,
+      discount.color?: string
+    },
+    page_id?: string
+  }[],
+  embed_user_id?: string,
+  base_updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template_id?: string | null,
+  applied?: {
+    page?: number | null,
+    page_id?: string | null,
+    key?: string | null,
+    type?: string | null,
+    content?: any | string | null,
+    prop?: string | null
+  }[] | null,
+  thumbnails?: {
+    success?: boolean | null,
+    pages?: {
+      page?: number | null,
+      page_id?: string | null,
+      thumbnail_url?: string | null,
+      error?: any | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePages
+
+`templates.updatePages`
+
+Add, duplicate, replace, edit, delete or reorder pages of a template without re-sending the whole design
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.templates.updatePages({
+	templateId: '12345',
+	body: {
+		base_updated_at: '2026-10-02T09:12:44.120Z',
+		operations: [{
+			op: 'add',
+			page_data: {
+				name: 'Pricing',
+				canvas: { width: 1080, height: 1080, backgroundColor: '#0F172A' },
+				elements: [{
+					type: 'text',
+					content: 'Plans from $9',
+					x: 80,
+					y: 120,
+					width: 920,
+					height: 120,
+					parameterizable: true,
+					parameterId: 'price_line',
+				}],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `includeThumbnails` | `boolean` | No | — |
+| `includeVideoThumbnails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    op?: string,
+    page_data?: {
+      name?: string,
+      canvas?: {
+        width?: number,
+        height?: number,
+        backgroundColor?: string
+      },
+      elements?: {
+        type?: string,
+        content?: string,
+        x?: number,
+        y?: number,
+        width?: number,
+        height?: number,
+        parameterizable?: boolean,
+        parameterId?: string
+      }[]
+    },
+    page_id?: string,
+    set?: {
+      name?: string,
+      canvas?: {
+        backgroundColor?: string
+      }
+    },
+    page?: number,
+    position?: number
+  }[],
+  allow_reindex?: boolean,
+  base_updated_at?: string,
+  embed_user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  changed?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    updated_at?: string | null,
+    pages?: {
+      page?: number | null,
+      page_id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  results?: {
+    index?: number | null,
+    op?: string | null,
+    status?: string | null,
+    page_id?: string | null,
+    source_page_id?: string | null,
+    page?: number | null
+  }[] | null,
+  reindexed?: {
+    page_id?: string | null,
+    from?: number | null,
+    to?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

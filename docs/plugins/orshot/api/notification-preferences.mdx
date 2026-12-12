@@ -1,0 +1,128 @@
+---
+title: "Orshot API: Notification Preferences"
+sidebarTitle: "Notification Preferences"
+description: "Orshot API reference for Notification Preferences: 2 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`notificationPreferences.get`
+
+Returns how the signed-in person is notified per channel (instant, daily digest, off) and their time zone for the digest.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.notificationPreferences.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  preferences?: any[] | null,
+  timezone?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`notificationPreferences.set`
+
+Changes how the signed-in person gets approval emails: instant, daily digest or off, optionally per workspace and event kind.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.notificationPreferences.set({
+	body: {
+		preferences: [{ eventKind: '*', channel: 'email', mode: 'digest' }],
+		timezone: 'Europe/Berlin',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  preferences?: {
+    eventKind?: string,
+    channel?: string,
+    mode?: string
+  }[],
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  preferences?: {
+    workspaceId?: any | null,
+    eventKind?: string | null,
+    channel?: string | null,
+    mode?: string | null
+  }[] | null,
+  timezone?: string | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,502 @@
+---
+title: "Orshot API: Approval Stages"
+sidebarTitle: "Approval Stages"
+description: "Orshot API reference for Approval Stages: 5 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`approvalStages.archive`
+
+Archives a stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalStages.archive({
+	flow: 'developers',
+	stage: 'code-review',
+	body: { confirm: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `stage` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  moveItemsTo?: string,
+  confirm: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stage?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    color?: any | null,
+    category?: string | null,
+    rules?: {
+      editable?: boolean | null,
+      render?: {
+        image?: boolean | null,
+        pdf?: boolean | null,
+        video?: boolean | null
+      } | null,
+      enter?: {
+        from?: string | null,
+        requireComment?: boolean | null,
+        requires?: string | null
+      } | null,
+      approval?: {
+        mode?: string | null,
+        count?: number | null,
+        allowSelf?: boolean | null,
+        perOutput?: boolean | null,
+        allowConditions?: boolean | null
+      } | null,
+      next?: {
+        onApproved?: any | null,
+        onChangesRequested?: any | null
+      } | null,
+      onEdit?: string | null,
+      dueHours?: any | null
+    } | null,
+    sortKey?: string | null,
+    archivedAt?: string | null
+  } | null,
+  movedItems?: number | null,
+  rerouted?: any[] | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`approvalStages.create`
+
+Adds a stage to an approval flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalStages.create({
+	flow: 'developers',
+	body: { name: 'Code review', category: 'review', after: 'to-do' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slug?: string,
+  category: string,
+  color?: string,
+  rules?: Record<string, JsonValue>,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stage?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    color?: any | null,
+    category?: string | null,
+    rules?: {
+      editable?: boolean | null,
+      render?: {
+        image?: boolean | null,
+        pdf?: boolean | null,
+        video?: boolean | null
+      } | null,
+      enter?: {
+        from?: string | null,
+        requireComment?: boolean | null,
+        requires?: string | null
+      } | null,
+      approval?: {
+        mode?: string | null,
+        count?: number | null,
+        allowSelf?: boolean | null,
+        perOutput?: boolean | null,
+        allowConditions?: boolean | null
+      } | null,
+      next?: {
+        onApproved?: any | null,
+        onChangesRequested?: any | null
+      } | null,
+      onEdit?: string | null,
+      dueHours?: any | null
+    } | null,
+    sortKey?: string | null,
+    archivedAt?: any | null,
+    itemCount?: number | null
+  } | null,
+  warnings?: {
+    path?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`approvalStages.list`
+
+Lists an approval flow's stages in board order with their rules and template counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.approvalStages.list({ flow: 'brand-and-legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `includeArchived` | `boolean` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stages?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    color?: any | null,
+    category?: string | null,
+    rules?: {
+      editable?: boolean | null,
+      render?: {
+        image?: any | null,
+        pdf?: any | null,
+        video?: any | null
+      } | null,
+      enter?: {
+        from?: any | null,
+        requireComment?: any | null,
+        requires?: any | null
+      } | null,
+      approval?: {
+        mode?: any | null,
+        count?: any | null,
+        allowSelf?: any | null,
+        perOutput?: any | null,
+        allowConditions?: any | null
+      } | null,
+      next?: {
+        onApproved?: any | null,
+        onChangesRequested?: any | null
+      } | null,
+      onEdit?: string | null,
+      dueHours?: any | null
+    } | null,
+    sortKey?: string | null,
+    archivedAt?: any | null,
+    itemCount?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reorder
+
+`approvalStages.reorder`
+
+Sets the board order of an approval flow's stages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalStages.reorder({
+	flow: 'developers',
+	body: {
+		order: ['to-do', 'code-review', 'done'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stages?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    color?: any | null,
+    category?: string | null,
+    rules?: {
+      editable?: boolean | null,
+      render?: {
+        image?: any | null,
+        pdf?: any | null,
+        video?: any | null
+      } | null,
+      enter?: {
+        from?: any | null,
+        requireComment?: any | null,
+        requires?: any | null
+      } | null,
+      approval?: {
+        mode?: any | null,
+        count?: any | null,
+        allowSelf?: any | null,
+        perOutput?: any | null,
+        allowConditions?: any | null
+      } | null,
+      next?: {
+        onApproved?: any | null,
+        onChangesRequested?: any | null
+      } | null,
+      onEdit?: string | null,
+      dueHours?: any | null
+    } | null,
+    sortKey?: string | null,
+    archivedAt?: any | null
+  }[] | null,
+  warnings?: {
+    path?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`approvalStages.update`
+
+Renames a stage or changes its color (null for none), category or rules (partial rules are merged).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalStages.update({
+	flow: 'developers',
+	stage: 'code-review',
+	body: { name: 'QA review' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `stage` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  color?: string,
+  category?: string,
+  rules?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stage?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    color?: any | null,
+    category?: string | null,
+    rules?: {
+      editable?: boolean | null,
+      render?: {
+        image?: boolean | null,
+        pdf?: boolean | null,
+        video?: boolean | null
+      } | null,
+      enter?: {
+        from?: string | null,
+        requireComment?: boolean | null,
+        requires?: string | null
+      } | null,
+      approval?: {
+        mode?: string | null,
+        count?: number | null,
+        allowSelf?: boolean | null,
+        perOutput?: boolean | null,
+        allowConditions?: boolean | null
+      } | null,
+      next?: {
+        onApproved?: any | null,
+        onChangesRequested?: any | null
+      } | null,
+      onEdit?: string | null,
+      dueHours?: any | null
+    } | null,
+    sortKey?: string | null,
+    archivedAt?: any | null
+  } | null,
+  warnings?: {
+    path?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
