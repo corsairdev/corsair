@@ -17,6 +17,9 @@ examples:
     path: locations.create
     title: Create a restaurant location
     args: {"company_id": 1234, "name": "Downtown", "country": "US"}
+apiNotes:
+  timePunches.update: |
+    Read the punch with `timePunches.get` immediately before updating. Copy every existing break to keep into the update, including its ID, paid flag, start time, and any end time or custom break ID. A break missing from the update can be deleted.
 apiExamples:
   assignments.list:
     args: {"company_id": 1, "user_id": 1}
@@ -281,7 +284,14 @@ apiExamples:
   timePunches.list:
     args: {"company_id": 1}
   timePunches.update:
-    args: {"company_id": 1, "time_punch_id": 1}
+    args: {"company_id": 1, "time_punch_id": 1, "notes": "Reviewed by payroll", "breaks": [{"id": 555, "paid": false, "in": "2026-01-01T12:00:00Z", "out": "2026-01-01T12:30:00Z"}]}
+    call: |
+      {
+        company_id: companyId,
+        time_punch_id: timePunchId,
+        notes: "Reviewed by payroll",
+        breaks: breaksFromCurrentPunch,
+      }
   tipPoolEntries.get:
     args: {"company_id": 1, "tip_pool_settings_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "start_date": "2025-06-01", "end_date": "2025-06-01"}
   tipPoolEntries.update:

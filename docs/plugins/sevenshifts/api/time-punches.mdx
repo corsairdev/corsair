@@ -322,7 +322,12 @@ Update Time Punch for the specified company. Minimum plan: Entrée.
 **Risk:** `destructive`
 
 ```ts
-await corsair.sevenshifts.api.timePunches.update({ company_id: 1, time_punch_id: 1 });
+await corsair.sevenshifts.api.timePunches.update({
+  company_id: companyId,
+  time_punch_id: timePunchId,
+  notes: "Reviewed by payroll",
+  breaks: breaksFromCurrentPunch,
+});
 ```
 
 **Input**
@@ -338,6 +343,8 @@ await corsair.sevenshifts.api.timePunches.update({ company_id: 1, time_punch_id:
 | `notes` | `string` | No | Additional notes for a shift. |
 | `tips` | `number \| null` | No | Tips declared for the shift in cents |
 | `breaks` | `object[]` | No | List of breaks during a shift. Breaks must always be included in a correct state in update requests. The absence of an existing break in the payload implies that it should be deleted. |
+
+Read the punch with `timePunches.get` immediately before updating. Copy every existing break to keep into the update, including its ID, paid flag, start time, and any end time or custom break ID. A break missing from the update can be deleted.
 
 <AccordionGroup>
 <Accordion title="breaks full type">

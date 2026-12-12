@@ -20,6 +20,8 @@ const VENDOR =
 	/(?<![\w.@-])(?:api-support@7shifts\.com|(?:www\.|api\.|developers\.)?7shifts\.com)(?![\w-]|\.[\w-])/gi;
 const SECRET_FIELD =
 	/^(?:password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?url|signature|punch[-_]?id|stripe[-_]?token[-_]?id|ssn|social[-_]?security[-_]?number|tax[-_]?id|ein|account[-_]?number|routing[-_]?number|bank[-_]?account[-_]?number|passport[-_]?number|national[-_]?id|driver[-_]?license[-_]?number)$/i;
+const PERSONAL_NAME =
+	/^(?:(?:first|last|middle|display|given|family|legal|preferred|full)[_-]?name|name)$/i;
 const SECRET_LINK = /https?:\/\/[^\s"'<>]+/gi;
 
 function schemaVariants(value: unknown, depth = 0): Record<string, unknown>[] {
@@ -59,6 +61,7 @@ function sentValues(id: string, request: SevenshiftsRequest) {
 		schema: unknown,
 		credential: boolean,
 		depth: number,
+		isName = false,
 	) {
 		if (depth > 24) return;
 		if (typeof value === 'number' && credential) {
@@ -70,7 +73,7 @@ function sentValues(id: string, request: SevenshiftsRequest) {
 			if (!value) return;
 			if (credential) secrets.add(value);
 			else if (
-				value.length >= 3 &&
+				(isName || value.length >= 3) &&
 				HAS_TEXT.test(value) &&
 				!variants.some(
 					(item) =>
@@ -99,6 +102,7 @@ function sentValues(id: string, request: SevenshiftsRequest) {
 				{ anyOf: matching },
 				credential || SECRET_FIELD.test(key),
 				depth + 1,
+				PERSONAL_NAME.test(key),
 			);
 		}
 	}
@@ -140,11 +144,20 @@ function diagnosticScrubber(
 		) => {
 			for (const value of values) {
 				if (!value) continue;
+				const anchor = value.slice(0, 64);
 				for (
-					let at = text.indexOf(value);
+					let at = text.indexOf(anchor);
 					at !== -1;
-					at = text.indexOf(value, at + 1)
+					at = text.indexOf(anchor, at + 1)
 				) {
+					if (
+						!text.startsWith(value, at) &&
+						!(
+							value.length > text.length - at &&
+							value.startsWith(text.slice(at))
+						)
+					)
+						continue;
 					if (
 						shortBoundary &&
 						value.length < 6 &&
@@ -246,20 +259,24 @@ function secretLink(url: string) {
 	);
 }
 
-export function safeOutput(value: unknown, depth = 0): unknown {
+export function safeOutput(value: unknown, key: string, depth = 0): unknown {
 	if (depth > 64) return REDACTED;
 	if (typeof value === 'string') {
-		return value.replace(SECRET_LINK, (url) =>
+		const text =
+			key.length >= 16 && /[a-z]/i.test(key)
+				? value.replaceAll(key, REDACTED)
+				: value;
+		return text.replace(SECRET_LINK, (url) =>
 			secretLink(url) ? REDACTED : url,
 		);
 	}
 	if (Array.isArray(value))
-		return value.map((entry) => safeOutput(entry, depth + 1));
+		return value.map((entry) => safeOutput(entry, key, depth + 1));
 	const object = objectOf(value);
 	if (!object) return value;
 	return Object.fromEntries(
 		Object.entries(object)
 			.filter(([field]) => !SECRET_FIELD.test(field))
-			.map(([field, entry]) => [field, safeOutput(entry, depth + 1)]),
+			.map(([field, entry]) => [field, safeOutput(entry, key, depth + 1)]),
 	);
 }

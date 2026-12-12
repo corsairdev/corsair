@@ -92,7 +92,15 @@ export async function makeSevenshiftsRequest(
 		try {
 			body = decode(await response.text());
 		} catch {
-			body = undefined;
+			if (response.ok) {
+				const consequence =
+					request.method === 'GET'
+						? ''
+						: ' The write may already have applied.';
+				throw new Error(
+					`Could not read the 7shifts response (HTTP ${response.status}).${consequence}`,
+				);
+			}
 		}
 		if (response.ok) return { status: response.status, body };
 		const headerDelay = retryDelay(response.headers.get('Retry-After'));

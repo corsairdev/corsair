@@ -122,7 +122,11 @@ export function createSevenshiftsOperation<Id extends SevenshiftsOperationId>(
 				rawBody = value;
 				continue;
 			}
-			if (value === null) continue;
+			if (value === null) {
+				if (id === 'timePunches.list' && field.wire === 'deleted')
+					query.deleted = 'null';
+				continue;
+			}
 			switch (field.in) {
 				case 'path':
 					pathParameters[field.wire] = String(value);
@@ -158,26 +162,21 @@ export function createSevenshiftsOperation<Id extends SevenshiftsOperationId>(
 			typeof reply.body === 'string'
 				? reply.body.replaceAll(ctx.key, '[REDACTED]')
 				: reply.body;
-		const result = safeOutput(bodyText);
+		const result = safeOutput(bodyText, ctx.key);
 		if (operation.response === 'empty' && result === undefined)
 			return { success: true } as unknown as SevenshiftsOperationOutputs[Id];
 		const parsed = getSevenshiftsOutputSchema(id).safeParse(result);
 		const badBody = typeof result === 'string' && /^\s*</.test(result);
 		if (parsed.success && !badBody)
 			return parsed.data as SevenshiftsOperationOutputs[Id];
-		if (operation.method === 'GET' && id !== 'webhooks.sendTest') {
-			if (result === undefined)
-				throw new Error(
-					`7shifts ${id} returned an empty response (HTTP ${reply.status}).`,
-				);
+		const consequence =
+			operation.method === 'GET' ? '' : ' The write may already have applied.';
+		if (result === undefined)
 			throw new Error(
-				`7shifts ${id} response did not match its documented schema.`,
+				`7shifts ${id} returned an empty response (HTTP ${reply.status}).${consequence}`,
 			);
-		}
-		return {
-			ok: true,
-			status: reply.status,
-			...(result === undefined ? {} : { response: result }),
-		} as unknown as SevenshiftsOperationOutputs[Id];
+		throw new Error(
+			`7shifts ${id} response did not match its documented schema (HTTP ${reply.status}).${consequence}`,
+		);
 	};
 }

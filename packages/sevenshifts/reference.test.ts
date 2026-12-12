@@ -143,7 +143,7 @@ it.each(['555', '---'])(
 	},
 );
 
-it('reports an empty 200 read but returns the HTTP status of a completed write', async () => {
+it('reports an empty 200 read and rejects a malformed write response', async () => {
 	reply(
 		new Response(null, { status: 200 }),
 		Response.json([{ api_key: key }], { status: 201 }),
@@ -157,7 +157,7 @@ it('reports an empty 200 read but returns the HTTP status of a completed write',
 			name: 'Downtown',
 			country: 'US',
 		}),
-	).resolves.toEqual({ ok: true, status: 201, response: [{}] });
+	).rejects.toThrow('HTTP 201). The write may already have applied.');
 });
 
 it('keeps Retry-After and skips a rate-limit wait longer than 60 seconds', async () => {
@@ -175,4 +175,71 @@ it('keeps Retry-After and skips a rate-limit wait longer than 60 seconds', async
 		retryAfter: 120_000,
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('reports interrupted response bodies even for operations with a documented empty response', async () => {
+	reply(
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error(key));
+				},
+			}),
+			{ status: 200 },
+		),
+	);
+	await expect(
+		api().roles.delete({ company_id: 1, role_id: 2 }),
+	).rejects.toThrow(
+		'Could not read the 7shifts response (HTTP 200). The write may already have applied.',
+	);
+});
+
+it('keeps explicit null distinct from an omitted deleted filter', async () => {
+	const fetch = reply(Response.json({ data: [] }), Response.json({ data: [] }));
+	await api().timePunches.list({ company_id: 1, deleted: null });
+	await api().timePunches.list({ company_id: 1 });
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('deleted'),
+	).toBe('null');
+	expect(
+		new URL(String(fetch.mock.calls[1]?.[0])).searchParams.has('deleted'),
+	).toBe(false);
+});
+
+it('validates sort lists without backtracking on long invalid inputs', async () => {
+	const fetch = reply(Response.json({ data: [] }));
+	await api().timePunches.list({
+		company_id: 1,
+		sort_by: 'location.desc,user_id.asc',
+	});
+	await expect(
+		api().timePunches.list({
+			company_id: 1,
+			sort_by: `${'a'.repeat(80_000)}!`,
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('redacts a short name and preserves the redaction of an echoed long private note', async () => {
+	const note = 'Private staff note. '.repeat(1300);
+	reply(
+		Response.json({ message: 'Invalid first name: Li' }, { status: 400 }),
+		Response.json(
+			{ message: `Invalid private note: ${note}` },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().users.update({ company_id: 1, identifier: 2, first_name: 'Li' }),
+	).rejects.toThrow('Invalid first name: [REDACTED]');
+	await expect(
+		api().timePunches.update({
+			company_id: 1,
+			time_punch_id: 2,
+			notes: note,
+			breaks: [],
+		}),
+	).rejects.toThrow('Invalid private note: [REDACTED]');
 });
