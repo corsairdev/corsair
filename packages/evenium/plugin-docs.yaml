@@ -1,0 +1,77 @@
+displayName: Evenium
+domain: evenium.com
+category: calendar
+description: "Manage Evenium events, contacts, guests, sessions and guest accommodations."
+recommendedAuth: api_key
+overviewNote: |
+  Generate an API token in your Evenium organizer account. Store it as api_key or pass key for the default tenant. Select evenium.net using the apiOrigin option or account setting api_origin when that is your organizer host. The default is https://evenium.com. Evenium events and contacts may use numeric provider IDs or prefixed external IDs.
+
+  Use firstResult and maxResults for paginated lists. The response includes Evenium's paging fields, including next where present. Creating guests, replacing photos, changing registration status, and importing contact or guest records require approval.
+
+  Credentials and signing data are removed from outputs. The organizer reference describes polling for updates.
+examples:
+  read:
+    path: events.list
+    title: List open events
+    args: {"firstResult": 0, "maxResults": 100, "status": "OPEN"}
+  write:
+    path: guests.create
+    title: Invite an existing contact to an event
+    args: {"guest": {"contactId": 12563697, "status": "UNANSWERED"}, "eventId": "12458"}
+apiExamples:
+  accommodations.listByCustomId:
+    args: {"eventId": "12458", "customId": "TE567890"}
+  accommodations.listForGuest:
+    args: {"eventId": "12458", "contactId": "147135"}
+  contacts.create:
+    args: {"company": "Acme Industrie SA", "customId": "TEST-12-234", "firstName": "Jessica", "lastName": "Golor", "email": "noreply@evenium.com"}
+  contacts.delete:
+    args: {"contactId": "147135"}
+  contacts.get:
+    args: {"contactId": "147135"}
+  contacts.getByCustomId:
+    args: {"customId": "TE567890"}
+  contacts.importMany:
+    args: {"contacts": [{"customId": "TEST-5008", "firstName": "John", "lastName": "Doe", "company": "Acme Industrie SA"}]}
+  contacts.list:
+    args: {"maxResults": 100, "firstResult": 0, "company": "Acme Industrie SA"}
+  contacts.listEvents:
+    args: {"contactId": "147135", "startsAfter": "2017-06-02T10:00:00.000Z"}
+  contacts.listEventsByCustomId:
+    args: {"customId": "TE567890", "createdAfter": "2017-06-02T10:00:00.000Z"}
+  contacts.update:
+    args: {"company": "Acme Industrie SA", "contactId": "147135", "fields": [{"name": "COMPANY_DEPT", "value": "HR"}]}
+  events.create:
+    args: {"title": "International seminar", "startDate": "2018-04-21T14:25:00.000Z", "endDate": "2018-05-21T14:25:00.000Z", "description": "International seminar for young executives from Europe", "location": {"name": "Saint-Lazare congress hall", "street": "9 Rue Saint-Lazare", "city": "Paris", "countryCode": "FR"}, "moduleConfigs": ["EVENT_CONNEXME", "EVENT_GUEST_EXPENSES", "EVENT_ONSITE"]}
+  events.get:
+    args: {"eventId": "12458"}
+  events.list:
+    args: {"firstResult": 0, "maxResults": 100, "status": "OPEN"}
+  guests.create:
+    args: {"guest": {"contactId": 12563697, "status": "UNANSWERED"}, "eventId": "12458"}
+  guests.get:
+    args: {"eventId": "12458", "contactId": "147135"}
+  guests.getByCode:
+    args: {"eventId": "12458", "guestCode": "D4571"}
+  guests.getPostStatus:
+    args: {"eventId": "12458", "contactId": "147135"}
+  guests.getStatus:
+    args: {"eventId": "12458", "contactId": "147135"}
+  guests.importMany:
+    args: {"guests": [{"customId": "TEST-123-A", "firstName": "Tom", "lastName": "Janvier", "category": "VIP"}], "eventId": "12458", "mode": "CREATE_ONLY"}
+  guests.list:
+    args: {"eventId": "12458", "firstResult": 0, "maxResults": 100, "status": "CONFIRMED"}
+  guests.update:
+    args: {"category": {"id": 1010}, "eventId": "12458", "contactId": "147135", "status": "DECLINED", "lastUpdate": "2009-10-06T18:01:08.000Z"}
+  guests.updatePhoto:
+    args: {"photo": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "eventId": "12458", "contactId": "147135"}
+  guests.updatePostStatus:
+    args: {"value": "PRESENT", "eventId": "12458", "contactId": "147135"}
+  guests.updateStatus:
+    args: {"status": "CONFIRMED", "eventId": "12458", "contactId": "147135"}
+  hotels.list:
+    args: {"eventId": "12458", "fields": ["location", "rooms"]}
+  sessionRegistrations.list:
+    args: {"eventId": "12458", "eventPartId": 1000013872008, "maxResults": 100, "queryMode": "SYNCHRONIZE"}
+  sessions.get:
+    args: {"eventId": "12458", "eventPartId": 1000013872008}
