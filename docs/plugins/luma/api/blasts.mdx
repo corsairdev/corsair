@@ -1,0 +1,355 @@
+---
+title: "Luma API: Blasts"
+sidebarTitle: "Blasts"
+description: "Luma API reference for Blasts: 5 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`blasts.create`
+
+Email a message to an event's guests now, or at `scheduled_for`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.blasts.create({
+	body: { event_id: 'evt-example', content_md: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  recipient_groups?: {
+    status: approved | checked_in | pending_approval | waitlist | invited,
+    event_ticket_type_id?: string | null
+  }[],
+  scheduled_for?: string,
+  subject?: string | null,
+  content_md: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  subject?: string | null | null,
+  content_md?: string | null,
+  status?: string | null,
+  scheduled_for?: string | null,
+  sent_at?: string | null | null,
+  recipient_groups?: {
+    status?: string | null,
+    event_ticket_type_id?: string | null | null
+  }[] | null,
+  recipient_count?: number | null,
+  email_open_count?: number | null,
+  sender?: {
+    type?: string | null,
+    name?: string | null | null
+  } | null,
+  can_edit?: boolean | null,
+  can_reschedule?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`blasts.delete`
+
+Delete Blast in Luma.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.blasts.delete({
+	body: { blast_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blast_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`blasts.get`
+
+Get Blast in Luma.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.blasts.get({ blast_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `blast_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  subject?: string | null | null,
+  content_md?: string | null,
+  status?: string | null,
+  scheduled_for?: string | null,
+  sent_at?: string | null | null,
+  recipient_groups?: {
+    status?: string | null,
+    event_ticket_type_id?: string | null | null
+  }[] | null,
+  recipient_count?: number | null,
+  email_open_count?: number | null,
+  sender?: {
+    type?: string | null,
+    name?: string | null | null
+  } | null,
+  can_edit?: boolean | null,
+  can_reschedule?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`blasts.list`
+
+List the blasts (emails to guests) on an event, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.blasts.list({ event_id: 'evt-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    id?: string | null,
+    event_id?: string | null,
+    subject?: string | null | null,
+    content_md?: string | null,
+    status?: string | null,
+    scheduled_for?: string | null,
+    sent_at?: string | null | null,
+    recipient_groups?: {
+      status?: any | null,
+      event_ticket_type_id?: any | null
+    }[] | null,
+    recipient_count?: number | null,
+    email_open_count?: number | null,
+    sender?: {
+      type?: string | null,
+      name?: string | null | null
+    } | null,
+    can_edit?: boolean | null,
+    can_reschedule?: boolean | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`blasts.update`
+
+Update Blast in Luma.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.blasts.update({
+	body: { blast_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blast_id: string,
+  recipient_groups?: {
+    status: approved | checked_in | pending_approval | waitlist | invited,
+    event_ticket_type_id?: string | null
+  }[],
+  scheduled_for?: string,
+  subject?: string | null,
+  content_md?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  subject?: string | null | null,
+  content_md?: string | null,
+  status?: string | null,
+  scheduled_for?: string | null,
+  sent_at?: string | null | null,
+  recipient_groups?: {
+    status?: string | null,
+    event_ticket_type_id?: string | null | null
+  }[] | null,
+  recipient_count?: number | null,
+  email_open_count?: number | null,
+  sender?: {
+    type?: string | null,
+    name?: string | null | null
+  } | null,
+  can_edit?: boolean | null,
+  can_reschedule?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

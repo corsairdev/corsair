@@ -1,0 +1,965 @@
+---
+title: "Holded API: Sales Orders"
+sidebarTitle: "Sales Orders"
+description: "Holded API reference for Sales Orders: 18 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`salesOrders.accept`
+
+Required permission: `inventory:sales-orders.write` Marks the sales order as accepted, the same as choosing "Accepted" in the status selector of the sales order. It does not approve the sales order, use the approve endpoint for that. A cancelled sales order can be accepted again, which commits the stock of its pending units again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.accept({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## approve
+
+`salesOrders.approve`
+
+Required permission: `inventory:sales-orders.write` Approves the sales order by setting the approval date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.approve({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## attachSalesOrderFile
+
+`salesOrders.attachSalesOrderFile`
+
+Required permission: `inventory:sales-orders.write` Attaches a file to a sales order. Send the file as `multipart/form-data`. Maximum file size is 10 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.attachSalesOrderFile({
+	salesOrderId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | The file to attach |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`salesOrders.cancel`
+
+Required permission: `inventory:sales-orders.write` Marks the sales order as cancelled, the same as choosing "Cancelled" in the status selector of the sales order. It releases the stock the sales order commits for its pending units; it does not undo conversions to other documents or touch units already shipped. A cancelled sales order can be accepted again, which commits its pending units again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.cancel({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`salesOrders.create`
+
+Required permission: `inventory:sales-orders.write` Creates a new sales order for a contact. Sales orders confirm a customer's intent to purchase and are typically created after an estimate is accepted. They can later be converted into invoices or waybills. You must provide a `contact_id` referring to an existing contact. Include line items in the `items` array. The response returns the new sales order `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.create({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Expected delivery date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate |
+| `items` | `object[]` | Yes | Line items to include |
+| `tags` | `string[]` | No | Tags to attach |
+| `custom_fields` | `object[]` | No | Custom field values |
+| `number` | `string \| null` | No | Custom document number. Use only if you do not want to assign the number via one of the numbering series created in Holded (e.g. to replicate exactly the number from another platform). The value is saved as-is, without correlativity validation. If this field is sent, number_line_id is ignored. Warning: do not use a value that matches the format of an existing numbering series. The series keeps its own counter regardless of manually assigned numbers -- e.g. if a series is at number 24 and you manually create a document with 27, the series will keep issuing 25, 26, and when it reaches 27 it will try to create a number that already exists: the request will fail and the series will have lost its correlativity and order. If you need custom numbering, use a prefix or format that does not match any active series, or manage every document in that series with number_line_id. |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series used to automatically assign the next correlative number. This is the recommended option, as it preserves the document order and correlativity. If both fields are sent, number takes priority and number_line_id is ignored. |
+| `warehouse_id` | `string \| null` | No | Identifier of the warehouse |
+| `sales_channel_id` | `string \| null` | No | Identifier of the sales channel |
+| `discount` | `number \| null` | No | Global discount percentage |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | title | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`salesOrders.delete`
+
+Required permission: `inventory:sales-orders.write` Permanently deletes a sales order. This action cannot be undone. The document number will not be reused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.delete({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`salesOrders.get`
+
+Required permission: `inventory:sales-orders.read` Retrieves the full details of a single sales order by its unique identifier. The response includes line items, shipping tracking information, custom fields, pipeline stage, and shipped item quantities.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salesOrders.get({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  subtotal?: string | null,
+  discount?: string | null,
+  total?: string | null,
+  tax?: string | null,
+  currency?: string | null,
+  currency_change?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  pipeline_id?: string | null | null,
+  lines?: {
+    line_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    price?: string | null,
+    units?: string | null,
+    discount?: string | null,
+    tax?: string | null,
+    taxes?: string[] | null,
+    tags?: string[] | null,
+    product_id?: string | null | null,
+    variant_id?: string | null | null,
+    service_id?: string | null | null,
+    sku?: string | null | null,
+    weight?: string | null,
+    cost_price?: string | null | null,
+    account?: string | null | null,
+    project_id?: string | null | null,
+    retention?: string | null,
+    unit_type?: string | null | null,
+    supplied?: boolean | null
+  }[] | null,
+  notes?: string | null | null,
+  language?: string | null | null,
+  accounting_date?: string | null | null,
+  approved_at?: string | null | null,
+  draft?: boolean | null | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  projects_summary?: {
+    project_id?: string | null,
+    amount?: string | null
+  }[] | null,
+  warehouse_id?: string | null | null,
+  shipping?: string | null | null,
+  shipping_data?: string | null | null,
+  shipping_address?: {
+    type?: string | null,
+    name?: string | null | null,
+    family_name?: string | null | null,
+    organization?: string | null | null,
+    address_line_1?: string | null | null,
+    address_line_2?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    contact_address_id?: string | null | null,
+    full_address?: string | null | null
+  } | null | null,
+  tracking_key?: string | null | null,
+  tracking_name?: string | null | null,
+  tracking_number?: string | null | null,
+  pickup_date?: string | null | null,
+  delivery_date?: string | null | null,
+  internal_notes?: string | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null,
+  to?: {
+    id?: string | null,
+    doc_type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSalesOrderAttachment
+
+`salesOrders.getSalesOrderAttachment`
+
+Required permission: `inventory:sales-orders.read` Downloads a specific attachment from a sales order. The response contains the raw binary content of the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salesOrders.getSalesOrderAttachment({ salesOrderId: '507f1f77bcf86cd799439011', attachmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `attachmentId` | `string` | Yes | Attachment identifier (filename) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSalesOrderPdf
+
+`salesOrders.getSalesOrderPdf`
+
+Required permission: `inventory:sales-orders.read` Downloads the sales order as a PDF file. The response Content-Type is `application/pdf`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salesOrders.getSalesOrderPdf({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSalesOrderShippedItems
+
+`salesOrders.getSalesOrderShippedItems`
+
+Required permission: `inventory:sales-orders.read` Returns the items that have already been shipped for this sales order. The response includes shipped quantities and dates for each line item, so you can track fulfillment progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salesOrders.getSalesOrderShippedItems({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`salesOrders.list`
+
+Required permission: `inventory:sales-orders.read` Returns a paginated list of sales orders in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salesOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of sales orders to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | Filter by contact identifier |
+| `status` | `pending \| completed \| partial \| cancelled \| failed \| overdue` | No | Filter by sales order status |
+| `approval_status` | `draft \| approved` | No | Filter by approval status. Use "draft" for unapproved sales orders, "approved" for approved ones. |
+| `start_date` | `string` | No | Filter from this date. Accepts ISO 8601 datetime (e.g. 2026-01-01T00:00:00+00:00) or date only (e.g. 2026-01-01) |
+| `end_date` | `string` | No | Filter up to this date. Accepts ISO 8601 datetime (e.g. 2026-12-31T23:59:59+00:00) or date only (e.g. 2026-12-31). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `sort` | `date \| -date \| dueDate \| -dueDate \| total \| -total` | No | Sort field and direction |
+| `convert_to_account_currency` | `boolean` | No | Internal. `true` answers every amount as stored, in the account base currency, instead of in each document's own currency (aggregates then return ONE bucket under the account currency). Default `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSalesOrderAttachments
+
+`salesOrders.listSalesOrderAttachments`
+
+Required permission: `inventory:sales-orders.read` Returns the list of files attached to a sales order. Each attachment includes its identifier, file name, and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salesOrders.listSalesOrderAttachments({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`salesOrders.send`
+
+Required permission: `inventory:sales-orders.write` Sends the sales order by email to the contact, with an optional custom subject and message; without them, the template configured in your account settings is used. Leave `emails` out to send it to the addresses on the document's contact, as the app's send dialog fills them in; if the contact has none, the request is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.send({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `emails` | `string[] \| null` | No | List of recipient email addresses. Leave it out to send to the email addresses on the document's contact; an empty list is refused. |
+| `subject` | `string \| null` | No | Custom email subject line |
+| `message` | `string \| null` | No | Custom email body message |
+| `mail_template_id` | `string \| null` | No | Identifier of the email template to use |
+| `cc` | `string[] \| null` | No | List of CC email addresses |
+| `bcc` | `string[] \| null` | No | List of BCC email addresses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setSalesOrderPipeline
+
+`salesOrders.setSalesOrderPipeline`
+
+Required permission: `inventory:sales-orders.write` Moves the sales order to a specific pipeline stage. You must provide the `pipeline_id` of the target stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.setSalesOrderPipeline({ salesOrderId: '507f1f77bcf86cd799439011', pipeline_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `pipeline_id` | `string` | Yes | Identifier of the target pipeline stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## ship
+
+`salesOrders.ship`
+
+Required permission: `inventory:sales-orders.write` Marks the entire sales order as shipped. This creates stock movements in the associated warehouse, reducing inventory for all line items. Use this when all items in the order are shipped at once. For partial shipments, use the ship-by-lines endpoint instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.ship({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## shipSalesOrderByLines
+
+`salesOrders.shipSalesOrderByLines`
+
+Required permission: `inventory:sales-orders.write` Partially ships specific line items of a sales order. Use this when you can only fulfill part of the order. Specify which lines and quantities to ship. Stock movements are created only for the shipped items. The order remains open until all lines are fully shipped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.shipSalesOrderByLines({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `lines` | `object[]` | No | Line items to ship |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  item_line_position?: number,
+  units?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`salesOrders.update`
+
+Required permission: `inventory:sales-orders.write` Replaces all mutable fields of an existing sales order. This is a full replacement — any field you omit will be reset to its default value. First fetch the sales order with GET, modify the fields you need, and send back the full object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.update({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `items` | `object[]` | No | Line items to include |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSalesOrderTracking
+
+`salesOrders.updateSalesOrderTracking`
+
+Required permission: `inventory:sales-orders.write` Updates the shipment tracking information for a sales order. It is included when you send the sales order by email. Fields you leave out keep their current value. A known `tracking_key` sets the carrier name automatically. For any other carrier, send `tracking_key` as null together with `tracking_name`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salesOrders.updateSalesOrderTracking({ salesOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesOrderId` | `string` | Yes | Sales Order ID (24-char hex ObjectId) |
+| `tracking_key` | `mrw \| ups \| fedex \| tnt \| seur \| nacex \| correos \| asm \| uspostalservice \| dbschenker \| royalmail \| bluedart \| palletways \| correosexpress \| tourline \| null` | No | Carrier from the supported list; sets the carrier name. Null selects a custom carrier or clears the carrier |
+| `tracking_name` | `string \| null` | No | Name of a custom carrier, only used when tracking_key is null |
+| `tracking_number` | `string \| null` | No | Shipment tracking number |
+| `pickup_date` | `string \| null` | No | Scheduled pickup date in ISO 8601 format |
+| `delivery_date` | `string \| null` | No | Scheduled delivery date in ISO 8601 format |
+| `internal_notes` | `string \| null` | No | Internal notes about the shipment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

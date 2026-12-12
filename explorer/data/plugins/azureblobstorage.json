@@ -1,0 +1,1521 @@
+{
+  "id": "azureblobstorage",
+  "displayName": "Azure Blob Storage",
+  "description": "Browse Azure Blob Storage containers and blobs, transfer block blobs and manage their metadata, tags and access tiers.",
+  "npmPackageName": "@corsair-dev/azureblobstorage",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "storage_account",
+        "directory_tenant",
+        "client_id",
+        "client_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "azureblobstorage.api.account.getInfo",
+      "shortPath": "account.getInfo",
+      "description": "Read the storage account kind, SKU and hierarchical namespace flag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hierarchicalNamespace",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.delete",
+      "shortPath": "blobs.delete",
+      "description": "Delete a blob or a specific snapshot or version. The deleteSnapshots option controls whether the base blob or only its snapshots are removed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deleteSnapshots",
+            "optional": true,
+            "type": "include | only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.download",
+      "shortPath": "blobs.download",
+      "description": "Read blob contents as base64. The maximum response is 25 MiB and a byte range can read part of a larger blob.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.getProperties",
+      "shortPath": "blobs.getProperties",
+      "description": "Read the blob ETag, content properties and allowed metadata names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.getTags",
+      "shortPath": "blobs.getTags",
+      "description": "Read the index tags for a blob and omit credential-like keys and signed values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ key: string, value: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.list",
+      "shortPath": "blobs.list",
+      "description": "List blobs by prefix with an optional delimiter. Use nextMarker to fetch the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "marker",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "delimiter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blobs",
+            "optional": false,
+            "type": "{ name: string, etag?: string, contentLength?: number, contentType?: string }[]"
+          },
+          {
+            "key": "prefixes",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "nextMarker",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.setMetadata",
+      "shortPath": "blobs.setMetadata",
+      "description": "Replace all metadata on a blob. Pass ifMatch with the current ETag to guard against a concurrent update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.setTags",
+      "shortPath": "blobs.setTags",
+      "description": "Replace all blob index tags. An empty array clears those tags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ key: string, value: string }[]"
+          },
+          {
+            "key": "ifTags",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.setTier",
+      "shortPath": "blobs.setTier",
+      "description": "Change a block blob access tier. Archive affects online access and rehydration can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tier",
+            "optional": false,
+            "type": "Hot | Cool | Cold | Archive"
+          },
+          {
+            "key": "rehydratePriority",
+            "optional": true,
+            "type": "High | Standard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.snapshot",
+      "shortPath": "blobs.snapshot",
+      "description": "Create a read-only snapshot. Storage for retained snapshots can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.undelete",
+      "shortPath": "blobs.undelete",
+      "description": "Restore a soft-deleted blob and any soft-deleted snapshots.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.blobs.upload",
+      "shortPath": "blobs.upload",
+      "description": "Write or replace a block blob with up to 25 MiB of base64 content. Use ifNoneMatch with * to require a new blob.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "blob",
+            "optional": false,
+            "type": "string",
+            "description": "Blob name, including any slash-separated virtual directories"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.create",
+      "shortPath": "containers.create",
+      "description": "Create a private storage container with optional metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.delete",
+      "shortPath": "containers.delete",
+      "description": "Delete a container and the blobs it contains.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "ifUnmodifiedSince",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.getMetadata",
+      "shortPath": "containers.getMetadata",
+      "description": "List the metadata names defined on one container.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.getProperties",
+      "shortPath": "containers.getProperties",
+      "description": "Read system properties and allowed metadata names for one container.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.list",
+      "shortPath": "containers.list",
+      "description": "List containers by prefix and use nextMarker to fetch another page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "marker",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "containers",
+            "optional": false,
+            "type": "{ name: string, etag?: string, lastModified?: string }[]"
+          },
+          {
+            "key": "nextMarker",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.restore",
+      "shortPath": "containers.restore",
+      "description": "Restore a soft-deleted container using its deletion version.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "deletedVersion",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "azureblobstorage.api.containers.setMetadata",
+      "shortPath": "containers.setMetadata",
+      "description": "Replace all metadata on a container. An empty object clears it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": false,
+            "type": "string",
+            "description": "Azure container name"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "blobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accessTier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadataNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

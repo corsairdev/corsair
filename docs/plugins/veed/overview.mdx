@@ -1,0 +1,137 @@
+---
+title: "VEED plugin"
+sidebarTitle: "Overview"
+description: "Run VEED video and audio jobs and retrieve the generated files."
+---
+
+Use **VEED** through Corsair: one client, typed API calls.
+
+Use a VEED API workspace key. Job submissions can charge prepaid credits when they complete. Check the model's job status approximately every ten seconds. Download the generated file by job ID before it expires. For jobs with multiple output files, select the zero-based file index.
+
+Corsair requests that VEED skip storing request and response bodies by default. Set `storeIO` to true to retain them in the VEED activity log. Use `mediaExpirationSeconds` to control the expiry time for generated files.
+
+**What you get:**
+
+- 23 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/veed better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/veed better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/veed better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/veed better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { veed } from '@corsair-dev/veed';
+
+export const corsair = createCorsair({
+	plugins: [
+		veed({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the VEED API key before the first call: `pnpm corsair setup --plugin=veed --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+veed({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'veed',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check a Fabric job**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.veed.api.fabric.get({ job_id: '11111111-1111-4111-8111-111111111111' });
+```
+
+
+**Submit a Fabric job**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.veed.api.fabric.submit({
+	body: { audio_url: 'https://example.com/audio.mp3', image_url: 'https://example.com/image.png', resolution: '720p' },
+});
+```
+
+
+See the full list on the [API](/plugins/veed/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/veed/api">
+    Every `veed.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

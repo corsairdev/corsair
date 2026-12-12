@@ -1,0 +1,169 @@
+---
+title: "Podium API: Calls"
+sidebarTitle: "Calls"
+description: "Podium API reference for Calls: 2 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calls.get`
+
+Gets a call by UID. Required scope: `read_phones`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.calls.get({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A phone call. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aiAbandoned?: boolean | null | null,
+  contact?: {
+    uid?: string | null
+  } | null | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  customerPhoneNumber?: string | null | null,
+  direction?: string | null | null,
+  durationSeconds?: number | null | null,
+  endedAt?: string | null | null,
+  eventType?: string | null | null,
+  handledByAi?: boolean | null | null,
+  hasVoicemail?: boolean | null | null,
+  isPrivate?: boolean | null | null,
+  locationPhoneNumber?: string | null | null,
+  locationUid?: string | null | null,
+  organizationUid?: string | null | null,
+  phoneDetailsUrl?: string | null | null,
+  startedAt?: string | null | null,
+  status?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null,
+  userUid?: string | null | null,
+  voicemail?: {
+    durationSeconds?: number | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List Podium Phones calls for the locations the token can access, oldest change first. Calls synced from third-party call-tracking integrations are not listed. `since` is an inclusive (`>=`) filter on `updatedAt`, the time the call record last changed. `order` sorts by `updatedAt` and defaults to `asc`. A `cursor` carries the `since`, `order` and `locationUid` of the listing it came from, so send it alone; any of those sent alongside it are ignored. Follow `nextCursor` until it is `null` before advancing `since`: `since` is inclusive and `updatedAt` values are not unique, so moving the watermark mid-traversal skips records sharing the boundary timestamp. A call whose record cannot be represented is omitted from its page, so a page can hold fewer items than `limit` while `nextCursor` is still set; keep following it. `uid` is the same identifier `GET /v4/calls/{uid}` and the `call.*` webhooks use. `locationPhoneNumber` and `customerPhoneNumber` are returned here but are `null` in webhook deliveries. `startedAt`, `endedAt`, `isPrivate` and `conversationUid` are always `null` on this endpoint: the CRM call record it reads has no end time, privacy flag or conversation, and records a call when it finished rather than when it started. `GET /v4/calls/{uid}` returns all four. Check `isPrivate` there before storing a listed call's `customerPhoneNumber`. Required scope: `read_phones`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `locationUid` | `string` | No | Podium unique identifier for location. |
+| `order` | `asc \| desc` | No | Order by `updatedAt`: `asc` for oldest change first, `desc` for most recently updated first. Defaults to `asc`, the order to poll in: a poll interrupted partway resumes from where it stopped. `desc` suits a one-off look at the latest changes but is unsafe for incremental sync with `since`: a record updated during the traversal lands at the front and shifts every later page. |
+| `since` | `string` | No | Return only calls whose record changed at or after this time (inclusive). Compare against the `updatedAt` field in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aiAbandoned?: boolean | null | null,
+  contact?: {
+    uid?: string | null
+  } | null | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  customerPhoneNumber?: string | null | null,
+  direction?: string | null | null,
+  durationSeconds?: number | null | null,
+  endedAt?: string | null | null,
+  eventType?: string | null | null,
+  handledByAi?: boolean | null | null,
+  hasVoicemail?: boolean | null | null,
+  isPrivate?: boolean | null | null,
+  locationPhoneNumber?: string | null | null,
+  locationUid?: string | null | null,
+  organizationUid?: string | null | null,
+  phoneDetailsUrl?: string | null | null,
+  startedAt?: string | null | null,
+  status?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null,
+  userUid?: string | null | null,
+  voicemail?: {
+    durationSeconds?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  url?: string | null,
+  previousCursor?: string | null | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

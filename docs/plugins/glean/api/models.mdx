@@ -1,0 +1,63 @@
+---
+title: "Glean API: Models"
+sidebarTitle: "Models"
+description: "Glean API reference for Models: 1 `glean.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`models.list`
+
+Lists the models that the deployment configures for the caller. `endpoints` reports which Platform endpoints accept each model. For a caller that passes the access check, a model without `endpoints.chat` is rejected at `/model`. Other request checks still apply. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.models.list({ page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum number of models to return. Defaults to 20. Maximum is 100. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. Cursors do not expire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Models configured for the caller, ordered by `id`. |
+| `has_more` | `boolean \| null` | No | Whether additional results are available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or null when no more results are available. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  creator?: string | null,
+  description?: string | null,
+  endpoints?: {
+    chat?: {
+      reasoning_efforts?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,150 @@
+---
+title: "Getty Images plugin"
+sidebarTitle: "Overview"
+description: "Search and license Getty Images media, manage boards, and run image generation."
+---
+
+Use **Getty Images** through Corsair: one client, typed API calls.
+
+A Getty Images API agreement provides the application key and secret. Public media search uses an app token exchanged by the plugin. To use protected boards and asset licensing downloads, connect a user via Getty Images OAuth.
+For the default app, pass key and apiSecret. For named app tenants, store api_key and api_secret with the keys API.
+Stock downloads can consume credits or licenses. The plugin follows the vendor download URL and returns the file, limited to 25 MiB. Getty Images AI generation requires the AI Generation product entitlement.
+
+**What you get:**
+
+- 50 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gettyimages better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gettyimages better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gettyimages better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gettyimages better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gettyimages } from '@corsair-dev/gettyimages';
+
+export const corsair = createCorsair({
+	plugins: [
+		gettyimages({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Getty Images API key before the first call: `pnpm corsair setup --plugin=gettyimages --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+gettyimages({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Getty Images OAuth app.
+
+```ts
+gettyimages({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gettyimages',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search creative images**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gettyimages.api.images.searchCreative({ phrase: 'mountain landscape', page: 1, page_size: 20 });
+```
+
+
+**Create a board**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gettyimages.api.boards.create({
+	body: { name: 'Creative inspiration' },
+});
+```
+
+
+See the full list on the [API](/plugins/gettyimages/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gettyimages/api">
+    Every `gettyimages.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

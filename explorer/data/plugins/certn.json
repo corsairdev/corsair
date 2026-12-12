@@ -1,0 +1,1448 @@
+{
+  "id": "certn",
+  "displayName": "Certn",
+  "description": "Manage CertnCentric background screening cases, packages, account groups and status events.",
+  "npmPackageName": "@corsair-dev/certn",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 39,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "api": [
+    {
+      "path": "certn.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the connected Certn account and its primary data region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, legacy_id?: string | null | null, legacy_source?: string | any | null | null | null, auth0_id?: string | null, auth0_name?: string | null, auth0_display_name?: string | null | null, primary_region?: string | any | null | null | null, subsidiary?: string | null, client_type?: string | null, account_manager?: string | null | null }"
+      }
+    },
+    {
+      "path": "certn.api.auditEvents.list",
+      "shortPath": "auditEvents.list",
+      "description": "Read audit events after lastProcessedEventId. Save the last event ID to resume.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastProcessedEventId",
+            "optional": true,
+            "type": "number",
+            "description": "Cursor - the event_id of the last event you processed. An empty last_processed_event_id is treated as omitted (not an error). Delivery resumes strictly after it. A malformed value or one below 1 is rejected with 400; a well-formed id that is unknown or aged-out is forward-only and simply resumes after that sequence position (no error). If you lose your cursor, re-poll with no last_processed_event_id (from the earliest available event) and de-duplicate on event_id."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return per request (batch size for cursor paging). The server enforces a batch cap; values above the cap are reduced to the cap. If limit is omitted, a server-side default batch size applies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { event_id?: number | null, event_type_id?: string | null, event_datetime?: string | null, source_entity?: {} | null, source_system?: string | null, target_type?: string | null, target_id?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.cases.cancel",
+      "shortPath": "cases.cancel",
+      "description": "Cancel a screening case. Checks already in progress may have incurred charges.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | any"
+      }
+    },
+    {
+      "path": "certn.api.cases.generateReport",
+      "shortPath": "cases.generateReport",
+      "description": "Generate a case report and return its report file ID. Track progress with reports.getStatus.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "en-CA | en-US | en-GB | en-AU | fr-CA",
+            "description": "* `en-CA` - English (Canada) * `en-US` - English (United States) * `en-GB` - English (United Kingdom) * `en-AU` - English (Australia) * `fr-CA` - Français (Canada)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { case_report_file_id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.cases.get",
+      "shortPath": "cases.get",
+      "description": "Get a screening case by its ID, including decisions, check status and billing metadata. Raw input and result claims are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, short_id?: string | null, created?: string | null, completed_on?: string | null | null, overall_score?: string | any | null | null | null, applicant_language?: string | null, group?: string | null, email_address?: string | null, check_types_with_arguments?: Record<string, any> | null, overall_status?: string | null, ordered_by?: string | null | null, decision?: { name?: string | null, label?: string | null } | null | null, checks?: { id?: string | null, short_id?: string | null, completed_on?: string | null | null, status?: string | null, score?: string | any | null | null | null, sub_score?: string | any | null | null | null, adjudication_score?: string | any | null | null | null, adjudication_sub_score?: string | any | null | null | null, type?: string | null, billing?: { currency?: string | null | null, subtotal_passthrough_access_fees?: number | null | null, subtotal_billed_amount?: number | null | null, subtotal_tax_amount?: number | null | null, total_billed_check_amount?: number | null | null } | null | null }[] | null, tags?: { id?: string | null, name?: string | null }[] | null, bundles?: string | string[] | null, linked_cases?: string | string[] | null, primary_case?: string | null | null, billing?: { currency?: string | null | null, num_billed_checks?: number | null, subtotal_billed_amount?: number | null | null, subtotal_passthrough_access_fees?: number | null | null, subtotal_tax_amount?: number | null | null, total_billed_case_amount?: number | null | null, is_invoiceable?: boolean | null } | null | null }"
+      }
+    },
+    {
+      "path": "certn.api.cases.list",
+      "shortPath": "cases.list",
+      "description": "List screening cases and check status. Filter by group, applicant email, tag, check type or time window.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkType",
+            "optional": true,
+            "type": "(BASIC_CANADIAN_CRIMINAL_RECORD_REPORT_1 | IDENTITY_VERIFICATION_1 | ONE_ID_2 | CLIENT_ATTESTED_IDENTITY_1 | NON_BIOMETRIC_ID_CANADA_1 | UK_MANUAL_IDENTITY_VERIFICATION_1 | ADDRESS_VERIFICATION_1 | ACRO_POLICE_CERTIFICATE_1 | AD_CRIMINAL_RECORD_1 | AE_CRIMINAL_RECORD_1 | AF_CRIMINAL_RECORD_1 | AG_CRIMINAL_RECORD_1 | AL_CRIMINAL_RECORD_1 | AM_CRIMINAL_RECORD_1 | AO_CRIMINAL_RECORD_1 | AR_CREDIT_REPORT_1 | AR_CRIMINAL_RECORD_1 | AT_CRIMINAL_RECORD_1 | AU_DRIVER_ABSTRACT_1 | AZ_CRIMINAL_RECORD_1 | BASIC_CANADIAN_CRIMINAL_RECORD_REPORT_2 | BA_CRIMINAL_RECORD_1 | BB_CRIMINAL_RECORD_1 | BC_CA_DRIVER_ABSTRACT_1 | BD_CREDIT_REPORT_1 | BD_CRIMINAL_RECORD_1 | BE_CRIMINAL_RECORD_1 | BF_CRIMINAL_RECORD_1 | BG_CRIMINAL_RECORD_1 | BH_CREDIT_REPORT_1 | BH_CRIMINAL_RECORD_1 | BI_CRIMINAL_RECORD_1 | BJ_CRIMINAL_RECORD_1 | BM_CRIMINAL_RECORD_1 | BN_CRIMINAL_RECORD_1 | BO_CRIMINAL_RECORD_1 | BR_CREDIT_REPORT_1 | BR_CRIMINAL_RECORD_1 | BR_CRIMINAL_RECORD_2 | BS_CRIMINAL_RECORD_1 | BW_CREDIT_REPORT_1 | BW_CRIMINAL_RECORD_1 | BY_CRIMINAL_RECORD_1 | BZ_CRIMINAL_RECORD_1 | CANADIAN_CREDIT_REPORT_1 | CA_DRIVER_ABSTRACT_1 | CD_CRIMINAL_RECORD_1 | CF_CRIMINAL_RECORD_1 | CH_CREDIT_REPORT_1 | CH_CRIMINAL_RECORD_1 | CI_CRIMINAL_RECORD_1 | CL_CRIMINAL_RECORD_1 | CM_CRIMINAL_RECORD_1 | CN_CRIMINAL_RECORD_1 | CO_CRIMINAL_RECORD_1 | CREDENTIAL_VERIFICATION_1 | CRIMINAL_RECORD_REPORT_1 | CR_CRIMINAL_RECORD_1 | CU_CRIMINAL_RECORD_1 | CV_CRIMINAL_RECORD_1 | CY_CRIMINAL_RECORD_1 | CZ_CRIMINAL_RECORD_1 | DE_CREDIT_REPORT_1 | DE_CRIMINAL_RECORD_1 | DK_CREDIT_REPORT_1 | DK_CRIMINAL_RECORD_1 | DM_CRIMINAL_RECORD_1 | DO_CRIMINAL_RECORD_1 | DZ_CRIMINAL_RECORD_1 | EC_CRIMINAL_RECORD_1 | EDUCATION_VERIFICATION_CA_1 | EDUCATION_VERIFICATION_DIRECT_TO_SOURCE_1 | EDUCATION_VERIFICATION_UK_1 | EDUCATION_VERIFICATION_US_1 | EE_CREDIT_REPORT_1 | EE_CRIMINAL_RECORD_1 | EG_CREDIT_REPORT_1 | EG_CRIMINAL_RECORD_1 | EMPLOYMENT_VERIFICATION_DIRECT_TO_SOURCE_1 | EMPLOYMENT_VERIFICATION_MANUAL_1 | EMPLOYMENT_VERIFICATION_MANUAL_US_1 | ENHANCED_CANADIAN_CRIMINAL_RECORD_REPORT_1 | ENHANCED_CANADIAN_CRIMINAL_RECORD_REPORT_2 | ES_CREDIT_REPORT_1 | ES_CRIMINAL_RECORD_1 | ET_CRIMINAL_RECORD_1 | FI_CREDIT_REPORT_1 | FI_CRIMINAL_RECORD_1 | FJ_CRIMINAL_RECORD_1 | FK_CRIMINAL_RECORD_1 | FO_CREDIT_REPORT_1 | FO_CRIMINAL_RECORD_1 | FR_CRIMINAL_RECORD_1 | GAP_DOCUMENTATION_1 | GAP_REFERENCE_1 | GAP_STATEMENT_1 | GA_CRIMINAL_RECORD_1 | GB_CREDIT_REPORT_1 | GD_CRIMINAL_RECORD_1 | GE_CRIMINAL_RECORD_1 | GH_CREDIT_REPORT_1 | GH_CRIMINAL_RECORD_1 | GI_CRIMINAL_RECORD_1 | GL_CRIMINAL_RECORD_1 | GM_CRIMINAL_RECORD_1 | GN_CRIMINAL_RECORD_1 | GR_CRIMINAL_RECORD_1 | GT_CREDIT_REPORT_1 | GT_CRIMINAL_RECORD_1 | HK_CREDIT_REPORT_1 | HK_CRIMINAL_RECORD_1 | HN_CRIMINAL_RECORD_1 | HR_CRIMINAL_RECORD_1 | HT_CRIMINAL_RECORD_1 | HU_CRIMINAL_RECORD_1 | ID_CRIMINAL_RECORD_1 | IE_CREDIT_REPORT_1 | IE_CRIMINAL_RECORD_1 | IL_CREDIT_REPORT_1 | IL_CRIMINAL_RECORD_1 | IN_CREDIT_REPORT_1 | IN_CRIMINAL_RECORD_2 | IQ_CRIMINAL_RECORD_1 | IR_CRIMINAL_RECORD_1 | IS_CRIMINAL_RECORD_1 | IT_CREDIT_REPORT_1 | IT_CRIMINAL_RECORD_2 | JM_CRIMINAL_RECORD_1 | JO_CREDIT_REPORT_1 | JO_CRIMINAL_RECORD_1 | JP_CRIMINAL_RECORD_1 | KE_CREDIT_REPORT_1 | KE_CRIMINAL_RECORD_1 | KG_CRIMINAL_RECORD_1 | KH_CRIMINAL_RECORD_1 | KN_CRIMINAL_RECORD_1 | KR_CRIMINAL_RECORD_1 | KW_CRIMINAL_RECORD_1 | KY_CRIMINAL_RECORD_1 | KZ_CRIMINAL_RECORD_1 | LB_CRIMINAL_RECORD_1 | LC_CRIMINAL_RECORD_1 | LI_CRIMINAL_RECORD_1 | LK_CRIMINAL_RECORD_1 | LR_CRIMINAL_RECORD_1 | LS_CREDIT_REPORT_1 | LS_CRIMINAL_RECORD_1 | LT_CRIMINAL_RECORD_1 | LU_CREDIT_REPORT_1 | LU_CRIMINAL_RECORD_1 | LV_CRIMINAL_RECORD_1 | LY_CRIMINAL_RECORD_1 | MA_CRIMINAL_RECORD_1 | MC_CRIMINAL_RECORD_1 | MD_CRIMINAL_RECORD_1 | ME_CRIMINAL_RECORD_1 | MG_CRIMINAL_RECORD_1 | MK_CRIMINAL_RECORD_1 | ML_CRIMINAL_RECORD_1 | MM_CRIMINAL_RECORD_1 | MN_CRIMINAL_RECORD_1 | MOTOR_VEHICLE_RECORD_1 | MO_CRIMINAL_RECORD_1 | MT_CRIMINAL_RECORD_1 | MU_CRIMINAL_RECORD_1 | MW_CRIMINAL_RECORD_1 | MX_CREDIT_REPORT_1 | MX_CRIMINAL_RECORD_1 | MY_CREDIT_REPORT_1 | MY_CRIMINAL_RECORD_1 | MZ_CRIMINAL_RECORD_1 | NA_CREDIT_REPORT_1 | NA_CRIMINAL_RECORD_1 | NE_CRIMINAL_RECORD_1 | NG_CREDIT_REPORT_1 | NG_CRIMINAL_RECORD_1 | NG_CRIMINAL_RECORD_2 | NI_CRIMINAL_RECORD_1 | NL_CRIMINAL_RECORD_1 | NO_CREDIT_REPORT_1 | NO_CRIMINAL_RECORD_1 | NP_CRIMINAL_RECORD_1 | NZ_CREDIT_REPORT_1 | OM_CRIMINAL_RECORD_1 | PA_CREDIT_REPORT_1 | PA_CRIMINAL_RECORD_1 | PERSONAL_REFERENCE_1 | PE_CREDIT_REPORT_1 | PE_CRIMINAL_RECORD_1 | PG_CREDIT_REPORT_1 | PG_CRIMINAL_RECORD_1 | PH_CREDIT_REPORT_1 | PH_CRIMINAL_RECORD_1 | PK_CREDIT_REPORT_1 | PK_CRIMINAL_RECORD_1 | PL_CREDIT_REPORT_1 | PL_CRIMINAL_RECORD_1 | PROFESSIONAL_REFERENCE_1 | PS_CRIMINAL_RECORD_1 | PT_CRIMINAL_RECORD_1 | PY_CRIMINAL_RECORD_1 | QA_CRIMINAL_RECORD_1 | RO_CRIMINAL_RECORD_1 | RS_CRIMINAL_RECORD_1 | RU_CRIMINAL_RECORD_1 | RW_CRIMINAL_RECORD_1 | SA_CREDIT_REPORT_1 | SA_CRIMINAL_RECORD_1 | SD_CRIMINAL_RECORD_1 | SE_CREDIT_REPORT_1 | SE_CRIMINAL_RECORD_1 | SG_CREDIT_REPORT_1 | SG_CRIMINAL_RECORD_1 | SI_CRIMINAL_RECORD_1 | SK_CRIMINAL_RECORD_1 | SL_CRIMINAL_RECORD_1 | SN_CRIMINAL_RECORD_1 | SO_CRIMINAL_RECORD_1 | SR_CRIMINAL_RECORD_1 | SV_CRIMINAL_RECORD_1 | SY_CRIMINAL_RECORD_1 | SZ_CREDIT_REPORT_1 | SZ_CRIMINAL_RECORD_1 | TC_CRIMINAL_RECORD_1 | TG_CRIMINAL_RECORD_1 | TH_CREDIT_REPORT_1 | TH_CRIMINAL_RECORD_1 | TJ_CRIMINAL_RECORD_1 | TM_CRIMINAL_RECORD_1 | TN_CRIMINAL_RECORD_1 | TR_CRIMINAL_RECORD_1 | TT_CRIMINAL_RECORD_1 | TW_CREDIT_REPORT_1 | TW_CRIMINAL_RECORD_1 | TZ_CRIMINAL_RECORD_1 | UA_CRIMINAL_RECORD_1 | UG_CRIMINAL_RECORD_1 | UK_ACCESS_NI_BASIC_1 | UK_ACCESS_NI_ENHANCED_1 | UK_ACCESS_NI_STANDARD_1 | UK_MOT_1 | US_COUNTY_CRIMINAL_COURT_RECORD_1 | US_COUNTY_CRIMINAL_COURT_RECORD_CHECK_1 | US_CREDIT_REPORT_1 | US_FEDERAL_CRIMINAL_COURT_RECORD_1 | US_FEDERAL_CRIMINAL_COURT_RECORD_CHECK_1 | US_MOTOR_VEHICLE_RECORD_1 | US_NATIONAL_CRIMINAL_DATABASE_1 | US_NATIONAL_SEX_OFFENDER_REGISTRY_1 | US_SSN_TRACE_1 | UY_CRIMINAL_RECORD_1 | UZ_CREDIT_REPORT_1 | UZ_CRIMINAL_RECORD_1 | VE_CRIMINAL_RECORD_1 | VN_CREDIT_REPORT_1 | VN_CRIMINAL_RECORD_1 | ZA_CREDIT_REPORT_1 | ZA_CRIMINAL_RECORD_1 | ZM_CREDIT_REPORT_1 | ZM_CRIMINAL_RECORD_1 | ZW_CREDIT_REPORT_1 | ZW_CRIMINAL_RECORD_1 | AE_BANKRUPTCY_1 | AE_DIRECTORSHIP_1 | AO_BANKRUPTCY_1 | AO_CIVIL_LITIGATION_1 | AO_DIRECTORSHIP_1 | AR_BANKRUPTCY_1 | AR_CIVIL_LITIGATION_1 | AR_DIRECTORSHIP_1 | AT_BANKRUPTCY_1 | AT_DIRECTORSHIP_1 | AU_BANKRUPTCY_1 | AU_BANKRUPTCY_2 | AU_CIVIL_LITIGATION_1 | AU_DIRECTORSHIP_1 | BANKRUPTCY_RECORD_CHECK_1 | BD_BANKRUPTCY_1 | BD_CIVIL_LITIGATION_1 | BD_DIRECTORSHIP_1 | BE_BANKRUPTCY_1 | BE_CIVIL_LITIGATION_1 | BE_DIRECTORSHIP_1 | BG_DIRECTORSHIP_1 | BH_BANKRUPTCY_1 | BH_CIVIL_LITIGATION_1 | BH_DIRECTORSHIP_1 | BI_BANKRUPTCY_1 | BI_CIVIL_LITIGATION_1 | BI_DIRECTORSHIP_1 | BN_CIVIL_LITIGATION_1 | BR_BANKRUPTCY_1 | BR_CIVIL_LITIGATION_1 | BR_DIRECTORSHIP_1 | BW_BANKRUPTCY_1 | BW_CIVIL_LITIGATION_1 | BW_DIRECTORSHIP_1 | CA_BANKRUPTCY_1 | CA_CIVIL_LITIGATION_1 | CA_DIRECTORSHIP_1 | CD_BANKRUPTCY_1 | CD_CIVIL_LITIGATION_1 | CD_DIRECTORSHIP_1 | CH_BANKRUPTCY_1 | CH_CIVIL_LITIGATION_1 | CH_DIRECTORSHIP_1 | CIVIL_LITIGATION_RECORD_CHECK_1 | CL_CIVIL_LITIGATION_1 | CM_CIVIL_LITIGATION_1 | CM_DIRECTORSHIP_1 | CN_CIVIL_LITIGATION_1 | CN_DIRECTORSHIP_1 | CO_CIVIL_LITIGATION_1 | CY_BANKRUPTCY_1 | CY_DIRECTORSHIP_1 | CZ_BANKRUPTCY_1 | CZ_DIRECTORSHIP_1 | DE_BANKRUPTCY_1 | DE_CIVIL_LITIGATION_1 | DE_DIRECTORSHIP_1 | DIRECTORSHIP_RECORD_CHECK_1 | DK_CIVIL_LITIGATION_1 | DK_DIRECTORSHIP_1 | DO_CIVIL_LITIGATION_1 | EE_BANKRUPTCY_1 | EE_CIVIL_LITIGATION_1 | EG_CIVIL_LITIGATION_1 | ES_BANKRUPTCY_1 | ES_CIVIL_LITIGATION_1 | ES_DIRECTORSHIP_1 | ET_BANKRUPTCY_1 | ET_CIVIL_LITIGATION_1 | ET_DIRECTORSHIP_1 | FI_BANKRUPTCY_1 | FI_DIRECTORSHIP_1 | FR_BANKRUPTCY_1 | FR_DIRECTORSHIP_1 | GB_BANKRUPTCY_1 | GB_CIVIL_LITIGATION_1 | GB_DIRECTORSHIP_1 | GE_DIRECTORSHIP_1 | GH_BANKRUPTCY_1 | GH_DIRECTORSHIP_1 | HK_BANKRUPTCY_1 | HK_CIVIL_LITIGATION_1 | HK_DIRECTORSHIP_1 | HR_CIVIL_LITIGATION_1 | HR_DIRECTORSHIP_1 | HU_DIRECTORSHIP_1 | ID_BANKRUPTCY_1 | ID_CIVIL_LITIGATION_1 | ID_DIRECTORSHIP_1 | IE_BANKRUPTCY_1 | IE_CIVIL_LITIGATION_1 | IE_DIRECTORSHIP_1 | IL_BANKRUPTCY_1 | IL_CIVIL_LITIGATION_1 | IL_DIRECTORSHIP_1 | IN_BANKRUPTCY_1 | IN_CIVIL_LITIGATION_1 | IN_DIRECTORSHIP_1 | IT_CIVIL_LITIGATION_1 | IT_DIRECTORSHIP_1 | JO_CIVIL_LITIGATION_1 | JP_BANKRUPTCY_1 | JP_CIVIL_LITIGATION_1 | JP_DIRECTORSHIP_1 | KE_BANKRUPTCY_1 | KE_CIVIL_LITIGATION_1 | KE_DIRECTORSHIP_1 | KH_CIVIL_LITIGATION_1 | KH_DIRECTORSHIP_1 | KR_BANKRUPTCY_1 | KR_CIVIL_LITIGATION_1 | KR_DIRECTORSHIP_1 | LK_BANKRUPTCY_1 | LK_CIVIL_LITIGATION_1 | LK_DIRECTORSHIP_1 | LR_BANKRUPTCY_1 | LR_CIVIL_LITIGATION_1 | LR_DIRECTORSHIP_1 | LT_BANKRUPTCY_1 | LT_DIRECTORSHIP_1 | LU_DIRECTORSHIP_1 | LV_BANKRUPTCY_1 | MG_BANKRUPTCY_1 | MG_CIVIL_LITIGATION_1 | MG_DIRECTORSHIP_1 | ML_BANKRUPTCY_1 | ML_CIVIL_LITIGATION_1 | ML_DIRECTORSHIP_1 | MM_CIVIL_LITIGATION_1 | MT_BANKRUPTCY_1 | MT_CIVIL_LITIGATION_1 | MW_BANKRUPTCY_1 | MW_CIVIL_LITIGATION_1 | MW_DIRECTORSHIP_1 | MX_CIVIL_LITIGATION_1 | MX_DIRECTORSHIP_1 | MY_BANKRUPTCY_1 | MY_CIVIL_LITIGATION_1 | MY_DIRECTORSHIP_1 | MZ_BANKRUPTCY_1 | MZ_CIVIL_LITIGATION_1 | NE_BANKRUPTCY_1 | NE_CIVIL_LITIGATION_1 | NE_DIRECTORSHIP_1 | NG_BANKRUPTCY_1 | NG_CIVIL_LITIGATION_1 | NG_DIRECTORSHIP_1 | NL_BANKRUPTCY_1 | NL_DIRECTORSHIP_1 | NO_BANKRUPTCY_1 | NO_CIVIL_LITIGATION_1 | NO_DIRECTORSHIP_1 | NP_BANKRUPTCY_1 | NP_CIVIL_LITIGATION_1 | NZ_BANKRUPTCY_1 | NZ_CIVIL_LITIGATION_1 | NZ_DIRECTORSHIP_1 | OM_BANKRUPTCY_1 | OM_DIRECTORSHIP_1 | PA_CIVIL_LITIGATION_1 | PE_BANKRUPTCY_1 | PG_BANKRUPTCY_1 | PG_CIVIL_LITIGATION_1 | PG_DIRECTORSHIP_1 | PH_CIVIL_LITIGATION_1 | PH_DIRECTORSHIP_1 | PK_BANKRUPTCY_1 | PK_CIVIL_LITIGATION_1 | PK_DIRECTORSHIP_1 | PL_DIRECTORSHIP_1 | PT_BANKRUPTCY_1 | PT_DIRECTORSHIP_1 | PY_CIVIL_LITIGATION_1 | QA_BANKRUPTCY_1 | QA_DIRECTORSHIP_1 | RO_CIVIL_LITIGATION_1 | RO_DIRECTORSHIP_1 | RU_CIVIL_LITIGATION_1 | RU_DIRECTORSHIP_1 | RW_BANKRUPTCY_1 | RW_CIVIL_LITIGATION_1 | RW_DIRECTORSHIP_1 | SA_CIVIL_LITIGATION_1 | SD_DIRECTORSHIP_1 | SE_BANKRUPTCY_1 | SE_CIVIL_LITIGATION_1 | SE_DIRECTORSHIP_1 | SG_BANKRUPTCY_1 | SG_CIVIL_LITIGATION_1 | SG_DIRECTORSHIP_1 | SI_BANKRUPTCY_1 | SK_BANKRUPTCY_1 | SK_DIRECTORSHIP_1 | SL_BANKRUPTCY_1 | SL_CIVIL_LITIGATION_1 | SL_DIRECTORSHIP_1 | TH_BANKRUPTCY_1 | TH_CIVIL_LITIGATION_1 | TH_DIRECTORSHIP_1 | TR_CIVIL_LITIGATION_1 | TR_DIRECTORSHIP_1 | TW_CIVIL_LITIGATION_1 | TW_DIRECTORSHIP_1 | TZ_BANKRUPTCY_1 | TZ_CIVIL_LITIGATION_1 | TZ_DIRECTORSHIP_1 | UG_BANKRUPTCY_1 | UG_CIVIL_LITIGATION_1 | UG_DIRECTORSHIP_1 | US_BANKRUPTCY_1 | US_CIVIL_LITIGATION_1 | US_DIRECTORSHIP_1 | UZ_BANKRUPTCY_1 | UZ_CIVIL_LITIGATION_1 | VN_BANKRUPTCY_1 | VN_CIVIL_LITIGATION_1 | VN_DIRECTORSHIP_1 | ZA_BANKRUPTCY_1 | ZA_CIVIL_LITIGATION_1 | ZA_DIRECTORSHIP_1 | ZM_BANKRUPTCY_1 | ZM_CIVIL_LITIGATION_1 | ZM_DIRECTORSHIP_1 | ZW_BANKRUPTCY_1 | ZW_CIVIL_LITIGATION_1 | ZW_DIRECTORSHIP_1 | ADVERSE_MEDIA_1 | AU_ENHANCED_PUBLIC_RECORD_1 | LEGAL_RECORDS_1 | PUBLIC_LEGAL_RECORDS_1 | SOQUIJ_1 | STANDARD_AUSTRALIAN_NCCHC_1 | UK_EMPLOYMENT_TRIBUNAL_REGISTER_1 | VOLUNTEER_AUSTRALIAN_NCCHC_1 | AU_CRIMINAL_RECORD_2 | AU_WORKING_WITH_CHILDREN_CHECK_1 | CHARITY_COMMISSION_TRUSTEE_REMOVAL_1 | FINANCIAL_SERVICES_REGISTER_1 | NZ_CRIMINAL_RECORD_2 | PROFESSIONAL_REGULATORY_REGISTER_1 | SECURITY_INDUSTRY_AUTHORITY_1 | GENERAL_MEDICAL_COUNCIL_REGISTER_1 | SOLICITORS_REGULATION_AUTHORITY_1 | UK_DISQUALIFIED_DIRECTORS_1 | APRA_DISQUALIFIED_REGISTER_1 | ASIC_BANNED_DISQUALIFIED_REGISTER_1 | ASIC_ENFORCEABLE_UNDERTAKINGS_REGISTER_1 | DISQUALIFICATION_DISCIPLINARY_1 | NURSING_MIDWIFERY_COUNCIL_REGISTER_1 | AFS_AUTHORISED_REPRESENTATIVE_REGISTER_1 | AFS_LICENCE_REGISTER_1 | AHPRA_HEALTH_PRACTITIONER_REGISTER_1 | ASIC_CREDIT_LICENCE_REGISTER_1 | ASIC_CREDIT_REGISTERED_PERSONS_1 | ASIC_CREDIT_REPRESENTATIVES_REGISTER_1 | FINANCIAL_SERVICES_CHECKS_1 | GLOBAL_WATCHLIST_AND_SANCTIONS_1 | INTERNATIONAL_POLICE_CERTIFICATE_1 | BASIC_UK_DBS_1 | ENHANCED_UK_DBS_1 | POLITICALLY_EXPOSED_PERSONS_1 | STANDARD_UK_DBS_1 | CREDIT_REPORT_1 | EXPERIENCE_VERIFICATIONS_1 | EMPLOYMENT_VERIFICATIONS_1 | EDUCATION_VERIFICATIONS_1 | QUESTIONNAIRE_1 | SOCIAL_MEDIA_1 | CREDENTIAL_VERIFICATIONS_1 | DIGITAL_REFERENCE_CHECKS_1 | DIGITAL_REFERENCE_CHECK_1 | AU_RIGHT_TO_WORK_1 | REFERENCE_1 | UK_RIGHT_TO_WORK_1 | BASIC_UK_DS_1 | UK_DIGI_FRAUD_1 | UK_DS_LVL2_BARRED_1 | UK_DS_LVL2_1)[]"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "orderTimeframeAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderTimeframeBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderedBy",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "overallStatus",
+            "optional": true,
+            "type": "(APPLICANT_ACTION_REQUIRED | APPLICANT_DECLINED | APPLICANT_EXPIRED | APPLICANT_INVITED | APPLICANT_OPENED | APPLICANT_STARTED | APPLICANT_SUBMITTED | AWAITING_APPLICANT_SUBMISSION | CANCELLED | CASE_ORDERED | CLIENT_ACTION_REQUIRED | COMPLETE | DRAFT | INVITE_UNDELIVERABLE | IN_COMPLIANCE_REVIEW | IN_DISPUTE | IN_PROGRESS | IN_QUALITY_REVIEW | MANUAL_REVIEW_SOURCE | PENDING_COMPLIANCE_REVIEW | PENDING_FULFILLMENT | PENDING_QUALITY_REVIEW | SUBMITTED_TO_SOURCE | SUPERSEDED)[]",
+            "description": "The overall status of the case. Before the applicant submits the case's application, the case status is the applicant status. After the applicant submits, the case status is derived from its check(s) — status descriptions are listed in order of precedence, and the first status whose conditions are met determines the case status. - `DRAFT`: Case has been created but not yet ordered. The applicant has not been invited - `CASE_ORDERED`: Case successfully created - `INVITE_UNDELIVERABLE`: Invite email not delivered, received bounceback - `APPLICANT_EXPIRED`: Applicant did not submit the case within the expiry period set by the client - `APPLICANT_INVITED`: Applicant received the invite email - `APPLICANT_OPENED`: Applicant opened the invite link, but has not yet started the application - `APPLICANT_STARTED`: Applicant opened the pending application - `APPLICANT_SUBMITTED`: Applicant submitted the case's application. Checks should now be in progress - `IN_DISPUTE`: At least one check for the case has been disputed - `IN_PROGRESS`: At least one check is in a non-\"closed\" state (i.e. not `COMPLETE`, `CANCELLED`, or `SUPERSEDED`); requires both applicant and client action; or at least one check has been superseded with none being `COMPLETE` - `APPLICANT_ACTION_REQUIRED`: At least one check for the case is marked with status `APPLICANT_ACTION_REQUIRED` - `CLIENT_ACTION_REQUIRED`: At least one check for the case is marked with status `CLIENT_ACTION_REQUIRED` - `CANCELLED`: All checks for the case have been cancelled by either applicant, client, or Certn - `COMPLETE`: All checks for the case are in a \"closed\" (i.e. `COMPLETE`, `CANCELLED`, `SUPERSEDED`) state, with at least one being `COMPLETE` ⚠️ DEPRECATED CASE STATUSES: The following statuses are applicant and check statuses that will no longer be used as case statuses for new cases, but may still appear on existing cases. - `APPLICANT_DECLINED`: Applicant declined - `AWAITING_APPLICANT_SUBMISSION`: Awaiting applicant submission - `PENDING_FULFILLMENT`: Pending fulfillment - `SUBMITTED_TO_SOURCE`: Submitted to Source - `MANUAL_REVIEW_SOURCE`: Manual Review with Source - `PENDING_QUALITY_REVIEW`: Pending quality review - `IN_QUALITY_REVIEW`: In quality review - `PENDING_COMPLIANCE_REVIEW`: Pending compliance review - `IN_COMPLIANCE_REVIEW`: In compliance review - `SUPERSEDED`: Superseded"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, short_id?: string | null, created?: string | null, completed_on?: string | null | null, overall_score?: string | any | null | null | null, group?: string | null, email_address?: string | null, overall_status?: string | null, ordered_by?: string | null | null, checks?: { id?: string | null, short_id?: string | null, completed_on?: string | null | null, status?: string | null, score?: string | any | null | null | null, sub_score?: string | any | null | null | null, adjudication_score?: string | any | null | null | null, adjudication_sub_score?: string | any | null | null | null, type?: string | null }[] | null, tags?: { id?: string | null, name?: string | null }[] | null, bundles?: string | string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.cases.order",
+      "shortPath": "cases.order",
+      "description": "Order billable checks for one applicant. Send an invitation with send_invite_email, or supply the claims and documented applicant consents required for a quickscreen. Use versioned check types from the Certn check reference.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": false,
+            "type": "string",
+            "description": "The applicant's email address"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "A custom message to add to the invite"
+          },
+          {
+            "key": "input_claims",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "A dictionary of input claims for the case"
+          },
+          {
+            "key": "ordered_by",
+            "optional": true,
+            "type": "string",
+            "description": "The User who is ordering the Case"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "The Group that the Case should belong to"
+          },
+          {
+            "key": "applicant_language",
+            "optional": true,
+            "type": "en-CA | en-US | en-GB | en-AU | fr-CA",
+            "description": "The language the applicant prefers. If this field is omitted and the order is placed from a package that has a language, that package language is used. Otherwise the default is en-US. * `en-CA` - English (Canada) * `en-US` - English (United States) * `en-GB` - English (United Kingdom) * `en-AU` - English (Australia) * `fr-CA` - Français (Canada)"
+          },
+          {
+            "key": "return_invite_link",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ask Certn to use invitation mode. With send_invite_email false, Certn does not send the invitation. The connector omits the temporary invitation URL."
+          },
+          {
+            "key": "send_invite_email",
+            "optional": false,
+            "type": "boolean",
+            "description": "Send an email invitation to the applicant to submit the case"
+          },
+          {
+            "key": "send_report_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send the report to the applicant upon completion. For quickscreen orders, this setting overrides the Check Settings configured in the Client Portal for completion email notifications. For API invite orders, the applicant will receive a copy of the report, unless disabled in the aforementioned completion email notifications settings."
+          },
+          {
+            "key": "check_types_with_arguments",
+            "optional": false,
+            "type": "Record<string, Record<string, any>>",
+            "description": "A dictionary of versioned check types keys ordered, and arguments specific to the check as values"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of tag IDs to attach to the case"
+          },
+          {
+            "key": "bundles",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of bundle IDs to attach to the case"
+          },
+          {
+            "key": "mobile_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional mobile number for SMS notifications to this applicant, in E.164 format."
+          },
+          {
+            "key": "notification_channels",
+            "optional": true,
+            "type": "SMS[] | null",
+            "description": "Channels to use for mobile_number. The allowed value is SMS. When mobile_number is set and this field is omitted, SMS is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.cases.orderPackage",
+      "shortPath": "cases.orderPackage",
+      "description": "Order a billable screening package for one applicant using a package ID from packages.list. Certn handles the invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": false,
+            "type": "string",
+            "description": "The applicant's email address"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "A custom message to add to the invite"
+          },
+          {
+            "key": "input_claims",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "A dictionary of input claims for the case"
+          },
+          {
+            "key": "ordered_by",
+            "optional": true,
+            "type": "string",
+            "description": "The User who is ordering the Case"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "The Group that the Case should belong to"
+          },
+          {
+            "key": "applicant_language",
+            "optional": true,
+            "type": "en-CA | en-US | en-GB | en-AU | fr-CA",
+            "description": "The language the applicant prefers. If this field is omitted and the order is placed from a package that has a language, that package language is used. Otherwise the default is en-US. * `en-CA` - English (Canada) * `en-US` - English (United States) * `en-GB` - English (United Kingdom) * `en-AU` - English (Australia) * `fr-CA` - Français (Canada)"
+          },
+          {
+            "key": "return_invite_link",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ask Certn to use invitation mode. With send_invite_email false, Certn does not send the invitation. The connector omits the temporary invitation URL."
+          },
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "The Package to order the Case from"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.cases.respondToCheck",
+      "shortPath": "cases.respondToCheck",
+      "description": "Submit the documented UK manual identity verification response to a check requiring client action. Use the case and check IDs from cases.get or the webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "check_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "UK_MANUAL_IDENTITY_VERIFICATION_1",
+            "optional": false,
+            "type": "{ identity_manually_verified: boolean, name_of_verifier: string, manual_idv_route_used?: string, manual_idv_document_review_method?: string, manual_idv_not_in_person_reason?: string, manual_idv_option2_not_practical_reason?: string, manual_idv_identity_on_document?: Record<string, any>, documents?: { document_group: string, document_type: string, file_key: string, file_name: string, passport_details?: Record<string, any>, uk_driving_licence_details?: Record<string, any> }[] }",
+            "description": "Respond payload for UK Manual Identity Verification. Set this property to an object containing the fields in body_schema_requirements from the webhook respond step."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | any"
+      }
+    },
+    {
+      "path": "certn.api.cases.setDecision",
+      "shortPath": "cases.setDecision",
+      "description": "Record a screening decision on a case. Supply the decision already made by your organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "decision",
+            "optional": false,
+            "type": "MEETS_CRITERIA | CRITERIA_NOT_MET",
+            "description": "The decision to record on the case. * `MEETS_CRITERIA` - MEETS_CRITERIA * `CRITERIA_NOT_MET` - CRITERIA_NOT_MET"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, decision?: { name?: string | null, label?: string | null } | null }"
+      }
+    },
+    {
+      "path": "certn.api.events.list",
+      "shortPath": "events.list",
+      "description": "Read case and check events. Pass lastProcessedEventId to continue after a saved event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastProcessedEventId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, created?: string | null, event_type?: string | null, object_id?: string | null, object_type?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get file metadata by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, filename?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.files.list",
+      "shortPath": "files.list",
+      "description": "List uploaded file metadata and file IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, filename?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a group, optionally under a parent group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "billing_profile",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "address",
+            "optional": false,
+            "type": "{ country: string, administrative_division_1: string, administrative_division_2?: string | null, locality: string, address_line_1: string, postal_code: string, unit_number: string }"
+          },
+          {
+            "key": "applicant_facing_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "permissible_purpose",
+            "optional": false,
+            "type": "EMPLOYMENT | TENANCY | INVESTING | INSURANCE | LENDING | CONSUMER | LICENSING",
+            "description": "* `EMPLOYMENT` - Employment (HR) * `TENANCY` - Tenancy (PM) * `INVESTING` - Investing * `INSURANCE` - Insurance * `LENDING` - Lending * `CONSUMER` - As directed by consumer * `LICENSING` - Licensing / Registration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.groups.deactivate",
+      "shortPath": "groups.deactivate",
+      "description": "Deactivate a group, changing its availability for future orders.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | any"
+      }
+    },
+    {
+      "path": "certn.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get a group and its account settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, short_id?: string | null, parent_id?: string | null | null, name?: string | null, applicant_facing_name?: string | null, created?: string | null, modified?: string | null, permissible_purpose?: string | null, is_active?: boolean | null, legacy_id?: string | null | null, users?: { id?: string | null, email?: string | null | null, full_name?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List account groups and filter by ID, parent, name or activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, short_id?: string | null, parent_id?: string | null | null, name?: string | null, is_active?: boolean | null, legacy_id?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.groups.listBundles",
+      "shortPath": "groups.listBundles",
+      "description": "List screening bundles available to a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { bundles?: { id?: string | null, title?: Record<string, any> | null, check_types_with_arguments?: Record<string, any> | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Read one invoice using an ID from invoices.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { public_document_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "certn.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "List invoices and filter by billing profile, issue date or status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billingProfileIdIn",
+            "optional": true,
+            "type": "string[]",
+            "description": "Multiple values may be separated by commas."
+          },
+          {
+            "key": "issueDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "issueDateRange",
+            "optional": true,
+            "type": "string[]",
+            "description": "Multiple values may be separated by commas."
+          },
+          {
+            "key": "ordering",
+            "optional": true,
+            "type": "string",
+            "description": "Which field to use when ordering the results."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string[]",
+            "description": "Multiple values may be separated by commas."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, issue_date?: string | null, status?: string | null | null, number?: number | null, posting_period?: string | null, billing_profile?: { id?: string | null, profile_name?: string | null | null } | null, total?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.legacyCases.get",
+      "shortPath": "legacyCases.get",
+      "description": "Get status and metadata for one imported screening case.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, legacy_applicant_id?: string | null, report_id?: string | null, created?: string | null, modified?: string | null, applicant_first_name?: string | null | null, applicant_last_name?: string | null | null, email_address?: string | null | null, status?: string | string | any | null | null | null, report_status?: string | string | any | null | null | null, score?: string | string | any | null | null | null, checks?: string[] | null, co_signers?: any | null | null, co_applicants?: any | null | null, adjudication_status?: string | string | any | null | null | null, listing_data?: any | null | null, comments?: Record<string, any>[] | null | null, team_type?: string | null, tag?: string | null | null, group?: string | null, ordered_by?: string | null | null }"
+      }
+    },
+    {
+      "path": "certn.api.legacyCases.list",
+      "shortPath": "legacyCases.list",
+      "description": "Find imported screening cases in CertnCentric with filters and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adjudicationStatus",
+            "optional": true,
+            "type": "(ARCHIVED | NONE | OFFER_ACCEPTED | OFFER_PENDING | POST_ADVERSE_ACTION | PRE_ADVERSE_ACTION | PROSPECT)[]",
+            "description": "* `NONE` - None * `PROSPECT` - Prospect * `OFFER_PENDING` - Offer Pending * `PRE_ADVERSE_ACTION` - Pre Adverse Action * `POST_ADVERSE_ACTION` - Post Adverse Action * `OFFER_ACCEPTED` - Offer Accepted * `ARCHIVED` - Archived"
+          },
+          {
+            "key": "checks",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "legacyApplicantId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderTimeframeAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderTimeframeBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ordering",
+            "optional": true,
+            "type": "string",
+            "description": "Which field to use when ordering the results."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          },
+          {
+            "key": "reportId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reportStatus",
+            "optional": true,
+            "type": "(ACTION_REQUIRED | ANALYZING | COMPLETE | DISPUTE | IN_PROGRESS | NONE | PARTIAL | SENT | UNRESPONSIVE)[]",
+            "description": "Report generation status from Legacy API-Server * `NONE` - None * `IN_PROGRESS` - In Progress * `ANALYZING` - Analyzing * `PARTIAL` - Partial * `COMPLETE` - Complete * `DISPUTE` - In Dispute * `SENT` - Sent * `ACTION_REQUIRED` - Action Required * `UNRESPONSIVE` - Unresponsive"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "(CLEARED | DIDNOTPASS | FAIL | NA | NONE | PASS | REVIEW | WARN)[]",
+            "description": "* `PASS` - Pass * `WARN` - Warn * `FAIL` - Fail * `CLEARED` - Cleared * `REVIEW` - Review * `NA` - N/A * `DIDNOTPASS` - Did Not Pass * `NONE` - None"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search term."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(ACTION_REQUIRED | APPLICATION_EXPIRED | CANCELLED | COMPLETE | IN_DISPUTE | IN_PROGRESS | WAITING_ON_CANDIDATE)[]",
+            "description": "* `ACTION_REQUIRED` - Action required * `CANCELLED` - Cancelled * `COMPLETE` - Complete * `IN_DISPUTE` - In dispute * `IN_PROGRESS` - In progress * `WAITING_ON_CANDIDATE` - Waiting on candidate * `APPLICATION_EXPIRED` - Application expired"
+          },
+          {
+            "key": "teamType",
+            "optional": true,
+            "type": "HR | PM",
+            "description": "Team type: HR or PM * `HR` - HR * `PM` - PM"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, legacy_applicant_id?: string | null, report_id?: string | null, created?: string | null, modified?: string | null, applicant_first_name?: string | null | null, applicant_last_name?: string | null | null, email_address?: string | null | null, status?: string | string | any | null | null | null, report_status?: string | string | any | null | null | null, score?: string | string | any | null | null | null, checks?: string[] | null, co_signers?: any | null | null, co_applicants?: any | null | null, adjudication_status?: string | string | any | null | null | null, listing_data?: any | null | null, team_type?: string | null, tag?: string | null | null, group?: string | null, ordered_by?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.packages.activate",
+      "shortPath": "packages.activate",
+      "description": "Make a screening package available for future orders.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | any"
+      }
+    },
+    {
+      "path": "certn.api.packages.create",
+      "shortPath": "packages.create",
+      "description": "Create a screening package from defined checks, bundles and tags. Applicant-pay changes who is billed when that package is ordered.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "check_types_with_arguments",
+            "optional": false,
+            "type": "Record<string, Record<string, any>>",
+            "description": "A dictionary of versioned check types keys ordered, and arguments specific to the check as values"
+          },
+          {
+            "key": "tag_names",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "bundles",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of bundle IDs to associate with the package"
+          },
+          {
+            "key": "is_applicant_pay",
+            "optional": true,
+            "type": "boolean",
+            "description": "If True, the package will be marked as applicant pay and all checks must be eligible for applicant pay"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { package_id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.packages.deactivate",
+      "shortPath": "packages.deactivate",
+      "description": "Disable a screening package for future orders.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | any"
+      }
+    },
+    {
+      "path": "certn.api.packages.list",
+      "shortPath": "packages.list",
+      "description": "List screening packages and filter by activity or permissible purpose.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          },
+          {
+            "key": "permissiblePurposes",
+            "optional": true,
+            "type": "(EMPLOYMENT | TENANCY | INVESTING | INSURANCE | LENDING | CONSUMER | LICENSING)[]",
+            "description": "* `EMPLOYMENT` - Employment (HR) * `TENANCY` - Tenancy (PM) * `INVESTING` - Investing * `INSURANCE` - Insurance * `LENDING` - Lending * `CONSUMER` - As directed by consumer * `LICENSING` - Licensing / Registration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, description?: string | null, is_active?: boolean | null, permissible_purposes?: string[] | null, created_by?: string | null | null, checks?: { check_type?: string | null, arguments?: any | null }[] | null, tags?: { id?: string | null, name?: string | null }[] | null, bundles?: { id?: string | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.questionnaires.list",
+      "shortPath": "questionnaires.list",
+      "description": "List the available questionnaire templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, template_type?: string | null, is_default?: boolean | null, is_active?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.reports.getStatus",
+      "shortPath": "reports.getStatus",
+      "description": "Read the status of a generated report using case_report_file_id. View completed reports in Certn.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { status?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a case tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List case tags and filter by ID or name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, created?: string | null, name?: string | null, is_active?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.templates.listCredentialVerifications",
+      "shortPath": "templates.listCredentialVerifications",
+      "description": "List credential verification templates for screening orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, is_active?: boolean | null, created?: string | null, check_arguments?: { minimum?: number | null | null, maximum?: number | null | null, allow_insufficient_with_reason?: boolean | null | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.templates.listCreditReports",
+      "shortPath": "templates.listCreditReports",
+      "description": "List credit report templates for screening orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, is_active?: boolean | null, created?: string | null, check_arguments?: { umbrella_minimum_address_duration_months?: number | null | null, umbrella_address_history_range_months?: number | null | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.templates.listCriminalRecords",
+      "shortPath": "templates.listCriminalRecords",
+      "description": "List criminal record templates for screening orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, is_active?: boolean | null, created?: string | null, check_arguments?: { umbrella_minimum_address_duration_months?: number | null | null, umbrella_address_history_range_months?: number | null | null, maximum_price?: Record<string, number> | null | null, canadian_criminal_preference?: string | any | null | null | null, australian_criminal_preference?: string | any | null | null | null, australian_ncchc_check_type?: string | any | null | null | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.templates.listEmploymentVerifications",
+      "shortPath": "templates.listEmploymentVerifications",
+      "description": "List employment verification templates for screening orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, is_active?: boolean | null, created?: string | null, check_arguments?: { validation_type?: string | any | null | null | null, minimum?: number | null | null, maximum?: number | null | null, years?: number | null | null, notify_when_criteria_unmet?: boolean | null | null, maximum_gap_period_in_days?: number | null | null, gap_threshold_unit?: string | any | null | null | null, minimum_gap_period_months?: number | null | null, minimum_gap_period_days?: number | null | null, gap_verification_type?: string | any | null | null | null, document_collection_mode?: string | any | null | null | null, reference_rule_options?: string | any | null | null | null, fca_firm_reference_number?: string | null | null, digital_verification?: boolean | null | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.templates.listReferences",
+      "shortPath": "templates.listReferences",
+      "description": "List reference check templates for screening orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, name?: string | null, is_active?: boolean | null, created?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create a user or attach an existing user to account groups. Certn sends an invitation by default.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "full_name",
+            "optional": false,
+            "type": "string",
+            "description": "The User's full name as it should appear in the Client Portal."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The User's email address. Used as their Client Portal login and as the destination for the invitation email (unless `send_invite_email` is `false`)."
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "BILLING | MANAGER | CONTRIBUTOR | REQUESTOR",
+            "description": "The Client Portal role assigned to the User. Admin is not an assignable value. Alternatively, the 'Admin' role can be granted from the Client Portal UI. - `BILLING`: View and manage invoices, billing profiles, payments, and export data. Cannot order or manage cases. - `MANAGER`: Manage details within assigned groups, along with additional features such as tag management and check settings. Cannot view or manage groups they are not invited to. - `CONTRIBUTOR`: Order and review cases within assigned groups. Cannot manage user access to groups, view invoices, or make adjudication decisions on other users' cases. - `REQUESTOR`: Initiate checks and track progress without accessing sensitive report data. Can order checks and view case status, but cannot view reports or scores. A reviewer must be assigned to review reports and make the final decision."
+          },
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "string[]",
+            "description": "One or more Group IDs the User will belong to. Retrieve available Group IDs via `GET /api/public/groups/`. At least one Group is required."
+          },
+          {
+            "key": "location_country",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional ISO 3166-1 alpha-2 country code (e.g. `CA`, `GB`, `US`) representing the User's location. Used for region-specific defaults; leave blank or omit to inherit the Account's default."
+          },
+          {
+            "key": "send_invite_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "If `true` (default), the new User receives an invitation email prompting them to verify their address and set their Client Portal password. Set to `false` to suppress the invitation email; the User will be created but cannot sign in to the Client Portal until verified through another flow."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "certn.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get a Certn user and their account role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, created?: string | null, email?: string | null | null, full_name?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, roles?: { id?: string | null, name?: string | null }[] | null, location_country?: string | string | any | null | null | null, is_active?: boolean | null }"
+      }
+    },
+    {
+      "path": "certn.api.users.list",
+      "shortPath": "users.list",
+      "description": "List Certn users and filter by role, email, group or activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "A page number within the paginated result set."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Defaults to 10, maximum 100."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "(ADMIN | BILLING | CONTRIBUTOR | MANAGER | REQUESTOR)[]",
+            "description": "Filter Users by their Client Portal role. Repeat the parameter to filter by multiple roles (e.g. `?role=MANAGER&role=CONTRIBUTOR`). - `ADMIN`: Full access to all functionalities across regions within the account. Can see and manage almost anything. - `BILLING`: View and manage invoices, billing profiles, payments, and export data. Cannot order or manage cases. - `MANAGER`: Manage details within assigned groups, along with additional features such as tag management and check settings. Cannot view or manage groups they are not invited to. - `CONTRIBUTOR`: Order and review cases within assigned groups. Cannot manage user access to groups, view invoices, or make adjudication decisions on other users' cases. - `REQUESTOR`: Initiate checks and track progress without accessing sensitive report data. Can order checks and view case status, but cannot view reports or scores. A reviewer must be assigned to review reports and make the final decision."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { pagination?: { result_count?: number | null, page_count?: number | null, page_size?: number | null, current_page?: number | null, next_page?: number | null | null, previous_page?: number | null | null } | null, results?: { id?: string | null, email?: string | null | null, full_name?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, roles?: { id?: string | null, name?: string | null }[] | null, location_country?: string | string | any | null | null | null, is_active?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "certn.api.users.update",
+      "shortPath": "users.update",
+      "description": "Update a user’s sign-in address, role, group access or activation. Groups replace the existing memberships when supplied.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string",
+            "description": "The User's full name as it should appear in the Client Portal."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The User's email address. Used as their Client Portal login. Changing this updates the address the User signs in with."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "BILLING | MANAGER | CONTRIBUTOR | REQUESTOR",
+            "description": "The Client Portal role assigned to the User. Admin is not an assignable value. Alternatively, the 'Admin' role can be granted from the Client Portal UI. - `BILLING`: View and manage invoices, billing profiles, payments, and export data. Cannot order or manage cases. - `MANAGER`: Manage details within assigned groups, along with additional features such as tag management and check settings. Cannot view or manage groups they are not invited to. - `CONTRIBUTOR`: Order and review cases within assigned groups. Cannot manage user access to groups, view invoices, or make adjudication decisions on other users' cases. - `REQUESTOR`: Initiate checks and track progress without accessing sensitive report data. Can order checks and view case status, but cannot view reports or scores. A reviewer must be assigned to review reports and make the final decision."
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "string[]",
+            "description": "One or more Group IDs the User will belong to. Retrieve available Group IDs via `GET /api/public/groups/`. At least one Group is required when this field is included. Updating the groups attribute overwrites all existing group membership for the specified User."
+          },
+          {
+            "key": "location_country",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional ISO 3166-1 alpha-2 country code (e.g. `CA`, `GB`, `US`) representing the User's location. Used for region-specific defaults; pass blank or null to clear."
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean",
+            "description": "The state of the User's account. When `false`, the User account is deactivated and cannot sign in to the Client Portal. Set to `true` to unblock a previously deactivated User. Omit to leave the current activation state unchanged."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "certn.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "Receive HMAC-signed case, check and report events from Certn.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "case_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "triggered_check",
+            "optional": true,
+            "type": "{ id: string, type: string, status: string }"
+          }
+        ]
+      },
+      "usageExample": "certn({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

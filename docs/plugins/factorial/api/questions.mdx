@@ -1,0 +1,336 @@
+---
+title: "Factorial API: Questions"
+sidebarTitle: "Questions"
+description: "Factorial API reference for Questions: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Creates a Question.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.questions.create({
+	ats_job_posting_id: '1',
+	company_id: '1',
+	label: 'Are you open to relocate?',
+	position: 1,
+	mandatory: true,
+	question_type: 'text',
+	auto_disqualify: false,
+	options: [{ text: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ats_job_posting_id` | `string` | Yes | job posting identifier. |
+| `company_id` | `string` | Yes | company identifier, refers to /core/me endpoint. |
+| `label` | `string` | Yes | text of the question. |
+| `position` | `number` | Yes | position of the question in the list. |
+| `mandatory` | `boolean` | No | is the question mandatory or not |
+| `question_type` | `text \| long_text \| single_choice \| multiple_choice \| file` | Yes | type of the question. |
+| `auto_disqualify` | `boolean` | No | if the question autodisqualifies the candidate depending on it's response. |
+| `options` | `object[]` | No | options for the question. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  text: string,
+  disqualifies?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  ats_job_posting_id?: string | null,
+  label?: string | null,
+  position?: number | null,
+  mandatory?: boolean | null,
+  auto_disqualify?: boolean | null,
+  question_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  options?: {
+    text?: string | null,
+    disqualifies?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`questions.delete`
+
+Deletes a Question.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.questions.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | identifier of the question |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  ats_job_posting_id?: string | null,
+  label?: string | null,
+  position?: number | null,
+  mandatory?: boolean | null,
+  auto_disqualify?: boolean | null,
+  question_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  options?: {
+    text?: string | null,
+    disqualifies?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`questions.get`
+
+Reads a single Question.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.questions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | identifiers of the questions |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  ats_job_posting_id?: string | null,
+  label?: string | null,
+  position?: number | null,
+  mandatory?: boolean | null,
+  auto_disqualify?: boolean | null,
+  question_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  options?: {
+    text?: string | null,
+    disqualifies?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`questions.list`
+
+Reads all Questions. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.questions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | identifiers of the questions |
+| `ats_job_posting_ids` | `string[]` | No | identifiers of the related job postings |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    ats_job_posting_id?: string | null,
+    label?: string | null,
+    position?: number | null,
+    mandatory?: boolean | null,
+    auto_disqualify?: boolean | null,
+    question_type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    options?: {
+      text?: string | null,
+      disqualifies?: boolean | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`questions.update`
+
+Updates a Question.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.questions.update({
+	id: '1',
+	label: 'Are you open to relocate?',
+	position: 1,
+	mandatory: true,
+	auto_disqualify: false,
+	options: [{ text: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | identifier of the question |
+| `label` | `string` | No | text of the question |
+| `position` | `number` | No | position of the question in the list |
+| `mandatory` | `boolean` | No | is the question mandatory or not |
+| `auto_disqualify` | `boolean` | No | if the question autodisqualifies the candidate depending on it's response. |
+| `options` | `object[]` | No | options for the question. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  text: string,
+  disqualifies?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  ats_job_posting_id?: string | null,
+  label?: string | null,
+  position?: number | null,
+  mandatory?: boolean | null,
+  auto_disqualify?: boolean | null,
+  question_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  options?: {
+    text?: string | null,
+    disqualifies?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

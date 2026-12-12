@@ -1,0 +1,140 @@
+---
+title: "HitPay plugin"
+sidebarTitle: "Overview"
+description: "Manage HitPay payment requests, refunds, subscriptions, payouts, bank transfers, bills and products."
+---
+
+Use **HitPay** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a business API key from the matching HitPay environment. Financial actions and outbound messages are marked destructive. Configure a permission policy that requires approval before enabling these calls. Register a webhook endpoint and use its individual signing salt.
+Store environment for each account when it uses sandbox. For self-hosted webhooks store webhook_signature and webhook_business_id. The handler uses the body’s business_id to route deliveries. For events with no business identifier, bind the callback URL to its tenant using processWebhook. Hub delivery requires Hub support.
+
+**What you get:**
+
+- 111 typed API operations
+- 19 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hitpay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hitpay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hitpay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hitpay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hitpay } from '@corsair-dev/hitpay';
+
+export const corsair = createCorsair({
+	plugins: [
+		hitpay(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the HitPay API key before the first call: `pnpm corsair setup --plugin=hitpay --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+hitpay()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hitpay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the payment account status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hitpay.api.account.getStatus({});
+```
+
+
+**Create a hosted payment request**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hitpay.api.paymentRequests.create({ amount: 10, currency: 'SGD', purpose: 'Order 1002' });
+```
+
+
+See the full list on the [API](/plugins/hitpay/api) page.
+
+## Webhooks
+
+This plugin registers **19** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hitpay/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hitpay/api">
+    Every `hitpay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hitpay/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

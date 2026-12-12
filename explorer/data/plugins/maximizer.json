@@ -1,0 +1,896 @@
+{
+  "id": "maximizer",
+  "displayName": "Maximizer",
+  "description": "Manage Maximizer CRM records, workflow starts, and workspace webhook subscriptions.",
+  "npmPackageName": "@corsair-dev/maximizer",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "workspace_id",
+        "webhook_secret"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "workspace_id",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "maximizer.api.accounts.configuration",
+      "shortPath": "accounts.configuration",
+      "description": "Read the fiscal year and corporate currency configuration for the connected account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Configuration",
+            "optional": true,
+            "type": "{ SystemOption?: { FiscalYearStartMonth?: number, MultiCurrencyEnabled?: number, CorporateCurrency?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.accounts.session",
+      "shortPath": "accounts.session",
+      "description": "Read the current address book and user, including the WorkspaceId used for webhook delivery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "AddressBook",
+            "optional": true,
+            "type": "{ Udbid?: number, Database?: number, DisplayValue?: number, WorkspaceId?: number }"
+          },
+          {
+            "key": "User",
+            "optional": true,
+            "type": "{ Key?: { Value?: number, Uid?: number }, DisplayName?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.accounts.system",
+      "shortPath": "accounts.system",
+      "description": "Get system information from the current Octopus Cloud instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.accounts.verifyToken",
+      "shortPath": "accounts.verifyToken",
+      "description": "Verify that the configured Octopus access token is still valid. The vendor returns 401 for an invalid or expired token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.accounts.versions",
+      "shortPath": "accounts.versions",
+      "description": "Read current and supported object versions to select compatible Octopus requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Current",
+            "optional": true,
+            "type": "{ DisplayValue?: number, Major?: number, Minor?: number, Beta?: number }"
+          },
+          {
+            "key": "Supported",
+            "optional": true,
+            "type": "{ DisplayValue?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.objects.create",
+      "shortPath": "objects.create",
+      "description": "Create a record for a documented CRM entity. Use the Read endpoint to look up field options before inserting records with required setup keys.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "AbEntry | Address | Appointment | Campaign | CampaignSubscriber | Case | CurrencyRate | Document | DocumentLibrary | FavoriteList | Folder | InteractionLog | KeyFieldDefinition | KeyFieldList | Lead | Note | Opportunity | ProcessSetup | ProcessStageSetup | RelatedEntry | SalesProcessSetup | SalesStageSetup | SalesTeam | Task | Territory | Workflow | WorkflowAction | WorkflowStage | WorkflowTaskTemplate"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ Key?: string | null }"
+          },
+          {
+            "key": "Compatibility",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "Globalization",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.objects.delete",
+      "shortPath": "objects.delete",
+      "description": "Permanently delete the specified record using its opaque Maximizer key. Use a read operation to identify the correct entry first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "AbEntry | Address | Appointment | Campaign | CampaignSubscriber | Case | ColumnSetup | CurrencyRate | Document | DocumentLibrary | FavoriteList | Folder | InteractionLog | KeyFieldDefinition | KeyFieldList | Lead | Note | Opportunity | ProcessSetup | ProcessStageSetup | RelatedEntry | SalesProcessSetup | SalesTeam | Task | Territory | Workflow | WorkflowAction | WorkflowStage | WorkflowTaskTemplate"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Compatibility",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "Configuration",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.objects.read",
+      "shortPath": "objects.read",
+      "description": "Read one CRM object type with an optional field projection, selection criteria, grouping, ordering, metadata, or field options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "AbEntry | Activity | Address | Appointment | Campaign | CampaignSubscriber | Case | ColumnSetup | CurrencyRate | Document | DocumentLibrary | FavoriteList | Folder | Interaction | InteractionLog | KeyFieldDefinition | KeyFieldList | Lead | Note | Opportunity | ProcessSetup | ProcessStageSetup | RelatedEntry | SalesProcessSetup | SalesStage | SalesStageSetup | SalesTeam | Schema | Task | Territory | User | Workflow | WorkflowAction | WorkflowInstance | WorkflowStage | WorkflowTaskTemplate"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ Scope?: {}, Criteria?: {}, GroupBy?: {}, OrderBy?: {}, Metadata?: {}, FieldOptions?: {}, Data?: {} }"
+          },
+          {
+            "key": "Compatibility",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "Configuration",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.objects.update",
+      "shortPath": "objects.update",
+      "description": "Update an existing CRM record by providing its opaque key and the fields to change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "AbEntry | Address | Appointment | Campaign | Case | ColumnSetup | CurrencyRate | DocumentLibrary | FavoriteList | Folder | InteractionLog | KeyFieldDefinition | KeyFieldList | Lead | Note | Opportunity | ProcessSetup | ProcessStageSetup | RelatedEntry | SalesProcessSetup | SalesStageSetup | SalesTeam | Task | Territory | Workflow | WorkflowAction | WorkflowStage | WorkflowTaskTemplate"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ Key: string }"
+          },
+          {
+            "key": "Compatibility",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.objects.validate",
+      "shortPath": "objects.validate",
+      "description": "Validate required fields on an opportunity or task before creating or updating it. The vendor returns data and validation details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "Opportunity | Task"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "Compatibility",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookSubscriptions.addRecipient",
+      "shortPath": "webhookSubscriptions.addRecipient",
+      "description": "Add a recipient to a subscription in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SubscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Recipient",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookSubscriptions.create",
+      "shortPath": "webhookSubscriptions.create",
+      "description": "Combination of TargetId + Entity + Op must be unique. Filter operators: Operators applied to field values Supported field types: string, bool, int, float Syntax: \"field-name\": { \"operator\": \"field-value\" } $EQ => equal $NE => not equal $GT => greater than $GE => greater than or equal $LT => lower than $LE => lower than or equal $IN => in (list of values) $NIN => not in (list of values) $LIKE => like (with % as the only possible wildcard) $NLIKE => not like (with % as the only possible wildcard) Operators applied to field names Syntax: \"operator\": \"field-name\" $EXISTS => field exists in either Original or New data sections $NEXISTS => field does not exist in both Original and New data sections Note about User Defined Fields (UDFs): In the Maximizer CRM, UDFs can be referred to by using three different notations: Udf/$TYPEID(xx) => xx represents an unique integer identifier of the Udf field Udf/$NAME(nn) => nn represents the name of the Udf field Udf/$TAG(tt) => tt represents the tag of the Udf field (for internal use only) As for events, the UDFs are always generated with the default Udf/$TYPEID notation. This means we cannot use the other notations to create filters for events containing UDFs, as they won't be represented that way in the event and there will be no match. If you want to create a filter for a UDF, you must use the Udf/$TYPEID notation. To find out the actual TypeId for the UDF you want to filter, you can use Octopus API to read the object definition using the Metadata/Schema search. Please refer to the Developer Portal for more details on how to use the Octopus API for this purpose.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Entity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "TargetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Recipients",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "Filter",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ Item?: { SubscriptionId?: string | null, Entity?: string | null | null, Op?: string | null | null, TargetId?: string | null, Recipients?: string[] | null | null, Filter?: any[] | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookSubscriptions.delete",
+      "shortPath": "webhookSubscriptions.delete",
+      "description": "Delete a subscription in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SubscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookSubscriptions.list",
+      "shortPath": "webhookSubscriptions.list",
+      "description": "Get list of subscriptions in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TargetId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional filter by Target Id"
+          },
+          {
+            "key": "Entity",
+            "optional": true,
+            "type": "string",
+            "description": "Optional filter by Entity"
+          },
+          {
+            "key": "Op",
+            "optional": true,
+            "type": "string",
+            "description": "Optional filter by Operation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ Items?: { SubscriptionId?: string | null, Entity?: string | null | null, Op?: string | null | null, TargetId?: string | null, Recipients?: string[] | null | null, Filter?: any[] | null | null }[] | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookSubscriptions.removeRecipient",
+      "shortPath": "webhookSubscriptions.removeRecipient",
+      "description": "Delete a recipient from a subscription in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SubscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Recipient",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookSubscriptions.update",
+      "shortPath": "webhookSubscriptions.update",
+      "description": "Combination of TargetId + Entity + Op must be unique. Filter operators: Operators applied to field values Supported field types: string, bool, int, float Syntax: \"field-name\": { \"operator\": \"field-value\" } $EQ => equal $NE => not equal $GT => greater than $GE => greater than or equal $LT => lower than $LE => lower than or equal $IN => in (list of values) $NIN => not in (list of values) $LIKE => like (with % as the only possible wildcard) $NLIKE => not like (with % as the only possible wildcard) Operators applied to field names Syntax: \"operator\": \"field-name\" $EXISTS => field exists in either Original or New data sections $NEXISTS => field does not exist in both Original and New data sections Note about User Defined Fields (UDFs): In the Maximizer CRM, UDFs can be referred to by using three different notations: Udf/$TYPEID(xx) => xx represents an unique integer identifier of the Udf field Udf/$NAME(nn) => nn represents the name of the Udf field Udf/$TAG(tt) => tt represents the tag of the Udf field (for internal use only) As for events, the UDFs are always generated with the default Udf/$TYPEID notation. This means we cannot use the other notations to create filters for events containing UDFs, as they won't be represented that way in the event and there will be no match. If you want to create a filter for a UDF, you must use the Udf/$TYPEID notation. To find out the actual TypeId for the UDF you want to filter, you can use Octopus API to read the object definition using the Metadata/Schema search. Please refer to the Developer Portal for more details on how to use the Octopus API for this purpose.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SubscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Entity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "TargetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Recipients",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "Filter",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ Item?: { SubscriptionId?: string | null, Entity?: string | null | null, Op?: string | null | null, TargetId?: string | null, Recipients?: string[] | null | null, Filter?: any[] | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookTargets.create",
+      "shortPath": "webhookTargets.create",
+      "description": "Create a target in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Endpoint",
+            "optional": false,
+            "type": "{ Url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ Item?: { TargetId?: string | null, Name?: string | null | null, Enabled?: boolean | null, Endpoint?: { Url?: string | null | null, Headers?: { Key?: string | null | null, Value?: string | null | null }[] | null | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookTargets.delete",
+      "shortPath": "webhookTargets.delete",
+      "description": "Delete an existing target in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TargetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookTargets.disable",
+      "shortPath": "webhookTargets.disable",
+      "description": "Disable a target in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TargetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookTargets.enable",
+      "shortPath": "webhookTargets.enable",
+      "description": "Enable a target in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TargetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Maximizer accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookTargets.list",
+      "shortPath": "webhookTargets.list",
+      "description": "Get list of targets in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string",
+            "description": "Optional filter by Target name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ Items?: { TargetId?: string | null, Name?: string | null | null, Enabled?: boolean | null, Endpoint?: { Url?: string | null | null, Headers?: { Key?: string | null | null, Value?: string | null | null }[] | null | null } | null }[] | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.webhookTargets.update",
+      "shortPath": "webhookTargets.update",
+      "description": "Update an existing target in the connected Maximizer workspace using an administrator credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TargetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Endpoint",
+            "optional": false,
+            "type": "{ Url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ Item?: { TargetId?: string | null, Name?: string | null | null, Enabled?: boolean | null, Endpoint?: { Url?: string | null | null, Headers?: { Key?: string | null | null, Value?: string | null | null }[] | null | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maximizer.api.workflows.start",
+      "shortPath": "workflows.start",
+      "description": "Start the selected workflow on a parent address-book entry and create its first tasks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ParentKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "WithKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Msg",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "maximizer.webhooks.addressBook.changed",
+      "shortPath": "addressBook.changed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ id: string, workspaceid: string, timestamp: string, entity: string, data: { op: string, version: string | number, original?: {} | null, new?: {} | null } }",
+      "usageExample": "maximizer({\n    webhookHooks: {\n        addressBook: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "maximizer.webhooks.addressBook.exported",
+      "shortPath": "addressBook.exported",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ id: string, workspaceid: string, timestamp: string, entity: string, data: { op: string, version: string | number, original?: {} | null, new?: {} | null } }",
+      "usageExample": "maximizer({\n    webhookHooks: {\n        addressBook: {\n            exported: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "maximizer.webhooks.leads.changed",
+      "shortPath": "leads.changed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ id: string, workspaceid: string, timestamp: string, entity: string, data: { op: string, version: string | number, original?: {} | null, new?: {} | null } }",
+      "usageExample": "maximizer({\n    webhookHooks: {\n        leads: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "maximizer.webhooks.opportunities.changed",
+      "shortPath": "opportunities.changed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ id: string, workspaceid: string, timestamp: string, entity: string, data: { op: string, version: string | number, original?: {} | null, new?: {} | null } }",
+      "usageExample": "maximizer({\n    webhookHooks: {\n        opportunities: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

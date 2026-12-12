@@ -1,0 +1,841 @@
+{
+  "id": "jamf",
+  "displayName": "Jamf Pro",
+  "description": "Inspect Apple device inventory and manage buildings, categories and departments in Jamf Pro.",
+  "npmPackageName": "@corsair-dev/jamf",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 25,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "instance_url",
+        "client_id",
+        "client_secret",
+        "webhook_name",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "jamf.api.buildings.create",
+      "shortPath": "buildings.create",
+      "description": "Add a building record and return its Jamf Pro record ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "streetAddress1",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "streetAddress2",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stateProvince",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zipPostalCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "jamf.api.buildings.delete",
+      "shortPath": "buildings.delete",
+      "description": "Remove the specified building record from Jamf Pro.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of building record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jamf.api.buildings.deleteMany",
+      "shortPath": "buildings.deleteMany",
+      "description": "Remove only the listed buildings using their Jamf Pro record IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jamf.api.buildings.get",
+      "shortPath": "buildings.get",
+      "description": "Read the building record with the supplied Jamf Pro record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of building record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, streetAddress1?: string | null | null, streetAddress2?: string | null | null, city?: string | null | null, stateProvince?: string | null | null, zipPostalCode?: string | null | null, country?: string | null | null }"
+      }
+    },
+    {
+      "path": "jamf.api.buildings.list",
+      "shortPath": "buildings.list",
+      "description": "Find buildings with a zero-based page, sort order and optional RSQL filter. The response includes totalCount and results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page-size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Query in the RSQL format, allowing to filter buildings collection. Default filter is empty query - returning all results for the requested page. Fields allowed in the query: name, streetAddress1, streetAddress2, city, stateProvince, zipPostalCode, country. This param can be combined with paging and sorting. Example: filter=city==\"Chicago\" and name==\"*build*\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { totalCount?: number | null, results?: { id?: string | null, name?: string | null, streetAddress1?: string | null | null, streetAddress2?: string | null | null, city?: string | null | null, stateProvince?: string | null | null, zipPostalCode?: string | null | null, country?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "jamf.api.buildings.update",
+      "shortPath": "buildings.update",
+      "description": "Replace the editable fields of the building with the supplied values.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of building record"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "streetAddress1",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "streetAddress2",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stateProvince",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zipPostalCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, streetAddress1?: string | null | null, streetAddress2?: string | null | null, city?: string | null | null, stateProvince?: string | null | null, zipPostalCode?: string | null | null, country?: string | null | null }"
+      }
+    },
+    {
+      "path": "jamf.api.categories.create",
+      "shortPath": "categories.create",
+      "description": "Add a category record and return its Jamf Pro record ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "jamf.api.categories.delete",
+      "shortPath": "categories.delete",
+      "description": "Remove the specified category record from Jamf Pro.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of category record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jamf.api.categories.deleteMany",
+      "shortPath": "categories.deleteMany",
+      "description": "Remove only the listed categories using their Jamf Pro record IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jamf.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Read the category record with the supplied Jamf Pro record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of category record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, priority?: number | null }"
+      }
+    },
+    {
+      "path": "jamf.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "Find categories with a zero-based page, sort order and optional RSQL filter. The response includes totalCount and results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page-size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Query in the RSQL format, allowing to filter categories collection. Default filter is empty query - returning all results for the requested page. Fields allowed in the query: name, priority. This param can be combined with paging and sorting. Example: filter=name==\"Apps*\" and priority>=5"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { totalCount?: number | null, results?: { id?: string | null, name?: string | null, priority?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "jamf.api.categories.update",
+      "shortPath": "categories.update",
+      "description": "Replace the editable fields of the category with the supplied values.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of category record"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, priority?: number | null }"
+      }
+    },
+    {
+      "path": "jamf.api.computers.get",
+      "shortPath": "computers.get",
+      "description": "Read a computer's inventory record. The General section is used by default. Hardware, Operating System, Security and Group Memberships are also available.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of computer record"
+          },
+          {
+            "key": "section",
+            "optional": true,
+            "type": "(GENERAL | HARDWARE | SECURITY | OPERATING_SYSTEM | GROUP_MEMBERSHIPS)[]",
+            "description": "section of computer details, if not specified, General section data is returned. Multiple section parameters are supported, e.g. section=general&amp;section=hardware"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, general?: { name?: string | null, jamfBinaryVersion?: string | null, platform?: string | null, supervised?: boolean | null, mdmCapable?: { capable?: boolean | null } | null, reportDate?: string | null, site?: { id?: string | null, name?: string | null } | null, enrolledViaAutomatedDeviceEnrollment?: boolean | null, userApprovedMdm?: boolean | null } | null, hardware?: { make?: string | null, model?: string | null, modelIdentifier?: string | null, processorSpeedMhz?: number | null, processorCount?: number | null, coreCount?: number | null, processorType?: string | null, processorArchitecture?: string | null, totalRamMegabytes?: number | null } | null, security?: { sipStatus?: string | null, gatekeeperStatus?: string | null, xprotectVersion?: string | null, autoLoginDisabled?: boolean | null, remoteDesktopEnabled?: boolean | null, activationLockEnabled?: boolean | null, firewallEnabled?: boolean | null, secureBootLevel?: string | null } | null, operatingSystem?: { name?: string | null, version?: string | null, build?: string | null, supplementalBuildVersion?: string | null, rapidSecurityResponse?: string | null, activeDirectoryStatus?: string | null, fileVault2Status?: string | null, softwareUpdateDeviceId?: string | null, extensionAttributes?: { definitionId?: string | null, name?: string | null, description?: string | null | null, enabled?: boolean | null, multiValue?: boolean | null, values?: string[] | null | null, dataType?: string | null | null, options?: string[] | null | null, inputType?: string | null | null }[] | null } | null, groupMemberships?: { groupId?: string | null, groupName?: string | null, groupDescription?: string | null, smartGroup?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "jamf.api.computers.list",
+      "shortPath": "computers.list",
+      "description": "List computer inventory by zero-based page. Request General, Hardware, Operating System, Security or Group Memberships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section",
+            "optional": true,
+            "type": "(GENERAL | HARDWARE | SECURITY | OPERATING_SYSTEM | GROUP_MEMBERSHIPS)[]",
+            "description": "section of computer details, if not specified, General section data is returned. Multiple section parameters are supported, e.g. section=GENERAL&amp;section=HARDWARE"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page-size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { totalCount?: number | null, results?: { id?: string | null, general?: { name?: string | null, jamfBinaryVersion?: string | null, platform?: string | null, supervised?: boolean | null, mdmCapable?: { capable?: boolean | null } | null, reportDate?: string | null, site?: { id?: string | null, name?: string | null } | null, enrolledViaAutomatedDeviceEnrollment?: boolean | null, userApprovedMdm?: boolean | null } | null, hardware?: { make?: string | null, model?: string | null, modelIdentifier?: string | null, processorSpeedMhz?: number | null, processorCount?: number | null, coreCount?: number | null, processorType?: string | null, processorArchitecture?: string | null, totalRamMegabytes?: number | null } | null, security?: { sipStatus?: string | null, gatekeeperStatus?: string | null, xprotectVersion?: string | null, autoLoginDisabled?: boolean | null, remoteDesktopEnabled?: boolean | null, activationLockEnabled?: boolean | null, firewallEnabled?: boolean | null, secureBootLevel?: string | null } | null, operatingSystem?: { name?: string | null, version?: string | null, build?: string | null, supplementalBuildVersion?: string | null, rapidSecurityResponse?: string | null, activeDirectoryStatus?: string | null, fileVault2Status?: string | null, softwareUpdateDeviceId?: string | null, extensionAttributes?: { definitionId?: string | null, name?: string | null, description?: string | null | null, enabled?: boolean | null, multiValue?: boolean | null, values?: string[] | null | null, dataType?: string | null | null, options?: string[] | null | null, inputType?: string | null | null }[] | null } | null, groupMemberships?: { groupId?: string | null, groupName?: string | null, groupDescription?: string | null, smartGroup?: boolean | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "jamf.api.departments.create",
+      "shortPath": "departments.create",
+      "description": "Add a department record and return its Jamf Pro record ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "jamf.api.departments.delete",
+      "shortPath": "departments.delete",
+      "description": "Remove the specified department record from Jamf Pro.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of department record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jamf.api.departments.deleteMany",
+      "shortPath": "departments.deleteMany",
+      "description": "Remove only the listed departments using their Jamf Pro record IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jamf.api.departments.get",
+      "shortPath": "departments.get",
+      "description": "Read the department record with the supplied Jamf Pro record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of department record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "jamf.api.departments.list",
+      "shortPath": "departments.list",
+      "description": "Find departments with a zero-based page, sort order and optional RSQL filter. The response includes totalCount and results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page-size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Query in the RSQL format, allowing to filter department collection. Default filter is empty query - returning all results for the requested page. Fields allowed in the query: id, name. Example: name==\"*department*\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { totalCount?: number | null, results?: { id?: string | null, name?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "jamf.api.departments.update",
+      "shortPath": "departments.update",
+      "description": "Replace the editable fields of the department with the supplied values.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of department record"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "jamf.api.inventory.getStatistics",
+      "shortPath": "inventory.getStatistics",
+      "description": "Return managed and unmanaged totals for computers and mobile devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { managedComputers?: number | null, unmanagedComputers?: number | null, managedDevices?: number | null, unmanagedDevices?: number | null }"
+      }
+    },
+    {
+      "path": "jamf.api.mobileDevices.get",
+      "shortPath": "mobileDevices.get",
+      "description": "Read a mobile-device inventory summary by its Jamf Pro record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "instance id of mobile device record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, model?: string | null, modelIdentifier?: string | null, type?: string | null, softwareUpdateDeviceId?: string | null }"
+      }
+    },
+    {
+      "path": "jamf.api.mobileDevices.list",
+      "shortPath": "mobileDevices.list",
+      "description": "List mobile-device inventory summaries by zero-based page. Responses include totalCount for paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page-size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { totalCount?: number | null, results?: { id?: string | null, name?: string | null, model?: string | null, modelIdentifier?: string | null, type?: string | null, softwareUpdateDeviceId?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "jamf.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List the sites defined in the connected Jamf Pro instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, divisionId?: string | null | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "jamf.api.version.get",
+      "shortPath": "version.get",
+      "description": "Read the installed Jamf Pro version from the connected instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { version?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "jamf.webhooks.inventory.computerAdded",
+      "shortPath": "inventory.computerAdded",
+      "description": "A computer was enrolled in Jamf Pro.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: number, name: string, eventTimestamp: number, webhookEvent: ComputerAdded | ComputerInventoryCompleted | MobileDeviceEnrolled | MobileDeviceInventoryCompleted }"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ jssID?: number, deviceName?: string, model?: string, osVersion?: string, computer?: { jssID?: number, deviceName?: string, model?: string, osVersion?: string } }"
+          }
+        ]
+      },
+      "usageExample": "jamf({\n    webhookHooks: {\n        inventory: {\n            computerAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jamf.webhooks.inventory.computerInventoryCompleted",
+      "shortPath": "inventory.computerInventoryCompleted",
+      "description": "Jamf Pro completed a computer inventory update.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: number, name: string, eventTimestamp: number, webhookEvent: ComputerAdded | ComputerInventoryCompleted | MobileDeviceEnrolled | MobileDeviceInventoryCompleted }"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ jssID?: number, deviceName?: string, model?: string, osVersion?: string, computer?: { jssID?: number, deviceName?: string, model?: string, osVersion?: string } }"
+          }
+        ]
+      },
+      "usageExample": "jamf({\n    webhookHooks: {\n        inventory: {\n            computerInventoryCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jamf.webhooks.inventory.mobileDeviceEnrolled",
+      "shortPath": "inventory.mobileDeviceEnrolled",
+      "description": "A mobile device was enrolled in Jamf Pro.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: number, name: string, eventTimestamp: number, webhookEvent: ComputerAdded | ComputerInventoryCompleted | MobileDeviceEnrolled | MobileDeviceInventoryCompleted }"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ jssID?: number, deviceName?: string, model?: string, osVersion?: string, computer?: { jssID?: number, deviceName?: string, model?: string, osVersion?: string } }"
+          }
+        ]
+      },
+      "usageExample": "jamf({\n    webhookHooks: {\n        inventory: {\n            mobileDeviceEnrolled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jamf.webhooks.inventory.mobileDeviceInventoryCompleted",
+      "shortPath": "inventory.mobileDeviceInventoryCompleted",
+      "description": "Jamf Pro completed a mobile device inventory update.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: number, name: string, eventTimestamp: number, webhookEvent: ComputerAdded | ComputerInventoryCompleted | MobileDeviceEnrolled | MobileDeviceInventoryCompleted }"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ jssID?: number, deviceName?: string, model?: string, osVersion?: string, computer?: { jssID?: number, deviceName?: string, model?: string, osVersion?: string } }"
+          }
+        ]
+      },
+      "usageExample": "jamf({\n    webhookHooks: {\n        inventory: {\n            mobileDeviceInventoryCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

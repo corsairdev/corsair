@@ -1,0 +1,305 @@
+---
+title: "Pendo API: Feedback"
+sidebarTitle: "Feedback"
+description: "Pendo API reference for Feedback: 4 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`feedback.create`
+
+This endpoint allows you to create new feedback.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.feedback.create({
+	accountId: 'mock-accountId',
+	title: 'Export filters',
+	appIds: [1],
+	importance: -1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | Yes | — |
+| `importance` | `-1 \| 1 \| 2` | Yes | — |
+| `appIds` | `number[]` | Yes | — |
+| `description` | `string` | No | — |
+| `productAreas` | `string[]` | No | — |
+| `labels` | `object[]` | No | — |
+| `linksData` | `object[]` | No | — |
+| `createdBy` | `string` | No | — |
+| `createdById` | `string` | No | — |
+| `createdAt` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  name: string,
+  category?: string,
+  categoryName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="linksData full type">
+
+```text
+{
+  title?: string,
+  linkUrl: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  accountId?: string | null,
+  visitorId?: string | null,
+  title?: string | null,
+  description?: string | null,
+  appIds?: number[] | null,
+  labels?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null
+  }[] | null,
+  importance?: number | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  productAreas?: string[] | null,
+  linksData?: {
+    title?: string | null,
+    linkUrl?: string | null
+  }[] | null,
+  createdById?: string | null,
+  createdAt?: number | null,
+  lastUpdatedById?: string | null,
+  lastUpdatedAt?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`feedback.delete`
+
+This endpoint deletes up to 10 feedback items by their IDs. ID values can be pulled from the URL when viewing the feedback item in the UI or in bulk using the vocitems aggregation source documented below.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.feedback.delete({
+	ids: ['mock-ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getOptions
+
+`feedback.getOptions`
+
+This endpoint returns a list of options required for submitting feedback.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.feedback.getOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  labels?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null
+  }[] | null,
+  apps?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  productAreas?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  importance?: {
+    value?: number | null,
+    name?: string | null
+  }[] | null,
+  ideaStatuses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  feedbackStatuses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`feedback.update`
+
+This endpoint allows you to update an existing feedback request. Supplying labels, product areas, or links replaces that entire list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.feedback.update({ id: 'mock-id', title: 'Revised feedback title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `importance` | `-1 \| 1 \| 2` | No | — |
+| `appIds` | `number[]` | No | — |
+| `description` | `string` | No | — |
+| `productAreas` | `string[]` | No | — |
+| `labels` | `object[]` | No | — |
+| `linksData` | `object[]` | No | — |
+| `createdBy` | `string` | No | — |
+| `createdById` | `string` | No | — |
+| `createdAt` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  name: string,
+  category?: string,
+  categoryName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="linksData full type">
+
+```text
+{
+  title?: string,
+  linkUrl: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  accountId?: string | null,
+  visitorId?: string | null,
+  title?: string | null,
+  description?: string | null,
+  appIds?: number[] | null,
+  labels?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null
+  }[] | null,
+  importance?: number | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  productAreas?: string[] | null,
+  linksData?: {
+    title?: string | null,
+    linkUrl?: string | null
+  }[] | null,
+  createdById?: string | null,
+  createdAt?: number | null,
+  lastUpdatedById?: string | null,
+  lastUpdatedAt?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,245 @@
+---
+title: "Frame.io API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Frame.io API reference for Webhook Subscriptions: 4 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.webhookSubscriptions.delete({ account_id: '7374f627-72b9-4f3a-ab08-789ab2024726', webhook_id: '9fd48890-11ae-4eec-892c-46b3f4e2875d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `webhook_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Show webhook details. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.webhookSubscriptions.get({ account_id: '65de6607-3406-4f58-86db-3adc4ada9098', webhook_id: 'b36ed1fb-868c-4894-8e06-0e15886ec5d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `webhook_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `creator` | No | Include query parameter for webhooks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | string | null,
+  created_at?: string | null,
+  events?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  workspace_id?: string | null | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List webhooks for the given workspace. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.webhookSubscriptions.list({ account_id: '3e38812c-cf44-473f-8a9e-6477a5f48c9e', workspace_id: '0ab49733-764c-4b35-9801-db4fa5540c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `creator` | No | Include query parameter for webhooks |
+| `sort` | `name_asc \| created_at_asc \| name_desc \| created_at_desc` | No | Sort webhooks by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | string | null,
+  created_at?: string | null,
+  events?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  workspace_id?: string | null | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Update webhook details. Rate Limits: 10 calls per 1.00 minute(s) per account_user Changes the URL or delivery settings for future workspace events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.webhookSubscriptions.update({
+	data: {
+		active: true,
+		events: ['file.created', 'file.deleted', 'file.ready', 'file.updated', 'file.upload.completed', 'file.versioned', 'file.copied', 'folder.created', 'folder.deleted', 'folder.updated', 'folder.copied', 'comment.completed', 'comment.created', 'comment.deleted', 'comment.uncompleted', 'comment.updated', 'customfield.created', 'customfield.updated', 'customfield.deleted', 'metadata.value.updated', 'project.created', 'project.deleted', 'project.updated', 'collection.created', 'collection.updated', 'collection.deleted', 'share.created', 'share.updated', 'share.deleted', 'share.viewed'],
+		name: 'Updated Webhook',
+		url: 'https://url.example.com',
+	},
+	account_id: '5c0b47db-b1aa-4e69-a75c-f9f0ede4ed1e',
+	webhook_id: '9c4ae560-8f6f-4045-bcd3-a9100b69d939',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `webhook_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  events?: string[],
+  name?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | string | null,
+  created_at?: string | null,
+  events?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  workspace_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

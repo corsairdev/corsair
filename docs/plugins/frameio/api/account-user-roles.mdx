@@ -1,0 +1,133 @@
+---
+title: "Frame.io API: Account User Roles"
+sidebarTitle: "Account User Roles"
+description: "Frame.io API reference for Account User Roles: 2 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`accountUserRoles.list`
+
+List user roles for a given account. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.accountUserRoles.list({ account_id: '096261ab-8ca1-4eb0-afa5-22d5de79dde5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include_deactivated` | `boolean` | No | Supports including deactivated users in the response. Default is false. |
+| `sort` | `role_asc \| role_desc \| name_asc \| name_desc \| email_asc \| email_desc` | No | Sort account users by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Account User Roles |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role?: string | null | null,
+  user?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accountUserRoles.update`
+
+Update user role for the account. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.accountUserRoles.update({
+	data: { role: 'admin' },
+	account_id: 'a640102a-f103-454a-a902-f10f144b4dc9',
+	user_id: '592ea61f-413c-4ab7-8c41-31d131363a3c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `user_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role: member | admin
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

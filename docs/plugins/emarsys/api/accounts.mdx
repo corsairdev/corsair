@@ -1,0 +1,453 @@
+---
+title: "SAP Emarsys API: Accounts"
+sidebarTitle: "Accounts"
+description: "SAP Emarsys API reference for Accounts: 9 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAdministratorAccount
+
+`accounts.createAdministratorAccount`
+
+Creates a new administrator account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.accounts.createAdministratorAccount({
+	username: 'example',
+	password: 'example',
+	access_level: 1,
+	interface_language: 'ex',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The user name of the administrator. **Tip:** Use actual names for easier maintenance. |
+| `password` | `string` | Yes | The password of the administrator. **Requirements** - 10 or more characters - Must contain uppercase and lowercase letters as well as numbers |
+| `pwd_update_interval` | `number` | No | The password expiration date in days. |
+| `email` | `string` | No | The email address of the administrator. |
+| `access_level` | `number` | Yes | The identifier of the administrator role. See [List access levels](/reference/openapi.json/paths/~1v3~1administrator~1getaccesslevels/get) for details. |
+| `interface_language` | `string` | Yes | The ISO code of the current language used in the Emarsys application. See [Get user interface languages](/reference/openapi.json/paths/~1v3~1administrator~1getinterfacelanguages/get) for details. |
+| `default_upages_lang` | `string` | No | The default language of the www.emarsys.net/u/… links of the launched email campaigns. |
+| `first_name` | `string` | No | The first name of the administrator. |
+| `last_name` | `string` | No | The last name of the administrator. |
+| `mobile_phone` | `string` | No | The phone number of the administrator. |
+| `position` | `string` | No | The role or position of the administrator. |
+| `title` | `string` | No | The title of the administrator. |
+| `tz` | `string` | No | The time zone where the administrator is located. |
+| `last_verification_action_date` | `string` | No | For internal use only. **Note:** Dates must be defined in CET. |
+| `last_invitation_action_date` | `string` | No | For internal use only. **Note:** Dates must be defined in CET. |
+| `actual_login` | `string` | No | The date of the last login. **Note:** Dates must be defined in CET. |
+| `disabled` | `0 \| 1` | No | The status of the account. 0: Locked 1: Unlocked |
+| `superadmin` | `0 \| 1` | No | The access level of the administrator. 0: Standard 1: Superadmin **Note:** Superadmins can create, modify, and configure administrators for the account. |
+| `start_page` | `string` | No | The page to redirect the administrator after login. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    username?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    interface_language?: string | null,
+    default_upages_lang?: string | null,
+    access_level?: number | null,
+    position?: string | null,
+    title?: string | null,
+    tz?: string | null,
+    mobile_phone?: string | null,
+    pwd_update_interval?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAccountLanguages
+
+`accounts.getAccountLanguages`
+
+Returns the list of available languages of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.getAccountLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    ?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAdministrator
+
+`accounts.getAdministrator`
+
+Returns the details of an admininstrator user of the customer's account.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.getAdministrator({ administratorId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administratorId` | `number` | Yes | The identifier of the administrator. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    username?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    interface_language?: string | null,
+    default_upages_lang?: string | null,
+    access_level?: number | null,
+    position?: string | null,
+    title?: string | null,
+    tz?: string | null,
+    mobile_phone?: string | null,
+    pwd_update_interval?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSettings
+
+`accounts.getSettings`
+
+Returns the current settings of the specified customer account, such as timezone or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    environment?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    password_history_queue_size?: number | null,
+    country?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserInterfaceLanguages
+
+`accounts.getUserInterfaceLanguages`
+
+Returns the list of available user interface languages of the Emarsys application.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.getUserInterfaceLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccessLevels
+
+`accounts.listAccessLevels`
+
+Returns the list of available access levels for the customer's account.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.listAccessLevels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAdministratorAccounts
+
+`accounts.listAdministratorAccounts`
+
+Returns a list of administrator users of the customer's account.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.listAdministratorAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    username?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    interface_language?: string | null,
+    default_upages_lang?: string | null,
+    access_level?: number | null,
+    position?: string | null,
+    title?: string | null,
+    tz?: string | null,
+    mobile_phone?: string | null,
+    pwd_update_interval?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAdministratorStartPages
+
+`accounts.listAdministratorStartPages`
+
+Lists the start pages where administrators are redirected to on login.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.accounts.listAdministratorStartPages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAdministratorAccount
+
+`accounts.updateAdministratorAccount`
+
+Modifies the properties of an administrator account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.accounts.updateAdministratorAccount({ administratorId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administratorId` | `number` | Yes | The identifier of the adminstrator. |
+| `username` | `string` | No | The user name of the administrator. **Tip:** Use actual names for easier maintenance. |
+| `password` | `string` | No | The password of the administrator. **Requirements** - 10 or more characters - Must contain uppercase and lowercase letters as well as numbers |
+| `pwd_update_interval` | `number` | No | The password expiration date in days. |
+| `email` | `string` | No | The email address of the administrator. |
+| `access_level` | `number` | No | The identifier of the administrator role. See [List access levels](/reference/openapi.json/paths/~1v3~1administrator~1getaccesslevels/get) for details. |
+| `interface_language` | `string` | No | The ISO code of the current language used in the Emarsys application. See [Get user interface languages](/reference/openapi.json/paths/~1v3~1administrator~1getinterfacelanguages/get) for details. |
+| `default_upages_lang` | `string` | No | The default language of the www.emarsys.net/u/… links of the launched email campaigns. |
+| `first_name` | `string` | No | The first name of the administrator. |
+| `last_name` | `string` | No | The last name of the administrator. |
+| `mobile_phone` | `string` | No | The phone number of the administrator. |
+| `position` | `string` | No | The role or position of the administrator. |
+| `title` | `string` | No | The title of the administrator. |
+| `tz` | `string` | No | The time zone where the administrator is located. |
+| `last_invitation_action_date` | `string` | No | For internal use only. **Note:** Dates must be defined in CET. |
+| `start_page` | `string` | No | The page to redirect the administrator after login. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    username?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    interface_language?: string | null,
+    default_upages_lang?: string | null,
+    access_level?: number | null,
+    position?: string | null,
+    title?: string | null,
+    tz?: string | null,
+    mobile_phone?: string | null,
+    pwd_update_interval?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

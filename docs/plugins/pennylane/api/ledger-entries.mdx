@@ -1,0 +1,560 @@
+---
+title: "Pennylane API: Ledger Entries"
+sidebarTitle: "Ledger Entries"
+description: "Pennylane API reference for Ledger Entries: 6 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ledgerEntries.create`
+
+Create a ledger entry &gt; ℹ️ &gt; This endpoint requires the following scope: `ledger_entries:all`. This operation applies to the authorized Pennylane company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.ledgerEntries.create({
+	date: '2023-08-30',
+	label: 'Payment for Services',
+	journal_id: 123,
+	ledger_entry_lines: [{ debit: '100.00', credit: '100.00', ledger_account_id: 987 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `date` | `string` | Yes | Date of the ledger entry (ISO 8601) |
+| `due_date` | `string \| null` | No | Due date of the ledger entry (ISO 8601) |
+| `label` | `string` | Yes | Label that describes the ledger entry |
+| `journal_id` | `number` | Yes | The journal ID where you want to create the ledger entry |
+| `file_attachment_id` | `number` | No | File attachment ID. &gt; ⚠️ Passing this field will soon be deprecated. We will provide an alternative using `/api/external/v2/ledger_entries/{id}/dms_files`. |
+| `currency` | `EUR \| USD \| GBP \| AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHE \| CHF \| CLF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| FJD \| FKP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SLE \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| UYU \| UZS \| VEF \| VES \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL` | No | Currency code of the ledger entry as per ISO 4217. If not provided, EUR will be used. This currency is applicable to all ledger_entry_lines |
+| `piece_number` | `string` | No | A piece number you can provide to track this ledger entry. If not provided, Pennylane will generate an identifier for you. |
+| `ledger_entry_lines` | `object[]` | Yes | Array of ledger entry lines. The entry lines must be balanced. The max number of ledger entry lines that you can create using this endpoint is 1000 per request. &gt; ⚠️ The order of `ledger_entry_lines` in the response is not guaranteed to match the order in which they were sent. To map source lines to their returned `ledger_entry_line.id`, match by content (e.g. `debit`, `credit`, `label`) rather than by position. |
+
+<AccordionGroup>
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  debit: string & any,
+  credit: string & any,
+  ledger_account_id: number,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the ledger entry |
+| `label` | `string \| null` | No | Label that describes the ledger entry |
+| `piece_number` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | Date of the ledger entry (ISO 8601) |
+| `due_date` | `string \| null \| null` | No | The date the invoice is due |
+| `invoice_number` | `string \| null \| null` | No | Invoice number of the document linked to the ledger entry |
+| `journal_id` | `number \| null` | No | This attribute is **deprecated**. Please use `journal` instead. The journal ID where the ledger entry was created |
+| `journal` | `object \| null` | No | — |
+| `status` | `string \| null \| null` | No | The accounting state of the entry. - `archived`: The entry has been archived. - `draft`: The customer invoice is still in draft and has not been finalized. - `entry`: The invoice is incomplete, some information is missing and needs to be completed. - `waiting_details`: The entry is awaiting additional accounting details. - `validation_needed`: The entry is sent to the accountant and needs validation. - `accounting_needed`: The entry needs to be processed by the accountant. - `complete`: The entry has been validated by the accountant. - `null` : The entry is neither a transaction nor an invoice that needs to be processed on Pennylane |
+| `categories` | `object[] \| null` | No | — |
+| `ledger_attachment_filename` | `string \| null \| null` | No | This attribute is deprecated. Please use `filename` from `attachment` instead. |
+| `ledger_attachment_id` | `number \| null \| null` | No | This attribute is deprecated. Ledger attachment ID |
+| `attachment` | `object \| null` | No | The primary accounting file of this ledger entry. For invoices and most document types this is auto-generated by Pennylane. For miscellaneous entries (OD) it can be set via `file_attachment_id` on create/update, though that behavior will soon be deprecated. Files attached through the Pennylane UI are exposed separately via `GET /api/external/v2/ledger_entries/{id}/dms_files`. |
+| `ledger_entry_lines` | `object[] \| null` | No | Array of entry lines |
+
+<AccordionGroup>
+<Accordion title="journal full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  id?: number | null,
+  debit?: string | null,
+  credit?: string | null,
+  ledger_account_id?: number | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ledgerEntries.get`
+
+Retrieve a ledger entry &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `ledger_entries:readonly`, `ledger_entries:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntries.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the ledger entry |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the ledger entry |
+| `label` | `string \| null` | No | Label that describes the ledger entry |
+| `piece_number` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | Date of the ledger entry (ISO 8601) |
+| `due_date` | `string \| null \| null` | No | The date the invoice is due |
+| `invoice_number` | `string \| null \| null` | No | Invoice number of the document linked to the ledger entry |
+| `created_at` | `string \| null` | No | Created at |
+| `updated_at` | `string \| null` | No | Last update |
+| `journal` | `object \| null` | No | — |
+| `status` | `string \| null \| null` | No | The accounting state of the entry. - `archived`: The entry has been archived. - `draft`: The customer invoice is still in draft and has not been finalized. - `entry`: The invoice is incomplete, some information is missing and needs to be completed. - `waiting_details`: The entry is awaiting additional accounting details. - `validation_needed`: The entry is sent to the accountant and needs validation. - `accounting_needed`: The entry needs to be processed by the accountant. - `complete`: The entry has been validated by the accountant. - `null` : The entry is neither a transaction nor an invoice that needs to be processed on Pennylane |
+| `categories` | `object[] \| null` | No | — |
+| `attachment` | `object \| null` | No | The primary accounting file of this ledger entry. For invoices and most document types this is auto-generated by Pennylane. For miscellaneous entries (OD) it can be set via `file_attachment_id` on create/update, though that behavior will soon be deprecated. Files attached through the Pennylane UI are exposed separately via `GET /api/external/v2/ledger_entries/{id}/dms_files`. |
+| `ledger_entry_lines` | `object[] \| null` | No | Array of entry lines |
+
+<AccordionGroup>
+<Accordion title="journal full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  id?: number | null,
+  debit?: string | null,
+  credit?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  label?: string | null,
+  quantity?: string & any | null | null,
+  unit?: string | null | null,
+  alternative_quantity?: string & any | null | null,
+  alternative_unit?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ledgerEntries.list`
+
+Returns a list of ledger entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntries.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields and values: - `id`: `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` - `date`: `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq` - `journal_id`: `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `date` will sort by ascending order, `-date` will sort by descending order. Available fields : - `id` - `date` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  label?: string | null | null,
+  piece_number?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  invoice_number?: string | null | null,
+  journal_id?: number | null,
+  journal?: {
+    id?: number | null,
+    url?: string | null
+  } | null,
+  status?: string | null | null,
+  categories?: {
+    id?: number | null,
+    label?: string | null,
+    weight?: string | null,
+    category_group?: {
+      id?: number | null
+    } | null,
+    analytical_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  ledger_attachment_filename?: string | null | null,
+  attachment?: {
+    filename?: string | null,
+    url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDmsFiles
+
+`ledgerEntries.listDmsFiles`
+
+List DMS files attached to a Ledger Entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntries.listDmsFiles({ ledger_entry_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_entry_id` | `number` | Yes | Existing Ledger Entry (id) |
+| `cursor` | `string` | No | Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of DMS files of requested Ledger Entry |
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLedgerEntryLines
+
+`ledgerEntries.listLedgerEntryLines`
+
+List ledger entry lines of a Ledger Entry &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `ledger_entries:readonly`, `ledger_entries:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntries.listLedgerEntryLines({ ledger_entry_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_entry_id` | `number` | Yes | Existing Ledger Entry (id) |
+| `cursor` | `string` | No | Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields : `ledger_account_id` Available operators : `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : - `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of entry lines of requested Ledger Entry |
+| `has_more` | `boolean \| null \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  debit?: string | null,
+  credit?: string | null,
+  label?: string | null,
+  ledger_account_id?: number | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  quantity?: string & any | null | null,
+  unit?: string | null | null,
+  alternative_quantity?: string & any | null | null,
+  alternative_unit?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ledgerEntries.update`
+
+Update a ledger entry &gt; ℹ️ &gt; This endpoint requires the following scope: `ledger_entries:all`. Use the Pennylane resource identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.ledgerEntries.update({ id: '123', date: '2023-08-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the ledger entry |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `date` | `string` | No | Date of the ledger entry (ISO 8601) |
+| `label` | `string` | No | Label that describes the ledger entry |
+| `journal_id` | `number` | No | The journal ID where you want to create the ledger entry |
+| `file_attachment_id` | `number` | No | File attachment ID. &gt; ⚠️ Passing this field will soon be deprecated. We will provide an alternative using `/api/external/v2/ledger_entries/{id}/dms_files`. |
+| `currency` | `EUR \| USD \| GBP \| AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHE \| CHF \| CLF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| FJD \| FKP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SLE \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| UYU \| UZS \| VEF \| VES \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL` | No | Currency code of the ledger entry as per ISO 4217. This currency is applicable to all ledger_entry_lines |
+| `piece_number` | `string` | No | The piece number that was assigned during creation either by you or Pennylane. |
+| `ledger_entry_lines` | `object` | No | Add, update, delete ledger entry lines. The entry lines must be balanced. **In total**, max number of entry lines that you can create, update or delete using this endpoint is 1000 per request. &gt; ⚠️ The order of `ledger_entry_lines` in the response is not guaranteed to match the order of lines sent in `ledger_entry_lines.create`. To map source lines to their returned `ledger_entry_line.id`, match by content (e.g. `debit`, `credit`, `label`) rather than by position. |
+
+<AccordionGroup>
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  create?: {
+    debit: string & any,
+    credit: string & any,
+    ledger_account_id: number,
+    label?: string
+  }[],
+  update?: {
+    id: number,
+    debit?: string & any,
+    credit?: string & any,
+    ledger_account_id?: number,
+    label?: string
+  }[],
+  delete?: {
+    id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the ledger entry |
+| `label` | `string \| null` | No | Label that describes the ledger entry |
+| `piece_number` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | Date of the ledger entry (ISO 8601) |
+| `due_date` | `string \| null \| null` | No | The date the invoice is due |
+| `invoice_number` | `string \| null \| null` | No | Invoice number of the document linked to the ledger entry |
+| `journal_id` | `number \| null` | No | This attribute is **deprecated**. Please use `journal` instead. The journal ID where the ledger entry was created |
+| `journal` | `object \| null` | No | — |
+| `status` | `string \| null \| null` | No | The accounting state of the entry. - `archived`: The entry has been archived. - `draft`: The customer invoice is still in draft and has not been finalized. - `entry`: The invoice is incomplete, some information is missing and needs to be completed. - `waiting_details`: The entry is awaiting additional accounting details. - `validation_needed`: The entry is sent to the accountant and needs validation. - `accounting_needed`: The entry needs to be processed by the accountant. - `complete`: The entry has been validated by the accountant. - `null` : The entry is neither a transaction nor an invoice that needs to be processed on Pennylane |
+| `categories` | `object[] \| null` | No | — |
+| `ledger_attachment_filename` | `string \| null \| null` | No | This attribute is deprecated. Please use `filename` from `attachment` instead. |
+| `ledger_attachment_id` | `number \| null \| null` | No | This attribute is deprecated. Ledger attachment ID |
+| `attachment` | `object \| null` | No | The primary accounting file of this ledger entry. For invoices and most document types this is auto-generated by Pennylane. For miscellaneous entries (OD) it can be set via `file_attachment_id` on create/update, though that behavior will soon be deprecated. Files attached through the Pennylane UI are exposed separately via `GET /api/external/v2/ledger_entries/{id}/dms_files`. |
+| `ledger_entry_lines` | `object[] \| null` | No | Array of entry lines |
+
+<AccordionGroup>
+<Accordion title="journal full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  id?: number | null,
+  debit?: string | null,
+  credit?: string | null,
+  ledger_account_id?: number | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,399 @@
+---
+title: "Revolut Business API: Payment Drafts"
+sidebarTitle: "Payment Drafts"
+description: "Revolut Business API reference for Payment Drafts: 8 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPayment
+
+`paymentDrafts.addPayment`
+
+Add a new payment to an existing payment draft. You can add payments to drafts created with the API or via the Revolut Business app. The payment uses the same shape as the payments in the create payment draft request. For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.addPayment({
+	payment_draft_id: '123e4567-e89b-12d3-a456-426614174000',
+	account_id: '2e6de1bf-97ad-478d-aad1-9d7a3cdf70cb',
+	receiver: { counterparty_id: 'a15bcac4-dd42-45ed-a828-6806ccc8bb7e', account_id: '2bf609f4-9825-4401-b6f7-960c61f8bee0' },
+	amount: 50,
+	currency: 'GBP',
+	reference: 'Payment #456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_draft_id` | `string` | Yes | The ID of the payment draft to add the payment to. |
+| `account_id` | `string` | Yes | The ID of the account to pay from. :::note You can specify only one account ID for multiple payments in the same payment draft. ::: |
+| `receiver` | `object` | Yes | The details of the transfer recipient. If the counterparty has multiple payment methods available (e.g. 2 accounts, or 1 account and 1 card), you must specify the account (`account_id`) or card (`card_id`) to which you want to transfer the money. |
+| `amount` | `number` | Yes | The amount of the payment. |
+| `currency` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `reference` | `string` | Yes | The reference for the payment. A piece of text or number you provide to help identify what the payment relates to. It can be used, for example, for reconciliation or tracking purposes. You might include an invoice number, account or transaction ID, or any other reference meaningful to you. |
+| `charge_bearer` | `shared \| debtor` | No | The party that should bear the transaction fees related to the selected transaction route if applied. Possible options are: \| Value \| Description \| \| --- \| --- \| \| **`shared`** \| Also known as **SHA**. The transaction route fees are split between the sender and the recipient. The sender pays the fees charged by their bank, while the recipient pays the fees charged by the receiving and any intermediary banks. \| \| **`debtor`** \| Also known as **OUR**. The sender pays all explicit transaction fees. \| :::note - This field is not supported for [bulk payments](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts#use-cases). - Some transactions with fees might not support charge bearer selection. If this is the case, the request will return an error. To proceed with the default fee handling, remove this field from your request and try again. ::: |
+| `transfer_reason_code` | `string` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+
+<AccordionGroup>
+<Accordion title="receiver full type">
+
+```text
+{
+  counterparty_id: string,
+  account_id?: string,
+  card_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the payment added to the draft. |
+
+
+
+---
+
+## create
+
+`paymentDrafts.create`
+
+Create a payment draft. When you create a payment draft, it stays a draft until you send it for processing as payment (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts#send-drafts-for-processing) in the Revolut Business app (https://business.revolut.com/). Until then, you can delete (https://developer.revolut.com/docs/api/business#delete-payment-draft) the draft if you no longer wish to proceed with it. If you or the payment you're making is subject to an approval process (https://help.revolut.com/business/help/managing-my-business/users-and-employees/how-can-i-set-payment-approval-rules/), when you send the draft for processing, the payment goes into the `Pending review` state. Before it can be processed, the business owner, administrator, or another team member designated as an approver must approve it in the Revolut Business app. For more information on use cases and other details, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.create({
+	title: 'Payment Draft Title',
+	payments: [{
+		account_id: '2e6de1bf-97ad-478d-aad1-9d7a3cdf70cb',
+		receiver: { counterparty_id: 'a15bcac4-dd42-45ed-a828-6806ccc8bb7e', account_id: '2bf609f4-9825-4401-b6f7-960c61f8bee0' },
+		amount: 10,
+		currency: 'GBP',
+		reference: 'Payment #123',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | The title of the payment draft. |
+| `schedule_for` | `string` | No | The scheduled date of the payment draft in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `payments` | `object[]` | Yes | The details of the payment(s) to be made. |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  account_id: string,
+  receiver: {
+    counterparty_id: string,
+    account_id?: string,
+    card_id?: string
+  },
+  amount: number,
+  currency: string,
+  reference: string,
+  charge_bearer?: shared | debtor,
+  transfer_reason_code?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`paymentDrafts.delete`
+
+Delete a payment draft with the given ID. You can delete a payment draft only if it hasn't been sent for processing (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts#send-drafts-for-processing). For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.delete({ payment_draft_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_draft_id` | `string` | Yes | The ID of the payment draft to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePayment
+
+`paymentDrafts.deletePayment`
+
+Delete a single payment from a payment draft. Other payments in the draft are unaffected. You can delete payments from drafts created with the API or via the Revolut Business app. For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.deletePayment({ payment_draft_id: '123e4567-e89b-12d3-a456-426614174000', payment_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_draft_id` | `string` | Yes | The ID of the payment draft that contains the payment. |
+| `payment_id` | `string` | Yes | The ID of the payment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`paymentDrafts.get`
+
+Get the information about a specific payment draft by ID. Returns drafts created with the API or via the Revolut Business app (https://business.revolut.com/). The response lists the details of the payment(s) included in the draft, as well as the draft details. For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.get({ payment_draft_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_draft_id` | `string` | Yes | The ID of the payment draft to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_for` | `string \| null` | No | The scheduled date of the payment draft in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `title` | `string \| null` | No | The title of the payment draft. |
+| `payments` | `object[] \| null` | No | The list of payments in the bulk. |
+| `source` | `string \| null` | No | The source from which the payment draft was created. |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  currency?: string | null,
+  account_id?: string | null,
+  receiver?: {
+    counterparty_id?: string | null,
+    account_id?: string | null,
+    card_id?: string | null
+  } | null,
+  state?: string | null,
+  reason?: string | null,
+  error_message?: string | null,
+  current_charge_options?: {
+    from?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    to?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rate?: string | null,
+    fee?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  reference?: string | null,
+  transfer_reason_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentDrafts.list`
+
+Get the list of payment drafts that haven't been sent for processing (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts#send-drafts-for-processing). By default, only payment drafts created with the API (including Draft payment (https://developer.revolut.com/docs/api/open-banking#tag-draft-payment) endpoints) are returned. To retrieve drafts from other sources, use the `source` parameter. The response lists the drafts with their details, such as the number of payments included in the draft, but not the payment details. For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `api \| integration \| email \| all` | No | Filter payment drafts by the source from which they were created. \| Value \| Description \| \| --- \| --- \| \| **`api`** \| Only drafts created with the API (excluding the [Draft payment](https://developer.revolut.com/docs/api/open-banking#tag-draft-payment) endpoints). \| \| **`integration`** \| Drafts created via integrations (e.g., Xero) and [Draft payment](https://developer.revolut.com/docs/api/open-banking#tag-draft-payment) endpoints. \| \| **`email`** \| Only drafts created via email. \| \| **`all`** \| All payment drafts, **including drafts created in the Revolut Business app**. \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_orders` | `object[] \| null` | No | The list of payment drafts that haven't been sent for processing. |
+
+<AccordionGroup>
+<Accordion title="payment_orders full type">
+
+```text
+{
+  id?: string | null,
+  scheduled_for?: string | null,
+  title?: string | null,
+  payments_count?: number | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentDrafts.update`
+
+Update the metadata of a payment draft (`title` and/or `schedule_for`). - You can update drafts created with the API or via the Revolut Business app. - The `schedule_for` date must be in the future. All fields are optional — omitting a field leaves it unchanged. For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.update({ payment_draft_id: '123e4567-e89b-12d3-a456-426614174000', title: 'Updated Draft Title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_draft_id` | `string` | Yes | The ID of the payment draft to update. |
+| `title` | `string \| null` | No | The title of the payment draft. To clear the title, provide `null`. |
+| `schedule_for` | `string \| null` | No | The scheduled date of the payment draft in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. :::note The date must be in the future. ::: To clear the scheduled date, provide `null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePayment
+
+`paymentDrafts.updatePayment`
+
+Update the fields of a single payment within a payment draft. You can update payments in drafts created with the API or via the Revolut Business app. All fields are optional — omit what should not change. Other payments in the draft are unaffected. For more information, see the guides: Payment drafts (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.paymentDrafts.updatePayment({ payment_draft_id: '123e4567-e89b-12d3-a456-426614174000', payment_id: '123e4567-e89b-12d3-a456-426614174000', amount: 200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_draft_id` | `string` | Yes | The ID of the payment draft that contains the payment. |
+| `payment_id` | `string` | Yes | The ID of the payment to update. |
+| `receiver` | `object` | No | The details of the transfer recipient. If the counterparty has multiple payment methods available (e.g. 2 accounts, or 1 account and 1 card), you must specify the account (`account_id`) or card (`card_id`) to which you want to transfer the money. |
+| `amount` | `number` | No | The amount of the payment. |
+| `currency` | `string` | No | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `reference` | `string` | No | The reference for the payment. A piece of text or number you provide to help identify what the payment relates to. It can be used, for example, for reconciliation or tracking purposes. |
+| `charge_bearer` | `shared \| debtor \| null` | No | The party that should bear the transaction fees related to the selected transaction route if applied. \| Value \| Description \| \| --- \| --- \| \| **`shared`** \| Also known as **SHA**. The transaction route fees are split between the sender and the recipient. \| \| **`debtor`** \| Also known as **OUR**. The sender pays all explicit transaction fees. \| |
+| `transfer_reason_code` | `string` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+
+<AccordionGroup>
+<Accordion title="receiver full type">
+
+```text
+{
+  counterparty_id: string,
+  account_id?: string,
+  card_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---

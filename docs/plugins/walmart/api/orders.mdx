@@ -1,0 +1,2290 @@
+---
+title: "Walmart Marketplace API: Orders"
+sidebarTitle: "Orders"
+description: "Walmart Marketplace API reference for Orders: 7 `walmart.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`orders.acknowledge`
+
+Acknowledge receipt of a released purchase order so it can be fulfilled.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.orders.acknowledge({ purchaseOrderId: '2802123876439' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Unique Walmart `purchaseOrderId` that identifies the purchase order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | Information about the purchase order |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  purchaseOrderId?: string | null,
+  customerOrderId?: string | null,
+  customerEmailId?: string | null,
+  orderType?: string | null,
+  originalCustomerOrderID?: string | null,
+  orderDate?: number | null,
+  buyerId?: string | null,
+  mart?: string | null,
+  isGuest?: boolean | null,
+  shippingInfo?: {
+    phone?: string | null,
+    estimatedDeliveryDate?: number | null,
+    estimatedShipDate?: number | null,
+    methodCode?: string | null,
+    postalAddress?: {
+      name?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      addressType?: string | null
+    } | null,
+    carrierMethodName?: string | null
+  } | null,
+  orderLines?: {
+    orderLine?: {
+      lineNumber?: string | null,
+      item?: {
+        productName?: string | null,
+        sku?: string | null,
+        condition?: string | null,
+        imageUrl?: string | null,
+        weight?: {
+          value?: string | null,
+          unit?: string | null
+        } | null
+      } | null,
+      charges?: {
+        charge?: {
+          chargeType?: string | null,
+          chargeName?: string | null,
+          chargeAmount?: {
+            currency?: string | null,
+            amount?: number | null
+          } | null,
+          tax?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null,
+          taxAndOtherFees?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null
+        }[] | null
+      } | null,
+      orderLineQuantity?: {
+        unitOfMeasurement?: string | null,
+        amount?: string | null
+      } | null,
+      statusDate?: number | null,
+      orderLineStatuses?: {
+        orderLineStatus?: {
+          status?: string | null,
+          statusQuantity?: {
+            unitOfMeasurement?: string | null,
+            amount?: string | null
+          } | null,
+          cancellationReason?: string | null,
+          trackingInfo?: {
+            shipDateTime?: number | null,
+            carrierName?: {
+              otherCarrier?: string | null,
+              carrier?: string | null
+            } | null,
+            methodCode?: string | null,
+            trackingNumber?: string | null,
+            trackingURL?: string | null
+          } | null,
+          returnCenterAddress?: {
+            name?: string | null,
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            state?: string | null,
+            postalCode?: string | null,
+            country?: string | null,
+            dayPhone?: string | null,
+            emailId?: string | null
+          } | null
+        }[] | null
+      } | null,
+      returnOrderId?: string | null,
+      refund?: {
+        refundId?: string | null,
+        refundComments?: string | null,
+        refundCharges?: {
+          refundCharge?: {
+            refundReason?: string | null,
+            charge?: {
+              chargeType?: string | null,
+              chargeName?: string | null,
+              chargeAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null,
+              tax?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null,
+              taxAndOtherFees?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      originalCarrierMethod?: string | null,
+      referenceLineId?: string | null,
+      fulfillment?: {
+        fulfillmentOption?: string | null,
+        shipMethod?: string | null,
+        storeId?: string | null,
+        pickUpDateTime?: number | null,
+        pickUpBy?: string | null,
+        shippingProgramType?: string | null
+      } | null,
+      serialNumbers?: string[] | null,
+      intentToCancel?: string | null,
+      configId?: string | null,
+      sellerOrderId?: string | null,
+      miscAttributes?: {
+        miscAttribute?: (
+          {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          }
+        )[] | null
+      } | null
+    }[] | null
+  } | null,
+  paymentTypes?: string[] | null,
+  orderSummary?: {
+    totalAmount?: {
+      currencyAmount?: number | null,
+      currencyUnit?: string | null
+    } | null,
+    orderSubTotals?: {
+      subTotalType?: string | null,
+      totalAmount?: {
+        currencyAmount?: number | null,
+        currencyUnit?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pickupPersons?: {
+    name?: {
+      completeName?: string | null,
+      firstName?: string | null,
+      middleName?: string | null,
+      lastName?: string | null,
+      generalSuffix?: string | null,
+      maturitySuffix?: string | null,
+      titleOfRespect?: string | null,
+      empty?: boolean | null
+    } | null,
+    phone?: {
+      id?: string | null,
+      areaCode?: string | null,
+      extension?: string | null,
+      completeNumber?: string | null,
+      type?: string | null,
+      subscriberNumber?: string | null,
+      countryCode?: string | null,
+      phoneValidity?: {
+        validationType?: string | null,
+        validationStatus?: string | null,
+        validatedDate?: string | null,
+        validatedBy?: string | null
+      } | null
+    } | null
+  }[] | null,
+  shipNode?: {
+    type?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelLines
+
+`orders.cancelLines`
+
+Cancel selected order lines with cancellation reasons and quantities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.orders.cancelLines({
+	purchaseOrderId: '2802123876439',
+	orderCancellation: {
+		orderLines: {
+			orderLine: [{
+				lineNumber: '1',
+				orderLineStatuses: {
+					orderLineStatus: [{
+						status: 'Cancelled',
+						cancellationReason: 'SELLER_CANCEL_OUT_OF_STOCK',
+						statusQuantity: { unitOfMeasurement: 'EACH', amount: '1' },
+					}],
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Unique Walmart `purchaseOrderId` that identifies the purchase order. |
+| `orderCancellation` | `object` | Yes | Container for cancellation details on a purchase order, including which lines to cancel and their new statuses. |
+
+<AccordionGroup>
+<Accordion title="orderCancellation full type">
+
+```text
+{
+  orderLines: {
+    orderLine: {
+      lineNumber: string,
+      orderLineStatuses: {
+        orderLineStatus: {
+          status: Created | Acknowledged | Shipped | Delivered | Cancelled | Refund,
+          cancellationReason: CUSTOMER_REQUESTED_SELLER_TO_CANCEL | SELLER_CANCEL_PRICING_ERROR | SELLER_CANCEL_OUT_OF_STOCK | SELLER_CANCEL_FRAUD_STOP_SHIPMENT | SELLER_CANCEL_ADDRESS_NOT_SERVICEABLE,
+          statusQuantity: {
+            unitOfMeasurement: EACH | EA,
+            amount: string
+          }
+        }[]
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | Information about the purchase order |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  purchaseOrderId?: string | null,
+  customerOrderId?: string | null,
+  customerEmailId?: string | null,
+  orderType?: string | null,
+  originalCustomerOrderID?: string | null,
+  orderDate?: number | null,
+  buyerId?: string | null,
+  mart?: string | null,
+  isGuest?: boolean | null,
+  shippingInfo?: {
+    phone?: string | null,
+    estimatedDeliveryDate?: number | null,
+    estimatedShipDate?: number | null,
+    methodCode?: string | null,
+    postalAddress?: {
+      name?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      addressType?: string | null
+    } | null,
+    carrierMethodName?: string | null
+  } | null,
+  orderLines?: {
+    orderLine?: {
+      lineNumber?: string | null,
+      item?: {
+        productName?: string | null,
+        sku?: string | null,
+        condition?: string | null,
+        imageUrl?: string | null,
+        weight?: {
+          value?: string | null,
+          unit?: string | null
+        } | null
+      } | null,
+      charges?: {
+        charge?: {
+          chargeType?: string | null,
+          chargeName?: string | null,
+          chargeAmount?: {
+            currency?: string | null,
+            amount?: number | null
+          } | null,
+          tax?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null,
+          taxAndOtherFees?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null
+        }[] | null
+      } | null,
+      orderLineQuantity?: {
+        unitOfMeasurement?: string | null,
+        amount?: string | null
+      } | null,
+      statusDate?: number | null,
+      orderLineStatuses?: {
+        orderLineStatus?: {
+          status?: string | null,
+          statusQuantity?: {
+            unitOfMeasurement?: string | null,
+            amount?: string | null
+          } | null,
+          cancellationReason?: string | null,
+          trackingInfo?: {
+            shipDateTime?: number | null,
+            carrierName?: {
+              otherCarrier?: string | null,
+              carrier?: string | null
+            } | null,
+            methodCode?: string | null,
+            trackingNumber?: string | null,
+            trackingURL?: string | null
+          } | null,
+          returnCenterAddress?: {
+            name?: string | null,
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            state?: string | null,
+            postalCode?: string | null,
+            country?: string | null,
+            dayPhone?: string | null,
+            emailId?: string | null
+          } | null
+        }[] | null
+      } | null,
+      returnOrderId?: string | null,
+      refund?: {
+        refundId?: string | null,
+        refundComments?: string | null,
+        refundCharges?: {
+          refundCharge?: {
+            refundReason?: string | null,
+            charge?: {
+              chargeType?: string | null,
+              chargeName?: string | null,
+              chargeAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null,
+              tax?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null,
+              taxAndOtherFees?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      originalCarrierMethod?: string | null,
+      referenceLineId?: string | null,
+      fulfillment?: {
+        fulfillmentOption?: string | null,
+        shipMethod?: string | null,
+        storeId?: string | null,
+        pickUpDateTime?: number | null,
+        pickUpBy?: string | null,
+        shippingProgramType?: string | null
+      } | null,
+      serialNumbers?: string[] | null,
+      intentToCancel?: string | null,
+      configId?: string | null,
+      sellerOrderId?: string | null,
+      miscAttributes?: {
+        miscAttribute?: (
+          {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          }
+        )[] | null
+      } | null
+    }[] | null
+  } | null,
+  paymentTypes?: string[] | null,
+  orderSummary?: {
+    totalAmount?: {
+      currencyAmount?: number | null,
+      currencyUnit?: string | null
+    } | null,
+    orderSubTotals?: {
+      subTotalType?: string | null,
+      totalAmount?: {
+        currencyAmount?: number | null,
+        currencyUnit?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pickupPersons?: {
+    name?: {
+      completeName?: string | null,
+      firstName?: string | null,
+      middleName?: string | null,
+      lastName?: string | null,
+      generalSuffix?: string | null,
+      maturitySuffix?: string | null,
+      titleOfRespect?: string | null,
+      empty?: boolean | null
+    } | null,
+    phone?: {
+      id?: string | null,
+      areaCode?: string | null,
+      extension?: string | null,
+      completeNumber?: string | null,
+      type?: string | null,
+      subscriberNumber?: string | null,
+      countryCode?: string | null,
+      phoneValidity?: {
+        validationType?: string | null,
+        validationStatus?: string | null,
+        validatedDate?: string | null,
+        validatedBy?: string | null
+      } | null
+    } | null
+  }[] | null,
+  shipNode?: {
+    type?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get a purchase order and its line items using the Walmart purchase order ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.orders.get({ purchaseOrderId: '2802123876439' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Unique Walmart `purchaseOrderId` that identifies the purchase order. |
+| `productInfo` | `string` | No | Include product image URL and weight in the response when `true`. Valid values are `true` or `false`. |
+| `replacementInfo` | `string` | No | Include replacement order attributes (`originalCustomerOrderID`, `orderType`) in the response when `true`. Valid values are `true` or `false`. |
+| `incentiveInfo` | `string` | No | Include incentive attributes (`incentiveType`, `originalPrice`, `walmartFundedIncentive`, `originalReferralFee`, `reducedReferralFeeDiscount`) in the response when `true`. Valid values are `true` or `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string \| null` | No | A unique ID associated with the seller's purchase order |
+| `customerOrderId` | `string \| null` | No | A unique ID associated with the sales order for specified customer |
+| `customerEmailId` | `string \| null` | No | The email address of the customer for the sales order |
+| `orderDate` | `string \| null` | No | The date the customer submitted the sales order, in ISO 8601 format. Example: '2025-06-15T06:00:00Z' |
+| `buyerId` | `string \| null` | No | Unique ID associated with the specified buyer |
+| `mart` | `string \| null` | No | Mart information |
+| `isGuest` | `boolean \| null` | No | Indicates a guest customer |
+| `orderType` | `string \| null` | No | Specifies if the order is a regular order, replacement order or preorder. Possible values are `REGULAR` , `REPLACEMENT` or `PREORDER` |
+| `shippingInfo` | `object \| null` | No | The shipping information provided by the customer to the seller |
+| `orderLines` | `object \| null` | No | A list of order lines in the order |
+| `paymentTypes` | `string[] \| null` | No | Payment types |
+| `orderSummary` | `object \| null` | No | Order summary |
+| `pickupPersons` | `object[] \| null` | No | List of pickup persons |
+| `shipNode` | `object \| null` | No | Specifies the type of `shipNode` |
+
+<AccordionGroup>
+<Accordion title="shippingInfo full type">
+
+```text
+{
+  phone?: string | null,
+  estimatedDeliveryDate?: number | null,
+  estimatedShipDate?: number | null,
+  methodCode?: string | null,
+  postalAddress?: {
+    name?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null,
+    addressType?: string | null
+  } | null,
+  carrierMethodName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderLines full type">
+
+```text
+{
+  orderLine?: {
+    lineNumber?: string | null,
+    item?: {
+      productName?: string | null,
+      sku?: string | null,
+      condition?: string | null,
+      imageUrl?: string | null,
+      weight?: {
+        value?: string | null,
+        unit?: string | null
+      } | null
+    } | null,
+    incentive?: {
+      type?: string | null,
+      originalPrice?: {
+        currency?: string | null,
+        amount?: number | null
+      } | null,
+      walmartFundedIncentive?: {
+        currency?: string | null,
+        amount?: number | null
+      } | null,
+      originalReferralFee?: {
+        percentageApplied?: number | null
+      } | null,
+      reducedReferralFeeDiscount?: {
+        percentageApplied?: number | null
+      } | null
+    } | null,
+    charges?: {
+      charge?: {
+        chargeType?: string | null,
+        chargeName?: string | null,
+        chargeAmount?: {
+          currency?: string | null,
+          amount?: number | null
+        } | null,
+        tax?: {
+          taxName?: string | null,
+          taxAmount?: {
+            currency?: string | null,
+            amount?: number | null
+          } | null
+        } | null,
+        taxAndOtherFees?: {
+          taxName?: string | null,
+          taxAmount?: {
+            currency?: string | null,
+            amount?: number | null
+          } | null
+        } | null
+      }[] | null
+    } | null,
+    orderLineQuantity?: {
+      unitOfMeasurement?: string | null,
+      amount?: string | null
+    } | null,
+    statusDate?: number | null,
+    orderLineStatuses?: {
+      orderLineStatus?: {
+        status?: string | null,
+        statusQuantity?: {
+          unitOfMeasurement?: string | null,
+          amount?: string | null
+        } | null,
+        cancellationReason?: string | null,
+        trackingInfo?: {
+          shipDateTime?: number | null,
+          carrierName?: {
+            otherCarrier?: string | null,
+            carrier?: string | null
+          } | null,
+          methodCode?: string | null,
+          carrierMethodCode?: number | null,
+          trackingNumber?: string | null,
+          trackingURL?: string | null
+        } | null,
+        returnCenterAddress?: {
+          name?: string | null,
+          address1?: string | null,
+          address2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null,
+          dayPhone?: string | null,
+          emailId?: string | null
+        } | null,
+        trackingPackages?: {
+          trackingPackage?: {
+            asn?: {
+              packageASN?: string | null,
+              palletASN?: string | null
+            } | null,
+            shipDateTime?: number | null,
+            carrierName?: {
+              otherCarrier?: string | null,
+              carrier?: string | null
+            } | null,
+            methodCode?: string | null,
+            carrierMethodCode?: number | null,
+            trackingNumber?: string | null,
+            trackingURL?: string | null
+          }[] | null
+        } | null
+      }[] | null
+    } | null,
+    returnOrderId?: string | null,
+    refund?: {
+      refundId?: string | null,
+      refundComments?: string | null,
+      refundCharges?: {
+        refundCharge?: {
+          refundReason?: string | null,
+          charge?: {
+            chargeType?: string | null,
+            chargeName?: string | null,
+            chargeAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null,
+            tax?: {
+              taxName?: string | null,
+              taxAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null
+            } | null,
+            taxAndOtherFees?: {
+              taxName?: string | null,
+              taxAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null
+            } | null
+          } | null
+        }[] | null
+      } | null
+    } | null,
+    originalCarrierMethod?: string | null,
+    referenceLineId?: string | null,
+    fulfillment?: {
+      fulfillmentOption?: string | null,
+      shipMethod?: string | null,
+      storeId?: string | null,
+      pickUpDateTime?: number | null,
+      pickUpBy?: string | null,
+      shippingProgramType?: string | null
+    } | null,
+    serialNumbers?: string[] | null,
+    intentToCancel?: string | null,
+    configId?: string | null,
+    sellerOrderId?: string | null,
+    miscAttributes?: {
+      miscAttribute?: (
+        {
+          name?: string | null,
+          details?: {
+            detail?: {
+              key?: string | null,
+              value?: string | null
+            }[] | null
+          } | null
+        } | {
+          name?: string | null,
+          details?: {
+            detail?: {
+              key?: string | null,
+              value?: string | null
+            }[] | null
+          } | null
+        } | {
+          name?: string | null,
+          details?: {
+            detail?: {
+              key?: string | null,
+              value?: string | null
+            }[] | null
+          } | null
+        }
+      )[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderSummary full type">
+
+```text
+{
+  totalAmount?: {
+    currencyAmount?: number | null,
+    currencyUnit?: string | null
+  } | null,
+  orderSubTotals?: {
+    subTotalType?: string | null,
+    totalAmount?: {
+      currencyAmount?: number | null,
+      currencyUnit?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pickupPersons full type">
+
+```text
+{
+  name?: {
+    completeName?: string | null,
+    firstName?: string | null,
+    middleName?: string | null,
+    lastName?: string | null,
+    generalSuffix?: string | null,
+    maturitySuffix?: string | null,
+    titleOfRespect?: string | null,
+    empty?: boolean | null
+  } | null,
+  phone?: {
+    id?: string | null,
+    areaCode?: string | null,
+    extension?: string | null,
+    completeNumber?: string | null,
+    type?: string | null,
+    subscriberNumber?: string | null,
+    countryCode?: string | null,
+    phoneValidity?: {
+      validationType?: string | null,
+      validationStatus?: string | null,
+      validatedDate?: string | null,
+      validatedBy?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipNode full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List seller orders with date and status filters. Preserve the opaque nextCursor from the order-list metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.orders.list({ limit: '20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | No | Seller provided product identifier used to filter orders by stock keeping unit. |
+| `customerOrderId` | `string` | No | Unique identifier assigned by the customer to place the order. |
+| `purchaseOrderId` | `string` | No | Unique identifier of the Walmart purchase order. A single customer order can map to multiple purchase orders. |
+| `status` | `string` | No | Status of purchase order line. Valid statuses are: `Created`, `Acknowledged`, `Shipped`, `Delivered` and `Cancelled`. |
+| `createdStartDate` | `string` | No | Fetches all purchase orders that were created after this date. Default is current date - 7 days. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ). |
+| `createdEndDate` | `string` | No | Fetches all purchase orders that were created before this date. Default is current date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ). |
+| `fromExpectedShipDate` | `string` | No | Fetches all purchase orders that have order lines with an expected ship date after this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ) |
+| `toExpectedShipDate` | `string` | No | Fetches all purchase orders that have order lines with an expected ship date before this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ) |
+| `lastModifiedStartDate` | `string` | No | Fetches all purchase orders that were modified after this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ). |
+| `lastModifiedEndDate` | `string` | No | Fetches all purchase orders that were modified before this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ). |
+| `limit` | `string` | No | Maximum number of orders to return per response. Must not exceed 200. |
+| `productInfo` | `string` | No | Include product image URL and weight in the response when `true`. Valid values are `true` or `false`. |
+| `shipNodeType` | `string` | No | Filter by fulfillment node type. Valid values are `SellerFulfilled`, `WFSFulfilled`, and `3PLFulfilled`. Default is `SellerFulfilled`. |
+| `shippingProgramType` | `string` | No | Filter by shipping program. Valid values are `TWO_DAY` or `ONE_DAY`. |
+| `replacementInfo` | `string` | No | Include replacement order attributes (`originalCustomerOrderID`, `orderType`) in the response when `true`. Valid values are `true` or `false`. |
+| `orderType` | `string` | No | Filter by order type. Valid values are `REGULAR`, `REPLACEMENT`, `PREORDER`. Replacement orders appear only if `replacementInfo` is `true`. |
+| `incentiveInfo` | `string` | No | Include incentive attributes (`incentiveType`, `originalPrice`, `walmartFundedIncentive`, `originalReferralFee`, `reducedReferralFeeDiscount`) in the response when `true`. Valid values are `true` or `false`. |
+| `nextCursor` | `string` | No | The opaque next cursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | List of purchase orders in created state |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    errorIdentifiers?: Record<string, {
+    }> | null,
+    component?: string | null,
+    type?: string | null,
+    serviceName?: string | null,
+    gatewayErrorCategory?: string | null
+  }[] | null,
+  meta?: {
+    totalCount?: number | null,
+    limit?: number | null,
+    nextCursor?: string | null
+  } | null,
+  elements?: {
+    order?: {
+      purchaseOrderId?: string | null,
+      customerOrderId?: string | null,
+      customerEmailId?: string | null,
+      orderType?: string | null,
+      originalCustomerOrderID?: string | null,
+      orderDate?: number | null,
+      buyerId?: string | null,
+      mart?: string | null,
+      isGuest?: boolean | null,
+      shippingInfo?: {
+        phone?: string | null,
+        estimatedDeliveryDate?: number | null,
+        estimatedShipDate?: number | null,
+        methodCode?: string | null,
+        postalAddress?: {
+          name?: string | null,
+          address1?: string | null,
+          address2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null,
+          addressType?: string | null
+        } | null,
+        carrierMethodName?: string | null
+      } | null,
+      orderLines?: {
+        orderLine?: {
+          lineNumber?: string | null,
+          item?: {
+            productName?: string | null,
+            sku?: string | null,
+            condition?: string | null,
+            imageUrl?: string | null,
+            weight?: {
+              value?: string | null,
+              unit?: string | null
+            } | null
+          } | null,
+          incentive?: {
+            type?: string | null,
+            originalPrice?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null,
+            walmartFundedIncentive?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null,
+            originalReferralFee?: {
+              percentageApplied?: number | null
+            } | null,
+            reducedReferralFeeDiscount?: {
+              percentageApplied?: number | null
+            } | null
+          } | null,
+          charges?: {
+            charge?: {
+              chargeType?: string | null,
+              chargeName?: string | null,
+              chargeAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null,
+              tax?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null,
+              taxAndOtherFees?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            }[] | null
+          } | null,
+          orderLineQuantity?: {
+            unitOfMeasurement?: string | null,
+            amount?: string | null
+          } | null,
+          statusDate?: number | null,
+          orderLineStatuses?: {
+            orderLineStatus?: {
+              status?: string | null,
+              statusQuantity?: {
+                unitOfMeasurement?: string | null,
+                amount?: string | null
+              } | null,
+              cancellationReason?: string | null,
+              trackingInfo?: {
+                shipDateTime?: number | null,
+                carrierName?: {
+                  otherCarrier?: string | null,
+                  carrier?: string | null
+                } | null,
+                methodCode?: string | null,
+                trackingNumber?: string | null,
+                trackingURL?: string | null,
+                carrierMethodCode?: number | null
+              } | null,
+              returnCenterAddress?: {
+                name?: string | null,
+                address1?: string | null,
+                address2?: string | null,
+                city?: string | null,
+                state?: string | null,
+                postalCode?: string | null,
+                country?: string | null,
+                dayPhone?: string | null,
+                emailId?: string | null
+              } | null,
+              trackingPackages?: {
+                trackingPackage?: {
+                  asn?: {
+                    packageASN?: string | null,
+                    palletASN?: string | null
+                  } | null,
+                  shipDateTime?: number | null,
+                  carrierName?: {
+                    otherCarrier?: string | null,
+                    carrier?: string | null
+                  } | null,
+                  methodCode?: string | null,
+                  carrierMethodCode?: number | null,
+                  trackingNumber?: string | null,
+                  trackingURL?: string | null
+                }[] | null
+              } | null
+            }[] | null
+          } | null,
+          returnOrderId?: string | null,
+          refund?: {
+            refundId?: string | null,
+            refundComments?: string | null,
+            refundCharges?: {
+              refundCharge?: {
+                refundReason?: string | null,
+                charge?: {
+                  chargeType?: string | null,
+                  chargeName?: string | null,
+                  chargeAmount?: {
+                    currency?: string | null,
+                    amount?: number | null
+                  } | null,
+                  tax?: {
+                    taxName?: string | null,
+                    taxAmount?: {
+                      currency?: string | null,
+                      amount?: number | null
+                    } | null
+                  } | null,
+                  taxAndOtherFees?: {
+                    taxName?: string | null,
+                    taxAmount?: {
+                      currency?: string | null,
+                      amount?: number | null
+                    } | null
+                  } | null
+                } | null
+              }[] | null
+            } | null
+          } | null,
+          originalCarrierMethod?: string | null,
+          referenceLineId?: string | null,
+          fulfillment?: {
+            fulfillmentOption?: string | null,
+            shipMethod?: string | null,
+            storeId?: string | null,
+            pickUpDateTime?: number | null,
+            pickUpBy?: string | null,
+            shippingProgramType?: string | null
+          } | null,
+          serialNumbers?: string[] | null,
+          intentToCancel?: string | null,
+          configId?: string | null,
+          sellerOrderId?: string | null,
+          miscAttributes?: {
+            miscAttribute?: (
+              {
+                name?: string | null,
+                details?: {
+                  detail?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null
+              } | {
+                name?: string | null,
+                details?: {
+                  detail?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null
+              } | {
+                name?: string | null,
+                details?: {
+                  detail?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null
+              }
+            )[] | null
+          } | null
+        }[] | null
+      } | null,
+      paymentTypes?: string[] | null,
+      orderSummary?: {
+        totalAmount?: {
+          currencyAmount?: number | null,
+          currencyUnit?: string | null
+        } | null,
+        orderSubTotals?: {
+          subTotalType?: string | null,
+          totalAmount?: {
+            currencyAmount?: number | null,
+            currencyUnit?: string | null
+          } | null
+        }[] | null
+      } | null,
+      pickupPersons?: {
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          middleName?: string | null,
+          lastName?: string | null,
+          generalSuffix?: string | null,
+          maturitySuffix?: string | null,
+          titleOfRespect?: string | null,
+          empty?: boolean | null
+        } | null,
+        phone?: {
+          id?: string | null,
+          areaCode?: string | null,
+          extension?: string | null,
+          completeNumber?: string | null,
+          type?: string | null,
+          subscriberNumber?: string | null,
+          countryCode?: string | null,
+          phoneValidity?: {
+            validationType?: string | null,
+            validationStatus?: string | null,
+            validatedDate?: string | null,
+            validatedBy?: string | null
+          } | null
+        } | null
+      }[] | null,
+      shipNode?: {
+        type?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReleased
+
+`orders.listReleased`
+
+List new orders in Released status ready for seller fulfillment.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.orders.listReleased({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdStartDate` | `string` | No | Fetches all purchase orders that were created after this date. Default is current date - 7 days. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ). |
+| `createdEndDate` | `string` | No | Fetches all purchase orders that were created before this date. Default is current date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ). |
+| `limit` | `string` | No | Maximum number of orders to return per response. Must not exceed 200. |
+| `productInfo` | `string` | No | Include product image URL and weight in the response when `true`. Valid values are `true` or `false`. |
+| `shipNodeType` | `string` | No | Filter by fulfillment node type. Valid values are `SellerFulfilled`, `WFSFulfilled`, and `3PLFulfilled`. Default is `SellerFulfilled`. |
+| `sku` | `string` | No | Seller provided product identifier used to filter orders by stock keeping unit. |
+| `customerOrderId` | `string` | No | Unique identifier assigned by the customer to place the order. |
+| `purchaseOrderId` | `string` | No | Unique identifier of the Walmart purchase order. A single customer order can map to multiple purchase orders. |
+| `fromExpectedShipDate` | `string` | No | Fetches all purchase orders that have order lines with an expected ship date after this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ) |
+| `toExpectedShipDate` | `string` | No | Fetches all purchase orders that have order lines with an expected ship date before this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ) |
+| `shippingProgramType` | `string` | No | Filter by shipping program. Valid values are `TWO_DAY` or `ONE_DAY`. |
+| `replacementInfo` | `string` | No | Include replacement order attributes (`originalCustomerOrderID`, `orderType`) in the response when `true`. Valid values are `true` or `false`. |
+| `orderType` | `string` | No | Filter by order type. Valid values are `REGULAR`, `REPLACEMENT`, `PREORDER`. Replacement orders appear only if `replacementInfo` is `true`. |
+| `incentiveInfo` | `string` | No | Include incentive attributes (`incentiveType`, `originalPrice`, `walmartFundedIncentive`, `originalReferralFee`, `reducedReferralFeeDiscount`) in the response when `true`. Valid values are `true` or `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | List of purchase orders in created state |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    errorIdentifiers?: Record<string, {
+    }> | null,
+    component?: string | null,
+    type?: string | null,
+    serviceName?: string | null,
+    gatewayErrorCategory?: string | null
+  }[] | null,
+  meta?: {
+    totalCount?: number | null,
+    limit?: number | null,
+    nextCursor?: string | null
+  } | null,
+  elements?: {
+    order?: {
+      purchaseOrderId?: string | null,
+      customerOrderId?: string | null,
+      customerEmailId?: string | null,
+      orderType?: string | null,
+      originalCustomerOrderID?: string | null,
+      orderDate?: number | null,
+      buyerId?: string | null,
+      mart?: string | null,
+      isGuest?: boolean | null,
+      shippingInfo?: {
+        phone?: string | null,
+        estimatedDeliveryDate?: number | null,
+        estimatedShipDate?: number | null,
+        methodCode?: string | null,
+        postalAddress?: {
+          name?: string | null,
+          address1?: string | null,
+          address2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null,
+          addressType?: string | null
+        } | null,
+        carrierMethodName?: string | null
+      } | null,
+      orderLines?: {
+        orderLine?: {
+          lineNumber?: string | null,
+          item?: {
+            productName?: string | null,
+            sku?: string | null,
+            condition?: string | null,
+            imageUrl?: string | null,
+            weight?: {
+              value?: string | null,
+              unit?: string | null
+            } | null
+          } | null,
+          incentive?: {
+            type?: string | null,
+            originalPrice?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null,
+            walmartFundedIncentive?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null,
+            originalReferralFee?: {
+              percentageApplied?: number | null
+            } | null,
+            reducedReferralFeeDiscount?: {
+              percentageApplied?: number | null
+            } | null
+          } | null,
+          charges?: {
+            charge?: {
+              chargeType?: string | null,
+              chargeName?: string | null,
+              chargeAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null,
+              tax?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null,
+              taxAndOtherFees?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            }[] | null
+          } | null,
+          orderLineQuantity?: {
+            unitOfMeasurement?: string | null,
+            amount?: string | null
+          } | null,
+          statusDate?: number | null,
+          orderLineStatuses?: {
+            orderLineStatus?: {
+              status?: string | null,
+              statusQuantity?: {
+                unitOfMeasurement?: string | null,
+                amount?: string | null
+              } | null,
+              cancellationReason?: string | null,
+              trackingInfo?: {
+                shipDateTime?: number | null,
+                carrierName?: {
+                  otherCarrier?: string | null,
+                  carrier?: string | null
+                } | null,
+                methodCode?: string | null,
+                carrierMethodCode?: number | null,
+                trackingNumber?: string | null,
+                trackingURL?: string | null
+              } | null,
+              returnCenterAddress?: {
+                name?: string | null,
+                address1?: string | null,
+                address2?: string | null,
+                city?: string | null,
+                state?: string | null,
+                postalCode?: string | null,
+                country?: string | null,
+                dayPhone?: string | null,
+                emailId?: string | null
+              } | null,
+              trackingPackages?: {
+                trackingPackage?: {
+                  asn?: {
+                    packageASN?: string | null,
+                    palletASN?: string | null
+                  } | null,
+                  shipDateTime?: number | null,
+                  carrierName?: {
+                    otherCarrier?: string | null,
+                    carrier?: string | null
+                  } | null,
+                  methodCode?: string | null,
+                  carrierMethodCode?: number | null,
+                  trackingNumber?: string | null,
+                  trackingURL?: string | null
+                }[] | null
+              } | null
+            }[] | null
+          } | null,
+          returnOrderId?: string | null,
+          refund?: {
+            refundId?: string | null,
+            refundComments?: string | null,
+            refundCharges?: {
+              refundCharge?: {
+                refundReason?: string | null,
+                charge?: {
+                  chargeType?: string | null,
+                  chargeName?: string | null,
+                  chargeAmount?: {
+                    currency?: string | null,
+                    amount?: number | null
+                  } | null,
+                  tax?: {
+                    taxName?: string | null,
+                    taxAmount?: {
+                      currency?: string | null,
+                      amount?: number | null
+                    } | null
+                  } | null,
+                  taxAndOtherFees?: {
+                    taxName?: string | null,
+                    taxAmount?: {
+                      currency?: string | null,
+                      amount?: number | null
+                    } | null
+                  } | null
+                } | null
+              }[] | null
+            } | null
+          } | null,
+          originalCarrierMethod?: string | null,
+          referenceLineId?: string | null,
+          fulfillment?: {
+            fulfillmentOption?: string | null,
+            shipMethod?: string | null,
+            storeId?: string | null,
+            pickUpDateTime?: number | null,
+            pickUpBy?: string | null,
+            shippingProgramType?: string | null
+          } | null,
+          serialNumbers?: string[] | null,
+          intentToCancel?: string | null,
+          configId?: string | null,
+          sellerOrderId?: string | null,
+          miscAttributes?: {
+            miscAttribute?: (
+              {
+                name?: string | null,
+                details?: {
+                  detail?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null
+              } | {
+                name?: string | null,
+                details?: {
+                  detail?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null
+              } | {
+                name?: string | null,
+                details?: {
+                  detail?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null
+              }
+            )[] | null
+          } | null
+        }[] | null
+      } | null,
+      paymentTypes?: string[] | null,
+      orderSummary?: {
+        totalAmount?: {
+          currencyAmount?: number | null,
+          currencyUnit?: string | null
+        } | null,
+        orderSubTotals?: {
+          subTotalType?: string | null,
+          totalAmount?: {
+            currencyAmount?: number | null,
+            currencyUnit?: string | null
+          } | null
+        }[] | null
+      } | null,
+      pickupPersons?: {
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          middleName?: string | null,
+          lastName?: string | null,
+          generalSuffix?: string | null,
+          maturitySuffix?: string | null,
+          titleOfRespect?: string | null,
+          empty?: boolean | null
+        } | null,
+        phone?: {
+          id?: string | null,
+          areaCode?: string | null,
+          extension?: string | null,
+          completeNumber?: string | null,
+          type?: string | null,
+          subscriberNumber?: string | null,
+          countryCode?: string | null,
+          phoneValidity?: {
+            validationType?: string | null,
+            validationStatus?: string | null,
+            validatedDate?: string | null,
+            validatedBy?: string | null
+          } | null
+        } | null
+      }[] | null,
+      shipNode?: {
+        type?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refundLines
+
+`orders.refundLines`
+
+Issue refunds for selected order lines and charges. This moves money to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.orders.refundLines({
+	purchaseOrderId: '2802123876439',
+	orderRefund: {
+		orderLines: {
+			orderLine: [{
+				lineNumber: '1',
+				refunds: {
+					refund: [{
+						refundCharges: {
+							refundCharge: [{
+								refundReason: 'BillingError',
+								charge: {
+									chargeType: 'PRODUCT',
+									chargeName: 'ItemPrice',
+									chargeAmount: { amount: 15.5, currency: 'USD' },
+								},
+							}],
+						},
+					}],
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Unique Walmart `purchaseOrderId` that identifies the purchase order. |
+| `orderRefund` | `object` | Yes | Object defining refund instructions for a purchase order, including the PO identifier and detailed refund specifications for each order line. |
+
+<AccordionGroup>
+<Accordion title="orderRefund full type">
+
+```text
+{
+  orderLines: {
+    orderLine: {
+      lineNumber: string,
+      isFullRefund?: boolean,
+      quantity?: number,
+      refunds: {
+        refund: (
+          {
+            refundId?: string,
+            refundComments?: string,
+            refundCharges: {
+              refundCharge?: (
+                {
+                  refundReason: BillingError | TaxExemptCustomer | ItemNotAsAdvertised | IncorrectItemReceived | CancelledYetShipped | ItemNotReceivedByCustomer | IncorrectShippingPrice | DamagedItem | DefectiveItem | CustomerChangedMind | CustomerReceivedItemLate | Missing Parts / Instructions | Finance -
+                >Goodwill | Finance -
+              >Rollback | Buyer canceled | Customer returned item | General adjustment | Merchandise not received | Quality -
+            >Missing Parts / Instructions | Shipping & Delivery -
+          >Damaged | Shipping & Delivery -
+        >Shipping Price Discrepancy | Others,
+        charge: {
+          chargeType: string,
+          chargeName: string,
+          chargeAmount: {
+            currency: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RUR | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XFU | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZWL,
+            amount: number
+          },
+          tax?: {
+            taxName: string,
+            taxAmount: {
+              currency: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RUR | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XFU | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZWL,
+              amount: number
+            }
+          },
+          taxAndOtherFees?: {
+            taxName: string,
+            taxAmount: {
+              currency: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RUR | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XFU | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZWL,
+              amount: number
+            }
+          }
+        }
+      }
+    )[]
+  }
+}
+)[]
+}
+}[]
+}
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | Information about the purchase order |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  purchaseOrderId?: string | null,
+  customerOrderId?: string | null,
+  customerEmailId?: string | null,
+  orderType?: string | null,
+  originalCustomerOrderID?: string | null,
+  orderDate?: number | null,
+  buyerId?: string | null,
+  mart?: string | null,
+  isGuest?: boolean | null,
+  shippingInfo?: {
+    phone?: string | null,
+    estimatedDeliveryDate?: number | null,
+    estimatedShipDate?: number | null,
+    methodCode?: string | null,
+    postalAddress?: {
+      name?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      addressType?: string | null
+    } | null,
+    carrierMethodName?: string | null
+  } | null,
+  orderLines?: {
+    orderLine?: {
+      lineNumber?: string | null,
+      item?: {
+        productName?: string | null,
+        sku?: string | null,
+        condition?: string | null,
+        imageUrl?: string | null,
+        weight?: {
+          value?: string | null,
+          unit?: string | null
+        } | null
+      } | null,
+      charges?: {
+        charge?: {
+          chargeType?: string | null,
+          chargeName?: string | null,
+          chargeAmount?: {
+            currency?: string | null,
+            amount?: number | null
+          } | null,
+          tax?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null,
+          taxAndOtherFees?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null
+        }[] | null
+      } | null,
+      orderLineQuantity?: {
+        unitOfMeasurement?: string | null,
+        amount?: string | null
+      } | null,
+      statusDate?: number | null,
+      orderLineStatuses?: {
+        orderLineStatus?: {
+          status?: string | null,
+          statusQuantity?: {
+            unitOfMeasurement?: string | null,
+            amount?: string | null
+          } | null,
+          cancellationReason?: string | null,
+          trackingInfo?: {
+            shipDateTime?: number | null,
+            carrierName?: {
+              otherCarrier?: string | null,
+              carrier?: string | null
+            } | null,
+            methodCode?: string | null,
+            trackingNumber?: string | null,
+            trackingURL?: string | null
+          } | null,
+          returnCenterAddress?: {
+            name?: string | null,
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            state?: string | null,
+            postalCode?: string | null,
+            country?: string | null,
+            dayPhone?: string | null,
+            emailId?: string | null
+          } | null
+        }[] | null
+      } | null,
+      returnOrderId?: string | null,
+      refund?: {
+        refundId?: string | null,
+        refundComments?: string | null,
+        refundCharges?: {
+          refundCharge?: {
+            refundReason?: string | null,
+            charge?: {
+              chargeType?: string | null,
+              chargeName?: string | null,
+              chargeAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null,
+              tax?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null,
+              taxAndOtherFees?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      originalCarrierMethod?: string | null,
+      referenceLineId?: string | null,
+      fulfillment?: {
+        fulfillmentOption?: string | null,
+        shipMethod?: string | null,
+        storeId?: string | null,
+        pickUpDateTime?: number | null,
+        pickUpBy?: string | null,
+        shippingProgramType?: string | null
+      } | null,
+      serialNumbers?: string[] | null,
+      intentToCancel?: string | null,
+      configId?: string | null,
+      sellerOrderId?: string | null,
+      miscAttributes?: {
+        miscAttribute?: (
+          {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          }
+        )[] | null
+      } | null
+    }[] | null
+  } | null,
+  paymentTypes?: string[] | null,
+  orderSummary?: {
+    totalAmount?: {
+      currencyAmount?: number | null,
+      currencyUnit?: string | null
+    } | null,
+    orderSubTotals?: {
+      subTotalType?: string | null,
+      totalAmount?: {
+        currencyAmount?: number | null,
+        currencyUnit?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pickupPersons?: {
+    name?: {
+      completeName?: string | null,
+      firstName?: string | null,
+      middleName?: string | null,
+      lastName?: string | null,
+      generalSuffix?: string | null,
+      maturitySuffix?: string | null,
+      titleOfRespect?: string | null,
+      empty?: boolean | null
+    } | null,
+    phone?: {
+      id?: string | null,
+      areaCode?: string | null,
+      extension?: string | null,
+      completeNumber?: string | null,
+      type?: string | null,
+      subscriberNumber?: string | null,
+      countryCode?: string | null,
+      phoneValidity?: {
+        validationType?: string | null,
+        validationStatus?: string | null,
+        validatedDate?: string | null,
+        validatedBy?: string | null
+      } | null
+    } | null
+  }[] | null,
+  shipNode?: {
+    type?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shipLines
+
+`orders.shipLines`
+
+Mark selected order lines shipped and record the carrier and tracking details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.orders.shipLines({
+	purchaseOrderId: '2802123876439',
+	orderShipment: {
+		orderLines: {
+			orderLine: [{
+				lineNumber: '1',
+				sellerOrderId: 'SELLER-ORDER-1',
+				orderLineStatuses: {
+					orderLineStatus: [{
+						status: 'Shipped',
+						statusQuantity: { unitOfMeasurement: 'EACH', amount: '1' },
+						trackingInfo: {
+							shipDateTime: 1796947200000,
+							carrierName: { carrier: 'UPS' },
+							methodCode: 'Standard',
+							trackingNumber: 'MOCK-TRACKING-123',
+						},
+					}],
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Unique Walmart `purchaseOrderId` that identifies the purchase order. |
+| `orderShipment` | `object` | Yes | Information about a shipment, including the shipped order lines, carrier, and tracking details. |
+
+<AccordionGroup>
+<Accordion title="orderShipment full type">
+
+```text
+{
+  processMode?: string,
+  orderLines: {
+    orderLine: {
+      lineNumber: string,
+      intentToCancelOverride?: boolean,
+      sellerOrderId: string,
+      orderLineStatuses: {
+        orderLineStatus: {
+          status: Created | Acknowledged | Shipped | Delivered | Cancelled | Refund,
+          asn?: {
+            packageASN: string,
+            palletASN?: string
+          },
+          statusQuantity: {
+            unitOfMeasurement: EACH | EA,
+            amount: string
+          },
+          trackingInfo?: {
+            shipDateTime: number,
+            carrierName: {
+              otherCarrier?: string,
+              carrier?: UPS | USPS | FedEx | Airborne | OnTrac | DHL Ecommerce - US | DHL | LS | UDS | UPSMI | FDX | PILOT | ESTES | SAIA | FDS Express | Seko Worldwide | HIT Delivery | FEDEXSP | RL Carriers | Metropolitan Warehouse & Delivery | China Post | YunExpress | Yellow Freight Sys | AIT Worldwide Logistics | Chukou1 | Sendle | Landmark Global | Sunyou | Yanwen | 4PX | GLS | OSM Worldwide | FIRST MILE | AM Trucking | CEVA | India Post | SF Express | CNE | TForce Freight | AxleHire | LSO | Royal Mail | ABF Freight System | WanB | Roadrunner Freight | Meyer Distribution | AAA Cooper | Canada Post | Southeastern Freight Lines | Japan Post | Correos de Mexico | XPO Logistics | JD Logistics | YDH | JCEX | Flyt | Deutsche Post | Better Trucks | Asendia | SFC | UBI | ePost Global | YF Logistics | RXO | Estes Express | Shypmax | WIN.IT America | PITT OHIO | PostNord Sweden | Equick | Whistl | Tusou | Shiprocket | USPS First Class Mail | DTDC | PTS | ShipGlobal | Western Post | Aramex | Xindus | Spreetail | P2PG | UniUni | GOFO | SwiftX | Exelot | DoorDash | SpeedX
+            },
+            methodCode: Standard | Express | OneDay | Freight | WhiteGlove | Value,
+            trackingNumber: string,
+            trackingURL?: string
+          },
+          returnCenterAddress?: {
+            name?: string,
+            address1: string,
+            address2?: string,
+            city: string,
+            state: string,
+            postalCode: string,
+            country: string,
+            dayPhone?: string,
+            emailId?: string
+          },
+          currentTrackingInfo?: {
+            trackingNumber?: string
+          },
+          trackingPackages?: {
+            trackingPackage: {
+              packageInfo: {
+                shipDateTime: number,
+                asn?: {
+                  packageASN: string,
+                  palletASN?: string
+                },
+                methodCode?: Standard | Express | OneDay | Freight | WhiteGlove | Value,
+                carrierName: {
+                  otherCarrier?: string,
+                  carrier?: UPS | USPS | FedEx | Airborne | OnTrac | DHL Ecommerce - US | DHL | LS | UDS | UPSMI | FDX | PILOT | ESTES | SAIA | FDS Express | Seko Worldwide | HIT Delivery | FEDEXSP | RL Carriers | Metropolitan Warehouse & Delivery | China Post | YunExpress | Yellow Freight Sys | AIT Worldwide Logistics | Chukou1 | Sendle | Landmark Global | Sunyou | Yanwen | 4PX | GLS | OSM Worldwide | FIRST MILE | AM Trucking | CEVA | India Post | SF Express | CNE | TForce Freight | AxleHire | LSO | Royal Mail | ABF Freight System | WanB | Roadrunner Freight | Meyer Distribution | AAA Cooper | Canada Post | Southeastern Freight Lines | Japan Post | Correos de Mexico | XPO Logistics | JD Logistics | YDH | JCEX | Flyt | Deutsche Post | Better Trucks | Asendia | SFC | UBI | ePost Global | YF Logistics | RXO | Estes Express | Shypmax | WIN.IT America | PITT OHIO | PostNord Sweden | Equick | Whistl | Tusou | Shiprocket | USPS First Class Mail | DTDC | PTS | ShipGlobal | Western Post | Aramex | Xindus | Spreetail | P2PG | UniUni | GOFO | SwiftX | Exelot | DoorDash | SpeedX
+                },
+                trackingNumber: string,
+                trackingURL?: string
+              },
+              currentPackageInfo?: {
+                trackingNumber?: string
+              }
+            }[]
+          }
+        }[]
+      },
+      sellerOrderNo?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | Information about the purchase order |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  purchaseOrderId?: string | null,
+  customerOrderId?: string | null,
+  customerEmailId?: string | null,
+  orderType?: string | null,
+  originalCustomerOrderID?: string | null,
+  orderDate?: number | null,
+  buyerId?: string | null,
+  mart?: string | null,
+  isGuest?: boolean | null,
+  shippingInfo?: {
+    phone?: string | null,
+    estimatedDeliveryDate?: number | null,
+    estimatedShipDate?: number | null,
+    methodCode?: string | null,
+    postalAddress?: {
+      name?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      addressType?: string | null
+    } | null,
+    carrierMethodName?: string | null
+  } | null,
+  orderLines?: {
+    orderLine?: {
+      lineNumber?: string | null,
+      item?: {
+        productName?: string | null,
+        sku?: string | null,
+        condition?: string | null,
+        imageUrl?: string | null,
+        weight?: {
+          value?: string | null,
+          unit?: string | null
+        } | null
+      } | null,
+      charges?: {
+        charge?: {
+          chargeType?: string | null,
+          chargeName?: string | null,
+          chargeAmount?: {
+            currency?: string | null,
+            amount?: number | null
+          } | null,
+          tax?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null,
+          taxAndOtherFees?: {
+            taxName?: string | null,
+            taxAmount?: {
+              currency?: string | null,
+              amount?: number | null
+            } | null
+          } | null
+        }[] | null
+      } | null,
+      orderLineQuantity?: {
+        unitOfMeasurement?: string | null,
+        amount?: string | null
+      } | null,
+      statusDate?: number | null,
+      orderLineStatuses?: {
+        orderLineStatus?: {
+          status?: string | null,
+          statusQuantity?: {
+            unitOfMeasurement?: string | null,
+            amount?: string | null
+          } | null,
+          cancellationReason?: string | null,
+          trackingInfo?: {
+            shipDateTime?: number | null,
+            carrierName?: {
+              otherCarrier?: string | null,
+              carrier?: string | null
+            } | null,
+            methodCode?: string | null,
+            trackingNumber?: string | null,
+            trackingURL?: string | null
+          } | null,
+          returnCenterAddress?: {
+            name?: string | null,
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            state?: string | null,
+            postalCode?: string | null,
+            country?: string | null,
+            dayPhone?: string | null,
+            emailId?: string | null
+          } | null
+        }[] | null
+      } | null,
+      returnOrderId?: string | null,
+      refund?: {
+        refundId?: string | null,
+        refundComments?: string | null,
+        refundCharges?: {
+          refundCharge?: {
+            refundReason?: string | null,
+            charge?: {
+              chargeType?: string | null,
+              chargeName?: string | null,
+              chargeAmount?: {
+                currency?: string | null,
+                amount?: number | null
+              } | null,
+              tax?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null,
+              taxAndOtherFees?: {
+                taxName?: string | null,
+                taxAmount?: {
+                  currency?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      originalCarrierMethod?: string | null,
+      referenceLineId?: string | null,
+      fulfillment?: {
+        fulfillmentOption?: string | null,
+        shipMethod?: string | null,
+        storeId?: string | null,
+        pickUpDateTime?: number | null,
+        pickUpBy?: string | null,
+        shippingProgramType?: string | null
+      } | null,
+      serialNumbers?: string[] | null,
+      intentToCancel?: string | null,
+      configId?: string | null,
+      sellerOrderId?: string | null,
+      miscAttributes?: {
+        miscAttribute?: (
+          {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          } | {
+            name?: string | null,
+            details?: {
+              detail?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null
+          }
+        )[] | null
+      } | null
+    }[] | null
+  } | null,
+  paymentTypes?: string[] | null,
+  orderSummary?: {
+    totalAmount?: {
+      currencyAmount?: number | null,
+      currencyUnit?: string | null
+    } | null,
+    orderSubTotals?: {
+      subTotalType?: string | null,
+      totalAmount?: {
+        currencyAmount?: number | null,
+        currencyUnit?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pickupPersons?: {
+    name?: {
+      completeName?: string | null,
+      firstName?: string | null,
+      middleName?: string | null,
+      lastName?: string | null,
+      generalSuffix?: string | null,
+      maturitySuffix?: string | null,
+      titleOfRespect?: string | null,
+      empty?: boolean | null
+    } | null,
+    phone?: {
+      id?: string | null,
+      areaCode?: string | null,
+      extension?: string | null,
+      completeNumber?: string | null,
+      type?: string | null,
+      subscriberNumber?: string | null,
+      countryCode?: string | null,
+      phoneValidity?: {
+        validationType?: string | null,
+        validationStatus?: string | null,
+        validatedDate?: string | null,
+        validatedBy?: string | null
+      } | null
+    } | null
+  }[] | null,
+  shipNode?: {
+    type?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

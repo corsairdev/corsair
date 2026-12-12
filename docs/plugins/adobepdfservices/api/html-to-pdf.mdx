@@ -1,0 +1,170 @@
+---
+title: "Adobe PDF Services API: Html To Pdf"
+sidebarTitle: "Html To Pdf"
+description: "Adobe PDF Services API reference for Html To Pdf: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`htmlToPdf.getStatus`
+
+Read the Html to PDF job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.htmlToPdf.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`htmlToPdf.submit`
+
+Convert HTML Resources to a PDF File. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.htmlToPdf.submit({
+	job: { inputUrl: 'https://example.com/document.html' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID?: string,
+  inputUrl?: string,
+  json?: string,
+  includeHeaderFooter?: boolean,
+  pageLayout?: {
+    pageWidth?: number,
+    pageHeight?: number
+  },
+  waitTimeToLoad?: number,
+  includeRenderedHtml?: boolean,
+  createTaggedPDF?: boolean,
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params?: {
+    json?: string,
+    includeHeaderFooter?: boolean,
+    pageLayout?: {
+      pageWidth?: number,
+      pageHeight?: number
+    },
+    waitTimeToLoad?: number,
+    includeRenderedHtml?: boolean,
+    createTaggedPDF?: boolean
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobID: string,
+  status: number
+} | {
+  status: number,
+  responseUnrecognized: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

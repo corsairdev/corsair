@@ -1,0 +1,155 @@
+---
+title: "Adobe PDF Services API: Ocr"
+sidebarTitle: "Ocr"
+description: "Adobe PDF Services API reference for Ocr: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`ocr.getStatus`
+
+Read the ocr job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.ocr.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`ocr.submit`
+
+Perform OCR on a PDF File. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.ocr.submit({
+	job: { assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021', ocrLang: 'en-US', ocrType: 'searchable_image' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  ocrLang?: da-DK | lt-LT | sl-SI | el-GR | ru-RU | en-US | zh-HK | hu-HU | et-EE | pt-BR | uk-UA | nb-NO | pl-PL | lv-LV | fi-FI | ja-JP | es-ES | bg-BG | en-GB | cs-CZ | mt-MT | de-DE | hr-HR | sk-SK | sr-SR | ca-CA | mk-MK | ko-KR | de-CH | nl-NL | zh-CN | sv-SE | it-IT | no-NO | tr-TR | fr-FR | ro-RO | iw-IL,
+  ocrType?: searchable_image | searchable_image_exact,
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params?: {
+    ocrLang?: da-DK | lt-LT | sl-SI | el-GR | ru-RU | en-US | zh-HK | hu-HU | et-EE | pt-BR | uk-UA | nb-NO | pl-PL | lv-LV | fi-FI | ja-JP | es-ES | bg-BG | en-GB | cs-CZ | mt-MT | de-DE | hr-HR | sk-SK | sr-SR | ca-CA | mk-MK | ko-KR | de-CH | nl-NL | zh-CN | sv-SE | it-IT | no-NO | tr-TR | fr-FR | ro-RO | iw-IL,
+    ocrType?: searchable_image | searchable_image_exact
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobID: string,
+  status: number
+} | {
+  status: number,
+  responseUnrecognized: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

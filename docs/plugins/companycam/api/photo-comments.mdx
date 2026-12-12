@@ -1,0 +1,156 @@
+---
+title: "CompanyCam API: Photo Comments"
+sidebarTitle: "Photo Comments"
+description: "CompanyCam API reference for Photo Comments: 2 `companycam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyCam API reference](/plugins/companycam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`photoComments.create`
+
+Create photo comments in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.photoComments.create({
+	photo_id: 123,
+	comment: { content: 'Framing is complete' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photo_id` | `number` | Yes | — |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  content: string,
+  metadata?: {
+    users?: {
+      start: number,
+      len: number,
+      type?: User | Group,
+      value: number
+    }[],
+    mentions?: {
+      start: number,
+      len: number,
+      type?: User | Group,
+      value: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    commentable_id?: string | null,
+    commentable_type?: string | null,
+    creator_id?: string | null,
+    creator_type?: string | null,
+    creator_name?: string | null,
+    status?: string | null,
+    content?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    mentions?: {
+      type?: string | null,
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`photoComments.list`
+
+List photo comments available to the connected CompanyCam account.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.photoComments.list({ photo_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photo_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    commentable_id?: string | null,
+    commentable_type?: string | null,
+    creator_id?: string | null,
+    creator_type?: string | null,
+    creator_name?: string | null,
+    status?: string | null,
+    content?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    mentions?: any[] | null
+  }[] | null,
+  errors?: any[] | null,
+  meta?: {
+    next_cursor?: any | null | null,
+    prev_cursor?: any | null | null,
+    has_next?: boolean | null,
+    has_prev?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

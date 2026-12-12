@@ -1,0 +1,54 @@
+---
+title: "SHOPLINE webhooks: Abandoned Order Attribution"
+sidebarTitle: "Abandoned Order Attribution"
+description: "SHOPLINE webhooks for Abandoned Order Attribution: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [SHOPLINE webhooks reference](/plugins/shopline/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Create
+
+`abandonedOrderAttribution.create`
+
+The order abandonment message will be sent once the conversion information has been calculated. Please be aware that in some instances, due to a large volume of data or network delays, SHOPLINE may need to recalculate the attribution information for the abandoned order. Once the recalculation is finished, the abandoned order will be reissued/pushed again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+shopline({
+    webhookHooks: {
+        abandonedOrderAttribution: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

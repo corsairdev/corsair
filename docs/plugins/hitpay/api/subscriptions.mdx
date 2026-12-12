@@ -1,0 +1,368 @@
+---
+title: "HitPay API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "HitPay API reference for Subscriptions: 6 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chargeSavedMethod
+
+`subscriptions.chargeSavedMethod`
+
+Once the card is saved you can charged the card anytime using the charge API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.subscriptions.chargeSavedMethod({ recurring_billing_id: '9a12fab4-d112-48af-9d6b-050d650b0a25', amount: 10, currency: 'SGD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_billing_id` | `string` | Yes | id value from the create recurring billing API |
+| `amount` | `number` | Yes | Amount to charge the card. Minimum value: it depends on the currency |
+| `currency` | `string` | Yes | The currency |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_id?: string | null,
+  recurring_billing_id?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Once your customer has decided to start the subscription this endpoint will create the recurring billing request. Since this is a server-to-server communication, if you have a mobile or Web client that communicates with your REST API, you must have a new endpoint E.g. /create-subscription or reuse an existing endpoint. This endpoint will be responsible for making the recurring billing API call to HitPay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.subscriptions.create({ customer_email: 'buyer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | No | Subscription plan id created from Create a Subscription Plan API. If you would like to create a subscription without a plan, plan_id should be null |
+| `save_card` | `true \| false` | No | Only set the value “true” if you wish to save the card and charge the customer later on. More details in “Save Card” section |
+| `save_payment_method` | `true \| false` | No | It's new field that will replace save_card field in the future. Only set the value “true” if you wish to save the payment method and charge the customer later on. More details in “Save Payment Method” section |
+| `start_date_method` | `sign_up_date \| no_initial_charge` | No | It's an optional field and only applicable when save_payment_method is true. By default, the start_date_method is null. Options are sign_up_date or no_initial_charge |
+| `name` | `string` | No | It's is required when save card = true or plan_id = null. By default, the name from the subscription plan will be used. |
+| `amount` | `number` | No | Required when save_card = true and plan_id = null for cards. By default, the amount from the subscription plan will be used. Optional when payment_methods contains only APMs (zalopay, shopee_pay, grabpay_direct, touch_n_go) and save_payment_method is true. Min: It depends on the currency, Max: 999999.99. |
+| `cycle` | `weekly \| monthly \| yearly \| custom` | No | It's is required when plan_id = null. By default, the cycle from the subscription plan will be used. Billing frequency (weekly / monthly / yearly / custom) |
+| `cycle_repeat` | `number` | No | It is required field when cycle is custom. New cycle will only be affective at the end of the current cycle |
+| `cycle_frequency` | `day \| week \| month \| year` | No | It is required field when the cycle is custom. For cycle = custom, set the frequency for cycle repeat field options [day, week, month, year] |
+| `customer_email` | `string` | Yes | Customer's email. |
+| `customer_name` | `string` | No | Customer's name. |
+| `start_date` | `string` | No | Required when save_card is not true. Billing start date (YYYY-MM-DD) in SGT. Must be today or a future date. |
+| `redirect_url` | `string` | No | URL where HitPay redirects the user after the users enters the card details and the subscription is active. Query arguments reference (subscription id) and status are sent along |
+| `reference` | `string` | No | — |
+| `payment_methods` | `(card \| giro \| shopee_pay \| gcash)[]` | No | The active Payment methods to be used for the subscription: card, giro, shopee_pay, gcash. gcash supports fixed billing cycles only. |
+| `send_email` | `true \| false` | No | HitPay to send email receipts to the customer. Default value is false |
+| `times_to_be_charged` | `number` | No | It's time to be charged. Default value is 1 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Use this API to cancel the recurring billing subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.subscriptions.delete({ recurring_billing_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_billing_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_recurring_plans_id?: string | null,
+  customer_name?: string | null,
+  customer_email?: string | null,
+  name?: string | null,
+  description?: string | null,
+  reference?: string | null,
+  cycle?: string | null,
+  cycle_repeat?: any | null,
+  cycle_frequency?: any | null,
+  currency?: string | null,
+  amount?: number | null,
+  times_to_be_charged?: number | null,
+  times_charged?: number | null,
+  status?: string | null,
+  send_email?: boolean | null,
+  save_card?: number | null,
+  redirect_url?: string | null,
+  payment_methods?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  url?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Use this API to get the detail of recurring billing with a saved card. If the card is saved the response will have the card details (The last 4 digits and card brand). You can use the card details to display it to the users so they are aware of which card is saved and give them the option to change the card by navigating to the “url”.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.subscriptions.get({ recurring_billing_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_billing_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_recurring_plans_id?: any | null,
+  customer_name?: string | null,
+  customer_email?: string | null,
+  customer_phone_number?: any | null,
+  customer_phone_number_country_code?: any | null,
+  name?: string | null,
+  description?: string | null,
+  reference?: string | null,
+  cycle?: string | null,
+  cycle_repeat?: any | null,
+  cycle_frequency?: any | null,
+  currency?: string | null,
+  price?: number | null,
+  amount?: number | null,
+  times_to_be_charged?: any | null,
+  times_charged?: any | null,
+  status?: string | null,
+  send_email?: number | null,
+  save_card?: number | null,
+  redirect_url?: string | null,
+  payment_methods?: string[] | null,
+  payment_provider_charge_method?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pause_from?: any | null,
+  pause_until?: any | null,
+  expires_at?: any | null,
+  url?: string | null,
+  total_charge?: number | null,
+  payment_method?: {
+    card?: {
+      brand?: string | null,
+      last4?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Use this API to get the a list of all recurring billings.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_email` | `string` | No | Customer Email |
+| `reference` | `string` | No | Reference number |
+| `business_recurring_plans_id` | `string` | No | Recurring Plan ID |
+| `status` | `active \| scheduled \| retrying \| inactive \| canceled` | No | Recurring billing status, options [active, scheduled, retrying, inactive, canceled] |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Use this API to update the recurring billing, any changes made to the cycle will only be effective at the end of the current cycle.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.subscriptions.update({ recurring_billing_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_billing_id` | `string` | Yes | id value from the create recurring billing API |
+| `plan_id` | `string` | No | The plan ID, if plan_id is not null it will update [cycle, cycle_repeat, cycle_frequency and amount] with the values from Subscription plan. if plan_id is null you can update each field individually. When save_card is true, you disallow to set plan_id |
+| `name` | `string` | No | Plan name |
+| `description` | `string` | No | The description of subscription plan |
+| `payment_methods` | `(card \| giro \| shopee_pay \| gcash)[]` | No | The active Payment methods to be used for the subscription: card, giro, shopee_pay, gcash. gcash supports fixed billing cycles only. |
+| `cycle` | `weekly \| monthly \| yearly \| custom` | No | Billing frequency (weekly / monthly / yearly / custom) |
+| `cycle_repeat` | `number` | No | It is required field when cycle is custom. New cycle will only be affective at the end of the current cycle |
+| `cycle_frequency` | `day \| week \| month \| year` | No | It is required field when the cycle is custom. For cycle = custom, set the frequency for cycle repeat field options [day, week, month, year] |
+| `save_card` | `true \| false` | No | Only set the value “true” if you wish to save the card and charge the customer later on. More details in “Save Card” section |
+| `save_payment_method` | `true \| false` | No | It's new field that will replace save_card field in the future. Only set the value “true” if you wish to save the payment method and charge the customer later on. More details in “Save Payment Method” section |
+| `start_date_method` | `sign_up_date \| no_initial_charge` | No | It's an optional field and only applicable when save_payment_method is true. By default, the start_date_method is null. Options are sign_up_date or no_initial_charge |
+| `customer_email` | `string` | No | Customer's email. |
+| `customer_name` | `string` | No | Customer's name. |
+| `start_date` | `string` | No | The start date must be a date after or equal to today and Billing start date (YYYY-MM-DD) in SGT, only possible to change start date for recurring billing ID with status = scheduled or active |
+| `redirect_url` | `string` | No | URL where HitPay redirects the user after the users enters the card details and the subscription is active. Query arguments reference (subscription id) and status are sent along |
+| `reference` | `string` | No | Arbitrary reference number that you can map to your internal reference number. This value cannot be edited by the customer |
+| `amount` | `number` | No | New amount, customer will be charged the new amount on the next cycle. Min: It depends on the currency, Max 999999.99 |
+| `send_email` | `true \| false` | No | Send the email |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_recurring_plans_id?: string | null,
+  customer_name?: string | null,
+  customer_email?: string | null,
+  name?: string | null,
+  description?: string | null,
+  reference?: string | null,
+  cycle?: string | null,
+  cycle_repeat?: any | null,
+  cycle_frequency?: any | null,
+  currency?: string | null,
+  amount?: number | null,
+  times_to_be_charged?: number | null,
+  times_charged?: number | null,
+  status?: string | null,
+  send_email?: number | null,
+  save_card?: number | null,
+  redirect_url?: string | null,
+  payment_methods?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: any | null,
+  url?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,359 @@
+---
+title: "Fortnox API: Accounts"
+sidebarTitle: "Accounts"
+description: "Fortnox API reference for Accounts: 5 `fortnox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fortnox API reference](/plugins/fortnox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+The created account will be returned if everything succeeded, if there were any problems an error will be returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.fortnox.api.accounts.create({
+	Account: { Number: 3001, Description: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `financialyear` | `number` | No | financial year to create account against |
+| `Account` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Account full type">
+
+```text
+{
+  Active?: boolean,
+  BalanceBroughtForward?: number,
+  CostCenter?: string,
+  CostCenterSettings?: ALLOWED | MANDATORY | NOTALLOWED,
+  Description: string,
+  Number: number,
+  OpeningQuantities?: {
+    Balance?: number,
+    Project?: string
+  }[],
+  Project?: string,
+  ProjectSettings?: ALLOWED | MANDATORY | NOTALLOWED,
+  SRU?: number,
+  TransactionInformation?: string,
+  TransactionInformationSettings?: ALLOWED | MANDATORY | NOTALLOWED,
+  VATCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Account full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  BalanceBroughtForward?: number | null,
+  BalanceCarriedForward?: number | null,
+  CostCenter?: string | null,
+  CostCenterSettings?: string | null,
+  Description?: string | null,
+  Number?: number | null,
+  OpeningQuantities?: {
+    Balance?: number | null,
+    Project?: string | null
+  }[] | null,
+  Project?: string | null,
+  ProjectSettings?: string | null,
+  QuantitySettings?: string | null,
+  QuantityUnit?: string | null,
+  SRU?: number | null,
+  TransactionInformation?: string | null,
+  TransactionInformationSettings?: string | null,
+  VATCode?: string | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Deletes the specified account in the users current year.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fortnox.api.accounts.delete({ Number: 3001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Number` | `number` | Yes | account to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fortnox accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Retrieves the details of an account. You need to supply the unique account number that was returned when the account was created or retrieved from the list of accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.fortnox.api.accounts.get({ Number: 3001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Number` | `number` | Yes | identifies the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Account full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  BalanceBroughtForward?: number | null,
+  BalanceCarriedForward?: number | null,
+  CostCenter?: string | null,
+  CostCenterSettings?: string | null,
+  Description?: string | null,
+  Number?: number | null,
+  OpeningQuantities?: {
+    Balance?: number | null,
+    Project?: string | null
+  }[] | null,
+  Project?: string | null,
+  ProjectSettings?: string | null,
+  QuantitySettings?: string | null,
+  QuantityUnit?: string | null,
+  SRU?: number | null,
+  TransactionInformation?: string | null,
+  TransactionInformationSettings?: string | null,
+  VATCode?: string | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+The accounts are returned sorted by account number with the lowest number appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.fortnox.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortby` | `number` | No | field to sort returned list on |
+| `lastmodified` | `string` | No | Lastmodified of accounts to list |
+| `sru` | `number` | No | Sru of accounts to list |
+| `page` | `number` | No | Page number starting at one. |
+| `limit` | `number` | No | Maximum records per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Accounts` | `object[] \| null` | No | — |
+| `MetaInformation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Accounts full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  BalanceBroughtForward?: number | null,
+  BalanceCarriedForward?: number | null,
+  CostCenter?: string | null,
+  CostCenterSettings?: string | null,
+  Description?: string | null,
+  Number?: number | null,
+  OpeningQuantities?: {
+    Balance?: number | null,
+    Project?: string | null
+  }[] | null,
+  Project?: string | null,
+  ProjectSettings?: string | null,
+  QuantitySettings?: number | null,
+  QuantityUnit?: string | null,
+  SRU?: number | null,
+  TransactionInformation?: string | null,
+  TransactionInformationSettings?: number | null,
+  VATCode?: string | null,
+  Year?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="MetaInformation full type">
+
+```text
+{
+  @CurrentPage?: number | null,
+  @TotalPages?: number | null,
+  @TotalResources?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Updates the specified account with the values provided in the properties. Any property not provided will be left unchanged. Note that even though the account number is writeable you can&acute;t change the number of an existing account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fortnox.api.accounts.update({
+	Number: 3001,
+	Account: { Number: 3001, Description: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Number` | `number` | Yes | identifies the account |
+| `financialyear` | `number` | No | financial year to update account against |
+| `Account` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Account full type">
+
+```text
+{
+  Active?: boolean,
+  BalanceBroughtForward?: number,
+  CostCenter?: string,
+  CostCenterSettings?: ALLOWED | MANDATORY | NOTALLOWED,
+  Description: string,
+  Number: number,
+  OpeningQuantities?: {
+    Balance?: number,
+    Project?: string
+  }[],
+  Project?: string,
+  ProjectSettings?: ALLOWED | MANDATORY | NOTALLOWED,
+  SRU?: number,
+  TransactionInformation?: string,
+  TransactionInformationSettings?: ALLOWED | MANDATORY | NOTALLOWED,
+  VATCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Account full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  BalanceBroughtForward?: number | null,
+  BalanceCarriedForward?: number | null,
+  CostCenter?: string | null,
+  CostCenterSettings?: string | null,
+  Description?: string | null,
+  Number?: number | null,
+  OpeningQuantities?: {
+    Balance?: number | null,
+    Project?: string | null
+  }[] | null,
+  Project?: string | null,
+  ProjectSettings?: string | null,
+  QuantitySettings?: string | null,
+  QuantityUnit?: string | null,
+  SRU?: number | null,
+  TransactionInformation?: string | null,
+  TransactionInformationSettings?: string | null,
+  VATCode?: string | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

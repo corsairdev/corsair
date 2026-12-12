@@ -1,0 +1,302 @@
+---
+title: "Zendesk Sell API: Lead Sources"
+sidebarTitle: "Lead Sources"
+description: "Zendesk Sell API reference for Lead Sources: 5 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadSources.create`
+
+Creates a new source. Source's name must be unique.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.leadSources.create({
+	data: { name: 'Tom' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  resource_type?: lead | contact | deal
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  name?: string | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadSources.delete`
+
+Delete an existing source. If the specified source does not exist, the request will return an error. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.leadSources.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the source. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`leadSources.get`
+
+Returns a single source available to the user by the provided id. If a source with the supplied unique identifier does not exist it returns an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.leadSources.get({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  name?: string | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leadSources.list`
+
+Returns all lead sources available to the user according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.leadSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. The default limit is _25_ and the maximum number that can be returned is _100_. |
+| `sort_by` | `string` | No | A field to sort by. The **default** ordering is **ascending**. If you want to change the sort order to descending, append `:desc` to the field e.g. `sort_by=name:desc`. Possible values: `id`, `name`, `updated_at`, `created_at` |
+| `ids` | `string` | No | Comma-separated list of lead source IDs to be returned in a request. |
+| `name` | `string` | No | Name of the source to search for. This parameter is used in a strict sense. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    created_at?: string | null,
+    creator_id?: number | null,
+    id?: number | null,
+    name?: string | null,
+    resource_type?: string | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadSources.update`
+
+Updates source information. If the specified source does not exist, the request will return an error. If you want to update a source, you must make sure source's name is unique.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.leadSources.update({
+	id: 5,
+	data: { name: 'Tom referral' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Source ID. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  resource_type?: lead | contact | deal
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  name?: string | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

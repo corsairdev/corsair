@@ -1,0 +1,157 @@
+---
+title: "Pendo API: Segment Visitors"
+sidebarTitle: "Segment Visitors"
+description: "Pendo API reference for Segment Visitors: 3 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`segmentVisitors.add`
+
+Add a single visitor to a segment. This can only be done for segments created via the API.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.segmentVisitors.add({ segmentId: 'mock-segmentId', visitorId: 'mock-visitorId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `visitorId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`segmentVisitors.patch`
+
+Add or remove a small batch of visitors in a segment. This can only be done for segments created via the API. Limits for this endpoint are: 10 operations max per patch call 1000 visitors max per patch call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.segmentVisitors.patch({
+	segmentId: 'mock-segmentId',
+	patch: [{
+		op: 'add',
+		path: '/visitors',
+		value: ['example'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  op: add | remove,
+  path: /visitors,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  multistatus?: {
+    status?: number | null,
+    message?: string | null,
+    operation?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`segmentVisitors.remove`
+
+Delete a single visitor from a segment. This can only be done for segments created via the API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.segmentVisitors.remove({ segmentId: 'mock-segmentId', visitorId: 'mock-visitorId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `visitorId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

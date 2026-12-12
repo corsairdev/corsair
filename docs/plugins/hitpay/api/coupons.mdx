@@ -1,0 +1,408 @@
+---
+title: "HitPay API: Coupons"
+sidebarTitle: "Coupons"
+description: "HitPay API reference for Coupons: 6 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`coupons.create`
+
+Create a coupon code customers can use at checkout. Amounts are sent in major currency units and returned in minor units (cents).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.coupons.create({
+	name: 'Example Customer',
+	code: 'example',
+	fixed_amount: 1,
+	percentage: 1,
+	is_promo_banner: true,
+	coupon_type: 1,
+	minimum_cart_amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Coupon name, shown in the dashboard. |
+| `code` | `string` | Yes | Code customers enter at checkout. Must be unique among the business's active coupons. |
+| `fixed_amount` | `number` | Yes | Fixed discount amount. Sent in major currency units (for example `5` = SGD 5.00). Responses return it in minor units (cents), for example `500`. Send `0` for a percentage-only coupon. `fixed_amount` and `percentage` cannot both be `0`. |
+| `percentage` | `number` | Yes | Percentage discount as a fraction, up to 4 decimal places (`0.15` = 15%). Send `0` for a fixed-amount-only coupon. |
+| `is_promo_banner` | `boolean` | Yes | Show this coupon in the store's promo banner. Setting it to `true` turns the banner off for every other coupon and discount of the business. |
+| `banner_text` | `string \| null` | No | Text for the promo banner. |
+| `coupons_left` | `number \| null` | No | How many times the coupon can still be used. Omit or send `null` for unlimited. |
+| `coupon_type` | `1 \| 2 \| 3` | Yes | What the coupon applies to: `1` = all products, `2` = specific categories, `3` = specific products. |
+| `applies_to_ids` | `string[]` | No | Category IDs (`coupon_type` 2) or product IDs (`coupon_type` 3). Required for types 2 and 3, ignored for type 1. |
+| `minimum_cart_amount` | `number` | Yes | Minimum cart amount for the coupon to apply. Sent in major currency units (for example `5` = SGD 5.00). Responses return it in minor units (cents), for example `500`. |
+| `starts_at` | `string \| null` | No | When the coupon becomes valid, read in the business's timezone. Omit for no start date. |
+| `ends_at` | `string \| null` | No | When the coupon expires, read in the business's timezone. Must be on or after `starts_at`. Omit for no end date. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  fixed_amount?: number | null,
+  percentage?: number | null,
+  coupons_left?: number | null | null,
+  is_promo_banner?: boolean | null,
+  banner_text?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  coupon_type?: number | null,
+  minimum_cart_amount?: number | null,
+  deleted_at?: string | null | null,
+  applies_to_ids?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`coupons.delete`
+
+Delete a coupon. Customers can no longer use its code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.coupons.delete({ coupon_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_id` | `string` | Yes | The coupon ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HitPay accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`coupons.get`
+
+Get a coupon, including the categories or products it applies to.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.coupons.get({ coupon_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_id` | `string` | Yes | The coupon ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  fixed_amount?: number | null,
+  percentage?: number | null,
+  coupons_left?: number | null | null,
+  is_promo_banner?: boolean | null,
+  banner_text?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  coupon_type?: number | null,
+  minimum_cart_amount?: number | null,
+  deleted_at?: string | null | null,
+  applies_to_ids?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`coupons.list`
+
+List the business's coupons, newest first. Uses page-number pagination. List items don't include `applies_to_ids`; get a single coupon for those.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string` | No | Filter by coupon name (partial match). |
+| `per_page` | `number` | No | Coupons per page, from 1 to 100. Values outside that range are clamped. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    business_id?: string | null,
+    name?: string | null,
+    code?: string | null,
+    fixed_amount?: number | null,
+    percentage?: number | null,
+    coupons_left?: number | null | null,
+    is_promo_banner?: boolean | null,
+    banner_text?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    coupon_type?: number | null,
+    minimum_cart_amount?: number | null,
+    deleted_at?: string | null | null
+  }[] | null,
+  links?: {
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    from?: number | null | null,
+    last_page?: number | null,
+    path?: string | null,
+    per_page?: number | null,
+    to?: number | null | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`coupons.update`
+
+Replace a coupon's settings. This is a full update: send every required field, even the ones that don't change (sending only some fields returns 422). Omitting `starts_at`, `ends_at`, `coupons_left` or `banner_text` keeps their current values. For `coupon_type` 2 or 3, `applies_to_ids` replaces the current list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.coupons.update({
+	coupon_id: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	name: 'Example Customer',
+	code: 'example',
+	fixed_amount: 1,
+	percentage: 1,
+	is_promo_banner: true,
+	coupon_type: 1,
+	minimum_cart_amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_id` | `string` | Yes | The coupon ID. |
+| `name` | `string` | Yes | Coupon name, shown in the dashboard. |
+| `code` | `string` | Yes | Code customers enter at checkout. Must be unique among the business's active coupons. |
+| `fixed_amount` | `number` | Yes | Fixed discount amount. Sent in major currency units (for example `5` = SGD 5.00). Responses return it in minor units (cents), for example `500`. Send `0` for a percentage-only coupon. `fixed_amount` and `percentage` cannot both be `0`. |
+| `percentage` | `number` | Yes | Percentage discount as a fraction, up to 4 decimal places (`0.15` = 15%). Send `0` for a fixed-amount-only coupon. |
+| `is_promo_banner` | `boolean` | Yes | Show this coupon in the store's promo banner. Setting it to `true` turns the banner off for every other coupon and discount of the business. |
+| `banner_text` | `string \| null` | No | Text for the promo banner. |
+| `coupons_left` | `number \| null` | No | How many times the coupon can still be used. Omit or send `null` for unlimited. |
+| `coupon_type` | `1 \| 2 \| 3` | Yes | What the coupon applies to: `1` = all products, `2` = specific categories, `3` = specific products. |
+| `applies_to_ids` | `string[]` | No | Category IDs (`coupon_type` 2) or product IDs (`coupon_type` 3). Required for types 2 and 3, ignored for type 1. |
+| `minimum_cart_amount` | `number` | Yes | Minimum cart amount for the coupon to apply. Sent in major currency units (for example `5` = SGD 5.00). Responses return it in minor units (cents), for example `500`. |
+| `starts_at` | `string \| null` | No | When the coupon becomes valid, read in the business's timezone. Omit for no start date. |
+| `ends_at` | `string \| null` | No | When the coupon expires, read in the business's timezone. Must be on or after `starts_at`. Omit for no end date. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  fixed_amount?: number | null,
+  percentage?: number | null,
+  coupons_left?: number | null | null,
+  is_promo_banner?: boolean | null,
+  banner_text?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  coupon_type?: number | null,
+  minimum_cart_amount?: number | null,
+  deleted_at?: string | null | null,
+  applies_to_ids?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFields
+
+`coupons.updateFields`
+
+Same as `PUT /v1/coupons/{coupon_id}`. Despite the method, this is not a partial update: every required field must be sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.coupons.updateFields({
+	coupon_id: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	name: 'Example Customer',
+	code: 'example',
+	fixed_amount: 1,
+	percentage: 1,
+	is_promo_banner: true,
+	coupon_type: 1,
+	minimum_cart_amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_id` | `string` | Yes | The coupon ID. |
+| `name` | `string` | Yes | Coupon name, shown in the dashboard. |
+| `code` | `string` | Yes | Code customers enter at checkout. Must be unique among the business's active coupons. |
+| `fixed_amount` | `number` | Yes | Fixed discount amount. Sent in major currency units (for example `5` = SGD 5.00). Responses return it in minor units (cents), for example `500`. Send `0` for a percentage-only coupon. `fixed_amount` and `percentage` cannot both be `0`. |
+| `percentage` | `number` | Yes | Percentage discount as a fraction, up to 4 decimal places (`0.15` = 15%). Send `0` for a fixed-amount-only coupon. |
+| `is_promo_banner` | `boolean` | Yes | Show this coupon in the store's promo banner. Setting it to `true` turns the banner off for every other coupon and discount of the business. |
+| `banner_text` | `string \| null` | No | Text for the promo banner. |
+| `coupons_left` | `number \| null` | No | How many times the coupon can still be used. Omit or send `null` for unlimited. |
+| `coupon_type` | `1 \| 2 \| 3` | Yes | What the coupon applies to: `1` = all products, `2` = specific categories, `3` = specific products. |
+| `applies_to_ids` | `string[]` | No | Category IDs (`coupon_type` 2) or product IDs (`coupon_type` 3). Required for types 2 and 3, ignored for type 1. |
+| `minimum_cart_amount` | `number` | Yes | Minimum cart amount for the coupon to apply. Sent in major currency units (for example `5` = SGD 5.00). Responses return it in minor units (cents), for example `500`. |
+| `starts_at` | `string \| null` | No | When the coupon becomes valid, read in the business's timezone. Omit for no start date. |
+| `ends_at` | `string \| null` | No | When the coupon expires, read in the business's timezone. Must be on or after `starts_at`. Omit for no end date. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  fixed_amount?: number | null,
+  percentage?: number | null,
+  coupons_left?: number | null | null,
+  is_promo_banner?: boolean | null,
+  banner_text?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  coupon_type?: number | null,
+  minimum_cart_amount?: number | null,
+  deleted_at?: string | null | null,
+  applies_to_ids?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

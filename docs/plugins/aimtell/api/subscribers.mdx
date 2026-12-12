@@ -1,0 +1,153 @@
+---
+title: "Aimtell API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "Aimtell API reference for Subscribers: 2 `aimtell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimtell API reference](/plugins/aimtell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`subscribers.list`
+
+Fetches subscribers for a given site. Optionally filter by segment or a specific subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.subscribers.list({ id: 179, limit: '2', skip: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `limit` | `string` | No | — |
+| `skip` | `string` | No | — |
+| `include` | `attributes \| notifications \| attributes,notifications \| notifications,attributes` | No | — |
+| `segmentId` | `number` | No | — |
+| `subscriberId` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null,
+  skip?: number | null,
+  limit?: number | null,
+  segmentId?: any | null,
+  filter?: any | null,
+  subscribers?: {
+    alias?: {
+      user?: any | null
+    } | null,
+    attributes?: {
+      subscription_url?: any | null
+    } | null,
+    browserLang?: string | null,
+    browserName?: string | null,
+    city?: string | null,
+    country?: string | null,
+    createdAt?: string | null,
+    deviceType?: string | null,
+    idSite?: string | null,
+    notifications?: any[] | null,
+    operatingSystemCode?: string | null,
+    postal?: string | null,
+    region?: string | null,
+    subscriberId?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## track
+
+`subscribers.track`
+
+Record a custom event, attributes, or both for a subscriber matched by ID or a tracked alias. A custom event can trigger notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.subscribers.track({
+	body: {
+		idSite: '12318',
+		user: 'joe1717',
+		event: { category: 'video', action: 'watched' },
+		attributes: { videos_watched: 5 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  idSite: string,
+  subscriber_uid?: string,
+  user?: string,
+  email?: string,
+  attributes?: string | Record<string, string | number | boolean>,
+  event?: {
+    category: string | number,
+    action: string | number,
+    label?: string | number,
+    value?: number,
+    variables?: Record<string, string | number>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

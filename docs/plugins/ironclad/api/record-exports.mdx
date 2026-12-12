@@ -1,0 +1,106 @@
+---
+title: "Ironclad API: Record Exports"
+sidebarTitle: "Record Exports"
+description: "Ironclad API reference for Record Exports: 2 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recordExports.create`
+
+Create an asynchronous export job for a records report, filtered by record types and properties. Returns an export ID that can be polled for status and a signed download URL. Prefer this over the synchronous `GET /records/export` for large exports, which can time out. OAuth Scope required: `public.records.readRecords` Requires the Security & Data Pro add-on for covered export types.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.recordExports.create({
+	types: ['mutualNDA', 'NDA'],
+	properties: ['counterpartyName', 'agreementDate'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `types` | `string \| string[]` | Yes | Record types to export. Example: `["mutualNDA", "NDA"]`. A comma-separated string is also accepted. |
+| `properties` | `string \| string[]` | Yes | IDs of properties to export, up to 10000. Example: `["counterpartyName", "agreementDate"]`. A comma-separated string is also accepted. |
+| `lastUpdated` | `string` | No | Only export records updated strictly after this time, as an ISO-8601 date-time including a timezone, e.g. `2026-01-15T00:00:00Z`. Values without a timezone are interpreted in server time. Recent updates can take a short time to appear in exports, so for incremental syncs use a cutoff that overlaps your previous export (for example, its start time minus 15 minutes). Deleted records are not included. When no records match, the export is an empty workbook with headers only. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  exportId?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatus
+
+`recordExports.getStatus`
+
+Poll the status of a previously created async records export. When the export is complete, the response includes a signed `downloadUrl` (valid for 15 minutes; see `expiresAt`) to stream the file directly. The export is scoped to the user who created it. OAuth Scope required: `public.records.readRecords` Requires the Security & Data Pro add-on for covered export types.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.recordExports.getStatus({ exportId: 'b3f1c2a4-5d6e-7f80-91a2-b3c4d5e6f708' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `exportId` | `string` | Yes | The export identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  exportId?: string | null,
+  status?: string | null
+} | {
+  exportId?: string | null,
+  status?: string | null,
+  filename?: string | null,
+  downloadUrl?: string | null,
+  expiresAt?: string | null
+} | {
+  exportId?: string | null,
+  status?: string | null,
+  failureReason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

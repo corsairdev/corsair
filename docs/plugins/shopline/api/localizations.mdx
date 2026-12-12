@@ -1,0 +1,499 @@
+---
+title: "SHOPLINE API: Localizations"
+sidebarTitle: "Localizations"
+description: "SHOPLINE API reference for Localizations: 8 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addStoreLanguages
+
+`localizations.addStoreLanguages`
+
+Add language options to the store that customers can select and use. Required access scope * `write_store_information`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.localizations.addStoreLanguages({
+	languages: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languages` | `string[]` | Yes | A list of store languages to be added. After successfully adding, you can go to Settings -&gt; Language in the [SHOPLINE Admin](https://admin.myshopline.com/) to find available store languages. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    default_language?: string | null,
+    supported_languages?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteStoreLanguages
+
+`localizations.deleteStoreLanguages`
+
+Delete some store languages that are currently in use. Required access scope * `write_translation`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.localizations.deleteStoreLanguages({
+	languages: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languages` | `string[]` | Yes | A list of store languages to be deleted. You can go to Settings -&gt; Language in the [SHOPLINE Admin](https://admin.myshopline.com/) to find available store languages. :::warning Caution: The default language cannot be deleted. ::: |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    default_language?: string | null,
+    supported_languages?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteStoreTranslations
+
+`localizations.deleteStoreTranslations`
+
+Delete a store's translation data. Required access scope * `write_translation`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.localizations.deleteStoreTranslations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language used in the [market](https://help.shopline.com/hc/en-001/articles/12436136316313-Market-Management). |
+| `market` | `string` | No | The store's primary market ID. |
+| `resource_list` | `object[]` | No | A list of store transaction data to be deleted. |
+
+<AccordionGroup>
+<Accordion title="resource_list full type">
+
+```text
+{
+  content_list?: {
+    resource_field: string
+  }[],
+  resource_id: string,
+  resource_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    resource_list?: {
+      locale?: string | null,
+      market?: string | null,
+      outdated?: boolean | null,
+      resource_content?: string | null,
+      resource_field?: string | null,
+      resource_id?: string | null,
+      resource_type?: string | null,
+      updated_at?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStoreLanguages
+
+`localizations.getStoreLanguages`
+
+Get store languages. You can use this API to retrieve the list of languages currently in use in the store, as well as the default language. Required access scope * `read_translation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.localizations.getStoreLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    supported_languages?: string[] | null,
+    default_language?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStoreTranslationData
+
+`localizations.getStoreTranslationData`
+
+Get a store's translation data. Required access scope * `read_translation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.localizations.getStoreTranslationData({ resource_id: 'example', resource_type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language used in the [market](https://help.shopline.com/hc/en-001/articles/12436136316313-Market-Management). |
+| `market` | `string` | No | The primary market for the store. |
+| `outdated` | `string` | No | Query outdated or up-to-date translation data. If the original content has been updated but the translation hasn't, the translation is marked as outdated. - `true`: Query outdated translation data. - `false`: Query up-to-date translation data. |
+| `resource_id` | `string` | Yes | The resource ID. For example, when `resource_type` is `PRODUCT`, this parameter value is the product ID. |
+| `resource_type` | `string` | Yes | The type of the resource. Valid values are: - `COLLECTION`: Collection - `PRODUCT`: Product - `PRODUCT_Category`: Product category - `PRODUCT_OPTION`: Product option - `PRODUCT_VARIANT`: Product variant - `SELLING_PLAN`: Selling plan - `FILTER`: Filter - `FILTER_GROUP`: Filter group - `FILTER_VALUE`: Filter value - `SORT`: Sort - `DELIVERY_METHOD`: Delivery method - `PAYMENT_METHOD`: Payment method - `TAXES`: Taxes - `SETTLE_CONFIG`: Settlement configuration - `SETTLE_ADDITIONAL_INFO`: Settlement additional information - `WEBSITE_BLOG`: Website blog - `WEBSITE_BLOG_COLLECTION`: Website blog collection - `WEBSITE_CUSTOMIZE_PAGE`: Website customize page - `WEBSITE_NAVIGATION`: Website navigation - `WEBSITE_POLICY_PAGE`: Website policy page - `LINK`: Link - `METAFIELD`: Metafield |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    resource_type?: string | null,
+    content_list?: {
+      outdated?: boolean | null,
+      resource_content?: string | null,
+      resource_content_type?: string | null,
+      resource_field?: string | null,
+      updated_at?: string | null,
+      locale?: string | null,
+      market?: string | null
+    }[] | null,
+    default_content_list?: {
+      resource_content?: string | null,
+      resource_content_type?: string | null,
+      resource_field?: string | null
+    }[] | null,
+    resource_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryStoreSAvailableLanguages
+
+`localizations.queryStoreSAvailableLanguages`
+
+Query the list of available languages for customers in the store. You can use this API to query all available languages for the store, including both currently active and inactive languages. Required access scope * `read_translation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.localizations.queryStoreSAvailableLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    available_locales?: {
+      iso_code?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryStoreTranslationDataInBulk
+
+`localizations.queryStoreTranslationDataInBulk`
+
+Get a store's translation data in bulk. Required access scope * `read_translation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.localizations.queryStoreTranslationDataInBulk({
+	resource_list: [{ resource_id: 'example', resource_type: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language used in the [market](https://help.shopline.com/hc/en-001/articles/12436136316313-Market-Management). |
+| `market` | `string` | No | A specific market for the store. |
+| `outdated` | `boolean` | No | Query outdated or up-to-date translation data. If the original content has been updated but the translation hasn't, the translation is marked as `outdated`. - `true`: Query outdated translation data. - `false`: Query up-to-date translation data. |
+| `resource_list` | `object[]` | Yes | List of store resource information. |
+
+<AccordionGroup>
+<Accordion title="resource_list full type">
+
+```text
+{
+  resource_id: string,
+  resource_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    resource_list?: {
+      content_list?: {
+        updated_at?: string | null,
+        locale?: string | null,
+        market?: string | null,
+        outdated?: boolean | null,
+        resource_content?: string | null,
+        resource_content_type?: string | null,
+        resource_field?: string | null
+      }[] | null,
+      default_content_list?: {
+        resource_content?: string | null,
+        resource_content_type?: string | null,
+        resource_field?: string | null
+      }[] | null,
+      resource_id?: string | null,
+      resource_type?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStoreTranslationData
+
+`localizations.updateStoreTranslationData`
+
+Update a store's translation data. Required access scope * `write_translation`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.localizations.updateStoreTranslationData({
+	resource_list: [{
+		content_list: [{ resource_content: 'example', resource_field: 'example' }],
+		resource_id: 'example',
+		locale: 'example',
+		resource_type: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_list` | `object[]` | Yes | List of store resource information to be updated. Maximum size: 200. |
+
+<AccordionGroup>
+<Accordion title="resource_list full type">
+
+```text
+{
+  resource_type: string,
+  content_list: {
+    resource_content: string,
+    resource_field: string
+  }[],
+  locale: string,
+  market?: string,
+  resource_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    fail_list?: {
+      fail_cause?: string | null,
+      locale?: string | null,
+      market?: string | null,
+      resource_content?: string | null,
+      resource_field?: string | null,
+      resource_id?: string | null,
+      resource_type?: string | null
+    }[] | null,
+    resource_list?: {
+      resource_type?: string | null,
+      updated_at?: string | null,
+      locale?: string | null,
+      market?: string | null,
+      outdated?: boolean | null,
+      resource_content?: string | null,
+      resource_field?: string | null,
+      resource_id?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

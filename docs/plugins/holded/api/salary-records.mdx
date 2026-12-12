@@ -1,0 +1,351 @@
+---
+title: "Holded API: Salary Records"
+sidebarTitle: "Salary Records"
+description: "Holded API reference for Salary Records: 7 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`salaryRecords.create`
+
+Required permission: `accounting:payrolls.write` Creates a salary record (payroll) for an employee. Provide the employee by name or code in `employee_id` — it is resolved automatically; if several employees match, the candidates are surfaced so the user can choose. Never fabricate an id. The top-level `accounting_account_id` and the four `lines` (their accounts, tax keys and labels) come from the salary-record form data for that employee — read it, use its `default_accounting_account_id` as the top-level account (the result/counterpart account, NOT the salary expense one), and copy each `default_lines` entry verbatim, replacing only each `amount` with the value the user provides. When the employee's `payroll_accounts` is populated, it takes precedence over those defaults. Never invent an accounting account id and never ask the user for one — always resolve it from the form data. ALWAYS include all four lines. Deduction lines (`tax`, `retention`) are negative amounts: when the user states one as a positive number (e.g. "IRPF 150"), send it as -150. You MUST ask the user for the four amounts before creating — never leave a line at zero, never use a placeholder, and never create the record until you have a real amount for each line. Present the lines as a numbered list using each form line's EXACT label (do not paraphrase): 1. Salario 2. Total S.S. 3. Gasto S.S. Empresa 4. IRPF Default the accrual `date` to today; if you ask the user, accept a plain "hoy"/"today" as the answer. Leave `is_draft` unset unless the user explicitly asks to finalize/post the record — the default already saves it as a draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salaryRecords.create({ employee_id: '507f1f77bcf86cd799439011', date: 'example', accounting_account_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The employee this salary record belongs to (must be active in the same account). Accepts the employee name or code — resolved automatically to the internal id. |
+| `date` | `string` | Yes | Accrual date of the salary record (ISO 8601, YYYY-MM-DD). |
+| `accounting_account_id` | `string` | Yes | Top-level accounting account where the net payable is posted (result/counterpart account, e.g. "465 Remuneraciones pendientes de pago"). |
+| `is_draft` | `boolean` | No | When true (the default), the record is saved as a draft and is NOT posted to the ledger. When false, it is finalized immediately. |
+| `description` | `string \| null` | No | On creation this field is ignored and left empty — the system always generates the localized default description. Do not set it. |
+| `tags` | `string[] \| null` | No | Optional list of tags to attach to the record. |
+| `lines` | `object[] \| null` | No | Payroll line breakdown: earning and deduction lines. A standard payroll includes all four line types — salary and companytax (positive), tax and retention (negative). |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  type: salary | tax | companytax | retention | extra | result | advance | wage_garnishment | pago_delegado_it | salary_in_kind | salary_in_kind_retention | salary_in_kind_income,
+  amount: string | number,
+  accounting_account_id: string,
+  tax_key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`salaryRecords.delete`
+
+Required permission: `accounting:payrolls.write` Draft records are deleted permanently. Posted records reverse their ledger entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salaryRecords.delete({ salaryRecordId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salaryRecordId` | `string` | Yes | Salary record ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`salaryRecords.get`
+
+Required permission: `accounting:payrolls.read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salaryRecords.get({ salaryRecordId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salaryRecordId` | `string` | Yes | Salary record ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  employee_id?: string | null | null,
+  employee_name?: string | null,
+  is_ex_employee?: boolean | null,
+  date?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  accounting_account_id?: string | null | null,
+  is_draft?: boolean | null,
+  payroll_type?: string | null,
+  lines?: {
+    type?: string | null,
+    amount?: string | null,
+    accounting_account_id?: string | null | null,
+    tax_key?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  total_payable?: string | null,
+  payment_total?: string | null,
+  payment_pending?: string | null,
+  payment_status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSalaryRecordFormData
+
+`salaryRecords.getSalaryRecordFormData`
+
+Required permission: `accounting:payrolls.read` Returns the defaults needed to create a salary record: the top-level result/counterpart account (`default_accounting_account_id`, e.g. "465 Remuneraciones pendientes de pago") and the default payroll lines (`default_lines`) with the accounting account, tax key and description per line type, resolved from the account's payroll scheme. Call this before creating a salary record and use the returned accounting account IDs — never ask the user for them. They come from here, or from the employee's `payroll_accounts` when configured (employee-specific accounts take precedence). Amounts in `default_lines` are placeholders ("0") and must be replaced with the amounts the user provides.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salaryRecords.getSalaryRecordFormData({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_accounting_account_id?: string | null | null,
+  default_lines?: {
+    type?: string | null,
+    amount?: string | null,
+    accounting_account_id?: string | null | null,
+    tax_key?: string | null | null,
+    description?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSalaryRecordPdf
+
+`salaryRecords.getSalaryRecordPdf`
+
+Required permission: `accounting:payrolls.read` Returns the PDF uploaded for a salary record (Spanish *registro salarial*). A salary record is a manually entered accounting record, not a document produced by Holded's payroll engine, so it has no exported PDF of its own: if no file has been uploaded, the response is 422. A salary record is NOT a payslip (*nómina*), which is served by `/api/v2/payslips`. Ids of both look identical, so asking this endpoint for a payslip id also returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salaryRecords.getSalaryRecordPdf({ salaryRecordId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salaryRecordId` | `string` | Yes | Salary record ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`salaryRecords.list`
+
+Required permission: `accounting:payrolls.read` Returns salary records ordered by creation (newest first). The `start_date` / `end_date` filter applies to the accrual date, not the creation date.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.salaryRecords.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `employee_id` | `string` | No | Filter by employee. |
+| `start_date` | `string` | No | Accrual date lower bound (ISO 8601). |
+| `end_date` | `string` | No | Accrual date upper bound (ISO 8601). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    employee_id?: string | null | null,
+    employee_name?: string | null,
+    date?: string | null,
+    description?: string | null,
+    tags?: string[] | null,
+    accounting_account_id?: string | null | null,
+    is_draft?: boolean | null,
+    total_payable?: string | null,
+    payment_total?: string | null,
+    payment_pending?: string | null,
+    payment_status?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`salaryRecords.update`
+
+Required permission: `accounting:payrolls.write` Setting `is_draft` from `true` to `false` finalizes the draft and posts it to the ledger. Once posted, a record cannot be reverted to draft. Leave `is_draft` unset unless the user explicitly asks to finalize/post the record. This endpoint cannot move a record to a different employee, or change its accrual date — there is no field for either. If the user asks to reassign the employee or change the date, tell them a salary record can't do that; create a new record with the correct employee/date instead (and optionally delete the old one). When you do send `accounting_account_id` or `lines`, source them the same way as on creation: from the salary-record form data for that employee, or `payroll_accounts` when configured — never invent an accounting account id and never ask the user for one. Deduction lines (`tax`, `retention`) are negative amounts: when the user states one as a positive number, send it as negative. Ask the user for each amount you are changing; never send a placeholder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.salaryRecords.update({ salaryRecordId: '507f1f77bcf86cd799439011', accounting_account_id: '507f1f77bcf86cd799439011', is_draft: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salaryRecordId` | `string` | Yes | Salary record ID (24-character hexadecimal ObjectId) |
+| `accounting_account_id` | `string` | Yes | Top-level accounting account where the net payable is posted (result/counterpart account, e.g. "465 Remuneraciones pendientes de pago"). |
+| `is_draft` | `boolean` | Yes | When true (the default), the record is saved as a draft and is NOT posted to the ledger. When false, it is finalized immediately. |
+| `description` | `string \| null` | No | Free-text description stored on the record. Sending it REPLACES the current one; omitting it CLEARS it — there is no fallback to the record's existing value, so resend the current description if you want it to survive the update. |
+| `tags` | `string[] \| null` | No | Tags attached to the record. Sending a list REPLACES the current one; omitting it CLEARS all tags — there is no fallback to the record's existing value, so resend the current tags if you want them to survive the update. |
+| `lines` | `object[] \| null` | No | Payroll line breakdown: earning and deduction lines. A standard payroll includes all four line types — salary and companytax (positive), tax and retention (negative). Sending lines REPLACES the current breakdown; omitting `lines` CLEARS it — there is no fallback to the record's existing lines, so resend the current breakdown if you want it to survive the update. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  type: salary | tax | companytax | retention | extra | result | advance | wage_garnishment | pago_delegado_it | salary_in_kind | salary_in_kind_retention | salary_in_kind_income,
+  amount: string | number,
+  accounting_account_id: string,
+  tax_key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
