@@ -196,6 +196,19 @@ export function createFirstbaseOperation<Id extends FirstbaseOperationId>(
 		) {
 			throw new Error('Firstbase updates require at least one writable field.');
 		}
+		if (
+			id === 'orders.update' &&
+			body.deliverToPersonId != null &&
+			body.deliverToOfficeId != null
+		)
+			throw new Error(
+				'Firstbase orders can target a person or an office. Supply one delivery target.',
+			);
+		if (id === 'inventoryOrders.update' && Array.isArray(body.items)) {
+			body.items = body.items.map((item) =>
+				item.delete === true ? { id: item.id, delete: true } : item,
+			);
+		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}

@@ -415,3 +415,68 @@ it.each([
 		expect(JSON.parse(String(calls[0]?.body))).toEqual(json);
 	},
 );
+
+it('sends an ID-only cancellation and preserves explicit null delivery targets', async () => {
+	const id = '9c3efafb-101b-4279-a080-74d9ca231598';
+	reply(200, {});
+	await firstbaseEndpointsNested.orders.update(ctx(), {
+		orderId: id,
+		products: [{ id, cancelled: true }],
+		deliverToPersonId: null,
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		products: [{ id, cancelled: true }],
+		deliverToPersonId: null,
+	});
+});
+
+it('normalizes inventory deletion details and preserves an explicit null non-delete flag', async () => {
+	const id = '9c3efafb-101b-4279-a080-74d9ca231598';
+	reply(200, {});
+	await firstbaseEndpointsNested.inventoryOrders.update(ctx(), {
+		inventoryOrderId: id,
+		items: [
+			{ id, delete: true, skuId: id, pricingId: id, quantity: 4 },
+			{ skuId: id, pricingId: id, quantity: 1, delete: null },
+		],
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		items: [
+			{ id, delete: true },
+			{ skuId: id, pricingId: id, quantity: 1, delete: null },
+		],
+	});
+});
+
+it.each([
+	['orders.update', { orderId: 'order', status: null }],
+	[
+		'orders.update',
+		{
+			orderId: 'order',
+			deliverToPersonId: 'person',
+			deliverToOfficeId: 'office',
+		},
+	],
+	['orders.update', { orderId: 'order', products: [{ vendorSku: 'sku' }] }],
+	['packages.update', { slug: 'package', rules: { package: {} } }],
+	[
+		'inventoryOrders.update',
+		{ inventoryOrderId: 'order', items: [{ id: null, delete: true }] },
+	],
+	[
+		'inventoryOrders.update',
+		{ inventoryOrderId: 'order', items: [{ id: 'item', quantity: 0 }] },
+	],
+	[
+		'shipmentNotices.update',
+		{
+			shipmentNoticeId: 'shipment',
+			shipmentNoticePackages: [{ id: 'package', shippingCarrier: 'UPS' }],
+		},
+	],
+])('rejects invalid %s updates before fetching', async (id, args) => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(endpointFor(id)(ctx(), args)).rejects.toThrow();
+	expect(fetch).not.toHaveBeenCalled();
+});

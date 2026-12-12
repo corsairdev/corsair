@@ -853,24 +853,43 @@ await corsair.firstbase.api.orders.update({ orderId: '9c3efafb-101b-4279-a080-74
 | `orderId` | `string` | Yes | — |
 | `products` | `object[]` | No | When present, declares how order lines should look after this update (must contain at least one item). Lines that include `id` are kept for in-place edits (expedited / preferred condition) unless `cancelled` is true. Lines without `id` are treated as additions. Existing lines whose `id` is omitted from this array are left unchanged. To cancel a line, include its `id` with `cancelled: true`. Cancelled rows remain in storage and in GET/PATCH responses. |
 | `shippingAddress` | `object` | No | Shipping address for an order modification request |
-| `deliverToPersonId` | `string` | No | Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. |
-| `deliverToOfficeId` | `string` | No | Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. |
-| `status` | `CANCELLED \| null` | No | Set to CANCELLED to cancel the entire order. Only CANCELLED is accepted. Omit the field to leave status unchanged; explicit null is invalid. |
+| `deliverToPersonId` | `string \| null` | No | Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. |
+| `deliverToOfficeId` | `string \| null` | No | Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. |
+| `status` | `CANCELLED` | No | Set to CANCELLED to cancel the entire order. Only CANCELLED is accepted. Omit the field to leave status unchanged; explicit null is invalid. |
 
 <AccordionGroup>
 <Accordion title="products full type">
 
 ```text
-{
-  id?: string | null,
-  cancelled?: boolean | null,
-  vendorSku: string | null,
-  vendorCode: string | null,
-  expeditedShippingOption: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
-  preferredCondition: NEW | USED | null,
-  justification: string | null,
-  intendedFulfillmentMethod: WAREHOUSE | DROPSHIP | null
-}[]
+(
+  {
+    vendorSku?: string | null,
+    vendorCode?: string | null,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED | null,
+    justification?: string | null,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null,
+    id: string,
+    cancelled: true
+  } | {
+    vendorSku: string,
+    vendorCode: string,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED | null,
+    justification?: string | null,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null,
+    cancelled?: false | null
+  } | {
+    vendorSku?: string | null,
+    vendorCode?: string | null,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED | null,
+    justification?: string | null,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null,
+    id: string,
+    cancelled?: false | null
+  }
+)[]
 ```
 </Accordion>
 

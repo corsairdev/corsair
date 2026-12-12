@@ -381,7 +381,7 @@ export type FirstbasePackageSkuLineV2RequestInput = {
 export type FirstbasePatchShipmentNoticeItemRequestInput =
 	| {
 			/** Existing item ID. Required for update or delete; omit for additions. */
-			id: string | null;
+			id: string;
 			delete: true;
 	  }
 	| {
@@ -401,14 +401,14 @@ export type FirstbasePatchShipmentNoticeItemRequestInput =
 			/** Region ID. Required when the org has MULTI_ENTITY_M1 enabled and regional transfer is disallowed. Enforcement of regional-transfer rules is handled by the domain layer (post-reconcile); violations are returned as a 400 with source 'shipmentNotice' rather than a field-level path. */
 			regionId?: string;
 			/** Existing item ID. Required for update or delete; omit for additions. */
-			id: string | null;
+			id: string;
 			delete?: false;
 	  };
 
 export type FirstbasePatchShipmentNoticeShipmentRequestInput =
 	| {
 			/** Existing shipment ID. Required for update or delete; omit for additions. */
-			id: string | null;
+			id: string;
 			delete: true;
 	  }
 	| {
@@ -421,14 +421,21 @@ export type FirstbasePatchShipmentNoticeShipmentRequestInput =
 			delete?: false;
 	  }
 	| {
-			/** Shipping carrier. Required together with trackingCode when either is present. Both are required when adding a shipment (omit id). */
-			shippingCarrier?: string;
-			/** Tracking code. Required together with shippingCarrier when either is present. Both are required when adding a shipment (omit id). tracking_url is server-derived. */
-			trackingCode?: string;
 			/** Per-item instructions inside this package. Same add/update/delete semantics as `shipmentNoticePackages[]`. */
 			items?: Array<FirstbasePatchShipmentNoticeItemRequestInput>;
 			/** Existing shipment ID. Required for update or delete; omit for additions. */
-			id: string | null;
+			id: string;
+			delete?: false;
+	  }
+	| {
+			/** Shipping carrier. Required together with trackingCode when either is present. Both are required when adding a shipment (omit id). */
+			shippingCarrier: string;
+			/** Tracking code. Required together with shippingCarrier when either is present. Both are required when adding a shipment (omit id). tracking_url is server-derived. */
+			trackingCode: string;
+			/** Per-item instructions inside this package. Same add/update/delete semantics as `shipmentNoticePackages[]`. */
+			items?: Array<FirstbasePatchShipmentNoticeItemRequestInput>;
+			/** Existing shipment ID. Required for update or delete; omit for additions. */
+			id: string;
 			delete?: false;
 	  };
 
@@ -464,8 +471,20 @@ export type FirstbasePublicAPICreateShippingAddressInput = {
 export type FirstbasePublicAPIPatchInventoryOrderItemInput =
 	| {
 			/** Existing line id. Omit to add a new line; include to update or delete. */
-			id: string | null;
+			id: string;
 			delete: true;
+			/** SKU id. Required when adding. */
+			skuId?: string;
+			/** Pricing id. Required when adding. */
+			pricingId?: string;
+			/** Quantity (>= 1). Required when adding. */
+			quantity?: number;
+			/** Discounted unit price. Optional; defaults to pricing's discount. */
+			discountedPrice?: number | null;
+			/** Warranty pricing id, if applicable. */
+			warrantyPricingId?: string | null;
+			/** Item type. Defaults to PHYSICAL. */
+			inventoryOrderItemType?: 'PHYSICAL' | 'SERVICE' | null;
 	  }
 	| {
 			/** SKU id. Required when adding. */
@@ -480,7 +499,7 @@ export type FirstbasePublicAPIPatchInventoryOrderItemInput =
 			warrantyPricingId?: string | null;
 			/** Item type. Defaults to PHYSICAL. */
 			inventoryOrderItemType?: 'PHYSICAL' | 'SERVICE' | null;
-			delete?: false;
+			delete?: false | null;
 	  }
 	| {
 			/** SKU id. Required when adding. */
@@ -496,29 +515,69 @@ export type FirstbasePublicAPIPatchInventoryOrderItemInput =
 			/** Item type. Defaults to PHYSICAL. */
 			inventoryOrderItemType?: 'PHYSICAL' | 'SERVICE' | null;
 			/** Existing line id. Omit to add a new line; include to update or delete. */
-			id: string | null;
-			delete?: false;
+			id: string;
+			delete?: false | null;
 	  };
 
-/** Line in `products`. Same shape as create-order `skus[]` for condition: only `preferredCondition` (NEW or USED); used-equipment preference is derived as on create (NEW→NEW_ONLY, USED→USED_ONLY, omitted→NEW_ONLY). Omit `id` for a newly added row. Include `id` to update expedited shipping or… */
-export type FirstbasePublicAPIPatchOrderItemInput = {
-	/** Existing order item id when updating that line's expedited shipping or preferred condition. */
-	id?: string | null;
-	/** If true, cancel this line. Requires `id`. Defaults to false. */
-	cancelled?: boolean | null;
-	/** Vendor SKU when adding a new line (required together with vendorCode). */
-	vendorSku: string | null;
-	/** Vendor code when adding a new line (required together with vendorSku). */
-	vendorCode: string | null;
-	/** Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are… */
-	expeditedShippingOption: 'EXPEDITED_STANDARD' | 'EXPEDITED_OVERNIGHT' | null;
-	/** Physical condition for this line. Allowed values: NEW, USED. */
-	preferredCondition: 'NEW' | 'USED' | null;
-	/** Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged. */
-	justification: string | null;
-	/** Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and… */
-	intendedFulfillmentMethod: 'WAREHOUSE' | 'DROPSHIP' | null;
-};
+export type FirstbasePublicAPIPatchOrderItemInput =
+	| {
+			/** Vendor SKU when adding a new line (required together with vendorCode). */
+			vendorSku?: string | null;
+			/** Vendor code when adding a new line (required together with vendorSku). */
+			vendorCode?: string | null;
+			/** Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are… */
+			expeditedShippingOption?:
+				| 'EXPEDITED_STANDARD'
+				| 'EXPEDITED_OVERNIGHT'
+				| null;
+			/** Physical condition for this line. Allowed values: NEW, USED. */
+			preferredCondition?: 'NEW' | 'USED' | null;
+			/** Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged. */
+			justification?: string | null;
+			/** Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and… */
+			intendedFulfillmentMethod?: 'WAREHOUSE' | 'DROPSHIP' | null;
+			/** Existing order item id when updating that line's expedited shipping or preferred condition. */
+			id: string;
+			cancelled: true;
+	  }
+	| {
+			/** Vendor SKU when adding a new line (required together with vendorCode). */
+			vendorSku: string;
+			/** Vendor code when adding a new line (required together with vendorSku). */
+			vendorCode: string;
+			/** Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are… */
+			expeditedShippingOption?:
+				| 'EXPEDITED_STANDARD'
+				| 'EXPEDITED_OVERNIGHT'
+				| null;
+			/** Physical condition for this line. Allowed values: NEW, USED. */
+			preferredCondition?: 'NEW' | 'USED' | null;
+			/** Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged. */
+			justification?: string | null;
+			/** Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and… */
+			intendedFulfillmentMethod?: 'WAREHOUSE' | 'DROPSHIP' | null;
+			cancelled?: false | null;
+	  }
+	| {
+			/** Vendor SKU when adding a new line (required together with vendorCode). */
+			vendorSku?: string | null;
+			/** Vendor code when adding a new line (required together with vendorSku). */
+			vendorCode?: string | null;
+			/** Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are… */
+			expeditedShippingOption?:
+				| 'EXPEDITED_STANDARD'
+				| 'EXPEDITED_OVERNIGHT'
+				| null;
+			/** Physical condition for this line. Allowed values: NEW, USED. */
+			preferredCondition?: 'NEW' | 'USED' | null;
+			/** Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged. */
+			justification?: string | null;
+			/** Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and… */
+			intendedFulfillmentMethod?: 'WAREHOUSE' | 'DROPSHIP' | null;
+			/** Existing order item id when updating that line's expedited shipping or preferred condition. */
+			id: string;
+			cancelled?: false | null;
+	  };
 
 /** Update payload for a single return order item (org-app Process Return flow). When `status` is NOT_RETURNED, send `notReturnedDisposition`: DEPLOYED (keep inventory deployed, no deploy fields) or ARCHIVE (requires `deployReason`; non-blank `deployReasonDetails` when deployReason is OTHER). When… */
 export type FirstbasePublicAPIPatchReturnOrderItemInput = {
@@ -3021,11 +3080,11 @@ export type FirstbaseOperationInputs = {
 		/** New shipping address (full replace). */
 		shippingAddress?: FirstbasePublicAPIUpdateShippingAddressInput;
 		/** Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. */
-		deliverToPersonId?: string;
+		deliverToPersonId?: string | null;
 		/** Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. */
-		deliverToOfficeId?: string;
+		deliverToOfficeId?: string | null;
 		/** Set to CANCELLED to cancel the entire order. Only CANCELLED is accepted. Omit the field to leave status unchanged; explicit null is invalid. */
-		status?: 'CANCELLED' | null;
+		status?: 'CANCELLED';
 	};
 	'packageNotes.update': {
 		slug: string;

@@ -427,6 +427,16 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			const minProperties = value.minProperties;
+			if (strict && typeof minProperties === 'number') {
+				objectSchema = objectSchema.refine(
+					(input) =>
+						Object.values(input as OpenApiDocument).filter(
+							(entry) => entry !== undefined,
+						).length >= minProperties,
+					{ message: `Expected at least ${minProperties} supplied setting(s)` },
+				);
+			}
 			schema = objectSchema;
 		}
 	} else {

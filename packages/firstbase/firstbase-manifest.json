@@ -2114,7 +2114,8 @@
             "description": "When present, declares how order lines should look after this update (must contain at least one item). Lines that include `id` are kept for in-place edits (expedited / preferred condition) unless `cancelled` is true. Lines without `id` are treated as additions. Existing lines whose `id` is omitted from this array are left unchanged. To cancel a line, include its `id` with `cancelled: true`. Cancelled rows remain in storage and in GET/PATCH responses.",
             "items": {
               "$ref": "PublicAPIPatchOrderItem"
-            }
+            },
+            "minItems": 1
           },
           "shippingAddress": {
             "$ref": "PublicAPIUpdateShippingAddress",
@@ -2122,17 +2123,18 @@
           },
           "deliverToPersonId": {
             "type": "string",
-            "description": "Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target."
+            "description": "Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target.",
+            "nullable": true
           },
           "deliverToOfficeId": {
             "type": "string",
-            "description": "Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target."
+            "description": "Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target.",
+            "nullable": true
           },
           "status": {
             "type": "string",
             "description": "Set to CANCELLED to cancel the entire order. Only CANCELLED is accepted. Omit the field to leave status unchanged; explicit null is invalid.",
-            "enum": ["CANCELLED"],
-            "nullable": true
+            "enum": ["CANCELLED"]
           }
         },
         "required": ["orderId"]
@@ -6290,6 +6292,7 @@
     },
     "PackagePackageRulesV2PatchRequest": {
       "type": "object",
+      "minProperties": 1,
       "description": "Partial package-level settings under `rules.package` on PATCH. Only fields present in the JSON are updated. Explicit null is rejected for each field.",
       "properties": {
         "approvalRequired": {
@@ -6773,7 +6776,7 @@
             "id": {
               "type": "string",
               "description": "Existing item ID. Required for update or delete; omit for additions.",
-              "nullable": true
+              "minLength": 1
             },
             "delete": {
               "type": "boolean",
@@ -6824,7 +6827,7 @@
             "id": {
               "type": "string",
               "description": "Existing item ID. Required for update or delete; omit for additions.",
-              "nullable": true
+              "minLength": 1
             },
             "delete": {
               "type": "boolean",
@@ -6844,7 +6847,7 @@
             "id": {
               "type": "string",
               "description": "Existing shipment ID. Required for update or delete; omit for additions.",
-              "nullable": true
+              "minLength": 1
             },
             "delete": {
               "type": "boolean",
@@ -6883,6 +6886,29 @@
           "type": "object",
           "required": ["id"],
           "properties": {
+            "items": {
+              "type": "array",
+              "description": "Per-item instructions inside this package. Same add/update/delete semantics as `shipmentNoticePackages[]`.",
+              "items": {
+                "$ref": "PatchShipmentNoticeItemRequest"
+              }
+            },
+            "id": {
+              "type": "string",
+              "description": "Existing shipment ID. Required for update or delete; omit for additions.",
+              "minLength": 1
+            },
+            "delete": {
+              "type": "boolean",
+              "enum": [false]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id", "shippingCarrier", "trackingCode"],
+          "properties": {
             "shippingCarrier": {
               "type": "string",
               "description": "Shipping carrier. Required together with trackingCode when either is present. Both are required when adding a shipment (omit id)."
@@ -6901,7 +6927,7 @@
             "id": {
               "type": "string",
               "description": "Existing shipment ID. Required for update or delete; omit for additions.",
-              "nullable": true
+              "minLength": 1
             },
             "delete": {
               "type": "boolean",
@@ -7803,19 +7829,12 @@
             "id": {
               "type": "string",
               "description": "Existing line id. Omit to add a new line; include to update or delete.",
-              "nullable": true
+              "minLength": 1
             },
             "delete": {
               "type": "boolean",
               "enum": [true]
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": ["skuId", "pricingId", "quantity"],
-          "properties": {
+            },
             "skuId": {
               "type": "string",
               "description": "SKU id. Required when adding."
@@ -7842,10 +7861,46 @@
               "description": "Item type. Defaults to PHYSICAL.",
               "enum": ["PHYSICAL", "SERVICE"],
               "nullable": true
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["skuId", "pricingId", "quantity"],
+          "properties": {
+            "skuId": {
+              "type": "string",
+              "description": "SKU id. Required when adding."
+            },
+            "pricingId": {
+              "type": "string",
+              "description": "Pricing id. Required when adding."
+            },
+            "quantity": {
+              "type": "integer",
+              "description": "Quantity (>= 1). Required when adding.",
+              "minimum": 1
+            },
+            "discountedPrice": {
+              "type": ["number", "null"],
+              "description": "Discounted unit price. Optional; defaults to pricing's discount."
+            },
+            "warrantyPricingId": {
+              "type": "string",
+              "description": "Warranty pricing id, if applicable.",
+              "nullable": true
+            },
+            "inventoryOrderItemType": {
+              "type": "string",
+              "description": "Item type. Defaults to PHYSICAL.",
+              "enum": ["PHYSICAL", "SERVICE"],
+              "nullable": true
             },
             "delete": {
               "type": "boolean",
-              "enum": [false]
+              "enum": [false],
+              "nullable": true
             }
           },
           "additionalProperties": false
@@ -7864,7 +7919,8 @@
             },
             "quantity": {
               "type": "integer",
-              "description": "Quantity (>= 1). Required when adding."
+              "description": "Quantity (>= 1). Required when adding.",
+              "minimum": 1
             },
             "discountedPrice": {
               "type": ["number", "null"],
@@ -7884,11 +7940,12 @@
             "id": {
               "type": "string",
               "description": "Existing line id. Omit to add a new line; include to update or delete.",
-              "nullable": true
+              "minLength": 1
             },
             "delete": {
               "type": "boolean",
-              "enum": [false]
+              "enum": [false],
+              "nullable": true
             }
           },
           "additionalProperties": false
@@ -7896,59 +7953,151 @@
       ]
     },
     "PublicAPIPatchOrderItem": {
-      "type": "object",
-      "description": "Line in `products`. Same shape as create-order `skus[]` for condition: only `preferredCondition` (NEW or USED); used-equipment preference is derived as on create (NEW→NEW_ONLY, USED→USED_ONLY, omitted→NEW_ONLY). Omit `id` for a newly added row. Include `id` to update expedited shipping or preferred condition, or set `cancelled: true` to cancel that line. Omitted existing lines are not cancelled.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Existing order item id when updating that line's expedited shipping or preferred condition.",
-          "nullable": true
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "vendorSku": {
+              "type": "string",
+              "description": "Vendor SKU when adding a new line (required together with vendorCode).",
+              "nullable": true
+            },
+            "vendorCode": {
+              "type": "string",
+              "description": "Vendor code when adding a new line (required together with vendorSku).",
+              "nullable": true
+            },
+            "expeditedShippingOption": {
+              "type": "string",
+              "description": "Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are rejected with 400 and source skus[].expeditedShippingOption (or products[].expeditedShippingOption on PATCH). Null/omit = standard shipping. Explicit null clears.",
+              "enum": ["EXPEDITED_STANDARD", "EXPEDITED_OVERNIGHT"],
+              "nullable": true
+            },
+            "preferredCondition": {
+              "type": "string",
+              "description": "Physical condition for this line. Allowed values: NEW, USED.",
+              "enum": ["NEW", "USED"],
+              "nullable": true
+            },
+            "justification": {
+              "type": "string",
+              "description": "Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged.",
+              "nullable": true
+            },
+            "intendedFulfillmentMethod": {
+              "type": "string",
+              "description": "Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and discount for the order shipping region — clients must not send pricingId, warrantyPricingId, or discountedPrice. WAREHOUSE clears sticky money via shared sync. Procurement (DROPSHIP) is not expeditable.",
+              "enum": ["WAREHOUSE", "DROPSHIP"],
+              "nullable": true
+            },
+            "id": {
+              "type": "string",
+              "description": "Existing order item id when updating that line's expedited shipping or preferred condition.",
+              "minLength": 1
+            },
+            "cancelled": {
+              "type": "boolean",
+              "enum": [true]
+            }
+          },
+          "required": ["id", "cancelled"],
+          "additionalProperties": false
         },
-        "cancelled": {
-          "type": ["boolean", "null"],
-          "description": "If true, cancel this line. Requires `id`. Defaults to false."
+        {
+          "type": "object",
+          "properties": {
+            "vendorSku": {
+              "type": "string",
+              "description": "Vendor SKU when adding a new line (required together with vendorCode).",
+              "minLength": 1
+            },
+            "vendorCode": {
+              "type": "string",
+              "description": "Vendor code when adding a new line (required together with vendorSku).",
+              "minLength": 1
+            },
+            "expeditedShippingOption": {
+              "type": "string",
+              "description": "Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are rejected with 400 and source skus[].expeditedShippingOption (or products[].expeditedShippingOption on PATCH). Null/omit = standard shipping. Explicit null clears.",
+              "enum": ["EXPEDITED_STANDARD", "EXPEDITED_OVERNIGHT"],
+              "nullable": true
+            },
+            "preferredCondition": {
+              "type": "string",
+              "description": "Physical condition for this line. Allowed values: NEW, USED.",
+              "enum": ["NEW", "USED"],
+              "nullable": true
+            },
+            "justification": {
+              "type": "string",
+              "description": "Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged.",
+              "nullable": true
+            },
+            "intendedFulfillmentMethod": {
+              "type": "string",
+              "description": "Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and discount for the order shipping region — clients must not send pricingId, warrantyPricingId, or discountedPrice. WAREHOUSE clears sticky money via shared sync. Procurement (DROPSHIP) is not expeditable.",
+              "enum": ["WAREHOUSE", "DROPSHIP"],
+              "nullable": true
+            },
+            "cancelled": {
+              "type": "boolean",
+              "enum": [false],
+              "nullable": true
+            }
+          },
+          "required": ["vendorSku", "vendorCode"],
+          "additionalProperties": false
         },
-        "vendorSku": {
-          "type": "string",
-          "description": "Vendor SKU when adding a new line (required together with vendorCode).",
-          "nullable": true
-        },
-        "vendorCode": {
-          "type": "string",
-          "description": "Vendor code when adding a new line (required together with vendorSku).",
-          "nullable": true
-        },
-        "expeditedShippingOption": {
-          "type": "string",
-          "description": "Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are rejected with 400 and source skus[].expeditedShippingOption (or products[].expeditedShippingOption on PATCH). Null/omit = standard shipping. Explicit null clears.",
-          "enum": ["EXPEDITED_STANDARD", "EXPEDITED_OVERNIGHT"],
-          "nullable": true
-        },
-        "preferredCondition": {
-          "type": "string",
-          "description": "Physical condition for this line. Allowed values: NEW, USED.",
-          "enum": ["NEW", "USED"],
-          "nullable": true
-        },
-        "justification": {
-          "type": "string",
-          "description": "Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged.",
-          "nullable": true
-        },
-        "intendedFulfillmentMethod": {
-          "type": "string",
-          "description": "Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and discount for the order shipping region — clients must not send pricingId, warrantyPricingId, or discountedPrice. WAREHOUSE clears sticky money via shared sync. Procurement (DROPSHIP) is not expeditable.",
-          "enum": ["WAREHOUSE", "DROPSHIP"],
-          "nullable": true
+        {
+          "type": "object",
+          "properties": {
+            "vendorSku": {
+              "type": "string",
+              "description": "Vendor SKU when adding a new line (required together with vendorCode).",
+              "nullable": true
+            },
+            "vendorCode": {
+              "type": "string",
+              "description": "Vendor code when adding a new line (required together with vendorSku).",
+              "nullable": true
+            },
+            "expeditedShippingOption": {
+              "type": "string",
+              "description": "Expedited shipping option for an order line. EXPEDITED_STANDARD = 2-Day Air (US) / expedited (other regions); EXPEDITED_OVERNIGHT = Next Day Air. Availability depends on the shipping destination, SKU category and warehouse coverage (currently US destinations); unavailable combinations are rejected with 400 and source skus[].expeditedShippingOption (or products[].expeditedShippingOption on PATCH). Null/omit = standard shipping. Explicit null clears.",
+              "enum": ["EXPEDITED_STANDARD", "EXPEDITED_OVERNIGHT"],
+              "nullable": true
+            },
+            "preferredCondition": {
+              "type": "string",
+              "description": "Physical condition for this line. Allowed values: NEW, USED.",
+              "enum": ["NEW", "USED"],
+              "nullable": true
+            },
+            "justification": {
+              "type": "string",
+              "description": "Order-item justification text. Omit to leave unchanged; explicit null is treated as unchanged.",
+              "nullable": true
+            },
+            "intendedFulfillmentMethod": {
+              "type": "string",
+              "description": "Create/modify-time fulfillment intent (WAREHOUSE or DROPSHIP). Distinct from fulfill-time fulfillmentMethod on GET. Omit to leave unchanged / legacy. Honored when feature flag fbs-4375-one-off-fulfillment-source is on. For DROPSHIP the server resolves catalog pricing, warranty pricing, and discount for the order shipping region — clients must not send pricingId, warrantyPricingId, or discountedPrice. WAREHOUSE clears sticky money via shared sync. Procurement (DROPSHIP) is not expeditable.",
+              "enum": ["WAREHOUSE", "DROPSHIP"],
+              "nullable": true
+            },
+            "id": {
+              "type": "string",
+              "description": "Existing order item id when updating that line's expedited shipping or preferred condition.",
+              "minLength": 1
+            },
+            "cancelled": {
+              "type": "boolean",
+              "enum": [false],
+              "nullable": true
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "expeditedShippingOption",
-        "intendedFulfillmentMethod",
-        "justification",
-        "preferredCondition",
-        "vendorCode",
-        "vendorSku"
       ]
     },
     "PublicAPIPatchReturnOrderItem": {
