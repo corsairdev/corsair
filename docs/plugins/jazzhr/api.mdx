@@ -1,0 +1,1411 @@
+---
+title: "JazzHR API reference"
+sidebarTitle: "API"
+description: "API reference for the JazzHR plugin in Corsair: every `jazzhr.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activities
+
+### get
+
+`activities.get`
+
+Find Activity By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.activities.get({ activity_id: 'act_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID of the Activity |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`activities.list`
+
+Find Activities By Parameters. Use the page input to request additional results. The latest activities appear first.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.activities.list({ category: 'job_new', page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | User ID of the Activity |
+| `object_id` | `string` | No | Object ID of the Activity |
+| `category` | `string` | No | Category of the Activity. Common values: resume_add, resume_status, job_new, job_edit, logins, task_create, task_complete. This list is not exhaustive. |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Applicants
+
+### create
+
+`applicants.create`
+
+Create an applicant and optionally submit their application to one job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jazzhr.api.applicants.create({ first_name: 'Morgan', last_name: 'Reed', email: 'morgan.reed@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `apply_date` | `string` | No | Date that applicant applied in format YYYY-MM-DD |
+| `address` | `string` | No | Street address |
+| `city` | `string` | No | — |
+| `state` | `string` | No | State or province |
+| `postal` | `string` | No | Postal/zip code |
+| `phone` | `string` | No | — |
+| `job` | `string` | No | Job ID that applicant applied to |
+| `workflow_step_id` | `string` | No | Applicant's current workflow status ID |
+| `coverletter` | `string` | No | — |
+| `source` | `string` | No | Where the applicant came from |
+| `referral` | `string` | No | Name of who referred the applicant |
+| `license` | `0 \| 1 \| 2` | No | Driver's license status |
+| `cdl` | `0 \| 1 \| 2` | No | Commercial driver's license |
+| `relocate` | `0 \| 1 \| 2` | No | Is willing to relocate? |
+| `citizen` | `0 \| 10 \| 20 \| 30 \| 40` | No | Citizenship status |
+| `college` | `string` | No | Name of college/university attended |
+| `gpa` | `string` | No | — |
+| `over18` | `0 \| 1 \| 2` | No | Whether the applicant is over 18 |
+| `flighthours` | `string` | No | Total and command flight hours |
+| `flightgrade` | `0 \| 10 \| 20 \| 30 \| 40 \| 50` | No | Pilot rating |
+| `linkedin` | `string` | No | Linkedin profile URL |
+| `twitter` | `string` | No | Twitter handle |
+| `website` | `string` | No | Website, blog, or portfolio URL |
+| `languages` | `string` | No | Fluent languages |
+| `salary` | `string` | No | Desired salary |
+| `start` | `string` | No | Earliest desired start date |
+| `weekends` | `0 \| 1 \| 2` | No | Can work weekends |
+| `evenings` | `0 \| 1 \| 2` | No | Can work evenings |
+| `overtime` | `0 \| 1 \| 2` | No | Can work overtime |
+| `felony` | `0 \| 1 \| 2` | No | Has been convicted of a felony |
+| `felonyexplain` | `string` | No | Felony explanation |
+| `wmyu` | `string` | No | What Makes You Unique? |
+| `references` | `string` | No | List of references |
+| `eeo_gender` | `0 \| 1 \| 2 \| None` | No | Gender (will not be used as a selection criteria) |
+| `eeo_race` | `0 \| 1 \| 5 \| 10 \| 15 \| 20 \| 25 \| 30 \| 35 \| 40 \| 50 \| 51 \| 52 \| 53 \| 54 \| 55 \| 56 \| 57 \| None` | No | Race (will not be used as a selection criteria) |
+| `eeo_disability` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 10 \| None` | No | Veteran/disability status (will not be used as a selection criteria) |
+| `eeoc_veteran` | `0 \| 1 \| 2` | No | New veteran status (will not be used as a selection criteria) |
+| `eeoc_disability` | `0 \| 1 \| 2` | No | New disability status (will not be used as a selection criteria) |
+| `eeoc_disability_signature` | `string` | No | Signature for new disability status |
+| `eeoc_disability_date` | `string` | No | Date of signature for new disability status |
+| `resumetext` | `string` | No | Plain text resume |
+| `base64-resume` | `string` | No | Base 64 encoded resume |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`applicants.get`
+
+Find applicant by ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.applicants.get({ applicant_id: 'applicant_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | Yes | Applicant's ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`applicants.list`
+
+Find applicants by parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.applicants.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Any substring in first or last name |
+| `city` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `job_title` | `string` | No | — |
+| `recruiter_id` | `string` | No | — |
+| `apply_date` | `string` | No | Exact applied date in YYYY-MM-DD format |
+| `from_apply_date` | `string` | No | YYYY-MM-DD |
+| `to_apply_date` | `string` | No | YYYY-MM-DD |
+| `status` | `string` | No | Applicant's workflow status ID |
+| `rating` | `string` | No | Applicant's rating (1-5) |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Applications
+
+### create
+
+`applications.create`
+
+Submit an existing applicant to a job and optionally set their workflow step and rating.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jazzhr.api.applications.create({ applicant_id: 'applicant_20250101000000_AAA', job_id: 'job_20250101000000_AAB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | Yes | ID of Applicant |
+| `job_id` | `string` | Yes | ID of Job |
+| `workflow_step_id` | `string` | No | ID of Workflow Status (step) that Applicant is currently in. Defaults to first Workflow Step in Workflow, which is “New” for Default Workflow. Use GET /workflows to discover step ids on each workflow. |
+| `rating` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | No | Hiring manager rating of job. 0-5 (stars) |
+| `submission_date` | `string` | No | Date that POST was added to table. Use YYYY-MM-DD format |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`applications.get`
+
+Find Applicants2Jobs Details By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.applications.get({ appjob_id: 'appjob_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appjob_id` | `string` | Yes | ID of the Job |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`applications.list`
+
+Find Applicants2Jobs mapping By parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | No | ID of Applicant |
+| `job_id` | `string` | No | ID of Job |
+| `rating` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | No | Hiring manager rating of job. 0-5 (stars) |
+| `workflow_step_id` | `string` | No | ID of Workflow Status (step) that Applicant is currently in. Use GET /workflows to discover step ids on each workflow. |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Categories
+
+### create
+
+`categories.create`
+
+Create a category for organizing applicants.
+
+**Risk:** `write`
+
+```ts
+await corsair.jazzhr.api.categories.create({ name: 'Campus recruiting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | String tag for category itself. E.g. passing string 'Golf' creates a new category 'Golf' which can be used to tag applicants |
+| `status` | `0 \| 1` | No | Valid values are 'Enabled' = 1, 'Disabled' = 0 |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`categories.get`
+
+Find Category Details By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.categories.get({ category_id: 'category_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | ID of the Category |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`categories.list`
+
+Find Categories By parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | ID of the User who created the category |
+| `name` | `string` | No | String tag for category itself. E.g. passing string 'Golf' creates a new category 'Golf' which can be used to tag applicants |
+| `status` | `0 \| 1` | No | Select category status to filter |
+| `from_creation_date` | `string` | No | Category creation From Date. Use YYYY-MM-DD format |
+| `to_creation_date` | `string` | No | Category creation To Date. Use YYYY-MM-DD format |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Category Memberships
+
+### create
+
+`categoryMemberships.create`
+
+Associate an applicant with an existing applicant category.
+
+**Risk:** `write`
+
+```ts
+await corsair.jazzhr.api.categoryMemberships.create({ applicant_id: 'applicant_20250101000000_AAA', category_id: 'category_20250101000000_AAC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | Yes | ID of Applicant |
+| `category_id` | `string` | Yes | ID of Category |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`categoryMemberships.get`
+
+Find Prospect2Category Details By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.categoryMemberships.get({ pro2cat_id: 'pro2cat_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pro2cat_id` | `string` | Yes | ID of the Prospect2Category |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`categoryMemberships.list`
+
+Find categories2applicants By parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.categoryMemberships.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | No | ID of Applicant |
+| `category_id` | `string` | No | ID of Category |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Contacts
+
+### get
+
+`contacts.get`
+
+Find Contact By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.contacts.get({ contact_id: 'contact_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | ID of the Contact |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`contacts.list`
+
+Find Contacts By Parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | Contact's From Date |
+| `to_date` | `string` | No | Contact's To Date |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Files
+
+### get
+
+`files.get`
+
+Find File Details By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.files.get({ file_id: 'file_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | ID of the File |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`files.list`
+
+Find Files By parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | ID of the User who uploaded the file |
+| `applicant_id` | `string` | No | ID of applicant with whom this file is associated with |
+| `from_creation_date` | `string` | No | Files creation From Date. Use YYYY-MM-DD format |
+| `to_creation_date` | `string` | No | Files creation To Date. Use YYYY-MM-DD format |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upload
+
+`files.upload`
+
+Attach a base64-encoded file to an applicant and choose who can access it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jazzhr.api.files.upload({ applicant_id: 'applicant_20250101000000_AAA', filename: 'john_smith_resume.pdf', file_data: 'JVBERi0xLjcK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | Yes | ID of applicant with whom this file is associated with |
+| `filename` | `string` | Yes | Name of file, e.g. john_smith_resume.pdf |
+| `file_data` | `string` | Yes | Base64-encoded version of uploaded file contents |
+| `user_id` | `string` | No | ID of Resumator user uploading file |
+| `file_privacy` | `0 \| 30 \| 40` | No | Choose file privacy |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Hires
+
+### list
+
+`hires.list`
+
+Find candidates who were hired. Use the page input to request additional results. Results are ordered by hire date.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.hires.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### create
+
+`jobs.create`
+
+Create a job posting. An open job may be published and syndicated to external job boards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jazzhr.api.jobs.create({
+	title: 'Support Engineer',
+	hiring_lead_id: 'usr_20250101000000_AAD',
+	employment_type: '1',
+	minimum_experience: '3',
+	description: 'Support customers with product and troubleshooting questions.',
+	country: '61',
+	workflow_id: 'workflow_20250128193941_YPNPSVBH26PCAXZX',
+	job_status: '2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the Job |
+| `hiring_lead_id` | `string` | Yes | Hiring Lead ID |
+| `employment_type` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11` | Yes | Employment Type |
+| `minimum_experience` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9` | Yes | Minimum Experience |
+| `description` | `string` | Yes | Description - Enter 10 or more characters |
+| `country` | `1 \| 11 \| 14 \| 24 \| 40 \| 44 \| 46 \| 54 \| 61 \| 62 \| 65 \| 66 \| 67 \| 68 \| 69 \| 70 \| 72 \| 73 \| 74 \| 75 \| 76 \| 77 \| 78 \| 79 \| 80 \| 81 \| 82 \| 83 \| 85 \| 86 \| 87 \| 88 \| 89 \| 90 \| 91 \| 92 \| 93 \| 94 \| 95 \| 96 \| 97 \| 98 \| 99 \| 100 \| 101 \| 102 \| 103 \| 104 \| 105 \| 106 \| 107 \| 108 \| 110 \| 111 \| 112 \| 113 \| 114 \| 115 \| 116 \| 117 \| 118 \| 119 \| 120 \| 121 \| 122 \| 123 \| 124 \| 125 \| 126 \| 127 \| 128 \| 129 \| 130 \| 131 \| 132 \| 133 \| 134 \| 135 \| 136 \| 137 \| 138 \| 139 \| 140 \| 141 \| 142 \| 143 \| 144 \| 145 \| 146 \| 147 \| 148 \| 149 \| 150 \| 151 \| 152 \| 153 \| 154 \| 155 \| 156 \| 157 \| 159 \| 160 \| 161 \| 162 \| 163 \| 164 \| 165 \| 166 \| 167 \| 168 \| 169 \| 170 \| 171 \| 172 \| 173 \| 174 \| 175 \| 176 \| 177 \| 179 \| 181 \| 182 \| 183 \| 184 \| 185 \| 186 \| 187 \| 188 \| 189 \| 190 \| 191 \| 192 \| 193 \| 194 \| 195 \| 196 \| 197 \| 198 \| 199 \| 200 \| 201 \| 202 \| 203 \| 204 \| 205 \| 206 \| 207 \| 208 \| 209 \| 210 \| 212 \| 213 \| 214 \| 215 \| 216 \| 217 \| 218 \| 219 \| 220 \| 221 \| 222 \| 223 \| 224 \| 225 \| 226 \| 227 \| 228 \| 229 \| 230 \| 231 \| 232 \| 233 \| 234 \| 235 \| 236 \| 237 \| 238 \| 239 \| 240 \| 241 \| 242 \| 243 \| 245 \| 246 \| 247 \| 248 \| 249 \| 250 \| 251 \| 252 \| 253 \| 254 \| 255 \| 256 \| 257 \| 258 \| 259 \| 260 \| 261 \| 262 \| 263 \| 264 \| 265 \| 266 \| 267 \| 268 \| 269 \| 270 \| 271 \| 273 \| 274 \| 275 \| 276 \| 277 \| 278 \| 279 \| 280 \| 281 \| 282 \| 283 \| 284 \| 285 \| 286 \| 287 \| 288 \| 289 \| 290 \| 291 \| 292 \| 293 \| 294 \| 295 \| 296 \| 297 \| 298 \| 300 \| 301 \| 302 \| 303 \| 304 \| 305 \| 306 \| 307 \| 308 \| 309 \| 310 \| 311 \| 312 \| 313 \| 314 \| 315 \| 316 \| 317 \| 318 \| 319 \| 320 \| 321 \| 322 \| 323 \| 324` | Yes | Country |
+| `confidential` | `true \| false` | No | Confidential? |
+| `private` | `true \| false` | No | Private? |
+| `department` | `string` | No | Name of department or unit |
+| `job_status` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | No | Job Status |
+| `state` | `string` | No | State |
+| `city` | `string` | No | City |
+| `postal_code` | `string` | No | Postal Code |
+| `syndication` | `true \| false` | No | Indicates whether job is syndicated to Indeed, Simply Hired, and other job boards |
+| `workflow_id` | `string` | Yes | Workflow ID - Use GET /workflows to get a list |
+| `canned_address` | `0 \| 1 \| 3` | No | Address |
+| `canned_cover_letter` | `0 \| 1 \| 3` | No | Cover Letter |
+| `canned_references` | `0 \| 1 \| 3` | No | References |
+| `canned_wmyu` | `0 \| 1 \| 3` | No | What Makes You Unique |
+| `canned_linked_in` | `0 \| 1 \| 3` | No | LinkedIn |
+| `canned_website` | `0 \| 1 \| 3` | No | Website, blog or portfolio |
+| `canned_twitter_username` | `0 \| 1 \| 3` | No | Twitter Username |
+| `canned_start` | `0 \| 1 \| 3` | No | Earliest Start Date |
+| `canned_weekends` | `0 \| 1 \| 3` | No | Work Weekends |
+| `canned_evenings` | `0 \| 1 \| 3` | No | Work Evenings |
+| `canned_overtime` | `0 \| 1 \| 3` | No | Work Overtime |
+| `canned_languages` | `0 \| 1 \| 3` | No | Languages Spoken |
+| `canned_salary` | `0 \| 1 \| 3` | No | Desired Salary |
+| `canned_referral` | `0 \| 1 \| 3` | No | Referral Name |
+| `canned_license` | `0 \| 1 \| 3` | No | Valid Drivers License |
+| `canned_cdl` | `0 \| 1 \| 3` | No | Commercial Driving License |
+| `canned_relocate` | `0 \| 1 \| 3` | No | Willing to Relocate |
+| `canned_citizen` | `0 \| 1 \| 3` | No | Citizen/Employment Status |
+| `canned_education` | `0 \| 1 \| 3` | No | Highest Education Obtained |
+| `canned_college` | `0 \| 1 \| 3` | No | College/University |
+| `canned_gpa` | `0 \| 1 \| 3` | No | Grade Point Average (GPA) |
+| `canned_over18` | `0 \| 1 \| 3` | No | Age 18 or Older |
+| `canned_flighthours` | `0 \| 1 \| 3` | No | Pilot - Flight Hours |
+| `canned_flightgrade` | `0 \| 1 \| 3` | No | Pilot - Grade/Ratings |
+| `canned_felony` | `0 \| 1 \| 3` | No | Felony Conviction |
+| `canned_felonyexplain` | `0 \| 1 \| 3` | No | Felony Explanation |
+| `custom_questions_id` | `string` | No | Questionnaire ID - Use GET /questionnaires to get a list |
+| `internal_job_code` | `string` | No | Internal Job Code |
+| `eeo_1_job_category` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10` | No | Job Category |
+| `approved_salary_range_minimum` | `number` | No | Minimum salary |
+| `approved_salary_range_maximum` | `number` | No | Maximum salary |
+| `job_notes` | `string` | No | Job Notes |
+| `open_date` | `string` | No | The Date that the Job was originally created. Use YYYY-MM-DD format |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`jobs.get`
+
+Find Job By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.jobs.get({ job_id: 'job_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID of the Job |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`jobs.list`
+
+Find Jobs By Parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.jobs.list({ status: 'open', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title of the Job |
+| `recruiter` | `string` | No | Recruiter of the Job |
+| `board_code` | `string` | No | Board Code of the Job |
+| `department` | `string` | No | Department of the Job |
+| `hiring_lead` | `string` | No | Hiring Lead of the Job |
+| `state` | `string` | No | Location of Job by State |
+| `city` | `string` | No | Location of Job by City |
+| `from_open_date` | `string` | No | Filter by job open date. Use YYYY-MM-DD format |
+| `to_open_date` | `string` | No | Filter by job open date. Use YYYY-MM-DD format |
+| `status` | `open \| on hold \| approved \| needs approval \| drafting \| filled \| cancelled \| closed` | No | Filter by Job Status |
+| `confidential` | `true \| false` | No | Filter by confidentiality |
+| `private` | `true \| false` | No | Filter by privacy |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Add a note to an applicant with the selected visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jazzhr.api.notes.create({ applicant_id: 'applicant_20250101000000_AAA', contents: 'Completed the initial interview.', security: '30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | Yes | Applicant ID |
+| `user_id` | `string` | No | User ID |
+| `contents` | `string` | No | Contents |
+| `security` | `1 \| 10 \| 30` | No | Security |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Questionnaire Answers
+
+### create
+
+`questionnaireAnswers.create`
+
+Submit questionnaire answers for an applicant and optionally associate them with a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jazzhr.api.questionnaireAnswers.create({ applicant_id: 'applicant_20250101000000_AAA', questionnaire_id: 'questionnaire_20250101000000_AAA', answer_value_01: 'Yes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicant_id` | `string` | Yes | ID of applicant submitting answer |
+| `questionnaire_id` | `string` | Yes | ID of questionnaire |
+| `job_id` | `string` | No | ID of job that questionnaire is associated with, *if* questionnaire is associated with a job (else leave blank) |
+| `answer_value_01` | `string` | No | The user provided answer |
+| `answer_value_02` | `string` | No | The user provided answer |
+| `answer_value_03` | `string` | No | The user provided answer |
+| `answer_value_04` | `string` | No | The user provided answer |
+| `answer_value_05` | `string` | No | The user provided answer |
+| `answer_value_06` | `string` | No | The user provided answer |
+| `answer_value_07` | `string` | No | The user provided answer |
+| `answer_value_08` | `string` | No | The user provided answer |
+| `answer_value_09` | `string` | No | The user provided answer |
+| `answer_value_10` | `string` | No | The user provided answer |
+| `answer_value_11` | `string` | No | The user provided answer |
+| `answer_value_12` | `string` | No | The user provided answer |
+| `answer_value_13` | `string` | No | The user provided answer |
+| `answer_value_14` | `string` | No | The user provided answer |
+| `answer_value_15` | `string` | No | The user provided answer |
+| `answer_value_16` | `string` | No | The user provided answer |
+| `answer_value_17` | `string` | No | The user provided answer |
+| `answer_value_18` | `string` | No | The user provided answer |
+| `answer_value_19` | `string` | No | The user provided answer |
+| `answer_value_20` | `string` | No | The user provided answer |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | string | number | {
+  ok?: boolean | null,
+  status?: number | null,
+  response?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`questionnaireAnswers.list`
+
+Find Questionnaire Answers by ID. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.questionnaireAnswers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionnaire_id` | `string` | No | Questionnnaire Id |
+| `applicant_id` | `string` | No | Applicant ID |
+| `job_id` | `string` | No | Job Id |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Questionnaire Questions
+
+### list
+
+`questionnaireQuestions.list`
+
+Get Questionnaire Questions By parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.questionnaireQuestions.list({ questionnaire_id: 'questionnaire_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionnaire_id` | `string` | Yes | ID of questionnaire |
+| `question_status` | `1 \| 5` | No | Filter by question status |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Questionnaires
+
+### get
+
+`questionnaires.get`
+
+Find Questionnaire By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.questionnaires.get({ questionnaire_id: 'questionnaire_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionnaire_id` | `string` | Yes | ID of the Questionnaire, e.g. questionnaire_20250101000000_AAA |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Questionnaire ID, e.g. questionnaire_20250101000000_AAA |
+| `name` | `string \| null` | No | Display name of the questionnaire |
+| `code` | `string \| null` | No | Short questionnaire code |
+| `is_archived` | `boolean \| null` | No | True if the questionnaire has been archived |
+
+
+
+---
+
+### list
+
+`questionnaires.list`
+
+List Questionnaires. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.questionnaires.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  is_archived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tasks
+
+### get
+
+`tasks.get`
+
+Find Task By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.tasks.get({ task_id: 'task_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | ID of the Task |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`tasks.list`
+
+Find Tasks By Parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | From Date of the Task |
+| `to_date` | `string` | No | To Date of the Task |
+| `status` | `string` | No | Status of the Task |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Find User By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.users.get({ user_id: 'usr_20250101000000_AAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID of the User |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`users.list`
+
+Find Users By Parameters. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the User |
+| `email` | `string` | No | Email of the User |
+| `type` | `string` | No | Type of the User. Accepts case-insensitive labels: Administrator, Manager, User, Recruiter, Employee, Deactivated, Deleted |
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workflows
+
+### get
+
+`workflows.get`
+
+Find Workflow By ID. Returns a single record from JazzHR.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.workflows.get({ workflow_id: 'workflow_20250128193941_YPNPSVBH26PCAXZX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | ID of the Workflow, e.g. workflow_20250128193941_YPNPSVBH26PCAXZX |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workflow ID, e.g. workflow_20250128193941_YPNPSVBH26PCAXZX |
+| `name` | `string \| null` | No | Display name of the workflow |
+| `is_template` | `boolean \| null` | No | True if the workflow is a template |
+| `is_archived` | `boolean \| null` | No | True if the workflow has been archived |
+| `steps` | `object[] \| null` | No | Workflow steps |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  category?: string | null,
+  number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workflows.list`
+
+List Workflows. Use the page input to request additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jazzhr.api.workflows.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_template?: boolean | null,
+  is_archived?: boolean | null,
+  steps?: {
+    id?: number | null,
+    name?: string | null,
+    category?: string | null,
+    number?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

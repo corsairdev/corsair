@@ -1,0 +1,617 @@
+---
+title: "ConductorOne API: Resources"
+sidebarTitle: "Resources"
+description: "ConductorOne API reference for Resources: 6 `conductorone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConductorOne API reference](/plugins/conductorone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resources.create`
+
+Create a manually managed app resource tracked directly by ConductorOne under an existing resource type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.resources.create({ app_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', app_resource_type_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', displayName: 'Service Desk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The ID of the app to create the resource under. |
+| `app_resource_type_id` | `string` | Yes | The resource type ID that classifies this resource. |
+| `annotations` | `Record<string, string>` | No | Bounded key/value metadata bag for IaC marking and customer tags. See .rfcs/object-annotations.md §2. Limits: ≤16 entries; keys 1–128 chars matching ^[A-Za-z][A-Za-z0-9._/-]&#123;0,127&#125;$; values 0–256 chars matching URL-safe ASCII; total serialized ≤4096 bytes. Keys starting with `c1/` are reserved for server-managed use and rejected on write. Well-known keys: `managed_by`, `iac_workspace`, `iac_resource_address`, `iac_tool_version`. |
+| `description` | `string` | No | An optional description for the new resource. |
+| `displayName` | `string` | Yes | The display name for the new resource. |
+| `matchBatonId` | `string` | No | If supplied, it's implied that the resource is created before sync and needs to be merged with connector resource. |
+| `resourceOwnerUserIds` | `string[] \| null` | No | C1 user IDs to assign as owners of this resource. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  appResource?: {
+    accessConfigId?: string | null,
+    agentTrait?: {
+      identityAppUserId?: string | null,
+      status?: string | null
+    } | null | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceTypeId?: string | null,
+    createdAt?: string | null | null,
+    customDescription?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    id?: string | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    nhiDetail?: string | null,
+    nhiType?: string | null,
+    parentAppResourceId?: string | null,
+    parentAppResourceTypeId?: string | null,
+    profile?: {
+    } | null | null,
+    secretTrait?: {
+      createdByAppUserId?: string | null,
+      credentialDetail?: string | null,
+      identityAppUserId?: string | null,
+      lastUsedAt?: string | null | null,
+      secretCreatedAt?: string | null | null,
+      secretExpiresAt?: string | null | null
+    } | null | null,
+    updatedAt?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`resources.delete`
+
+Delete a manually managed app resource and its associated entitlements from an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.resources.delete({ app_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', app_resource_type_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', id: '2fCjgK8tYJxV9u8d1wupBMeXZ45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The ID of the app that owns the resource. |
+| `app_resource_type_id` | `string` | Yes | The ID of the resource type that classifies the resource. |
+| `id` | `string` | Yes | The ID of the app resource to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`resources.get`
+
+Retrieve a single app resource by its app, resource type, and resource ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.resources.get({ app_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', app_resource_type_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', id: '2fCjgK8tYJxV9u8d1wupBMeXZ45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The ID of the app that owns the resource. |
+| `app_resource_type_id` | `string` | Yes | The ID of the resource type that classifies this resource. |
+| `id` | `string` | Yes | The unique ID of the app resource to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appResourceView` | `object \| null` | No | — |
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+
+<AccordionGroup>
+<Accordion title="appResourceView full type">
+
+```text
+{
+  appPath?: string | null,
+  appResource?: {
+    accessConfigId?: string | null,
+    agentTrait?: {
+      identityAppUserId?: string | null,
+      status?: string | null
+    } | null | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceTypeId?: string | null,
+    createdAt?: string | null | null,
+    customDescription?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    id?: string | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    nhiDetail?: string | null,
+    nhiType?: string | null,
+    parentAppResourceId?: string | null,
+    parentAppResourceTypeId?: string | null,
+    profile?: {
+    } | null | null,
+    secretTrait?: {
+      createdByAppUserId?: string | null,
+      credentialDetail?: string | null,
+      identityAppUserId?: string | null,
+      lastUsedAt?: string | null | null,
+      secretCreatedAt?: string | null | null,
+      secretExpiresAt?: string | null | null
+    } | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  objectPermissions?: {
+    delete?: boolean | null,
+    edit?: boolean | null,
+    extra?: Record<string, boolean> | null,
+    read?: boolean | null
+  } | null | null,
+  parentResourcePath?: string | null,
+  parentResourceTypePath?: string | null,
+  resourceTypePath?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`resources.list`
+
+List app resources for a given app and resource type. Supply both app_id and app_resource_type_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.resources.list({ app_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld', app_resource_type_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The ID of the app to list resources for. |
+| `app_resource_type_id` | `string` | Yes | Optional resource type ID to filter results by. If empty, resources of all types are returned. |
+| `page_size` | `number` | No | The maximum number of results to return per page. |
+| `page_token` | `string` | No | The token for fetching the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
+| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  appPath?: string | null,
+  appResource?: {
+    accessConfigId?: string | null,
+    agentTrait?: {
+      identityAppUserId?: string | null,
+      status?: string | null
+    } | null | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceTypeId?: string | null,
+    createdAt?: string | null | null,
+    customDescription?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    id?: string | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    nhiDetail?: string | null,
+    nhiType?: string | null,
+    parentAppResourceId?: string | null,
+    parentAppResourceTypeId?: string | null,
+    profile?: {
+    } | null | null,
+    secretTrait?: {
+      createdByAppUserId?: string | null,
+      credentialDetail?: string | null,
+      identityAppUserId?: string | null,
+      lastUsedAt?: string | null | null,
+      secretCreatedAt?: string | null | null,
+      secretExpiresAt?: string | null | null
+    } | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  objectPermissions?: {
+    delete?: boolean | null,
+    edit?: boolean | null,
+    extra?: Record<string, boolean> | null,
+    read?: boolean | null
+  } | null | null,
+  parentResourcePath?: string | null,
+  parentResourceTypePath?: string | null,
+  resourceTypePath?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`resources.search`
+
+Search app resources based on filters specified in the request body.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.resources.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentStatuses` | `(AGENT_STATUS_UNSPECIFIED \| AGENT_STATUS_READY \| AGENT_STATUS_DISABLED \| AGENT_STATUS_DELETED)[] \| null` | No | Restrict the search to AI-agent resources with one of the given agent<br /> lifecycle statuses (READY, DISABLED, DELETED). When empty, agent status is<br /> not used as a filter. |
+| `appId` | `string` | No | The app ID to restrict the search to. |
+| `appIds` | `string[] \| null` | No | A list of app IDs to restrict the search to. Mirrors the singular app_id;<br /> both fold into the same filter, so callers may set either or both. |
+| `appUserIds` | `string[] \| null` | No | A list of app user IDs to restrict the search by. |
+| `credentialTypes` | `(CREDENTIAL_TYPE_UNSPECIFIED \| CREDENTIAL_TYPE_STATIC_SECRET \| CREDENTIAL_TYPE_ASYMMETRIC_KEY \| CREDENTIAL_TYPE_CERTIFICATE)[] \| null` | No | Restrict the search to resources whose credential material spine (K1) matches<br /> one of the given CredentialType values. Applies to resources with a<br /> secret_trait. When empty, credential_type is not used as a filter. |
+| `direction` | `SORT_DIRECTION_UNSPECIFIED \| SORT_DIRECTION_ASC \| SORT_DIRECTION_DESC` | No | Direction to sort in. Unspecified falls back to ASC when sort_field is set. |
+| `excludeDeletedApps` | `boolean` | No | When true, excludes resources belonging to soft-deleted apps. |
+| `excludeDeletedResourceBindings` | `boolean` | No | If true, exclude resources whose bindings have been deleted. |
+| `excludeResourceIds` | `string[] \| null` | No | A list of resource IDs to exclude from the search results. |
+| `excludeResourceTypeTraitIds` | `string[] \| null` | No | A list of resource type trait IDs to exclude from the search. |
+| `nhiTypes` | `(NHI_TYPE_UNSPECIFIED \| NHI_TYPE_APP_REGISTRATION \| NHI_TYPE_ASSUMABLE_ROLE \| NHI_TYPE_MANAGED_IDENTITY)[] \| null` | No | Restrict the search to resources whose NHI classification spine (K3) is one<br /> of the given NhiType values. When empty, nhi_type is not used as a filter. |
+| `ownerUserIds` | `string[] \| null` | No | A list of C1 user IDs to filter resources by ownership. The sentinel<br /> value "none" matches resources with no owner. Mutually exclusive with<br /> unowned_only — combine "none" with real owner IDs instead of setting<br /> unowned_only alongside them. |
+| `pageSize` | `number` | No | The maximum number of results to return per page. |
+| `pageToken` | `string` | No | The token for fetching the next page of results. |
+| `query` | `string` | No | Fuzzy search the display name of resources. |
+| `refs` | `object[] \| null` | No | A list of specific app resource references to restrict the search to. |
+| `resourceIds` | `string[] \| null` | No | A list of resource IDs to restrict the search to. |
+| `resourceTypeIds` | `string[] \| null` | No | A list of resource type IDs to restrict the search by. |
+| `resourceTypeTraitIds` | `string[] \| null` | No | A list of resource type trait IDs to restrict the search by. |
+| `secretAging` | `object \| null` | No | SecretAgingFilter restricts a resource search to secrets (credential_type != 0)<br /> whose secret-trait timestamps fall in the given half-open ranges. Each bound is<br /> optional; leave one unset for an open-ended range. All set bounds are ANDed.<br /> Callers pass absolute timestamps (computed against their reference "now"). |
+| `sortField` | `APP_RESOURCE_SORT_FIELD_UNSPECIFIED \| APP_RESOURCE_SORT_FIELD_SECRET_CREATED_AT \| APP_RESOURCE_SORT_FIELD_SECRET_EXPIRES_AT \| APP_RESOURCE_SORT_FIELD_LAST_USED_AT` | No | Column to sort by. Unspecified (0) keeps the server's default order (app, then display name). |
+| `unownedOnly` | `boolean` | No | When true, restrict results to resources with no ownership-v2 primary-role<br /> owner. Mutually exclusive with owner_user_ids — use owner_user_ids:<br /> ["none"] instead if you also need to combine it with real owner IDs. |
+| `withOpenFindings` | `boolean` | No | When true, restrict results to resources that have at least one open finding<br /> (index-backed EXISTS semi-join). When false/unset, results are unfiltered. |
+
+<AccordionGroup>
+<Accordion title="refs full type">
+
+```text
+{
+  appId?: string,
+  appResourceTypeId?: string,
+  id?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secretAging full type">
+
+```text
+{
+  lastUsedAfter?: string | null,
+  lastUsedBefore?: string | null,
+  secretCreatedAfter?: string | null,
+  secretCreatedBefore?: string | null,
+  secretExpiresAfter?: string | null,
+  secretExpiresBefore?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of app resource results. |
+| `nextPageToken` | `string \| null` | No | The token for fetching the next page of results. |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  appPath?: string | null,
+  appResource?: {
+    accessConfigId?: string | null,
+    agentTrait?: {
+      identityAppUserId?: string | null,
+      status?: string | null
+    } | null | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceTypeId?: string | null,
+    createdAt?: string | null | null,
+    customDescription?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    id?: string | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    nhiDetail?: string | null,
+    nhiType?: string | null,
+    parentAppResourceId?: string | null,
+    parentAppResourceTypeId?: string | null,
+    profile?: {
+    } | null | null,
+    secretTrait?: {
+      createdByAppUserId?: string | null,
+      credentialDetail?: string | null,
+      identityAppUserId?: string | null,
+      lastUsedAt?: string | null | null,
+      secretCreatedAt?: string | null | null,
+      secretExpiresAt?: string | null | null
+    } | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  objectPermissions?: {
+    delete?: boolean | null,
+    edit?: boolean | null,
+    extra?: Record<string, boolean> | null,
+    read?: boolean | null
+  } | null | null,
+  parentResourcePath?: string | null,
+  parentResourceTypePath?: string | null,
+  resourceTypePath?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`resources.update`
+
+Update an app resource's fields. Only the fields specified in the update mask are modified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.resources.update({
+	app_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld',
+	app_resource_type_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld',
+	id: '2fCjgK8tYJxV9u8d1wupBMeXZ45',
+	appResource: { displayName: 'Service Desk' },
+	updateMask: 'displayName',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app that this resource belongs to. |
+| `app_resource_type_id` | `string` | Yes | The resource type that this resource is. |
+| `id` | `string` | Yes | The id of the resource. |
+| `appResource` | `object \| null` | No | The app resource message is a single resource that can have entitlements. This message contains a oneof named metadata. Only a single field of the following list may be set at a time: - secretTrait |
+| `expandMask` | `object \| null` | No | The app resource expand mask lets you get information about related objects from the request. |
+| `updateMask` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appResource full type">
+
+```text
+{
+  accessConfigId?: string,
+  agentTrait?: {
+    identityAppUserId?: string,
+    status?: AGENT_STATUS_UNSPECIFIED | AGENT_STATUS_READY | AGENT_STATUS_DISABLED | AGENT_STATUS_DELETED
+  } | null,
+  annotations?: Record<string, string>,
+  appId?: string,
+  appResourceTypeId?: string,
+  customDescription?: string,
+  description?: string,
+  displayName?: string,
+  grantCount?: string,
+  id?: string,
+  matchBatonId?: string,
+  parentAppResourceId?: string,
+  parentAppResourceTypeId?: string,
+  secretTrait?: {
+    createdByAppUserId?: string,
+    credentialDetail?: string,
+    identityAppUserId?: string,
+    lastUsedAt?: string | null,
+    secretCreatedAt?: string | null,
+    secretExpiresAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expandMask full type">
+
+```text
+{
+  paths?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  appResourceView?: {
+    appPath?: string | null,
+    appResource?: {
+      accessConfigId?: string | null,
+      agentTrait?: {
+        identityAppUserId?: string | null,
+        status?: string | null
+      } | null | null,
+      annotations?: Record<string, string> | null,
+      appId?: string | null,
+      appResourceTypeId?: string | null,
+      createdAt?: string | null | null,
+      customDescription?: string | null,
+      deletedAt?: string | null | null,
+      description?: string | null,
+      displayName?: string | null,
+      externalId?: string | null,
+      grantCount?: string | null,
+      id?: string | null,
+      isManuallyManaged?: boolean | null,
+      matchBatonId?: string | null,
+      nhiDetail?: string | null,
+      nhiType?: string | null,
+      parentAppResourceId?: string | null,
+      parentAppResourceTypeId?: string | null,
+      profile?: {
+      } | null | null,
+      secretTrait?: {
+        createdByAppUserId?: string | null,
+        credentialDetail?: string | null,
+        identityAppUserId?: string | null,
+        lastUsedAt?: string | null | null,
+        secretCreatedAt?: string | null | null,
+        secretExpiresAt?: string | null | null
+      } | null | null,
+      updatedAt?: string | null | null
+    } | null | null,
+    objectPermissions?: {
+      delete?: boolean | null,
+      edit?: boolean | null,
+      extra?: Record<string, boolean> | null,
+      read?: boolean | null
+    } | null | null,
+    parentResourcePath?: string | null,
+    parentResourceTypePath?: string | null,
+    resourceTypePath?: string | null
+  } | null | null,
+  expanded?: {
+    @type?: string | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

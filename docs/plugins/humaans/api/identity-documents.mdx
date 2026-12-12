@@ -1,0 +1,346 @@
+---
+title: "Humaans API: Identity Documents"
+sidebarTitle: "Identity Documents"
+description: "Humaans API reference for Identity Documents: 5 `humaans.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`identityDocuments.create`
+
+Create an identity document. Uses the connected company and the permissions of the access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.humaans.api.identityDocuments.create({ personId: 'IL3vneCYhIx0xrR6um2sy2nW', type: 'Passport', fileId: '51YzMOYrc9rU0lNGn1QtgSv0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of the person that this object is associated to. |
+| `type` | `string` | Yes | A type of the identity document. Typically set to Passport , Driving License , Passport or Visa , but can be set to any value. |
+| `number` | `string \| null` | No | The number of the identification document as specified on the document. |
+| `countryCode` | `string \| null` | No | Country of issue code in in ISO 3166-2 format, e.g. GB for United Kingdom. |
+| `expiryDate` | `string \| null` | No | Expiry date of the document. |
+| `note` | `string \| null` | No | An optional note about the identity document. |
+| `fileId` | `string` | Yes | The ID of the file attached to this identity document. |
+| `verifiedBy` | `string \| null` | No | The ID of the person that varified the legitimacy of this identity document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `expiryDate` | `string \| null` | No | — |
+| `note` | `any \| null` | No | — |
+| `fileId` | `string \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `verifiedBy` | `string \| null` | No | — |
+| `verifiedAt` | `string \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`identityDocuments.delete`
+
+Permanently deletes an identity document. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.identityDocuments.delete({ id: 'a0M0OIrmNIQe7UP5AaPxv9jN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`identityDocuments.get`
+
+Retrieves the identity document with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.identityDocuments.get({ id: 'a0M0OIrmNIQe7UP5AaPxv9jN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `expiryDate` | `string \| null` | No | — |
+| `note` | `any \| null` | No | — |
+| `fileId` | `string \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `verifiedBy` | `string \| null` | No | — |
+| `verifiedAt` | `string \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`identityDocuments.list`
+
+Returns a list of identity documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.identityDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string \| object` | No | The person to filter queries by. |
+| `createdAt` | `string \| object` | No | Filter identity documents by created at date. |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `deletedAt` | `string \| null \| object` | No | Filter records by deletion status. Use with $includeDeleted . |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="personId full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="deletedAt full type">
+
+```text
+string | null | {
+  $ne?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  type?: string | null,
+  number?: string | null,
+  countryCode?: string | null,
+  expiryDate?: string | null,
+  note?: any | null,
+  fileId?: string | null,
+  file?: {
+    id?: string | null,
+    url?: string | null,
+    filename?: string | null
+  } | null,
+  verifiedBy?: string | null,
+  verifiedAt?: string | null,
+  isVerified?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`identityDocuments.update`
+
+Update an identity document. Uses the connected company and the permissions of the access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.humaans.api.identityDocuments.update({ id: 'a0M0OIrmNIQe7UP5AaPxv9jN', expiryDate: '2050-05-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | No | A type of the identity document. Typically set to Passport , Driving License , Passport or Visa , but can be set to any value. |
+| `number` | `string \| null` | No | The number of the identification document as specified on the document. |
+| `countryCode` | `string \| null` | No | Country of issue code in in ISO 3166-2 format, e.g. GB for United Kingdom. |
+| `expiryDate` | `string \| null` | No | Expiry date of the document. |
+| `note` | `string \| null` | No | An optional note about the identity document. |
+| `fileId` | `string` | No | The ID of the file attached to this identity document. |
+| `verifiedBy` | `string \| null` | No | The ID of the person that varified the legitimacy of this identity document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `expiryDate` | `string \| null` | No | — |
+| `note` | `any \| null` | No | — |
+| `fileId` | `string \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `verifiedBy` | `string \| null` | No | — |
+| `verifiedAt` | `string \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

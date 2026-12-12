@@ -1,0 +1,731 @@
+---
+title: "Circle API: Spaces"
+sidebarTitle: "Spaces"
+description: "Circle API reference for Spaces: 5 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`spaces.create`
+
+Creates a space. space_type defaults to "basic" if not provided. Use course_setting for course-type spaces. Access levels are controlled via is_private and is_hidden_from_non_members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaces.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the space |
+| `slug` | `string` | No | URL slug for the space. Defaults to a slug made from the name. A random suffix is added if the slug is already taken. |
+| `cover_image` | `string` | No | signed_id of the cover image |
+| `cover_image_visible` | `boolean` | No | Whether the cover image is shown on the space |
+| `cover_image_display_style` | `normal \| wide` | No | Display style of the cover image |
+| `is_private` | `boolean` | No | When true, the space is private: members who have not joined it see a lock screen instead of its content. Combine with is_hidden_from_non_members to make the space secret. |
+| `is_hidden_from_non_members` | `boolean` | No | When true together with is_private, the space is secret and hidden from community members who have not joined it |
+| `is_hidden` | `boolean` | No | When true, the space is hidden from logged-out visitors |
+| `locked_button_url` | `string` | No | URL of the button on the lock screen that non-members see on a private space |
+| `locked_button_label` | `string` | No | Label of the button on the lock screen that non-members see on a private space |
+| `locked_page_heading` | `string` | No | Heading of the lock screen that non-members see on a private space |
+| `locked_page_description` | `string` | No | Description text of the lock screen that non-members see on a private space |
+| `is_post_disabled` | `boolean` | No | When true, regular space members cannot create posts in the space; community admins and space moderators still can |
+| `default_sort` | `string` | No | Default sort order for posts in the space: oldest, latest, popular, likes, new_activity, or alphabetical |
+| `hide_sorting` | `boolean` | No | When true, hides the post sort filter from members |
+| `space_group_id` | `number` | No | ID of the space group to create the space in. Defaults to the community's first space group. |
+| `topics` | `number[]` | No | IDs of topics to assign to the space, in display order. IDs that do not belong to the community are ignored. |
+| `custom_emoji` | `object` | No | — |
+| `space_type` | `basic \| event \| members \| image \| course \| chat` | No | Type of space. Defaults to basic and cannot be changed after creation. |
+| `event_auto_rsvp_enabled` | `boolean` | No | Only for event spaces |
+| `default_in_app_notification_setting` | `never \| all` | No | Members will see an in-app notification when new events are posted |
+| `default_mobile_notification_setting` | `never \| all` | No | Members will see a mobile notification when new events are posted |
+| `default_notification_setting` | `never \| all` | No | Members will receive an email notification when new events are posted |
+| `course_setting` | `object` | No | Course space configuration |
+| `thumbnail_image` | `string` | No | signed_id of the thumbnail image for event spaces |
+| `default_mention_in_app_notification_setting` | `never \| all` | No | Members will see an in-app notification when mentioned |
+| `default_mention_mobile_notification_setting` | `never \| all` | No | Members will see a mobile notification when mentioned |
+| `hide_from_sidebar` | `boolean` | No | Hide space from sidebar navigation |
+| `hide_right_sidebar` | `boolean` | No | Hide right sidebar in space |
+| `require_topic_selection` | `boolean` | No | Require topic selection when posting |
+| `display_view` | `posts \| cards \| list \| thumbnail \| feed \| masonry \| grid \| calendar` | No | Default display view for the space |
+| `prevent_members_from_adding_others` | `boolean` | No | Prevent members from adding other members to the space |
+| `hide_from_featured_areas` | `boolean` | No | Hide space from featured areas |
+| `disable_member_post_covers` | `boolean` | No | Disable cover images on member posts |
+| `hide_members_count` | `boolean` | No | Hide the member count display |
+| `pinned_posts_label` | `string` | No | Custom label for pinned posts |
+| `show_lock_icon_for_non_members` | `boolean` | No | Show lock icon for non-members |
+| `hide_post_settings` | `boolean` | No | Hide post settings |
+| `default_comment_sort` | `oldest \| latest` | No | Default sort order for comments |
+| `default_member_sort` | `oldest \| latest \| alphabetical` | No | Default sort order for members |
+| `emoji` | `string` | No | Simple emoji string for the space |
+| `default_tab` | `string` | No | Default tab to show when entering the space |
+| `show_tab_bar` | `boolean` | No | Show the tab bar navigation |
+| `show_next_event` | `boolean` | No | Show next event information for event spaces |
+| `visible_tabs` | `object` | No | Visible tabs configuration for the space |
+| `meta_tag_attributes` | `object` | No | SEO meta tag attributes |
+
+<AccordionGroup>
+<Accordion title="custom_emoji full type">
+
+```text
+{
+  emoji?: string
+}
+```
+</Accordion>
+
+<Accordion title="course_setting full type">
+
+```text
+{
+  course_type?: self_paced | scheduled | structured,
+  new_comment_notification_enabled?: boolean,
+  enforce_lessons_order?: boolean,
+  custom_lesson_label?: activity | assignment | challenge | class | day | exercise | lecture | lesson | practice | session | topic | tutorial | workshop,
+  custom_section_label?: chapter | level | module | part | path | phase | section | stage | track | unit | week,
+  lesson_thumbnails_visible?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="visible_tabs full type">
+
+```text
+{
+  posts?: boolean,
+  members?: boolean,
+  upcoming?: boolean,
+  past?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="meta_tag_attributes full type">
+
+```text
+{
+  meta_description?: string,
+  meta_title?: string,
+  opengraph_description?: string,
+  opengraph_title?: string,
+  opengraph_image?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  space?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    cover_image_url?: string | null | null,
+    cover_image_visible?: boolean | null,
+    cover_image_display_style?: string | null,
+    thumbnail_image_url?: string | null | null,
+    community_id?: number | null,
+    is_private?: boolean | null | null,
+    is_hidden_from_non_members?: boolean | null | null,
+    is_draft?: boolean | null,
+    is_hidden?: boolean | null | null,
+    locked_button_url?: string | null | null,
+    locked_button_label?: string | null | null,
+    locked_page_heading?: string | null | null,
+    locked_page_description?: string | null | null,
+    emoji?: string | null | null,
+    custom_emoji_url?: string | null | null,
+    custom_emoji_dark_url?: string | null | null,
+    hide_post_settings?: boolean | null | null,
+    display_view?: string | null | null,
+    is_post_disabled?: boolean | null | null,
+    space_type?: string | null | null,
+    host?: string | null | null,
+    post_ids?: number[] | null,
+    url?: string | null | null,
+    space_group?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    topics?: number[] | null,
+    default_mention_in_app_notification_setting?: string | null,
+    default_mention_mobile_notification_setting?: string | null,
+    event_auto_rsvp_enabled?: boolean | null,
+    default_in_app_notification_setting?: string | null,
+    default_mobile_notification_setting?: string | null,
+    default_notification_setting?: string | null,
+    default_sort?: string | null | null,
+    hide_sorting?: boolean | null | null,
+    require_topic_selection?: boolean | null | null,
+    prevent_members_from_adding_others?: boolean | null | null,
+    hide_from_featured_areas?: boolean | null | null,
+    disable_member_post_covers?: boolean | null | null,
+    hide_members_count?: boolean | null | null,
+    pinned_posts_label?: string | null | null,
+    show_lock_icon_for_non_members?: boolean | null | null,
+    default_comment_sort?: string | null | null,
+    default_member_sort?: string | null | null,
+    default_tab?: string | null | null,
+    show_tab_bar?: boolean | null | null,
+    show_next_event?: boolean | null | null,
+    hide_from_sidebar?: boolean | null | null,
+    hide_right_sidebar?: boolean | null | null,
+    lock_screen_blocks?: any[] | null | null,
+    visible_tabs?: {
+    } | null | null,
+    meta_tag_attributes?: {
+      meta_title?: string | null | null,
+      meta_description?: string | null | null,
+      opengraph_title?: string | null | null,
+      opengraph_description?: string | null | null,
+      opengraph_image?: string | null | null
+    } | null | null,
+    chat_room_show_history?: boolean | null | null,
+    chat_room_description?: string | null | null,
+    chat_room_uuid?: string | null,
+    course_setting?: {
+      course_type?: string | null,
+      new_comment_notification_enabled?: boolean | null,
+      enforce_lessons_order?: boolean | null,
+      custom_lesson_label?: string | null | null,
+      custom_section_label?: string | null | null,
+      lesson_thumbnails_visible?: boolean | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`spaces.delete`
+
+Deletes a space by ID. The space is soft-deleted right away and its content is soft-deleted in a background job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaces.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Space ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`spaces.get`
+
+Returns a single space by ID, including its settings, space group, topics and post IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.spaces.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Space ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `cover_image_url` | `string \| null \| null` | No | — |
+| `cover_image_visible` | `boolean \| null` | No | — |
+| `cover_image_display_style` | `string \| null` | No | — |
+| `thumbnail_image_url` | `string \| null \| null` | No | — |
+| `community_id` | `number \| null` | No | — |
+| `is_private` | `boolean \| null \| null` | No | — |
+| `is_hidden_from_non_members` | `boolean \| null \| null` | No | — |
+| `is_draft` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null \| null` | No | — |
+| `locked_button_url` | `string \| null \| null` | No | — |
+| `locked_button_label` | `string \| null \| null` | No | — |
+| `locked_page_heading` | `string \| null \| null` | No | — |
+| `locked_page_description` | `string \| null \| null` | No | — |
+| `emoji` | `string \| null \| null` | No | — |
+| `custom_emoji_url` | `string \| null \| null` | No | — |
+| `custom_emoji_dark_url` | `string \| null \| null` | No | — |
+| `hide_post_settings` | `boolean \| null \| null` | No | — |
+| `display_view` | `string \| null \| null` | No | — |
+| `is_post_disabled` | `boolean \| null \| null` | No | — |
+| `space_type` | `string \| null \| null` | No | — |
+| `host` | `string \| null \| null` | No | — |
+| `post_ids` | `number[] \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `space_group` | `object \| null` | No | — |
+| `topics` | `number[] \| null` | No | — |
+| `default_mention_in_app_notification_setting` | `string \| null` | No | Members will receive an in-app notification when they are mentioned in this space |
+| `default_mention_mobile_notification_setting` | `string \| null` | No | Members will receive a mobile notification when they are mentioned in this space |
+| `event_auto_rsvp_enabled` | `boolean \| null` | No | If true, members will automatically be RSVP'd to events in this space |
+| `default_in_app_notification_setting` | `string \| null` | No | Members will receive an in-app notification when a post is made in this space |
+| `default_mobile_notification_setting` | `string \| null` | No | Members will receive a mobile notification when a post is made in this space |
+| `default_notification_setting` | `string \| null` | No | Members will receive an email notification when a post is made in this space |
+| `default_sort` | `string \| null \| null` | No | — |
+| `hide_sorting` | `boolean \| null \| null` | No | — |
+| `require_topic_selection` | `boolean \| null \| null` | No | — |
+| `prevent_members_from_adding_others` | `boolean \| null \| null` | No | — |
+| `hide_from_featured_areas` | `boolean \| null \| null` | No | — |
+| `disable_member_post_covers` | `boolean \| null \| null` | No | — |
+| `hide_members_count` | `boolean \| null \| null` | No | — |
+| `pinned_posts_label` | `string \| null \| null` | No | — |
+| `show_lock_icon_for_non_members` | `boolean \| null \| null` | No | — |
+| `default_comment_sort` | `string \| null \| null` | No | — |
+| `default_member_sort` | `string \| null \| null` | No | — |
+| `default_tab` | `string \| null \| null` | No | — |
+| `show_tab_bar` | `boolean \| null \| null` | No | — |
+| `show_next_event` | `boolean \| null \| null` | No | — |
+| `hide_from_sidebar` | `boolean \| null \| null` | No | — |
+| `hide_right_sidebar` | `boolean \| null \| null` | No | — |
+| `lock_screen_blocks` | `any[] \| null \| null` | No | — |
+| `visible_tabs` | `object \| null` | No | — |
+| `meta_tag_attributes` | `object \| null` | No | — |
+| `chat_room_show_history` | `boolean \| null \| null` | No | — |
+| `chat_room_description` | `string \| null \| null` | No | — |
+| `chat_room_uuid` | `string \| null` | No | UUID of the space's chat room, used to post messages to it. Only present for chat spaces. |
+| `course_setting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="space_group full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visible_tabs full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta_tag_attributes full type">
+
+```text
+{
+  meta_title?: string | null | null,
+  meta_description?: string | null | null,
+  opengraph_title?: string | null | null,
+  opengraph_description?: string | null | null,
+  opengraph_image?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="course_setting full type">
+
+```text
+{
+  course_type?: string | null,
+  new_comment_notification_enabled?: boolean | null,
+  enforce_lessons_order?: boolean | null,
+  custom_lesson_label?: string | null | null,
+  custom_section_label?: string | null | null,
+  lesson_thumbnails_visible?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`spaces.list`
+
+Lists the spaces in the community. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.spaces.list({ page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 60 |
+| `sort` | `active \| oldest \| alphabetical \| likes \| latest_updated \| oldest_updated \| latest_profile_confirmed` | No | Sort by |
+| `space_group_id` | `number` | No | Only return spaces in this space group |
+| `space_type` | `basic \| event \| members \| image \| course \| chat` | No | Only return spaces of this type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  cover_image_url?: string | null | null,
+  cover_image_visible?: boolean | null,
+  cover_image_display_style?: string | null,
+  thumbnail_image_url?: string | null | null,
+  community_id?: number | null,
+  is_private?: boolean | null | null,
+  is_hidden_from_non_members?: boolean | null | null,
+  is_draft?: boolean | null,
+  is_hidden?: boolean | null | null,
+  locked_button_url?: string | null | null,
+  locked_button_label?: string | null | null,
+  locked_page_heading?: string | null | null,
+  locked_page_description?: string | null | null,
+  emoji?: string | null | null,
+  custom_emoji_url?: string | null | null,
+  custom_emoji_dark_url?: string | null | null,
+  hide_post_settings?: boolean | null | null,
+  display_view?: string | null | null,
+  is_post_disabled?: boolean | null | null,
+  space_type?: string | null | null,
+  host?: string | null | null,
+  post_ids?: number[] | null,
+  url?: string | null | null,
+  space_group?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  topics?: number[] | null,
+  default_mention_in_app_notification_setting?: string | null,
+  default_mention_mobile_notification_setting?: string | null,
+  event_auto_rsvp_enabled?: boolean | null,
+  default_in_app_notification_setting?: string | null,
+  default_mobile_notification_setting?: string | null,
+  default_notification_setting?: string | null,
+  default_sort?: string | null | null,
+  hide_sorting?: boolean | null | null,
+  require_topic_selection?: boolean | null | null,
+  prevent_members_from_adding_others?: boolean | null | null,
+  hide_from_featured_areas?: boolean | null | null,
+  disable_member_post_covers?: boolean | null | null,
+  hide_members_count?: boolean | null | null,
+  pinned_posts_label?: string | null | null,
+  show_lock_icon_for_non_members?: boolean | null | null,
+  default_comment_sort?: string | null | null,
+  default_member_sort?: string | null | null,
+  default_tab?: string | null | null,
+  show_tab_bar?: boolean | null | null,
+  show_next_event?: boolean | null | null,
+  hide_from_sidebar?: boolean | null | null,
+  hide_right_sidebar?: boolean | null | null,
+  lock_screen_blocks?: any[] | null | null,
+  visible_tabs?: {
+  } | null | null,
+  meta_tag_attributes?: {
+    meta_title?: string | null | null,
+    meta_description?: string | null | null,
+    opengraph_title?: string | null | null,
+    opengraph_description?: string | null | null,
+    opengraph_image?: string | null | null
+  } | null | null,
+  chat_room_show_history?: boolean | null | null,
+  chat_room_description?: string | null | null,
+  chat_room_uuid?: string | null,
+  course_setting?: {
+    course_type?: string | null,
+    new_comment_notification_enabled?: boolean | null,
+    enforce_lessons_order?: boolean | null,
+    custom_lesson_label?: string | null | null,
+    custom_section_label?: string | null | null,
+    lesson_thumbnails_visible?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spaces.update`
+
+Updates the settings of a space by ID. Only the fields sent are changed; space_type cannot be changed. Sending topics replaces the space's topics, and is_draft can only be set to false, to publish a course space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaces.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Space ID |
+| `name` | `string` | No | Name of the space |
+| `cover_image` | `string` | No | signed_id of the cover image |
+| `cover_image_visible` | `boolean` | No | Whether the cover image is shown on the space |
+| `cover_image_display_style` | `normal \| wide` | No | Display style of the cover image |
+| `is_private` | `boolean` | No | When true, the space is private: members who have not joined it see a lock screen instead of its content. Combine with is_hidden_from_non_members to make the space secret. |
+| `is_hidden_from_non_members` | `boolean` | No | When true together with is_private, the space is secret and hidden from community members who have not joined it |
+| `is_draft` | `boolean` | No | Only valid for course spaces; set to false to publish a course |
+| `is_hidden` | `boolean` | No | When true, the space is hidden from logged-out visitors |
+| `locked_button_url` | `string` | No | URL of the button on the lock screen that non-members see on a private space |
+| `locked_button_label` | `string` | No | Label of the button on the lock screen that non-members see on a private space |
+| `locked_page_heading` | `string` | No | Heading of the lock screen that non-members see on a private space |
+| `locked_page_description` | `string` | No | Description text of the lock screen that non-members see on a private space |
+| `is_post_disabled` | `boolean` | No | When true, regular space members cannot create posts in the space; community admins and space moderators still can |
+| `default_sort` | `string` | No | Default sort order for posts in the space: oldest, latest, popular, likes, new_activity, or alphabetical |
+| `hide_sorting` | `boolean` | No | When true, hides the post sort filter from members |
+| `space_group_id` | `number` | No | ID of the space group to move the space to |
+| `topics` | `number[]` | No | IDs of topics to assign to the space, in display order. Replaces the current topics; omit to leave them unchanged. IDs that do not belong to the community are ignored. |
+| `custom_emoji` | `object` | No | — |
+| `event_auto_rsvp_enabled` | `boolean` | No | Only for event spaces |
+| `default_in_app_notification_setting` | `never \| all` | No | Members will see an in-app notification when new events are posted |
+| `default_mobile_notification_setting` | `never \| all` | No | Members will see a mobile notification when new events are posted |
+| `default_notification_setting` | `never \| all` | No | Members will receive an email notification when new events are posted |
+| `course_setting_attributes` | `object` | No | Course space configuration |
+| `thumbnail_image` | `string` | No | signed_id of the thumbnail image for event spaces |
+| `default_mention_in_app_notification_setting` | `never \| all` | No | Members will see an in-app notification when mentioned |
+| `default_mention_mobile_notification_setting` | `never \| all` | No | Members will see a mobile notification when mentioned |
+| `hide_from_sidebar` | `boolean` | No | Hide space from sidebar navigation |
+| `hide_right_sidebar` | `boolean` | No | Hide right sidebar in space |
+| `require_topic_selection` | `boolean` | No | Require topic selection when posting |
+| `display_view` | `posts \| cards \| list \| thumbnail \| feed \| masonry \| grid \| calendar` | No | Default display view for the space |
+| `prevent_members_from_adding_others` | `boolean` | No | Prevent members from adding other members to the space |
+| `hide_from_featured_areas` | `boolean` | No | Hide space from featured areas |
+| `disable_member_post_covers` | `boolean` | No | Disable cover images on member posts |
+| `hide_members_count` | `boolean` | No | Hide the member count display |
+| `pinned_posts_label` | `string` | No | Custom label for pinned posts |
+| `show_lock_icon_for_non_members` | `boolean` | No | Show lock icon for non-members |
+| `hide_post_settings` | `boolean` | No | Hide post settings |
+| `default_comment_sort` | `oldest \| latest` | No | Default sort order for comments |
+| `default_member_sort` | `oldest \| latest \| alphabetical` | No | Default sort order for members |
+| `emoji` | `string` | No | Simple emoji string for the space |
+| `default_tab` | `string` | No | Default tab to show when entering the space |
+| `show_tab_bar` | `boolean` | No | Show the tab bar navigation |
+| `show_next_event` | `boolean` | No | Show next event information for event spaces |
+| `visible_tabs` | `object` | No | Visible tabs configuration for the space |
+| `meta_tag_attributes` | `object` | No | SEO meta tag attributes |
+| `chat_room_show_history` | `boolean` | No | Show chat history to new members in chat spaces |
+| `chat_room_description` | `string` | No | Description for the chat room in chat spaces |
+
+<AccordionGroup>
+<Accordion title="custom_emoji full type">
+
+```text
+{
+  emoji?: string
+}
+```
+</Accordion>
+
+<Accordion title="course_setting_attributes full type">
+
+```text
+{
+  course_type?: self_paced | scheduled | structured,
+  new_comment_notification_enabled?: boolean,
+  enforce_lessons_order?: boolean,
+  custom_lesson_label?: activity | assignment | challenge | class | day | exercise | lecture | lesson | practice | session | topic | tutorial | workshop,
+  custom_section_label?: chapter | level | module | part | path | phase | section | stage | track | unit | week,
+  lesson_thumbnails_visible?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="visible_tabs full type">
+
+```text
+{
+  posts?: boolean,
+  members?: boolean,
+  upcoming?: boolean,
+  past?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="meta_tag_attributes full type">
+
+```text
+{
+  meta_description?: string,
+  meta_title?: string,
+  opengraph_description?: string,
+  opengraph_title?: string,
+  opengraph_image?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  cover_image_url?: string | null | null,
+  cover_image_visible?: boolean | null,
+  cover_image_display_style?: string | null,
+  thumbnail_image_url?: string | null | null,
+  community_id?: number | null,
+  is_private?: boolean | null | null,
+  is_hidden_from_non_members?: boolean | null | null,
+  is_draft?: boolean | null,
+  is_hidden?: boolean | null | null,
+  locked_button_url?: string | null | null,
+  locked_button_label?: string | null | null,
+  locked_page_heading?: string | null | null,
+  locked_page_description?: string | null | null,
+  emoji?: string | null | null,
+  custom_emoji_url?: string | null | null,
+  custom_emoji_dark_url?: string | null | null,
+  hide_post_settings?: boolean | null | null,
+  display_view?: string | null | null,
+  is_post_disabled?: boolean | null | null,
+  space_type?: string | null | null,
+  host?: string | null | null,
+  post_ids?: number[] | null,
+  url?: string | null | null,
+  space_group?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  topics?: number[] | null,
+  default_mention_in_app_notification_setting?: string | null,
+  default_mention_mobile_notification_setting?: string | null,
+  event_auto_rsvp_enabled?: boolean | null,
+  default_in_app_notification_setting?: string | null,
+  default_mobile_notification_setting?: string | null,
+  default_notification_setting?: string | null,
+  default_sort?: string | null | null,
+  hide_sorting?: boolean | null | null,
+  require_topic_selection?: boolean | null | null,
+  prevent_members_from_adding_others?: boolean | null | null,
+  hide_from_featured_areas?: boolean | null | null,
+  disable_member_post_covers?: boolean | null | null,
+  hide_members_count?: boolean | null | null,
+  pinned_posts_label?: string | null | null,
+  show_lock_icon_for_non_members?: boolean | null | null,
+  default_comment_sort?: string | null | null,
+  default_member_sort?: string | null | null,
+  default_tab?: string | null | null,
+  show_tab_bar?: boolean | null | null,
+  show_next_event?: boolean | null | null,
+  hide_from_sidebar?: boolean | null | null,
+  hide_right_sidebar?: boolean | null | null,
+  lock_screen_blocks?: any[] | null | null,
+  visible_tabs?: {
+  } | null | null,
+  meta_tag_attributes?: {
+    meta_title?: string | null | null,
+    meta_description?: string | null | null,
+    opengraph_title?: string | null | null,
+    opengraph_description?: string | null | null,
+    opengraph_image?: string | null | null
+  } | null | null,
+  chat_room_show_history?: boolean | null | null,
+  chat_room_description?: string | null | null,
+  chat_room_uuid?: string | null,
+  course_setting?: {
+    course_type?: string | null,
+    new_comment_notification_enabled?: boolean | null,
+    enforce_lessons_order?: boolean | null,
+    custom_lesson_label?: string | null | null,
+    custom_section_label?: string | null | null,
+    lesson_thumbnails_visible?: boolean | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

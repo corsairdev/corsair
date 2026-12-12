@@ -1,0 +1,936 @@
+---
+title: "Fuse AI API: Contacts"
+sidebarTitle: "Contacts"
+description: "Fuse AI API reference for Contacts: 15 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContactEmail
+
+`contacts.addContactEmail`
+
+Add an email to a contact. Adds an address to your view of a contact your team holds, as the app's Add email does, and makes it your primary email for the contact. It is marked `unverified` until a check rates it. A teammate who holds the contact gets the address too (as their primary only when they have none). Answers 201 when the address was added and 200 when the contact already had it, with your `emails` and `primaryEmail` as they now stand. Free to call.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.contacts.addContactEmail({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { email: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  isPersonal?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  emails?: {
+    email?: string | null,
+    status?: any | null,
+    isPersonal?: boolean | null
+  }[] | null,
+  primaryEmail?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addContactPhone
+
+`contacts.addContactPhone`
+
+Add a phone to a contact. Adds a number, in international (E.164) form, to your view of a contact your team holds, as the app's Add phone does, and makes it your primary phone for the contact. A number already on another of your team's contacts is refused. A teammate who holds the contact gets the number too (as their primary only when they have none). Answers 201 when the number was added, with your `phones` and `primaryPhone` as they now stand. A number your record of the contact already holds answers 200 and changes nothing, your primary phone included (set that with PATCH /business/contacts/&#123;contactId&#125;). Free to call.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.contacts.addContactPhone({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { phoneNumber: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumber: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  phones?: {
+    phoneNumber?: string | null,
+    status?: any | null
+  }[] | null,
+  primaryPhone?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichContact
+
+`contacts.enrichContact`
+
+Enrich one person and save them as a contact. Finds the email, the phone or both for one person while the caller waits, as single-contact enrichment in the app does, and saves them on your contact: a person saved with an email or a phone is in your All Enriched Contacts. Name the person one way: `contactId` (a contact your team holds), `linkedinUrl` (when the person is already your contact, that contact is enriched), or a name (`firstName`, `lastName` or `fullName`) with `companyName` or `companyDomain`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.contacts.enrichContact({
+	body: { mode: 'email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactId?: string,
+  linkedinUrl?: string,
+  firstName?: string,
+  lastName?: string,
+  fullName?: string,
+  companyName?: string,
+  companyDomain?: string,
+  mode: email | phone | phone_and_email,
+  providers?: fuse | waterfall
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | null,
+  emails?: {
+    email?: string | null,
+    status?: any | null,
+    isPersonal?: boolean | null
+  }[] | null,
+  phones?: {
+    phoneNumber?: string | null,
+    status?: any | null
+  }[] | null,
+  primaryEmail?: string | null | null,
+  primaryPhone?: string | null | null,
+  found?: {
+    email?: {
+      email?: string | null,
+      status?: string | null,
+      isPersonal?: boolean | null,
+      tier?: string | null
+    } | null,
+    phone?: {
+      phoneNumber?: string | null,
+      tier?: string | null
+    } | null
+  } | null,
+  creditsCharged?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact. One contact your team holds (one saved to a list by you or a teammate), in the shape the rows of GET /business/lists/&#123;listId&#125;/rows carry it, without what only a list gives a row (`icpMatch`, `lists` and `columnValues`). The emails, phones and primaries are your own, as on a list row: a contact only a teammate saved comes back with none of them until you save or enrich it. `engagement` is the contact's campaign engagement across your campaigns. A contact your team does not hold answers 404 CONTACT_NOT_FOUND, as a missing one does. Free to call.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.contacts.get({ contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  linkedinUrl?: string | null | null,
+  profilePictureUrl?: string | null | null,
+  jobTitle?: string | null | null,
+  companyName?: string | null | null,
+  companyDomain?: string | null | null,
+  emails?: {
+    email?: string | null,
+    status?: any | null,
+    isPersonal?: boolean | null
+  }[] | null,
+  phones?: {
+    phoneNumber?: string | null,
+    status?: any | null
+  }[] | null,
+  primaryEmail?: string | null | null,
+  primaryPhone?: string | null | null,
+  engagement?: string | null | null,
+  source?: string | null | null,
+  location?: {
+    city?: any | null,
+    state?: any | null,
+    country?: any | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDedupeJob
+
+`contacts.getDedupeJob`
+
+Poll a dedupe scan or merge job (groups / totals when completed).
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.contacts.getDedupeJob({ jobId: 'aaaaaaaaaaaaaaaaaaaaaaaa', pageNum: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `pageNum` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dedupeJob` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dedupeJob full type">
+
+```text
+{
+  jobId?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  scanResult?: {
+    matchFields?: any | null,
+    totalGroups?: any | null,
+    totalDuplicateContacts?: any | null,
+    totalContactsScanned?: any | null,
+    truncated?: any | null,
+    skippedOversizedGroups?: any | null,
+    pagination?: any | null,
+    groups?: any | null
+  } | null | null,
+  mergeResult?: {
+    mergedGroups?: any | null,
+    archivedContacts?: any | null,
+    skippedGroups?: any | null
+  } | null | null,
+  error?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactActivities
+
+`contacts.listContactActivities`
+
+A contact's activity timeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.contacts.listContactActivities({ contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa', limit: 1, cursor: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| null` | No | — |
+| `activities` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  id?: any | null,
+  channel?: any | null,
+  status?: any | null,
+  direction?: any | null,
+  campaignId?: any | null,
+  subject?: any | null,
+  body?: any | null,
+  sentAt?: any | null,
+  receivedAt?: any | null,
+  scheduledAt?: any | null,
+  from?: any | null,
+  to?: {
+    name?: any | null,
+    address?: any | null
+  }[] | null,
+  linkedinUrl?: any | null,
+  phoneNumber?: any | null,
+  callTranscript?: any | null,
+  callRecordingUrl?: any | null,
+  callDisposition?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rateContactEmail
+
+`contacts.rateContactEmail`
+
+Report a contact's email as wrong, or confirm it. Rates one of a contact's addresses for your whole team, as the app's thumbs up and down do: `bad` reports it as wrong, `good` confirms it or takes back an earlier `bad`. Your team's latest rating stands, so sending the same rating again changes nothing. A `bad` address keeps the providers that found it from being asked again for this contact when it is enriched. The address must be one your team holds for the contact. Free to call.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.contacts.rateContactEmail({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { email: 'person@example.com', rating: 'good' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  rating: good | bad
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feedback?: {
+    email?: string | null,
+    rating?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rateContactPhone
+
+`contacts.rateContactPhone`
+
+Report a contact's phone as wrong, or confirm it. Rates one of a contact's numbers for your whole team, as the app's thumbs up and down do: `bad` reports it as wrong, `good` confirms it or takes back an earlier `bad`. Your team's latest rating stands, so sending the same rating again changes nothing. The number must be one your team holds for the contact, written as the contact's `phones` lists it. Free to call.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.contacts.rateContactPhone({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { phoneNumber: '+12025550123', rating: 'good' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumber: string,
+  rating: good | bad
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feedback?: {
+    phoneNumber?: string | null,
+    rating?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeContactEmail
+
+`contacts.removeContactEmail`
+
+Remove an email added by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.contacts.removeContactEmail({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { email: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  emails?: {
+    email?: string | null,
+    status?: any | null,
+    isPersonal?: boolean | null
+  }[] | null,
+  primaryEmail?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeContactPhone
+
+`contacts.removeContactPhone`
+
+Remove a phone added by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.contacts.removeContactPhone({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { phoneNumber: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumber: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  phones?: {
+    phoneNumber?: string | null,
+    status?: any | null
+  }[] | null,
+  primaryPhone?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolveContactByLinkedinUrl
+
+`contacts.resolveContactByLinkedinUrl`
+
+Resolve the caller's contact by LinkedIn URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.contacts.resolveContactByLinkedinUrl({
+	body: { linkedinUrl: 'https://example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  linkedinUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| null` | No | — |
+
+
+
+---
+
+## startContactEnrichmentJob
+
+`contacts.startContactEnrichmentJob`
+
+Enrich up to 100 people in the background and save them as contacts. Enriches up to 100 people in one background job, each as POST /business/contacts/enrich does: the same run, the same prices and the same save onto your contact, so a person saved with an email or a phone is in your All Enriched Contacts. Name each person one way: `contactId` (a contact your team holds), `linkedinUrl`, or a name (`firstName`, `lastName` or `fullName`) with `companyName` or `companyDomain`. `mode` and `providers` apply to every person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.contacts.startContactEnrichmentJob({
+	body: {
+		people: [{}],
+		mode: 'email',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  people: {
+    contactId?: string,
+    linkedinUrl?: string,
+    firstName?: string,
+    lastName?: string,
+    fullName?: string,
+    companyName?: string,
+    companyDomain?: string
+  }[],
+  mode: email | phone | phone_and_email,
+  providers?: fuse | waterfall
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  providers?: string | null,
+  totalPeople?: number | null,
+  uniquePeople?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startDedupeMerge
+
+`contacts.startDedupeMerge`
+
+Merge the duplicate groups a completed scan found.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.contacts.startDedupeMerge({
+	body: { scanJobId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scanJobId: string,
+  groupIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startDedupeScan
+
+`contacts.startDedupeScan`
+
+Start an async duplicate-contact scan (returns a jobId).
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.contacts.startDedupeScan({
+	body: {
+		matchFields: ['linkedinUrl'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  matchFields: (linkedinUrl | email | phone | fullName | jobTitle | industry | location | companyName | companyDomain)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Set a contact's primary email and/or phone.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.contacts.update({
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  primaryEmail?: string,
+  primaryPhone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    primaryEmail?: string | null | null,
+    primaryPhone?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

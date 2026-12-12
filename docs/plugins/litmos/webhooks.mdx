@@ -1,0 +1,638 @@
+---
+title: "Litmos webhooks"
+sidebarTitle: "Webhooks"
+description: "Litmos incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Litmos plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/litmos/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `achievements`
+  - `earned` (`achievements.earned`)
+- `eLearning`
+  - `processed` (`eLearning.processed`)
+- `learners`
+  - `notCompliant` (`learners.notCompliant`)
+  - `overdue` (`learners.overdue`)
+- `sessions`
+  - `changed` (`sessions.changed`)
+  - `registrationChanged` (`sessions.registrationChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Achievements
+
+### Earned
+
+`achievements.earned`
+
+Receive course and learning path achievements.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  courseId?: string | null,
+  learningPathId?: string | null,
+  moduleId?: string | null,
+  sessionId?: string | null,
+  sessiondayId?: string | null,
+  certificateId?: string | null,
+  achievementId?: number | null,
+  achievementDate?: string | null,
+  result?: string | null,
+  status?: string | null,
+  userRegistrationStatus?: string | null,
+  data?: {
+    userID?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string | number,
+  created: string,
+  type: string,
+  object: event,
+  data: {
+    userId?: string | null,
+    courseId?: string | null,
+    learningPathId?: string | null,
+    moduleId?: string | null,
+    sessionId?: string | null,
+    sessiondayId?: string | null,
+    certificateId?: string | null,
+    achievementId?: number | null,
+    achievementDate?: string | null,
+    result?: string | null,
+    status?: string | null,
+    userRegistrationStatus?: string | null,
+    data?: {
+      userID?: string | null
+    } | null,
+    type?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+litmos({
+    webhookHooks: {
+        achievements: {
+            earned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## E Learning
+
+### Processed
+
+`eLearning.processed`
+
+Receive eLearning upload processing events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  courseId?: string | null,
+  learningPathId?: string | null,
+  moduleId?: string | null,
+  sessionId?: string | null,
+  sessiondayId?: string | null,
+  certificateId?: string | null,
+  achievementId?: number | null,
+  achievementDate?: string | null,
+  result?: string | null,
+  status?: string | null,
+  userRegistrationStatus?: string | null,
+  data?: {
+    userID?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string | number,
+  created: string,
+  type: string,
+  object: event,
+  data: {
+    userId?: string | null,
+    courseId?: string | null,
+    learningPathId?: string | null,
+    moduleId?: string | null,
+    sessionId?: string | null,
+    sessiondayId?: string | null,
+    certificateId?: string | null,
+    achievementId?: number | null,
+    achievementDate?: string | null,
+    result?: string | null,
+    status?: string | null,
+    userRegistrationStatus?: string | null,
+    data?: {
+      userID?: string | null
+    } | null,
+    type?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+litmos({
+    webhookHooks: {
+        eLearning: {
+            processed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Learners
+
+### Not Compliant
+
+`learners.notCompliant`
+
+Receive learner course compliance alerts.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  courseId?: string | null,
+  learningPathId?: string | null,
+  moduleId?: string | null,
+  sessionId?: string | null,
+  sessiondayId?: string | null,
+  certificateId?: string | null,
+  achievementId?: number | null,
+  achievementDate?: string | null,
+  result?: string | null,
+  status?: string | null,
+  userRegistrationStatus?: string | null,
+  data?: {
+    userID?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string | number,
+  created: string,
+  type: string,
+  object: event,
+  data: {
+    userId?: string | null,
+    courseId?: string | null,
+    learningPathId?: string | null,
+    moduleId?: string | null,
+    sessionId?: string | null,
+    sessiondayId?: string | null,
+    certificateId?: string | null,
+    achievementId?: number | null,
+    achievementDate?: string | null,
+    result?: string | null,
+    status?: string | null,
+    userRegistrationStatus?: string | null,
+    data?: {
+      userID?: string | null
+    } | null,
+    type?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+litmos({
+    webhookHooks: {
+        learners: {
+            notCompliant: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Overdue
+
+`learners.overdue`
+
+Receive overdue learner course alerts.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  courseId?: string | null,
+  learningPathId?: string | null,
+  moduleId?: string | null,
+  sessionId?: string | null,
+  sessiondayId?: string | null,
+  certificateId?: string | null,
+  achievementId?: number | null,
+  achievementDate?: string | null,
+  result?: string | null,
+  status?: string | null,
+  userRegistrationStatus?: string | null,
+  data?: {
+    userID?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string | number,
+  created: string,
+  type: string,
+  object: event,
+  data: {
+    userId?: string | null,
+    courseId?: string | null,
+    learningPathId?: string | null,
+    moduleId?: string | null,
+    sessionId?: string | null,
+    sessiondayId?: string | null,
+    certificateId?: string | null,
+    achievementId?: number | null,
+    achievementDate?: string | null,
+    result?: string | null,
+    status?: string | null,
+    userRegistrationStatus?: string | null,
+    data?: {
+      userID?: string | null
+    } | null,
+    type?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+litmos({
+    webhookHooks: {
+        learners: {
+            overdue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sessions
+
+### Changed
+
+`sessions.changed`
+
+Receive instructor-led session creation and update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  courseId?: string | null,
+  learningPathId?: string | null,
+  moduleId?: string | null,
+  sessionId?: string | null,
+  sessiondayId?: string | null,
+  certificateId?: string | null,
+  achievementId?: number | null,
+  achievementDate?: string | null,
+  result?: string | null,
+  status?: string | null,
+  userRegistrationStatus?: string | null,
+  data?: {
+    userID?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string | number,
+  created: string,
+  type: string,
+  object: event,
+  data: {
+    userId?: string | null,
+    courseId?: string | null,
+    learningPathId?: string | null,
+    moduleId?: string | null,
+    sessionId?: string | null,
+    sessiondayId?: string | null,
+    certificateId?: string | null,
+    achievementId?: number | null,
+    achievementDate?: string | null,
+    result?: string | null,
+    status?: string | null,
+    userRegistrationStatus?: string | null,
+    data?: {
+      userID?: string | null
+    } | null,
+    type?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+litmos({
+    webhookHooks: {
+        sessions: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registration Changed
+
+`sessions.registrationChanged`
+
+Receive instructor-led session registration changes.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  courseId?: string | null,
+  learningPathId?: string | null,
+  moduleId?: string | null,
+  sessionId?: string | null,
+  sessiondayId?: string | null,
+  certificateId?: string | null,
+  achievementId?: number | null,
+  achievementDate?: string | null,
+  result?: string | null,
+  status?: string | null,
+  userRegistrationStatus?: string | null,
+  data?: {
+    userID?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string | number,
+  created: string,
+  type: string,
+  object: event,
+  data: {
+    userId?: string | null,
+    courseId?: string | null,
+    learningPathId?: string | null,
+    moduleId?: string | null,
+    sessionId?: string | null,
+    sessiondayId?: string | null,
+    certificateId?: string | null,
+    achievementId?: number | null,
+    achievementDate?: string | null,
+    result?: string | null,
+    status?: string | null,
+    userRegistrationStatus?: string | null,
+    data?: {
+      userID?: string | null
+    } | null,
+    type?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+litmos({
+    webhookHooks: {
+        sessions: {
+            registrationChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

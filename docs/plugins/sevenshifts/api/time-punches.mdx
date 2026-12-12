@@ -1,0 +1,414 @@
+---
+title: "7shifts API: Time Punches"
+sidebarTitle: "Time Punches"
+description: "7shifts API reference for Time Punches: 5 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timePunches.create`
+
+Create Time Punch for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.timePunches.create({
+	company_id: 1,
+	location_id: 1,
+	user_id: 1,
+	clocked_in: '2025-06-01T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company id |
+| `location_id` | `number` | Yes | Location ID. |
+| `department_id` | `number` | No | Department ID. Defaults to 0 if not defined. Required if location has departments setup. |
+| `user_id` | `number` | Yes | The 7shifts ID of the user who is clocking in. |
+| `role_id` | `number` | No | The ID of the role that the user is clocking in to work for. Defaults to 0 if not defined. |
+| `clocked_in` | `string` | Yes | The start date and time when the user clocked in. Formatted as ISO8601 datetime in UTC timezone. |
+| `clocked_out` | `string` | No | The start date and time when the user clocked out. Formatted as ISO8601 datetime in UTC timezone. |
+| `notes` | `string` | No | Additional notes for a shift. |
+| `tips` | `number \| null` | No | Tips declared for the shift in cents |
+| `breaks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  paid: boolean,
+  in: string,
+  out?: string,
+  custom_break_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  shift_id?: number | null,
+  user_id?: number | null,
+  editable_punch?: boolean | null,
+  role_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null | null,
+  hourly_wage?: number | null,
+  approved?: boolean | null,
+  clocked_in?: string | null,
+  clocked_out?: string | null | null,
+  notes?: string | null,
+  auto_clocked_out?: boolean | null,
+  clocked_in_offline?: boolean | null,
+  clocked_out_offline?: boolean | null,
+  tips?: number | null,
+  pos_type?: string | null | null,
+  breaks?: {
+    id?: number | null,
+    user_id?: number | null,
+    custom_break_id?: number | null,
+    paid?: boolean | null,
+    in?: string | null,
+    out?: string | null | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timePunches.delete`
+
+Delete Time Punch for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.timePunches.delete({ company_id: 1, time_punch_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `time_punch_id` | `number` | Yes | Time punch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`timePunches.get`
+
+Retrieve Time Punch for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.timePunches.get({ company_id: 1, time_punch_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `time_punch_id` | `number` | Yes | Time punch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  shift_id?: number | null,
+  user_id?: number | null,
+  editable_punch?: boolean | null,
+  role_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null | null,
+  hourly_wage?: number | null,
+  approved?: boolean | null,
+  clocked_in?: string | null,
+  clocked_out?: string | null | null,
+  notes?: string | null,
+  auto_clocked_out?: boolean | null,
+  clocked_in_offline?: boolean | null,
+  clocked_out_offline?: boolean | null,
+  tips?: number | null,
+  pos_type?: string | null | null,
+  breaks?: {
+    id?: number | null,
+    user_id?: number | null,
+    custom_break_id?: number | null,
+    paid?: boolean | null,
+    in?: string | null,
+    out?: string | null | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timePunches.list`
+
+List Time Punches for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.timePunches.list({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID |
+| `department_id` | `number` | No | Department ID |
+| `role_id` | `number` | No | Role ID |
+| `user_id` | `number` | No | User ID |
+| `approved` | `boolean \| null` | No | Returns time punches that have been approved. Default null, returns both approved and unapproved punches. If true returns only approved punches. If false returns only unapproved punches. |
+| `limit` | `number` | No | The limit of results that will be returned. |
+| `modified_since` | `string` | No | Return time punches that have been modified after the specified date time. UTC in ISO8601 Format |
+| `clocked_in[lte]` | `string` | No | Return time punches with clocked in before or on the specified date. UTC in ISO8601 format |
+| `clocked_in[gte]` | `string` | No | Return time punches with clocked in after or on the specified date. UTC in ISO8601 format |
+| `clocked_out[lte]` | `string` | No | Return time punches with clocked out before or on the specified date. UTC in ISO8601 format |
+| `clocked_out[gte]` | `string` | No | Return time punches with clocked out after or on the specified date. UTC in ISO8601 format |
+| `include_deleted` | `boolean` | No | Deprecated, see 'deleted' |
+| `deleted` | `boolean \| null` | No | Returns punches filtered by deleted status. Default false, returns undeleted punches. If true returns only deleted punches. if value is null then returns both deleted and undeleted punches. |
+| `localize_search_time` | `boolean` | No | If true, convert any date ranges to consider the local timezone of the punches. If false, date ranges will be in UTC |
+| `flags` | `(late \| auto_clocked_out \| missed_break)[] \| null` | No | A comma separated list of flags to filter time punches by. |
+| `employee_approval_statuses` | `(pending \| approved \| disputed)[] \| null` | No | A comma-separated list of employee approval statuses to filter time punches by. |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `sort_by` | `string` | No | The name of the field and direction you want the results ordered by. |
+| `business_date_start` | `string` | No | Return time punches with business date (based on clocked in date) after or on the specified date. UTC in ISO8601 format. If used, it will take priority over all other clocked in/out date filters. |
+| `business_date_end` | `string` | No | Return time punches with business date (based on clocked in date) before or on the specified date. UTC in ISO8601 format. If used, it will take priority over all other clocked in/out date filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  shift_id?: number | null,
+  user_id?: number | null,
+  editable_punch?: boolean | null,
+  role_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null | null,
+  hourly_wage?: number | null,
+  approved?: boolean | null,
+  clocked_in?: string | null,
+  clocked_out?: string | null | null,
+  notes?: string | null,
+  auto_clocked_out?: boolean | null,
+  clocked_in_offline?: boolean | null,
+  clocked_out_offline?: boolean | null,
+  tips?: number | null,
+  pos_type?: string | null | null,
+  breaks?: {
+    id?: number | null,
+    user_id?: number | null,
+    custom_break_id?: number | null,
+    paid?: boolean | null,
+    in?: string | null,
+    out?: string | null | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timePunches.update`
+
+Update Time Punch for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.timePunches.update({
+  company_id: companyId,
+  time_punch_id: timePunchId,
+  notes: "Reviewed by payroll",
+  breaks: breaksFromCurrentPunch,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company id |
+| `time_punch_id` | `number` | Yes | Time punch id |
+| `department_id` | `number` | No | Department ID |
+| `role_id` | `number` | No | The ID of the role that the user is clocking in to work for. |
+| `clocked_in` | `string` | No | The start date and time when the user clocked in. Formatted as ISO8601 datetime in UTC timezone. |
+| `clocked_out` | `string` | No | The start date and time when the user clocked out. Formatted as ISO8601 datetime in UTC timezone. |
+| `notes` | `string` | No | Additional notes for a shift. |
+| `tips` | `number \| null` | No | Tips declared for the shift in cents |
+| `breaks` | `object[]` | No | List of breaks during a shift. Breaks must always be included in a correct state in update requests. The absence of an existing break in the payload implies that it should be deleted. |
+
+Read the punch with `timePunches.get` immediately before updating. Copy every existing break to keep into the update, including its ID, paid flag, start time, and any end time or custom break ID. A break missing from the update can be deleted.
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  id?: number,
+  paid: boolean,
+  in: string,
+  out?: string,
+  custom_break_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  shift_id?: number | null,
+  user_id?: number | null,
+  editable_punch?: boolean | null,
+  role_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null | null,
+  hourly_wage?: number | null,
+  approved?: boolean | null,
+  clocked_in?: string | null,
+  clocked_out?: string | null | null,
+  notes?: string | null,
+  auto_clocked_out?: boolean | null,
+  clocked_in_offline?: boolean | null,
+  clocked_out_offline?: boolean | null,
+  tips?: number | null,
+  pos_type?: string | null | null,
+  breaks?: {
+    id?: number | null,
+    user_id?: number | null,
+    custom_break_id?: number | null,
+    paid?: boolean | null,
+    in?: string | null,
+    out?: string | null | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

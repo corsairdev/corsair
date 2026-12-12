@@ -6,6 +6,12 @@ description: "Search API optimized for AI agents needing fast, relevant web rese
 
 Use **Tavily** through Corsair: one client, typed API calls, local DB sync.
 
+Create a key at https://app.tavily.com and pass it as `key`. It is sent as a Bearer token.
+
+With `authType: 'managed_pricing'`, calls run on Corsair's Tavily key and are billed in Corsair credits for the Tavily credits each call used. Do not pass `key` with managed pricing. On managed pricing every call asks Tavily for `include_usage`, so the result carries `usage.credits`: a basic search costs 1 Tavily credit and an advanced one 2; extract costs 1 credit per 5 URLs (2 with `extract_depth: 'advanced'`); map costs 1 credit per 10 pages (2 with `instructions`); a crawl costs its map plus its extraction. Extract and map can report 0 until a whole credit is used.
+
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include search queries and URLs. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+
 **What you get:**
 
 - 4 typed API operations
