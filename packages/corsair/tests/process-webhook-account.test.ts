@@ -230,6 +230,41 @@ describe('webhooks run as the account the delivery matched', () => {
 		expect(await entityAccounts()).toEqual([]);
 	});
 
+	describe('a single-tenant client, which cannot be bound to an account', () => {
+		const singleTenant = () => {
+			const client = createCorsair({
+				plugins: [slack],
+				database: env.db,
+				kek: KEK,
+			});
+			getCorsairInternal(client).database!.isPg = false;
+			return client;
+		};
+		const required = (accountId: string) =>
+			processWebhook(
+				singleTenant(),
+				headers,
+				{ team_id: 'TB' },
+				{ tenantId: 'default' },
+				{ accountId, accountRequired: true },
+			);
+
+		it('never runs a delivery for B as the older A', async () => {
+			await addAccount('acct-a', 'default');
+			await addAccount('acct-b', 'default');
+			const result = await required('acct-b');
+			expect(result.response?.success).toBe(false);
+			expect(await entityAccounts()).toEqual([]);
+		});
+
+		it('runs a delivery for its one account', async () => {
+			await addAccount('acct-b', 'default');
+			const result = await required('acct-b');
+			expect(result.response?.success).toBe(true);
+			expect(await entityAccounts()).toEqual(['acct-b']);
+		});
+	});
+
 	it('a failing account lookup leaves an explicit-tenant tunnel delivery as before', async () => {
 		await addAccount('acct-a', 't1');
 		const secret = 'tunnel-signing-secret';
