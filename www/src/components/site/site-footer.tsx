@@ -35,6 +35,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 		title: 'Resources',
 		links: [
 			{ label: 'Blog', href: '/blog' },
+			{ label: 'MCP gateway', href: '/mcp-gateway' },
 			{ label: 'Compare', href: '/compare' },
 			{ label: 'Use cases', href: '/use-cases' },
 			{ label: 'Built with Corsair', href: '/built-with' },
