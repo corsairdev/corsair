@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { IqairOpenApiSchema, IqairOperationDefinition } from './manifest';
@@ -440,11 +441,33 @@ export function iqairOperationFor(id: string): IqairOperationDefinition {
 
 function buildInputSchema(operation: IqairOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	if (!(schema instanceof z.ZodObject)) return schema;
+	const strict = schema.strict();
+	if (
+		operation.id !== 'cities.getNearest' &&
+		operation.id !== 'stations.getNearest'
+	)
+		return strict;
+	return strict.superRefine((value, ctx) => {
+		const { ip, lat, lon } = value;
+		if ((lat === undefined) !== (lon === undefined)) {
+			ctx.addIssue({ code: 'custom', message: 'Provide lat and lon together' });
+		}
+		if (ip !== undefined && (lat !== undefined || lon !== undefined)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['ip'],
+				message: 'Use an IP address or a coordinate pair',
+			});
+		}
+		if (typeof ip === 'string' && (ip.includes('%') || !isIP(ip))) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['ip'],
+				message: 'Enter one IPv4 or IPv6 address',
+			});
+		}
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

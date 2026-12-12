@@ -80,6 +80,7 @@ export async function makeIqairRequest(
 	key: string,
 	path: string,
 	query: Record<string, string | number>,
+	ip?: string,
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('iqair', 'api_key');
 	const address = new URL(path, IQAIR_API_BASE);
@@ -94,7 +95,10 @@ export async function makeIqairRequest(
 		try {
 			response = await fetch(address.href, {
 				method: 'GET',
-				headers: { Accept: 'application/json' },
+				headers: {
+					Accept: 'application/json',
+					...(ip ? { 'x-forwarded-for': ip } : {}),
+				},
 				redirect: 'error',
 				signal,
 			});
@@ -133,6 +137,7 @@ export async function makeIqairRequest(
 		const echoes = Object.entries(query)
 			.filter(([name]) => name !== 'sort')
 			.map(([, value]) => String(value));
+		if (ip) echoes.push(ip, ip.toLowerCase(), ip.toUpperCase());
 		const reason = cleanIqairError(
 			detail ?? statusName ?? response.statusText,
 			key,

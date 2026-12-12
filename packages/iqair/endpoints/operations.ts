@@ -82,15 +82,14 @@ export function createIqairOperation<Id extends IqairOperationId>(
 		const query: Record<string, string | number> = {};
 		for (const field of iqairInputFields(id)) {
 			const value = parsed.data[field.name];
-			if (typeof value === 'string' || typeof value === 'number')
+			if (
+				field.in === 'query' &&
+				(typeof value === 'string' || typeof value === 'number')
+			)
 				query[field.wire] = value;
 		}
-		if ((query.lat === undefined) !== (query.lon === undefined)) {
-			throw new Error(
-				'Provide lat and lon together, or omit both to use IP geolocation',
-			);
-		}
-		const result = await makeIqairRequest(ctx.key, operation.path, query);
+		const ip = typeof parsed.data.ip === 'string' ? parsed.data.ip : undefined;
+		const result = await makeIqairRequest(ctx.key, operation.path, query, ip);
 		const output = getIqairOutputSchema(id).safeParse(
 			protectIqairOutput(result, ctx.key),
 		);

@@ -49,7 +49,7 @@ export const iqairEndpointMeta = {
 	'cities.getNearest': {
 		riskLevel: 'read',
 		description:
-			'Read the nearest city by geographic coordinates or by the IP of the caller when both coordinates are omitted.',
+			'Read the nearest city by GPS coordinates or a supplied IP address. An empty request uses the server or proxy outbound IP.',
 	},
 	'cities.list': {
 		riskLevel: 'read',
@@ -76,7 +76,7 @@ export const iqairEndpointMeta = {
 	'stations.getNearest': {
 		riskLevel: 'read',
 		description:
-			'Read the nearest reporting station by geographic coordinates or by the IP of the caller when both coordinates are omitted.',
+			'Read the nearest reporting station by GPS coordinates or a supplied IP address. An empty request uses the server or proxy outbound IP.',
 	},
 	'stations.list': {
 		riskLevel: 'read',

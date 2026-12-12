@@ -26,16 +26,17 @@ export const IQAIR_OPERATION_IDS = [
 
 export type IqairOperationId = (typeof IQAIR_OPERATION_IDS)[number];
 
+type NearestLocation =
+	| { lat: number; lon: number; ip?: never }
+	| { lat?: never; lon?: never; ip?: string };
+
 export type IqairOperationInputs = {
 	'cities.get': {
 		city: string;
 		state: string;
 		country: string;
 	};
-	'cities.getNearest': {
-		lat?: number;
-		lon?: number;
-	};
+	'cities.getNearest': NearestLocation;
 	'cities.list': {
 		state: string;
 		country: string;
@@ -54,10 +55,7 @@ export type IqairOperationInputs = {
 		state: string;
 		country: string;
 	};
-	'stations.getNearest': {
-		lat?: number;
-		lon?: number;
-	};
+	'stations.getNearest': NearestLocation;
 	'stations.list': {
 		city: string;
 		state: string;

@@ -1,6 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { cleanIqairError, protectIqairOutput } from './client';
-import { getIqairOutputSchema } from './endpoints';
+import { getIqairInputSchema, getIqairOutputSchema } from './endpoints';
 import { iqair } from './index';
 import wireExamples from './reference-examples.json';
 
@@ -123,6 +123,7 @@ it('sends ranking filters and handles a legitimate empty array', async () => {
 });
 
 it('refuses a partial coordinate pair and unknown fields before fetch', async () => {
+	// @ts-expect-error Missing longitude at the typed API boundary.
 	await expect(api().cities.getNearest({ lat: 35.98 })).rejects.toThrow(
 		'Provide lat and lon together',
 	);
@@ -178,4 +179,52 @@ it('scrubs empty echoes, digit and punctuation credentials and long text', () =>
 	expect(protectIqairOutput({ aqius: 7942, api_key: '7942' }, '7942')).toEqual({
 		aqius: 7942,
 	});
+});
+
+it('accepts a pair or IP in both registered nearest-location schemas', () => {
+	for (const id of ['cities.getNearest', 'stations.getNearest']) {
+		const schema = getIqairInputSchema(id);
+		for (const input of [
+			{},
+			{ lat: 0, lon: 0 },
+			{ ip: '203.0.113.9' },
+			{ ip: '2001:db8::9' },
+		]) {
+			expect(schema.safeParse(input).success).toBe(true);
+		}
+		for (const input of [
+			{ lat: 0 },
+			{ lon: 0 },
+			{ ip: '203.0.113.9, 203.0.113.10' },
+			{ lat: 0, lon: 0, ip: '203.0.113.9' },
+		]) {
+			expect(schema.safeParse(input).success).toBe(false);
+		}
+	}
+});
+
+it('sends a supplied IP in x-forwarded-for without putting it in the URL or errors', async () => {
+	const ip = '2001:db8::f';
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(current))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ status: 'fail', data: { message: `No measurements near ${ip}` } },
+				{ status: 400 },
+			),
+		);
+	await api().cities.getNearest({ ip });
+	await expect(api().stations.getNearest({ ip })).rejects.toMatchObject({
+		message: 'AirVisual 400: No measurements near [REDACTED]',
+	});
+	expect(
+		wire.mock.calls.map(([url, init]) => [
+			url,
+			new Headers(init?.headers).get('x-forwarded-for'),
+		]),
+	).toEqual([
+		[`${BASE}/v2/nearest_city?key=${KEY}`, ip],
+		[`${BASE}/v2/nearest_station?key=${KEY}`, ip],
+	]);
 });
