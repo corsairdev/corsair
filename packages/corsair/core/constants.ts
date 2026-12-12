@@ -211,6 +211,7 @@ export const BaseProviders = [
 	'certifier',
 	'certn',
 	'certspotter',
+	'channel3',
 	'chargebee',
 	'chartmogul',
 	'chaser',
@@ -1514,6 +1515,7 @@ export const ProviderDisplayNames = {
 	certifier: 'Certifier',
 	certn: 'Certn',
 	certspotter: 'SSLMate Cert Spotter',
+	channel3: 'Channel3',
 	chargebee: 'Chargebee',
 	chartmogul: 'ChartMogul',
 	chaser: 'Chaser',
@@ -2824,6 +2826,7 @@ export type AllProviders =
 	| 'certifier'
 	| 'certn'
 	| 'certspotter'
+	| 'channel3'
 	| 'chargebee'
 	| 'chartmogul'
 	| 'chaser'
