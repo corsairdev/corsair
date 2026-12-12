@@ -475,3 +475,13 @@ it('reports interrupted reads and warns on an accepted write without replaying i
 	});
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it('redacts the complete submitted text before rewriting URLs', () => {
+	const value =
+		'Appointment request for Test Person https://example.com/?token=opaque';
+	const scrub = errorRedactor([], { content: value });
+	expect(scrub('Invalid text: ' + value)).toBe('Invalid text: [REDACTED]');
+	expect(scrub('See https://example.com/?token=opaque')).toBe(
+		'See https://example.com/?token=[REDACTED]',
+	);
+});

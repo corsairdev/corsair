@@ -88,7 +88,9 @@ export async function requestDynamicmockups(
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('Dynamic Mockups response body could not be read.');
+		if (response.ok)
+			throw new Error('Dynamic Mockups response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
