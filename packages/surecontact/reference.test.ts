@@ -346,3 +346,47 @@ it('redacts a numeric API key echoed as a number in success responses', async ()
 		corsair.surecontact.api.contacts.list({}),
 	).resolves.toMatchObject({ numericEcho: '[REDACTED]' });
 });
+
+it('creates a company without attaching contacts', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ success: true }, 201));
+	await client.surecontact.api.companies.create({ name: 'Example company' });
+	expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).toEqual({
+		name: 'Example company',
+	});
+});
+
+it('redacts numeric template data from errors and preserves it in the request', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			json({ message: 'Invalid customer reference 81234567' }, 422),
+		);
+	const args = {
+		contact_uuid: contactId,
+		template_uuid: 'b1d4e9f2-1234-4abc-8def-9876543210ab',
+		variables: { customer_reference: 81234567 },
+	};
+	await expect(client.surecontact.api.emails.send(args)).rejects.toThrow(
+		'Invalid customer reference [REDACTED]',
+	);
+	expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).toEqual(args);
+});
+
+it('rejects a failed or empty read response body', async () => {
+	const unreadable = json({ success: true });
+	jest
+		.spyOn(unreadable, 'text')
+		.mockRejectedValue(new Error('Synthetic read failure'));
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(unreadable)
+		.mockResolvedValueOnce(json(undefined));
+	await expect(client.surecontact.api.contacts.list({})).rejects.toThrow(
+		'response body could not be read',
+	);
+	await expect(client.surecontact.api.contacts.list({})).rejects.toThrow(
+		'returned no documented JSON response',
+	);
+});

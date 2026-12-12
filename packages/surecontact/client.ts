@@ -127,7 +127,11 @@ async function send(
 				status: response.status,
 			};
 		}
-		const text = await response.text().catch(() => undefined);
+		const text = await response.text().catch(() => {
+			if (response.ok)
+				throw new Error('SureContact response body could not be read');
+			return undefined;
+		});
 		let result: unknown;
 		if (text?.trim()) {
 			try {

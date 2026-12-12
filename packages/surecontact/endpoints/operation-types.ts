@@ -729,7 +729,7 @@ export type SurecontactOperationInputs = {
 		metadata?: Record<string, SurecontactJsonValue> | null;
 		custom_fields?: Array<string | null>;
 		/** Must be a valid UUID. The `uuid` of an existing record in the contacts table. */
-		contact_uuids: Array<string>;
+		contact_uuids?: Array<string>;
 	};
 	'companies.createNote': {
 		/** The UUID of the company. */

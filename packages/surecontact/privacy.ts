@@ -62,8 +62,8 @@ function sentValues(id: string, request: SurecontactRequest) {
 		depth: number,
 	) {
 		if (depth > 24) return;
-		if (typeof value === 'number' && credential) {
-			secrets.add(String(value));
+		if (typeof value === 'number' && (credential || id === 'emails.send')) {
+			(credential ? secrets : values).add(String(value));
 			return;
 		}
 		const variants = schemaVariants(schema);

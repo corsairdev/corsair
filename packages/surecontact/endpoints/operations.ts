@@ -137,9 +137,15 @@ export function createSurecontactOperation<Id extends SurecontactOperationId>(
 			ok: true as const,
 			status: result.status,
 		};
+		const acceptedWrite = surecontactEndpointMeta[id].riskLevel !== 'read';
+		if (
+			!acceptedWrite &&
+			operation.response === 'json' &&
+			result.output == null
+		)
+			throw new Error(`SureContact ${id} returned no documented JSON response`);
 		const candidate = result.output ?? ack;
 		const parsedOutput = getSurecontactOutputSchema(id).safeParse(candidate);
-		const acceptedWrite = surecontactEndpointMeta[id].riskLevel !== 'read';
 		if (!parsedOutput.success && !acceptedWrite) {
 			throw new Error(
 				`Surecontact ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
