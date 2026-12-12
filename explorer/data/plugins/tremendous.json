@@ -1,0 +1,2960 @@
+{
+  "id": "tremendous",
+  "displayName": "Tremendous",
+  "description": "Send and manage Tremendous rewards, review orders, check balances, and manage campaigns and webhooks.",
+  "npmPackageName": "@corsair-dev/tremendous",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 64,
+    "webhooks": 36,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "environment"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "tremendous.api.balanceTransactions.list",
+      "shortPath": "balanceTransactions.list",
+      "description": "Fetch a list of all balance transactions on your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of transactions. The returned transactions are ordered (and offsetted) by their creation date (DESC)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of transactions listed. The default value is 10."
+          },
+          {
+            "key": "created_at[gte]",
+            "optional": true,
+            "type": "string",
+            "description": "Only return results where the created_at field is greater than or equal to the supplied value. The string needs to be an ISO 8601 datetime."
+          },
+          {
+            "key": "created_at[lte]",
+            "optional": true,
+            "type": "string",
+            "description": "Only return results where the created_at field is less than or equal to the supplied value. The string needs to be an ISO 8601 datetime."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactions?: { created_at?: string | null, amount?: number | null, currency_code?: string | null, balance?: number | null, action?: string | null, description?: string | null, payment_id?: string | null, order?: { id?: string | null, external_id?: string | null | null, payment?: { subtotal?: number | null, total?: number | null, fees?: number | null, discount?: number | null, currency_code?: string | null, refund?: { total?: number | null, currency_code?: string | null } | null } | null } | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Create campaign. Use the Tremendous identifier for the resource you want to act on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the campaign"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null",
+            "description": "Description of the campaign"
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "(string | ALL_FEE_FREE)[]",
+            "description": "List of IDs of products (different gift cards, charity, etc.) that are available in this campaign. On write, the special value `ALL_FEE_FREE` stands for every product in your catalog that carries no fee at the time of the call."
+          },
+          {
+            "key": "fee_charged_to",
+            "optional": true,
+            "type": "SENDER | RECIPIENT | null",
+            "description": "Determines whether fees for premium products are added to the order total (`SENDER`) or deducted from the recipient's reward amount (`RECIPIENT`). Campaigns with `RECIPIENT` must include at least one fee-free product."
+          },
+          {
+            "key": "auto_add_product_rule",
+            "optional": true,
+            "type": "{ enabled: boolean, countries?: string[], currencies?: string[] } | null",
+            "description": "When enabled, newly activated gift card products that match the optional country and currency filters are added to this campaign automatically. Applies to gift cards only — premium options, prepaid cards, and merchant cards with vendor fees are excluded. Affects future rewards only and does not retroactively add products to unredeemed rewards. On read, `enabled` is `true` whenever a rule is configured; `countries` and `currencies` are only present when the rule actually filters on them — an absent filter matches all values. On write: * Omit the field on `PUT` to leave the existing rule unchanged. * Send `null` or `{ \"enabled\": false }` to clear any existing rule. * Send `{ \"enabled\": true, ... }` to upsert. `countries` and `currencies` are optional; when present they must contain at least one entry. To match all countries (or all currencies), simply omit the key. * An empty object (`{}`) is rejected because `enabled` is required — use `{ \"enabled\": false }` or `null` to clear the rule."
+          },
+          {
+            "key": "webpage_style",
+            "optional": true,
+            "type": "{ headline?: string | null, message?: string | null, logo_image_url?: string | null, logo_image_height_px?: number | null, logo_background_color?: string | null, background_color?: string | null }",
+            "description": "Definition of the webpage style"
+          },
+          {
+            "key": "email_style",
+            "optional": true,
+            "type": "{ sender_name?: string | null, subject_line?: string | null, logo_image_url?: string | null, logo_image_height_px?: number | null, logo_background_color?: string | null, button_color?: string | null }",
+            "description": "Definition of the email style"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaign?: { id?: string | null, name?: string | null, description?: string | null | null, products?: (string | string)[] | null, fee_charged_to?: string | null | null, auto_add_product_rule?: { enabled?: boolean | null, countries?: string[] | null, currencies?: string[] | null } | null | null, webpage_style?: { headline?: string | null | null, message?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, background_color?: string | null | null } | null, email_style?: { sender_name?: string | null | null, subject_line?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, button_color?: string | null | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Retrieve a campaign, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign that should be retrieved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaign?: { id?: string | null, name?: string | null, description?: string | null | null, products?: (string | string)[] | null, fee_charged_to?: string | null | null, auto_add_product_rule?: { enabled?: boolean | null, countries?: string[] | null, currencies?: string[] | null } | null | null, webpage_style?: { headline?: string | null | null, message?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, background_color?: string | null | null } | null, email_style?: { sender_name?: string | null | null, subject_line?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, button_color?: string | null | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "Retrieve a list of all campaigns created in your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of campaigns listed. The maximum value is 500. Without a limit, every campaign is returned."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of campaigns. Campaigns come back in the same order on every page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaigns?: { id?: string | null, name?: string | null, description?: string | null | null, products?: (string | string)[] | null, fee_charged_to?: string | null | null, auto_add_product_rule?: { enabled?: boolean | null, countries?: string[] | null, currencies?: string[] | null } | null | null, webpage_style?: { headline?: string | null | null, message?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, background_color?: string | null | null } | null, email_style?: { sender_name?: string | null | null, subject_line?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, button_color?: string | null | null } | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "Update campaign. Use the Tremendous identifier for the resource you want to act on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign that should be updated"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the campaign"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the campaign"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "(string | ALL_FEE_FREE)[]",
+            "description": "List of IDs of products (different gift cards, charity, etc.) that are available in this campaign. On write, the special value `ALL_FEE_FREE` stands for every product in your catalog that carries no fee at the time of the call."
+          },
+          {
+            "key": "fee_charged_to",
+            "optional": true,
+            "type": "SENDER | RECIPIENT | null",
+            "description": "Determines whether fees for premium products are added to the order total (`SENDER`) or deducted from the recipient's reward amount (`RECIPIENT`). Campaigns with `RECIPIENT` must include at least one fee-free product."
+          },
+          {
+            "key": "auto_add_product_rule",
+            "optional": true,
+            "type": "{ enabled: boolean, countries?: string[], currencies?: string[] } | null",
+            "description": "When enabled, newly activated gift card products that match the optional country and currency filters are added to this campaign automatically. Applies to gift cards only — premium options, prepaid cards, and merchant cards with vendor fees are excluded. Affects future rewards only and does not retroactively add products to unredeemed rewards. On read, `enabled` is `true` whenever a rule is configured; `countries` and `currencies` are only present when the rule actually filters on them — an absent filter matches all values. On write: * Omit the field on `PUT` to leave the existing rule unchanged. * Send `null` or `{ \"enabled\": false }` to clear any existing rule. * Send `{ \"enabled\": true, ... }` to upsert. `countries` and `currencies` are optional; when present they must contain at least one entry. To match all countries (or all currencies), simply omit the key. * An empty object (`{}`) is rejected because `enabled` is required — use `{ \"enabled\": false }` or `null` to clear the rule."
+          },
+          {
+            "key": "webpage_style",
+            "optional": true,
+            "type": "{ headline?: string | null, message?: string | null, logo_image_url?: string | null, logo_image_height_px?: number | null, logo_background_color?: string | null, background_color?: string | null }",
+            "description": "Definition of the webpage style"
+          },
+          {
+            "key": "email_style",
+            "optional": true,
+            "type": "{ sender_name?: string | null, subject_line?: string | null, logo_image_url?: string | null, logo_image_height_px?: number | null, logo_background_color?: string | null, button_color?: string | null }",
+            "description": "Definition of the email style"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaign?: { id?: string | null, name?: string | null, description?: string | null | null, products?: (string | string)[] | null, fee_charged_to?: string | null | null, auto_add_product_rule?: { enabled?: boolean | null, countries?: string[] | null, currencies?: string[] | null } | null | null, webpage_style?: { headline?: string | null | null, message?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, background_color?: string | null | null } | null, email_style?: { sender_name?: string | null | null, subject_line?: string | null | null, logo_image_url?: string | null | null, logo_image_height_px?: number | null | null, logo_background_color?: string | null | null, button_color?: string | null | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizationMembers.create",
+      "shortPath": "connectedOrganizationMembers.create",
+      "description": "Create a connected organization member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connected_organization_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the connected organization."
+          },
+          {
+            "key": "external_name",
+            "optional": true,
+            "type": "string",
+            "description": "The name associated with the user in your systems."
+          },
+          {
+            "key": "external_email",
+            "optional": true,
+            "type": "string",
+            "description": "The email associated with the user in your systems."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "The role ID to assign to the member within the organization. Only applicable when the connected organization is already linked to an existing Tremendous organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization_member?: { id?: string | null, external_name?: string | null | null, external_email?: string | null | null, created_at?: string | null, connected_organization_id?: string | null, member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizationMembers.createSession",
+      "shortPath": "connectedOrganizationMembers.createSession",
+      "description": "Create a connected organization member session.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the connected organization member."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL used for links that redirect the user back to your site when they've completed their actions on Tremendous."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value forwarded unchanged as the OAuth2 `state` parameter on the initial OAuth grant redirect, letting you round-trip per-user context to your registered OAuth `redirect_uri`. Treat it as untrusted since it travels through the end user's browser: sign it or use it as a lookup key rather than trusting a raw value, and keep it short. Does not change `return_url` behavior."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization_member_session?: { connected_organization_member_id?: string | null, url?: string | null, return_url?: string | null, state?: string | null | null, expires_at?: string | null, created_at?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizationMembers.delete",
+      "shortPath": "connectedOrganizationMembers.delete",
+      "description": "Removes a connected organization member. If the member has completed registration and has an associated Tremendous member, that membership is also revoked. The connected organization itself is not affected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the connected organization member to remove."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization_member?: { id?: string | null, external_name?: string | null | null, external_email?: string | null | null, created_at?: string | null, connected_organization_id?: string | null, member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizationMembers.get",
+      "shortPath": "connectedOrganizationMembers.get",
+      "description": "Retrieve the connected organization member, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the connected organization member that should be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization_member?: { id?: string | null, external_name?: string | null | null, external_email?: string | null | null, created_at?: string | null, connected_organization_id?: string | null, member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizationMembers.list",
+      "shortPath": "connectedOrganizationMembers.list",
+      "description": "Retrieve a list of connected organization members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connected_organization_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the connected organization."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of connected organizations."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of connected organizations listed. The maximum value is 100 and the default is 10."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization_members?: { id?: string | null, external_name?: string | null | null, external_email?: string | null | null, created_at?: string | null, connected_organization_id?: string | null, member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null } | null | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizations.create",
+      "shortPath": "connectedOrganizations.create",
+      "description": "Create a connected organization. Optionally pass `currency_code` to set the connected organization's balance currency. Supported values are `USD`, `EUR`, `GBP`, and `CAD`. If omitted, the balance currency defaults to `USD`. Optionally pass a `kyb_prefill` object to forward KYB (Know Your Business) details you have already collected for the end client. When provided, these values prefill the end client's onboarding form; the end client still reviews, edits where needed, and submits the form. Every `kyb_prefill` field is optional, but any value provided is validated. Malformed KYB details (for example an unsupported `country_code` or a malformed `website_url`) return a `400`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string",
+            "description": "The client ID of the OAuth application."
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string | null",
+            "description": "The currency used for the connected organization's balance. Supported values are `USD`, `EUR`, `GBP`, and `CAD`. Defaults to `USD` if omitted, `null`, or blank."
+          },
+          {
+            "key": "kyb_prefill",
+            "optional": true,
+            "type": "{ company_name?: string, doing_business_as?: string, company_structure?: string, company_registration_number?: string, country_code?: string, website_url?: string, address_1?: string, address_2?: string, city?: string, state?: string, postal_code?: string }",
+            "description": "Optional KYB details to forward for the end client. When provided, these values prefill the end client's onboarding form. Every field is optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization?: { id?: string | null, client_id?: string | null, created_at?: string | null, organization?: { id?: string | null, name?: string | null, website?: string | null, currency_code?: string | null, timezone?: string | null | null, status?: string | null, created_at?: string | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizations.delete",
+      "shortPath": "connectedOrganizations.delete",
+      "description": "Deletes a connected organization and revokes the associated OAuth connection. The underlying Tremendous organization is not affected and remains accessible.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the connected organization to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization?: { id?: string | null, client_id?: string | null, created_at?: string | null, organization?: { id?: string | null, name?: string | null, website?: string | null, currency_code?: string | null, timezone?: string | null | null, status?: string | null, created_at?: string | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizations.get",
+      "shortPath": "connectedOrganizations.get",
+      "description": "Retrieve the connected organization, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the connected organization that should be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organization?: { id?: string | null, client_id?: string | null, created_at?: string | null, organization?: { id?: string | null, name?: string | null, website?: string | null, currency_code?: string | null, timezone?: string | null | null, status?: string | null, created_at?: string | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.connectedOrganizations.list",
+      "shortPath": "connectedOrganizations.list",
+      "description": "Retrieve a list of connected organizations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of connected organizations."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of connected organizations listed. The maximum value is 100 and the default is 10."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connected_organizations?: { id?: string | null, client_id?: string | null, created_at?: string | null, organization?: { id?: string | null, name?: string | null, website?: string | null, currency_code?: string | null, timezone?: string | null | null, status?: string | null, created_at?: string | null } | null | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.exchangeRates.list",
+      "shortPath": "exchangeRates.list",
+      "description": "Retrieve a list of exchange rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string",
+            "description": "Base currency code, default is USD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ forex?: Record<string, number> | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Create a custom field to be associated with rewards. Custom fields can be used for reporting and analytics purposes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "display_name",
+            "optional": false,
+            "type": "string",
+            "description": "A human-readable name for the field. Can contain letters, numbers, spaces, and underscores. The field's `label` (a reference name used in API requests) will be automatically derived from this value."
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "Checkbox | Currency | Date | Dropdown | Email | List | Number | Phone | Text | TextArea",
+            "description": "Type of the values of the field <table> <thead> <tr> <th>Type</th> <th>Description</th> </tr> </thead> <tbody> <tr> <td><code>Checkbox</code></td> <td>A boolean value (true/false)</td> </tr> <tr> <td><code>Currency</code></td> <td>A monetary value</td> </tr> <tr> <td><code>Date</code></td> <td>A date value</td> </tr> <tr> <td><code>Dropdown</code></td> <td>A single selection from predefined options (see <code>data.options</code>)</td> </tr> <tr> <td><code>Email</code></td> <td>An email address</td> </tr> <tr> <td><code>List</code></td> <td>Multiple selections from predefined options (see <code>data.options</code>)</td> </tr> <tr> <td><code>Number</code></td> <td>A numeric value</td> </tr> <tr> <td><code>Phone</code></td> <td>A phone number</td> </tr> <tr> <td><code>Text</code></td> <td>A single-line text value</td> </tr> <tr> <td><code>TextArea</code></td> <td>A multi-line text value</td> </tr> </tbody> </table>"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ options?: string[] }",
+            "description": "Additional configuration for the field. Required for `Dropdown` and `List` data types."
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Is this field required (true) or optional (false). Defaults to false."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A description of the field's purpose"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ field?: { id?: string | null, label?: string | null, data_type?: string | null, data?: { options?: string[] | null, labels?: Record<string, string> | null } | null, required?: boolean | null, scope?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "For reporting and analytics purposes, custom fields can be associated with rewards generated through the API. Custom fields must be first added by members of your admin team through the Tremendous Dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fields?: { id?: string | null, label?: string | null, data_type?: string | null, data?: { options?: string[] | null, labels?: Record<string, string> | null } | null, required?: boolean | null, scope?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudReviews.block",
+      "shortPath": "fraudReviews.block",
+      "description": "Completes the fraud review identified by the given `id` in the URL, and blocks the reward. The reward is canceled and the amount refunded.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the reward that should be blocked."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fraud_review?: { status?: string | null, reasons?: string[] | null, device_id?: string | null, redemption_method?: string | null, redeemed_at?: string | null, geo?: { ip?: string | null, country?: string | null, city?: string | null } | null, reward?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null } | null, reviewed_by?: string | null, reviewed_at?: string | null, redemption_method_account_hash?: string | null, risk?: string | null, related_rewards?: { ids?: string[] | null, count?: number | null, blocked_count?: number | null, aggregated_value?: number | null, currency_code?: string | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudReviews.get",
+      "shortPath": "fraudReviews.get",
+      "description": "Retrieve the details of a fraud review, identified by the given `id` in the URL. Returns additional details regarding the fraud review beyond what's provided in the List fraud reviews endpoint, including reward details, recipient geolocation, etc.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the reward that should be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fraud_review?: { status?: string | null, reasons?: string[] | null, device_id?: string | null, redemption_method?: string | null, redeemed_at?: string | null, geo?: { ip?: string | null, country?: string | null, city?: string | null } | null, reward?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null } | null, reviewed_by?: string | null, reviewed_at?: string | null, redemption_method_account_hash?: string | null, risk?: string | null, related_rewards?: { ids?: string[] | null, count?: number | null, blocked_count?: number | null, aggregated_value?: number | null, currency_code?: string | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudReviews.list",
+      "shortPath": "fraudReviews.list",
+      "description": "Retrieve a paginated list of all fraud reviews. List can be filtered by status, created or redeemed at dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of records. The returned fraud reviews are ordered (and offsetted) by their redemption date (DESC)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of fraud reviews listed. The default value is 10."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "flagged | blocked | released",
+            "description": "Filters fraud reviews by status. Can be `flagged`, `blocked` or `released`."
+          },
+          {
+            "key": "created_at[gte]",
+            "optional": true,
+            "type": "string",
+            "description": "Return results where the created_at field is >= to the supplied value. Expects an ISO 8601 datetime."
+          },
+          {
+            "key": "created_at[lte]",
+            "optional": true,
+            "type": "string",
+            "description": "Return results where the created_at field is <= to the supplied value. Expects an ISO 8601 datetime."
+          },
+          {
+            "key": "redeemed_at[gte]",
+            "optional": true,
+            "type": "string",
+            "description": "Return results where the redeemed_at field is >= the supplied value. Expects an ISO 8601 datetime."
+          },
+          {
+            "key": "redeemed_at[lte]",
+            "optional": true,
+            "type": "string",
+            "description": "Return results where the redeemed_at field is <= the supplied value. Expects an ISO 8601 datetime."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fraud_reviews?: { status?: string | null, reasons?: string[] | null, device_id?: string | null, redemption_method?: string | null, redeemed_at?: string | null, geo?: { ip?: string | null, country?: string | null, city?: string | null } | null, reward?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null } | null, reviewed_by?: string | null, reviewed_at?: string | null, redemption_method_account_hash?: string | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudReviews.release",
+      "shortPath": "fraudReviews.release",
+      "description": "Completes the fraud review identified by the given `id` in the URL, and releases the associated reward to the recipient.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the reward that should be released."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fraud_review?: { status?: string | null, reasons?: string[] | null, device_id?: string | null, redemption_method?: string | null, redeemed_at?: string | null, geo?: { ip?: string | null, country?: string | null, city?: string | null } | null, reward?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null } | null, reviewed_by?: string | null, reviewed_at?: string | null, redemption_method_account_hash?: string | null, risk?: string | null, related_rewards?: { ids?: string[] | null, count?: number | null, blocked_count?: number | null, aggregated_value?: number | null, currency_code?: string | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudRules.configure",
+      "shortPath": "fraudRules.configure",
+      "description": "Configure a fraud rule of the type passed in the URL. If a rule of the same type already exists, it will be overwritten.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_type",
+            "optional": false,
+            "type": "review_country | review_ip | review_email | review_redeemed_rewards_count | review_redeemed_rewards_amount | review_multiple_emails | review_vpn | review_tremendous_flag_list | review_previously_blocked_recipients | allow_ip | allow_email",
+            "description": "The rule type to create or update."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type: whitelist | blacklist, countries: string[] } | { ips: string[] } | { emails?: string[], domains?: string[] } | { amount: number, period: 7 | 30 | 90 | 120 | 365 | all_time } | { amount: number, period: 7 | 30 | 90 | 120 | 365 | all_time } | { skip_apple_private_relay?: boolean } | { ips: string[] } | { emails: string[] }",
+            "description": "The configuration associated with the rule. The properties allowed depend on the type of rule."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudRules.delete",
+      "shortPath": "fraudRules.delete",
+      "description": "Deletes the rule of the type passed in the URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_type",
+            "optional": false,
+            "type": "review_country | review_ip | review_email | review_redeemed_rewards_count | review_redeemed_rewards_amount | review_multiple_emails | review_vpn | review_tremendous_flag_list | review_previously_blocked_recipients | allow_ip | allow_email",
+            "description": "The rule type to create or update."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudRules.list",
+      "shortPath": "fraudRules.list",
+      "description": "List active fraud rules associated with the organization tied to your API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fraud_rules?: { rule_type?: string | null, config?: {} | null | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fraudRules.updateList",
+      "shortPath": "fraudRules.updateList",
+      "description": "Use this endpoint to modify a list associated with an already-configured rule. Add and remove operations supported. For example, to append new IPs to the `review_ip` rule, a valid JSON body would be: ```json { \"operation\": \"add\", \"config\": { \"ips\": [\"123.123.123.123\"] } } ```.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_type",
+            "optional": false,
+            "type": "review_country | review_ip | review_email | allow_ip | allow_email",
+            "description": "The rule type to create or update."
+          },
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "add | remove",
+            "description": "* `add` - append the list to the same key of the current configuration * `remove` - remove the entries in the list from the same key of the current configuration"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ countries: string[] } | { ips: string[] } | { emails?: string[], domains?: string[] } | { ips: string[] } | { emails: string[] }",
+            "description": "The configuration associated with the rule. The properties allowed depend on the type of rule."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fundingSources.get",
+      "shortPath": "fundingSources.get",
+      "description": "Retrieve a funding source, identified by the given `id` in the URL. You can also use the following special keywords (case-insensitive): - `BALANCE` retrieves the organization's balance funding source. - `INVOICE` retrieves the organization's active commercial invoice funding source. Note: Commercial invoicing is only available to select Enterprise clients with an existing commercial invoicing setup. If your organization already uses commercial invoicing and you have questions, contact your Customer Success Manager.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the funding source that should be retrieved. Can also use `BALANCE` or `INVOICE` (case-insensitive) to retrieve the corresponding funding source."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ funding_source?: { id?: string | null, method?: string | null, usage_permissions?: string[] | null, status?: string | null, type?: string | null, meta?: { available_amount?: number | null, available_cents?: number | null, currency_code?: string | null, pending_amount?: number | null, pending_cents?: number | null, credit_limit_amount?: number | null, credit_limit_cents?: number | null, accountholder_name?: string | null, account_type?: string | null, bank_name?: string | null | null, account_number_mask?: string | null, account_routing_mask?: string | null, refundable?: boolean | null, network?: string | null, last4?: string | null, expired?: boolean | null, year?: string | null, month?: string | null, last_payment_failed_at?: string | null | null, invoice_type?: string | null, interval?: string | null | null, day_of_week?: string | null | null, days_of_week?: string[] | null, net?: string | null, company_name?: string | null, address_1?: string | null | null, address_2?: string | null | null, city?: string | null | null, state?: string | null | null, zip?: string | null | null, phone?: string | null | null, emails?: string | null | null, failure_details?: { return_code?: string | null | null, description?: string | null | null } | null | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.fundingSources.list",
+      "shortPath": "fundingSources.list",
+      "description": "Retrieve a list of all funding sources in your organization's account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ funding_sources?: { id?: string | null, method?: string | null, usage_permissions?: string[] | null, status?: string | null, type?: string | null, meta?: { available_amount?: number | null, available_cents?: number | null, currency_code?: string | null, pending_amount?: number | null, pending_cents?: number | null, credit_limit_amount?: number | null, credit_limit_cents?: number | null, accountholder_name?: string | null, account_type?: string | null, bank_name?: string | null | null, account_number_mask?: string | null, account_routing_mask?: string | null, refundable?: boolean | null, network?: string | null, last4?: string | null, expired?: boolean | null, year?: string | null, month?: string | null, last_payment_failed_at?: string | null | null, invoice_type?: string | null, interval?: string | null | null, day_of_week?: string | null | null, days_of_week?: string[] | null, net?: string | null, company_name?: string | null, address_1?: string | null | null, address_2?: string | null | null, city?: string | null | null, state?: string | null | null, zip?: string | null | null, phone?: string | null | null, emails?: string | null | null, failure_details?: { return_code?: string | null | null, description?: string | null | null } | null | null } | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.invoices.create",
+      "shortPath": "invoices.create",
+      "description": "Creating an invoice is the way for your organization to fund your account's balance. 1. Create an invoice 2. Pay the invoice 3. Funds get added to your account's balance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "po_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Reference to the purchase order number within your organization"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount of the invoice"
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "USD | EUR | GBP | CAD | ILS | AUD | SGD | HKD | NZD | MXN",
+            "description": "Currency of the invoice. Defaults to the organization's currency if not provided."
+          },
+          {
+            "key": "memo",
+            "optional": true,
+            "type": "string | null",
+            "description": "A note to be included in the invoice. This is for your internal use and will not be visible to the recipient."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ invoice?: { id?: string | null, po_number?: string | null | null, amount?: number | null, currency_code?: string | null, international?: boolean | null, status?: string | null, orders?: string[] | null, rewards?: string[] | null, created_at?: string | null, paid_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.invoices.delete",
+      "shortPath": "invoices.delete",
+      "description": "Removes an invoice. This has no further consequences but is a rather cosmetic operation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the invoice that should be removed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ invoice?: { id?: string | null, po_number?: string | null | null, amount?: number | null, currency_code?: string | null, international?: boolean | null, status?: string | null, orders?: string[] | null, rewards?: string[] | null, created_at?: string | null, paid_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.invoices.downloadCsv",
+      "shortPath": "invoices.downloadCsv",
+      "description": "Generates a CSV version for an invoice listing the associated rewards and orders. Downloads are limited to 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the Invoice for that the CSV should be generated"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.invoices.downloadPdf",
+      "shortPath": "invoices.downloadPdf",
+      "description": "Generates a PDF version for an invoice. Downloads are limited to 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the Invoice for that the PDF should be generated"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Retrieve an invoice, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the invoice that should be retrieved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ invoice?: { id?: string | null, po_number?: string | null | null, amount?: number | null, currency_code?: string | null, international?: boolean | null, status?: string | null, orders?: string[] | null, rewards?: string[] | null, created_at?: string | null, paid_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "Fetch a list of all invoices on your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of invoices. The returned invoices are ordered (and offsetted) by their creation date (DESC)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of invoices listed. The maximum and default value is 10."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ invoices?: { id?: string | null, po_number?: string | null | null, amount?: number | null, currency_code?: string | null, international?: boolean | null, status?: string | null, orders?: string[] | null, rewards?: string[] | null, created_at?: string | null, paid_at?: string | null | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.members.create",
+      "shortPath": "members.create",
+      "description": "Each organization has one or more users that can access and manage that organization. These users are called members. Members can take actions via the Tremendous web dashboard directly. These actions include adding funding sources to the organization, creating Campaigns, and more. ### Permissions Members can have a role that determine their permissions within the organization. Check the Roles API for the available roles. To create members of a sub-organization, use an API key for that organization. You can create one in the Tremendous dashboard. ### Inviting new members After creating a member, an automatic invite is sent to the email address. If the user is not registered yet, that person will then need to sign up for a Tremendous account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the member"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "The role ID of the member within the organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.members.delete",
+      "shortPath": "members.delete",
+      "description": "Removes an existing member from the organization, identified by the given `id` in the URL. The member loses access to the organization and a `MEMBERS.DELETED` webhook event is emitted. Admins can't be removed through the API. Remove an Admin in the Tremendous dashboard instead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the member to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Tremendous accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tremendous.api.members.get",
+      "shortPath": "members.get",
+      "description": "Retrieve member. Use the Tremendous identifier for the resource you want to act on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the member to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, events?: { type?: string | null, date_utc?: string | null | null }[] | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.members.list",
+      "shortPath": "members.list",
+      "description": "To list members of a sub-organization, use an API key for that organization. You can create one in the Tremendous dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ members?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.members.update",
+      "shortPath": "members.update",
+      "description": "Updates the role of an existing member, identified by the given `id` in the URL. Check the Roles API for the roles available within the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the member to update"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "The role ID to assign to the member within the organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ member?: { id?: string | null, email?: string | null, name?: string | null | null, active?: boolean | null, role?: string | null | null, status?: string | null, created_at?: string | null, last_login_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.orders.approve",
+      "shortPath": "orders.approve",
+      "description": "Approves an order that is pending review, identified by the given `id` in the URL. Approvals is a feature that requires orders to be approved by an organization admin before they are sent out. To enable approvals for your organization, please enable 'Allow approvals via API' via the organization''s 'Order Approvals' settings from the Tremendous dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the order that should be retrieved. In case the order has an `external_id` reference supplied by the customer on creation, it's possible to use it instead. When several attempts share an external ID, the submitted order takes precedence; otherwise, the most recent attempt is returned. Use an order's own ID to retrieve a specific failed or canceled attempt."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ order?: { id?: string | null, external_id?: string | null | null, campaign_id?: string | null | null, created_at?: string | null, status?: string | null, channel?: string | null, payment?: { subtotal?: number | null, total?: number | null, fees?: number | null, discount?: number | null, currency_code?: string | null, refund?: { total?: number | null, currency_code?: string | null } | null } | null, invoice_id?: string | null, rewards?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null }[] | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Create and fund an order for a single reward. Use a stable external_id to retry the same order without issuing another reward. Check orders.get if a card payment outcome is pending.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Reference for this order, supplied by the customer. When set, `external_id` makes order idempotent. All requests that use the same `external_id` after the initial order creation, will result in a response that returns the data of the initially created order. The response will have a `201` response code. These responses **fail** to create any further orders. It also allows for retrieving by `external_id` instead of `id` only."
+          },
+          {
+            "key": "payment",
+            "optional": true,
+            "type": "{ funding_source_id: string }"
+          },
+          {
+            "key": "reward",
+            "optional": false,
+            "type": "{ campaign_id?: string | null, products?: string[], value?: { denomination: number, currency_code?: USD | CAD | EUR | AED | AFN | ALL | AMD | ARS | AUD | AZN | BAM | BDT | BHD | BIF | BND | BOB | BRL | BWP | BYN | BZD | CDF | CHF | CLP | CNY | COP | CRC | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | GBP | GEL | GHS | GNF | GTQ | HKD | HNL | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KHR | KRW | KWD | KZT | LBP | LKR | MAD | MDL | MGA | MKD | MMK | MOP | MUR | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SDG | SEK | SGD | SOS | SYP | THB | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | UYU | UZS | VEF | VND | XAF | XOF | YER | ZAR }, recipient?: { name?: string | null, email?: string, phone?: string }, deliver_at?: string, custom_fields?: { id?: string, value?: string | null }[], language?: string, delivery?: { method?: EMAIL | LINK | PHONE, meta?: { sender_name?: string, subject_line?: string, message?: string } } }",
+            "description": "A single reward, sent to a recipient. A reward is always part of an order. Either `products` or `campaign_id` must be specified."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ order?: { id?: string | null, external_id?: string | null | null, campaign_id?: string | null | null, created_at?: string | null, status?: string | null, channel?: string | null, payment?: { subtotal?: number | null, total?: number | null, fees?: number | null, discount?: number | null, currency_code?: string | null, refund?: { total?: number | null, currency_code?: string | null } | null } | null, invoice_id?: string | null, rewards?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null, link?: string | null } | null }[] | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Retrieve the order, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the order that should be retrieved. In case the order has an `external_id` reference supplied by the customer on creation, it's possible to use it instead. When several attempts share an external ID, the submitted order takes precedence; otherwise, the most recent attempt is returned. Use an order's own ID to retrieve a specific failed or canceled attempt."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ order?: { id?: string | null, external_id?: string | null | null, campaign_id?: string | null | null, created_at?: string | null, status?: string | null, channel?: string | null, payment?: { subtotal?: number | null, total?: number | null, fees?: number | null, discount?: number | null, currency_code?: string | null, refund?: { total?: number | null, currency_code?: string | null } | null } | null, invoice_id?: string | null, rewards?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null }[] | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Retrieve a list of orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of orders. The returned orders are ordered (and offsetted) by their creation date (DESC)."
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return results with a matching campaign_id."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return results with a matching external_id."
+          },
+          {
+            "key": "created_at[gte]",
+            "optional": true,
+            "type": "string",
+            "description": "Only return results where the created_at field is greater than or equal to the supplied value. The string needs to be an ISO 8601 datetime."
+          },
+          {
+            "key": "created_at[lte]",
+            "optional": true,
+            "type": "string",
+            "description": "Only return results where the created_at field is less than or equal to the supplied value. The string needs to be an ISO 8601 datetime."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of orders listed. The maximum value is 500 and the default is 10."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ orders?: { id?: string | null, external_id?: string | null | null, campaign_id?: string | null | null, created_at?: string | null, status?: string | null, channel?: string | null, payment?: { subtotal?: number | null, total?: number | null, fees?: number | null, discount?: number | null, currency_code?: string | null, refund?: { total?: number | null, currency_code?: string | null } | null } | null, invoice_id?: string | null, rewards?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null }[] | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.orders.reject",
+      "shortPath": "orders.reject",
+      "description": "Rejects an order that is pending review, identified by the given `id` in the URL. Approvals is a feature that requires orders to be approved by an organization admin before they are sent out. To enable approvals for your organization, please enable 'Allow approvals via API' via the organization''s 'Order Approvals' settings from the Tremendous dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the order that should be retrieved. In case the order has an `external_id` reference supplied by the customer on creation, it's possible to use it instead. When several attempts share an external ID, the submitted order takes precedence; otherwise, the most recent attempt is returned. Use an order's own ID to retrieve a specific failed or canceled attempt."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ order?: { id?: string | null, external_id?: string | null | null, campaign_id?: string | null | null, created_at?: string | null, status?: string | null, channel?: string | null, payment?: { subtotal?: number | null, total?: number | null, fees?: number | null, discount?: number | null, currency_code?: string | null, refund?: { total?: number | null, currency_code?: string | null } | null } | null, invoice_id?: string | null, rewards?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null }[] | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "Organizations are a way to separate different parts of your business within the same Tremendous account. You can assign users in your Tremendous team as members to any organization. Users can be members of multiple organizations at once. API keys belong to a single organization. The API key used in a request determines on behalf of which organization the request is carried out. Important note: When creating an organization, you are required to either pass `with_api_key` or `copy_settings[user]` in the request body as `true`. This ensures that your new Organization can either be accessed via the API or the Dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the organization"
+          },
+          {
+            "key": "website",
+            "optional": false,
+            "type": "string",
+            "description": "URL of the website of that organization"
+          },
+          {
+            "key": "copy_settings",
+            "optional": true,
+            "type": "{ campaigns?: boolean, custom_fields?: boolean, order_approvals?: boolean, payment_methods?: boolean, security_settings?: boolean, users?: boolean, custom_roles?: boolean, fraud_prevention?: boolean, tax_management?: boolean }",
+            "description": "A list of the settings that you wish to copy over to the new organization."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number of the organization. For non-US phone numbers, specify the country code (prefixed with +)."
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string",
+            "description": "Currency code for the new organization. Defaults to the current organization's currency if not provided."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone identifier for the new organization, such as America/New_York or Europe/London. Aliases such as US/Eastern are accepted and converted to their canonical identifier (America/New_York). Defaults to the time zone of the organization associated with the API key used for the request if omitted or blank. If that organization has no time zone, the new organization remains unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ organization?: { id?: string | null, name?: string | null, website?: string | null, copy_settings?: { campaigns?: boolean | null, custom_fields?: boolean | null, order_approvals?: boolean | null, payment_methods?: boolean | null, security_settings?: boolean | null, users?: boolean | null, custom_roles?: boolean | null, fraud_prevention?: boolean | null, tax_management?: boolean | null } | null, phone?: string | null | null, currency_code?: string | null, timezone?: string | null | null, created_at?: string | null, api_key?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "The returned list only includes the organization to which the API key belongs to, that is used for the request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ organizations?: { id?: string | null, name?: string | null, website?: string | null, currency_code?: string | null, timezone?: string | null | null, status?: string | null, created_at?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.products.get",
+      "shortPath": "products.get",
+      "description": "Retrieve a product, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the product that should be retrieved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ product?: { id?: string | null, name?: string | null, description?: string | null, category?: string | null, subcategory?: string | null, disclosure?: string | null, skus?: { min?: number | null, max?: number | null, currency_code?: string | null }[] | null, currency_codes?: string[] | null, countries?: { abbr?: string | null }[] | null, images?: { src?: string | null, type?: string | null, content_type?: string | null | null }[] | null, usage_instructions?: string | null, documents?: { cardholder_agreement_pdf?: string | null, cardholder_agreement_url?: string | null, privacy_policy_url?: string | null } | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.products.list",
+      "shortPath": "products.list",
+      "description": "Retrieve a list of available products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of product IDs, used to only retrieve the provided products. Also accepts the special value `ALL_FEE_FREE`, which stands for every product in your catalog that carries no fee."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of [Alpha-2 country codes](https://www.iban.com/country-codes), used to only retrieve products available in the provided countries"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of [currency codes](https://www.iban.com/currency-codes), used to only retrieve products available in the provided currencies"
+          },
+          {
+            "key": "subcategory",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of [subcategories](https://developers.tremendous.com/reference/obj-schema-products-1), used to only retrieve products with the provided subcategories"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ products?: { id?: string | null, name?: string | null, description?: string | null, category?: string | null, subcategory?: string | null, disclosure?: string | null, skus?: { min?: number | null, max?: number | null, currency_code?: string | null }[] | null, currency_codes?: string[] | null, countries?: { abbr?: string | null }[] | null, images?: { src?: string | null, type?: string | null, content_type?: string | null | null }[] | null, usage_instructions?: string | null, documents?: { cardholder_agreement_pdf?: string | null, cardholder_agreement_url?: string | null, privacy_policy_url?: string | null } | null | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.reports.create",
+      "shortPath": "reports.create",
+      "description": "Creating a report allows your organization to programmatically retrieve information that's available in our dashboard UI. This request creates a new report object with a unique ID, and kicks off an async report generation. To retrieve a completed report, either poll `/api/v2/reports/{id}` or listen for REPORTS webhook event. Pass `timezone` to interpret date filters and render timestamps in a specific time zone. Reports created through the API default to UTC and never use your organization's dashboard time zone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_type",
+            "optional": false,
+            "type": "digital_rewards",
+            "description": "Type of report for retrieval. <table> <thead> <tr> <th>Report type</th> <th>Description</th> </tr> </thead> <tbody> <tr> <td><code>digital_rewards</code></td> <td>Report for Tremendous digital reward history</td> </tr> </tbody> </table>"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csv",
+            "description": "Format the report will be generated in. <table> <thead> <tr> <th>Format</th> <th>Description</th> </tr> </thead> <tbody> <tr> <td><code>csv</code></td> <td>CSV format for report</td> </tr> </tbody> </table>"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time zone used to interpret date filters and display timestamps in the generated report. Accepts IANA time zone identifiers such as America/New_York or Europe/London, and UTC. Aliases such as US/Eastern are accepted and normalized to their canonical identifier (America/New_York). Defaults to UTC when omitted, null, or blank. Reports created through the API do not inherit your organization's dashboard time zone."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ digital_rewards?: { amount?: { gte?: number, lte?: number } | null, campaign_id?: string | null, created_at?: { gte?: string, lte?: string } | null, delivered_at?: string | null, delivery_method?: phone | email | link | mail | direct | null, order_id?: string | null, order_status?: executed | canceled | failed | pending_approval | null, status?: (delivered | canceled | delivery_failed | pending_review)[] | null } | null } | null",
+            "description": "Filters to apply to the report. Corresponds to the filters provided in the dashboard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ report?: { id?: string | null, status?: string | null, created_at?: string | null, expected_completion_at?: string | null, url?: string | null | null } | null, message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Check an asynchronous report by ID. Once Tremendous makes the report available, download its file and return its contents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the report that should be retrieved. ID is returned from `POST` to /api/v2/reports"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ report?: { id?: string | null, status?: string | null, created_at?: string | null, expected_completion_at?: string | null, url?: string | null | null } | null, message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.rewards.cancel",
+      "shortPath": "rewards.cancel",
+      "description": "Cancels a reward, identified by the given `id` in the URL. Only non-expired rewards with a delivery failure can be canceled. Rewards that have already been redeemed cannot be canceled: the request fails with a `422` error and the reward is left unchanged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the reward that should be canceled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.rewards.generateLink",
+      "shortPath": "rewards.generateLink",
+      "description": "Generate a redemption link for the reward identified by the `id` in the URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the reward"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ reward?: { id?: string | null, link?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.rewards.get",
+      "shortPath": "rewards.get",
+      "description": "Retrieve the reward, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the reward that should be retrieved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ reward?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.rewards.list",
+      "shortPath": "rewards.list",
+      "description": "Lists created rewards. Use custom_fields to filter rewards by the labels configured in Tremendous.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of rewards. The returned rewards are ordered (and offsetted) by their creation date (DESC)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of rewards listed. The maximum value is 500 and the default is 100."
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Custom field values keyed by the labels configured in Tremendous."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rewards?: { id?: string | null, order_id?: string | null, created_at?: string | null, expires_at?: string | null | null, value?: { denomination?: number | null, currency_code?: string | null } | null, recipient?: { name?: string | null | null, email?: string | null, phone?: string | null } | null, deliver_at?: string | null, custom_fields?: { id?: string | null, value?: string | null | null, label?: string | null }[] | null, delivery?: { method?: string | null, status?: string | null } | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.rewards.resend",
+      "shortPath": "rewards.resend",
+      "description": "Resends a reward, identified by the given `id` in the URL, to its recipient. Only rewards with a previous delivery failure can be resent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the reward that should be resent"
+          },
+          {
+            "key": "updated_email",
+            "optional": true,
+            "type": "string",
+            "description": "The new email address of the recipient (only for rewards delivered via email)"
+          },
+          {
+            "key": "updated_phone",
+            "optional": true,
+            "type": "string",
+            "description": "The new phone number of the recipient (only for rewards delivered via SMS)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List all available roles in the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ roles?: { id?: string | null, title?: string | null, description?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.topups.create",
+      "shortPath": "topups.create",
+      "description": "Create a topup. Use the Tremendous identifier for the resource you want to act on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "funding_source_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the funding source to top up."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Unique key that ensures this request is only processed once."
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to add to your organization's balance, denominated in `currency_code`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ topup?: { id?: string | null, amount?: number | null, currency_code?: string | null, processing_fee?: number | null, funding_source_id?: string | null, status?: string | null, created_at?: string | null, fully_credited_at?: string | null | null, rejected_at?: string | null | null, reversed_at?: string | null | null, reversed_reason?: string | null | null, idempotency_key?: string | null | null, instant_credit_amount?: number | null, settled_amount?: number | null, expected_settlement_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.topups.get",
+      "shortPath": "topups.get",
+      "description": "Retrieve a topup, identified by the given `id` in the URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the topup request that should be retrieved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ topup?: { id?: string | null, amount?: number | null, currency_code?: string | null, processing_fee?: number | null, funding_source_id?: string | null, status?: string | null, created_at?: string | null, fully_credited_at?: string | null | null, rejected_at?: string | null | null, reversed_at?: string | null | null, reversed_reason?: string | null | null, idempotency_key?: string | null | null, instant_credit_amount?: number | null, settled_amount?: number | null, expected_settlement_at?: string | null | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.topups.list",
+      "shortPath": "topups.list",
+      "description": "Retrieve a list of all topup requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offsets the returned list by the given number of topups. The returned topups are ordered and offset by their creation date (DESC)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ topups?: { id?: string | null, amount?: number | null, currency_code?: string | null, processing_fee?: number | null, funding_source_id?: string | null, status?: string | null, created_at?: string | null, fully_credited_at?: string | null | null, rejected_at?: string | null | null, reversed_at?: string | null | null, reversed_reason?: string | null | null, idempotency_key?: string | null | null, instant_credit_amount?: number | null, settled_amount?: number | null, expected_settlement_at?: string | null | null }[] | null, total_count?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Tremendous uses webhooks as a notification system for various events that happen in your account. Every organization can define a single webhook endpoint where we send requests to, whenever an event happens. This endpoint allows you to setup that endpoint. The URL of the endpoint can be changed by making a request to this endpoint again with the new URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "URL the webhook will make requests to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhook?: { id?: string | null, url?: string | null | null, private_key?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete webhook. Use the Tremendous identifier for the resource you want to act on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the webhook to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Tremendous accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tremendous.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Retrieve webhook. Use the Tremendous identifier for the resource you want to act on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the webhook to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhook?: { id?: string | null, url?: string | null | null, private_key?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Every organization can only have one webhook. This endpoint shows the details about that webhook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhooks?: { id?: string | null, url?: string | null | null, private_key?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.webhooks.listEvents",
+      "shortPath": "webhooks.listEvents",
+      "description": "Lists all event types that can be sent to the configured webhook endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the webhook to list the events for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ events?: string[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "tremendous.api.webhooks.simulate",
+      "shortPath": "webhooks.simulate",
+      "description": "Making a request to this endpoint will cause our system to trigger a webhook for the specified event. This can be very useful when testing the setup that processes webhooks on your end.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the webhook to test"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string",
+            "description": "The event to test. See the [List events endpoint reference](/reference/get_webhooks-id-events) for all available events."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Tremendous accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "tremendous.webhooks.campaigns.created",
+      "shortPath": "campaigns.created",
+      "description": "Tremendous sends the CAMPAIGNS.CREATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CAMPAIGNS.CREATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CAMPAIGNS.CREATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        campaigns: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.campaigns.deleted",
+      "shortPath": "campaigns.deleted",
+      "description": "Tremendous sends the CAMPAIGNS.DELETED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CAMPAIGNS.DELETED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CAMPAIGNS.DELETED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        campaigns: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.connectedOrganizationMembers.deleted",
+      "shortPath": "connectedOrganizationMembers.deleted",
+      "description": "Tremendous sends the CONNECTED_ORGANIZATION_MEMBERS.DELETED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONNECTED_ORGANIZATION_MEMBERS.DELETED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CONNECTED_ORGANIZATION_MEMBERS.DELETED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        connectedOrganizationMembers: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.connectedOrganizations.deleted",
+      "shortPath": "connectedOrganizations.deleted",
+      "description": "Tremendous sends the CONNECTED_ORGANIZATIONS.DELETED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONNECTED_ORGANIZATIONS.DELETED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CONNECTED_ORGANIZATIONS.DELETED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        connectedOrganizations: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.connectedOrganizations.oauthGranted",
+      "shortPath": "connectedOrganizations.oauthGranted",
+      "description": "Tremendous sends the CONNECTED_ORGANIZATIONS.OAUTH.GRANTED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONNECTED_ORGANIZATIONS.OAUTH.GRANTED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CONNECTED_ORGANIZATIONS.OAUTH.GRANTED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        connectedOrganizations: {\n            oauthGranted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.connectedOrganizations.registered",
+      "shortPath": "connectedOrganizations.registered",
+      "description": "Tremendous sends the CONNECTED_ORGANIZATIONS.REGISTERED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONNECTED_ORGANIZATIONS.REGISTERED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CONNECTED_ORGANIZATIONS.REGISTERED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        connectedOrganizations: {\n            registered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.connectedOrganizations.statusApproved",
+      "shortPath": "connectedOrganizations.statusApproved",
+      "description": "Tremendous sends the CONNECTED_ORGANIZATIONS.STATUS.APPROVED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONNECTED_ORGANIZATIONS.STATUS.APPROVED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CONNECTED_ORGANIZATIONS.STATUS.APPROVED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        connectedOrganizations: {\n            statusApproved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.connectedOrganizations.statusRejected",
+      "shortPath": "connectedOrganizations.statusRejected",
+      "description": "Tremendous sends the CONNECTED_ORGANIZATIONS.STATUS.REJECTED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONNECTED_ORGANIZATIONS.STATUS.REJECTED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: CONNECTED_ORGANIZATIONS.STATUS.REJECTED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        connectedOrganizations: {\n            statusRejected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.fraudReviews.blocked",
+      "shortPath": "fraudReviews.blocked",
+      "description": "Tremendous sends the FRAUD_REVIEWS.BLOCKED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "FRAUD_REVIEWS.BLOCKED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: FRAUD_REVIEWS.BLOCKED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        fraudReviews: {\n            blocked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.fraudReviews.released",
+      "shortPath": "fraudReviews.released",
+      "description": "Tremendous sends the FRAUD_REVIEWS.RELEASED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "FRAUD_REVIEWS.RELEASED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: FRAUD_REVIEWS.RELEASED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        fraudReviews: {\n            released: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.fundingSources.created",
+      "shortPath": "fundingSources.created",
+      "description": "Tremendous sends the FUNDING_SOURCES.CREATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "FUNDING_SOURCES.CREATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: FUNDING_SOURCES.CREATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        fundingSources: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.fundingSources.deleted",
+      "shortPath": "fundingSources.deleted",
+      "description": "Tremendous sends the FUNDING_SOURCES.DELETED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "FUNDING_SOURCES.DELETED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: FUNDING_SOURCES.DELETED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        fundingSources: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.fundingSources.funded",
+      "shortPath": "fundingSources.funded",
+      "description": "Tremendous sends the FUNDING_SOURCES.FUNDED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "FUNDING_SOURCES.FUNDED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: FUNDING_SOURCES.FUNDED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        fundingSources: {\n            funded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.invoices.created",
+      "shortPath": "invoices.created",
+      "description": "Tremendous sends the INVOICES.CREATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "INVOICES.CREATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: INVOICES.CREATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        invoices: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.invoices.deleted",
+      "shortPath": "invoices.deleted",
+      "description": "Tremendous sends the INVOICES.DELETED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "INVOICES.DELETED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: INVOICES.DELETED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        invoices: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.invoices.paid",
+      "shortPath": "invoices.paid",
+      "description": "Tremendous sends the INVOICES.PAID event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "INVOICES.PAID"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: INVOICES.PAID, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        invoices: {\n            paid: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.members.created",
+      "shortPath": "members.created",
+      "description": "Tremendous sends the MEMBERS.CREATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "MEMBERS.CREATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: MEMBERS.CREATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        members: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.members.deleted",
+      "shortPath": "members.deleted",
+      "description": "Tremendous sends the MEMBERS.DELETED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "MEMBERS.DELETED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: MEMBERS.DELETED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        members: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.orders.approved",
+      "shortPath": "orders.approved",
+      "description": "Tremendous sends the ORDERS.APPROVED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ORDERS.APPROVED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: ORDERS.APPROVED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        orders: {\n            approved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.orders.canceled",
+      "shortPath": "orders.canceled",
+      "description": "Tremendous sends the ORDERS.CANCELED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ORDERS.CANCELED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: ORDERS.CANCELED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        orders: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.orders.created",
+      "shortPath": "orders.created",
+      "description": "Tremendous sends the ORDERS.CREATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ORDERS.CREATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: ORDERS.CREATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        orders: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.orders.failed",
+      "shortPath": "orders.failed",
+      "description": "Tremendous sends the ORDERS.FAILED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ORDERS.FAILED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: ORDERS.FAILED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        orders: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.products.added",
+      "shortPath": "products.added",
+      "description": "Tremendous sends the PRODUCTS.ADDED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PRODUCTS.ADDED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: PRODUCTS.ADDED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        products: {\n            added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.products.removed",
+      "shortPath": "products.removed",
+      "description": "Tremendous sends the PRODUCTS.REMOVED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PRODUCTS.REMOVED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: PRODUCTS.REMOVED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        products: {\n            removed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.products.updated",
+      "shortPath": "products.updated",
+      "description": "Tremendous sends the PRODUCTS.UPDATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PRODUCTS.UPDATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: PRODUCTS.UPDATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        products: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.reports.generationFailed",
+      "shortPath": "reports.generationFailed",
+      "description": "Tremendous sends the REPORTS.GENERATION.FAILED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REPORTS.GENERATION.FAILED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: REPORTS.GENERATION.FAILED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        reports: {\n            generationFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.reports.generationSucceeded",
+      "shortPath": "reports.generationSucceeded",
+      "description": "Tremendous sends the REPORTS.GENERATION.SUCCEEDED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REPORTS.GENERATION.SUCCEEDED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: REPORTS.GENERATION.SUCCEEDED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        reports: {\n            generationSucceeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.rewards.canceled",
+      "shortPath": "rewards.canceled",
+      "description": "Tremendous sends the REWARDS.CANCELED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REWARDS.CANCELED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: REWARDS.CANCELED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        rewards: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.rewards.deliveryFailed",
+      "shortPath": "rewards.deliveryFailed",
+      "description": "Tremendous sends the REWARDS.DELIVERY.FAILED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REWARDS.DELIVERY.FAILED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: REWARDS.DELIVERY.FAILED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        rewards: {\n            deliveryFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.rewards.deliverySucceeded",
+      "shortPath": "rewards.deliverySucceeded",
+      "description": "Tremendous sends the REWARDS.DELIVERY.SUCCEEDED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REWARDS.DELIVERY.SUCCEEDED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: REWARDS.DELIVERY.SUCCEEDED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        rewards: {\n            deliverySucceeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.rewards.flagged",
+      "shortPath": "rewards.flagged",
+      "description": "Tremendous sends the REWARDS.FLAGGED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REWARDS.FLAGGED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: REWARDS.FLAGGED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        rewards: {\n            flagged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.topups.created",
+      "shortPath": "topups.created",
+      "description": "Tremendous sends the TOPUPS.CREATED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "TOPUPS.CREATED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: TOPUPS.CREATED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        topups: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.topups.fullyCredited",
+      "shortPath": "topups.fullyCredited",
+      "description": "Tremendous sends the TOPUPS.FULLY_CREDITED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "TOPUPS.FULLY_CREDITED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: TOPUPS.FULLY_CREDITED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        topups: {\n            fullyCredited: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.topups.partiallyCredited",
+      "shortPath": "topups.partiallyCredited",
+      "description": "Tremendous sends the TOPUPS.PARTIALLY_CREDITED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "TOPUPS.PARTIALLY_CREDITED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: TOPUPS.PARTIALLY_CREDITED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        topups: {\n            partiallyCredited: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.topups.rejected",
+      "shortPath": "topups.rejected",
+      "description": "Tremendous sends the TOPUPS.REJECTED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "TOPUPS.REJECTED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: TOPUPS.REJECTED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        topups: {\n            rejected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tremendous.webhooks.topups.reversed",
+      "shortPath": "topups.reversed",
+      "description": "Tremendous sends the TOPUPS.REVERSED event to the organisation's webhook endpoint.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "TOPUPS.REVERSED"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_utc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ resource: { id: string, type: string }, meta?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: TOPUPS.REVERSED, uuid: string, created_utc: string, payload: { resource: { id: string, type: string }, meta?: {} | null } }",
+      "usageExample": "tremendous({\n    webhookHooks: {\n        topups: {\n            reversed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

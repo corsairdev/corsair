@@ -104,15 +104,8 @@ const nextConfig: NextConfig = {
 				permanent: true,
 			},
 			// Lug, the MCP gateway, is one of Corsair's products (Products menu).
-			// The MCP gateway page moved onto the home page, so the home page is
-			// the one address search ranks for "MCP gateway".
 			{
 				source: '/lug',
-				destination: '/',
-				permanent: true,
-			},
-			{
-				source: '/mcp-gateway',
 				destination: '/',
 				permanent: true,
 			},
