@@ -1,0 +1,197 @@
+---
+title: "Digits API: Sso Users"
+sidebarTitle: "Sso Users"
+description: "Digits API reference for Sso Users: 5 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ssoUsers.create`
+
+Create a new SSO user. The organization must have SSO configured. A deleted user is reactivated when recreated by the same identity provider, whether under the previous subject identifier or a new one. Recreation from a different identity provider is rejected. Returns the Digits-assigned ID and caller-assigned ID mapping. This operation is synchronous. Requires scope: `user:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.ssoUsers.create({
+	givenName: 'example',
+	familyName: 'example',
+	emailAddress: 'ada@example.com',
+	externalId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `givenName` | `string` | Yes | Given name. |
+| `familyName` | `string` | Yes | Family name. |
+| `emailAddress` | `string` | Yes | Email address. |
+| `externalId` | `string` | Yes | User's caller-assigned ID — their SSO identity provider ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `digitsId` | `string \| null` | No | User's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | User's caller-assigned ID — their SSO identity provider ID. |
+
+
+
+---
+
+## delete
+
+`ssoUsers.delete`
+
+Delete an SSO user. The organization must have SSO configured. Removes the user and their employee and entity access from the organization and its client organizations. This operation is synchronous. Requires scope: `user:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.ssoUsers.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | User's Digits-assigned ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`ssoUsers.deleteMany`
+
+Delete multiple SSO users by Digits-assigned ID or caller-assigned ID. The organization must have SSO configured. Removes each user and their employee and entity access from the organization and its client organizations. This operation is synchronous. Requires scope: `user:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.ssoUsers.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | SSO users' Digits-assigned IDs. |
+| `externalIds` | `string[]` | No | SSO users' caller-assigned IDs — their SSO identity provider IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number \| null` | No | Number of SSO users removed. |
+| `ids` | `string[] \| null` | No | Digits-assigned IDs of the SSO users that were deleted. |
+| `externalIds` | `string[] \| null` | No | Caller-assigned IDs of the deleted SSO users, where known. |
+
+
+
+---
+
+## get
+
+`ssoUsers.get`
+
+Get a single SSO user by their Digits-assigned ID. The organization must have SSO configured. Requires scope: `user:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ssoUsers.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | User's Digits-assigned ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | User's Digits-assigned ID. |
+| `givenName` | `string \| null` | No | Given name. |
+| `familyName` | `string \| null` | No | Family name. |
+| `emailAddress` | `string \| null` | No | Email address. |
+| `externalId` | `string \| null` | No | User's caller-assigned ID — their SSO identity provider ID. |
+
+
+
+---
+
+## list
+
+`ssoUsers.list`
+
+List all SSO users in the organization. The organization must have SSO configured. Requires scope: `user:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ssoUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  emailAddress?: string | null,
+  externalId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,119 @@
+---
+title: "Digits API: Ledger Bills"
+sidebarTitle: "Ledger Bills"
+description: "Digits API reference for Ledger Bills: 1 `digits.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`ledgerBills.query`
+
+Query ledger-backed bills from the published view. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ledgerBills.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Values within each ID list use OR; different fields use AND. Balances include all activity in the published view. |
+| `limit` | `number` | No | Default and maximum page size is 100. |
+| `cursor` | `string` | No | Continuations retain the published view and require unchanged filters. |
+| `entity` | `object` | No | Selects one entity for a financial request. Required for organization-level tokens from service accounts and organization apps. Entity-app tokens remain bound to their authorized entity. Use entity.id in GET query parameters or a top-level entity object in JSON requests. Supply only one identifier. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  digitsObjectIds?: string[],
+  externalObjectIds?: string[],
+  digitsTransactionIds?: string[],
+  paid?: boolean,
+  reversed?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaries` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  bill?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    billDate?: string | null,
+    dueDate?: string | null
+  } | null,
+  externalId?: string | null,
+  createdAt?: string | null,
+  vendor?: {
+    id?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    email?: string | null,
+    kind?: string | null,
+    description?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    roles?: string[] | null
+  } | null,
+  originalAmount?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  amountDue?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  paidAt?: string | null,
+  reversedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

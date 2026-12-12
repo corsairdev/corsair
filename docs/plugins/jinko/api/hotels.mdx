@@ -1,0 +1,2323 @@
+---
+title: "Jinko API: Hotels"
+sidebarTitle: "Hotels"
+description: "Jinko API reference for Hotels: 8 `jinko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jinko API reference](/plugins/jinko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelAiSearch
+
+`hotels.cancelAiSearch`
+
+Cancel a hotel AI search task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.hotels.cancelAiSearch({ task_id: 'atk_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string \| null \| null` | No | The conversation; send it with the next message to continue. |
+| `task_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `working`: the search is still running, read the task again. `input_required`: the message asks a question; answer it in the same conversation. `completed`: the hotels are in the answer. `failed`: see `error`. `canceled`: a later message or a cancel replaced it. |
+| `message` | `string \| null` | No | The reply to show the traveller. |
+| `question` | `string \| null` | No | What the reply asks for, when `status` is `input_required`. |
+| `criteria` | `Record<string, any \| null> \| null` | No | The search the request was understood as, in the `hotel_search` request fields, plus `board_types` and `refundable_only` for the rate filters applied to the results. |
+| `notes` | `Record<string, any \| null>[] \| null` | No | Assumptions and adjustments made while understanding the request. |
+| `hotels` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | More hotels are available; ask for more in the same conversation. |
+| `reference` | `boolean \| null` | No | The hotels are a 1-night reference search shown while the check-out date is asked. |
+| `error` | `object \| null` | No | Why the task failed, when `status` is `failed`. |
+| `superseded_by` | `string \| null` | No | The task that replaced this one, when `status` is `canceled`. |
+| `charge` | `object \| null` | No | What a turn was charged to the organization's balance, once the turn has ended (`completed`, `input_required`, `failed` or `canceled`); every amount is 0 when the turn cost nothing. Absent while the task is `working`. Carried on JSON answers only: an event stream does not carry it, so read it with `GET /v1/hotel_ai_search/tasks/{task_id}`. |
+
+<AccordionGroup>
+<Accordion title="hotels full type">
+
+```text
+{
+  hotel_id?: string | null,
+  hotel_ref?: string | null,
+  name?: string | null,
+  address?: string | null,
+  city?: string | null,
+  country?: string | null,
+  star_rating?: number | null,
+  category?: string | null,
+  lodging_type?: string | null,
+  rating?: number | null,
+  review_count?: number | null,
+  main_photo?: string | null,
+  thumbnail?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  distance_km?: number | null,
+  recommendation_score?: number | null,
+  rooms?: {
+    room_id?: string | null,
+    room_name?: string | null,
+    description?: string | null,
+    requested_occupancy?: number | null,
+    room_capacity?: number | null,
+    max_occupancy?: number | null,
+    images?: string[] | null,
+    amenities?: string[] | null,
+    beds?: {
+      bed_type?: string | null,
+      count?: number | null
+    }[] | null,
+    rates?: {
+      offer_id?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      total_amount?: number | null,
+      total_amount_display?: string | null,
+      currency?: string | null,
+      total_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      is_refundable?: boolean | null,
+      free_cancellation_until?: string | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      payment_types?: string[] | null,
+      promotions?: {
+        code?: string | null,
+        name?: string | null,
+        remark?: string | null
+      }[] | null,
+      booking_scope?: string | null,
+      num_rooms?: number | null,
+      rooms?: {
+        occupancy_number?: number | null,
+        room_id?: string | null,
+        mapped_room_id?: number | null,
+        room_name?: string | null,
+        rate_id?: string | null,
+        occupancy?: {
+          adults?: number | null,
+          children_ages?: number[] | null
+        } | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        max_occupancy?: number | null,
+        taxes_and_fees?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        policies?: {
+          type?: string | null,
+          description?: string | null,
+          fee_amount?: number | null,
+          fee_currency?: string | null,
+          fee_amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null
+        }[] | null,
+        is_refundable?: boolean | null,
+        cancellation_policy?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        free_cancellation_until?: string | null,
+        payment_types?: string[] | null,
+        remarks?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  offers?: {
+    offer_id?: string | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    total_amount?: number | null,
+    total_amount_display?: string | null,
+    currency?: string | null,
+    total_amount_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    is_refundable?: boolean | null,
+    free_cancellation_until?: string | null,
+    cancellation_schedule?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    taxes_breakdown?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    payment_types?: string[] | null,
+    promotions?: {
+      name?: string | null,
+      remark?: string | null
+    }[] | null,
+    trip_item_token?: string | null,
+    room_rates?: {
+      room_id?: string | null,
+      occupancy_number?: number | null,
+      occupancy?: {
+        adults?: number | null,
+        children_ages?: number[] | null
+      } | null,
+      room_name?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      max_occupancy?: number | null,
+      taxes_and_fees?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      policies?: {
+        type?: string | null,
+        description?: string | null,
+        fee_amount?: number | null,
+        fee_currency?: string | null,
+        fee_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null
+      }[] | null,
+      is_refundable?: boolean | null,
+      cancellation_policy?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      payment_types?: string[] | null,
+      remarks?: string | null
+    }[] | null
+  }[] | null,
+  match_score?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="charge full type">
+
+```text
+{
+  turn?: number | null,
+  llm_usd?: number | null,
+  api_usd?: number | null,
+  total_usd?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`hotels.get`
+
+Fetch rich metadata (gallery, facilities, policies, per-room details) for a single hotel.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.hotels.get({ hotel_id: 'lp1d2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hotel_id` | `string` | Yes | The `hotel_id` of a hotel from hotel_search, passed exactly as received and URL-encoded as one path segment. It is opaque: do not parse or build it. |
+| `checkin` | `string` | No | — |
+| `checkout` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hotel` | `object \| null` | No | — |
+| `rooms` | `object[] \| null` | No | Room-level metadata for this property. These are DESCRIPTIVE only and carry no price — `room_id` correlates them to the priced rooms in a hotel_search response. |
+
+<AccordionGroup>
+<Accordion title="hotel full type">
+
+```text
+{
+  id?: string | null,
+  hotel_ref?: string | null,
+  name?: string | null,
+  description?: string | null,
+  star_rating?: number | null,
+  rating?: number | null,
+  review_count?: number | null,
+  child_allowed?: boolean | null,
+  pets_allowed?: boolean | null,
+  address?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  images?: string[] | null,
+  facilities?: string[] | null,
+  facility_items?: {
+    id?: number | null,
+    label?: string | null
+  }[] | null,
+  policies?: {
+    name?: string | null,
+    description?: string | null,
+    policy_type?: string | null,
+    child_allowed?: boolean | null,
+    pets_allowed?: boolean | null
+  }[] | null,
+  check_in_time?: string | null,
+  check_out_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rooms full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  amenities?: string[] | null,
+  amenity_items?: {
+    id?: number | null,
+    label?: string | null
+  }[] | null,
+  bed_types?: string[] | null,
+  room_capacity?: number | null,
+  max_occupancy?: number | null,
+  max_adults?: number | null,
+  max_children?: number | null,
+  size_sqm?: number | null,
+  views?: string[] | null,
+  images?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAiSearch
+
+`hotels.getAiSearch`
+
+Read a hotel AI search task.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.hotels.getAiSearch({ task_id: 'atk_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string \| null \| null` | No | The conversation; send it with the next message to continue. |
+| `task_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `working`: the search is still running, read the task again. `input_required`: the message asks a question; answer it in the same conversation. `completed`: the hotels are in the answer. `failed`: see `error`. `canceled`: a later message or a cancel replaced it. |
+| `message` | `string \| null` | No | The reply to show the traveller. |
+| `question` | `string \| null` | No | What the reply asks for, when `status` is `input_required`. |
+| `criteria` | `Record<string, any \| null> \| null` | No | The search the request was understood as, in the `hotel_search` request fields, plus `board_types` and `refundable_only` for the rate filters applied to the results. |
+| `notes` | `Record<string, any \| null>[] \| null` | No | Assumptions and adjustments made while understanding the request. |
+| `hotels` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | More hotels are available; ask for more in the same conversation. |
+| `reference` | `boolean \| null` | No | The hotels are a 1-night reference search shown while the check-out date is asked. |
+| `error` | `object \| null` | No | Why the task failed, when `status` is `failed`. |
+| `superseded_by` | `string \| null` | No | The task that replaced this one, when `status` is `canceled`. |
+| `charge` | `object \| null` | No | What a turn was charged to the organization's balance, once the turn has ended (`completed`, `input_required`, `failed` or `canceled`); every amount is 0 when the turn cost nothing. Absent while the task is `working`. Carried on JSON answers only: an event stream does not carry it, so read it with `GET /v1/hotel_ai_search/tasks/{task_id}`. |
+
+<AccordionGroup>
+<Accordion title="hotels full type">
+
+```text
+{
+  hotel_id?: string | null,
+  hotel_ref?: string | null,
+  name?: string | null,
+  address?: string | null,
+  city?: string | null,
+  country?: string | null,
+  star_rating?: number | null,
+  category?: string | null,
+  lodging_type?: string | null,
+  rating?: number | null,
+  review_count?: number | null,
+  main_photo?: string | null,
+  thumbnail?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  distance_km?: number | null,
+  recommendation_score?: number | null,
+  rooms?: {
+    room_id?: string | null,
+    room_name?: string | null,
+    description?: string | null,
+    requested_occupancy?: number | null,
+    room_capacity?: number | null,
+    max_occupancy?: number | null,
+    images?: string[] | null,
+    amenities?: string[] | null,
+    beds?: {
+      bed_type?: string | null,
+      count?: number | null
+    }[] | null,
+    rates?: {
+      offer_id?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      total_amount?: number | null,
+      total_amount_display?: string | null,
+      currency?: string | null,
+      total_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      is_refundable?: boolean | null,
+      free_cancellation_until?: string | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      payment_types?: string[] | null,
+      promotions?: {
+        code?: string | null,
+        name?: string | null,
+        remark?: string | null
+      }[] | null,
+      booking_scope?: string | null,
+      num_rooms?: number | null,
+      rooms?: {
+        occupancy_number?: number | null,
+        room_id?: string | null,
+        mapped_room_id?: number | null,
+        room_name?: string | null,
+        rate_id?: string | null,
+        occupancy?: {
+          adults?: number | null,
+          children_ages?: number[] | null
+        } | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        max_occupancy?: number | null,
+        taxes_and_fees?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        policies?: {
+          type?: string | null,
+          description?: string | null,
+          fee_amount?: number | null,
+          fee_currency?: string | null,
+          fee_amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null
+        }[] | null,
+        is_refundable?: boolean | null,
+        cancellation_policy?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        free_cancellation_until?: string | null,
+        payment_types?: string[] | null,
+        remarks?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  offers?: {
+    offer_id?: string | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    total_amount?: number | null,
+    total_amount_display?: string | null,
+    currency?: string | null,
+    total_amount_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    is_refundable?: boolean | null,
+    free_cancellation_until?: string | null,
+    cancellation_schedule?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    taxes_breakdown?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    payment_types?: string[] | null,
+    promotions?: {
+      name?: string | null,
+      remark?: string | null
+    }[] | null,
+    trip_item_token?: string | null,
+    room_rates?: {
+      room_id?: string | null,
+      occupancy_number?: number | null,
+      occupancy?: {
+        adults?: number | null,
+        children_ages?: number[] | null
+      } | null,
+      room_name?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      max_occupancy?: number | null,
+      taxes_and_fees?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      policies?: {
+        type?: string | null,
+        description?: string | null,
+        fee_amount?: number | null,
+        fee_currency?: string | null,
+        fee_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null
+      }[] | null,
+      is_refundable?: boolean | null,
+      cancellation_policy?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      payment_types?: string[] | null,
+      remarks?: string | null
+    }[] | null
+  }[] | null,
+  match_score?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="charge full type">
+
+```text
+{
+  turn?: number | null,
+  llm_usd?: number | null,
+  api_usd?: number | null,
+  total_usd?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceGuarantee
+
+`hotels.getPriceGuarantee`
+
+Best Price Guarantee: read the result of a request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.hotels.getPriceGuarantee({ id: 'ngo_mfrggzdfmztwq2lknnwg23tpob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `wait_seconds` | `number \| null` | No | How long this call waits for a request that is still pending, 0–20 seconds (default 0). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifies the request; read its result with `GET /v1/best_price_guarantee/{id}`. Absent when the submission was declined before being recorded (`feature_disabled`, an unknown product). |
+| `status` | `string \| null` | No | `pending`: the review is still running — read the request again; this is not a decline. It can take up to a few minutes when the reference page is checked. `offered`: `offer` holds the new offer. `declined`: no offer, see `decline.reason`. `expired`: an offer was made and not used before `expires_at`. Treat any other value as `pending`. |
+| `poll_after_seconds` | `number \| null` | No | Present while `status` is `pending`: a suggested pause before reading again. |
+| `offer` | `object \| null` | No | — |
+| `decline` | `object \| null` | No | Present when `status` is `declined`. |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  offer_id?: string | null,
+  trip_item_token?: string | null,
+  price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  original?: {
+    kind?: string | null,
+    trip_item_token?: string | null,
+    offer_id?: string | null,
+    total_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null,
+  reference?: {
+    total_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    verified?: boolean | null
+  } | null,
+  saving_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="decline full type">
+
+```text
+{
+  reason?: string | null,
+  detail?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviews
+
+`hotels.listReviews`
+
+Guest review summary and recent reviews for a single hotel.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.hotels.listReviews({ hotel_id: 'lp1d2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hotel_id` | `string` | Yes | The `hotel_id` of a hotel from hotel_search, or the `id` hotel_details returns, passed exactly as received and URL-encoded as one path segment. It is opaque: do not parse or build it. |
+| `limit` | `number` | No | Reviews per page, 1 to 50. Default 10. |
+| `offset` | `number \| null` | No | Reviews to skip before this page. Default 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hotel` | `object \| null` | No | The hotel the reviews are about. |
+| `summary` | `object \| null` | No | Summary of what guests say. Null when the hotel has no review summary. |
+| `reviews` | `object[] \| null` | No | One page of individual reviews, newest first. Empty when the hotel has no reviews or the page starts past the last one. |
+| `page` | `object \| null` | No | Where this page sits among the hotel's reviews. |
+
+<AccordionGroup>
+<Accordion title="hotel full type">
+
+```text
+{
+  id?: string | null,
+  hotel_ref?: string | null,
+  name?: string | null,
+  rating?: number | null,
+  review_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  pros?: string[] | null,
+  cons?: string[] | null,
+  categories?: {
+    name?: string | null,
+    rating?: number | null,
+    description?: string | null
+  }[] | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: string | null,
+  headline?: string | null,
+  score?: number | null,
+  pros?: string | null,
+  cons?: string | null,
+  date?: string | null,
+  language?: string | null,
+  reviewer_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  total_count?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestPriceGuarantee
+
+`hotels.requestPriceGuarantee`
+
+Best Price Guarantee: ask for a hotel offer at a lower price found elsewhere.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.hotels.requestPriceGuarantee({
+	product: 'hotel',
+	trip_item_token: 'htl_8f3c1d5e9a7b2c40',
+	reference: { url: 'https://www.booking.com/hotel/fr/example.html?checkin=2026-11-10', total: '412.50', currency: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `hotel` | Yes | The kind of product the request is about. Only `hotel` exists today. |
+| `objective` | `price_parity` | No | What is asked for. `price_parity` (the default, and the only value today) asks for the reference price, nothing lower. |
+| `trip_item_token` | `string` | Yes | The hotel offer the traveller compared: `hotels[].offers[].trip_item_token` from `POST /v1/hotel_search`. It names the hotel, the dates, the party and the rate. An offer is kept for 75 minutes after the search that returned it. |
+| `reference` | `object` | Yes | — |
+| `wait_seconds` | `number` | No | How long this call waits for the result before answering, 0–20 seconds (default 0: answer at once). It only decides when the call returns; the review continues either way, and a call that waited without a result answers `pending`. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reference full type">
+
+```text
+{
+  url: string,
+  screenshot_url?: string,
+  total: string,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifies the request; read its result with `GET /v1/best_price_guarantee/{id}`. Absent when the submission was declined before being recorded (`feature_disabled`, an unknown product). |
+| `status` | `string \| null` | No | `pending`: the review is still running — read the request again; this is not a decline. It can take up to a few minutes when the reference page is checked. `offered`: `offer` holds the new offer. `declined`: no offer, see `decline.reason`. `expired`: an offer was made and not used before `expires_at`. Treat any other value as `pending`. |
+| `poll_after_seconds` | `number \| null` | No | Present while `status` is `pending`: a suggested pause before reading again. |
+| `offer` | `object \| null` | No | — |
+| `decline` | `object \| null` | No | Present when `status` is `declined`. |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  offer_id?: string | null,
+  trip_item_token?: string | null,
+  price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  original?: {
+    kind?: string | null,
+    trip_item_token?: string | null,
+    offer_id?: string | null,
+    total_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null,
+  reference?: {
+    total_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    verified?: boolean | null
+  } | null,
+  saving_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="decline full type">
+
+```text
+{
+  reason?: string | null,
+  detail?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`hotels.search`
+
+Search live hotel inventory and rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.hotels.search({ next_handle: 'hp_example_2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_handle` | `string` | No | Opaque continuation handle returned by a prior hotel_search. Send this field by itself; the search session keeps destination, dates, occupancy, currency and filters. |
+| `intent` | `object` | No | — |
+| `query` | `string` | No | — |
+| `city_name` | `string` | No | The city to search, by name. Send it with `country_code`: city names are not unique, and a `city_name` without `country_code` is refused with 400, also beside `query`. With `hotel_ids`, `hotel_name`, or `latitude` and `longitude`, the city does not set the search area and `country_code` is optional; beside `hotel_name` it narrows the name match. |
+| `country_code` | `string` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `radius_km` | `number` | No | Half the side, in km, of the square searched around `latitude`/`longitude` (default 20, at most 50). The hotel source searches a square, not a circle, and no hotel is dropped by distance, so a hotel near a corner can be up to 1.414 × max(`radius_km`, 1) km from the centre (see each hotel’s `distance_km`). A value under 1 is searched at 1 km, the hotel source’s minimum. |
+| `hotel_ids` | `string[]` | No | — |
+| `hotel_name` | `string` | No | Search one specific hotel by its name. The name is matched against the hotel catalog. The closest match is priced when it scores at least 0.7 and, below 0.9, when its name has every distinctive word of the requested name. The response then has `destination_resolution.shape` `hotel_name` plus `nearby_alternatives` within 3 km. Otherwise the call returns 422 `HOTEL_NAME_LOW_CONFIDENCE` with `top_candidates`, which can score above 0.7, and a `suggested_retry`; to price a candidate, retry with its id in `hotel_ids`. Add `city_name` and `country_code` to narrow the match. With `hotel_name`, `query`, `city_name` and coordinates do not set the search area. Property filters (min_rating, min_star_rating, max_star_rating, star_rating, min_reviews, hotel_type_ids, chain_ids, facility_ids) are ignored with hotel_name or hotel_ids, and when a `query` is read as one hotel: the named hotel is priced as if they were not sent. An out-of-range value, or a facility or hotel type that is not a numeric id, is still refused. `hotel_ids`, when also sent, takes precedence. Name lookup covers part of the hotel inventory only. |
+| `checkin` | `string` | No | Arrival date, `YYYY-MM-DD`. Today or later: today in `timezone` when given, else today anywhere in the `country_code` country, else today in UTC. |
+| `checkout` | `string` | No | Departure date, `YYYY-MM-DD`. After `checkin`: a stay has at least one night. |
+| `timezone` | `string` | No | The traveler's IANA time zone, such as `Pacific/Honolulu`: `checkin` may be today there, so a stay that starts tonight is accepted while the UTC date is already tomorrow. Without it, today is the date anywhere in the `country_code` country (its latest time zone), or in UTC when the country is not given. |
+| `occupancies` | `object[]` | No | Each array element requests one room. One occupancy returns a one-room offer and keeps the deprecated `rooms[].rates[]` compatibility projection; multiple occupancies return multi-room `offers[]`. Add the chosen offer’s trip_item_token to a trip once. |
+| `adults` | `number` | No | Deprecated: use `occupancies` instead, one element per room with its own `adults`. Shorthand for the adults of the whole party: without `rooms` one room is priced for all of them, with `rooms` they are spread evenly over that many rooms. Ignored when `occupancies` is sent. |
+| `children` | `number[]` | No | Deprecated: use `occupancies[].children_ages` instead, which places each child in a room. Shorthand for the age of each child of the whole party, spread over the rooms of `rooms`. Ignored when `occupancies` is sent. |
+| `rooms` | `number` | No | Deprecated: use `occupancies` instead, one element per room. Shorthand for how many rooms the `adults` and `children` of the party are spread over, evenly. Ignored when `occupancies` is sent. |
+| `currency` | `string` | No | — |
+| `guest_nationality` | `string` | No | The lead guest’s nationality, ISO 3166-1 alpha-2 (`FR`). Sent to the hotel supplier, which can offer different rates and prices by nationality, and kept on the offers this search returns. When omitted, `US` is used. The value applied is echoed in `search_context.guest_nationality`. |
+| `min_rating` | `number` | No | Minimum guest score (0-10) for destination searches. When omitted, or 0, no floor applies, and hotels without a guest score are returned too. Ignored with hotel_name or hotel_ids. |
+| `min_star_rating` | `number` | No | — |
+| `star_rating` | `number` | No | Deprecated: use `min_star_rating` and `max_star_rating` instead; send the same value as both for an exact match. Still applied: it fills whichever of the two bounds the request leaves unset. |
+| `max_star_rating` | `number` | No | — |
+| `min_reviews` | `number` | No | Minimum number of guest reviews. |
+| `max_results` | `number` | No | Requested page size (default 50, at most 200); next_handle returns the next page of the same search. A hotel_name or hotel_ids search returns every named hotel that has rates. |
+| `offset` | `number` | No | Deprecated: use `next_handle` instead. Skips this many hotels at the hotel source before the first page, default 0. A search that answers with `next_handle` refuses a non-zero offset: page by sending that handle alone. |
+| `min_budget_per_night` | `number` | No | Keep only hotels with at least one rate whose per-night price (per room, in the request currency) is at least this amount, and at most `max_budget_per_night` when that is also sent; qualifying hotels keep all their rates, including rates outside the band. Must not exceed `max_budget_per_night`; the two may be equal. |
+| `max_budget_per_night` | `number` | No | Keep only hotels whose cheapest per-night price (per room, in the request currency) is within this budget; qualifying hotels keep all their rates. With `min_budget_per_night`, a hotel qualifies when at least one of its rates is within the band, not only its cheapest. |
+| `hotel_type_ids` | `string[]` | No | Filter by property type id. Each entry is a numeric property type id, as a string; property type names are refused. |
+| `chain_ids` | `string[]` | No | — |
+| `facility_ids` | `string[]` | No | Filter by facility. Each entry is a Jinko facility dictionary id (numeric, as a string), listed in the docs under Hotel facility dictionary. Facility names are refused on this endpoint. |
+| `sort_by` | `recommended \| lowest` | No | Order of the hotels of a destination search. `recommended`, the default, is the hotel source's own recommended order, weighted by popularity, review quality and content completeness. `lowest` is cheapest per night first (per room, in the request currency). With `intent.user_intent` the hotels of either order are re-ranked by how well each one matches the intent, and carry `recommendation_score`. A `hotel_ids` or `hotel_name` search ignores it. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="occupancies full type">
+
+```text
+{
+  adults: number,
+  children_ages?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hotels` | `object[] \| null` | No | — |
+| `nearby_alternatives` | `object[] \| null` | No | Other hotels near the one a `hotel_name` search matched, priced for the same dates and occupancy, so they can be compared without a second search. Same shape as `hotels`, and not counted in `total`. Present only on a `hotel_name` search that found usable neighbours. |
+| `total` | `number \| null` | No | — |
+| `search_handle` | `string \| null` | No | Deprecated: use `next_handle` instead. The identifier of the search session on its own, which no endpoint accepts. `next_handle` carries the session and the next page, `has_more` says whether there is one and `expires_at` when the session ends. |
+| `next_handle` | `string \| null \| null` | No | Opaque handle for the next page. Send it by itself to hotel_search. The next page serves the hotels this answer held, then asks the hotel source for the next ones, and widens a `city` or `default` radius when its area has none left. Null means the search has nothing left. A page can hold no hotel and still carry `next_handle` (`empty_reason` `search_in_progress`): the search goes on, so send it. |
+| `has_more` | `boolean \| null` | No | Whether this fixed search session has another page. A page answers one of three ways: hotels, with `has_more` saying whether `next_handle` gives more; no hotel yet while the search goes on (`has_more` true, `empty_reason` `search_in_progress`); or no hotel and the search is over (`has_more` false; `empty_reason` says why, or, for a search by `hotel_ids` or `hotel_name`, `destination_resolution.hotel_ids_without_rates` lists the hotels that priced nothing; after pages that listed hotels, `empty_reason` is absent: the results ended). |
+| `expires_at` | `string \| null` | No | RFC 3339 expiry for the search session and its page handles. |
+| `search_context` | `object \| null` | No | Normalized first-request stay and occupancy frozen by the search session and repeated on every page. trip_id only associates the search with a trip for display. |
+| `warnings` | `string[] \| null` | No | Non-fatal advisories, e.g. budget-filter outcomes or ignored filters. |
+| `destination_resolution` | `object \| null` | No | How the request’s destination resolved into these hotels. Present on every successful search. Rendering rule for an agent or tool: say something ONLY when there is something to say — `match` is `fuzzy` or `fallback_string`, `resolved_city` differs from `requested_city`, or the platform located a place that is not a city (`place_type` other than `city`), or `alternatives` is present. `exact` and `provider_matched` otherwise need no header line of their own. When `resolved_place` is present, name it as the place searched, with `place_type` when it is not a city, instead of `resolved_city`. When `alternatives` is present, name them too and let the user pick before booking. |
+| `empty_reason` | `string \| null` | No | Why `hotels` is empty. Absent whenever `hotels` is non-empty. `search_in_progress`: no hotel yet, and the search has not finished; `has_more` is true, so send `next_handle` to continue it, without changing the search. Every other value means the search is over: `has_more` is false. `no_availability_with_filters`: the search sent property filters (`min_star_rating`, `max_star_rating`, `min_rating`, `min_reviews`, `chain_ids`, `facility_ids` or `hotel_type_ids`) with the area and the dates, and no hotel came back; the filters or the dates are the cause, and which one is not known. Relax or drop the filters first, then try other dates or a wider area. `party_too_large_for_one_room`: a room of the search holds 10 or more guests and no hotel had a rate for it; other dates rarely help. Split that room into several, one `occupancies` entry per room, each with at least one adult. For both values, `warnings` and `instruction` say what to do. |
+| `result` | `string \| null` | No | Only when `hotels` is empty; absent when hotels were returned. `nearby_alternatives` do not count as hotels. `no_matches` means the search is over and this page has no hotel to return: none at all, or, after earlier pages that listed hotels, none more (those hotels stand); relay `instruction`. `timed_out` means this page ended before the search finished (`empty_reason` `search_in_progress`, `has_more` true): it does not show whether hotels exist; send `next_handle` to continue the search. |
+| `instruction` | `string \| null` | No | Present with `result`: what to tell the user or do next. After pages that listed hotels, it says the results ended. Otherwise, when the empty case has a warning that says what to do next (budget, filters, a room for 10 or more guests, a named hotel or `hotel_ids` with no rate, a country sent as `city_name`), it is that warning, word for word, also in `warnings`; else a short sentence chosen by `empty_reason`. |
+
+<AccordionGroup>
+<Accordion title="hotels full type">
+
+```text
+{
+  hotel_id?: string | null,
+  hotel_ref?: string | null,
+  name?: string | null,
+  address?: string | null,
+  city?: string | null,
+  country?: string | null,
+  star_rating?: number | null,
+  category?: string | null,
+  lodging_type?: string | null,
+  rating?: number | null,
+  review_count?: number | null,
+  main_photo?: string | null,
+  thumbnail?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  distance_km?: number | null,
+  recommendation_score?: number | null,
+  rooms?: {
+    room_id?: string | null,
+    room_name?: string | null,
+    description?: string | null,
+    requested_occupancy?: number | null,
+    room_capacity?: number | null,
+    max_occupancy?: number | null,
+    images?: string[] | null,
+    amenities?: string[] | null,
+    beds?: {
+      bed_type?: string | null,
+      count?: number | null
+    }[] | null,
+    rates?: {
+      offer_id?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      total_amount?: number | null,
+      total_amount_display?: string | null,
+      currency?: string | null,
+      total_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      is_refundable?: boolean | null,
+      free_cancellation_until?: string | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      payment_types?: string[] | null,
+      promotions?: {
+        code?: string | null,
+        name?: string | null,
+        remark?: string | null
+      }[] | null,
+      booking_scope?: string | null,
+      num_rooms?: number | null,
+      rooms?: {
+        occupancy_number?: number | null,
+        room_id?: string | null,
+        mapped_room_id?: number | null,
+        room_name?: string | null,
+        rate_id?: string | null,
+        occupancy?: {
+          adults?: number | null,
+          children_ages?: number[] | null
+        } | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        max_occupancy?: number | null,
+        taxes_and_fees?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        policies?: {
+          type?: string | null,
+          description?: string | null,
+          fee_amount?: number | null,
+          fee_currency?: string | null,
+          fee_amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null
+        }[] | null,
+        is_refundable?: boolean | null,
+        cancellation_policy?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        free_cancellation_until?: string | null,
+        payment_types?: string[] | null,
+        remarks?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  offers?: {
+    offer_id?: string | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    total_amount?: number | null,
+    total_amount_display?: string | null,
+    currency?: string | null,
+    total_amount_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    is_refundable?: boolean | null,
+    free_cancellation_until?: string | null,
+    cancellation_schedule?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    taxes_breakdown?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    payment_types?: string[] | null,
+    promotions?: {
+      name?: string | null,
+      remark?: string | null
+    }[] | null,
+    trip_item_token?: string | null,
+    room_rates?: {
+      room_id?: string | null,
+      occupancy_number?: number | null,
+      occupancy?: {
+        adults?: number | null,
+        children_ages?: number[] | null
+      } | null,
+      room_name?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      max_occupancy?: number | null,
+      taxes_and_fees?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      policies?: {
+        type?: string | null,
+        description?: string | null,
+        fee_amount?: number | null,
+        fee_currency?: string | null,
+        fee_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null
+      }[] | null,
+      is_refundable?: boolean | null,
+      cancellation_policy?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      payment_types?: string[] | null,
+      remarks?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nearby_alternatives full type">
+
+```text
+{
+  hotel_id?: string | null,
+  hotel_ref?: string | null,
+  name?: string | null,
+  address?: string | null,
+  city?: string | null,
+  country?: string | null,
+  star_rating?: number | null,
+  category?: string | null,
+  lodging_type?: string | null,
+  rating?: number | null,
+  review_count?: number | null,
+  main_photo?: string | null,
+  thumbnail?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  distance_km?: number | null,
+  recommendation_score?: number | null,
+  rooms?: {
+    room_id?: string | null,
+    room_name?: string | null,
+    description?: string | null,
+    requested_occupancy?: number | null,
+    room_capacity?: number | null,
+    max_occupancy?: number | null,
+    images?: string[] | null,
+    amenities?: string[] | null,
+    beds?: {
+      bed_type?: string | null,
+      count?: number | null
+    }[] | null,
+    rates?: {
+      offer_id?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      total_amount?: number | null,
+      total_amount_display?: string | null,
+      currency?: string | null,
+      total_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      is_refundable?: boolean | null,
+      free_cancellation_until?: string | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      payment_types?: string[] | null,
+      promotions?: {
+        code?: string | null,
+        name?: string | null,
+        remark?: string | null
+      }[] | null,
+      booking_scope?: string | null,
+      num_rooms?: number | null,
+      rooms?: {
+        occupancy_number?: number | null,
+        room_id?: string | null,
+        mapped_room_id?: number | null,
+        room_name?: string | null,
+        rate_id?: string | null,
+        occupancy?: {
+          adults?: number | null,
+          children_ages?: number[] | null
+        } | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        max_occupancy?: number | null,
+        taxes_and_fees?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        policies?: {
+          type?: string | null,
+          description?: string | null,
+          fee_amount?: number | null,
+          fee_currency?: string | null,
+          fee_amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null
+        }[] | null,
+        is_refundable?: boolean | null,
+        cancellation_policy?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        free_cancellation_until?: string | null,
+        payment_types?: string[] | null,
+        remarks?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  offers?: {
+    offer_id?: string | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    total_amount?: number | null,
+    total_amount_display?: string | null,
+    currency?: string | null,
+    total_amount_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    is_refundable?: boolean | null,
+    free_cancellation_until?: string | null,
+    cancellation_schedule?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    taxes_breakdown?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    payment_types?: string[] | null,
+    promotions?: {
+      name?: string | null,
+      remark?: string | null
+    }[] | null,
+    trip_item_token?: string | null,
+    room_rates?: {
+      room_id?: string | null,
+      occupancy_number?: number | null,
+      occupancy?: {
+        adults?: number | null,
+        children_ages?: number[] | null
+      } | null,
+      room_name?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      max_occupancy?: number | null,
+      taxes_and_fees?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      policies?: {
+        type?: string | null,
+        description?: string | null,
+        fee_amount?: number | null,
+        fee_currency?: string | null,
+        fee_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null
+      }[] | null,
+      is_refundable?: boolean | null,
+      cancellation_policy?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      payment_types?: string[] | null,
+      remarks?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search_context full type">
+
+```text
+{
+  checkin?: string | null,
+  checkout?: string | null,
+  occupancies?: {
+    adults?: number | null,
+    children_ages?: number[] | null
+  }[] | null,
+  currency?: string | null,
+  guest_nationality?: string | null,
+  trip_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination_resolution full type">
+
+```text
+{
+  shape?: string | null,
+  match?: string | null,
+  status?: string | null,
+  requested_city?: string | null,
+  requested_country?: string | null,
+  resolved_city?: string | null,
+  resolved_country?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  radius_km?: number | null,
+  radius_source?: string | null,
+  catalog_hotel_count?: number | null,
+  place_type?: string | null,
+  resolution_source?: string | null,
+  resolved_place?: string | null,
+  search_bounds?: {
+    south?: number | null,
+    west?: number | null,
+    north?: number | null,
+    east?: number | null
+  } | null,
+  alternatives?: {
+    resolved_place?: string | null,
+    place_type?: string | null,
+    resolved_country?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    radius_km?: number | null
+  }[] | null,
+  score?: number | null,
+  query?: string | null,
+  hotel_id?: string | null,
+  hotel_name?: string | null,
+  hotel_city?: string | null,
+  nearby_alternatives_included?: boolean | null,
+  hotel_ids?: string[] | null,
+  hotel_ids_without_rates?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startAiSearch
+
+`hotels.startAiSearch`
+
+Search hotels from one sentence, with follow-ups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.hotels.startAiSearch({ text: 'A hotel in Paris next weekend for 2 adults with breakfast included', timezone: 'Europe/Paris' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retried message safe: a retry with the same key answers the first message again instead of sending a second one. Keys are scoped to the caller, not to the conversation, and the retried body is not compared: a different message needs a new key. 1–200 characters. |
+| `prefer` | `string` | No | `wait=N` (RFC 7240): answer after at most N seconds, never more than 20, with `202` and the early reply if the task has not ended by then. `wait=0` answers at once. Without it the wait is 20 seconds. The wait applied is returned in `Preference-Applied`. |
+| `text` | `string` | Yes | The traveller's request in one sentence, or the answer to the question asked in the previous turn. |
+| `context_id` | `string` | No | The conversation to continue, from an earlier answer. Omit to start a new conversation. |
+| `task_id` | `string` | No | The task of that conversation the message answers. Optional: without it, a message continues the task waiting for an answer, or starts a new one. |
+| `currency` | `string` | No | Currency of the prices (ISO 4217). |
+| `guest_nationality` | `string` | No | Nationality of the guests (ISO 3166-1 alpha-2). |
+| `effort` | `low \| medium \| high` | No | How much the search may do before it answers. `low` answers soonest; `high` checks the most and searches the most options. Defaults to `medium`. |
+| `timezone` | `string` | Yes | The traveller's IANA time zone. Relative dates such as "next weekend" or "tonight" are computed in it. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  context_id?: string | null | null,
+  task_id?: string | null,
+  status?: string | null,
+  message?: string | null,
+  question?: string | null,
+  criteria?: Record<string, any | null> | null,
+  notes?: Record<string, any | null>[] | null,
+  hotels?: {
+    hotel_id?: string | null,
+    hotel_ref?: string | null,
+    name?: string | null,
+    address?: string | null,
+    city?: string | null,
+    country?: string | null,
+    star_rating?: number | null,
+    category?: string | null,
+    lodging_type?: string | null,
+    rating?: number | null,
+    review_count?: number | null,
+    main_photo?: string | null,
+    thumbnail?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    distance_km?: number | null,
+    recommendation_score?: number | null,
+    rooms?: {
+      room_id?: string | null,
+      room_name?: string | null,
+      description?: string | null,
+      requested_occupancy?: number | null,
+      room_capacity?: number | null,
+      max_occupancy?: number | null,
+      images?: string[] | null,
+      amenities?: string[] | null,
+      beds?: {
+        bed_type?: string | null,
+        count?: number | null
+      }[] | null,
+      rates?: {
+        offer_id?: string | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        total_amount?: number | null,
+        total_amount_display?: string | null,
+        currency?: string | null,
+        total_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        is_refundable?: boolean | null,
+        free_cancellation_until?: string | null,
+        cancellation_schedule?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        taxes_breakdown?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        payment_types?: string[] | null,
+        promotions?: {
+          code?: string | null,
+          name?: string | null,
+          remark?: string | null
+        }[] | null,
+        booking_scope?: string | null,
+        num_rooms?: number | null,
+        rooms?: {
+          occupancy_number?: number | null,
+          room_id?: string | null,
+          mapped_room_id?: number | null,
+          room_name?: string | null,
+          rate_id?: string | null,
+          occupancy?: {
+            adults?: number | null,
+            children_ages?: number[] | null
+          } | null,
+          board_type?: string | null,
+          board_name?: string | null,
+          max_occupancy?: number | null,
+          taxes_and_fees?: {
+            amount?: number | null,
+            currency?: string | null,
+            amount_money?: {
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            }& any | null,
+            description?: string | null,
+            included?: boolean | null,
+            display?: string | null
+          }[] | null,
+          policies?: {
+            type?: string | null,
+            description?: string | null,
+            fee_amount?: number | null,
+            fee_currency?: string | null,
+            fee_amount_money?: {
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            }& any | null
+          }[] | null,
+          is_refundable?: boolean | null,
+          cancellation_policy?: {
+            cancel_time?: string | null,
+            amount?: number | null,
+            currency?: string | null,
+            type?: string | null,
+            display?: string | null,
+            amount_money?: {
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            }& any | null,
+            percent?: number | null,
+            nights?: number | null
+          }[] | null,
+          free_cancellation_until?: string | null,
+          payment_types?: string[] | null,
+          remarks?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    offers?: {
+      offer_id?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      total_amount?: number | null,
+      total_amount_display?: string | null,
+      currency?: string | null,
+      total_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      is_refundable?: boolean | null,
+      free_cancellation_until?: string | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      payment_types?: string[] | null,
+      promotions?: {
+        name?: string | null,
+        remark?: string | null
+      }[] | null,
+      trip_item_token?: string | null,
+      room_rates?: {
+        room_id?: string | null,
+        occupancy_number?: number | null,
+        occupancy?: {
+          adults?: number | null,
+          children_ages?: number[] | null
+        } | null,
+        room_name?: string | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        max_occupancy?: number | null,
+        taxes_and_fees?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        policies?: {
+          type?: string | null,
+          description?: string | null,
+          fee_amount?: number | null,
+          fee_currency?: string | null,
+          fee_amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null
+        }[] | null,
+        is_refundable?: boolean | null,
+        cancellation_policy?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        free_cancellation_until?: string | null,
+        payment_types?: string[] | null,
+        remarks?: string | null
+      }[] | null
+    }[] | null,
+    match_score?: number | null
+  }[] | null,
+  has_more?: boolean | null,
+  reference?: boolean | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  superseded_by?: string | null,
+  charge?: {
+    turn?: number | null,
+    llm_usd?: number | null,
+    api_usd?: number | null,
+    total_usd?: number | null,
+    currency?: string | null
+  } | null
+} | {
+  context_id?: string | null | null,
+  task_id?: string | null,
+  status?: string | null,
+  message?: string | null,
+  question?: string | null,
+  criteria?: Record<string, any | null> | null,
+  notes?: Record<string, any | null>[] | null,
+  hotels?: {
+    hotel_id?: string | null,
+    hotel_ref?: string | null,
+    name?: string | null,
+    address?: string | null,
+    city?: string | null,
+    country?: string | null,
+    star_rating?: number | null,
+    category?: string | null,
+    lodging_type?: string | null,
+    rating?: number | null,
+    review_count?: number | null,
+    main_photo?: string | null,
+    thumbnail?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    distance_km?: number | null,
+    recommendation_score?: number | null,
+    rooms?: {
+      room_id?: string | null,
+      room_name?: string | null,
+      description?: string | null,
+      requested_occupancy?: number | null,
+      room_capacity?: number | null,
+      max_occupancy?: number | null,
+      images?: string[] | null,
+      amenities?: string[] | null,
+      beds?: {
+        bed_type?: string | null,
+        count?: number | null
+      }[] | null,
+      rates?: {
+        offer_id?: string | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        total_amount?: number | null,
+        total_amount_display?: string | null,
+        currency?: string | null,
+        total_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        is_refundable?: boolean | null,
+        free_cancellation_until?: string | null,
+        cancellation_schedule?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        taxes_breakdown?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        payment_types?: string[] | null,
+        promotions?: {
+          code?: string | null,
+          name?: string | null,
+          remark?: string | null
+        }[] | null,
+        booking_scope?: string | null,
+        num_rooms?: number | null,
+        rooms?: {
+          occupancy_number?: number | null,
+          room_id?: string | null,
+          mapped_room_id?: number | null,
+          room_name?: string | null,
+          rate_id?: string | null,
+          occupancy?: {
+            adults?: number | null,
+            children_ages?: number[] | null
+          } | null,
+          board_type?: string | null,
+          board_name?: string | null,
+          max_occupancy?: number | null,
+          taxes_and_fees?: {
+            amount?: number | null,
+            currency?: string | null,
+            amount_money?: {
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            }& any | null,
+            description?: string | null,
+            included?: boolean | null,
+            display?: string | null
+          }[] | null,
+          policies?: {
+            type?: string | null,
+            description?: string | null,
+            fee_amount?: number | null,
+            fee_currency?: string | null,
+            fee_amount_money?: {
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            }& any | null
+          }[] | null,
+          is_refundable?: boolean | null,
+          cancellation_policy?: {
+            cancel_time?: string | null,
+            amount?: number | null,
+            currency?: string | null,
+            type?: string | null,
+            display?: string | null,
+            amount_money?: {
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            }& any | null,
+            percent?: number | null,
+            nights?: number | null
+          }[] | null,
+          free_cancellation_until?: string | null,
+          payment_types?: string[] | null,
+          remarks?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    offers?: {
+      offer_id?: string | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      total_amount?: number | null,
+      total_amount_display?: string | null,
+      currency?: string | null,
+      total_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      is_refundable?: boolean | null,
+      free_cancellation_until?: string | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      payment_types?: string[] | null,
+      promotions?: {
+        name?: string | null,
+        remark?: string | null
+      }[] | null,
+      trip_item_token?: string | null,
+      room_rates?: {
+        room_id?: string | null,
+        occupancy_number?: number | null,
+        occupancy?: {
+          adults?: number | null,
+          children_ages?: number[] | null
+        } | null,
+        room_name?: string | null,
+        board_type?: string | null,
+        board_name?: string | null,
+        max_occupancy?: number | null,
+        taxes_and_fees?: {
+          amount?: number | null,
+          currency?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          description?: string | null,
+          included?: boolean | null,
+          display?: string | null
+        }[] | null,
+        policies?: {
+          type?: string | null,
+          description?: string | null,
+          fee_amount?: number | null,
+          fee_currency?: string | null,
+          fee_amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null
+        }[] | null,
+        is_refundable?: boolean | null,
+        cancellation_policy?: {
+          cancel_time?: string | null,
+          amount?: number | null,
+          currency?: string | null,
+          type?: string | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          percent?: number | null,
+          nights?: number | null
+        }[] | null,
+        free_cancellation_until?: string | null,
+        payment_types?: string[] | null,
+        remarks?: string | null
+      }[] | null
+    }[] | null,
+    match_score?: number | null
+  }[] | null,
+  has_more?: boolean | null,
+  reference?: boolean | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  superseded_by?: string | null,
+  charge?: {
+    turn?: number | null,
+    llm_usd?: number | null,
+    api_usd?: number | null,
+    total_usd?: number | null,
+    currency?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,134 @@
+---
+title: "Autobound API: Credits"
+sidebarTitle: "Credits"
+description: "Autobound API reference for Credits: 2 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`credits.get`
+
+Current running credit balance (`{balance, used, granted, since}`) and the per-action cost table for your workspace. `used` is derived as `max(0, granted - balance)`. Without a plan, credits never expire and there is no monthly limit or reset: you top up when the balance runs low. A plan workspace (for example an AppSumo tier) also gets `plan` and `breakdown`. The plan adds `plan.monthly_credits` on `plan.next_refill_at`, each month. Plan credits are spent first and do not roll over. `breakdown` splits `credits.balance` into `plan_credits_left` and `never_expire` (top-ups and credits from before the plan). Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.credits.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  credits?: {
+    balance?: number | null | null,
+    used?: number | null | null,
+    granted?: number | null | null,
+    since?: string | null | null,
+    exempt?: boolean | null
+  } | null,
+  cost_table?: {
+    action?: string | null,
+    cost?: number | null,
+    description?: string | null,
+    chargeMode?: string | null,
+    floor?: number | null,
+    base?: number | null,
+    perTopic?: number | null
+  }[] | null,
+  plan?: {
+    name?: string | null,
+    tier?: number | null | null,
+    monthly_credits?: number | null,
+    rate_limit?: number | null | null,
+    next_refill_at?: string | null | null
+  } | null,
+  breakdown?: {
+    plan_credits_left?: number | null,
+    never_expire?: number | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCosts
+
+`credits.listCosts`
+
+The effective per-endpoint credit cost table for your workspace (override-or-default rates). Each row carries the `action`, `cost`, `description`, and `chargeMode`. Export rows additionally carry `base` / `perTopic` when topic-based export pricing is active for your workspace. The answer has `stale_email_rule: true` only when the stale-email rule is on for your workspace; see the schema. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.credits.listCosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  costs?: {
+    action?: string | null,
+    cost?: number | null,
+    description?: string | null,
+    chargeMode?: string | null,
+    floor?: number | null,
+    base?: number | null,
+    perTopic?: number | null
+  }[] | null,
+  stale_email_rule?: boolean | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,314 @@
+---
+title: "Orshot API: Workspace Groups"
+sidebarTitle: "Workspace Groups"
+description: "Orshot API reference for Workspace Groups: 5 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`workspaceGroups.archive`
+
+Archives a group; its approval grants stop applying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workspaceGroups.archive({
+	group: 'design',
+	body: { confirm: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  confirm: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    archivedAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`workspaceGroups.create`
+
+Creates an empty group of workspace members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workspaceGroups.create({
+	body: { name: 'Legal' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slug?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    archivedAt?: any | null,
+    members?: any[] | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workspaceGroups.get`
+
+Returns one group of workspace members (for example Legal) with everyone in it, by the group's id or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.workspaceGroups.get({ group: 'legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    archivedAt?: any | null,
+    members?: {
+      id?: string | null,
+      name?: string | null,
+      role?: string | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workspaceGroups.list`
+
+Lists the workspace's groups of members (for example Legal), used as approvers.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.workspaceGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeArchived` | `boolean` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groups?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    archivedAt?: any | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workspaceGroups.update`
+
+Renames a group of workspace members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workspaceGroups.update({
+	group: 'legal',
+	body: { name: 'Legal team' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    archivedAt?: any | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

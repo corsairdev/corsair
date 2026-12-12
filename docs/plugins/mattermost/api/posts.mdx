@@ -1,0 +1,2440 @@
+---
+title: "Mattermost API: Posts"
+sidebarTitle: "Posts"
+description: "Mattermost API reference for Posts: 27 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## burnPost
+
+`posts.burnPost`
+
+Burn a burn-on-read post. This endpoint allows a user to burn a post that was created with burn-on-read functionality. If the user is the author of the post, the post will be permanently deleted. If the user is not the author, the post will be expired for that user by updating their read receipt expiration time. If the user has not revealed the post yet, an error will be returned. If the post is already expired for the user, this is a no-op.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.posts.burnPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The identifier of the post to burn |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`posts.create`
+
+Create a new post in a channel. To create the post as a comment on another post, provide root_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.create({
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	message: 'The meeting starts at 10 a.m.',
+	props: { custom_flag: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `set_online` | `boolean` | No | Whether to set the user status as online or not. |
+| `silent` | `boolean` | No | When `true`, the post is delivered silently: visible in the channel and broadcast over WebSocket, but produces no desktop/push/email notifications, no unread or mention count increments, and no "New Messages" line. Only bot accounts, OAuth apps, incoming webhooks, and plugins may set this; non-integration senders receive HTTP 403. `force_notification` overrides `silent`. |
+| `channel_id` | `string` | Yes | The channel ID to post in |
+| `message` | `string` | Yes | The message contents, can be formatted with Markdown |
+| `root_id` | `string` | No | The post ID to comment on |
+| `file_ids` | `string[]` | No | A list of file IDs to associate with the post. Note that posts are limited to 5 files maximum. Please use additional posts for more files. |
+| `props` | `object` | No | A general JSON property bag to attach to the post |
+| `metadata` | `object` | No | A JSON object to add post metadata, e.g the post's priority |
+
+<AccordionGroup>
+<Accordion title="props full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  priority?: {
+    priority?: string,
+    requested_ack?: boolean
+  },
+  property_values?: {
+    field_id: string,
+    value: any
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEphemeral
+
+`posts.createEphemeral`
+
+Create a new ephemeral post in a channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.createEphemeral({
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	post: { channel_id: 'hawos4dqtby53pd64o4a4cmeoo', message: 'volunteer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The target user id for the ephemeral post |
+| `post` | `object` | Yes | Post object to create |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  channel_id: string,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Soft deletes a post, by marking the post as deleted in the database. Soft deleted posts will not be returned in post queries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.posts.delete({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | ID of the post to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAcknowledgementForPost
+
+`posts.deleteAcknowledgementForPost`
+
+Delete an acknowledgement form a post that you had previously acknowledged.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.posts.deleteAcknowledgementForPost({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `post_id` | `string` | Yes | Post GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## doPostAction
+
+`posts.doPostAction`
+
+Perform a post action, which allows users to interact with integrations through posts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.doPostAction({ post_id: 'hawos4dqtby53pd64o4a4cmeoo', action_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Post GUID |
+| `action_id` | `string` | Yes | Action GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`posts.get`
+
+Get a single post.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.get({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | ID of the post to get |
+| `include_deleted` | `boolean` | No | Defines if result should include deleted posts, must have 'manage_system' (admin) permission. |
+| `propertyGroup` | `string` | No | The name of a single property group whose values should be hydrated onto each post's metadata. Post attributes live in the `access_control` group. Only **PSAv2** groups are accepted; passing a legacy v1 group, or an unrecognized name, returns 404. There is no support for requesting more than one group per request. When this parameter is set, the response carries no `ETag` header and `If-None-Match` is ignored, so the full response is always returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAroundLastUnread
+
+`posts.getAroundLastUnread`
+
+Get the oldest unread post in the channel for the given user as well as the posts around it. The returned list is sorted in descending order (most recent post first).
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.getAroundLastUnread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID of the user |
+| `channel_id` | `string` | Yes | The channel ID to get the posts for |
+| `limit_before` | `number` | No | Number of posts before the oldest unread posts. Maximum is 200 posts if limit is set greater than that. |
+| `limit_after` | `number` | No | Number of posts after and including the oldest unread post. Maximum is 200 posts if limit is set greater than that. |
+| `skipFetchThreads` | `boolean` | No | Whether to skip fetching threads or not |
+| `collapsedThreads` | `boolean` | No | Whether the client uses CRT or not |
+| `collapsedThreadsExtended` | `boolean` | No | Whether to return the associated users as part of the response or not |
+| `propertyGroup` | `string` | No | The name of a single property group whose values should be hydrated onto each post's metadata. Post attributes live in the `access_control` group. Only **PSAv2** groups are accepted; passing a legacy v1 group, or an unrecognized name, returns 404. There is no support for requesting more than one group per request. When this parameter is set, the response carries no `ETag` header and `If-None-Match` is ignored, so the full response is always returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  next_post_id?: string | null,
+  prev_post_id?: string | null,
+  has_next?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEditHistoryForPost
+
+`posts.getEditHistoryForPost`
+
+Get edit history entries for a post.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.getEditHistoryForPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Post ID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFileInfosForPost
+
+`posts.getFileInfosForPost`
+
+Gets a list of file information objects for the files attached to a post.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.getFileInfosForPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | ID of the post |
+| `include_deleted` | `boolean` | No | Defines if result should include deleted posts, must have 'manage_system' (admin) permission. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  post_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  name?: string | null,
+  extension?: string | null,
+  size?: number | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null,
+  has_preview_image?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInfo
+
+`posts.getInfo`
+
+Get additional metadata and access information for a post.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.getInfo({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Post ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  channel_type?: string | null,
+  channel_display_name?: string | null,
+  has_joined_channel?: boolean | null,
+  team_id?: string | null,
+  team_type?: string | null,
+  team_display_name?: string | null,
+  has_joined_team?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPostsByIds
+
+`posts.getPostsByIds`
+
+Fetch a list of posts based on the provided postIDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.getPostsByIds({
+	data: ['Get posts by a list of ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getThread
+
+`posts.getThread`
+
+Get a post and the rest of the posts in the same thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.getThread({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | ID of a post in the thread |
+| `perPage` | `number` | No | The number of posts per page |
+| `fromPost` | `string` | No | The post_id to return the next page of posts from |
+| `fromCreateAt` | `number` | No | The create_at timestamp to return the next page of posts from |
+| `fromUpdateAt` | `number` | No | The update_at timestamp to return the next page of posts from. You cannot set this with fromCreateAt, and with updatesOnly you cannot use direction=up. |
+| `direction` | `string` | No | The direction to return the posts. Either up or down. |
+| `skipFetchThreads` | `boolean` | No | Whether to skip fetching threads or not |
+| `collapsedThreads` | `boolean` | No | Whether the client uses CRT or not |
+| `collapsedThreadsExtended` | `boolean` | No | Whether to return the associated users as part of the response or not |
+| `updatesOnly` | `boolean` | No | This flag is used to make the API work with the updateAt value. If you set this flag, you must set a value for fromUpdateAt. With direction=down, replies deleted since fromUpdateAt are included, with `delete_at` set, an empty message and an empty metadata object. A deleted root post still returns 404. Minimum server version for deleted replies is 12.1. |
+| `propertyGroup` | `string` | No | The name of a single property group whose values should be hydrated onto each post's metadata. Post attributes live in the `access_control` group. Only **PSAv2** groups are accepted; passing a legacy v1 group, or an unrecognized name, returns 404. There is no support for requesting more than one group per request. When this parameter is set, the response carries no `ETag` header and `If-None-Match` is ignored, so the full response is always returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  next_post_id?: string | null,
+  prev_post_id?: string | null,
+  has_next?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFlaggedPostsForUser
+
+`posts.listFlaggedPostsForUser`
+
+Get a page of flagged posts of a user provided user id string. Selects from a channel, team, or all flagged posts by a user. Will only return posts from channels in which the user is member.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.listFlaggedPostsForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID of the user |
+| `team_id` | `string` | No | Team ID |
+| `channel_id` | `string` | No | Channel ID |
+| `page` | `number` | No | The page to select |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  next_post_id?: string | null,
+  prev_post_id?: string | null,
+  has_next?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInChannel
+
+`posts.listInChannel`
+
+Get a page of posts in a channel. Use the query parameters to modify the behaviour of this endpoint. The parameter since must not be used with any of before, after, page, and per_page parameters. If since is used, it will always return all posts modified since that time, ordered by their create time limited till 1000. A caveat with this parameter is that there is no guarantee that the returned posts will be consecutive. It is left to the clients to maintain state and fill any missing holes in the post order.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.listInChannel({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', page: 0, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The channel ID to get the posts for |
+| `page` | `number` | No | The page to select |
+| `per_page` | `number` | No | — |
+| `since` | `number` | No | Provide a non-zero value in Unix time milliseconds to select posts modified after that time |
+| `before` | `string` | No | A post id to select the posts that came before this one |
+| `after` | `string` | No | A post id to select the posts that came after this one |
+| `include_deleted` | `boolean` | No | Whether to include deleted posts or not. Must have system admin permissions. |
+| `type` | `string` | No | Filter posts by type. |
+| `skipFetchThreads` | `boolean` | No | Whether to skip fetching threads or not. |
+| `collapsedThreads` | `boolean` | No | Whether the client uses CRT or not. |
+| `collapsedThreadsExtended` | `boolean` | No | Whether to return the associated users as part of the response or not. |
+| `propertyGroup` | `string` | No | The name of a single property group whose values should be hydrated onto each post's metadata. Post attributes live in the `access_control` group. Only **PSAv2** groups are accepted; passing a legacy v1 group, or an unrecognized name, returns 404. There is no support for requesting more than one group per request. When this parameter is set, the response carries no `ETag` header and `If-None-Match` is ignored, so the full response is always returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  next_post_id?: string | null,
+  prev_post_id?: string | null,
+  has_next?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`posts.patch`
+
+Partially update a post by providing only the fields you want to update. Omitted fields will not be updated. The fields that can be updated are defined in the request body, all other provided fields will be ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.patch({
+	file_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+	post_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Post GUID |
+| `is_pinned` | `boolean` | No | Set to `true` to pin the post to the channel it is in |
+| `message` | `string` | No | The message text of the post |
+| `file_ids` | `string[]` | No | The list of files attached to this post |
+| `has_reactions` | `boolean` | No | Set to `true` if the post has reactions to it |
+| `props` | `string` | No | A general JSON property bag to attach to the post |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pinPost
+
+`posts.pinPost`
+
+Pin a post to a channel it is in based from the provided post id string.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.pinPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Post GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restorePostVersion
+
+`posts.restorePostVersion`
+
+Restores the post with post_id to its past version having the ID restore_version_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.restorePostVersion({ post_id: 'hawos4dqtby53pd64o4a4cmeoo', restore_version_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The identifier of the post to restore |
+| `restore_version_id` | `string` | Yes | The identifier of the past version of post to restore to |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revealPost
+
+`posts.revealPost`
+
+Reveal a burn-on-read post. This endpoint allows a user to reveal a post that was created with burn-on-read functionality. Once revealed, the post content becomes visible to the user. If the post is already revealed and not expired, this is a no-op. If the post has expired, an error will be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.posts.revealPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The identifier of the post to reveal |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rewriteMessage
+
+`posts.rewriteMessage`
+
+Rewrite a message using AI based on the specified action. The message will be processed by an AI agent and returned in a rewritten form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.rewriteMessage({ agent_id: 'hawos4dqtby53pd64o4a4cmeoo', message: 'volunteer', action: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The ID of the AI agent to use for rewriting |
+| `message` | `string` | Yes | The message text to rewrite |
+| `action` | `custom \| shorten \| elaborate \| improve_writing \| fix_spelling \| simplify \| summarize` | Yes | The rewrite action to perform |
+| `custom_prompt` | `string` | No | Custom prompt for rewriting. Required when action is "custom", optional otherwise. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  rewritten_text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveAcknowledgementForPost
+
+`posts.saveAcknowledgementForPost`
+
+Acknowledge a post that has a request for acknowledgements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.saveAcknowledgementForPost({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `post_id` | `string` | Yes | Post GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  post_id?: string | null,
+  acknowledged_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`posts.search`
+
+Search posts in the team and from the provided terms string.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.search({ terms: 'volunteer', is_or_search: false, team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `terms` | `string` | Yes | The search terms as inputed by the user. To search for posts from a user include `from:someusername`, using a user's username. To search in a specific channel include `in:somechannel`, using the channel name (not the display name). |
+| `is_or_search` | `boolean` | Yes | Set to true if an Or search should be performed vs an And search. |
+| `time_zone_offset` | `number` | No | Offset from UTC of user timezone for date searches. |
+| `include_deleted_channels` | `boolean` | No | Set to true if deleted channels should be included in the search. (archived channels) |
+| `page` | `number` | No | The page to select. (Only works with Elasticsearch) |
+| `per_page` | `number` | No | The number of posts per page. (Only works with Elasticsearch) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  matches?: Record<string, string[]> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchPostsInAllTeams
+
+`posts.searchPostsInAllTeams`
+
+Search posts visible to the current user across all teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.searchPostsInAllTeams({ terms: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terms` | `string` | Yes | — |
+| `is_or_search` | `boolean` | No | — |
+| `time_zone_offset` | `number` | No | — |
+| `include_deleted_channels` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  matches?: Record<string, string[]> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPostReminder
+
+`posts.setPostReminder`
+
+Set a reminder for the user for the post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.setPostReminder({ target_time: 1, user_id: 'hawos4dqtby53pd64o4a4cmeoo', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `post_id` | `string` | Yes | Post GUID |
+| `target_time` | `number` | Yes | Target time for the reminder |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPostUnread
+
+`posts.setPostUnread`
+
+Mark a channel as being unread from a given post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.setPostUnread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `post_id` | `string` | Yes | Post GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  channel_id?: string | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  last_viewed_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unpinPost
+
+`posts.unpinPost`
+
+Unpin a post to a channel it is in based from the provided post id string.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.unpinPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Post GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`posts.update`
+
+Update a post. Only the fields listed below are updatable, omitted fields will be treated as blank.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.posts.update({ id: 'hawos4dqtby53pd64o4a4cmeoo', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | ID of the post to update |
+| `id` | `string` | Yes | ID of the post to update |
+| `is_pinned` | `boolean` | No | Set to `true` to pin the post to the channel it is in |
+| `message` | `string` | No | The message text of the post |
+| `has_reactions` | `boolean` | No | Set to `true` if the post has reactions to it |
+| `props` | `string` | No | A general JSON property bag to attach to the post |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

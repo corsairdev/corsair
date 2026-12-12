@@ -1,0 +1,90 @@
+---
+title: "Hail API: Sms Suppressions"
+sidebarTitle: "Sms Suppressions"
+description: "Hail API reference for Sms Suppressions: 2 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`smsSuppressions.delete`
+
+Remove one number from the SMS suppression list, re-allowing sends to it. Does not itself constitute renewed consent — the caller is responsible for having a lawful basis (e.g. a fresh opt-in) before sending again. Returns 404 if the number was not suppressed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.smsSuppressions.delete({ number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`smsSuppressions.list`
+
+List SMS numbers suppressed from receiving messages, newest first. Cursor-paginated. A suppressed number blocks POST /v1/sms sends to it with a 403 until removed via DELETE /v1/sms/suppressions/&#123;number&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.smsSuppressions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    recipient?: string | null,
+    channel?: string | null,
+    reason?: string | null,
+    source?: string | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
