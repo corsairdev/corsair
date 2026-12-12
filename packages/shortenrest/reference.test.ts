@@ -329,3 +329,51 @@ it('uses the default option with empty database keys, then prefers the stored ke
 		db.cleanup();
 	}
 });
+
+it('preserves phone-shaped aliases as identifiers in a listing', async () => {
+	const aliases = ['212-555-0123'];
+	jest.mocked(fetch).mockResolvedValueOnce(Response.json({ aliases }));
+	expect(await app().api.aliases.list({})).toEqual({ aliases });
+});
+
+it('masks a caller-controlled parameter key during validation', async () => {
+	const parameters = { 'client@private.test': 42 } as unknown as Record<
+		string,
+		string
+	>;
+	await expect(
+		app().api.aliases.create({
+			body: {
+				...createBody,
+				snippets: [{ id: 'tracking', parameters }],
+			},
+		}),
+	).rejects.toThrow(/parameters\.\*.*expected string/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('rejects a broken response stream on reads and warns before retrying accepted writes', async () => {
+	const interrupted = () =>
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error('fixture stream interrupted'));
+				},
+			}),
+		);
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(interrupted())
+		.mockResolvedValueOnce(interrupted());
+	await expect(app().api.aliases.list({})).rejects.toThrow(
+		'Shorten.REST response body could not be read.',
+	);
+	await expect(
+		app().api.aliases.create({ body: createBody }),
+	).resolves.toMatchObject({
+		ok: true,
+		status: 200,
+		body: { warning: expect.stringContaining('Check the provider') },
+	});
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
