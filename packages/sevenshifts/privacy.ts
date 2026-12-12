@@ -11,6 +11,7 @@ export function objectOf(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+const MIN_CLIPPED_ECHO_LENGTH = 16;
 const REDACTED = '[REDACTED]';
 const HAS_TEXT = /[\p{L}\p{N}]/u;
 const EMAIL = /[\w.+%-]{1,64}@[\w.-]{1,253}\.[a-z]{2,}/gi;
@@ -131,7 +132,6 @@ function diagnosticScrubber(
 	const data = [...values].flatMap(spellings);
 	const credentials = [...secrets].flatMap(spellings);
 	return (text: string) => {
-		const truncated = text.length > 16_384;
 		text = text.slice(0, 16_384);
 		const marks = new Uint8Array(text.length);
 		const markPattern = (pattern: RegExp, state: number) => {
@@ -167,13 +167,14 @@ function diagnosticScrubber(
 					while (matched && text[i] !== needle[matched])
 						matched = fallback[matched - 1] ?? 0;
 					if (text[i] === needle[matched]) matched++;
-					if (matched === needle.length && matched > 0) {
+					if (matched === value.length) {
 						mark(i - matched + 1, i + 1);
 						matched = fallback[matched - 1] ?? 0;
 					}
 				}
-				// A long value can continue past the diagnostic truncation boundary.
-				if (truncated && matched > 0) mark(text.length - matched, text.length);
+				// The provider or the local diagnostic limit can clip an echo.
+				if (matched >= MIN_CLIPPED_ECHO_LENGTH)
+					mark(text.length - matched, text.length);
 			}
 		};
 		markValues(data, 1, true);

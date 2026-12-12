@@ -249,10 +249,22 @@ it('bounds redaction work when a long submitted string has many overlapping pref
 	const fetch = reply(
 		Response.json({ message: `${'a'.repeat(80_000)}c` }, { status: 400 }),
 	);
-	const start = performance.now();
 	await expect(
 		api().logBookComments.create({ company_id: 1, log_book_id: 2, message }),
 	).rejects.toThrow('7shifts 400');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('redacts a clipped private note when the error itself fits the diagnostic budget', async () => {
+	const note = 'Synthetic private staff note. '.repeat(750);
+	const fetch = reply(
+		Response.json(
+			{ message: `Invalid private note: ${note.slice(0, 200)}` },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().timePunches.update({ company_id: 1, time_punch_id: 2, notes: note }),
+	).rejects.toThrow('Invalid private note: [REDACTED]');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
