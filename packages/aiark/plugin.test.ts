@@ -45,7 +45,11 @@ describe('aiark plugin', () => {
 		const plugin = aiark({ key: 'from-options' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_api_key: async () => null },
+				},
 				'endpoint',
 			),
 		).resolves.toBe('from-options');

@@ -123,8 +123,13 @@ export function aiark<const T extends AiarkPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: AiarkKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Older SDKs cannot distinguish an unscoped client from a selected account.
 			const fallback =
-				(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options.key
+					: undefined;
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
 			const key = stored || fallback;
 			if (!key?.trim()) throw new AuthMissingError('aiark', 'api_key');
