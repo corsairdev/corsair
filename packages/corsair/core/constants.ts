@@ -409,6 +409,7 @@ export const BaseProviders = [
 	'exactonline',
 	'excel',
 	'exist',
+	'expensify',
 	'extractaai',
 	'facebook',
 	'factorial',
@@ -1712,6 +1713,7 @@ export const ProviderDisplayNames = {
 	exactonline: 'Exact Online',
 	excel: 'Excel',
 	exist: 'Exist',
+	expensify: 'Expensify',
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
 	factorial: 'Factorial',
@@ -3022,6 +3024,7 @@ export type AllProviders =
 	| 'exactonline'
 	| 'excel'
 	| 'exist'
+	| 'expensify'
 	| 'extractaai'
 	| 'facebook'
 	| 'factorial'

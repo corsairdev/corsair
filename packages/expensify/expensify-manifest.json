@@ -1,0 +1,1109 @@
+{
+  "source": "https://integrations.expensify.com/Integration-Server/doc/",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "cards.listDomain",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "List domain cards",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "domain": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["domain"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "employees.update",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Update policy members",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "employeeEmail": {
+                  "type": "string"
+                },
+                "employeeID": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "managerEmail": {
+                  "type": "string"
+                },
+                "approvesTo": {
+                  "type": "string"
+                },
+                "policyID": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalPolicyIDs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalPolicyIDsRole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "crossPolicyApproversRole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "terminated": {
+                  "type": "boolean"
+                },
+                "isTerminated": {
+                  "type": "boolean"
+                },
+                "customFields": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": ["employeeEmail", "policyID"],
+              "additionalProperties": false
+            }
+          },
+          "dry-run": {
+            "type": "boolean"
+          },
+          "isPartialData": {
+            "type": "boolean"
+          },
+          "setEmployeePrimaryPolicy": {
+            "type": "string",
+            "enum": ["none", "new_employees", "all_employees"]
+          },
+          "shouldFixApprovalChains": {
+            "type": "boolean"
+          },
+          "shouldSkipNotificationEmail": {
+            "type": "boolean"
+          },
+          "fixFirstLevelManagersOnly": {
+            "type": "boolean"
+          },
+          "defaultAdditionalPolicyIDRole": {
+            "type": "string",
+            "minLength": 1
+          },
+          "defaultCrossPolicyApproverRole": {
+            "type": "string",
+            "minLength": 1
+          },
+          "onFinish": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "actionName": {
+                  "type": "string",
+                  "enum": ["email", "markAsExported"]
+                },
+                "recipients": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["actionName"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data", "dry-run"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "expenses.create",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Create expenses",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "employeeEmail": {
+                "type": "string"
+              },
+              "transactionList": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "merchant": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "amount": {
+                      "type": "integer"
+                    },
+                    "comment": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tag": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "billable": {
+                      "type": "boolean"
+                    },
+                    "reimbursable": {
+                      "type": "boolean"
+                    },
+                    "tax": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "reportID": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "created": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "externalID": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "policyID": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["created", "currency", "merchant", "amount"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["transactionList"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exports.createReconciliation",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Export card reconciliation",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "endDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "domain": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "enum": ["Unreported", "All"]
+              },
+              "feed": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["startDate", "endDate", "domain", "type"],
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outputSettings": {
+            "type": "object",
+            "properties": {
+              "fileExtension": {
+                "type": "string",
+                "enum": ["csv", "txt", "json", "xml"]
+              }
+            },
+            "required": ["fileExtension"],
+            "additionalProperties": false
+          },
+          "onFinish": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "actionName": {
+                  "type": "string",
+                  "enum": ["email", "markAsExported"]
+                },
+                "recipients": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["actionName"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["template", "inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exports.createReport",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Export reports",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "filters": {
+                "type": "object",
+                "properties": {
+                  "reportIDList": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "markedAsExported": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "policyIDList": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "reportState": {
+                "type": "string",
+                "minLength": 1
+              },
+              "limit": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outputSettings": {
+            "type": "object",
+            "properties": {
+              "fileExtension": {
+                "type": "string",
+                "enum": ["csv", "txt", "json", "xml", "xlsx", "pdf"]
+              },
+              "fileBasename": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["fileExtension"],
+            "additionalProperties": false
+          },
+          "onFinish": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "actionName": {
+                  "type": "string",
+                  "enum": ["email", "markAsExported"]
+                },
+                "recipients": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["actionName"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["template", "outputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exports.download",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Download export",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileSystem": {
+            "type": "string",
+            "enum": ["reconciliation", "integrationServer"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["fileName"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "policies.create",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Create policy",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "policyName": {
+                "type": "string",
+                "minLength": 1
+              },
+              "plan": {
+                "type": "string",
+                "enum": ["team", "corporate"]
+              }
+            },
+            "required": ["policyName"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "policies.get",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Get policies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "policyIDList": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "categories",
+                    "reportFields",
+                    "tags",
+                    "tax",
+                    "employees"
+                  ]
+                }
+              },
+              "userEmail": {
+                "type": "string"
+              }
+            },
+            "required": ["policyIDList", "fields"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "policies.list",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "List policies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "adminOnly": {
+                "type": "boolean"
+              },
+              "userEmail": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "policies.update",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Update policy settings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "policyID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "policyIDList": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "categories": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": ["merge", "replace"]
+              },
+              "data": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": ["data"],
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": ["merge", "replace"]
+              },
+              "data": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": ["data"],
+            "additionalProperties": false
+          },
+          "reportFields": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": ["merge", "replace"]
+              },
+              "data": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": ["data"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "policies.updateTagApprovers",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Update tag approvers",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "policyID": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["policyID"],
+            "additionalProperties": false
+          },
+          "tagApprovers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "approver": {
+                  "type": "string"
+                }
+              },
+              "required": ["name", "approver"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tagApprovers", "inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "reports.create",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Create report",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "employeeEmail": {
+                "type": "string"
+              },
+              "policyID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "report": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": ["title"],
+                "additionalProperties": false
+              },
+              "expenses": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "merchant": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "amount": {
+                      "type": "integer"
+                    },
+                    "comment": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tag": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "billable": {
+                      "type": "boolean"
+                    },
+                    "reimbursable": {
+                      "type": "boolean"
+                    },
+                    "tax": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "reportID": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    }
+                  },
+                  "required": ["date", "currency", "merchant", "amount"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["employeeEmail", "policyID", "report", "expenses"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "reports.markReimbursed",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Mark reports reimbursed",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "paymentSource": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "filters": {
+                "type": "object",
+                "properties": {
+                  "reportIDList": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["reportIDList"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["filters"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.create",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Create expense rule",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "policyID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "employeeEmail": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "object",
+                "properties": {
+                  "tag": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "defaultBillable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": ["policyID", "employeeEmail", "actions"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.update",
+      "method": "POST",
+      "path": "/Integration-Server/ExpensifyIntegrations",
+      "tag": "Other",
+      "summary": "Update expense rule",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inputSettings": {
+            "type": "object",
+            "properties": {
+              "policyID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "employeeEmail": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "object",
+                "properties": {
+                  "tag": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "defaultBillable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "ruleID": {
+                "type": "integer"
+              }
+            },
+            "required": ["policyID", "employeeEmail", "actions", "ruleID"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["inputSettings"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "integer"
+          },
+          "responseMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  ],
+  "definitions": {}
+}
