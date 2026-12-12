@@ -1048,6 +1048,7 @@ export const BaseProviders = [
 	'shopify',
 	'shopline',
 	'shortcut',
+	'shortenrest',
 	'shortio',
 	'shortpixel',
 	'shotstack',
@@ -2352,6 +2353,7 @@ export const ProviderDisplayNames = {
 	shopify: 'Shopify',
 	shopline: 'SHOPLINE',
 	shortcut: 'Shortcut',
+	shortenrest: 'Shorten.REST',
 	shortio: 'Short.io',
 	shortpixel: 'ShortPixel',
 	shotstack: 'Shotstack',
@@ -3663,6 +3665,7 @@ export type AllProviders =
 	| 'shopify'
 	| 'shopline'
 	| 'shortcut'
+	| 'shortenrest'
 	| 'shortio'
 	| 'shortpixel'
 	| 'shotstack'
