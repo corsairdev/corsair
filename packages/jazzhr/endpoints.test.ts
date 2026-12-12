@@ -166,22 +166,74 @@ it('keeps the enum and vendor host when a provider diagnostic repeats them', asy
 	);
 });
 
-it('removes credentials from an unexpected write response', async () => {
+it('removes credentials from a JSON write response', async () => {
 	mockFetch(
-		response(201, [
-			{
-				access_token: key,
-				href: 'https://api.resumatorapi.com/file?apikey=123456',
-			},
-		]),
+		response(201, { access_token: key, message: `created with ${key}` }),
 	);
 	await expect(
 		setup().categories.create({ name: 'Campus recruiting' }),
-	).resolves.toEqual({
-		ok: true,
-		status: 201,
-		response: [{ href: '[REDACTED]' }],
-	});
+	).resolves.toEqual({ message: 'created with [REDACTED]' });
+});
+
+it('reports a failed successful write response stream with an uncertainty hint', async () => {
+	const reply = response(201, {});
+	jest.spyOn(reply, 'text').mockRejectedValueOnce(new Error(key));
+	mockFetch(reply);
+	await expect(
+		setup().categories.create({ name: 'Campus recruiting' }),
+	).rejects.toThrow(
+		'Could not read JazzHR categories.create response (HTTP 201). The write may already have applied.',
+	);
+});
+
+it.each([
+	new Response('<html>Error</html>', { status: 200 }),
+	response(201, []),
+])('rejects a malformed or unsupported write response', async (reply) => {
+	mockFetch(reply);
+	await expect(
+		setup().categories.create({ name: 'Campus recruiting' }),
+	).rejects.toThrow(
+		'JazzHR categories.create returned an invalid JSON response',
+	);
+});
+
+it('rejects invalid calendar dates and accepts a large standard-base64 attachment', async () => {
+	const args = {
+		first_name: 'Li',
+		last_name: 'Wu',
+		email: 'candidate@example.test',
+	};
+	const fetch = mockFetch(response(200, { id: 'synthetic' }));
+	await expect(
+		setup().applicants.create({ ...args, apply_date: '2026-02-30' }),
+	).rejects.toThrow('YYYY-MM-DD');
+	await expect(
+		setup().applicants.create({ ...args, 'base64-resume': 'AAAAA=' }),
+	).rejects.toThrow('base64');
+	const attachment = 'QUJD'.repeat(1024 * 1024);
+	await expect(
+		setup().applicants.create({
+			...args,
+			apply_date: '2024-02-29',
+			'base64-resume': attachment,
+		}),
+	).resolves.toEqual({ id: 'synthetic' });
+	expect(fetch).toHaveBeenCalledTimes(1);
+	expect(
+		JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))['base64-resume'],
+	).toHaveLength(attachment.length);
+});
+
+it('redacts short personal names from JazzHR diagnostics', async () => {
+	mockFetch(response(400, { message: 'Li and Wu could not be processed.' }));
+	await expect(
+		setup().applicants.create({
+			first_name: 'Li',
+			last_name: 'Wu',
+			email: 'candidate@example.test',
+		}),
+	).rejects.toThrow('[REDACTED] and [REDACTED] could not be processed.');
 });
 
 it('rejects unknown request fields before sending', async () => {

@@ -40,15 +40,6 @@ function retryDelay(value: string | null) {
 		: Math.max(0, Date.parse(value) - Date.now());
 }
 
-function decode(body: string) {
-	if (!body.trim()) return undefined;
-	try {
-		return JSON.parse(body) as unknown;
-	} catch {
-		return body;
-	}
-}
-
 export async function makeJazzhrRequest(
 	key: string,
 	id: string,
@@ -81,11 +72,31 @@ export async function makeJazzhrRequest(
 		} catch {
 			throw new Error('Could not reach JazzHR.');
 		}
-		let body: unknown;
+		let text: string | undefined;
 		try {
-			body = decode(await response.text());
+			text = await response.text();
 		} catch {
-			body = undefined;
+			if (response.ok) {
+				const hint =
+					request.method === 'POST'
+						? ' The write may already have applied.'
+						: '';
+				throw new Error(
+					`Could not read JazzHR ${id} response (HTTP ${response.status}).${hint}`,
+				);
+			}
+		}
+		let body: unknown;
+		if (text?.trim()) {
+			try {
+				body = JSON.parse(text);
+			} catch {
+				if (response.ok)
+					throw new Error(
+						`JazzHR ${id} returned an invalid JSON response (HTTP ${response.status}).`,
+					);
+				body = text;
+			}
 		}
 		if (response.ok) return { status: response.status, body };
 		const headerDelay = retryDelay(response.headers.get('Retry-After'));

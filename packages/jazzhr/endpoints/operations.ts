@@ -110,27 +110,18 @@ export function createJazzhrOperation<Id extends JazzhrOperationId>(
 		}
 
 		const reply = await makeJazzhrRequest(ctx.key, id, request);
-		const result = safeOutput(
-			typeof reply.body === 'string'
-				? reply.body.replaceAll(ctx.key, '[REDACTED]')
-				: reply.body,
-		);
+		const result = safeOutput(reply.body, ctx.key);
+		if (result === undefined && method === 'POST')
+			return { ok: true, status: reply.status } as JazzhrOperationOutputs[Id];
+		if (result === undefined)
+			throw new Error(
+				`JazzHR ${id} returned an empty response (HTTP ${reply.status}).`,
+			);
 		const parsed = getJazzhrOutputSchema(id).safeParse(result);
-		if (method === 'GET' && !parsed.success) {
-			if (result === undefined)
-				throw new Error(
-					`JazzHR ${id} returned an empty response (HTTP ${reply.status}).`,
-				);
-			throw new Error(`JazzHR ${id} returned an invalid JSON response.`);
-		}
-		const output =
-			parsed.success && !(typeof result === 'string' && /^\s*</.test(result))
-				? parsed.data
-				: {
-						ok: true,
-						status: reply.status,
-						...(result === undefined ? {} : { response: result }),
-					};
-		return output as JazzhrOperationOutputs[Id];
+		if (!parsed.success)
+			throw new Error(
+				`JazzHR ${id} returned an invalid JSON response (HTTP ${reply.status}).`,
+			);
+		return parsed.data as JazzhrOperationOutputs[Id];
 	};
 }

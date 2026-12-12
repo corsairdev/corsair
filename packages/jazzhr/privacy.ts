@@ -17,6 +17,8 @@ const VENDOR =
 	/(?<![\w.@-])(?:support@jazzhr\.com|(?:www\.|api\.)?resumatorapi\.com|(?:www\.|help\.)?jazzhr\.com)(?![\w-]|\.[\w-])/gi;
 const SECRET_FIELD =
 	/^(?:password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?url|signature|file[-_]?data|base64[-_]?resume|ssn|social[-_]?security[-_]?number|tax[-_]?id|ein|account[-_]?number|routing[-_]?number|bank[-_]?account[-_]?number|passport[-_]?number|national[-_]?id|driver[-_]?license[-_]?number)$/i;
+const PERSONAL_NAME =
+	/^(?:(?:first|last|middle|display|given|family|legal|preferred|full)[_-]?name|name)$/i;
 const SECRET_LINK = /https?:\/\/[^\s"'<>]+/gi;
 
 function schemaVariants(value: unknown, depth = 0): Record<string, unknown>[] {
@@ -55,6 +57,7 @@ function sentValues(id: string, request: JazzhrRequest) {
 		value: unknown,
 		schema: unknown,
 		credential: boolean,
+		personalName: boolean,
 		depth: number,
 	) {
 		if (depth > 24) return;
@@ -67,7 +70,7 @@ function sentValues(id: string, request: JazzhrRequest) {
 			if (!value) return;
 			if (credential) secrets.add(value);
 			else if (
-				value.length >= 3 &&
+				(value.length >= 3 || personalName) &&
 				HAS_TEXT.test(value) &&
 				!variants.some(
 					(item) =>
@@ -83,7 +86,8 @@ function sentValues(id: string, request: JazzhrRequest) {
 			const items = {
 				anyOf: variants.flatMap((item) => (item.items ? [item.items] : [])),
 			};
-			for (const item of value) visit(item, items, credential, depth + 1);
+			for (const item of value)
+				visit(item, items, credential, personalName, depth + 1);
 			return;
 		}
 		for (const [key, child] of Object.entries(objectOf(value) ?? {})) {
@@ -95,6 +99,7 @@ function sentValues(id: string, request: JazzhrRequest) {
 				child,
 				{ anyOf: matching },
 				credential || SECRET_FIELD.test(key),
+				PERSONAL_NAME.test(key),
 				depth + 1,
 			);
 		}
@@ -104,7 +109,7 @@ function sentValues(id: string, request: JazzhrRequest) {
 		request.filters,
 		request.pathParameters,
 	]) {
-		visit(fieldsSent, { properties: fields }, false, 0);
+		visit(fieldsSent, { properties: fields }, false, false, 0);
 	}
 	return { values, secrets };
 }
@@ -236,20 +241,25 @@ function secretLink(url: string) {
 	);
 }
 
-export function safeOutput(value: unknown, depth = 0): unknown {
+export function safeOutput(
+	value: unknown,
+	apiKey?: string,
+	depth = 0,
+): unknown {
 	if (depth > 64) return REDACTED;
 	if (typeof value === 'string') {
-		return value.replace(SECRET_LINK, (url) =>
-			secretLink(url) ? REDACTED : url,
+		return (apiKey ? value.replaceAll(apiKey, REDACTED) : value).replace(
+			SECRET_LINK,
+			(url) => (secretLink(url) ? REDACTED : url),
 		);
 	}
 	if (Array.isArray(value))
-		return value.map((entry) => safeOutput(entry, depth + 1));
+		return value.map((entry) => safeOutput(entry, apiKey, depth + 1));
 	const object = objectOf(value);
 	if (!object) return value;
 	return Object.fromEntries(
 		Object.entries(object)
 			.filter(([field]) => !SECRET_FIELD.test(field))
-			.map(([field, entry]) => [field, safeOutput(entry, depth + 1)]),
+			.map(([field, entry]) => [field, safeOutput(entry, apiKey, depth + 1)]),
 	);
 }

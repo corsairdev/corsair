@@ -54,6 +54,7 @@ function patternOf(value: unknown): RegExp | undefined {
 }
 
 /** A number written as a digit string ("100", "9.5"). */
+const ISO_DATE = z.iso.date();
 const NUMERIC_STRING = /^-?\d+(\.\d+)?$/;
 
 function withDescription(schema: z.ZodType, value: OpenApiDocument) {
@@ -304,6 +305,19 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		if (strict && value.format === 'date')
+			stringSchema = stringSchema.refine(
+				(text) => ISO_DATE.safeParse(text).success,
+				{
+					message: 'Expected a date in YYYY-MM-DD format',
+				},
+			);
+		if (strict && value.format === 'byte')
+			stringSchema = stringSchema.refine(
+				(text) =>
+					text.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}(?![\s\S])/.test(text),
+				{ message: 'Expected standard base64 with valid padding' },
+			);
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
