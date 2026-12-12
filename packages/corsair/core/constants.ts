@@ -288,6 +288,7 @@ export const BaseProviders = [
 	'companycam',
 	'companyenrich',
 	'composio',
+	'conductorone',
 	'configcat',
 	'confluence',
 	'connecteam',
@@ -1651,6 +1652,7 @@ export const ProviderDisplayNames = {
 	companycam: 'CompanyCam',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
+	conductorone: 'ConductorOne',
 	configcat: 'ConfigCat',
 	confluence: 'Confluence',
 	connecteam: 'Connecteam',
@@ -3021,6 +3023,7 @@ export type AllProviders =
 	| 'companycam'
 	| 'companyenrich'
 	| 'composio'
+	| 'conductorone'
 	| 'configcat'
 	| 'confluence'
 	| 'connecteam'
