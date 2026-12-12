@@ -216,6 +216,20 @@ describe('webhooks run as the account the delivery matched', () => {
 		expect(await entityAccounts()).toEqual([]);
 	});
 
+	it('a required account that is gone fails instead of running as another', async () => {
+		await addAccount('acct-a', 't1', 'TA');
+		const result = await processWebhook(
+			corsair,
+			headers,
+			{ team_id: 'TA' },
+			{ tenantId: 't1' },
+			{ accountId: 'acct-gone', accountRequired: true },
+		);
+		expect(result.response?.success).toBe(false);
+		expect(result.response?.statusCode).toBe(503);
+		expect(await entityAccounts()).toEqual([]);
+	});
+
 	it('a failing account lookup leaves an explicit-tenant tunnel delivery as before', async () => {
 		await addAccount('acct-a', 't1');
 		const secret = 'tunnel-signing-secret';

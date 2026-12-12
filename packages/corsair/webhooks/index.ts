@@ -244,6 +244,8 @@ export async function processWebhook(
 		hubVerified?: boolean;
 		/** The account row the delivery matched; the handler runs as it. */
 		accountId?: string;
+		/** The delivery named `accountId`: if it is no longer the tenant's, fail rather than pick another. */
+		accountRequired?: boolean;
 	},
 ): Promise<WebhookFilterResult> {
 	const normalizedHeaders = normalizeHeaders(headers);
@@ -315,7 +317,21 @@ export async function processWebhook(
 						.where('id', '=', boundAccountId)
 						.executeTakeFirst()
 				: undefined;
-			if (row?.tenant_id !== explicitTenantId) boundAccountId = undefined;
+			if (row?.tenant_id !== explicitTenantId) {
+				if (options?.accountRequired) {
+					return {
+						plugin: pluginId,
+						action: matched.path.join('.'),
+						body: parsedBody,
+						response: {
+							success: false,
+							error: 'The account this delivery names is not connected',
+							statusCode: 503,
+						},
+					};
+				}
+				boundAccountId = undefined;
+			}
 		}
 		if (explicitTenantId && !boundAccountId && corsair.withTenant) {
 			// Best effort: on a lookup error or no match the client stays unbound.

@@ -347,6 +347,7 @@ async function handleWebhookTunnel(
 		{
 			plugin: payload.plugin,
 			accountId,
+			accountRequired: named.accountId !== undefined,
 			hubVerified: envelopeVerified && payload.hubVerified === true,
 		},
 	);
