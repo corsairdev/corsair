@@ -1,0 +1,205 @@
+---
+title: "Hail API: Call Flows"
+sidebarTitle: "Call Flows"
+description: "Hail API reference for Call Flows: 3 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`callFlows.delete`
+
+Remove the number's call flow. The number is unregistered for inbound calls and loses its voice_agent_id. A number with no flow and no agent returns 204 and is not changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.callFlows.delete({ number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`callFlows.get`
+
+The number's call flow: its steps, arrows, people to ring, layout, settings and version. Send the version back with your next save.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.callFlows.get({ number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  nodes?: {
+    key?: string | null,
+    kind?: string | null,
+    agent_id?: string | null | null,
+    ring_seconds?: number | null | null,
+    answer_check?: string | null | null,
+    targets?: string[] | null,
+    needs_targets?: boolean | null
+  }[] | null,
+  edges?: {
+    from_key?: string | null,
+    to_key?: string | null,
+    kind?: string | null
+  }[] | null,
+  layout?: {
+  } | null,
+  show_caller_number?: boolean | null,
+  recording_enabled?: boolean | null,
+  language?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`callFlows.replace`
+
+Replace the number's whole call flow. Send version as you last read it, or leave it out to create the first flow. A 422 lists every broken rule at once, each with the step's key. Saving registers the number for inbound calls while the flow can answer, and unregisters it when it cannot. The agent of the start -&gt; agent arrow becomes the number's voice_agent_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.callFlows.replace({
+	nodes: [{ key: 'appointment', kind: 'start' }],
+	edges: [{ from_key: 'appointment', to_key: 'appointment', kind: 'next' }],
+	number_id: '31559560-5f99-404d-86c3-e66399e5d83f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+| `nodes` | `object[]` | Yes | The steps of the flow. |
+| `edges` | `object[]` | Yes | The arrows between steps. |
+| `layout` | `object` | No | Where the console draws each step. Hail does not read it. |
+| `show_caller_number` | `boolean` | No | Show the caller's number on the phones that ring, not the Hail number. When the caller's number cannot be shown (a hidden caller, or the number's carrier does not pass it on), the phones show the Hail number. |
+| `recording_enabled` | `boolean` | No | Record the whole call, whatever each agent's own recording choice. The caller and each person who picks up hear a notice first. |
+| `language` | `ar \| bg \| bn \| cs \| da \| de \| el \| en \| es \| fi \| fr \| gu \| he \| hi \| hr \| hu \| id \| it \| ja \| kn \| ko \| mr \| ms \| nl \| no \| pl \| pt \| ro \| ru \| sk \| sv \| ta \| te \| th \| tl \| tr \| uk \| vi \| zh` | No | The language of the lines the flow speaks itself, such as the answer check. |
+| `version` | `number \| null` | No | The version you last read. Hail refuses the save if the flow changed since. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  key: string,
+  kind: start | agent | ring | end,
+  agent_id?: string | null,
+  ring_seconds?: number | null,
+  answer_check?: press_1 | detect | null,
+  targets?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  from_key: string,
+  to_key: string,
+  kind: next | handover | no_answer | failed
+}[]
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  nodes?: {
+    key?: string | null,
+    kind?: string | null,
+    agent_id?: string | null | null,
+    ring_seconds?: number | null | null,
+    answer_check?: string | null | null,
+    targets?: string[] | null,
+    needs_targets?: boolean | null
+  }[] | null,
+  edges?: {
+    from_key?: string | null,
+    to_key?: string | null,
+    kind?: string | null
+  }[] | null,
+  layout?: {
+  } | null,
+  show_caller_number?: boolean | null,
+  recording_enabled?: boolean | null,
+  language?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
