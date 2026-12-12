@@ -81,6 +81,7 @@ await corsair.aimfox.api.lists.createSource({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list_id` | `string` | Yes | — |
+| `leads_group_id` | `string` | No | Required for a drip source. |
 | `type` | `string` | Yes | Source type: `search`, `post`, `event`, `group`, `list`, `crm`, `drip` or `navigator`. |
 | `settings` | `object` | Yes | Targeting settings; the fields depend on `type` (see the rows below). |
 | `name` | `string` | No | Source name, up to 255 characters. Defaults to the type label and a number, for example "Search #2". |
@@ -106,7 +107,7 @@ await corsair.aimfox.api.lists.createSource({
   url?: string,
   filters?: {
   }[],
-  keywords?: {
+  keywords?: string | {
   }[],
   locations?: {
   }[],
@@ -124,10 +125,26 @@ await corsair.aimfox.api.lists.createSource({
   }[],
   network_depths?: string[],
   followers_of?: {
-  },
+  } | null,
   lead_of?: {
   }[],
-  favorite?: boolean
+  favorite?: boolean,
+  origins?: {
+    id: string,
+    name: string
+  }[],
+  labels?: {
+    id: string,
+    name: string
+  }[],
+  interests?: {
+    id: string,
+    name: string
+  }[],
+  education?: {
+    id: string,
+    name: string
+  }[]
 }
 ```
 </Accordion>
@@ -542,10 +559,7 @@ await corsair.aimfox.api.lists.setTargetVariables({
 ```text
 {
   target_urn: string,
-  variables: {
-    first name?: string,
-    company?: string
-  }
+  variables: Record<string, string>
 }[]
 ```
 </Accordion>

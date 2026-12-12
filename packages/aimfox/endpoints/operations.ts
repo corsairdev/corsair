@@ -97,6 +97,14 @@ export function createAimfoxOperation<Id extends AimfoxOperationId>(
 				throw new Error('Aimfox attachments must use an HTTPS LinkedIn URL');
 			}
 		}
+		if (
+			id === 'lists.createSource' &&
+			parsedInput.data.type === 'drip' &&
+			(typeof parsedInput.data.leads_group_id !== 'string' ||
+				!parsedInput.data.leads_group_id.trim())
+		) {
+			throw new Error('A drip source requires leads_group_id');
+		}
 		if (id === 'campaigns.deleteTargets') {
 			const { urns, states, owner, cancel_transitions, keyword } =
 				parsedInput.data;
@@ -107,7 +115,11 @@ export function createAimfoxOperation<Id extends AimfoxOperationId>(
 						value.some(
 							(entry) => typeof entry === 'string' && Boolean(entry.trim()),
 						);
-			if (![urns, states, owner, cancel_transitions, keyword].some(nonempty)) {
+			if (
+				urns !== undefined
+					? !nonempty(urns)
+					: ![states, owner, cancel_transitions, keyword].some(nonempty)
+			) {
 				throw new Error('Supply target URNs or a non-empty campaign filter');
 			}
 		}
@@ -147,9 +159,15 @@ export function createAimfoxOperation<Id extends AimfoxOperationId>(
 			ok: true as const,
 			status: result.status,
 		};
+		const acceptedWrite = aimfoxEndpointMeta[id].riskLevel !== 'read';
+		if (
+			!acceptedWrite &&
+			operation.response === 'json' &&
+			result.output == null
+		)
+			throw new Error(`Aimfox ${id} returned no documented JSON response`);
 		const candidate = result.output ?? ack;
 		const parsedOutput = getAimfoxOutputSchema(id).safeParse(candidate);
-		const acceptedWrite = aimfoxEndpointMeta[id].riskLevel !== 'read';
 		if (!parsedOutput.success && !acceptedWrite) {
 			throw new Error(
 				`Aimfox ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

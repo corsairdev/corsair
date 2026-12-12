@@ -99,8 +99,8 @@ export type AimfoxOperationId = (typeof AIMFOX_OPERATION_IDS)[number];
 export type AimfoxOperationInputs = {
 	'accounts.downloadFile': {
 		account_id: string;
-		/** The LinkedIn URL of the file to fetch, **URL-encoded**. The decoded value must be a valid LinkedIn URL matching `https://(www.)linkedin.com/...`. */
-		url?: string;
+		/** Raw HTTPS LinkedIn attachment URL. The client URL-encodes the query parameter. */
+		url: string;
 	};
 	'accounts.get': {
 		account_id: string;
@@ -139,9 +139,7 @@ export type AimfoxOperationInputs = {
 		/** Return only interactions of these accounts. Each ID must belong to the workspace. Leave it out to include all accounts. */
 		account_ids?: Array<string>;
 		/** Only count interactions of leads that took these A/B branches: `{ "<split step id>": "split_a" }`, or several branches of one step as an array (`["split_a", "split_c"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on… */
-		splits?: {
-			'c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e'?: Array<string>;
-		};
+		splits?: Record<string, string | Array<string>>;
 	};
 	'analytics.listRecentLeads': {
 		/** Return only leads of these accounts. Each ID must belong to the workspace. Leave it out to include all of the workspace's accounts. */
@@ -220,10 +218,7 @@ export type AimfoxOperationInputs = {
 			/** LinkedIn profile URL. Required when `type` is `profile_url`. */
 			profile_url?: string;
 			/** Custom variables for this target as name/value pairs; `{}` when there are none. Names are saved cleaned: trimmed, spaces turned into `_`, every character other than an English letter, digit or `_` removed, then upper-cased, for example `first name` becomes `FIRST_NAME`, `city-name` becomes… */
-			custom_variables: {
-				'first name'?: string;
-				'last name'?: string;
-			};
+			custom_variables: Record<string, string>;
 			/** The part of the profile URL after `/in/`. Required when `type` is `public_identifier`. */
 			public_identifier?: string;
 			/** The profile's LinkedIn URN. Required when `type` is `urn`. */
@@ -297,9 +292,7 @@ export type AimfoxOperationInputs = {
 		/** IDs of LinkedIn accounts in your workspace to count activity for. Defaults to all of the workspace's accounts. An ID from another workspace returns `400`. */
 		account_ids?: Array<string>;
 		/** Only count activity of leads that took these A/B branches: `{ "<split step id>": "split_a" }`, or several branches of one step as an array (`["split_a", "split_c"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each… */
-		splits?: {
-			'c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e'?: string;
-		};
+		splits?: Record<string, string | Array<string>>;
 	};
 	'campaigns.getTargetVariables': {
 		campaign_id: string;
@@ -359,9 +352,7 @@ export type AimfoxOperationInputs = {
 			/** URN of a target in the campaign's list. */
 			target_urn: string;
 			/** Variable names and values. They're merged into the target's existing variables, overwriting values with the same name. Names are saved cleaned: trimmed, spaces turned into `_`, every character other than an English letter, digit or `_` removed, then upper-cased, for example `first name` becomes… */
-			variables: {
-				CUSTOM_MESSAGE?: string;
-			};
+			variables: Record<string, string>;
 		}>;
 	};
 	'campaigns.update': {
@@ -562,6 +553,8 @@ export type AimfoxOperationInputs = {
 	};
 	'lists.createSource': {
 		list_id: string;
+		/** Required for a drip source. */
+		leads_group_id?: string;
 		/** Source type: `search`, `post`, `event`, `group`, `list`, `crm`, `drip` or `navigator`. */
 		type: string;
 		/** Targeting settings; the fields depend on `type` (see the rows below). */
@@ -589,29 +582,49 @@ export type AimfoxOperationInputs = {
 			/** `navigator`: Sales Navigator filters, each with `type`, `values` and optional `selectedSubFilter`. */
 			filters?: Array<Record<string, AimfoxJsonValue>>;
 			/** `search`: keyword filters, each with `text` (required), `type` (`general`, `title`, `company` or `school`) and `modifier` (`excluded`, `required`, `optional` or `raw`). For `navigator` and `drip` it is a plain keyword string instead. */
-			keywords?: Array<Record<string, AimfoxJsonValue>>;
-			/** `search`: locations, each with `name` and `urn`. */
+			keywords?: string | Array<Record<string, AimfoxJsonValue>>;
+			/** `search`: locations, each with `name` and `urn`. Drip sources use id and name pairs. */
 			locations?: Array<Record<string, AimfoxJsonValue>>;
-			/** `search`: current companies, each with `name`, `urn`, `logo_url` and `description`. */
+			/** `search`: current companies, each with `name`, `urn`, `logo_url` and `description`. Drip sources use id and name pairs. */
 			current_companies?: Array<Record<string, AimfoxJsonValue>>;
-			/** `search`: past companies, same shape as `current_companies`. */
+			/** `search`: past companies, same shape as `current_companies`. Drip sources use id and name pairs. */
 			past_companies?: Array<Record<string, AimfoxJsonValue>>;
 			/** `search`: schools, same shape as `current_companies`. */
 			schools?: Array<Record<string, AimfoxJsonValue>>;
 			/** `search`: industries, each with `name` and `urn`. */
 			industries?: Array<Record<string, AimfoxJsonValue>>;
-			/** `search`: skills, each with `name` and `urn`. */
+			/** `search`: skills, each with `name` and `urn`. Drip sources use id and name pairs. */
 			skills?: Array<Record<string, AimfoxJsonValue>>;
-			/** `search`: profile languages, each with `name` and `urn`. */
+			/** `search`: profile languages, each with `name` and `urn`. Drip sources use id and name pairs. */
 			languages?: Array<Record<string, AimfoxJsonValue>>;
 			/** `search`: connection degrees to include: `F` (1st), `S` (2nd), `O` (3rd and beyond). */
 			network_depths?: Array<string>;
 			/** `search`: a LinkedIn profile whose followers to collect (`id`, `full_name`, `public_identifier`, `urn` and so on), or `null`. */
-			followers_of?: Record<string, AimfoxJsonValue>;
+			followers_of?: Record<string, AimfoxJsonValue> | null;
 			/** `drip`: accounts whose leads to collect, each with `id` and `name`. Required for `drip`. */
 			lead_of?: Array<Record<string, AimfoxJsonValue>>;
 			/** `drip`: `true` collects only leads marked as favorite. `drip` also accepts the filters `origins`, `current_companies`, `past_companies`, `locations`, `labels`, `interests`, `skills`, `education` and `languages`, each an array of objects with `id` and `name`. */
 			favorite?: boolean;
+			/** Drip source origins filters. */
+			origins?: Array<{
+				id: string;
+				name: string;
+			}>;
+			/** Drip source labels filters. */
+			labels?: Array<{
+				id: string;
+				name: string;
+			}>;
+			/** Drip source interests filters. */
+			interests?: Array<{
+				id: string;
+				name: string;
+			}>;
+			/** Drip source education filters. */
+			education?: Array<{
+				id: string;
+				name: string;
+			}>;
 		};
 		/** Source name, up to 255 characters. Defaults to the type label and a number, for example "Search #2". */
 		name?: string;
@@ -675,10 +688,7 @@ export type AimfoxOperationInputs = {
 			/** LinkedIn URN of the lead. */
 			target_urn: string;
 			/** Variable names mapped to their values for this lead, for example `{ "company": "Brightlane d.o.o." }`. Names are stored cleaned and upper-cased: `first name` becomes `FIRST_NAME`. */
-			variables: {
-				'first name'?: string;
-				company?: string;
-			};
+			variables: Record<string, string>;
 		}>;
 	};
 	'lists.update': {
@@ -1452,9 +1462,7 @@ export type AimfoxOperationOutputs = {
 			state?: string | null;
 			owner?: AimfoxJsonValue | null;
 			flow_version_id?: string | null;
-			splits?: {
-				'c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e'?: string | null;
-			} | null;
+			splits?: Record<string, string> | null;
 			company?: string | null;
 			premium?: boolean | null;
 			custom_variables?: Record<string, AimfoxJsonValue> | null;

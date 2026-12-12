@@ -360,3 +360,106 @@ it('looks up stored API keys ahead of default options', async () => {
 		builder({ tenantId: 'named', keys: empty }, 'endpoint'),
 	).rejects.toThrow();
 });
+
+it('sends arbitrary custom-variable names and split IDs through the documented wire maps', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ status: 'ok' }))
+		.mockResolvedValueOnce(reply({ status: 'ok' }));
+	const splits = { 'campaign-step-a': ['A', 'B'], 'campaign-step-b': 'A' };
+	const variables = [
+		{
+			target_urn: 'urn:li:fsd_profile:test',
+			variables: { 'city-name': 'Example' },
+		},
+	];
+	await configured.aimfox.api.campaigns.getMetrics({
+		campaign_id: campaignId,
+		splits,
+	});
+	await configured.aimfox.api.campaigns.setTargetVariables({
+		campaign_id: campaignId,
+		custom_variables: variables,
+	});
+	expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).toEqual({
+		splits,
+	});
+	expect(JSON.parse(String(transport.mock.calls[1]?.[1]?.body))).toEqual({
+		custom_variables: variables,
+	});
+});
+
+it('accepts drip filter settings and requires the lead group before sending', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ status: 'ok' }));
+	const args = {
+		list_id: campaignId,
+		type: 'drip',
+		settings: {
+			keywords: 'engineer',
+			labels: [{ id: 'label', name: 'Qualified' }],
+			origins: [{ id: 'origin', name: 'Search' }],
+			followers_of: null,
+		},
+	};
+	await expect(configured.aimfox.api.lists.createSource(args)).rejects.toThrow(
+		'requires leads_group_id',
+	);
+	await configured.aimfox.api.lists.createSource({
+		...args,
+		leads_group_id: 'group-example',
+	});
+	expect(transport).toHaveBeenCalledTimes(1);
+	expect(
+		new URL(String(transport.mock.calls[0]?.[0])).searchParams.get(
+			'leads_group_id',
+		),
+	).toBe('group-example');
+	expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).toEqual({
+		type: args.type,
+		settings: args.settings,
+	});
+});
+
+it('passes long message templates and masks short customer values in errors', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ status: 'ok' }))
+		.mockResolvedValueOnce(
+			reply(
+				{
+					status: 'fail',
+					error: { status: 400, message: 'Invalid name: Li' },
+				},
+				400,
+			),
+		);
+	const message = 'Example message. '.repeat(25);
+	await configured.aimfox.api.templates.create({
+		type: 'MESSAGE_TEMPLATE',
+		name: 'Sample',
+		message,
+	});
+	expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).toMatchObject({
+		message,
+	});
+	await expect(
+		configured.aimfox.api.campaigns.create({
+			name: 'Li',
+			account_ids: ['account-example'],
+		}),
+	).rejects.toThrow('Invalid name: [REDACTED]');
+});
+
+it('rejects an empty explicit URN selector even when a filter is supplied', async () => {
+	const transport = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		configured.aimfox.api.campaigns.deleteTargets({
+			campaign_id: campaignId,
+			urns: [],
+			keyword: 'test',
+		}),
+	).rejects.toThrow(/urns/i);
+	expect(transport).not.toHaveBeenCalled();
+});

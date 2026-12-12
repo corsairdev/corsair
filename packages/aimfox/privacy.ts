@@ -59,12 +59,15 @@ function sentValues(id: string, request: AimfoxRequest) {
 		depth: number,
 	) {
 		if (depth > 24) return;
+		if (typeof value === 'number' && credential) {
+			secrets.add(String(value));
+			return;
+		}
 		const variants = schemaVariants(schema);
 		if (typeof value === 'string') {
 			if (!value) return;
 			if (credential) secrets.add(value);
 			else if (
-				value.length >= 3 &&
 				HAS_TEXT.test(value) &&
 				!variants.some(
 					(item) =>
@@ -184,6 +187,7 @@ export function vendorError(
 	const scrub = diagnosticScrubber(key, id, request);
 	const text = (value: unknown) =>
 		typeof value === 'string' &&
+		value.length <= 16_384 &&
 		value.trim() &&
 		!value.trimStart().startsWith('<')
 			? scrub(value).slice(0, 1000)
@@ -236,6 +240,13 @@ export function safeOutput(
 	depth = 0,
 ): unknown {
 	if (depth > 64) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		[key, otherSecret].some(
+			(secret) => secret && String(value).includes(secret),
+		)
+	)
+		return REDACTED;
 	if (typeof value === 'string') {
 		let result = value.replace(SECRET_LINK, REDACTED);
 		result = result.replace(

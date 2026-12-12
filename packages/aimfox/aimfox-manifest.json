@@ -20,11 +20,11 @@
           },
           "url": {
             "type": "string",
-            "description": "The LinkedIn URL of the file to fetch, **URL-encoded**. The decoded value must be a valid LinkedIn URL matching `https://(www.)linkedin.com/...`.",
+            "description": "Raw HTTPS LinkedIn attachment URL. The client URL-encodes the query parameter.",
             "x-corsair-in": "query"
           }
         },
-        "required": ["account_id"]
+        "required": ["account_id", "url"]
       }
     },
     {
@@ -493,15 +493,20 @@
           },
           "splits": {
             "type": "object",
-            "properties": {
-              "c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e": {
-                "type": "array",
-                "items": {
+            "description": "Only count interactions of leads that took these A/B branches: `{ \"<split step id>\": \"split_a\" }`, or several branches of one step as an array (`[\"split_a\", \"split_c\"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on.",
+            "additionalProperties": {
+              "anyOf": [
+                {
                   "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
-              }
-            },
-            "description": "Only count interactions of leads that took these A/B branches: `{ \"<split step id>\": \"split_a\" }`, or several branches of one step as an array (`[\"split_a\", \"split_c\"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on."
+              ]
+            }
           }
         }
       },
@@ -1233,7 +1238,7 @@
           },
           "size": {
             "type": "string",
-            "description": "Companies per page, 1–1000. Defaults to `20`.",
+            "description": "Companies per page, 1\u20131000. Defaults to `20`.",
             "x-corsair-in": "query"
           }
         }
@@ -1570,15 +1575,10 @@
                 },
                 "custom_variables": {
                   "type": "object",
-                  "properties": {
-                    "first name": {
-                      "type": "string"
-                    },
-                    "last name": {
-                      "type": "string"
-                    }
-                  },
-                  "description": "Custom variables for this target as name/value pairs; `{}` when there are none. Names are saved cleaned: trimmed, spaces turned into `_`, every character other than an English letter, digit or `_` removed, then upper-cased, for example `first name` becomes `FIRST_NAME`, `city-name` becomes `CITYNAME` and `café city` becomes `CAF_CITY`. Use the saved name in messages as `{{CUSTOM.FIRST_NAME}}`. A name can be at most 255 characters after cleaning. A name that is empty after cleaning is rejected with 400 `VariableNameEmpty`. If two names clean to the same name, only the last one's value is kept."
+                  "description": "Custom variables for this target as name/value pairs; `{}` when there are none. Names are saved cleaned: trimmed, spaces turned into `_`, every character other than an English letter, digit or `_` removed, then upper-cased, for example `first name` becomes `FIRST_NAME`, `city-name` becomes `CITYNAME` and `caf\u00e9 city` becomes `CAF_CITY`. Use the saved name in messages as `{{CUSTOM.FIRST_NAME}}`. A name can be at most 255 characters after cleaning. A name that is empty after cleaning is rejected with 400 `VariableNameEmpty`. If two names clean to the same name, only the last one's value is kept.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
                 },
                 "public_identifier": {
                   "description": "The part of the profile URL after `/in/`. Required when `type` is `public_identifier`.",
@@ -1715,7 +1715,7 @@
             "description": "IDs of the LinkedIn accounts that run the campaign. Targets are spread across them. An ID that isn't an account of your workspace returns `400` `account_id does not belong to workspace`, and no campaign is created."
           },
           "outreach_type": {
-            "description": "*Ignored.* Was how the campaign engages its targets — see below.",
+            "description": "*Ignored.* Was how the campaign engages its targets \u2014 see below.",
             "type": "string"
           },
           "list_id": {
@@ -2656,12 +2656,20 @@
           },
           "splits": {
             "type": "object",
-            "properties": {
-              "c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e": {
-                "type": "string"
-              }
-            },
-            "description": "Only count activity of leads that took these A/B branches: `{ \"<split step id>\": \"split_a\" }`, or several branches of one step as an array (`[\"split_a\", \"split_c\"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on."
+            "description": "Only count activity of leads that took these A/B branches: `{ \"<split step id>\": \"split_a\" }`, or several branches of one step as an array (`[\"split_a\", \"split_c\"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on.",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
           }
         },
         "required": ["campaign_id"]
@@ -2836,7 +2844,7 @@
         "properties": {
           "outreach_type": {
             "type": "string",
-            "description": "Ignored — no longer filters (flow builder).",
+            "description": "Ignored \u2014 no longer filters (flow builder).",
             "x-corsair-in": "query"
           },
           "account_ids": {
@@ -3153,7 +3161,7 @@
           },
           "size": {
             "type": "string",
-            "description": "Targets per page, 1–100. Defaults to `20`.",
+            "description": "Targets per page, 1\u2013100. Defaults to `20`.",
             "x-corsair-in": "query"
           },
           "states": {
@@ -3274,10 +3282,8 @@
                 },
                 "splits": {
                   "type": "object",
-                  "properties": {
-                    "c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e": {
-                      "type": "string"
-                    }
+                  "additionalProperties": {
+                    "type": "string"
                   }
                 },
                 "company": {
@@ -3364,12 +3370,10 @@
                 },
                 "variables": {
                   "type": "object",
-                  "properties": {
-                    "CUSTOM_MESSAGE": {
-                      "type": "string"
-                    }
-                  },
-                  "description": "Variable names and values. They're merged into the target's existing variables, overwriting values with the same name. Names are saved cleaned: trimmed, spaces turned into `_`, every character other than an English letter, digit or `_` removed, then upper-cased, for example `first name` becomes `FIRST_NAME`, `city-name` becomes `CITYNAME` and `café city` becomes `CAF_CITY`. Use the saved name in messages as `{{CUSTOM.FIRST_NAME}}`. A name can be at most 255 characters after cleaning. A name that is empty after cleaning is rejected with 400 `VariableNameEmpty`. If two names clean to the same name, only the last one's value is kept."
+                  "description": "Variable names and values. They're merged into the target's existing variables, overwriting values with the same name. Names are saved cleaned: trimmed, spaces turned into `_`, every character other than an English letter, digit or `_` removed, then upper-cased, for example `first name` becomes `FIRST_NAME`, `city-name` becomes `CITYNAME` and `caf\u00e9 city` becomes `CAF_CITY`. Use the saved name in messages as `{{CUSTOM.FIRST_NAME}}`. A name can be at most 255 characters after cleaning. A name that is empty after cleaning is rejected with 400 `VariableNameEmpty`. If two names clean to the same name, only the last one's value is kept.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
                 }
               },
               "required": ["target_urn", "variables"]
@@ -3459,11 +3463,11 @@
             }
           },
           "inmail_optimization": {
-            "description": "*Ignored* — no longer has any effect.",
+            "description": "*Ignored* \u2014 no longer has any effect.",
             "type": "boolean"
           },
           "no_pfp": {
-            "description": "*Ignored* — no longer has any effect.",
+            "description": "*Ignored* \u2014 no longer has any effect.",
             "type": "boolean"
           }
         },
@@ -5300,6 +5304,11 @@
             "type": "string",
             "x-corsair-in": "path"
           },
+          "leads_group_id": {
+            "type": "string",
+            "description": "Required for a drip source.",
+            "x-corsair-in": "query"
+          },
           "type": {
             "type": "string",
             "description": "Source type: `search`, `post`, `event`, `group`, `list`, `crm`, `drip` or `navigator`."
@@ -5363,15 +5372,23 @@
                 }
               },
               "keywords": {
-                "description": "`search`: keyword filters, each with `text` (required), `type` (`general`, `title`, `company` or `school`) and `modifier` (`excluded`, `required`, `optional` or `raw`). For `navigator` and `drip` it is a plain keyword string instead.",
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {}
-                }
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "description": "`search`: keyword filters, each with `text` (required), `type` (`general`, `title`, `company` or `school`) and `modifier` (`excluded`, `required`, `optional` or `raw`). For `navigator` and `drip` it is a plain keyword string instead.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {}
+                    }
+                  }
+                ],
+                "description": "`search`: keyword filters, each with `text` (required), `type` (`general`, `title`, `company` or `school`) and `modifier` (`excluded`, `required`, `optional` or `raw`). For `navigator` and `drip` it is a plain keyword string instead."
               },
               "locations": {
-                "description": "`search`: locations, each with `name` and `urn`.",
+                "description": "`search`: locations, each with `name` and `urn`. Drip sources use id and name pairs.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -5379,7 +5396,7 @@
                 }
               },
               "current_companies": {
-                "description": "`search`: current companies, each with `name`, `urn`, `logo_url` and `description`.",
+                "description": "`search`: current companies, each with `name`, `urn`, `logo_url` and `description`. Drip sources use id and name pairs.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -5387,7 +5404,7 @@
                 }
               },
               "past_companies": {
-                "description": "`search`: past companies, same shape as `current_companies`.",
+                "description": "`search`: past companies, same shape as `current_companies`. Drip sources use id and name pairs.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -5411,7 +5428,7 @@
                 }
               },
               "skills": {
-                "description": "`search`: skills, each with `name` and `urn`.",
+                "description": "`search`: skills, each with `name` and `urn`. Drip sources use id and name pairs.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -5419,7 +5436,7 @@
                 }
               },
               "languages": {
-                "description": "`search`: profile languages, each with `name` and `urn`.",
+                "description": "`search`: profile languages, each with `name` and `urn`. Drip sources use id and name pairs.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -5436,7 +5453,8 @@
               "followers_of": {
                 "description": "`search`: a LinkedIn profile whose followers to collect (`id`, `full_name`, `public_identifier`, `urn` and so on), or `null`.",
                 "type": "object",
-                "properties": {}
+                "properties": {},
+                "nullable": true
               },
               "lead_of": {
                 "description": "`drip`: accounts whose leads to collect, each with `id` and `name`. Required for `drip`.",
@@ -5449,6 +5467,74 @@
               "favorite": {
                 "description": "`drip`: `true` collects only leads marked as favorite. `drip` also accepts the filters `origins`, `current_companies`, `past_companies`, `locations`, `labels`, `interests`, `skills`, `education` and `languages`, each an array of objects with `id` and `name`.",
                 "type": "boolean"
+              },
+              "origins": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"],
+                  "additionalProperties": true
+                },
+                "description": "Drip source origins filters."
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"],
+                  "additionalProperties": true
+                },
+                "description": "Drip source labels filters."
+              },
+              "interests": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"],
+                  "additionalProperties": true
+                },
+                "description": "Drip source interests filters."
+              },
+              "education": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"],
+                  "additionalProperties": true
+                },
+                "description": "Drip source education filters."
               }
             },
             "description": "Targeting settings; the fields depend on `type` (see the rows below)."
@@ -6129,15 +6215,10 @@
                 },
                 "variables": {
                   "type": "object",
-                  "properties": {
-                    "first name": {
-                      "type": "string"
-                    },
-                    "company": {
-                      "type": "string"
-                    }
-                  },
-                  "description": "Variable names mapped to their values for this lead, for example `{ \"company\": \"Brightlane d.o.o.\" }`. Names are stored cleaned and upper-cased: `first name` becomes `FIRST_NAME`."
+                  "description": "Variable names mapped to their values for this lead, for example `{ \"company\": \"Brightlane d.o.o.\" }`. Names are stored cleaned and upper-cased: `first name` becomes `FIRST_NAME`.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
                 }
               },
               "required": ["target_urn", "variables"]
@@ -6695,7 +6776,7 @@
           },
           "emoji": {
             "type": "string",
-            "description": "The emoji to react with, e.g. `👍`."
+            "description": "The emoji to react with, e.g. `\ud83d\udc4d`."
           },
           "unreact": {
             "type": "boolean",
@@ -7053,8 +7134,7 @@
           },
           "message": {
             "type": "string",
-            "description": "The message text. Can use template variables, e.g. `{{LINKEDIN.FIRST_NAME}}`. Required when `type` is `MESSAGE_TEMPLATE`, `NOTE_TEMPLATE` or `INMAIL_TEMPLATE`; ignored for `VOICE_TEMPLATE`. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`.",
-            "maxLength": 300
+            "description": "The message text. Can use template variables, e.g. `{{LINKEDIN.FIRST_NAME}}`. Required when `type` is `MESSAGE_TEMPLATE`, `NOTE_TEMPLATE` or `INMAIL_TEMPLATE`; ignored for `VOICE_TEMPLATE`. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`."
           },
           "subject": {
             "description": "InMail subject line. Required when `type` is `INMAIL_TEMPLATE`; ignored otherwise.",
@@ -7303,8 +7383,7 @@
           },
           "message": {
             "type": "string",
-            "description": "New message text. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`.",
-            "maxLength": 300
+            "description": "New message text. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`."
           },
           "subject": {
             "description": "New InMail subject line.",
