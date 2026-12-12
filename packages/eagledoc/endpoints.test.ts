@@ -279,3 +279,23 @@ it('redacts digit-only and punctuation-only credentials and ignores empty values
 		).message,
 	).toBe('Invalid credential [REDACTED] or [REDACTED].');
 });
+
+it('returns structured invoice fields and the text lines from each page', async () => {
+	reply(200, {
+		docType: 'Invoice',
+		general: {
+			ShopName: { value: 'Example Company', page: 1, confidence: 0.9 },
+		},
+		productItems: [{ ProductName: { value: 'Paper', page: 1 } }],
+		fullText: [['Use ?code=example in the sample query'], ['Second page']],
+	});
+	await expect(
+		endpointFor('invoices.extractBase64')(ctx(), {
+			base64: 'dGVzdA==',
+			fullText: true,
+		}),
+	).resolves.toMatchObject({
+		general: { ShopName: { value: 'Example Company' } },
+		fullText: [['Use ?code=example in the sample query'], ['Second page']],
+	});
+});

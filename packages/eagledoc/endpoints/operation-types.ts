@@ -74,6 +74,8 @@ export type EagleDocOperationInputs = {
 	};
 	'businessUsage.listRequests': {
 		businessId: string;
+		/** Return requests for one client within the selected business. */
+		subBusinessId?: string;
 	};
 	'businesses.list': Record<string, never>;
 	'clients.create': {
@@ -500,20 +502,188 @@ export type EagleDocOperationOutputs = {
 	};
 	'finance.extract': {
 		docType?: string | null;
-		structuredData?: Record<string, EagleDocJsonValue> | null;
-		fullText?: Array<string> | null;
+		fullText?: Array<Array<string>> | null;
 		messages?: Array<string> | null;
+		general?: Record<
+			string,
+			{
+				value?: EagleDocJsonValue | null;
+				page?: number | null;
+				confidence?: number | null;
+				polygon?: EagleDocJsonValue | null;
+			}
+		> | null;
+		productItems?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		taxes?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		payments?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		paymentBanks?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		languages?: Array<string> | null;
+		mainLanguage?: string | null;
+		fileHash?: string | null;
+		numberOfPages?: number | null;
 	};
 	'invoices.extract': {
 		docType?: string | null;
-		structuredData?: Record<string, EagleDocJsonValue> | null;
-		fullText?: Array<string> | null;
+		fullText?: Array<Array<string>> | null;
 		messages?: Array<string> | null;
+		general?: Record<
+			string,
+			{
+				value?: EagleDocJsonValue | null;
+				page?: number | null;
+				confidence?: number | null;
+				polygon?: EagleDocJsonValue | null;
+			}
+		> | null;
+		productItems?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		taxes?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		payments?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		paymentBanks?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		languages?: Array<string> | null;
+		mainLanguage?: string | null;
+		fileHash?: string | null;
+		numberOfPages?: number | null;
 	};
 	'invoices.extractBase64': {
 		docType?: string | null;
-		structuredData?: Record<string, EagleDocJsonValue> | null;
-		fullText?: Array<string> | null;
+		fullText?: Array<Array<string>> | null;
+		general?: Record<
+			string,
+			{
+				value?: EagleDocJsonValue | null;
+				page?: number | null;
+				confidence?: number | null;
+				polygon?: EagleDocJsonValue | null;
+			}
+		> | null;
+		productItems?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		taxes?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		payments?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		paymentBanks?: Array<
+			Record<
+				string,
+				{
+					value?: EagleDocJsonValue | null;
+					page?: number | null;
+					confidence?: number | null;
+					polygon?: EagleDocJsonValue | null;
+				}
+			>
+		> | null;
+		languages?: Array<string> | null;
+		mainLanguage?: string | null;
+		fileHash?: string | null;
+		numberOfPages?: number | null;
 	};
 	'learning.addInstructions': {
 		message?: string | null;
@@ -981,9 +1151,10 @@ export type EagleDocOperationOutputs = {
 	'tasks.delete': {
 		message?: string | null;
 		messageCode?: number | null;
+		ok?: boolean | null;
+		status?: number | null;
 	};
 	'tasks.get': {
-		taskId?: string | null;
 		createdTime?: string | null;
 		finishedTime?: string | null;
 		numberOfFiles?: number | null;
@@ -993,9 +1164,10 @@ export type EagleDocOperationOutputs = {
 		queryParams?: Record<string, EagleDocJsonValue> | null;
 		messages?: Array<string> | null;
 		status?: string | null;
+		/** Eagle Doc task ID. Supply this value as taskId to poll or delete the task. */
+		id?: string | null;
 	};
 	'tasks.startDocuments': {
-		taskId?: string | null;
 		createdTime?: string | null;
 		finishedTime?: string | null;
 		numberOfFiles?: number | null;
@@ -1005,9 +1177,10 @@ export type EagleDocOperationOutputs = {
 		queryParams?: Record<string, EagleDocJsonValue> | null;
 		messages?: Array<string> | null;
 		status?: string | null;
+		/** Eagle Doc task ID. Supply this value as taskId to poll or delete the task. */
+		id?: string | null;
 	};
 	'tasks.startFinance': {
-		taskId?: string | null;
 		createdTime?: string | null;
 		finishedTime?: string | null;
 		numberOfFiles?: number | null;
@@ -1017,6 +1190,8 @@ export type EagleDocOperationOutputs = {
 		queryParams?: Record<string, EagleDocJsonValue> | null;
 		messages?: Array<string> | null;
 		status?: string | null;
+		/** Eagle Doc task ID. Supply this value as taskId to poll or delete the task. */
+		id?: string | null;
 	};
 	'usage.getCurrent': {
 		currentMonth?: string | null;

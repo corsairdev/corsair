@@ -38,7 +38,7 @@ function retryAfterMs(header: string | null): number | undefined {
 }
 
 async function readBody(response: Response): Promise<unknown> {
-	const text = await response.text().catch(() => '');
+	const text = await response.text();
 	if (!text.trim()) return undefined;
 	try {
 		return JSON.parse(text);
@@ -112,7 +112,12 @@ export async function makeEagleDocRequest(
 			waited += wait;
 			continue;
 		}
-		const body = await readBody(response);
+		let body: unknown;
+		try {
+			body = await readBody(response);
+		} catch {
+			if (response.ok) throw new Error('Eagle Doc response could not be read.');
+		}
 
 		if (response.ok) {
 			return {

@@ -1,7 +1,7 @@
 const REDACTED = '[REDACTED]';
 const HAS_TEXT = /[\p{L}\p{N}]/u;
 const SECRET_FIELD =
-	/^(?:password|pin|otp|authorization|headers|integration_accounts|payment_method|payment_method_details|card_number|cvc|cvv|routing_number|account_number|iban|aba|bsb|sort_code|swift_bic|bic_swift|bank_account_number|tax_id|national_id|bban|identity_number|identification_value|passport_number|registration_number|tax_number|dob|ssn|http_response|upload_url|download_url|eagledoc-signature)$|(?:^|_)(?:secret|token|password|api_key|private_key)(?:_|$)|(?:Secret|Token|Password|ApiKey|PrivateKey)$/i;
+	/^(?:password|pin|otp|authorization|headers|integration_accounts|payment_method|payment_method_details|paymentcardnumber|cardnumber|card_number|cvc|cvv|routing_number|account_number|iban|aba|bsb|sort_code|swift_bic|bic_swift|bank_account_number|tax_id|national_id|bban|identity_number|identification_value|passport_number|registration_number|tax_number|dob|ssn|http_response|upload_url|download_url|eagledoc-signature)$|(?:^|_)(?:secret|token|password|api_key|private_key)(?:_|$)|(?:Secret|Token|Password|ApiKey|PrivateKey)$/i;
 const PAYMENT_SECRET =
 	/\b(?:pi|seti)_[A-Za-z0-9]+_secret_[A-Za-z0-9]+\b|\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]+\b/g;
 const SIGNED_QUERY =
@@ -67,7 +67,7 @@ function redactReason(
 	const vendor = matches(text, VENDOR);
 	const data = [...matches(text, EMAIL), ...matches(text, PHONE)];
 	for (const value of accountId ? [...sent, accountId] : sent) {
-		if (value.length < 3 || !HAS_TEXT.test(value)) continue;
+		if (!HAS_TEXT.test(value)) continue;
 		for (const variant of wireVariants(value))
 			markValue(text, variant, data, variant.length < 6);
 	}
@@ -144,7 +144,10 @@ export function collectEagleDocInput(
 	if (typeof value === 'string') {
 		if (SECRET_FIELD.test(field)) {
 			if (value) secrets.add(value);
-		} else if (value.length >= 3 && HAS_TEXT.test(value)) {
+		} else if (
+			HAS_TEXT.test(value) &&
+			(value.length >= 3 || /name/i.test(field))
+		) {
 			sent.add(value);
 		}
 		if (field.endsWith('_url')) {
@@ -175,7 +178,12 @@ export function protectEagleDocOutput(
 		for (const secret of secrets)
 			if (secret.length >= 6 || value === secret)
 				markValue(value, secret, spans);
-		return SIGNED_QUERY.test(value) ? REDACTED : mask(value, spans);
+		const url = URL.parse(value);
+		return url &&
+			['http:', 'https:'].includes(url.protocol) &&
+			SIGNED_QUERY.test(value)
+			? REDACTED
+			: mask(value, spans);
 	}
 	if (Array.isArray(value))
 		return value.map((item) => protectEagleDocOutput(item, secrets));
