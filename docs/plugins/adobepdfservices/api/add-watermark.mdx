@@ -1,0 +1,179 @@
+---
+title: "Adobe PDF Services API: Add Watermark"
+sidebarTitle: "Add Watermark"
+description: "Adobe PDF Services API reference for Add Watermark: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`addWatermark.getStatus`
+
+Read the add watermark job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.addWatermark.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`addWatermark.submit`
+
+Add Watermark in PDF Document. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.addWatermark.submit({
+	job: {
+		inputDocumentAssetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		watermarkDocumentAssetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		pageRanges: [{ start: 3, end: 7 }, { start: 9, end: 15 }],
+		appearance: { appearOnForeground: true, opacity: 50 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  inputDocumentAssetID: string,
+  watermarkDocumentAssetID: string,
+  pageRanges?: {
+    start?: number,
+    end?: number
+  }[],
+  appearance?: {
+    appearOnForeground?: boolean,
+    opacity?: number
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  inputs: {
+    document: {
+      uri: string,
+      storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+    },
+    watermarkDocument: {
+      uri: string,
+      storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+    }
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params?: {
+    pageRanges?: {
+      start?: number,
+      end?: number
+    }[],
+    appearance?: {
+      appearOnForeground?: boolean,
+      opacity?: number
+    }
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobID: string,
+  status: number
+} | {
+  status: number,
+  responseUnrecognized: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

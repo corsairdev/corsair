@@ -1,0 +1,2017 @@
+{
+  "id": "ordinal",
+  "displayName": "Ordinal",
+  "description": "Manage Ordinal posts, ideas, approvals, and team publishing workflows.",
+  "npmPackageName": "@corsair-dev/ordinal",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 70,
+    "webhooks": 24,
+    "db": 0
+  },
+  "docsUrl": "https://docs.tryordinal.com/api",
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "workspace_id",
+        "webhook_secrets"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "ordinal.api.amplifyEngagers.list",
+      "shortPath": "amplifyEngagers.list",
+      "description": "List people who completed likes, comments, reposts, or posts on a published Amplify link, with links to each action and stats for reposts and posts. Returns 400 for a link that is not published yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "Like | Comment | Repost | Post"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ engagers?: { actions?: any[] | null, person?: { headline?: any | null, linkedInProfileUrl?: any | null, name?: any | null, profileImageUrl?: any | null } | null }[] | null, nextCursor?: any | null, hasMore?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.amplifyLinks.downloadAsset",
+      "shortPath": "amplifyLinks.downloadAsset",
+      "description": "Download one media asset attached to an Amplify link. Use the asset ID from amplifyLinks.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.amplifyLinks.get",
+      "shortPath": "amplifyLinks.get",
+      "description": "Get an Amplify link with its actions, target posts, variant copy, and media IDs. Use amplifyLinks.downloadAsset to retrieve media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, title?: string | null, state?: string | null, publishedAt?: string | null, endAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, labels?: { id?: string | null, name?: string | null }[] | null, shortLink?: string | null, actionCount?: number | null, actions?: { actionType?: string | null, allowComment?: boolean | null, allowLike?: boolean | null, allowRepost?: boolean | null, id?: string | null, targetPost?: { linkedInContent?: any | null, linkedInUrl?: any | null, ordinalPostId?: any | null } | null, variants?: any[] | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.amplifyLinks.list",
+      "shortPath": "amplifyLinks.list",
+      "description": "List Amplify links in the workspace, newest first. Returns summaries; get a link by ID for its actions, post copy, and media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdById",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ amplifyLinks?: { actionCount?: number | null, createdAt?: string | null, createdBy?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null, endAt?: string | null, id?: string | null, labels?: any[] | null, publishedAt?: string | null, shortLink?: string | null, state?: string | null, title?: string | null }[] | null, nextCursor?: any | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.analytics.getCpm",
+      "shortPath": "analytics.getCpm",
+      "description": "Retrieve the current CPM (Cost Per Mille) values used for EMV (Earned Media Value) calculations across all platforms. CPM values represent the cost per 1,000 impressions for each social media platform.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ linkedIn?: number | null, x?: number | null, instagram?: number | null, facebook?: number | null, threads?: number | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.analytics.updateCpm",
+      "shortPath": "analytics.updateCpm",
+      "description": "Update the CPM (Cost Per Mille) values used for EMV (Earned Media Value) calculations. You can update one or more platform CPM values in a single request. Only provide the platforms you want to update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ linkedIn?: number, x?: number, instagram?: number, facebook?: number, threads?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ linkedIn?: number | null, x?: number | null, instagram?: number | null, facebook?: number | null, threads?: number | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.approvals.create",
+      "shortPath": "approvals.create",
+      "description": "Create one or more approval requests for a post",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ postId: string, approvals: { userId: string, message?: string, dueDate?: string, isBlocking?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdApprovals?: { approvedAt?: string | null, createdAt?: string | null, dueDate?: string | null, id?: string | null, isBlocking?: boolean | null, message?: string | null, requestedBy?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null, status?: string | null, user?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null, existingApprovals?: { approvedAt?: string | null, createdAt?: string | null, dueDate?: string | null, id?: string | null, isBlocking?: boolean | null, message?: string | null, requestedBy?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null, status?: string | null, user?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.approvals.delete",
+      "shortPath": "approvals.delete",
+      "description": "Delete an approval request",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deletedApproval?: { id?: string | null, status?: string | null, isBlocking?: boolean | null, message?: string | null, dueDate?: string | null, approvedAt?: string | null, createdAt?: string | null, user?: { id?: string | null, firstName?: string | null, lastName?: string | null, createdAt?: string | null } | null, requestedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null, createdAt?: string | null } | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.approvals.list",
+      "shortPath": "approvals.list",
+      "description": "List all approval requests across the workspace in one paginated stream. Use for incremental sync by external integrations instead of polling each post individually. Supports keyset pagination and filters by status, post, approver, requester, and date range. Approvals on archived posts are included; filter client-side with post.archivedAt. Soft-deleted approvals are omitted from results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdAt | updatedAt"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "updatedAtMin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedAtMax",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtMin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtMax",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "postIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "approverIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "requestedByIds",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ approvals?: { approvedAt?: any | null, approver?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null, createdAt?: string | null, dueDate?: string | null, id?: string | null, isBlocking?: boolean | null, message?: string | null, post?: { archivedAt?: any | null, channels?: any | null, id?: any | null, isIdea?: any | null, publishAt?: any | null, publishDate?: any | null, status?: any | null, title?: any | null, url?: any | null } | null, postId?: string | null, requestedBy?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null, status?: string | null, updatedAt?: string | null }[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.approvals.listByPost",
+      "shortPath": "approvals.listByPost",
+      "description": "List all approval requests for a specific post",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ approvals?: { approvedAt?: any | null, createdAt?: string | null, dueDate?: string | null, id?: string | null, isBlocking?: boolean | null, message?: string | null, requestedBy?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null, status?: string | null, user?: { createdAt?: any | null, firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Add a comment to a post. Supports @mentions using the format @Display Name. Tagged users must be workspace members. The commenter and any tagged users are automatically subscribed to the post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, message?: string | null, postId?: string | null, createdAt?: string | null, updatedAt?: string | null, user?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "Delete a comment from a post. Only the author of the comment can delete it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, message?: string | null, postId?: string | null, createdAt?: string | null, updatedAt?: string | null, user?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List all comments on a post, ordered by creation time (oldest first)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ comments?: { createdAt?: string | null, id?: string | null, message?: string | null, postId?: string | null, updatedAt?: string | null, user?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.engagementProfiles.list",
+      "shortPath": "engagementProfiles.list",
+      "description": "List all engagement-only profiles in the workspace. Engagement profiles can only be used for team engagements.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, createdAt?: string | null, createdBy?: { firstName?: string | null, id?: string | null, lastName?: string | null } | null, detail?: string | null, id?: string | null, isReintegrationRequired?: boolean | null, name?: string | null, profileImageUrl?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.engagements.create",
+      "shortPath": "engagements.create",
+      "description": "Add engagements (likes, comments, reposts) to a post. Engagements will be executed automatically when the post is published.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel: LinkedIn | Twitter, engagements: { type: Like | Comment | Repost, profileId: string, copy?: string, delaySeconds?: number, reactionType?: Like | Celebrate | Love | Insightful | Support | Funny }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ engagements?: ({ copy?: string | null, delaySeconds?: number | null, id?: string | null, profileId?: string | null, type?: string | null } | { copy?: any | null, delaySeconds?: number | null, id?: string | null, profileId?: string | null, reactionType?: string | null, type?: string | null } | { copy?: any | null, delaySeconds?: number | null, id?: string | null, profileId?: string | null, type?: string | null })[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.engagements.delete",
+      "shortPath": "engagements.delete",
+      "description": "Remove a team engagement from a post",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.engagements.list",
+      "shortPath": "engagements.list",
+      "description": "List all engagements (likes, comments, reposts) configured for a specific post",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ engagements?: ({ channel?: string | null, copy?: string | null, delaySeconds?: number | null, id?: string | null, profileId?: string | null, type?: string | null } | { channel?: string | null, copy?: any | null, delaySeconds?: number | null, id?: string | null, profileId?: string | null, reactionType?: string | null, type?: string | null })[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.engagements.update",
+      "shortPath": "engagements.update",
+      "description": "Update an existing engagement's copy, delay, profile, or reaction type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ copy?: string | null, delaySeconds?: number | null, profileId?: string, reactionType?: Like | Celebrate | Love | Insightful | Support | Funny }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ engagement?: { id?: string | null, type?: string | null, profileId?: string | null, copy?: string | null, delaySeconds?: number | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.addToCalendar",
+      "shortPath": "ideas.addToCalendar",
+      "description": "Convert an idea to a calendar post by assigning it a publish date. The idea becomes a regular post that can be scheduled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ publishDate: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.archive",
+      "shortPath": "ideas.archive",
+      "description": "Archive an idea by ID. The idea is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, workspaceId?: string | null, archivedAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.create",
+      "shortPath": "ideas.create",
+      "description": "Create a new idea in the workspace. At least one channel (linkedIn, x, or tikTok) is required.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, labelIds?: string[], campaignId?: string, linkedIn?: { profileId?: string, copy?: string, documentTitle?: string, assets?: { assetId: string }[], poll?: { question?: string, duration?: ONE_DAY | THREE_DAYS | ONE_WEEK | TWO_WEEKS, options?: { id?: string, text?: string }[] }, linkPreview?: { url?: string, title?: string, description?: string, thumbnailId?: string } }, x?: { profileId: string, tweets: { copy: string, assets?: { assetId: string }[] }[] }, tikTok?: { profileId: string, copy: string, assets: { assetId: string }[], privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY, isCommentDisabled?: boolean, isDuetDisabled?: boolean, isStitchDisabled?: boolean, isPromotingBusiness?: boolean, isPaidPartnership?: boolean, videoCoverTimestampMs?: JsonValue | null }, youTubeShorts?: { profileId: string, title: string, description?: string, assets: { assetId: string }[], privacyStatus?: public | private | unlisted, categoryId?: string, notifySubscribers?: boolean, isEmbeddable?: boolean, isSelfDeclaredMadeForKids?: boolean }, notes?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, linkedIn?: { copy?: string | null, assets?: any[] | null } | null, x?: any | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.get",
+      "shortPath": "ideas.get",
+      "description": "Get a single idea by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ idea?: { id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: any[] | null } | null, x?: any | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.list",
+      "shortPath": "ideas.list",
+      "description": "List all ideas in the workspace with pagination and filtering. Archived ideas are excluded from results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[] | string"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "LinkedIn | Twitter | TikTok | YouTubeShorts"
+          },
+          {
+            "key": "linkedInProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "xProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tikTokProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "youTubeProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelIds",
+            "optional": true,
+            "type": "string[] | string"
+          },
+          {
+            "key": "createdAtMin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtMax",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdAt"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ideas?: { channels?: any[] | null, createdAt?: string | null, id?: string | null, linkedIn?: { assets?: any | null, copy?: any | null, documentTitle?: any | null, profile?: any | null } | null, status?: string | null, tikTok?: { assets?: any | null, copy?: any | null, isCommentDisabled?: any | null, isDuetDisabled?: any | null, isPaidPartnership?: any | null, isPromotingBusiness?: any | null, isStitchDisabled?: any | null, privacyLevel?: any | null, profile?: any | null, videoCoverTimestampMs?: any | null } | null, title?: string | null, updatedAt?: string | null, url?: string | null, x?: { profile?: any | null, tweets?: any | null } | null, youTubeShorts?: { assets?: any | null, categoryId?: any | null, description?: any | null, isEmbeddable?: any | null, isSelfDeclaredMadeForKids?: any | null, notifySubscribers?: any | null, privacyStatus?: any | null, profile?: any | null, title?: any | null } | null }[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.unarchive",
+      "shortPath": "ideas.unarchive",
+      "description": "Restore an archived idea from Trash. The idea will no longer be scheduled for permanent deletion.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, workspaceId?: string | null, archivedAt?: any | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.ideas.update",
+      "shortPath": "ideas.update",
+      "description": "Update an existing idea by ID. All fields are optional - only include the fields you want to update. Archived ideas cannot be updated; unarchive them first.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, labelIds?: string[], campaignId?: string | null, linkedIn?: { copy?: string, documentTitle?: string, assets?: { assetId: string }[] }, x?: { tweets?: { copy?: string, assets?: { assetId: string }[] }[] }, tikTok?: { profileId: string, copy: string, assets: { assetId: string }[], privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY, isCommentDisabled?: boolean, isDuetDisabled?: boolean, isStitchDisabled?: boolean, isPromotingBusiness?: boolean, isPaidPartnership?: boolean, videoCoverTimestampMs?: JsonValue | null }, youTubeShorts?: { profileId: string, title: string, description?: string, assets: { assetId: string }[], privacyStatus?: public | private | unlisted, categoryId?: string, notifySubscribers?: boolean, isEmbeddable?: boolean, isSelfDeclaredMadeForKids?: boolean }, notes?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, updatedAt?: string | null, linkedIn?: { copy?: string | null, assets?: any[] | null } | null, x?: any | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.inlineComments.list",
+      "shortPath": "inlineComments.list",
+      "description": "Returns inline comments (text-anchored comments) from all channels on a post. Optionally filter by channel or resolution status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "LinkedIn | Twitter | Instagram | Facebook | Threads | TikTok | Discord | Slack | Webflow | YouTubeShorts"
+          },
+          {
+            "key": "resolved",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inlineComments?: { channel?: string | null, createdAt?: string | null, highlightedText?: string | null, id?: string | null, replies?: any[] | null, resolved?: boolean | null, updatedAt?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.instagramLocations.search",
+      "shortPath": "instagramLocations.search",
+      "description": "Search for locations to tag in Instagram posts. Requires at least one Instagram profile connected to the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ locations?: { address?: { city?: any | null, country?: any | null, state?: any | null, street?: any | null, zip?: any | null } | null, coordinates?: { latitude?: any | null, longitude?: any | null } | null, isVerified?: boolean | null, link?: string | null, name?: string | null, pageId?: string | null, profileImageUrl?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.invites.create",
+      "shortPath": "invites.create",
+      "description": "Invite a user to the workspace by email. If the user already has an Ordinal account, they will be added to the workspace immediately. Otherwise, an invite email will be sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ invite?: { id?: string | null, createdAt?: string | null } | null, sentEmail?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.invites.delete",
+      "shortPath": "invites.delete",
+      "description": "Delete a pending invite. This will prevent the invited user from joining the workspace using this invite.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deleted?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.invites.list",
+      "shortPath": "invites.list",
+      "description": "List all pending invites for the workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdAt?: string | null, id?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.labels.create",
+      "shortPath": "labels.create",
+      "description": "Create a new label in the workspace",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, color: yellow | purple | orange | red | brown | green }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, color?: string | null, backgroundColor?: string | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.labels.delete",
+      "shortPath": "labels.delete",
+      "description": "Delete a label from the workspace",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, color?: string | null, backgroundColor?: string | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "List all labels in the workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ labels?: { backgroundColor?: string | null, color?: string | null, createdAt?: string | null, id?: string | null, name?: string | null, updatedAt?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.linkedinAnalytics.listFollowers",
+      "shortPath": "linkedinAnalytics.listFollowers",
+      "description": "Retrieve follower count history for a LinkedIn profile",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ followerCount?: number | null, recordedAt?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.linkedinAnalytics.listPosts",
+      "shortPath": "linkedinAnalytics.listPosts",
+      "description": "Retrieve post analytics for a LinkedIn profile within a date range. When a post was published from Ordinal, the response includes an ordinalPost object with the linked post's id, title, labels, and campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ clickCount?: number | null, commentCount?: number | null, commentary?: string | null, emv?: number | null, engagement?: number | null, followerGainedFromContentCount?: any | null, id?: string | null, impressionCount?: number | null, likeCount?: number | null, linkClickCount?: any | null, ordinalPost?: { campaign?: { id?: any | null, name?: any | null } | null, id?: string | null, labels?: any[] | null, title?: string | null } | null, premiumCtaClickCount?: any | null, profileViewFromContentCount?: any | null, publishedAt?: string | null, saveCount?: number | null, sendCount?: number | null, shareCount?: number | null, type?: string | null, url?: string | null } | { clickCount?: any | null, commentCount?: number | null, commentary?: string | null, emv?: number | null, engagement?: number | null, followerGainedFromContentCount?: number | null, id?: string | null, impressionCount?: number | null, likeCount?: number | null, linkClickCount?: number | null, ordinalPost?: any | null, premiumCtaClickCount?: number | null, profileViewFromContentCount?: number | null, publishedAt?: string | null, saveCount?: number | null, sendCount?: number | null, shareCount?: number | null, type?: string | null, url?: string | null, videoViewCount?: number | null, videoViewerCount?: number | null, videoWatchTimeSeconds?: number | null })[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.linkedinLeads.listByPost",
+      "shortPath": "linkedinLeads.listByPost",
+      "description": "Returns leads (reactions, comments, reshares) for a specific LinkedIn post. Supports filtering by engagement type and minimum follower count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "minFollowerCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ leads?: { author?: { currentJob?: any | null, firstName?: any | null, followerCount?: any | null, headline?: any | null, lastName?: any | null, profileImageUrl?: any | null, profileUrl?: any | null, vanityName?: any | null } | null, createdAt?: string | null, id?: string | null, text?: string | null, type?: string | null }[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.linkedinLeads.listPosts",
+      "shortPath": "linkedinLeads.listPosts",
+      "description": "Returns all LinkedIn posts for a profile with scraped lead counts (reactions, comments, reshares). Supports pagination and filtering by date range. Requires leads scraping to be enabled for the profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ posts?: { commentCount?: number | null, commentary?: string | null, id?: string | null, likeCount?: number | null, publishedAt?: string | null, scrapedLeadsCount?: { comments?: any | null, reactions?: any | null, reshares?: any | null } | null, shareCount?: number | null, url?: string | null }[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.linkedinMentions.get",
+      "shortPath": "linkedinMentions.get",
+      "description": "Look up the mention format for a LinkedIn user or organization by their username to use in posts or comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user?: { username?: string | null, urn?: string | null, type?: string | null, displayName?: string | null, firstName?: string | null, mentionFormat?: string | null, firstNameMentionFormat?: string | null } | null, organization?: { username?: string | null, urn?: string | null, type?: string | null, displayName?: string | null, mentionFormat?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.linkedinProfiles.get",
+      "shortPath": "linkedinProfiles.get",
+      "description": "Look up a LinkedIn user or organization by their URN (e.g. urn:li:person:xyz or urn:li:organization:xyz) to get the username, name, and profile picture.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ urn?: string | null, username?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.archive",
+      "shortPath": "posts.archive",
+      "description": "Archive a post by ID. The post is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, workspaceId?: string | null, archivedAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.create",
+      "shortPath": "posts.create",
+      "description": "Create a new post in the workspace. At least one channel (linkedIn, x, instagram, or tikTok) is required.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, publishAt: string, status: Tentative | ToDo | InProgress | ForReview | Blocked | Finalized | Scheduled | Posted, labelIds?: string[], campaignId?: string, notes?: string, linkedIn?: { profileId?: string, copy?: string, documentTitle?: string, assets?: { assetId: string }[], poll?: { question?: string, duration?: ONE_DAY | THREE_DAYS | ONE_WEEK | TWO_WEEKS, options?: { id?: string, text?: string }[] }, linkPreview?: { url?: string, title?: string, description?: string, thumbnailId?: string } }, x?: { profileId: string, tweets: { copy: string, assets?: { assetId: string }[] }[] }, instagram?: { profileId?: string, type: Feed, copy?: string, assets?: { assetId: string, tags?: { username: string, x?: number, y?: number }[] }[], collaborators?: string[], location?: { pageId: string, name: string } | null } | { profileId?: string, type: Reel, copy?: string, assets?: { assetId: string, tags?: { username: string, x?: number, y?: number }[] }[], coverPhotoId?: string, shareToFeed?: boolean, trialReelGraduationStrategy?: MANUAL | SS_PERFORMANCE, collaborators?: string[], location?: { pageId: string, name: string } | null } | { profileId?: string, type: Story, assets?: { assetId: string, tags?: { username: string, x?: number, y?: number }[] }[] }, tikTok?: { profileId: string, copy: string, assets: { assetId: string }[], privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY, isCommentDisabled?: boolean, isDuetDisabled?: boolean, isStitchDisabled?: boolean, isPromotingBusiness?: boolean, isPaidPartnership?: boolean, videoCoverTimestampMs?: JsonValue | null }, youTubeShorts?: { profileId: string, title: string, description?: string, assets: { assetId: string }[], privacyStatus?: public | private | unlisted, categoryId?: string, notifySubscribers?: boolean, isEmbeddable?: boolean, isSelfDeclaredMadeForKids?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, linkedIn?: { copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: { tweets?: { assets?: any | null, copy?: any | null }[] | null } | null, instagram?: { type?: string | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, tags?: any | null, url?: any | null, width?: any | null }[] | null, shareToFeed?: boolean | null, collaborators?: string[] | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Get a specific post by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ post?: { id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, publishDate?: string | null, publishAt?: string | null, createdAt?: string | null, updatedAt?: string | null, labels?: { backgroundColor?: any | null, color?: any | null, id?: any | null, name?: any | null }[] | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: any[] | null } | null, x?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, tweets?: any[] | null } | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.list",
+      "shortPath": "posts.list",
+      "description": "List all posts in the workspace with pagination and filtering. Archived posts are excluded from results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Tentative | ToDo | InProgress | ForReview | Blocked | Finalized | Scheduled | Posted"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "LinkedIn | Twitter | Instagram | TikTok | YouTubeShorts"
+          },
+          {
+            "key": "linkedInProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "xProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "instagramProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tikTokProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "youTubeProfileId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "publishDateMin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publishDateMax",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtMin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtMax",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdAt | publishAt"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ posts?: { channels?: any[] | null, createdAt?: string | null, id?: string | null, labels?: any[] | null, linkedIn?: { assets?: any | null, copy?: any | null, profile?: any | null } | null, publishAt?: string | null, publishDate?: string | null, status?: string | null, title?: string | null, updatedAt?: string | null, url?: string | null, x?: { profile?: any | null, tweets?: any | null } | null }[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.schedule",
+      "shortPath": "posts.schedule",
+      "description": "Schedule a post for publishing, or reschedule an already scheduled post to a new time. The post must have at least one channel with a connected profile. Archived posts cannot be scheduled; unarchive them first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ publishAt?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, publishDate?: string | null, publishAt?: string | null, updatedAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.unarchive",
+      "shortPath": "posts.unarchive",
+      "description": "Restore an archived post from Trash. The post will no longer be scheduled for permanent deletion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, workspaceId?: string | null, archivedAt?: any | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.unschedule",
+      "shortPath": "posts.unschedule",
+      "description": "Cancel a scheduled post. The post status will be changed to Finalized and any pending scheduled publishes will be cancelled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, publishDate?: string | null, publishAt?: string | null, updatedAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.posts.update",
+      "shortPath": "posts.update",
+      "description": "Update an existing post by ID. All fields are optional - only include the fields you want to update. Archived posts cannot be updated; unarchive them first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, publishAt?: string, status?: Tentative | ToDo | InProgress | ForReview | Blocked | Finalized | Scheduled | Posted, labelIds?: string[], campaignId?: string | null, notes?: string | null, linkedIn?: { profileId?: string, copy?: string, documentTitle?: string, assets?: { assetId: string }[], poll?: { question?: string, duration?: ONE_DAY | THREE_DAYS | ONE_WEEK | TWO_WEEKS, options?: { id?: string, text?: string }[] }, linkPreview?: { url?: string, title?: string, description?: string, thumbnailId?: string } }, x?: { profileId?: string, tweets: { copy: string, assets?: { assetId: string }[] }[] }, instagram?: { profileId?: string, type: Feed, copy?: string, assets?: { assetId: string, tags?: { username: string, x?: number, y?: number }[] }[], collaborators?: string[], location?: { pageId: string, name: string } | null } | { profileId?: string, type: Reel, copy?: string, assets?: { assetId: string, tags?: { username: string, x?: number, y?: number }[] }[], coverPhotoId?: string, shareToFeed?: boolean, trialReelGraduationStrategy?: MANUAL | SS_PERFORMANCE, collaborators?: string[], location?: { pageId: string, name: string } | null } | { profileId?: string, type: Story, assets?: { assetId: string, tags?: { username: string, x?: number, y?: number }[] }[] }, tikTok?: { profileId: string, copy: string, assets: { assetId: string }[], privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY, isCommentDisabled?: boolean, isDuetDisabled?: boolean, isStitchDisabled?: boolean, isPromotingBusiness?: boolean, isPaidPartnership?: boolean, videoCoverTimestampMs?: JsonValue | null }, youTubeShorts?: { profileId: string, title: string, description?: string, assets: { assetId: string }[], privacyStatus?: public | private | unlisted, categoryId?: string, notifySubscribers?: boolean, isEmbeddable?: boolean, isSelfDeclaredMadeForKids?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, title?: string | null, channels?: string[] | null, status?: string | null, publishDate?: string | null, publishAt?: string | null, updatedAt?: string | null, linkedIn?: { copy?: string | null } | null, x?: { tweets?: { copy?: any | null }[] | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.postVersions.get",
+      "shortPath": "postVersions.get",
+      "description": "Read the plain-text copy of a single saved draft version for one channel's editor. Get version IDs from GET /posts/{id}/versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "LinkedIn | Facebook | Instagram | TikTok | Discord | Slack | Webflow | YouTubeShorts"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ postId?: string | null, channel?: string | null, versionId?: string | null, copy?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.postVersions.list",
+      "shortPath": "postVersions.list",
+      "description": "List saved draft versions for a post's channel editors, newest first. Each channel with an editor is returned as its own entry with its own versions array, nextCursor, and optional error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "LinkedIn | Facebook | Instagram | TikTok | Discord | Slack | Webflow | YouTubeShorts"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ postId?: string | null, channels?: { channel?: string | null, nextCursor?: string | null, versions?: any[] | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.schedulingProfiles.list",
+      "shortPath": "schedulingProfiles.list",
+      "description": "List all scheduling profiles in the workspace. Scheduling profiles support scheduling, team engagements, and analytics capabilities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, createdAt?: string | null, createdBy?: { firstName?: string | null, id?: string | null, lastName?: string | null } | null, detail?: string | null, id?: string | null, isLeadsScrapingEnabled?: boolean | null, isReintegrationRequired?: boolean | null, name?: string | null, profileImageUrl?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.slackBoosts.create",
+      "shortPath": "slackBoosts.create",
+      "description": "Create a slack boost for a post. When the post publishes, Ordinal sends a notification to the selected Slack channel. Each post can have at most one slack boost. Use a slackWebhookId from a connected Slack marketing boost channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ postId: string, slackWebhookId: string, copy?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ slackBoost?: { id?: string | null, copy?: string | null, isAutoCreated?: boolean | null, postId?: string | null, slackWebhook?: { id?: string | null, channelName?: string | null, teamName?: string | null } | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.slackBoosts.delete",
+      "shortPath": "slackBoosts.delete",
+      "description": "Delete a slack boost. The Slack notification will no longer be sent when the post is published.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.slackBoosts.get",
+      "shortPath": "slackBoosts.get",
+      "description": "Get a slack boost by ID for the current workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ slackBoost?: { id?: string | null, copy?: string | null, isAutoCreated?: boolean | null, postId?: string | null, slackWebhook?: { id?: string | null, channelName?: string | null, teamName?: string | null } | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.slackBoosts.list",
+      "shortPath": "slackBoosts.list",
+      "description": "List all slack boosts for a specific post in the current workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ slackBoosts?: { copy?: string | null, createdAt?: string | null, id?: string | null, isAutoCreated?: boolean | null, postId?: string | null, slackWebhook?: { channelName?: any | null, id?: any | null, teamName?: any | null } | null, updatedAt?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.slackBoosts.update",
+      "shortPath": "slackBoosts.update",
+      "description": "Update an existing slack boost. Only include fields you want to change. Set copy to null to clear the custom message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ copy?: string | null, slackWebhookId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ slackBoost?: { id?: string | null, copy?: string | null, isAutoCreated?: boolean | null, postId?: string | null, slackWebhook?: { id?: string | null, channelName?: string | null, teamName?: string | null } | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.slackChannels.list",
+      "shortPath": "slackChannels.list",
+      "description": "List all Slack webhooks (connected marketing boost channels) for the current workspace. Use an id from this list as slackWebhookId when creating a slack boost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ slackWebhooks?: { channelName?: string | null, createdAt?: string | null, id?: string | null, notifyByDefault?: boolean | null, teamIconUrl?: string | null, teamName?: string | null, updatedAt?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.subscribers.create",
+      "shortPath": "subscribers.create",
+      "description": "Add one or more subscribers to a post",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ postId: string, userIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdSubscribers?: { createdAt?: string | null, createdBy?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null, id?: string | null, user?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null, existingSubscribers?: { createdAt?: string | null, createdBy?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null, id?: string | null, user?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "Remove a subscriber from a post",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deletedSubscriber?: { id?: string | null, user?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, createdAt?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "List all subscribers for a specific post",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ subscribers?: { createdAt?: string | null, createdBy?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null, id?: string | null, user?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.uploads.createFromUrl",
+      "shortPath": "uploads.createFromUrl",
+      "description": "Uploads a file by downloading it from the provided URL. The file will be processed asynchronously. Poll the GET endpoint to check when it's ready, then use the returned assetId in post creation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null, createdAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.uploads.get",
+      "shortPath": "uploads.get",
+      "description": "Returns the current status and metadata of an upload. Poll this endpoint until status is 'ready', then use the returned assetId when creating posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null, createdAt?: string | null } | { id?: string | null, status?: string | null, assetId?: string | null, filename?: string | null, mimetype?: string | null, size?: number | null, width?: number | null, height?: number | null, duration?: any | null, expiresAt?: string | null, createdAt?: string | null, readyAt?: string | null } | { id?: string | null, status?: string | null, error?: string | null, createdAt?: string | null } | { id?: string | null, status?: string | null, expiredAt?: string | null, createdAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.users.list",
+      "shortPath": "users.list",
+      "description": "List all users in the workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ firstName?: string | null, id?: string | null, lastName?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a webhook for the current workspace. The webhook will receive events for the specified topics. The signing secret is included in this response and omitted from later reads.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, url: string, description?: string, topics: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, url?: string | null, topics?: string[] | null, createdAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook from the current workspace. The webhook will no longer receive events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get a webhook by ID for the current workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, url?: string | null, description?: string | null, topics?: string[] | null, createdAt?: string | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List all webhooks for the current workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdAt?: string | null, createdBy?: { firstName?: string | null, id?: string | null, lastName?: string | null } | null, description?: string | null, id?: string | null, name?: string | null, topics?: any[] | null, url?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update an existing webhook for the current workspace. All fields are optional—only include the fields you want to update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ name?: string, url?: string, description?: string, topics?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, url?: string | null, description?: string | null, topics?: string[] | null, createdAt?: string | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.workspace.get",
+      "shortPath": "workspace.get",
+      "description": "Get details about the current workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, slug?: string | null, timezone?: string | null, createdAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.xAnalytics.listFollowers",
+      "shortPath": "xAnalytics.listFollowers",
+      "description": "Retrieve follower count history for an X profile",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ followerCount?: number | null, recordedAt?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "ordinal.api.xAnalytics.listPosts",
+      "shortPath": "xAnalytics.listPosts",
+      "description": "Retrieve post analytics for an X profile within a date range. When a post was published from Ordinal, the response includes an ordinalPost object with the linked post's id, title, labels, and campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ bookmarkCount?: number | null, emv?: number | null, engagement?: number | null, id?: string | null, impressionCount?: number | null, likeCount?: number | null, ordinalPost?: { campaign?: { id?: any | null, name?: any | null } | null, id?: string | null, labels?: any[] | null, title?: string | null } | null, publishedAt?: string | null, quoteCount?: number | null, replyCount?: number | null, retweetCount?: number | null, text?: string | null, url?: string | null } | { bookmarkCount?: number | null, emv?: number | null, engagement?: number | null, id?: string | null, impressionCount?: number | null, likeCount?: number | null, ordinalPost?: any | null, publishedAt?: string | null, quoteCount?: number | null, replyCount?: number | null, retweetCount?: number | null, text?: string | null, url?: string | null })[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "ordinal.webhooks.campaign.approvalApproved",
+      "shortPath": "campaign.approvalApproved",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: campaign.approval.approved, data: { approval: { id?: string | null, isBlocking?: boolean | null, message?: string | null, dueDate?: string | null, createdAt?: string | null, status?: string | null, approvedAt?: string | null, approvedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, requestedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        campaign: {\n            approvalApproved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.campaign.approvalRequested",
+      "shortPath": "campaign.approvalRequested",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: campaign.approval.requested, data: { approval: { campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, createdApprovals?: { createdAt?: string | null, dueDate?: string | null, id?: string | null, isBlocking?: boolean | null, message?: string | null, requestedBy?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null, status?: string | null, user?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null, existingApprovals?: any[] | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        campaign: {\n            approvalRequested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.invite.accepted",
+      "shortPath": "invite.accepted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: invite.accepted, data: { invite: { id?: string | null, createdAt?: string | null, acceptedAt?: string | null, invitedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, acceptedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        invite: {\n            accepted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.invite.created",
+      "shortPath": "invite.created",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: invite.created, data: { invite: { id?: string | null, createdAt?: string | null, invitedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, sentEmail?: boolean | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        invite: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.linkedin.monitoringCommentCreated",
+      "shortPath": "linkedin.monitoringCommentCreated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: linkedin.monitoring.comment.created, data: { comment: { id?: string | null, urn?: string | null, commentary?: string | null, imageUrl?: any | null, commentUrl?: string | null, publishedAt?: string | null, lastModifiedAt?: string | null, parentCommentId?: any | null, isCompanyAuthor?: boolean | null, author?: { urn?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, post?: { id?: string | null, commentary?: string | null, url?: string | null, postUrl?: string | null, publishedAt?: string | null } | null, companyPage?: { id?: string | null, name?: string | null, profileImageUrl?: string | null } | null, profile?: { id?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        linkedin: {\n            monitoringCommentCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.linkedin.monitoringCommentDeleted",
+      "shortPath": "linkedin.monitoringCommentDeleted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: linkedin.monitoring.comment.deleted, data: { comment: { id?: string | null, urn?: string | null, commentary?: string | null, imageUrl?: any | null, commentUrl?: string | null, publishedAt?: string | null, lastModifiedAt?: string | null, parentCommentId?: any | null, isCompanyAuthor?: boolean | null, author?: { urn?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, post?: { id?: string | null, commentary?: string | null, url?: string | null, postUrl?: string | null, publishedAt?: string | null } | null, companyPage?: { id?: string | null, name?: string | null, profileImageUrl?: string | null } | null, profile?: { id?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        linkedin: {\n            monitoringCommentDeleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.linkedin.monitoringCommentEdited",
+      "shortPath": "linkedin.monitoringCommentEdited",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: linkedin.monitoring.comment.edited, data: { comment: { id?: string | null, urn?: string | null, commentary?: string | null, imageUrl?: any | null, commentUrl?: string | null, publishedAt?: string | null, lastModifiedAt?: string | null, parentCommentId?: any | null, isCompanyAuthor?: boolean | null, author?: { urn?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, post?: { id?: string | null, commentary?: string | null, url?: string | null, postUrl?: string | null, publishedAt?: string | null } | null, companyPage?: { id?: string | null, name?: string | null, profileImageUrl?: string | null } | null, profile?: { id?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        linkedin: {\n            monitoringCommentEdited: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.linkedin.monitoringMentionCreated",
+      "shortPath": "linkedin.monitoringMentionCreated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: linkedin.monitoring.mention.created, data: { mention: { id?: string | null, activityUrn?: string | null, commentary?: string | null, postUrl?: string | null, publishedAt?: string | null, lastModifiedAt?: string | null, isCompanyAuthor?: boolean | null, author?: { urn?: string | null, name?: string | null, profileImageUrl?: string | null, type?: string | null } | null, companyPage?: { id?: string | null, name?: string | null, profileImageUrl?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        linkedin: {\n            monitoringMentionCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.approvalApproved",
+      "shortPath": "post.approvalApproved",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.approval.approved, data: { approval: { id?: string | null, isBlocking?: boolean | null, message?: string | null, dueDate?: string | null, createdAt?: string | null, status?: string | null, approvedAt?: string | null, approvedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, requestedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, post?: { id?: string | null, title?: string | null, url?: string | null } | null, campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            approvalApproved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.approvalRequested",
+      "shortPath": "post.approvalRequested",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.approval.requested, data: { approval: { post?: { id?: string | null, title?: string | null, url?: string | null } | null, campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, createdApprovals?: { createdAt?: string | null, dueDate?: string | null, id?: string | null, isBlocking?: boolean | null, message?: string | null, requestedBy?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null, status?: string | null, user?: { firstName?: any | null, id?: any | null, lastName?: any | null } | null }[] | null, existingApprovals?: any[] | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            approvalRequested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.archived",
+      "shortPath": "post.archived",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.archived, data: { post: { id?: string | null, title?: string | null, status?: string | null, channels?: string[] | null, campaign?: any | null, url?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, archivedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, archivedAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, tweets?: { assets?: any | null, copy?: any | null }[] | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            archived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.commentCreated",
+      "shortPath": "post.commentCreated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.comment.created, data: { comment: { id?: string | null, message?: string | null, post?: { id?: string | null, title?: string | null, url?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, createdAt?: string | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            commentCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.contentEdited",
+      "shortPath": "post.contentEdited",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.content.edited, data: { post: { id?: string | null, title?: string | null, channels?: string[] | null, campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, url?: string | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, editedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, editedAt?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, tweets?: { assets?: any | null, copy?: any | null }[] | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            contentEdited: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.created",
+      "shortPath": "post.created",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.created, data: { post: { id?: string | null, title?: string | null, status?: string | null, channels?: string[] | null, campaign?: any | null, url?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, createdAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: any | null, instagram?: any | null, tikTok?: any | null, youTubeShorts?: any | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.inlineCommentCreated",
+      "shortPath": "post.inlineCommentCreated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.inline_comment.created, data: { comment: { thread?: { id?: string | null, channel?: string | null, highlightedText?: string | null, resolved?: boolean | null, createdAt?: string | null, updatedAt?: any | null } | null, id?: string | null, message?: string | null, post?: { id?: string | null, title?: string | null, url?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, createdAt?: string | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            inlineCommentCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.permanentlyDeleted",
+      "shortPath": "post.permanentlyDeleted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.permanently_deleted, data: { post: { id?: string | null, title?: string | null, status?: string | null, channels?: string[] | null, campaign?: any | null, url?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, deletedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, deletedAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: any | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            permanentlyDeleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.published",
+      "shortPath": "post.published",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.published, data: { post: { id?: string | null, title?: string | null, channel?: string | null, campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, url?: string | null, postUrl?: string | null, profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, publishedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, publishedAt?: string | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.publishFailed",
+      "shortPath": "post.publishFailed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.publish_failed, data: { post: { id?: string | null, title?: string | null, channel?: string | null, error?: string | null, campaign?: any | null, url?: string | null, profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, scheduledPublishAt?: string | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, createdBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, failedAt?: string | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            publishFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.rescheduled",
+      "shortPath": "post.rescheduled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.rescheduled, data: { post: { id?: string | null, title?: string | null, channels?: string[] | null, campaign?: any | null, url?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, previousPublishAt?: string | null, newPublishAt?: string | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, rescheduledBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, rescheduledAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: any | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            rescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.scheduled",
+      "shortPath": "post.scheduled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.scheduled, data: { post: { id?: string | null, title?: string | null, channels?: string[] | null, campaign?: { id?: string | null, name?: string | null, startDate?: string | null, endDate?: string | null } | null, url?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, publishAt?: string | null, postedImmediately?: boolean | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, scheduledBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, scheduledAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, tweets?: { assets?: any | null, copy?: any | null }[] | null } | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.post.unscheduled",
+      "shortPath": "post.unscheduled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: post.unscheduled, data: { post: { id?: string | null, title?: string | null, channels?: string[] | null, campaign?: any | null, url?: string | null, labels?: { backgroundColor?: string | null, color?: string | null, id?: string | null, name?: string | null }[] | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, unscheduledBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, unscheduledAt?: string | null, linkedIn?: { profile?: { id?: string | null, name?: string | null, detail?: string | null } | null, copy?: string | null, assets?: { duration?: any | null, height?: any | null, id?: any | null, mimetype?: any | null, name?: any | null, size?: any | null, url?: any | null, width?: any | null }[] | null } | null, x?: any | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        post: {\n            unscheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.socialProfile.connected",
+      "shortPath": "socialProfile.connected",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: social_profile.connected, data: { profile: { id?: string | null, name?: string | null, detail?: string | null, channel?: string | null, profileImageUrl?: string | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, connectedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, connectedAt?: string | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        socialProfile: {\n            connected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.socialProfile.disconnected",
+      "shortPath": "socialProfile.disconnected",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: social_profile.disconnected, data: { profile: { id?: string | null, name?: string | null, detail?: string | null, channel?: string | null, profileImageUrl?: any | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, disconnectedBy?: { id?: string | null, firstName?: string | null, lastName?: string | null } | null, disconnectedAt?: string | null, unscheduledPosts?: { id?: string | null, title?: string | null, url?: string | null }[] | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        socialProfile: {\n            disconnected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ordinal.webhooks.socialProfile.reconnectNeeded",
+      "shortPath": "socialProfile.reconnectNeeded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: social_profile.reconnect_needed, data: { profile: { id?: string | null, name?: string | null, detail?: string | null, channel?: string | null, profileImageUrl?: string | null, workspace?: { id?: string | null, slug?: string | null, name?: string | null } | null, detectedAt?: string | null } }, createdAt: string }",
+      "usageExample": "ordinal({\n    webhookHooks: {\n        socialProfile: {\n            reconnectNeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
