@@ -239,7 +239,7 @@ const operations = {
 	),
 	'pages.scrape': operation(
 		'pages.scrape',
-		'destructive',
+		'read',
 		'Scrape one page and wait for the selected output formats. This is a paid request.',
 		scrapeInput,
 		z.union([scrapeResult, scrapeError]),

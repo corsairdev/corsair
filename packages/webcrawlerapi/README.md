@@ -25,7 +25,7 @@ pnpm add @corsair-dev/webcrawlerapi
 | `organization.getBalance` | `webcrawlerapi.api.organization.getBalance` | `read` | Read the balance for the API key’s organization in US dollars. |
 | `pages.get` | `webcrawlerapi.api.pages.get` | `read` | Poll an asynchronous single-page scrape for its status and available content. |
 | `pages.getCleanMarkdown` | `webcrawlerapi.api.pages.getCleanMarkdown` | `destructive` | Get LLM-cleaned Markdown for one webpage. This is a paid request. |
-| `pages.scrape` | `webcrawlerapi.api.pages.scrape` | `destructive` | Scrape one page and wait for the selected output formats. This is a paid request. |
+| `pages.scrape` | `webcrawlerapi.api.pages.scrape` | `read` | Scrape one page and wait for the selected output formats. This is a paid request. |
 | `pages.start` | `webcrawlerapi.api.pages.start` | `destructive` | Start a paid asynchronous one-page scrape. |
 
 ## Auth

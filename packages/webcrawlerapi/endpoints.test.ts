@@ -169,3 +169,24 @@ describe('WebCrawlerAPI HTTP API', () => {
 		});
 	});
 });
+
+it('preserves ordinary extracted links and redacts the actual API key', async () => {
+	const content = {
+		status: 'done',
+		success: true,
+		links: [
+			'https://example.com/search?key=title',
+			`https://example.com/search?key=${key}`,
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(content));
+	await expect(
+		api().pages.scrape({ url: 'https://example.com' }),
+	).resolves.toEqual({
+		...content,
+		links: [
+			'https://example.com/search?key=title',
+			'https://example.com/search?key=[REDACTED]',
+		],
+	});
+});

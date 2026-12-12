@@ -12,6 +12,8 @@ const PRIVATE_TEXT =
 	/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![\w-])(?:\+?\d[ .()-]?){9,15}\d(?![\w-])/g;
 const SIGNED_PARAM =
 	/([?&](?:token|key|api_key|access_key|signature|x-amz-[\w-]+)=)[^&#\s"'<>]+/gi;
+const SIGNED_RESULT_PARAM =
+	/([?&](?:token|api_key|access_key|signature|x-amz-[\w-]+)=)[^&#\s"'<>]+/gi;
 const SUPPORT =
 	/(?<![\w.@-])(?:support@webcrawlerapi\.com|(?:[\w-]+\.)*webcrawlerapi\.com)(?![\w.-])/gi;
 const CONTROL_VALUES = new Set(['order', 'ordering']);
@@ -81,6 +83,10 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
 	}
+	for (const match of text.matchAll(PRIVATE_TEXT))
+		mark(match.index, match[0].length, 1);
+	for (const match of text.matchAll(SUPPORT))
+		mark(match.index, match[0].length, 0);
 	for (const { value, secret } of values) {
 		if (secret || !value || !/[\p{L}\p{N}]/u.test(value)) continue;
 		for (
@@ -97,10 +103,7 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 			mark(index, value.length, 1);
 		}
 	}
-	for (const match of text.matchAll(PRIVATE_TEXT))
-		mark(match.index, match[0].length, 1);
-	for (const match of text.matchAll(SUPPORT))
-		mark(match.index, match[0].length, 0);
+
 	for (const { value, secret } of values) {
 		if (!secret || !value) continue;
 		for (
@@ -132,7 +135,10 @@ export function scrubOutput(
 			if (key && (value === key || key.length >= 6))
 				clean = clean.replaceAll(key, REDACTED);
 		}
-		clean = clean.replace(SIGNED_PARAM, `$1${REDACTED}`);
+		clean = clean.replace(
+			unverified ? SIGNED_PARAM : SIGNED_RESULT_PARAM,
+			`$1${REDACTED}`,
+		);
 		return unverified
 			? clean.length > MAX_ERROR_TEXT
 				? REDACTED
