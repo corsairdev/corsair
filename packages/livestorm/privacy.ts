@@ -232,11 +232,11 @@ export function vendorError(
 	};
 }
 
-/** Keep the participant entry link only when returning the registration result to its caller. */
+/** Keep documented session links in their authenticated response fields. */
 export function safeOutput(
 	value: unknown,
 	key: string,
-	includeParticipantLink = false,
+	resultLink?: 'connection_link' | 'url',
 	depth = 0,
 ): unknown {
 	if (depth > 64) return REDACTED;
@@ -247,24 +247,16 @@ export function safeOutput(
 		return result;
 	}
 	if (Array.isArray(value))
-		return value.map((entry) =>
-			safeOutput(entry, key, includeParticipantLink, depth + 1),
-		);
+		return value.map((entry) => safeOutput(entry, key, resultLink, depth + 1));
 	const object = objectOf(value);
 	if (!object) return value;
 	return Object.fromEntries(
 		Object.entries(object).flatMap(([field, entry]) => {
 			if (key && field.includes(key)) return [];
-			if (
-				field === 'connection_link' &&
-				includeParticipantLink &&
-				typeof entry === 'string'
-			)
+			if (depth === 3 && field === resultLink && typeof entry === 'string')
 				return [[field, key && entry.includes(key) ? REDACTED : entry]];
 			if (SECRET_FIELD.test(field)) return [];
-			return [
-				[field, safeOutput(entry, key, includeParticipantLink, depth + 1)],
-			];
+			return [[field, safeOutput(entry, key, resultLink, depth + 1)]];
 		}),
 	);
 }

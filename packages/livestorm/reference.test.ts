@@ -316,3 +316,16 @@ it('returns the direct registration link without a separate access key', async (
 		'password_key',
 	);
 });
+
+it('preserves an authenticated recording link and masks other signed links', async () => {
+	const url = 'https://example.com/recording.mp4?X-Amz-Signature=synthetic';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			data: [{ id, type: 'recordings', attributes: { url } }],
+			echo: url,
+		}),
+	);
+	const recordings = await client.livestorm.api.sessions.listRecordings({ id });
+	expect(recordings.data?.[0]?.attributes?.url).toBe(url);
+	expect(recordings).toHaveProperty('echo', '[REDACTED]');
+});

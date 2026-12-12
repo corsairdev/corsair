@@ -70,6 +70,12 @@ export async function makeLivestormRequest(
 
 	const body =
 		request.body === undefined ? undefined : JSON.stringify(request.body);
+	const resultLink =
+		id === 'sessions.register'
+			? 'connection_link'
+			: id === 'sessions.listRecordings'
+				? 'url'
+				: undefined;
 	let waited = 0;
 	for (let attempt = 0; ; attempt++) {
 		const response = await fetch(url, {
@@ -94,7 +100,7 @@ export async function makeLivestormRequest(
 		}
 		const envelope = objectOf(result);
 		if (response.ok && envelope?.success !== false)
-			return { output: safeOutput(result, key, id === 'sessions.register') };
+			return { output: safeOutput(result, key, resultLink) };
 		const delay = retryDelay(response, attempt);
 		const canRetry = livestormEndpointMeta[id].riskLevel === 'read';
 		if (
