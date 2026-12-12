@@ -272,6 +272,51 @@ async function resolveWebhookTenantId(
 	return account ? { tenantId: account.tenant_id, accountId: account.id } : {};
 }
 
+const noAccount = (error: string, retryable: boolean): { ack: TunnelAck } => ({
+	ack: { status: 'failed', retryable, error },
+});
+
+/**
+ * The account a hub webhook address names (its account_ref), or the failure to
+ * ack instead: running as any other account would act on, and ack, someone
+ * else's event. `{}` when nothing is named, or with no database, where the SDK
+ * holds one account per plugin.
+ */
+async function namedAccount(
+	internal: CorsairInternalConfig,
+	payload: WebhookTunnelPayload,
+	tenantId: string | undefined,
+): Promise<{ accountId?: string } | { ack: TunnelAck }> {
+	const ref = payload.account?.id;
+	if (!ref || !internal.database) return {};
+	if (!tenantId || !payload.plugin) {
+		return noAccount(
+			'This delivery names an account but no tenant or plugin',
+			false,
+		);
+	}
+	const accounts = await listAccountSummaries({
+		db: internal.database.db,
+		kek: internal.kek,
+		integrationName: payload.plugin,
+		tenantId,
+	}).catch(() => null);
+	if (!accounts) {
+		return noAccount('Could not look up the account for this delivery', true);
+	}
+	// A sole account with no ref predates account names; upsertAccount gives it
+	// the next ref the hub delivers, so it is the account named here.
+	const only =
+		accounts.length === 1 && !accounts[0]!.ref ? accounts[0] : undefined;
+	const accountId = (accounts.find((a) => a.ref === ref) ?? only)?.id;
+	return accountId
+		? { accountId }
+		: noAccount(
+				`No ${payload.plugin} account for this address in this tenant`,
+				false,
+			);
+}
+
 async function handleWebhookTunnel(
 	corsair: unknown,
 	internal: CorsairInternalConfig,
@@ -280,35 +325,12 @@ async function handleWebhookTunnel(
 ): Promise<TunnelAck> {
 	const resolved = await resolveWebhookTenantId(corsair, internal, payload);
 	const { tenantId } = resolved;
-	let { accountId } = resolved;
-	// Only a signed envelope may choose the account. Running as any other
-	// account than the one named would act on, and ack, someone else's event.
-	const named = envelopeVerified ? payload.account?.id : undefined;
-	if (named && tenantId && payload.plugin && internal.database) {
-		let accounts: Awaited<ReturnType<typeof listAccountSummaries>>;
-		try {
-			accounts = await listAccountSummaries({
-				db: internal.database.db,
-				kek: internal.kek,
-				integrationName: payload.plugin,
-				tenantId,
-			});
-		} catch {
-			return {
-				status: 'failed',
-				retryable: true,
-				error: 'Could not look up the account for this delivery',
-			};
-		}
-		accountId = accounts.find((a) => a.ref === named)?.id;
-		if (!accountId) {
-			return {
-				status: 'failed',
-				retryable: false,
-				error: `No ${payload.plugin} account for this address in this tenant`,
-			};
-		}
-	}
+	// Only a signed envelope may choose the account.
+	const named = envelopeVerified
+		? await namedAccount(internal, payload, tenantId)
+		: {};
+	if ('ack' in named) return named.ack;
+	const accountId = named.accountId ?? resolved.accountId;
 	const query = {
 		...(payload.query ?? {}),
 		...(tenantId ? { tenantId } : {}),

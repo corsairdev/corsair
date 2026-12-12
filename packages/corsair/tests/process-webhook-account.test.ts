@@ -292,47 +292,70 @@ describe('webhooks run as the account the delivery matched', () => {
 
 	describe('a delivery that names the hub account', () => {
 		const secret = 'tunnel-signing-secret';
-		const naming = (account: string) =>
-			JSON.stringify({
+		const deliver = (account: string, tenantId: string | null = 't1') => {
+			const body = JSON.stringify({
+				type: 'webhook',
+				payload: {
+					headers,
+					body: JSON.stringify({ team_id: 'ZZ' }),
+					plugin: 'slack',
+					tenantId: tenantId ?? undefined,
+					account: { id: account },
+				},
+			});
+			return processCorsair(
+				corsair,
+				{ headers: signedHeaders(body, secret), body },
+				{ signingSecret: secret },
+			);
+		};
+		const twoAccounts = async () => {
+			await addAccount('acct-a', 't1', undefined, undefined, 'hub_a');
+			await addAccount('acct-b', 't1', undefined, undefined, 'hub_b');
+		};
+
+		it('runs as exactly that account', async () => {
+			await twoAccounts();
+			const ack = await deliver('hub_b');
+			expect(ack.status).toBe('ok');
+			expect(await entityAccounts()).toEqual(['acct-b']);
+		});
+
+		it('runs nothing when the tenant has no such account', async () => {
+			await twoAccounts();
+			const ack = await deliver('hub_zz');
+			expect(ack.status).toBe('failed');
+			expect(ack.retryable).toBe(false);
+			expect(await entityAccounts()).toEqual([]);
+		});
+
+		it('runs nothing when it names an account but no tenant', async () => {
+			await twoAccounts();
+			const ack = await deliver('hub_b', null);
+			expect(ack.status).toBe('failed');
+			expect(ack.retryable).toBe(false);
+			expect(await entityAccounts()).toEqual([]);
+		});
+
+		it('a sole account with no ref yet is the account named', async () => {
+			await addAccount('acct-a', 't1', undefined, undefined, '');
+			const ack = await deliver('hub_a');
+			expect(ack.status).toBe('ok');
+			expect(await entityAccounts()).toEqual(['acct-a']);
+		});
+
+		it('an unsigned delivery cannot pick the account', async () => {
+			await twoAccounts();
+			const body = JSON.stringify({
 				type: 'webhook',
 				payload: {
 					headers,
 					body: JSON.stringify({ team_id: 'ZZ' }),
 					plugin: 'slack',
 					tenantId: 't1',
-					account: { id: account },
+					account: { id: 'hub_b' },
 				},
 			});
-		beforeEach(async () => {
-			await addAccount('acct-a', 't1', undefined, undefined, 'hub_a');
-			await addAccount('acct-b', 't1', undefined, undefined, 'hub_b');
-		});
-
-		it('runs as exactly that account', async () => {
-			const body = naming('hub_b');
-			const ack = await processCorsair(
-				corsair,
-				{ headers: signedHeaders(body, secret), body },
-				{ signingSecret: secret },
-			);
-			expect(ack.status).toBe('ok');
-			expect(await entityAccounts()).toEqual(['acct-b']);
-		});
-
-		it('runs nothing when the tenant has no such account', async () => {
-			const body = naming('hub_zz');
-			const ack = await processCorsair(
-				corsair,
-				{ headers: signedHeaders(body, secret), body },
-				{ signingSecret: secret },
-			);
-			expect(ack.status).toBe('failed');
-			expect(ack.retryable).toBe(false);
-			expect(await entityAccounts()).toEqual([]);
-		});
-
-		it('an unsigned delivery cannot pick the account', async () => {
-			const body = naming('hub_b');
 			await processCorsair(
 				corsair,
 				{ headers, body },
