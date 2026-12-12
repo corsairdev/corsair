@@ -55,7 +55,11 @@ describe('Favro API', () => {
 				);
 			const expected = fixture.paginated
 				? { ...fixture.response, backendIdentifier: 'mock-backend' }
-				: (fixture.response ?? { ok: true, status: fixture.status });
+				: (fixture.response ?? {
+						ok: true,
+						status: fixture.status,
+						responseVerified: true,
+					});
 			await expect(invoke(fixture)).resolves.toEqual(expected);
 			expect(fetcher).toHaveBeenCalledTimes(1);
 			const [url, options] = fetcher.mock.lastCall ?? [];
@@ -75,6 +79,40 @@ describe('Favro API', () => {
 			).toEqual(fixture.body);
 		},
 	);
+	it.each([
+		['malformed JSON', '{'],
+		['unexpected shape', '[]'],
+		['missing body', null],
+	] as const)(
+		'marks a card write with %s as unverified without replaying it',
+		async (_, body) => {
+			const fetcher = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(new Response(body, { status: 200 }));
+			const result = await api.cards.create({ name: 'Review' });
+			expect(result).toMatchObject({
+				ok: true,
+				status: 200,
+				responseVerified: false,
+			});
+			expect(
+				favroEndpointSchemas['cards.create'].output.safeParse(result).success,
+			).toBe(true);
+			expect(fetcher).toHaveBeenCalledTimes(1);
+		},
+	);
+
+	it('does not accept a provider-supplied confirmation in place of a 204', async () => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ ok: true, status: 204, responseVerified: true }),
+			);
+		const result = await api.collections.delete({ collectionId: 'demo' });
+		expect(result.responseVerified).toBe(false);
+		expect(result.status).toBe(200);
+		expect(fetcher).toHaveBeenCalledTimes(1);
+	});
 	it('sends the backend header for a continuation without requiring first-page filters', async () => {
 		const reply = {
 			entities: [],

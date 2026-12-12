@@ -9,10 +9,15 @@ import {
 } from '../client';
 import type { FavroContext } from '../index';
 
-const acknowledgement = z.object({
+const noContent = z.object({
+	ok: z.literal(true),
+	status: z.literal(204),
+	responseVerified: z.literal(true),
+});
+const unverified = z.object({
 	ok: z.literal(true),
 	status: z.number(),
-	responseVerified: z.literal(false).optional(),
+	responseVerified: z.literal(false),
 	response: z.unknown().optional(),
 });
 type Request = Parameters<typeof send>[1];
@@ -70,7 +75,7 @@ function isProviderFailure(value: unknown): boolean {
 
 type EndpointResult<Level extends Risk, Output> = Level extends 'read'
 	? Output
-	: Output | z.output<typeof acknowledgement>;
+	: Output | z.output<typeof unverified>;
 
 function operation<
 	Input extends z.ZodType,
@@ -84,12 +89,15 @@ function operation<
 	documented: Output,
 	wire: (input: z.output<Input>) => Request,
 ) {
-	const output =
-		riskLevel === 'read' ? documented : z.union([documented, acknowledgement]);
+	const output = (
+		riskLevel === 'read' ? documented : z.union([documented, unverified])
+	) as Level extends 'read'
+		? Output
+		: z.ZodUnion<readonly [Output, typeof unverified]>;
 	const endpoint: CorsairEndpoint<
 		FavroContext,
 		z.input<Input>,
-		z.output<Output> | z.output<typeof acknowledgement>
+		z.output<Output> | z.output<typeof unverified>
 	> = async (ctx, raw) => {
 		const valid = input.safeParse(raw ?? {});
 		if (!valid.success)
@@ -142,19 +150,25 @@ function operation<
 			}
 			readable = false;
 		}
-		const parsed = documented.safeParse(data);
-		const accepted = { ok: true as const, status: response.status };
-		let result: z.output<Output> | z.output<typeof acknowledgement>;
+		// Only an actual 204 on a route documented as bodiless confirms a
+		// write without a provider result. Never trust receipt fields on the wire.
+		const parsed = documented.safeParse(
+			Object.is(documented, noContent)
+				? readable && data === undefined && response.status === 204
+					? { ok: true, status: 204, responseVerified: true }
+					: undefined
+				: data,
+		);
+		let result: z.output<Output> | z.output<typeof unverified>;
 		if (isProviderFailure(data)) {
 			throw new Error(`Favro ${id} returned a failure result`);
 		}
 		if (parsed.success) {
 			result = parsed.data;
-		} else if (data === undefined && readable && riskLevel !== 'read') {
-			result = accepted;
 		} else if (riskLevel !== 'read') {
 			result = {
-				...accepted,
+				ok: true,
+				status: response.status,
 				responseVerified: false,
 				...(data === undefined
 					? {}
@@ -581,7 +595,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific collection.',
 		z.strictObject({ collectionId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/collections/${input.collectionId}`,
@@ -748,7 +762,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific widget. Deleting a widget will also delete any columns, card or\ncomments that exist on the widget.',
 		z.strictObject({ widgetCommonId: id, collectionId: id.optional() }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/widgets/${input.widgetCommonId}`,
@@ -880,7 +894,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific column. Deleting a column will also delete any cards that exist\nwithin that column.',
 		z.strictObject({ columnId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/columns/${input.columnId}`,
@@ -1297,7 +1311,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a concrete card dependency.',
 		z.strictObject({ cardId: id, dependencyCardId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/cards/${input.cardId}/dependencies/${input.dependencyCardId}`,
@@ -1310,7 +1324,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes all the dependencies of a card.',
 		z.strictObject({ cardId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/cards/${input.cardId}/dependencies`,
@@ -1460,7 +1474,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific tag.',
 		z.strictObject({ tagId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/tags/${input.tagId}`,
@@ -1596,7 +1610,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific task.',
 		z.strictObject({ taskId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/tasks/${input.taskId}`,
@@ -1717,7 +1731,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific task list.',
 		z.strictObject({ taskListId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/tasklists/${input.taskListId}`,
@@ -1857,7 +1871,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific comment.',
 		z.strictObject({ commentId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/comments/${input.commentId}`,
@@ -2025,7 +2039,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific group.',
 		z.strictObject({ groupId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/groups/${input.groupId}`,
@@ -2100,7 +2114,7 @@ const operations = {
 		'destructive',
 		'This endpoint deletes a specific webhook.',
 		z.strictObject({ webhookId: id }),
-		acknowledgement,
+		noContent,
 		(input) => ({
 			method: 'DELETE',
 			path: `/api/v1/webhooks/${input.webhookId}`,
@@ -2202,26 +2216,29 @@ export const favroEndpoints = {
 		delete: operations['webhooks.delete'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
-	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
-}
-export const favroEndpointSchemas = selectOperations(({ input, output }) => ({
-	input,
-	output,
-}));
-export const favroEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
 
-export const favroEndpointInputSchemas = selectOperations(({ input }) => input);
-export const favroEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+type OperationField = keyof Operations[OperationId];
+
+// Object.entries loses the relationship between each operation and its fields.
+// Each projection keeps the original operation ID and copies only its own fields.
+function projectFields<K extends OperationField>(...fields: K[]) {
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [
+			name,
+			Object.fromEntries(fields.map((field) => [field, op[field]])),
+		]),
+	) as { [Id in OperationId]: Pick<Operations[Id], K> };
+}
+
+function projectField<K extends OperationField>(field: K) {
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as { [Id in OperationId]: Operations[Id][K] };
+}
+
+export const favroEndpointSchemas = projectFields('input', 'output');
+export const favroEndpointMeta = projectFields('riskLevel', 'description');
+export const favroEndpointInputSchemas = projectField('input');
+export const favroEndpointOutputSchemas = projectField('output');
