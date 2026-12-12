@@ -127,6 +127,9 @@ export async function makeMillionphonesRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('millionphones', 'api_key');
 	}
+	if (/[^!-~]/.test(ctx.key)) {
+		throw new Error('API key contains invalid header characters');
+	}
 	const base = MILLIONPHONES_API_BASE;
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {

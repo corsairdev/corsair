@@ -545,3 +545,14 @@ it('does not retry after exhausting the daily feedback allowance', async () => {
 	).rejects.toMatchObject({ status: 429 });
 	expect(calls).toHaveLength(1);
 });
+
+it('rejects invalid API key header characters before constructing request headers', async () => {
+	const operation = millionphonesOperations[0]!;
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: 'bad\nkey' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toThrow(/^API key contains invalid header characters$/);
+	expect(calls).toHaveLength(0);
+});
