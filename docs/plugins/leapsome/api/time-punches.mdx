@@ -1,0 +1,88 @@
+---
+title: "Leapsome API: Time Punches"
+sidebarTitle: "Time Punches"
+description: "Leapsome API reference for Time Punches: 1 `leapsome.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timePunches.create`
+
+Records a physical punch from a terminal that may not know whether the employee is arriving or leaving; the server decides. `direction` (`in` or `out`) is optional: without it the punch toggles, clocking in an employee who is clocked out and clocking out one who is clocked in. Every resolved punch returns 200 with `punch.result` `clockedIn`, `clockedOut` or `ignored`, and is stored even when ignored, so do not resend it as a new punch. `punch.notices` explains the decision with a stable `code`: - `DUPLICATE_PUNCH`: within 60 seconds of the previous punch or clock-in/clock-out, from any source. Nothing is applied; for a punch without `direction`, `details.possibleAction` names what a toggle would have done. - `DIRECTION_CONFLICT`: `in` while already clocked in. - `MISSING_CLOCK_IN`: `out` without a clock-in. - `STALE_SESSION_CLOSED`: see below. - `POLICY_REJECTED`: a clock-in refused by a business rule, such as a locked timesheet, the minimum break, the daily hour limit, or an employee without an assigned policy. - `TIMESHEET_ENTRY_NOT_SAVED`: the clock-out is recorded but its timesheet entry was not saved; `details.retryable` says whether a retry of the same `eventId` can complete the save. An entry overlapping time already recorded for the day is not retryable; correct the day in the timesheet editor. A session open for 16 hours or more counts as stale. Before the punch is resolved, the session is closed at its latest recorded action, its recorded blocks are saved, and the day is marked "Missing clock-out" for the employee or an admin to enter the real end in the timesheet editor. The punch then clocks the employee in, or is ignored when its `direction` is `out`. Clock-outs save their blocks as an unsubmitted entry in the applicable open timesheet, rounded to the nearest minute. `punch.timestamp` and every block in the response are rounded the same way, so they match what the timesheet shows. Retrying an `eventId` returns its original result, even after later punches. Use a new `eventId` for each physical punch and reuse it only when retrying that same punch. `clientTimestamp` is any ISO 8601 instant with an offset (UTC with `Z` recommended); `timezone` is the IANA time zone of the punch location and defaults to the team's timezone. `clientTimestamp` may be up to 24 hours old; punches older than the latest recorded action (including ignored punches), or more than 2 minutes ahead of the server, are rejected. The integration server's IP is not evaluated against employee IP restrictions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.timePunches.create({ userId: '5e3aa7a21b70585ef48d01c1', eventId: 'clock-event-1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Leapsome user ID of the employee whose tracking state is changed |
+| `eventId` | `string` | Yes | Caller-generated idempotency key, unique per employee, e.g. a UUID or the punch's ID in the source system. Reuse it only to retry the same punch; a retry returns the original result without applying the punch again. Reusing it with a different `direction`, `clientTimestamp` or `timezone` is rejected with 400. |
+| `clientTimestamp` | `string \| null` | No | The instant of the punch as an ISO 8601 timestamp with an offset (`Z` or `±hh:mm`); UTC with `Z` is recommended. The offset only identifies the instant; the employee's local time comes from `timezone`. When omitted, the punch is recorded at receipt. |
+| `timezone` | `string \| null` | No | IANA time zone name of the punch location, e.g. the physical terminal (see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Decides the employee's local time for the punch. When omitted, the team's timezone is used, or UTC when the team has none. An unknown name is rejected. |
+| `direction` | `in \| out \| null` | No | What the terminal knows about the punch. Omit it, or pass null, to let the server toggle the employee's state. |
+| `comment` | `string \| null` | No | Comments longer than 1000 characters are saved truncated to the first 1000. The saved comment is returned on the time block. null is treated as no comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `__v2` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timeBlocks?: {
+    _id?: string | null,
+    start?: string | null,
+    end?: string | null | null,
+    type?: string | null,
+    project?: {
+      _id?: string | null,
+      title?: string | null | null,
+      client?: string | null | null
+    } | null | null,
+    comment?: string | null | null
+  }[] | null,
+  serverNow?: string | null,
+  punch?: {
+    eventId?: string | null,
+    timestamp?: string | null,
+    direction?: string | null | null,
+    result?: string | null,
+    notices?: {
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        previousPunchAt?: string | null,
+        possibleAction?: string | null,
+        sessionStart?: string | null,
+        closedAt?: string | null,
+        closedAtSource?: string | null,
+        unterminatedBlockStart?: string | null | null,
+        reason?: string | null,
+        retryable?: boolean | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

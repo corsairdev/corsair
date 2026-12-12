@@ -1,0 +1,1064 @@
+---
+title: "Fuse AI API: Knowledge Hubs"
+sidebarTitle: "Knowledge Hubs"
+description: "Fuse AI API reference for Knowledge Hubs: 19 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`knowledgeHubs.create`
+
+Create a knowledge hub from websites.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.create({
+	body: {
+		websites: [{ url: 'https://example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  websites: {
+    url: string,
+    includeSubPages?: boolean,
+    isCompetitor?: boolean
+  }[],
+  notes?: {
+    text: string,
+    filename?: string,
+    isCompetitor?: boolean
+  }[],
+  isDefault?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  knowledgeHub?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    companyName?: string | null | null,
+    status?: string | null | null,
+    isDefault?: boolean | null,
+    websites?: {
+      url?: any | null,
+      includeSubPages?: boolean | null,
+      isCompetitor?: boolean | null,
+      parentUrl?: any | null,
+      lastCrawledAt?: any | null
+    }[] | null,
+    notes?: {
+      id?: any | null,
+      text?: any | null,
+      filename?: any | null,
+      isCompetitor?: boolean | null,
+      hasAttachment?: boolean | null
+    }[] | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createKnowledgeHubPage
+
+`knowledgeHubs.createKnowledgeHubPage`
+
+Add a custom knowledge page.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.createKnowledgeHubPage({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { title: 'example', content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  content: string,
+  category?: overview | products | pricing | icp-use-cases | differentiators | competitors | faq | source-digest | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: {
+    id?: string | null | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    category?: string | null | null,
+    origin?: string | null | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`knowledgeHubs.delete`
+
+Delete a hub. Deletes a knowledge hub. The removal is soft: the hub stops appearing in any endpoint and stops grounding campaigns, and its knowledge store is retained. The default hub refuses deletion (409 `KNOWLEDGE_HUB_DEFAULT_UNDELETABLE`) — make another hub the default first. A hub whose first build has not produced a knowledge store yet — one still `processing`, or a `draft` whose build failed — cannot be deleted and answers 409 `KNOWLEDGE_HUB_NOT_READY`. Deleting a hub that is already deleted answers 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.delete({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteKnowledgeHubAttachment
+
+`knowledgeHubs.deleteKnowledgeHubAttachment`
+
+Remove a note's attachment. Deletes the document attached to a note. Be aware that this removes the WHOLE note from the hub — the note's `text` as well as the file — so if you only meant to drop the document, re-add the note afterwards with `PATCH /business/knowledge-hubs/{hubId}` (same `filename`, same `text`). A note that has no document is left untouched and answers 404 `ATTACHMENT_NOT_FOUND`. The hub's owner can delete, and so can anyone on the team when it is the team's shared hub, but not while the hub is `processing`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.deleteKnowledgeHubAttachment({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', noteId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteKnowledgeHubPage
+
+`knowledgeHubs.deleteKnowledgeHubPage`
+
+Remove a knowledge page. Removes a page from the hub and from its knowledge store immediately, so campaign generation stops using it. A generated page may reappear when the hub is next updated or refreshed if its sources still exist; a page you authored is gone for good. The hub's owner can delete pages, and so can anyone on the team when it is the team's shared hub.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.deleteKnowledgeHubPage({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteLearnedFact
+
+`knowledgeHubs.deleteLearnedFact`
+
+Discard a learned fact. Retires a learned fact so it stops feeding the team's hubs. Any member of the owning teammate's team may retire a fact. The removal is soft (the fact is marked superseded, keeping its audit trail) and cascades out of the hubs' pages on the next daily learning run. Retiring an already retired fact answers 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.deleteLearnedFact({ factId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `factId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadAttachment
+
+`knowledgeHubs.downloadAttachment`
+
+Download the file from Fuse AI as a file attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.downloadAttachment({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', noteId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`knowledgeHubs.get`
+
+A hub's full detail. The hub's full detail: its websites, its notes (with the ids the attachment endpoints address), its build status and whether it is the default hub. Readable by you and your teammates. `websites` lists the URLs you added together with the subpages the crawler discovered from them — a subpage carries the website it came from in `parentUrl`, and `lastCrawledAt` is null for a URL that has never been crawled successfully. `notes[].hasAttachment` tells you which notes have a document to download. Poll this endpoint while `status` is `processing`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.get({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeHub` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeHub full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  companyName?: string | null | null,
+  status?: string | null | null,
+  isDefault?: boolean | null,
+  websites?: {
+    url?: any | null,
+    includeSubPages?: boolean | null,
+    isCompetitor?: boolean | null,
+    parentUrl?: any | null,
+    lastCrawledAt?: any | null
+  }[] | null,
+  notes?: {
+    id?: any | null,
+    text?: any | null,
+    filename?: any | null,
+    isCompetitor?: boolean | null,
+    hasAttachment?: boolean | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKnowledgeHubAttachment
+
+`knowledgeHubs.getKnowledgeHubAttachment`
+
+Get the stored file name, MIME type, and size of a note attachment. Use knowledgeHubs.downloadAttachment to fetch the document. Readable by you and your teammates. A note that has no document answers 404 `ATTACHMENT_NOT_FOUND`, and a note id the hub does not have answers 404 `NOTE_NOT_FOUND`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.getKnowledgeHubAttachment({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', noteId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  noteId?: string | null,
+  filename?: string | null | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`knowledgeHubs.list`
+
+List the token owner's knowledge hubs.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeHubs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeHubs full type">
+
+```text
+{
+  id?: string | null,
+  name?: any | null,
+  companyName?: any | null,
+  status?: any | null,
+  isDefault?: boolean | null,
+  createdAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKnowledgeHubPages
+
+`knowledgeHubs.listKnowledgeHubPages`
+
+The hub's knowledge pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.listKnowledgeHubPages({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  id?: any | null,
+  title?: any | null,
+  content?: any | null,
+  category?: any | null,
+  origin?: any | null,
+  createdAt?: any | null,
+  updatedAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLearnedFacts
+
+`knowledgeHubs.listLearnedFacts`
+
+Facts learned from the team's communications.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.listLearnedFacts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `facts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="facts full type">
+
+```text
+{
+  id?: string | null,
+  claim?: any | null,
+  category?: any | null,
+  confidence?: any | null,
+  channels?: string[] | null,
+  sourceCount?: number | null,
+  asOf?: any | null,
+  isOwn?: boolean | null,
+  createdAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshKnowledgeHubWebsite
+
+`knowledgeHubs.refreshKnowledgeHubWebsite`
+
+Re-crawl one of the hub's websites.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.refreshKnowledgeHubWebsite({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { url: 'https://example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  knowledgeHub?: {
+    id?: string | null,
+    status?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## regenerateKnowledgeHubPage
+
+`knowledgeHubs.regenerateKnowledgeHubPage`
+
+Rebuild a page from the hub's sources.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.regenerateKnowledgeHubPage({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: {
+    id?: string | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    origin?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDefaultKnowledgeHub
+
+`knowledgeHubs.setDefaultKnowledgeHub`
+
+Make a hub the default one. Marks one of your own hubs as the default one and clears the flag on every other hub you own. A team uses one hub, the one a campaign created without a `knowledgeHubId` grounds on: the team owner's default when it is built or building, else the oldest built one among the members' defaults. A teammate's hub is readable through `GET /business/knowledge-hubs/{hubId}` but cannot be made your default and answers 403 `KNOWLEDGE_HUB_OWNER_ONLY`. The response echoes the request; read the hub back with `GET /business/knowledge-hubs/{hubId}` to confirm.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.setDefaultKnowledgeHub({
+	body: { hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hubId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  knowledgeHub?: {
+    id?: string | null,
+    isDefault?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`knowledgeHubs.update`
+
+Update a hub's name, websites, or notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.update({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  websites?: {
+    url: string,
+    includeSubPages?: boolean,
+    isCompetitor?: boolean
+  }[],
+  notes?: {
+    text: string,
+    isCompetitor?: boolean,
+    filename: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  knowledgeHub?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    companyName?: string | null | null,
+    status?: string | null | null,
+    isDefault?: boolean | null,
+    websites?: {
+      url?: any | null,
+      includeSubPages?: boolean | null,
+      isCompetitor?: boolean | null,
+      parentUrl?: any | null,
+      lastCrawledAt?: any | null
+    }[] | null,
+    notes?: {
+      id?: any | null,
+      text?: any | null,
+      filename?: any | null,
+      isCompetitor?: boolean | null,
+      hasAttachment?: boolean | null
+    }[] | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateKnowledgeHubPage
+
+`knowledgeHubs.updateKnowledgeHubPage`
+
+Edit a page's title or content. Edits a page's title and/or Markdown content and re-indexes it into the hub's knowledge store before answering. Editing a generated page flips its `origin` to `edited`; it keeps your text until its sources are re-crawled, at which point an update or refresh of the hub regenerates it. Pages you authored (`origin` `user`) keep your edits permanently. The response carries only the fields this call changes; list the hub's pages for a page's category and createdAt. The hub's owner can edit pages, and so can anyone on the team when it is the team's shared hub.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.updateKnowledgeHubPage({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: {
+    id?: string | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    origin?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLearnedFact
+
+`knowledgeHubs.updateLearnedFact`
+
+Correct a learned fact. Corrects a learned fact's claim text and/or category. Any member of the owning teammate's team may edit. A new claim must stay anonymized — no person or customer names, no contract-level details — or the call answers 422 `LEARNED_FACT_NOT_ANONYMIZED`. The correction reaches the hubs' pages on the next daily learning run. The response carries only the fields this call changes; read the fact back from `GET /business/knowledge-hubs/learned-facts` for its confidence, channels and dates. Retired facts cannot be edited (404).
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.updateLearnedFact({
+	factId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `factId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  claim?: string,
+  category?: overview | products | pricing | icp-use-cases | differentiators | competitors | faq | source-digest | custom | objection | faq-insight
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fact?: {
+    id?: string | null,
+    claim?: string | null | null,
+    category?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadKnowledgeHubAttachment
+
+`knowledgeHubs.uploadKnowledgeHubAttachment`
+
+Attach a document to one of the hub's notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.knowledgeHubs.uploadKnowledgeHubAttachment({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		noteId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+		fileBase64: 'dGVzdA==',
+		filename: 'example',
+		contentType: 'application/pdf',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  noteId: string,
+  fileBase64: string,
+  filename: string,
+  contentType: application/pdf | text/plain | text/csv | application/msword | application/vnd.openxmlformats-officedocument.wordprocessingml.document | application/rtf
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachment?: {
+    noteId?: string | null,
+    filename?: string | null | null,
+    contentType?: string | null | null,
+    byteSize?: number | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,593 @@
+---
+title: "AgentLine webhooks"
+sidebarTitle: "Webhooks"
+description: "AgentLine incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The AgentLine plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/agentline/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calls`
+  - `busy` (`calls.busy`)
+  - `canceled` (`calls.canceled`)
+  - `completed` (`calls.completed`)
+  - `failed` (`calls.failed`)
+  - `noAnswer` (`calls.noAnswer`)
+  - `ownerTask` (`calls.ownerTask`)
+  - `received` (`calls.received`)
+  - `utterance` (`calls.utterance`)
+- `deliveries`
+  - `tested` (`deliveries.tested`)
+- `messages`
+  - `received` (`messages.received`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Calls
+
+### Busy
+
+`calls.busy`
+
+Receive a busy call outcome.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            busy: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`calls.canceled`
+
+Receive a canceled call outcome.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`calls.completed`
+
+Receive a completed call.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`calls.failed`
+
+Receive a failed call.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### No Answer
+
+`calls.noAnswer`
+
+Receive an unanswered call outcome.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            noAnswer: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Owner Task
+
+`calls.ownerTask`
+
+Receive a task from the account owner.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            ownerTask: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`calls.received`
+
+Receive an inbound call event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Utterance
+
+`calls.utterance`
+
+Receive a live caller turn.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        calls: {
+            utterance: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deliveries
+
+### Tested
+
+`deliveries.tested`
+
+Receive a signed AgentLine test event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        deliveries: {
+            tested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Received
+
+`messages.received`
+
+Receive an inbound SMS.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `event_type` | `call.received \| call.utterance \| call.completed \| call.owner_task \| call.failed \| call.busy \| call.no-answer \| call.canceled \| sms.received \| webhook.test` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  call_id?: string,
+  turn_id?: string,
+  message_id?: string,
+  conversation_id?: string,
+  direction?: inbound | outbound
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+agentline({
+    webhookHooks: {
+        messages: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

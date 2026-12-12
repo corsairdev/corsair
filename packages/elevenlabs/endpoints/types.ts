@@ -301,6 +301,7 @@ const SpeechToTextConvertResponseSchema = z
 			.describe('One transcript per channel, when useMultiChannel is on.'),
 		message: z.string().nullish().describe('Set in webhook mode.'),
 		request_id: z.string().nullish().describe('Set in webhook mode.'),
+		characterCost: ResponseMetadataFields.characterCost,
 	})
 	.loose();
 
@@ -337,6 +338,7 @@ const ForcedAlignmentCreateResponseSchema = z
 		characters: z.array(TimedTextSchema).nullish(),
 		words: z.array(TimedTextSchema).nullish(),
 		loss: z.number().nullish(),
+		characterCost: ResponseMetadataFields.characterCost,
 	})
 	.loose();
 

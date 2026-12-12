@@ -1,3 +1,4 @@
+import { resolveIntegrationAccountIds } from '../core/account-lookup';
 import { BaseProviders } from '../core/constants';
 import { tryGetCorsairInternal } from '../core/utils/corsair-instance';
 import type {
@@ -67,6 +68,25 @@ type CorsairInstance = Record<string, PluginWithWebhooks | undefined> & {
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Whether the handler can run as this account. A single-tenant client cannot be
+ * bound to one: it always runs as the first `default` account (findAccountRow).
+ */
+async function clientCanRunAs(
+	corsair: CorsairInstance,
+	pluginId: string,
+	accountId: string,
+): Promise<boolean> {
+	const database = tryGetCorsairInternal(corsair)?.database;
+	if (corsair.withTenant || !database) return true;
+	const first = await resolveIntegrationAccountIds({
+		database,
+		integrationName: pluginId,
+		tenantId: 'default',
+	}).catch(() => undefined);
+	return first?.accountId === accountId;
+}
 
 /**
  * Checks if a value is a bound webhook object with match and handler.
@@ -244,6 +264,8 @@ export async function processWebhook(
 		hubVerified?: boolean;
 		/** The account row the delivery matched; the handler runs as it. */
 		accountId?: string;
+		/** The delivery named `accountId`: if it is no longer the tenant's, fail rather than pick another. */
+		accountRequired?: boolean;
 	},
 ): Promise<WebhookFilterResult> {
 	const normalizedHeaders = normalizeHeaders(headers);
@@ -315,7 +337,23 @@ export async function processWebhook(
 						.where('id', '=', boundAccountId)
 						.executeTakeFirst()
 				: undefined;
-			if (row?.tenant_id !== explicitTenantId) boundAccountId = undefined;
+			const owned = row?.tenant_id === explicitTenantId;
+			if (options?.accountRequired) {
+				const refusal = !owned
+					? 'The account this delivery names is not connected'
+					: !(await clientCanRunAs(corsair, pluginId, boundAccountId))
+						? 'This client runs as another account; choosing one needs multiTenancy'
+						: undefined;
+				if (refusal) {
+					return {
+						plugin: pluginId,
+						action: matched.path.join('.'),
+						body: parsedBody,
+						response: { success: false, error: refusal, statusCode: 503 },
+					};
+				}
+			}
+			if (!owned) boundAccountId = undefined;
 		}
 		if (explicitTenantId && !boundAccountId && corsair.withTenant) {
 			// Best effort: on a lookup error or no match the client stays unbound.

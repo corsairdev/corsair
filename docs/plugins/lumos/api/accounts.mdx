@@ -1,0 +1,286 @@
+---
+title: "Lumos API: Accounts"
+sidebarTitle: "Accounts"
+description: "Lumos API reference for Accounts: 3 `lumos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAccountEntitlements
+
+`accounts.listAccountEntitlements`
+
+List entitlements held by an account, paginated via opaque cursor. Pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Returns 404 if `account_uuid` is unknown in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accounts.listAccountEntitlements({ account_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_uuid` | `string` | Yes | The account's ID, which `GET /v1/accounts` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: approval_workflow_override, provisioning_workflow, deprovisioning_workflow. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `entitlements` | `object[] \| null` | No | Entitlements returned in this page. |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  label?: string | null,
+  entitlement_type_label?: string | null,
+  unique_identifier?: string | null,
+  source?: string | null,
+  description?: string | null | null,
+  description_override?: string | null | null,
+  approval_workflow_override?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  custom_approval_message_override?: string | null | null,
+  appstore_settings?: {
+    visible_in_appstore?: boolean | null,
+    allowed_requester_group_uuids_override?: string[] | null | null,
+    time_based_access_override?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null
+    } | null | null,
+    request_validation_webhook_uuid?: string | null | null,
+    eligibility_condition_override?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message_override?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccounts
+
+`accounts.listAccounts`
+
+List all accounts associated with apps at your company, including accounts that match no user (their `user_id` is `null`), such as service accounts or uploaded accounts for people Lumos doesn't know. Use `has_user` to narrow the list to one kind. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Without `expand=app` the `app` key is omitted from each item. Returns 404 if `app_id` is unknown.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accounts.listAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| null` | No | Filter to accounts on this app. |
+| `discovered_before` | `string \| null` | No | Filter to accounts whose `discovered_at` is at or before this time. |
+| `discovered_after` | `string \| null` | No | Filter to accounts whose `discovered_at` is at or after this time. |
+| `sources` | `(google-workspace-quick-inbox \| google-workspace-deep-inbox \| microsoft-deep-inbox \| microsoft-oauth \| microsoft-gcc \| google-workspace-oauth \| okta \| manual \| onelogin \| atlassian \| google-cloud \| integration \| jumpcloud \| custom \| mcp \| native)[] \| null` | No | Filter to accounts discovered by these sources. |
+| `email` | `string \| null` | No | Filter to accounts whose email (as reported by the app) matches this value. Matching is case-insensitive. |
+| `status` | `(discovered \| staged \| access-created \| active \| archived \| suspended \| deprovisioned \| manually-removed \| access-removed \| non-corporate \| waiting-manual-removal)[] \| null` | No | Filter to accounts in these lifecycle statuses. |
+| `has_user` | `boolean \| null` | No | `true` lists only accounts matched to a user, `false` only accounts with no user. Omit to list both. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: app. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `accounts` | `object[] \| null` | No | Accounts returned in this page. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  account_type?: string | null,
+  status?: string | null | null,
+  unique_identifier?: string | null,
+  email?: string | null | null,
+  user_id?: string | null | null,
+  discovered_at?: string | null | null,
+  last_login?: string | null | null,
+  last_activity?: string | null | null,
+  sources?: string[] | null,
+  app?: {
+    id?: string | null,
+    label?: string | null | null,
+    app_class_id?: string | null | null,
+    instance_id?: string | null | null,
+    logo_url?: string | null | null,
+    website_url?: string | null | null,
+    category?: string | null | null,
+    description?: string | null | null,
+    status?: string | null | null,
+    disconnected?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAccounts
+
+`accounts.uploadAccounts`
+
+Uploads accounts to an app. The upload runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true to follow its status. Uploaded accounts whose email matches no user are still ingested; `GET /v1/accounts` lists them with a `null` `user_id`. Use operations.getOperation to poll a returned operation ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accounts.uploadAccounts({
+	accounts: [{ unique_identifier: '85786053-5d8f-4caf-afc4-97f02f1532d3' }],
+	app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | Accounts to upload. |
+| `app_id` | `string` | Yes | The ID of the app to upload accounts to. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  unique_identifier: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  last_activity?: string | null,
+  last_login?: string | null,
+  status?: discovered | staged | access-created | active | archived | suspended | deprovisioned | manually-removed | access-removed | non-corporate | waiting-manual-removal | null,
+  entitlements?: {
+    unique_identifier?: string,
+    type?: string,
+    name?: string
+  }[],
+  attributes?: {
+    unique_identifier?: string | null,
+    type?: string,
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  operation: {
+    id: string,
+    done: boolean,
+    result?: {
+    } | null | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      errors?: {
+        field?: string | null,
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null | null,
+    metadata?: Record<string, string> | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,4 +1,5 @@
 import type { CorsairInternalConfig } from '../core';
+import { listAccountSummaries } from '../core/account-lookup';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
@@ -100,6 +101,8 @@ export type WebhookTunnelPayload = {
 	linkType?: string;
 	externalId?: string;
 	tenantId?: string;
+	/** The hub account (its account_ref) whose webhook address received this; the delivery runs as it alone. */
+	account?: { id: string };
 	/** Hub already verified the provider signature before signing this delivery. */
 	hubVerified?: boolean;
 };
@@ -269,17 +272,63 @@ async function resolveWebhookTenantId(
 	return account ? { tenantId: account.tenant_id, accountId: account.id } : {};
 }
 
+const noAccount = (error: string, retryable: boolean): { ack: TunnelAck } => ({
+	ack: { status: 'failed', retryable, error },
+});
+
+/**
+ * The account a hub webhook address names (its account_ref), or the failure to
+ * ack instead: running as any other account would act on, and ack, someone
+ * else's event. `{}` when nothing is named, or with no database, where the SDK
+ * holds one account per plugin.
+ */
+async function namedAccount(
+	internal: CorsairInternalConfig,
+	payload: WebhookTunnelPayload,
+	tenantId: string | undefined,
+): Promise<{ accountId?: string } | { ack: TunnelAck }> {
+	const ref = payload.account?.id;
+	if (!ref || !internal.database) return {};
+	if (!tenantId || !payload.plugin) {
+		return noAccount(
+			'This delivery names an account but no tenant or plugin',
+			false,
+		);
+	}
+	const accounts = await listAccountSummaries({
+		db: internal.database.db,
+		kek: internal.kek,
+		integrationName: payload.plugin,
+		tenantId,
+	}).catch(() => null);
+	if (!accounts) {
+		return noAccount('Could not look up the account for this delivery', true);
+	}
+	const accountId = accounts.find((a) => a.ref === ref)?.id;
+	// Retryable: the account's credentials may land after its first event, and an
+	// unreadable identity (readIdentity yields no ref) must not drop the event.
+	return accountId
+		? { accountId }
+		: noAccount(
+				`No ${payload.plugin} account for this address in this tenant`,
+				true,
+			);
+}
+
 async function handleWebhookTunnel(
 	corsair: unknown,
 	internal: CorsairInternalConfig,
 	payload: WebhookTunnelPayload,
 	envelopeVerified: boolean,
 ): Promise<TunnelAck> {
-	const { tenantId, accountId } = await resolveWebhookTenantId(
-		corsair,
-		internal,
-		payload,
-	);
+	const resolved = await resolveWebhookTenantId(corsair, internal, payload);
+	const { tenantId } = resolved;
+	// Only a signed envelope may choose the account.
+	const named = envelopeVerified
+		? await namedAccount(internal, payload, tenantId)
+		: {};
+	if ('ack' in named) return named.ack;
+	const accountId = named.accountId ?? resolved.accountId;
 	const query = {
 		...(payload.query ?? {}),
 		...(tenantId ? { tenantId } : {}),
@@ -298,6 +347,7 @@ async function handleWebhookTunnel(
 		{
 			plugin: payload.plugin,
 			accountId,
+			accountRequired: named.accountId !== undefined,
 			hubVerified: envelopeVerified && payload.hubVerified === true,
 		},
 	);

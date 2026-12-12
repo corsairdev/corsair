@@ -485,9 +485,30 @@ export function getDeepgramInputSchema(
 	return schema;
 }
 
+/** The text-to-speech operations, billed by characters of input text: operations.ts adds `characters` to their file. */
+export const SPEAK_OPERATION_IDS: ReadonlySet<string> = new Set([
+	'audio.generate',
+	'audio.generateLegacy',
+]);
+
+const SpeakOutputSchema = FileOutputSchema.extend({
+	characters: z
+		.number()
+		.int()
+		.nonnegative()
+		.optional()
+		.describe(
+			'The characters Deepgram bills for the text sent: pause markers are left out and a pronunciation override counts as its word.',
+		),
+});
+
 function buildOutputSchema(operation: DeepgramOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return DeepgramEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
+	if (operation.response === 'file') {
+		return SPEAK_OPERATION_IDS.has(operation.id)
+			? SpeakOutputSchema
+			: FileOutputSchema;
+	}
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return DeepgramTextResponseSchema;

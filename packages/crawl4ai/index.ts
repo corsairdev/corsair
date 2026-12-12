@@ -13,7 +13,15 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { normalizeServerUrl, tryGetStoredKey } from './client';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import {
+	assertManagedPricingHost,
+	normalizeServerUrl,
+	tryGetStoredKey,
+} from './client';
 import {
 	crawl4aiEndpointSchemas,
 	crawl4aiEndpointsNested,
@@ -32,7 +40,12 @@ import {
 } from './webhooks';
 
 export type Crawl4aiPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs `cloud.*` operations on Corsair's Crawl4AI Cloud
+	 * key, billed in Corsair credits. `server.*` operations need your own
+	 * server, so they are refused under managed pricing.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/**
 	 * A Crawl4AI Cloud API key (sk_live_..., crawl4ai.com → Get a key), or the
 	 * CRAWL4AI_API_TOKEN of your self-hosted server.
@@ -101,6 +114,8 @@ const crawl4aiWebhookSchemas =
 
 const defaultAuthType = 'api_key' as const;
 
+const crawl4aiManagedPricingCache = createManagedPricingCredentialCache();
+
 export type BaseCrawl4aiPlugin<T extends Crawl4aiPluginOptions> = CorsairPlugin<
 	'crawl4ai',
 	typeof Crawl4aiSchema,
@@ -124,6 +139,20 @@ export function crawl4ai<const T extends Crawl4aiPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing') {
+		if (options.key) {
+			throw new Error(
+				"crawl4ai: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Crawl4AI Cloud key. Drop `key`, or use authType 'api_key' to call Crawl4AI with your own key.",
+			);
+		}
+		// Corsair's key goes to Crawl4AI Cloud only, never to a server address
+		// given here.
+		if (options.serverUrl) {
+			throw new Error(
+				"crawl4ai: `serverUrl` can't be used with authType 'managed_pricing', which runs cloud.* operations on Corsair's Crawl4AI Cloud key. Drop `serverUrl`, or use authType 'api_key' with your server's token for server.* operations.",
+			);
+		}
+	}
 	return {
 		id: 'crawl4ai',
 		authConfig: crawl4aiAuthConfig,
@@ -152,6 +181,9 @@ export function crawl4ai<const T extends Crawl4aiPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: Crawl4aiKeyBuilderContext, source) => {
 			if (source === 'webhook') {
+				// Core turns webhooks off under managed pricing: there is no
+				// server whose job webhooks could arrive.
+				if (ctx.authType === 'managed_pricing') return '';
 				if (options.webhookSecret) return options.webhookSecret;
 				return (
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ?? ''
@@ -159,6 +191,15 @@ export function crawl4ai<const T extends Crawl4aiPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
+			if (ctx.authType === 'managed_pricing') {
+				// Refused before Hub is asked: server.* has no server to call.
+				assertManagedPricingHost(ctx.meteredOperationId);
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'crawl4ai',
+					cache: crawl4aiManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			if (!key) throw new AuthMissingError('crawl4ai', 'api_key');

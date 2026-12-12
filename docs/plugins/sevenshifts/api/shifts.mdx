@@ -1,0 +1,485 @@
+---
+title: "7shifts API: Shifts"
+sidebarTitle: "Shifts"
+description: "7shifts API reference for Shifts: 5 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shifts.create`
+
+Create Shift for the specified company. Minimum plan: The Works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.shifts.create({
+	company_id: 1,
+	location_id: 1,
+	start: '2020-12-30T20:00:00Z',
+	end: '2020-12-30T20:15:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Shift ID |
+| `user_id` | `number` | No | User ID |
+| `department_id` | `number \| null` | No | Department ID. Required if the location uses departments. |
+| `role_id` | `number \| null` | No | Role ID. Required if the location uses roles. |
+| `station_id` | `number \| null` | No | Station Number |
+| `start` | `string` | Yes | Start date time of the shift. UTC in ISO8601 format. |
+| `end` | `string` | Yes | End date time of the shift. UTC in ISO8601 format. |
+| `close` | `boolean \| null` | No | Set to true if the shift ends at closing time. If set, end is not used. |
+| `business_decline` | `boolean \| null` | No | Set to true if the shift ends at business decline. |
+| `notes` | `string \| null` | No | Notes displayed on a shift. |
+| `draft` | `boolean \| null` | No | If true the shift is not published. |
+| `notified` | `boolean \| null` | No | If true the user has been notified of the published shift. |
+| `open` | `boolean \| null` | No | Set to true if the shift is not assigned to any user. Open shifts can be requested by users. |
+| `open_offer_type` | `number \| null` | No | Set when open is true. Set to 1 for everyone can request an open shift; set to 1 if only offered to specified role. |
+| `list_in_job_network` | `boolean \| null` | No | Set to true if the shift should be made available to the 7shifts job network. |
+| `job_network_wage` | `number \| null` | No | The wage to offer the shift at in the 7shifts job network. |
+| `unassigned` | `boolean \| null` | No | Internal use only |
+| `unassigned_skill_level` | `1 \| 2 \| 3 \| null` | No | The skill level required for this shift. |
+| `status` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| null` | No | Shift status type. 0 - none, 1 - sick, 2 - no show, 3 - late, 4 - call out, 5 - left late. |
+| `late_minutes` | `number \| null` | No | Number of minutes a user can clock in late after the shift starts. |
+| `breaks` | `object[] \| null` | No | Breaks to be created with the shift |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+(
+  {
+    break_type_id: number,
+    start?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  start?: string | null,
+  end?: string | null,
+  close?: boolean | null,
+  business_decline?: boolean | null,
+  hourly_wage?: number | null,
+  department_id?: number | null | null,
+  location_id?: number | null,
+  role_id?: number | null | null,
+  notes?: string | null,
+  draft?: boolean | null,
+  notified?: boolean | null,
+  open?: boolean | null,
+  unassigned?: boolean | null,
+  unassigned_skill_level?: number | null,
+  open_offer_type?: string | null | null,
+  attendance_status?: string | null,
+  custom_flag?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null
+  } | null | null,
+  publish_status?: string | null,
+  late_minuets?: number | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null,
+  soft_deleted?: string | null | null,
+  station?: number | null,
+  station_name?: string | null | null,
+  station_id?: number | null | null,
+  breaks?: {
+    id?: number | null,
+    shift_id?: number | null,
+    start?: string | null | null,
+    end?: string | null | null,
+    name?: string | null,
+    length?: number | null,
+    break_type_id?: number | null,
+    type?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shifts.delete`
+
+Delete Shift for the specified company. Minimum plan: The Works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.shifts.delete({ company_id: 1, shift_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `shift_id` | `number` | Yes | Shift ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shifts.get`
+
+Retrieve Shift for the specified company. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.shifts.get({ company_id: 1, shift_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `shift_id` | `number` | Yes | Shift ID |
+| `include_deleted` | `boolean` | No | Return the shift even if its deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  start?: string | null,
+  end?: string | null,
+  close?: boolean | null,
+  business_decline?: boolean | null,
+  hourly_wage?: number | null,
+  department_id?: number | null | null,
+  location_id?: number | null,
+  role_id?: number | null | null,
+  notes?: string | null,
+  draft?: boolean | null,
+  notified?: boolean | null,
+  open?: boolean | null,
+  unassigned?: boolean | null,
+  unassigned_skill_level?: number | null,
+  open_offer_type?: string | null | null,
+  attendance_status?: string | null,
+  custom_flag?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null
+  } | null | null,
+  publish_status?: string | null,
+  late_minuets?: number | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null,
+  soft_deleted?: string | null | null,
+  station?: number | null,
+  station_name?: string | null | null,
+  station_id?: number | null | null,
+  breaks?: {
+    id?: number | null,
+    shift_id?: number | null,
+    start?: string | null | null,
+    end?: string | null | null,
+    name?: string | null,
+    length?: number | null,
+    break_type_id?: number | null,
+    type?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shifts.list`
+
+List Shifts for the specified company. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.shifts.list({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+| `location_id` | `number` | No | Location ID |
+| `shift_ids` | `number[]` | No | A comma separated list of Shift IDs |
+| `department_id` | `number` | No | Department ID |
+| `department_ids` | `number[]` | No | Department IDs |
+| `role_id` | `number` | No | Role ID |
+| `user_id` | `number` | No | User ID |
+| `start[lte]` | `string` | No | Return shifts that start before or on specified date. In ISO8601 Format |
+| `start[gte]` | `string` | No | Return shifts that start after or on specified date time. In ISO8601 Format |
+| `end[lte]` | `string` | No | Return shifts that end before or on specified date time. In ISO8601 Format |
+| `end[gte]` | `string` | No | Return shifts that end after or on specified date time. In ISO8601 Format |
+| `deleted` | `boolean` | No | Return shifts that were published and have been deleted. Cannot be combined with draft. |
+| `include_deleted` | `boolean` | No | Return shifts that are deleted. |
+| `draft` | `boolean` | No | Return shifts that are in draft. Draft shifts have created, edited or deleted but not been published. Overrides deleted flag. |
+| `include_draft` | `boolean` | No | Return shifts that are published, and also shifts in draft. Overrides deleted flag and draft flag. |
+| `open` | `boolean` | No | Return shifts that are open. Open shifts means anyone can request to take it and not assigned to any individual. |
+| `modified_since` | `string` | No | Return only shifts that have been modified from specified date time. In ISO8601 Format |
+| `sort_by` | `string` | No | Sort by either start or end |
+| `sort_dir` | `string` | No | Sort by direction (asc, desc) |
+| `consider_tz_in_ranges` | `boolean` | No | When passing start[lte], start[gte], end[lte], or end[gte] parameters, consider the offset passed. Previously we ignored the offset and treated all datetimes as local location time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  start?: string | null,
+  end?: string | null,
+  close?: boolean | null,
+  business_decline?: boolean | null,
+  hourly_wage?: number | null,
+  department_id?: number | null | null,
+  location_id?: number | null,
+  role_id?: number | null | null,
+  notes?: string | null,
+  draft?: boolean | null,
+  notified?: boolean | null,
+  open?: boolean | null,
+  unassigned?: boolean | null,
+  unassigned_skill_level?: number | null,
+  open_offer_type?: string | null | null,
+  attendance_status?: string | null,
+  custom_flag?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null
+  } | null | null,
+  publish_status?: string | null,
+  late_minuets?: number | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null,
+  soft_deleted?: string | null | null,
+  station?: number | null,
+  station_name?: string | null | null,
+  station_id?: number | null | null,
+  breaks?: {
+    id?: number | null,
+    shift_id?: number | null,
+    start?: string | null | null,
+    end?: string | null | null,
+    name?: string | null,
+    length?: number | null,
+    break_type_id?: number | null,
+    type?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shifts.update`
+
+Update Shift for the specified company. Minimum plan: The Works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.shifts.update({ company_id: 1, shift_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `shift_id` | `number` | Yes | Shift ID |
+| `location_id` | `number \| null` | No | Location ID |
+| `user_id` | `number \| null` | No | User ID |
+| `department_id` | `number \| null` | No | Department ID. Required if the location uses departments |
+| `role_id` | `number \| null` | No | Role ID. Required if the location uses roles |
+| `station_id` | `number \| null` | No | The station assigned to the shift |
+| `start` | `string \| null` | No | Start date time of the shift. UTC in ISO8601 format |
+| `end` | `string \| null` | No | End date time of the shift. UTC in ISO8601 format |
+| `close` | `boolean \| null` | No | Set to true if the shift ends at closing time. If set end is not used. |
+| `business_decline` | `boolean \| null` | No | Set to true if the shift ends at business decline. |
+| `notes` | `string \| null` | No | Notes displayed on a shift |
+| `draft` | `boolean \| null` | No | If true the shift is not published. |
+| `open` | `boolean \| null` | No | Set to true if the shift is not assigned to any user. Open shifts can be requested by users. |
+| `open_offer_type` | `0 \| 1 \| 2 \| 3 \| null` | No | Set when open is true. Set to 0 when everyone at a location can request an open shift; set to 1 if only offered to specified role. |
+| `unassigned` | `boolean \| null` | No | When true the shift is unassigned. Internal use only. |
+| `unassigned_skill_level` | `1 \| 2 \| 3 \| null` | No | The skill level required for this shift. * 1: Beginner * 2: Intermediate * 3: Experienced |
+| `status` | `-1 \| 0 \| 1 \| 2 \| 3 \| 4 \| 5 \| null` | No | Shift status type. * -1: Custom (requires custom_flag_id) * 0: None * 1: Sick * 2: No Show * 3: Late * 4: Call Out * 5: Left Late |
+| `custom_flag_id` | `number \| null` | No | Custom shift flag ID. Required when status is -1. Must match a company custom shift flag. |
+| `late_minutes` | `number \| null` | No | Number of minutes a user can clock in late after the shift starts. |
+| `breaks` | `object[] \| null` | No | Breaks to be updated with the shift |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+(
+  {
+    break_id?: number | null,
+    break_type_id: number,
+    start?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  start?: string | null,
+  end?: string | null,
+  close?: boolean | null,
+  business_decline?: boolean | null,
+  hourly_wage?: number | null,
+  department_id?: number | null | null,
+  location_id?: number | null,
+  role_id?: number | null | null,
+  notes?: string | null,
+  draft?: boolean | null,
+  notified?: boolean | null,
+  open?: boolean | null,
+  unassigned?: boolean | null,
+  unassigned_skill_level?: number | null,
+  open_offer_type?: string | null | null,
+  attendance_status?: string | null,
+  custom_flag?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null
+  } | null | null,
+  publish_status?: string | null,
+  late_minuets?: number | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  deleted?: boolean | null,
+  soft_deleted?: string | null | null,
+  station?: number | null,
+  station_name?: string | null | null,
+  station_id?: number | null | null,
+  breaks?: {
+    id?: number | null,
+    shift_id?: number | null,
+    start?: string | null | null,
+    end?: string | null | null,
+    name?: string | null,
+    length?: number | null,
+    break_type_id?: number | null,
+    type?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

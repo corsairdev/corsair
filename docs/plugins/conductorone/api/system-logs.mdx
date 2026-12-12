@@ -1,0 +1,59 @@
+---
+title: "ConductorOne API: System Logs"
+sidebarTitle: "System Logs"
+description: "ConductorOne API reference for System Logs: 1 `conductorone.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [ConductorOne API reference](/plugins/conductorone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`systemLogs.list`
+
+ListEvents pulls Events from the ConductorOne system. This endpoint should be used to synchronize the system log events to external systems. Events are ordered by event ID and may be replayed; consumers should deduplicate by event ID. Events that arrive after the visibility horizon and behind a saved cursor can be missed. To synchronize events, send each nextPageToken as pageToken until nextPageToken is empty. When pollingCheckpoint is present, save the latest value after processing the response and send it as pageToken on the next poll. The checkpoint may be returned even when the list is empty. For ongoing polling, omit until and untilEventUid; a checkpoint from a bounded traversal retains its original bounds. Checkpoint availability depends on the system log reader enabled for the tenant; clients should continue to support responses without a checkpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.systemLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The pageSize field. |
+| `pageToken` | `string` | No | The next_page_token from a previous page, or a polling_checkpoint from a previous response when resuming polling. Treat this value as opaque. |
+| `resumeStoredCheckpoint` | `boolean` | No | Resume the stored checkpoint for the requested direction. Omit pageToken, since, until, sinceEventUid, and untilEventUid when using this option. For eligible unfiltered polling, the server saves a checkpoint when it is sent back as pageToken. Saved checkpoints are scoped to the authenticated principal and direction and stored on a best-effort basis. Resuming may replay events if a save failed or was delayed. Retain the returned checkpoint for reliable continuation. |
+| `since` | `string \| null` | No | — |
+| `sinceEventUid` | `string` | No | The sinceEventUid field. |
+| `sortDirection` | `SORT_DIRECTION_UNSPECIFIED \| SORT_DIRECTION_ASC \| SORT_DIRECTION_DESC` | No | The sortDirection field. |
+| `until` | `string \| null` | No | — |
+| `untilEventUid` | `string` | No | The untilEventUid field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | List contains an array of JSON OCSF events. |
+| `nextPageToken` | `string \| null` | No | Send this value as pageToken to continue the current traversal. An empty value means there are no more pages in the traversal. |
+| `pollingCheckpoint` | `string \| null` | No | An opaque position to save after processing this response and send as pageToken on the next poll, including after an empty page. Unlike next_page_token, it does not indicate more results in the current traversal. This field may be absent when checkpoint polling is not available. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

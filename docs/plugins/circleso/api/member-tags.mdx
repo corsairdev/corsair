@@ -1,0 +1,351 @@
+---
+title: "Circle API: Member Tags"
+sidebarTitle: "Member Tags"
+description: "Circle API reference for Member Tags: 5 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`memberTags.create`
+
+Creates a member tag in the community. Tags are labels admins apply to members to organize and segment them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.memberTags.create({ name: 'example', display_format: 'label' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string` | No | Tag color as a hex code, e.g. #0ce806 or #fff. Defaults to #506cf0 |
+| `display_format` | `label \| icon` | Yes | How the tag is displayed: label (text label) or icon (icon with tooltip). icon requires an emoji or custom_emoji |
+| `emoji` | `string` | No | Emoji shown as the tag's icon |
+| `is_background_enabled` | `boolean` | No | Whether the tag color is applied as the tag's background. Defaults to false |
+| `is_public` | `boolean` | No | Whether the tag is shown on member profiles in the selected display locations. Defaults to true |
+| `name` | `string` | Yes | Tag name, unique within the community (case-insensitive) |
+| `display_locations` | `object` | No | Where the tag is displayed |
+| `custom_emoji` | `object` | No | Custom icon for the tag. Set the field that matches emoji_type |
+
+<AccordionGroup>
+<Accordion title="display_locations full type">
+
+```text
+{
+  member_directory?: boolean,
+  post_bio?: boolean,
+  profile_page?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="custom_emoji full type">
+
+```text
+{
+  emoji_type?: emoji | custom | shapes | icons,
+  emoji?: string,
+  identifier?: string,
+  signed_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  is_public?: boolean | null,
+  is_background_enabled?: boolean | null,
+  tagged_members_count?: number | null,
+  color?: string | null,
+  display_format?: string | null,
+  emoji?: string | null | null,
+  custom_emoji_url?: string | null | null,
+  custom_emoji_dark_url?: string | null | null,
+  display_locations?: {
+    post_bio?: boolean | null,
+    profile_page?: boolean | null,
+    member_directory?: boolean | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`memberTags.delete`
+
+Permanently deletes a member tag and removes it from every member who has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.memberTags.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Member tag ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`memberTags.get`
+
+Gets a single member tag by ID, including its appearance and display settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.memberTags.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Member tag ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `is_background_enabled` | `boolean \| null` | No | — |
+| `tagged_members_count` | `number \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `display_format` | `string \| null` | No | — |
+| `emoji` | `string \| null \| null` | No | — |
+| `custom_emoji_url` | `string \| null \| null` | No | — |
+| `custom_emoji_dark_url` | `string \| null \| null` | No | — |
+| `display_locations` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="display_locations full type">
+
+```text
+{
+  post_bio?: boolean | null,
+  profile_page?: boolean | null,
+  member_directory?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`memberTags.list`
+
+Lists the community's member tags as a paginated list, oldest first by default. Can be filtered by a case-insensitive partial name match and by is_public.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.memberTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `name` | `string` | No | Name of the member tag |
+| `is_public` | `boolean` | No | Whether the member tag is public |
+| `sort` | `oldest \| newest \| alphabetical \| alphabetical_desc` | No | Sorting parameters (sort by name in ascending order, name in descending order, and by newest. Default is oldest) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  is_public?: boolean | null,
+  is_background_enabled?: boolean | null,
+  tagged_members_count?: number | null,
+  color?: string | null,
+  display_format?: string | null,
+  emoji?: string | null | null,
+  custom_emoji_url?: string | null | null,
+  custom_emoji_dark_url?: string | null | null,
+  display_locations?: {
+    post_bio?: boolean | null,
+    profile_page?: boolean | null,
+    member_directory?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`memberTags.update`
+
+Updates the name, appearance or visibility of a member tag. Only the fields provided are changed. It does not add or remove the tag on members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.memberTags.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Member tag ID |
+| `color` | `string` | No | Tag color as a hex code, e.g. #0ce806 or #fff |
+| `display_format` | `label \| icon` | No | How the tag is displayed: label (text label) or icon (icon with tooltip). icon requires an emoji or custom_emoji |
+| `emoji` | `string` | No | Emoji shown as the tag's icon |
+| `is_background_enabled` | `boolean` | No | Whether the tag color is applied as the tag's background |
+| `is_public` | `boolean` | No | Whether the tag is shown on member profiles in the selected display locations |
+| `name` | `string` | No | Tag name, unique within the community (case-insensitive) |
+| `display_locations` | `object` | No | Where the tag is displayed |
+| `custom_emoji` | `object` | No | Custom icon for the tag. Set the field that matches emoji_type |
+
+<AccordionGroup>
+<Accordion title="display_locations full type">
+
+```text
+{
+  member_directory?: boolean,
+  post_bio?: boolean,
+  profile_page?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="custom_emoji full type">
+
+```text
+{
+  emoji_type?: emoji | custom | shapes | icons,
+  emoji?: string,
+  identifier?: string,
+  signed_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  is_public?: boolean | null,
+  is_background_enabled?: boolean | null,
+  tagged_members_count?: number | null,
+  color?: string | null,
+  display_format?: string | null,
+  emoji?: string | null | null,
+  custom_emoji_url?: string | null | null,
+  custom_emoji_dark_url?: string | null | null,
+  display_locations?: {
+    post_bio?: boolean | null,
+    profile_page?: boolean | null,
+    member_directory?: boolean | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

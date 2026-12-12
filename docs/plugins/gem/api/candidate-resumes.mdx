@@ -1,0 +1,137 @@
+---
+title: "Gem API: Candidate Resumes"
+sidebarTitle: "Candidate Resumes"
+description: "Gem API reference for Candidate Resumes: 2 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`candidateResumes.list`
+
+List resume metadata for the candidate. Download links are returned only from the approval-gated list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidateResumes.list({ candidate_id: '5f43a1f4b0b1853d687d15c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `created_after` | `number` | No | — |
+| `created_before` | `number` | No | — |
+| `sort` | `asc \| desc` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  candidate_id?: string | null,
+  created_at?: number | null,
+  user_id?: string | null,
+  filename?: string | null,
+  download_url?: any | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`candidateResumes.upload`
+
+NOTE: Besides `candidate_id`, you also need to specify `user_id` in the path to indicate which user is uploading the resume.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidateResumes.upload({
+	candidate_id: '5f43a1f4b0b1853d687d15c2',
+	user_id: '5f43a1f4b0b1853d687d15c4',
+	resume_file: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8ID4+ID4+CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNCAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMjAzCiUlRU9GCg==', filename: 'resume.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `resume_file` | `string \| object \| custom` | Yes | Allowed formats are: .pdf, .doc, .docx. File size cannot exceed 10MB. |
+
+<AccordionGroup>
+<Accordion title="resume_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `download_url` | `any \| null` | No | — |
+
+
+
+---
+

@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeTavilyRequest } from '../client';
+import { makeTavilyRequest, withUsage } from '../client';
 import type { TavilyEndpoints } from '../index';
 import type { TavilyExtractResponse } from './types';
 
@@ -9,7 +9,7 @@ export const extract: TavilyEndpoints['extract'] = async (ctx, input) => {
 		ctx.key,
 		{
 			method: 'POST',
-			body: input,
+			body: withUsage(ctx.options.authType, input),
 		},
 	);
 

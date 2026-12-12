@@ -1,0 +1,4868 @@
+{
+  "source": "https://api.leapsome.com/v1/api-docs/swagger-ui-init.js",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "absences.list",
+      "method": "GET",
+      "path": "/v1/absences",
+      "tag": "absences",
+      "summary": "List absences",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "absenceStartFrom": {
+            "type": "string",
+            "description": "Filter absences that start on or after this date",
+            "x-corsair-in": "query"
+          },
+          "absenceStartUntil": {
+            "type": "string",
+            "description": "Filter absences that start on or before this date",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "removed", "pendingRemoval"],
+            "description": "Filter by absence status",
+            "x-corsair-in": "query"
+          },
+          "userId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter absences for a specific user",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1,
+            "description": "Page number for pagination (starts at 1)",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Absence"
+        }
+      }
+    },
+    {
+      "id": "accessRoles.list",
+      "method": "GET",
+      "path": "/v1/access-roles",
+      "tag": "accessRoles",
+      "summary": "List access roles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "PublicAccessRole"
+        }
+      }
+    },
+    {
+      "id": "api.getInfo",
+      "method": "GET",
+      "path": "/v1/",
+      "tag": "Other",
+      "summary": "API info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "documentCategories.list",
+      "method": "GET",
+      "path": "/v1/documents/categories",
+      "tag": "documents",
+      "summary": "List document categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "DocumentCategory"
+        }
+      }
+    },
+    {
+      "id": "documents.upload",
+      "method": "POST",
+      "path": "/v1/users/{userId}/documents",
+      "tag": "documents",
+      "summary": "Upload user document",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Leapsome user ID of the document owner",
+            "x-corsair-in": "path"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The document file to upload (max 25 MB)"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the user document category (from GET /documents/categories)"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional human-readable description for the document"
+          }
+        },
+        "required": ["userId", "file", "category"]
+      },
+      "output": {
+        "$ref": "UploadUserDocumentResponse"
+      }
+    },
+    {
+      "id": "employees.list",
+      "method": "GET",
+      "path": "/v1/employees",
+      "tag": "users",
+      "summary": "List employees",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Filter by employee email address",
+            "x-corsair-in": "query"
+          },
+          "employeeId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter by Leapsome user ID. Note: despite the parameter name, this filters by the Leapsome user ID (the `id` field in the response), not by the HRIS `employeeId` field returned in the response body.",
+            "x-corsair-in": "query"
+          },
+          "displayedName": {
+            "type": "string",
+            "description": "Filter by displayed name (partial match, case-insensitive)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "active",
+              "invited",
+              "removed",
+              "deactivated",
+              "preBoardingInvited",
+              "preBoardingActive"
+            ],
+            "description": "Filter by user status",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Page number for pagination (starts at 1)",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "EmployeeList"
+      }
+    },
+    {
+      "id": "employees.updateAccessRoles",
+      "method": "PUT",
+      "path": "/v1/employees/{userId}/access-roles",
+      "tag": "users",
+      "summary": "Update employee access roles",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Employee ID whose secondary access roles are being updated",
+            "x-corsair-in": "path"
+          },
+          "accessRoleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "description": "Full desired set of secondary access role IDs for the employee. Primary access role IDs are not allowed."
+          },
+          "accessRoleCustomConfigurations": {
+            "type": "array",
+            "description": "User-specific scope configurations for access roles with `userScopeType` set to `userSpecific`. Only `include.users` is supported.",
+            "items": {
+              "$ref": "PublicUserAccessRoleCustomConfiguration"
+            }
+          }
+        },
+        "required": ["userId", "accessRoleIds"]
+      },
+      "output": {
+        "$ref": "UpdateEmployeeAccessRolesResponse"
+      }
+    },
+    {
+      "id": "employments.list",
+      "method": "GET",
+      "path": "/v1/employments",
+      "tag": "users",
+      "summary": "List employments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter to employments for a single Leapsome user ID.",
+            "x-corsair-in": "query"
+          },
+          "orderBy": {
+            "type": "string",
+            "enum": ["effectiveAt", "-effectiveAt"],
+            "default": "-effectiveAt",
+            "description": "Sort by effective date, ascending or descending.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1,
+            "description": "Page number for pagination (starts at 1)",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "EmploymentList"
+      }
+    },
+    {
+      "id": "feedback.createInstant",
+      "method": "POST",
+      "path": "/v1/feedback/instant",
+      "tag": "feedback",
+      "summary": "Create instant feedback",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "User ID of the sender"
+          },
+          "receiverId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "User ID of the feedback receiver"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The feedback message content"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["public", "receiver", "manager", "senderOnly"],
+            "default": "receiver",
+            "description": "Visibility level of the feedback"
+          }
+        },
+        "required": ["senderId", "receiverId", "message"]
+      },
+      "output": {
+        "$ref": "CreateFeedbackResponse"
+      }
+    },
+    {
+      "id": "feedback.createPraise",
+      "method": "POST",
+      "path": "/v1/feedback/praise",
+      "tag": "feedback",
+      "summary": "Create praise",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "User ID of the sender"
+          },
+          "receiverIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "minItems": 1,
+            "description": "User IDs of the praise receivers"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The praise message content"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["public", "receiver"],
+            "default": "public",
+            "description": "Visibility level of the praise"
+          }
+        },
+        "required": ["senderId", "receiverIds", "message"]
+      },
+      "output": {
+        "$ref": "CreatePraiseResponse"
+      }
+    },
+    {
+      "id": "feedback.createPrivateNote",
+      "method": "POST",
+      "path": "/v1/feedback/private-note",
+      "tag": "feedback",
+      "summary": "Create private note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "User ID of the sender"
+          },
+          "receiverId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "User ID the private note is about"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The private note content"
+          }
+        },
+        "required": ["senderId", "receiverId", "message"]
+      },
+      "output": {
+        "$ref": "CreateFeedbackResponse"
+      }
+    },
+    {
+      "id": "feedback.list",
+      "method": "GET",
+      "path": "/v1/feedback",
+      "tag": "feedback",
+      "summary": "List feedback",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["praise", "instantFeedback"],
+            "description": "Filter by feedback type",
+            "x-corsair-in": "query"
+          },
+          "receiverId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter by receiver user ID",
+            "x-corsair-in": "query"
+          },
+          "senderId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter by sender user ID",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of results to skip",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of results to return",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "FeedbackList"
+      }
+    },
+    {
+      "id": "goalComments.list",
+      "method": "GET",
+      "path": "/v1/goals/{goalId}/comments",
+      "tag": "goals",
+      "summary": "get list of comments for a goal",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "description": "ID of the goal",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["goalId"]
+      },
+      "output": {
+        "$ref": "Comments"
+      }
+    },
+    {
+      "id": "goalTags.list",
+      "method": "GET",
+      "path": "/v1/goals/tags",
+      "tag": "goals",
+      "summary": "get list of goal tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Tags"
+      }
+    },
+    {
+      "id": "goals.get",
+      "method": "GET",
+      "path": "/v1/goals/{goalId}",
+      "tag": "goals",
+      "summary": "Get goal details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the goal",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["goalId"]
+      },
+      "output": {
+        "$ref": "Goal"
+      }
+    },
+    {
+      "id": "goals.list",
+      "method": "GET",
+      "path": "/v1/goals",
+      "tag": "goals",
+      "summary": "List goals",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "description": "select goals containing *any* of the userIds.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "teamId": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "description": "select goals containing *any* of the teamIds.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "tagId": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "description": "select goals containing *all* of the tagIds.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["company", "team", "user"]
+            },
+            "description": "select goals that match by `type` to *any* of the types listed.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "search": {
+            "type": "string",
+            "description": "search on title, user name and team name fields. Pass the search value without URL encoding. Search is performed on a whole value of a text field, without splitting it into words (e.g. search for `ark` will match `Marketing`).",
+            "x-corsair-in": "query"
+          },
+          "state": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["live", "draft", "archived"]
+            },
+            "description": "only include goals that match provided state",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximal number of results in a response",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Start showing results from this location. Typically, you do not need to set this parameter manually, it is mainly used in \"x-next\" header",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedGoals"
+      }
+    },
+    {
+      "id": "initiatives.update",
+      "method": "POST",
+      "path": "/v1/goals/{goalId}/initiatives/{initiativeId}",
+      "tag": "goals",
+      "summary": "Update initiative",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the goal",
+            "x-corsair-in": "path"
+          },
+          "initiativeId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the initiative",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["notStarted", "inProgress", "completed", "blocked"]
+          }
+        },
+        "required": ["goalId", "initiativeId"]
+      },
+      "output": {
+        "$ref": "Goal"
+      }
+    },
+    {
+      "id": "keyResults.update",
+      "method": "POST",
+      "path": "/v1/goals/{goalId}/key-results/{keyResultId}",
+      "tag": "goals",
+      "summary": "Update key result",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the goal",
+            "x-corsair-in": "path"
+          },
+          "keyResultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the key result",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "object",
+            "required": ["type", "start", "end", "current"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["none", "numerical", "percentage", "currency"]
+              },
+              "start": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              },
+              "current": {
+                "type": "integer"
+              }
+            }
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": ["goalId", "keyResultId"]
+      },
+      "output": {
+        "$ref": "Goal"
+      }
+    },
+    {
+      "id": "payrollCycles.list",
+      "method": "GET",
+      "path": "/v1/payroll-cycles",
+      "tag": "payroll",
+      "summary": "List payroll cycles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Filter by payroll cycle name (partial match, case-insensitive)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "active", "completed", "archived"],
+            "description": "Filter by payroll cycle status",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of results to skip",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of results to return",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PayrollCycleList"
+      }
+    },
+    {
+      "id": "payrollParticipants.list",
+      "method": "GET",
+      "path": "/v1/payroll-cycles/{payrollCycleId}/participants",
+      "tag": "payroll",
+      "summary": "List payroll cycle participants",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "payrollCycleId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "ID of the payroll cycle",
+            "x-corsair-in": "path"
+          },
+          "username": {
+            "type": "string",
+            "description": "Filter by employee email address",
+            "x-corsair-in": "query"
+          },
+          "employeeId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter by Leapsome employee ID",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of results to skip",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of results to return",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["payrollCycleId"]
+      },
+      "output": {
+        "$ref": "PayrollCycleParticipantList"
+      }
+    },
+    {
+      "id": "recruitingApplicationNotes.create",
+      "method": "POST",
+      "path": "/v1/recruiting/applications/{applicationId}/notes",
+      "tag": "recruiting",
+      "summary": "Add a note to an application",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[\\x20-\\x2B\\x2D-\\x7E]+$",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 100000
+          }
+        },
+        "required": ["applicationId", "content"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingApplications.archive",
+      "method": "POST",
+      "path": "/v1/recruiting/applications/{applicationId}/archive",
+      "tag": "recruiting",
+      "summary": "Archive an application",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[\\x20-\\x2B\\x2D-\\x7E]+$",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["rejectedByOrganization", "rejectedByCandidate"]
+          },
+          "reasonId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Required when the reason has `requiresNotes`."
+          },
+          "notifyCandidate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way."
+          }
+        },
+        "required": ["applicationId", "type", "reasonId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "RecruitingApplication"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingApplications.create",
+      "method": "POST",
+      "path": "/v1/recruiting/applications",
+      "tag": "recruiting",
+      "summary": "Add a candidate to a job",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[\\x20-\\x2B\\x2D-\\x7E]+$",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "jobId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "A source from `/recruiting/sources`."
+          },
+          "stageId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Defaults to the job's first open stage."
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "notifyCandidate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way."
+          },
+          "resume": {
+            "type": "string",
+            "format": "binary",
+            "description": "Optional résumé file. When present, the API receives multipart form data."
+          }
+        },
+        "required": ["jobId", "sourceId", "firstName", "lastName", "email"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "applicationId": {
+                "type": "string"
+              },
+              "candidateId": {
+                "type": "string"
+              },
+              "isExistingCandidate": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingApplications.get",
+      "method": "GET",
+      "path": "/v1/recruiting/applications/{applicationId}",
+      "tag": "recruiting",
+      "summary": "Get an application",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["applicationId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "RecruitingApplication"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingApplications.list",
+      "method": "GET",
+      "path": "/v1/recruiting/applications",
+      "tag": "recruiting",
+      "summary": "List applications",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "query"
+          },
+          "candidateId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "query"
+          },
+          "updatedAfter": {
+            "type": "string",
+            "description": "Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1,
+            "description": "Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that.",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "RecruitingApplication"
+            }
+          },
+          "meta": {
+            "$ref": "RecruitingPageMeta"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingApplications.move",
+      "method": "POST",
+      "path": "/v1/recruiting/applications/{applicationId}/move",
+      "tag": "recruiting",
+      "summary": "Move an application to another stage",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[\\x20-\\x2B\\x2D-\\x7E]+$",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "stageId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "notifyCandidate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way."
+          }
+        },
+        "required": ["applicationId", "stageId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "RecruitingApplication"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingApplications.uploadResume",
+      "method": "POST",
+      "path": "/v1/recruiting/applications/{applicationId}/resume",
+      "tag": "recruiting",
+      "summary": "Add a CV to an application",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[\\x20-\\x2B\\x2D-\\x7E]+$",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "resume": {
+            "type": "string",
+            "format": "binary",
+            "description": "PDF, DOC or DOCX, max 25 MB"
+          }
+        },
+        "required": ["applicationId", "resume"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "RecruitingApplication"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingArchiveReasons.list",
+      "method": "GET",
+      "path": "/v1/recruiting/archive-reasons",
+      "tag": "recruiting",
+      "summary": "List archive reasons",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "RecruitingArchiveReason"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingCandidates.get",
+      "method": "GET",
+      "path": "/v1/recruiting/candidates/{candidateId}",
+      "tag": "recruiting",
+      "summary": "Get a candidate",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["candidateId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "RecruitingCandidate"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingCandidates.list",
+      "method": "GET",
+      "path": "/v1/recruiting/candidates",
+      "tag": "recruiting",
+      "summary": "Find candidates by email or by change date",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Required unless `updatedAfter` is sent. Pass the original address without URL encoding.",
+            "x-corsair-in": "query"
+          },
+          "updatedAfter": {
+            "type": "string",
+            "description": "Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1,
+            "description": "Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that.",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "RecruitingCandidate"
+            }
+          },
+          "meta": {
+            "$ref": "RecruitingPageMeta"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingCandidates.update",
+      "method": "PATCH",
+      "path": "/v1/recruiting/candidates/{candidateId}",
+      "tag": "recruiting",
+      "summary": "Update a candidate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[\\x20-\\x2B\\x2D-\\x7E]+$",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "linkedInUrl": {
+            "type": "string"
+          },
+          "preferredName": {
+            "type": "string"
+          },
+          "currentTitle": {
+            "type": "string"
+          },
+          "currentCompany": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "earliestStartDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD or an ISO 8601 date-time. null clears it."
+          }
+        },
+        "required": ["candidateId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "RecruitingCandidate"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingJobs.get",
+      "method": "GET",
+      "path": "/v1/recruiting/jobs/{jobId}",
+      "tag": "recruiting",
+      "summary": "Get a recruiting job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "RecruitingJob"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "HTML"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingJobs.list",
+      "method": "GET",
+      "path": "/v1/recruiting/jobs",
+      "tag": "recruiting",
+      "summary": "List recruiting jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["draft", "published", "closed", "archived"],
+            "x-corsair-in": "query"
+          },
+          "updatedAfter": {
+            "type": "string",
+            "description": "Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1,
+            "description": "Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that.",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "RecruitingJob"
+            }
+          },
+          "meta": {
+            "$ref": "RecruitingPageMeta"
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingSources.list",
+      "method": "GET",
+      "path": "/v1/recruiting/sources",
+      "tag": "recruiting",
+      "summary": "List candidate sources",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "RecruitingNamedReference"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recruitingStages.list",
+      "method": "GET",
+      "path": "/v1/recruiting/jobs/{jobId}/stages",
+      "tag": "recruiting",
+      "summary": "List the pipeline stages of a job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "__v2": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "RecruitingStage"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reviewCycles.get",
+      "method": "GET",
+      "path": "/v1/reviews/{reviewCycleId}",
+      "tag": "reviews",
+      "summary": "List review cycles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reviewCycleId": {
+            "type": "string",
+            "description": "ID of your review cycle",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["reviewCycleId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "new",
+                  "peerNominationsPending",
+                  "peerApprovalPending",
+                  "peerReviewsPending",
+                  "managerReviewsPending",
+                  "conversationsPending",
+                  "complete"
+                ]
+              },
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "timeline": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "peerNominationsDeadline": {
+                    "type": "string"
+                  },
+                  "peerApprovalDeadline": {
+                    "type": "string"
+                  },
+                  "peerReviewsDeadline": {
+                    "type": "string"
+                  },
+                  "managerReviewsDeadline": {
+                    "type": "string"
+                  },
+                  "conversationsDeadline": {
+                    "type": "string"
+                  }
+                }
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            }
+          },
+          "__v2": {
+            "type": "boolean"
+          },
+          "": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "reviewCycles.list",
+      "method": "GET",
+      "path": "/v1/reviews",
+      "tag": "reviews",
+      "summary": "List review cycles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "enum": ["all", "draft", "upcoming", "ongoing", "complete"],
+            "description": "Use predefined filters to filter the list: \"all\" gives all cycles, \"draft\" all draft cycles, \"upcoming\" all cycles that haven't been launched yet, \"ongoing\" all currently ongoing cycles and \"complete\" all completed cycles.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number, starting at 0",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "number",
+            "default": 20,
+            "description": "Page size for pagination",
+            "x-corsair-in": "query"
+          },
+          "template": {
+            "type": "string",
+            "description": "ID of the template that the cycle was created from",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Sort by \"creationDate\" or \"kickoffDate\" (descending order)",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "Filter by review cycle name (partial match, case-insensitive)",
+            "x-corsair-in": "query"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Filter by template name (partial match, case-insensitive) - only returns cycles created from templates",
+            "x-corsair-in": "query"
+          },
+          "conversationDeadlineAfter": {
+            "type": "string",
+            "description": "Filter for review cycles with conversation deadline after the specified date (ISO 8601 format)",
+            "x-corsair-in": "query"
+          },
+          "lastModifiedAfter": {
+            "type": "string",
+            "description": "Filter for review cycles where any participant was last modified after the specified date (ISO 8601 format)",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "draft",
+                    "peerNominationsPending",
+                    "peerApprovalPending",
+                    "peerReviewsPending",
+                    "managerReviewsPending",
+                    "conversationsPending",
+                    "complete"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "kickoffDate": {
+                  "type": "string",
+                  "description": "Planned kickoff date"
+                },
+                "template": {
+                  "type": "string",
+                  "description": "ID of the underlying template"
+                },
+                "lastModifiedOn": {
+                  "type": "string",
+                  "description": "Most recent modification date among any participant in the review cycle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reviewParticipants.getOverview",
+      "method": "GET",
+      "path": "/v1/reviews/{reviewCycleId}/participants/{userId}/overview",
+      "tag": "reviews",
+      "summary": "Get results for a specific reviewee",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reviewCycleId": {
+            "type": "string",
+            "description": "ID of your review cycle",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["reviewCycleId", "userId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "average": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "exclusiveMinimum": false,
+                      "description": "Normalized average score (0-100) of all answers to this question"
+                    }
+                  }
+                }
+              },
+              "answers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "authorId": {
+                      "type": "string"
+                    },
+                    "receiverId": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "Peer Review",
+                        "Manager Review",
+                        "Direct Report Review",
+                        "Self-Evaluation"
+                      ]
+                    },
+                    "rating": {
+                      "type": "integer"
+                    },
+                    "scale": {
+                      "type": "integer"
+                    },
+                    "comment": {
+                      "type": "string"
+                    },
+                    "multipleChoice": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "preferredName": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "teams": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "__v2": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "reviewParticipants.list",
+      "method": "GET",
+      "path": "/v1/reviews/{reviewCycleId}/participants",
+      "tag": "reviews",
+      "summary": "List review cycle participants",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reviewCycleId": {
+            "type": "string",
+            "description": "ID of your review cycle",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "number",
+            "description": "Number of page, starting at 0",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "string",
+            "default": "20",
+            "description": "Results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["reviewCycleId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "_id": {
+                  "type": "string"
+                },
+                "reviewee": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["pending", "started", "complete"]
+                    },
+                    "averageRating": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "managers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "user": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["pending", "started", "complete"]
+                      },
+                      "averageRating": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "additionalManagers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "user": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["pending", "started", "complete"]
+                      },
+                      "averageRating": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "peers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "user": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "invited",
+                          "pending",
+                          "started",
+                          "complete",
+                          "declined"
+                        ]
+                      },
+                      "averageRating": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "directReports": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "user": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["pending", "started", "complete"]
+                      },
+                      "averageRating": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "__v2": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "surveyComments.list",
+      "method": "GET",
+      "path": "/v1/surveys/{surveyId}/comments",
+      "tag": "surveys",
+      "summary": "List survey comments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "surveyId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Leapsome ID of the survey",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Page number for pagination (starts at 0)",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of items per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["surveyId"]
+      },
+      "output": {
+        "$ref": "SurveyCommentList"
+      }
+    },
+    {
+      "id": "surveyResponses.list",
+      "method": "GET",
+      "path": "/v1/surveys/{surveyId}/responses",
+      "tag": "surveys",
+      "summary": "List survey responses",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "surveyId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Leapsome ID of the survey",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Page number for pagination (starts at 0)",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of items per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["surveyId"]
+      },
+      "output": {
+        "$ref": "SurveyResponseList"
+      }
+    },
+    {
+      "id": "surveys.list",
+      "method": "GET",
+      "path": "/v1/surveys",
+      "tag": "surveys",
+      "summary": "List surveys",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "scheduled",
+              "live",
+              "paused",
+              "closed",
+              "autorun"
+            ],
+            "description": "Filter by the survey status as shown in Leapsome",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of results to skip",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of results to return",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "SurveyList"
+      }
+    },
+    {
+      "id": "timePunches.create",
+      "method": "POST",
+      "path": "/v1/time-tracking/employees/{userId}/events/punch",
+      "tag": "timeTracking",
+      "summary": "Record an employee punch",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Leapsome user ID of the employee whose tracking state is changed",
+            "x-corsair-in": "path"
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Caller-generated idempotency key, unique per employee, e.g. a UUID or the punch's ID in the source system. Reuse it only to retry the same punch; a retry returns the original result without applying the punch again. Reusing it with a different `direction`, `clientTimestamp` or `timezone` is rejected with 400."
+          },
+          "clientTimestamp": {
+            "type": "string",
+            "nullable": true,
+            "description": "The instant of the punch as an ISO 8601 timestamp with an offset (`Z` or `±hh:mm`); UTC with `Z` is recommended. The offset only identifies the instant; the employee's local time comes from `timezone`. When omitted, the punch is recorded at receipt."
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone name of the punch location, e.g. the physical terminal (see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Decides the employee's local time for the punch. When omitted, the team's timezone is used, or UTC when the team has none. An unknown name is rejected."
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["in", "out"],
+            "nullable": true,
+            "description": "What the terminal knows about the punch. Omit it, or pass null, to let the server toggle the employee's state."
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 100000,
+            "nullable": true,
+            "description": "Comments longer than 1000 characters are saved truncated to the first 1000. The saved comment is returned on the time block. null is treated as no comment."
+          }
+        },
+        "required": ["userId", "eventId"]
+      },
+      "output": {
+        "$ref": "PunchEmployeeResponse"
+      }
+    },
+    {
+      "id": "timesheets.list",
+      "method": "GET",
+      "path": "/v1/time-tracking/timesheets",
+      "tag": "timeTracking",
+      "summary": "List timesheets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Filter by employee email address",
+            "x-corsair-in": "query"
+          },
+          "employeeId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter by Leapsome employee ID",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of results to skip",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Maximum number of results to return",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "TimesheetList"
+      }
+    },
+    {
+      "id": "workLocations.list",
+      "method": "GET",
+      "path": "/v1/work-locations",
+      "tag": "workLocations",
+      "summary": "List work locations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workLocationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Filter by specific work location ID",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "Filter by work location name (partial match, case-insensitive)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "inactive"],
+            "description": "Filter by work location status",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1,
+            "description": "Page number for pagination (starts at 1)",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "WorkLocationList"
+      }
+    }
+  ],
+  "definitions": {
+    "Absence": {
+      "type": "object",
+      "required": [
+        "_id",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "start",
+        "end",
+        "absenceType",
+        "activityType",
+        "status",
+        "absenceApprovalStatus",
+        "timeUnit"
+      ],
+      "properties": {
+        "_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Unique identifier for the absence"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "When the absence was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "When the absence was last modified"
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "ID of the user taking the absence"
+        },
+        "start": {
+          "type": "string",
+          "description": "Start date and time of the absence"
+        },
+        "startDayTime": {
+          "type": "string",
+          "description": "Start time of the absence (HH:mm format)"
+        },
+        "startDayDuration": {
+          "type": "string",
+          "enum": ["fullDay", "halfDayMorning", "halfDayAfternoon"],
+          "description": "Duration type for the start day of the absence"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date and time of the absence"
+        },
+        "endDayTime": {
+          "type": "string",
+          "description": "End time of the absence (HH:mm format)"
+        },
+        "endDayDuration": {
+          "type": "string",
+          "enum": ["fullDay", "halfDayMorning", "halfDayAfternoon"],
+          "description": "Duration type for the end day of the absence"
+        },
+        "absenceType": {
+          "type": "string",
+          "enum": [
+            "paidVacation",
+            "sickLeave",
+            "parentalLeave",
+            "unpaidVacation",
+            "familyCare",
+            "childCare",
+            "shortTermAllowance",
+            "quarantine",
+            "lockout",
+            "irrevocableExemption",
+            "voluntaryMilitaryService",
+            "unlawfulStrike",
+            "lawfulStrike",
+            "unexcusedAbsence",
+            "remoteWork",
+            "otherPaidLeave",
+            "educationalLeave",
+            "gardenLeave",
+            "longtermSickLeave"
+          ],
+          "description": "Type of absence being taken"
+        },
+        "activityType": {
+          "type": "string",
+          "enum": [
+            "nonWorkingPaid",
+            "nonWorkingUnpaid",
+            "working",
+            "nonWorkingPartiallyPaid"
+          ],
+          "description": "Activity type classification of the absence"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "removed", "pendingRemoval"],
+          "description": "Current status of the absence"
+        },
+        "absenceApprovalStatus": {
+          "type": "string",
+          "enum": [
+            "notNeeded",
+            "notRequestedYet",
+            "pending",
+            "approved",
+            "autoApproved",
+            "rejected",
+            "abandonedDueToModifiedReference",
+            "abandonedDueToModifiedConfiguration"
+          ],
+          "description": "Approval status of the absence request. Uses the same values as `absenceApprovalStatus` in workflow webhooks. `notNeeded` and `autoApproved` mean that no approver had to act."
+        },
+        "timeUnit": {
+          "type": "string",
+          "enum": ["days", "hours"],
+          "description": "Unit of time used for measuring the absence duration"
+        },
+        "comment": {
+          "type": "string",
+          "description": "Optional comment or note about the absence"
+        },
+        "actualAbsenceDuration": {
+          "type": "number",
+          "nullable": true,
+          "description": "Actual duration of the absence in the specified time unit"
+        }
+      }
+    },
+    "Comment": {
+      "type": "object",
+      "required": ["id", "content", "sender", "createdAt", "updatedAt"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string",
+          "description": "The comment body which can contain html tags"
+        },
+        "sender": {
+          "type": "object",
+          "required": ["id", "firstname", "lastname", "picture"],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "firstname": {
+              "type": "string"
+            },
+            "lastname": {
+              "type": "string"
+            },
+            "picture": {
+              "type": "string"
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "Comments": {
+      "type": "object",
+      "required": ["data"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Comment"
+          }
+        }
+      }
+    },
+    "CreateFeedbackResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "ID of the created feedback item"
+        }
+      }
+    },
+    "CreatePraiseResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "ID of the created feedback item"
+        }
+      }
+    },
+    "DocumentCategory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Category ID. Use this value as the `category` field when uploading documents."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the category"
+        }
+      }
+    },
+    "Employee": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Leapsome user ID"
+        },
+        "email": {
+          "type": "string",
+          "description": "Employee email address"
+        },
+        "personalEmail": {
+          "type": "string",
+          "nullable": true,
+          "description": "Employee's personal (private) email address. Only returned when the API token has read access to the personal email attribute (Super Admin and Admin by default); null otherwise or when not set."
+        },
+        "firstname": {
+          "type": "string",
+          "description": "Employee first name"
+        },
+        "lastname": {
+          "type": "string",
+          "description": "Employee last name"
+        },
+        "middlename": {
+          "type": "string",
+          "description": "Employee middle name"
+        },
+        "fullname": {
+          "type": "string",
+          "description": "Employee full name"
+        },
+        "displayedName": {
+          "type": "string",
+          "description": "Employee displayed/preferred name"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "created",
+            "active",
+            "invited",
+            "deactivated",
+            "preBoardingInvited",
+            "preBoardingActive",
+            "removed"
+          ],
+          "description": "Current status of the employee"
+        },
+        "lifecycleStatus": {
+          "type": "string",
+          "enum": [
+            "hired",
+            "active",
+            "leave",
+            "offboarding",
+            "terminated",
+            "deactivated",
+            "notSet",
+            "preBoarding"
+          ],
+          "description": "Current lifecycle status of the employee"
+        },
+        "employeeId": {
+          "type": "string",
+          "nullable": true,
+          "description": "HRIS employee ID (the customer-defined identifier), distinct from the Leapsome user ID. Only returned when the API token has read access to the employee ID attribute."
+        },
+        "employmentType": {
+          "type": "string",
+          "nullable": true,
+          "description": "The employment type (standard values: internalFullTime, internalPartTime, externalContractor, externalFreelancer). Only returned when the API token has read access to the employment type attribute."
+        },
+        "gender": {
+          "type": "string",
+          "nullable": true,
+          "description": "Employee's legal gender. Only returned when the API token has read access to the legal gender attribute."
+        },
+        "birthday": {
+          "type": "string",
+          "nullable": true,
+          "description": "Employee's date of birth. Only returned when the API token has read access to the birthday attribute."
+        },
+        "manager": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalManagers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "indirectManagers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Employee start date"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Employee end date. This is also the employee's termination date: the \"Termination date\" HRIS attribute maps to this field, so payroll integrations should read the termination date from `endDate`. Returned when the API token has read access to the end/termination date attribute."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Employee phone number"
+        },
+        "address": {
+          "type": "object",
+          "nullable": true,
+          "description": "Employee's home address. Each sub-field is only returned when the API token has read access to the corresponding address attribute.",
+          "properties": {
+            "street": {
+              "type": "string",
+              "nullable": true,
+              "description": "Street and house number"
+            },
+            "addition": {
+              "type": "string",
+              "nullable": true,
+              "description": "Additional address line"
+            },
+            "city": {
+              "type": "string",
+              "nullable": true,
+              "description": "City"
+            },
+            "postcode": {
+              "type": "string",
+              "nullable": true,
+              "description": "Postal code / ZIP"
+            },
+            "state": {
+              "type": "string",
+              "nullable": true,
+              "description": "State / province / administrative division"
+            },
+            "country": {
+              "type": "string",
+              "nullable": true,
+              "description": "Country"
+            }
+          }
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Teams the employee belongs to"
+        },
+        "departments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Departments the employee belongs to"
+        },
+        "businessUnits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Business units the employee belongs to"
+        },
+        "costCenters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Cost centers the employee belongs to"
+        },
+        "divisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Divisions the employee belongs to"
+        },
+        "otherGroups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Other groups the employee belongs to"
+        },
+        "level": {
+          "type": "string",
+          "description": "Employee's level"
+        },
+        "title": {
+          "type": "string",
+          "description": "Employee's job title"
+        },
+        "workLocation": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "description": "Employee's work location"
+        },
+        "compensation": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "salary": {
+              "type": "number",
+              "description": "Employee's salary amount"
+            },
+            "currency": {
+              "type": "string",
+              "description": "Currency of the salary"
+            },
+            "frequency": {
+              "type": "string",
+              "enum": ["year", "month", "hour"],
+              "description": "Salary remuneration period"
+            }
+          },
+          "description": "Employee's compensation information"
+        },
+        "additionalCompensations": {
+          "type": "array",
+          "nullable": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$",
+                "description": "Compensation ID"
+              },
+              "name": {
+                "type": "string",
+                "description": "Name of the compensation"
+              },
+              "amount": {
+                "type": "number",
+                "nullable": true,
+                "description": "Amount of the compensation"
+              },
+              "amountType": {
+                "type": "string",
+                "nullable": true,
+                "enum": ["fixed", "variable"],
+                "description": "Type of the compensation amount"
+              },
+              "recurrence": {
+                "type": "string",
+                "enum": [
+                  "oneTime",
+                  "monthly",
+                  "every3Months",
+                  "every6Months",
+                  "every12Months"
+                ],
+                "description": "Recurrence of the compensation"
+              },
+              "comment": {
+                "type": "string",
+                "nullable": true,
+                "description": "Comment for the compensation"
+              },
+              "effectiveAt": {
+                "type": "string",
+                "description": "Effective date of the compensation"
+              },
+              "validUntil": {
+                "type": "string",
+                "nullable": true,
+                "description": "Valid until date of the compensation"
+              }
+            }
+          },
+          "description": "Employee's additional compensations"
+        },
+        "bankDetails": {
+          "type": "object",
+          "nullable": true,
+          "description": "Employee's bank account holder details. Only the account holder name(s) are exposed; sensitive fields such as IBAN, BIC, and account numbers are never returned by the public API. Each sub-field is only returned when the API token has read access to the corresponding bank details attribute.",
+          "properties": {
+            "nameOnAccount": {
+              "type": "string",
+              "nullable": true,
+              "description": "Name of the bank account holder"
+            },
+            "differentAccountHolder": {
+              "type": "string",
+              "nullable": true,
+              "description": "Name of a different account holder, when applicable"
+            }
+          }
+        },
+        "customAttributes": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Custom attributes defined for the employee"
+        }
+      }
+    },
+    "EmployeeList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Employee"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Current page number"
+            },
+            "pageSize": {
+              "type": "integer",
+              "description": "Number of items per page"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of employees"
+            }
+          }
+        }
+      }
+    },
+    "Employment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic identifier of the employment segment, composed of the employee's Leapsome user ID and the segment's effective date (or the suffix \"-start\" for anchor records whose hiring date the token cannot read)."
+        },
+        "employee": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Leapsome user ID of the employee this employment belongs to."
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "The position's job title."
+        },
+        "employmentType": {
+          "type": "string",
+          "nullable": true,
+          "description": "The employment type (standard values: internalFullTime, internalPartTime, externalContractor, externalFreelancer). Matches the representation returned by /employees."
+        },
+        "flsaCode": {
+          "type": "string",
+          "nullable": true,
+          "description": "The position's FLSA code."
+        },
+        "compensation": {
+          "type": "object",
+          "nullable": true,
+          "description": "Base pay at the start of the segment, in the same shape as the /employees compensation object. Null when the calling token's access roles cannot read the compensation attributes.",
+          "properties": {
+            "salary": {
+              "type": "number",
+              "nullable": true,
+              "description": "The base salary, in major currency units."
+            },
+            "currency": {
+              "type": "string",
+              "nullable": true,
+              "description": "The salary's currency code (ISO 4217, lowercased)."
+            },
+            "frequency": {
+              "type": "string",
+              "nullable": true,
+              "enum": ["year", "month", "hour"],
+              "description": "The time period the salary covers."
+            }
+          }
+        },
+        "effectiveAt": {
+          "type": "string",
+          "nullable": true,
+          "description": "The date this employment segment became effective."
+        },
+        "effectiveUntil": {
+          "type": "string",
+          "nullable": true,
+          "description": "End of this segment (start of the next employment record for the same employee); null for the currently-effective segment."
+        },
+        "createdAt": {
+          "type": "string",
+          "nullable": true,
+          "description": "When the underlying change that opened this segment was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "nullable": true,
+          "description": "When the underlying change that opened this segment was last modified."
+        }
+      }
+    },
+    "EmploymentList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Employment"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Current page number"
+            },
+            "pageSize": {
+              "type": "integer",
+              "description": "Number of items per page"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of employment records"
+            }
+          }
+        }
+      }
+    },
+    "FeedbackItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Feedback item ID"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["praise", "instantFeedback"],
+          "description": "Type of feedback"
+        },
+        "sender": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "nullable": true,
+              "description": "Sender user ID (null if anonymous)"
+            },
+            "name": {
+              "type": "string",
+              "description": "Sender display name (\"Anonymous\" if anonymous)"
+            }
+          },
+          "description": "The user who sent the feedback"
+        },
+        "receivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$",
+                "description": "Receiver user or team ID"
+              },
+              "name": {
+                "type": "string",
+                "description": "Receiver display name"
+              }
+            }
+          },
+          "description": "Users or teams who received the feedback"
+        },
+        "message": {
+          "type": "string",
+          "nullable": true,
+          "description": "The feedback message content"
+        },
+        "badge": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Badge name"
+            },
+            "icon": {
+              "type": "string",
+              "description": "Badge icon path"
+            }
+          },
+          "description": "Badge attached to the feedback (praise only)"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "receiver", "senderOnly"],
+          "description": "Visibility level of the feedback"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "When the feedback was created"
+        },
+        "likesCount": {
+          "type": "integer",
+          "description": "Number of likes on the feedback"
+        },
+        "commentsCount": {
+          "type": "integer",
+          "description": "Number of comments on the feedback"
+        }
+      }
+    },
+    "FeedbackList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "FeedbackItem"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "offset": {
+              "type": "integer",
+              "description": "Number of results skipped"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of results returned"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of feedback items"
+            }
+          }
+        }
+      }
+    },
+    "Goal": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "contributors",
+        "progress",
+        "status",
+        "managedBy",
+        "tags",
+        "deadline",
+        "keyResults",
+        "parent",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["user", "team", "company"]
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "User"
+            },
+            {
+              "nullable": true,
+              "description": "Information about the user, who's assigned to this goal. Will be `null` for Team and Company goals."
+            }
+          ]
+        },
+        "team": {
+          "type": "object",
+          "nullable": true,
+          "description": "Information about the team, that's assigned to this goal. Will be `null` for User and Company goals.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "contributors": {
+          "type": "array",
+          "items": {
+            "$ref": "User"
+          }
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["archived", "live", "draft", "removed"]
+        },
+        "managedBy": {
+          "$ref": "User"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "deadline": {
+          "type": "string",
+          "nullable": true
+        },
+        "keyResults": {
+          "type": "array",
+          "items": {
+            "$ref": "KeyResults"
+          }
+        },
+        "parent": {
+          "$ref": "ParentGoal"
+        },
+        "progressStatus": {
+          "type": "string",
+          "enum": ["onTrack", "offTrack", "inputNeeded", "done", "canceled"],
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "KeyResults": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "metric",
+        "weight",
+        "ownerTeam",
+        "ownerUser",
+        "contributors",
+        "contributorTeams"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "object",
+          "required": ["type", "start", "end", "current"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["none", "numerical", "percentage", "currency"]
+            },
+            "start": {
+              "type": "integer"
+            },
+            "end": {
+              "type": "integer"
+            },
+            "current": {
+              "type": "integer"
+            }
+          }
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ownerUser": {
+          "$ref": "User"
+        },
+        "ownerTeam": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "contributors": {
+          "type": "array",
+          "items": {
+            "$ref": "User"
+          }
+        },
+        "contributorTeams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Meta": {
+      "type": "object",
+      "required": ["count", "cursor", "nextPage"],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "number of results returned in this request",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Will be set to `null` if complete set have been returned.",
+          "pattern": "^[0-9a-f]{24}$",
+          "nullable": true
+        },
+        "nextPage": {
+          "type": "string",
+          "description": "URL of the next result page. `null` means no more results available.",
+          "nullable": true
+        }
+      }
+    },
+    "PaginatedGoals": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "$ref": "Meta"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Goal"
+          }
+        }
+      }
+    },
+    "ParentGoal": {
+      "type": "object",
+      "nullable": true,
+      "properties": {
+        "_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["live", "draft", "archived"]
+        }
+      }
+    },
+    "PayrollCycle": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Payroll cycle ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the payroll cycle"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "pendingApproval",
+            "approved",
+            "overdue",
+            "future",
+            "reopened"
+          ],
+          "description": "Current status of the payroll cycle"
+        },
+        "startAt": {
+          "type": "string",
+          "description": "Start date of the payroll period"
+        },
+        "endAt": {
+          "type": "string",
+          "description": "End date of the payroll period"
+        },
+        "customPeriodStartAt": {
+          "type": "string",
+          "description": "Start date of the custom period"
+        },
+        "customPeriodEndAt": {
+          "type": "string",
+          "description": "End date of the custom period"
+        },
+        "reviewStartAt": {
+          "type": "string",
+          "description": "Start date of the review period"
+        },
+        "approvalStartAt": {
+          "type": "string",
+          "description": "Start date of the approval period"
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "Date when the payroll cycle was approved"
+        },
+        "approvedBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "User ID of the user who approved the payroll cycle"
+        },
+        "prorateType": {
+          "type": "string",
+          "enum": [
+            "weekly",
+            "biWeekly",
+            "semiMonthly",
+            "thirtyDays",
+            "actualNumberOfMonthDays"
+          ],
+          "description": "Type of prorate used for the payroll cycle"
+        },
+        "compensations": {
+          "type": "object",
+          "properties": {
+            "salaryTypeCustomName": {
+              "type": "string",
+              "description": "Custom name for the salary type"
+            },
+            "baseSalaryCustomName": {
+              "type": "string",
+              "description": "Custom name for the base salary"
+            },
+            "salaryPerHourCustomName": {
+              "type": "string",
+              "description": "Custom name for the salary per hour"
+            },
+            "compensableTimeCustomName": {
+              "type": "string",
+              "description": "Custom name for the compensable time"
+            },
+            "hoursWorkedCustomName": {
+              "type": "string",
+              "description": "Custom name for the hours worked"
+            },
+            "paidAbsencesCustomName": {
+              "type": "string",
+              "description": "Custom name for the paid absences"
+            },
+            "paidBreaksCustomName": {
+              "type": "string",
+              "description": "Custom name for the paid breaks"
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "When the payroll cycle was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "When the payroll cycle was last updated"
+        }
+      }
+    },
+    "PayrollCycleList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "PayrollCycle"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Current page number"
+            },
+            "pageSize": {
+              "type": "integer",
+              "description": "Number of items per page"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of payroll cycles"
+            }
+          }
+        }
+      }
+    },
+    "PayrollCycleParticipant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Payroll cycle participant ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the participant"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the participant"
+        },
+        "compensations": {
+          "type": "array",
+          "description": "Compensations of the participant. Individual values are omitted or null when they are not available in the payroll cycle snapshot.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "Name of the compensation. Not available when the underlying compensation type has been deleted."
+              },
+              "amount": {
+                "type": "number",
+                "nullable": true,
+                "description": "Amount of the compensation"
+              },
+              "amountType": {
+                "type": "string",
+                "nullable": true,
+                "enum": ["fixed", "variable"],
+                "description": "Type of the compensation. Not available when the underlying compensation type has been deleted."
+              },
+              "recurrence": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "oneTime",
+                  "weekly",
+                  "biWeekly",
+                  "semiMonthly",
+                  "monthly",
+                  "every3Months",
+                  "every6Months",
+                  "every12Months",
+                  "flexible"
+                ],
+                "description": "Recurrence of the compensation"
+              },
+              "comment": {
+                "type": "string",
+                "nullable": true,
+                "description": "Comment for the compensation"
+              },
+              "effectiveAt": {
+                "type": "string",
+                "nullable": true,
+                "description": "Effective date of the compensation"
+              },
+              "validUntil": {
+                "type": "string",
+                "nullable": true,
+                "description": "Valid until date of the compensation"
+              }
+            }
+          }
+        },
+        "salaryInfoPeriods": {
+          "type": "array",
+          "description": "Salary periods of the participant. Individual values are omitted or null when the payroll calculation could not determine them, for example the base salary of an hourly employee whose proration could not be completed.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "nullable": true
+              },
+              "salary": {
+                "type": "number",
+                "nullable": true,
+                "description": "Salary for the period"
+              },
+              "salaryRemunerationPeriod": {
+                "type": "string",
+                "nullable": true,
+                "enum": ["year", "month", "hour"],
+                "description": "Remuneration period of the salary"
+              },
+              "compensationType": {
+                "type": "string",
+                "nullable": true,
+                "enum": ["fixed", "hourly"],
+                "description": "Type of the compensation"
+              },
+              "baseSalary": {
+                "type": "number",
+                "nullable": true,
+                "description": "Base salary for the period"
+              }
+            }
+          }
+        },
+        "isActiveParticipant": {
+          "type": "boolean",
+          "description": "Whether the participant is active in the payroll cycle"
+        }
+      }
+    },
+    "PayrollCycleParticipantList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "PayrollCycleParticipant"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Current page number"
+            },
+            "pageSize": {
+              "type": "integer",
+              "description": "Number of items per page"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of participants"
+            }
+          }
+        }
+      }
+    },
+    "PublicAccessRole": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Access role ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the access role"
+        },
+        "userScopeType": {
+          "type": "string",
+          "enum": ["none", "roleSpecific", "userSpecific"],
+          "description": "How user scope is determined for this role"
+        },
+        "isSystemDefault": {
+          "type": "boolean",
+          "description": "Whether this is a built-in system role"
+        },
+        "systemDefaultType": {
+          "type": "string",
+          "description": "System default role identifier when `isSystemDefault` is true"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the role is active"
+        }
+      }
+    },
+    "PublicUserAccessRoleCustomConfiguration": {
+      "type": "object",
+      "required": ["accessRole", "userSpecificAccessScope"],
+      "additionalProperties": false,
+      "properties": {
+        "accessRole": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Access role ID this custom user scope belongs to"
+        },
+        "userSpecificAccessScope": {
+          "$ref": "PublicUserSpecificAccessScope"
+        }
+      }
+    },
+    "PublicUserSpecificAccessScope": {
+      "type": "object",
+      "required": ["include"],
+      "additionalProperties": false,
+      "properties": {
+        "include": {
+          "type": "object",
+          "required": ["users"],
+          "additionalProperties": false,
+          "properties": {
+            "users": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "description": "User IDs the target employee may access when using this role"
+            }
+          }
+        }
+      }
+    },
+    "PunchEmployeeResponse": {
+      "type": "object",
+      "required": ["data", "__v2"],
+      "properties": {
+        "data": {
+          "allOf": [
+            {
+              "$ref": "TimeTrackingWidgetState"
+            },
+            {
+              "type": "object",
+              "required": ["punch"],
+              "properties": {
+                "punch": {
+                  "$ref": "TimeTrackingPunchResult"
+                }
+              }
+            }
+          ]
+        },
+        "__v2": {
+          "type": "boolean",
+          "enum": [true]
+        }
+      }
+    },
+    "RecruitingApplication": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "candidateId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "nullable": true,
+              "enum": [
+                "lead",
+                "applicationReview",
+                "active",
+                "offer",
+                "hired",
+                "archived"
+              ]
+            }
+          }
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "open",
+            "hired",
+            "rejectedByOrganization",
+            "rejectedByCandidate"
+          ]
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "RecruitingNamedReference"
+            }
+          ],
+          "nullable": true
+        },
+        "archiveReason": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            },
+            "type": {
+              "type": "string",
+              "enum": ["rejectedByOrganization", "rejectedByCandidate"]
+            }
+          }
+        },
+        "hasResume": {
+          "type": "boolean"
+        },
+        "appliedAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "hiredAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "archivedAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "updatedAt": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RecruitingArchiveReason": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["rejectedByOrganization", "rejectedByCandidate"]
+        },
+        "requiresNotes": {
+          "type": "boolean"
+        }
+      }
+    },
+    "RecruitingCandidate": {
+      "type": "object",
+      "description": "Anonymized candidates, and candidates whose erasure is running, have `isAnonymized` true and every personal field null.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "isAnonymized": {
+          "type": "boolean"
+        },
+        "firstName": {
+          "type": "string",
+          "nullable": true
+        },
+        "lastName": {
+          "type": "string",
+          "nullable": true
+        },
+        "email": {
+          "type": "string",
+          "nullable": true
+        },
+        "phone": {
+          "type": "string",
+          "nullable": true
+        },
+        "linkedInUrl": {
+          "type": "string",
+          "nullable": true
+        },
+        "preferredName": {
+          "type": "string",
+          "nullable": true
+        },
+        "currentTitle": {
+          "type": "string",
+          "nullable": true
+        },
+        "currentCompany": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "string",
+          "nullable": true
+        },
+        "earliestStartDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "tags": {
+          "type": "array",
+          "description": "The candidate's tags. Read only: change them in Leapsome. Empty for an anonymized candidate.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "hasResume": {
+          "type": "boolean"
+        },
+        "applicationIds": {
+          "type": "array",
+          "description": "The candidate's applications the key may read.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "updatedAt": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RecruitingJob": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "closed", "archived"]
+        },
+        "canReceiveApplications": {
+          "type": "boolean",
+          "description": "True when the job is published and has a pipeline."
+        },
+        "employmentType": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "fullTime",
+            "partTime",
+            "contract",
+            "internship",
+            "temporary"
+          ]
+        },
+        "department": {
+          "allOf": [
+            {
+              "$ref": "RecruitingNamedReference"
+            }
+          ],
+          "nullable": true
+        },
+        "location": {
+          "allOf": [
+            {
+              "$ref": "RecruitingNamedReference"
+            }
+          ],
+          "nullable": true
+        },
+        "publishedAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "closedAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "updatedAt": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RecruitingNamedReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "RecruitingPageMeta": {
+      "type": "object",
+      "properties": {
+        "totalCount": {
+          "type": "integer",
+          "description": "Number of matching records over all pages."
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Number of records before this page, (page - 1) * pageSize."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Same as pageSize."
+        },
+        "page": {
+          "type": "integer"
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "hasMoreResults": {
+          "type": "boolean",
+          "description": "True when a later page has records."
+        }
+      }
+    },
+    "RecruitingStage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "lead",
+            "applicationReview",
+            "active",
+            "offer",
+            "hired",
+            "archived"
+          ]
+        },
+        "order": {
+          "type": "integer"
+        }
+      }
+    },
+    "Survey": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Survey ID"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "scheduled", "live", "paused", "closed", "autorun"],
+          "description": "Survey status as shown in Leapsome"
+        },
+        "frequency": {
+          "type": "string",
+          "nullable": true,
+          "description": "How often the survey runs, for example \"once\" or \"every month\""
+        },
+        "isAnonymous": {
+          "type": "boolean"
+        },
+        "anonymityThreshold": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Minimum number of respondents before answers of a round are shown"
+        },
+        "rawDataExportEnabled": {
+          "type": "boolean",
+          "description": "If true, survey answers include the respondents' demographics"
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "rounds": {
+          "type": "array",
+          "items": {
+            "$ref": "SurveyRound"
+          }
+        }
+      }
+    },
+    "SurveyAnswersMeta": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "Number of items before this page (page × pageSize)"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Same as pageSize"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Current page number"
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "Maximum number of items per page"
+        },
+        "hasMoreResults": {
+          "type": "boolean",
+          "description": "True if a next page exists"
+        },
+        "totalCount": {
+          "type": "integer",
+          "description": "Total number of items, without the ones left out for anonymity"
+        }
+      }
+    },
+    "SurveyComment": {
+      "allOf": [
+        {
+          "$ref": "SurveyResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "comment": {
+              "type": "string",
+              "nullable": true
+            },
+            "commenterTeam": {
+              "type": "string",
+              "nullable": true,
+              "description": "One team of the respondent, only when enough people of that team answered in the round. Only for surveys without the raw data export."
+            }
+          }
+        }
+      ]
+    },
+    "SurveyCommentList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "SurveyComment"
+          }
+        },
+        "meta": {
+          "$ref": "SurveyAnswersMeta"
+        }
+      }
+    },
+    "SurveyList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Survey"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "offset": {
+              "type": "integer",
+              "description": "Number of results skipped"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of results returned"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of surveys"
+            }
+          }
+        }
+      }
+    },
+    "SurveyResponse": {
+      "type": "object",
+      "properties": {
+        "roundDate": {
+          "type": "string",
+          "description": "Start of the round. For surveys that run per employee, the answer date instead: with the time when the survey is not anonymous, as a day without the time when the survey is anonymous and its raw data export is enabled."
+        },
+        "question": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "text": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "nullable": true
+            },
+            "categoryId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "nullable": true
+            }
+          }
+        },
+        "score": {
+          "type": "number",
+          "nullable": true,
+          "description": "Score on the question's scale. Null for answers without a score."
+        },
+        "scaleType": {
+          "type": "string",
+          "nullable": true
+        },
+        "multipleChoice": {
+          "type": "string",
+          "nullable": true,
+          "description": "Selected options of a multiple choice question, separated by commas"
+        },
+        "participant": {
+          "type": "object",
+          "description": "Left out for anonymous surveys",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "answeredAt": {
+          "type": "string",
+          "nullable": true,
+          "description": "Left out for anonymous surveys"
+        },
+        "demographics": {
+          "type": "object",
+          "nullable": true,
+          "description": "Only for surveys that are not anonymous or have the raw data export enabled",
+          "properties": {
+            "teams": {
+              "type": "string",
+              "nullable": true,
+              "description": "Team names, separated by commas"
+            },
+            "manager": {
+              "type": "string",
+              "nullable": true
+            },
+            "location": {
+              "type": "string",
+              "nullable": true
+            },
+            "age": {
+              "type": "integer",
+              "nullable": true
+            },
+            "tenure": {
+              "type": "integer",
+              "nullable": true,
+              "description": "Tenure in years"
+            },
+            "gender": {
+              "type": "string",
+              "nullable": true
+            },
+            "employmentStartDate": {
+              "type": "string",
+              "nullable": true,
+              "description": "The respondent's employment start date. Only for surveys that are not anonymous and run per employee."
+            },
+            "employmentEndDate": {
+              "type": "string",
+              "nullable": true,
+              "description": "The respondent's employment end date. Only for surveys that are not anonymous and run per employee."
+            },
+            "customAttributes": {
+              "type": "array",
+              "description": "Single select, multi select and yes/no attributes only",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{24}$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "nullable": true,
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SurveyResponseList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "SurveyResponse"
+          }
+        },
+        "meta": {
+          "$ref": "SurveyAnswersMeta"
+        }
+      }
+    },
+    "SurveyRound": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "start": {
+          "type": "string",
+          "nullable": true
+        },
+        "end": {
+          "type": "string",
+          "nullable": true
+        },
+        "deadline": {
+          "type": "string",
+          "nullable": true
+        },
+        "participation": {
+          "type": "object",
+          "nullable": true,
+          "description": "Who was invited to and answered the round, as on the survey's Participation tab. Null for a round of an anonymous survey that fewer people answered than the anonymity threshold, because the Participation tab hides it too.",
+          "properties": {
+            "invited": {
+              "type": "integer"
+            },
+            "responded": {
+              "type": "integer"
+            },
+            "rate": {
+              "type": "number",
+              "description": "Share of invited people who responded, in percent"
+            }
+          }
+        }
+      }
+    },
+    "Tag": {
+      "type": "object",
+      "required": ["id", "name", "status", "createdAt", "updatedAt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "viewOnly", "removed"]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "Tags": {
+      "type": "array",
+      "items": {
+        "$ref": "Tag"
+      }
+    },
+    "TimeTrackingPunchNotice": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "DUPLICATE_PUNCH",
+            "DIRECTION_CONFLICT",
+            "MISSING_CLOCK_IN",
+            "STALE_SESSION_CLOSED",
+            "POLICY_REJECTED",
+            "TIMESHEET_ENTRY_NOT_SAVED"
+          ],
+          "description": "Stable code to branch on; `message` is human-readable and may change."
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object",
+          "properties": {
+            "previousPunchAt": {
+              "type": "string",
+              "description": "DUPLICATE_PUNCH. The punch or clock-in/clock-out the window was measured from."
+            },
+            "possibleAction": {
+              "type": "string",
+              "enum": ["clockIn", "clockOut"],
+              "description": "DUPLICATE_PUNCH without a direction. What a toggle would have done."
+            },
+            "sessionStart": {
+              "type": "string",
+              "description": "DIRECTION_CONFLICT and STALE_SESSION_CLOSED. When the open, or closed, session started."
+            },
+            "closedAt": {
+              "type": "string",
+              "description": "STALE_SESSION_CLOSED. The time the session was closed at."
+            },
+            "closedAtSource": {
+              "type": "string",
+              "enum": ["lastRecordedEvent", "policyDailyCap"],
+              "description": "STALE_SESSION_CLOSED. Whether `closedAt` is the session's latest recorded action or was derived from the policy's maximum daily work hours."
+            },
+            "unterminatedBlockStart": {
+              "type": "string",
+              "nullable": true,
+              "description": "STALE_SESSION_CLOSED. Start of the block that was still running and has no recorded end."
+            },
+            "reason": {
+              "type": "string",
+              "description": "POLICY_REJECTED and TIMESHEET_ENTRY_NOT_SAVED. Why the clock-in was refused or the entry was not saved."
+            },
+            "retryable": {
+              "type": "boolean",
+              "description": "TIMESHEET_ENTRY_NOT_SAVED. Whether a retry of the same `eventId` can complete the save."
+            }
+          }
+        }
+      }
+    },
+    "TimeTrackingPunchResult": {
+      "type": "object",
+      "required": ["eventId", "timestamp", "direction", "result", "notices"],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The instant the punch was resolved at."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["in", "out"],
+          "nullable": true,
+          "description": "The direction sent with the punch, or null when none was sent."
+        },
+        "result": {
+          "type": "string",
+          "enum": ["clockedIn", "clockedOut", "ignored"]
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "TimeTrackingPunchNotice"
+          }
+        }
+      }
+    },
+    "TimeTrackingWidgetBlock": {
+      "type": "object",
+      "required": ["start", "type"],
+      "properties": {
+        "_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string",
+          "nullable": true
+        },
+        "type": {
+          "type": "string",
+          "enum": ["work", "break"]
+        },
+        "project": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "title": {
+              "type": "string",
+              "nullable": true
+            },
+            "client": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        "comment": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "TimeTrackingWidgetState": {
+      "type": "object",
+      "required": ["timeBlocks", "serverNow"],
+      "properties": {
+        "timeBlocks": {
+          "type": "array",
+          "items": {
+            "$ref": "TimeTrackingWidgetBlock"
+          }
+        },
+        "serverNow": {
+          "type": "string"
+        }
+      }
+    },
+    "Timesheet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Timesheet ID"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "description": "Employee email address"
+            }
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "pendingApproval", "closed"],
+          "description": "Current status of the timesheet"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the timesheet period"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the timesheet period"
+        },
+        "hoursWorked": {
+          "type": "string",
+          "description": "Total hours worked in the period (duration in ISO 8601 format)"
+        },
+        "compensableHours": {
+          "type": "string",
+          "description": "Total compensable hours in the period (duration in ISO 8601 format)"
+        },
+        "overtimeHours": {
+          "type": "string",
+          "description": "Total overtime hours in the period (duration in ISO 8601 format)"
+        },
+        "workDuration": {
+          "type": "string",
+          "description": "Total work duration in the period (duration in ISO 8601 format)"
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{24}$"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Projects the employee worked on in the timesheet period"
+        }
+      }
+    },
+    "TimesheetList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Timesheet"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Current page number"
+            },
+            "pageSize": {
+              "type": "integer",
+              "description": "Number of items per page"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of timesheets"
+            }
+          }
+        }
+      }
+    },
+    "UpdateEmployeeAccessRolesResponse": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "accessRoleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          }
+        },
+        "accessRoleCustomConfigurations": {
+          "type": "array",
+          "items": {
+            "$ref": "PublicUserAccessRoleCustomConfiguration"
+          }
+        }
+      }
+    },
+    "UploadUserDocumentResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "ID of the uploaded document"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "required": ["id", "email", "fullName"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "email": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "preferredName": {
+          "type": "string"
+        }
+      }
+    },
+    "WorkLocation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "Work location ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the work location"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"],
+          "description": "Current status of the work location"
+        },
+        "remote": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Whether this is a remote work location"
+        },
+        "currency": {
+          "type": "string",
+          "nullable": true,
+          "description": "Default currency for this work location"
+        },
+        "street": {
+          "type": "string",
+          "nullable": true,
+          "description": "Street address"
+        },
+        "zip": {
+          "type": "string",
+          "nullable": true,
+          "description": "ZIP/postal code"
+        },
+        "city": {
+          "type": "string",
+          "nullable": true,
+          "description": "City"
+        },
+        "administrativeDivision": {
+          "type": "string",
+          "nullable": true,
+          "description": "State/province/administrative division"
+        },
+        "country": {
+          "type": "string",
+          "nullable": true,
+          "description": "Country"
+        },
+        "dateFormat": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "MM-DD-YYYY",
+            "DD-MM-YYYY",
+            "YYYY-MM-DD",
+            "MM/DD/YYYY",
+            "DD/MM/YYYY",
+            "YYYY/MM/DD",
+            "DD.MM.YYYY",
+            "MMMM DD, YYYY",
+            "DD MMMM YYYY",
+            "YYYY MMMM DD"
+          ],
+          "description": "Date format used in this work location"
+        },
+        "primary": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Whether this is the primary work location"
+        },
+        "createdAt": {
+          "type": "string",
+          "nullable": true,
+          "description": "When the work location was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "nullable": true,
+          "description": "When the work location was last updated"
+        }
+      }
+    },
+    "WorkLocationList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "WorkLocation"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Current page number"
+            },
+            "pageSize": {
+              "type": "integer",
+              "description": "Number of items per page"
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "Total number of work locations"
+            }
+          }
+        }
+      }
+    }
+  }
+}

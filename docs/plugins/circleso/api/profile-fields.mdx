@@ -1,0 +1,434 @@
+---
+title: "Circle API: Profile Fields"
+sidebarTitle: "Profile Fields"
+description: "Circle API reference for Profile Fields: 6 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`profileFields.archive`
+
+Archives an active profile field, removing it from the default (active) profile field list. Archived fields can be restored, and only archived fields can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.profileFields.archive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Profile field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`profileFields.create`
+
+Creates a new custom profile field for the community. Every part of the field is stated explicitly: `pages_attributes` lists the pages the field appears on and whether it is visible on each, `choices_attributes` lists the options for a select or checkbox field in the order given by `sort_key`, and `number_options_attributes` configures a number field. Nothing is derived — what you send is what is stored. To hide a field everywhere, send every page with `visible: false`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.profileFields.create({
+	profile_field: {
+		label: 'example',
+		field_type: 'text',
+		key: 'example',
+		pages_attributes: [{ name: 'signup', visible: true }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profile_field full type">
+
+```text
+{
+  label: string,
+  field_type: text | select | checkbox | textarea | link | number,
+  key: string,
+  description?: string,
+  placeholder?: string,
+  required?: boolean,
+  allow_null?: boolean,
+  pages_attributes: {
+    name: signup | edit_profile | profile_view | community_view,
+    visible: boolean
+  }[],
+  choices_attributes?: {
+    value: string,
+    sort_key?: number
+  }[],
+  number_options_attributes?: {
+    format: number | percentage | custom | unformatted,
+    decimal?: number,
+    text?: string,
+    position?: left | right
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  field_type?: string | null,
+  key?: string | null,
+  placeholder?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  allow_null?: boolean | null,
+  platform_field?: boolean | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  number_options?: {
+    id?: number | null,
+    format?: string | null,
+    decimal?: number | null,
+    position?: string | null | null,
+    text?: string | null | null
+  } | null | null,
+  choices?: {
+    id?: number | null,
+    value?: string | null,
+    sort_key?: number | null | null
+  }[] | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`profileFields.delete`
+
+Permanently deletes an archived custom profile field. The field must be archived first — deleting an active field returns a 404 telling you to archive it. Archiving is reversible; this is not. Deletion cascades: the field's pages, choices and number options go with it, along with every member's stored value for the field. There is no undo and no confirmation step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.profileFields.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Archived profile field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`profileFields.list`
+
+Lists the community's profile fields as a paginated list. Returns active fields by default, or archived fields when archived is 'true', and can be filtered by a case-insensitive partial label match.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.profileFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `label` | `string` | No | Filter by label (case-insensitive partial match) |
+| `archived` | `string` | No | Set to 'true' to search archived profile fields, omit or set to 'false' for active fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  field_type?: string | null,
+  key?: string | null,
+  placeholder?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  allow_null?: boolean | null,
+  platform_field?: boolean | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  number_options?: {
+    id?: number | null,
+    format?: string | null,
+    decimal?: number | null,
+    position?: string | null | null,
+    text?: string | null | null
+  } | null | null,
+  choices?: {
+    id?: number | null,
+    value?: string | null,
+    sort_key?: number | null | null
+  }[] | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`profileFields.unarchive`
+
+Restores an archived profile field in this community to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.profileFields.unarchive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Profile field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`profileFields.update`
+
+Updates an existing custom profile field. Only the attributes sent are changed; anything omitted is left as it is. Nested records are addressed by `id`: send `pages_attributes` with a page id to change its visibility, and `choices_attributes` with a choice id to rename or reorder that option. Omit the id to add a new choice, or send `_destroy: true` to remove one — removing a choice also removes every member's selection of it. `field_type` cannot be changed once the field exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.profileFields.update({
+	id: 1,
+	profile_field: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Profile field ID |
+| `profile_field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profile_field full type">
+
+```text
+{
+  label?: string,
+  key?: string,
+  description?: string,
+  placeholder?: string,
+  required?: boolean,
+  allow_null?: boolean,
+  pages_attributes?: {
+    id: number,
+    visible: boolean
+  }[],
+  choices_attributes?: {
+    id?: number,
+    value?: string,
+    sort_key?: number,
+    _destroy?: boolean
+  }[],
+  number_options_attributes?: {
+    id?: number,
+    format?: number | percentage | custom | unformatted,
+    decimal?: number,
+    text?: string,
+    position?: left | right
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  field_type?: string | null,
+  key?: string | null,
+  placeholder?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  allow_null?: boolean | null,
+  platform_field?: boolean | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  number_options?: {
+    id?: number | null,
+    format?: string | null,
+    decimal?: number | null,
+    position?: string | null | null,
+    text?: string | null | null
+  } | null | null,
+  choices?: {
+    id?: number | null,
+    value?: string | null,
+    sort_key?: number | null | null
+  }[] | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

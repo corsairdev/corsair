@@ -1,0 +1,181 @@
+---
+title: "Fuse AI API: Campaign Templates"
+sidebarTitle: "Campaign Templates"
+description: "Fuse AI API reference for Campaign Templates: 3 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaignTemplates.create`
+
+Save a campaign's sequence as a reusable template.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.campaignTemplates.create({
+	body: { name: 'example', campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  campaignId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  template?: {
+    id?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaignTemplates.delete`
+
+Delete a template. Deletes a saved campaign template. Campaigns already created from it are unaffected - a campaign copies the template's steps at creation and keeps no link to it. Rate limit: this endpoint has a tighter cap of 20 requests/minute and 500/day, applied inside the shared campaigns bucket of 30 requests/minute and 1,000/day per token owner (shared by every campaign, scheduled-send, campaign-template and knowledge-hub endpoint).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.campaignTemplates.delete({ campaignTemplateId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignTemplateId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaignTemplates.list`
+
+The workspace's saved campaign templates. Lists the saved campaign templates you can see - your own plus those shared by your team's visibility settings - newest first, with the schedule settings and the full step sequence each one snapshots. Pass a template's `id` as `templateId` when creating a campaign to copy its steps and channels. This endpoint returns at most the 100 most recent templates; `pagination.total` tells you whether there are more. Rate limit: 30 requests/minute and 1,000/day per token owner, shared by every campaign, scheduled-send, campaign-template and knowledge-hub endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.campaignTemplates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: any | null,
+  name?: any | null,
+  type?: string | null,
+  timezone?: any | null,
+  emailDays?: string[] | null,
+  emailStartHour?: any | null,
+  emailEndHour?: any | null,
+  listIds?: string[] | null,
+  generalTopic?: any | null,
+  createdAt?: any | null,
+  steps?: {
+    id?: any | null,
+    sequenceNumber?: any | null,
+    channel?: any | null,
+    daysBetween?: any | null,
+    topic?: any | null,
+    subject?: any | null,
+    body?: any | null,
+    parentStepId?: any | null,
+    branchKey?: any | null,
+    conditionType?: any | null,
+    splitArms?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

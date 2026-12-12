@@ -1,0 +1,813 @@
+---
+title: "Leewou API: Creators"
+sidebarTitle: "Creators"
+description: "Leewou API reference for Creators: 6 `leewou.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leewou API reference](/plugins/leewou/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadReport
+
+`creators.downloadReport`
+
+The creator report as the same branded PDF the app exports (profile, performance, growth, content and the full audience breakdown). Answers the PDF file itself. Takes 5 to 20 seconds; a report not in the index yet is computed first, as for POST /v1/creators/report. Cost: 65 (free if the report was paid for in the last 30 days) credits. The API returns PDF bytes. The report can include private workspace data.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.creators.downloadReport({ platform: 'instagram', username: 'leomessi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `username` | `string` | Yes | Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getContacts
+
+`creators.getContacts`
+
+Public contact details for one creator: emails, phone numbers and other channels (other social profiles, Linktree...). Empty arrays when the creator lists none; a handle that doesn't exist also answers empty arrays, and either way the call costs nothing. Cost: 16 when at least one contact is found, else free credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.creators.getContacts({ platform: 'instagram', username: 'leomessi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `username` | `string` | Yes | Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `username` | `string \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `phones` | `string[] \| null` | No | — |
+| `links` | `object[] \| null` | No | Other public contact channels (socials, Linktree...). |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`creators.getProfile`
+
+The creator's current public profile, read live from the platform: name, bio, picture, followers, following, posts, verification, links. Fast (about a second) and light: use it to check a handle, show a creator card or refresh follower counts. Audience and engagement data are in the report. The same profile asked again within 10 minutes is answered from cache (`X-Cache: HIT`). Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.creators.getProfile({ platform: 'instagram', username: 'leomessi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `username` | `string` | Yes | Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `id` | `string \| null \| null` | No | The creator's id on the platform (Instagram user id, TikTok user id, YouTube channel id). |
+| `username` | `string \| null` | No | Handle, without @. |
+| `full_name` | `string \| null \| null` | No | — |
+| `url` | `string \| null \| null` | No | Profile URL on the platform. |
+| `picture` | `string \| null \| null` | No | Profile picture on the platform's own CDN. Platforms expire these links after a few days: download the image if you need to keep it. |
+| `bio` | `string \| null \| null` | No | — |
+| `followers` | `number \| null \| null` | No | Followers (YouTube: subscribers). |
+| `following` | `number \| null \| null` | No | Accounts followed. Instagram and TikTok. |
+| `posts_count` | `number \| null \| null` | No | Posts (TikTok and YouTube: videos). |
+| `total_views` | `number \| null \| null` | No | YouTube only: the channel's lifetime views. |
+| `is_verified` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null \| null` | No | — |
+| `is_business` | `boolean \| null \| null` | No | Instagram: a business or creator account. |
+| `category` | `string \| null \| null` | No | Instagram: the account category shown on the profile, if any. |
+| `links` | `string[] \| null` | No | Links in the bio. |
+| `fetched_at` | `string \| null` | No | When the profile was read from the platform (ISO 8601). |
+
+
+
+---
+
+## getReport
+
+`creators.getReport`
+
+Full analytics for one creator: profile, stats, engagement benchmark, growth history, estimated pricing, content (hashtags, mentions, topics, top/recent/sponsored posts), lookalikes, and the audience breakdown of followers and of engagers (likers on Instagram, commenters on YouTube; none on TikTok). Every list is complete. Use `sections` to return less, or `format: "summary"` for a compact digest (a few thousand tokens) made for AI agents. A report fresh in our index answers immediately; otherwise it is computed (usually seconds). A creator analysed for the first time (or being refreshed) answers 503 `data_collecting`: the report takes about 20 minutes, the request starts it, and nothing is charged until it's ready; retry after Retry-After. Send `Prefer: respond-async` to get 202 with `status: "preparing"` instead (also free), for clients that treat every 5xx as a failure. What's included, by platform (measured over real reports; ✓ = nearly always, ~ = most creators, – = not on this platform): | Section | Instagram | TikTok | YouTube | |---|---|---|---| | stats: followers, posts, likes, comments, engagement rate | ✓ | ✓ | ✓ | | stats: views / reel plays / shares / saves | reel plays, shares | views, shares, saves | views | | engagement_benchmark, growth (7 months), pricing | ✓ | ✓ | ✓ | | pricing.model / pricing.estimated_gmv | – / ~ | ✓ / ~ | ✓ / – | | content_mix, interests, brand_affinity | ✓ | – | – | | hashtags, mentions | ✓ | ✓ | – | | topics, similar_creators | ✓ | ~ | ~ | | posts.top / recent | up to 20 | up to 10 | up to 10 | | posts.sponsored | when any | when any | – | | audience: countries, genders, ages, languages, notable | ✓ | ✓ | ✓ | | audience: credibility, follower types, cities, states, interests, brands, ethnicities | ✓ | – | – | | engagers | likers, ~ | – (null) | commenters: countries, genders, ages, languages, notable | | gender / age_group of the creator | ~ (inferred) | ~ | ~ | Lists can be empty and single values null when a creator has no data for them; the field descriptions below give the detail. A report can come from data collected while an account was public: POST /v1/creators/profile says whether it is private now (`is_private`). Cost: 65 (free again for the same creator for 30 days, PDF included) credits. A preparation response means the report is not ready. Wait the number of seconds in retry_after_seconds before requesting the report again.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.creators.getReport({
+	platform: 'instagram',
+	username: 'leomessi',
+	sections: ['stats', 'audience'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `username` | `string` | Yes | Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it. |
+| `sections` | `(stats \| benchmark \| growth \| pricing \| content \| posts \| audience \| engagers \| similar \| contacts)[]` | No | Return only these sections (profile fields always come back). Default: all. stats: stats and content_mix; benchmark: engagement_benchmark; growth: growth; pricing: pricing; content: interests, brand_affinity, hashtags, mentions, topics; posts: posts; similar: similar_creators; contacts: contacts; audience: audience; engagers: engagers. |
+| `format` | `full \| summary` | No | full: the CreatorReport below. summary: a compact digest for AI agents (a few thousand tokens) in its own, looser shape: plain-language keys (overview, audience, engagers, content, posts, growth, pricing), percentages as numbers from 0 to 100, lists cut to the top entries, and a `format: "summary"` field. `sections` doesn't apply to it. Build integrations on full. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  platform?: string | null,
+  id?: string | null | null,
+  username?: string | null,
+  full_name?: string | null | null,
+  url?: string | null | null,
+  picture?: string | null | null,
+  bio?: string | null | null,
+  is_verified?: boolean | null,
+  is_official_artist?: boolean | null | null,
+  account_type?: string | null | null,
+  gender?: string | null | null,
+  age_group?: string | null | null,
+  language?: {
+    code?: string | null,
+    name?: string | null
+  } | null | null,
+  location?: {
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  updated_at?: string | null | null,
+  generated_at?: string | null | null,
+  stats?: {
+    followers?: number | null | null,
+    following?: number | null | null,
+    posts?: number | null | null,
+    avg_likes?: number | null | null,
+    avg_comments?: number | null | null,
+    avg_views?: number | null | null,
+    avg_reels_views?: number | null | null,
+    avg_shares?: number | null | null,
+    avg_saves?: number | null | null,
+    engagement_rate?: number | null | null,
+    hidden_likes_share?: number | null | null,
+    sponsored_posts_performance?: number | null | null,
+    livestream?: Record<string, any> | null | null
+  } | null,
+  engagement_benchmark?: {
+    percentile?: number | null | null,
+    median?: number | null | null,
+    bins?: {
+      min?: number | null | null,
+      max?: number | null | null,
+      creators?: number | null,
+      is_median?: boolean | null
+    }[] | null
+  } | null | null,
+  content_mix?: {
+    type?: string | null,
+    share?: number | null | null
+  }[] | null,
+  growth?: {
+    month?: string | null,
+    followers?: number | null | null,
+    following?: number | null | null,
+    avg_likes?: number | null | null,
+    avg_views?: number | null | null,
+    avg_comments?: number | null | null,
+    total_views?: number | null | null,
+    total_likes?: number | null | null,
+    estimated?: boolean | null
+  }[] | null,
+  pricing?: {
+    currency?: string | null,
+    estimates?: {
+      format?: string | null,
+      min?: number | null,
+      max?: number | null
+    }[] | null,
+    factors?: {
+      factor?: string | null,
+      level?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    model?: Record<string, any> | null | null,
+    estimated_gmv?: {
+      currency?: string | null,
+      min?: number | null | null,
+      max?: number | null | null
+    } | null | null
+  } | null | null,
+  interests?: string[] | null,
+  brand_affinity?: string[] | null,
+  hashtags?: {
+    tag?: string | null,
+    share?: number | null | null
+  }[] | null,
+  mentions?: {
+    username?: string | null,
+    share?: number | null | null
+  }[] | null,
+  topics?: {
+    tag?: string | null,
+    relevance?: number | null | null,
+    usage?: number | null | null
+  }[] | null,
+  posts?: {
+    top?: {
+      type?: string | null | null,
+      url?: string | null | null,
+      title?: string | null | null,
+      caption?: string | null | null,
+      published_at?: string | null | null,
+      thumbnail?: string | null | null,
+      likes?: number | null | null,
+      comments?: number | null | null,
+      views?: number | null | null,
+      plays?: number | null | null,
+      shares?: number | null | null,
+      saves?: number | null | null,
+      mentions?: string[] | null
+    }[] | null,
+    recent?: {
+      type?: string | null | null,
+      url?: string | null | null,
+      title?: string | null | null,
+      caption?: string | null | null,
+      published_at?: string | null | null,
+      thumbnail?: string | null | null,
+      likes?: number | null | null,
+      comments?: number | null | null,
+      views?: number | null | null,
+      plays?: number | null | null,
+      shares?: number | null | null,
+      saves?: number | null | null,
+      mentions?: string[] | null
+    }[] | null,
+    sponsored?: {
+      type?: string | null | null,
+      url?: string | null | null,
+      title?: string | null | null,
+      caption?: string | null | null,
+      published_at?: string | null | null,
+      thumbnail?: string | null | null,
+      likes?: number | null | null,
+      comments?: number | null | null,
+      views?: number | null | null,
+      plays?: number | null | null,
+      shares?: number | null | null,
+      saves?: number | null | null,
+      mentions?: string[] | null
+    }[] | null
+  } | null,
+  similar_creators?: {
+    id?: string | null | null,
+    username?: string | null,
+    full_name?: string | null | null,
+    url?: string | null | null,
+    picture?: string | null | null,
+    followers?: number | null | null,
+    is_verified?: boolean | null
+  }[] | null,
+  contacts?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  audience?: {
+    basis?: string | null,
+    credibility?: number | null | null,
+    credibility_benchmark?: {
+      percentile?: number | null | null,
+      median?: number | null | null,
+      bins?: {
+        min?: number | null | null,
+        max?: number | null | null,
+        creators?: number | null,
+        is_median?: boolean | null
+      }[] | null
+    } | null | null,
+    follower_types?: {
+      type?: string | null,
+      share?: number | null | null
+    }[] | null,
+    countries?: {
+      code?: string | null,
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    states?: {
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    cities?: {
+      name?: string | null,
+      share?: number | null | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    }[] | null,
+    genders?: {
+      gender?: string | null,
+      share?: number | null | null
+    }[] | null,
+    ages?: {
+      range?: string | null,
+      share?: number | null | null
+    }[] | null,
+    gender_ages?: {
+      gender?: string | null,
+      range?: string | null,
+      share?: number | null | null
+    }[] | null,
+    languages?: {
+      code?: string | null,
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    ethnicities?: {
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    interests?: {
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    brand_affinity?: {
+      name?: string | null,
+      affinity?: number | null | null
+    }[] | null,
+    reachability?: {
+      following?: string | null,
+      share?: number | null | null
+    }[] | null,
+    notable_share?: number | null | null,
+    notable?: {
+      id?: string | null | null,
+      username?: string | null,
+      full_name?: string | null | null,
+      url?: string | null | null,
+      picture?: string | null | null,
+      followers?: number | null | null,
+      is_verified?: boolean | null
+    }[] | null,
+    similar_audiences?: {
+      id?: string | null | null,
+      username?: string | null,
+      full_name?: string | null | null,
+      url?: string | null | null,
+      picture?: string | null | null,
+      followers?: number | null | null,
+      is_verified?: boolean | null
+    }[] | null,
+    not_following_share?: number | null | null,
+    follower_list_hidden?: boolean | null | null
+  } | null | null,
+  engagers?: {
+    basis?: string | null,
+    credibility?: number | null | null,
+    credibility_benchmark?: {
+      percentile?: number | null | null,
+      median?: number | null | null,
+      bins?: {
+        min?: number | null | null,
+        max?: number | null | null,
+        creators?: number | null,
+        is_median?: boolean | null
+      }[] | null
+    } | null | null,
+    follower_types?: {
+      type?: string | null,
+      share?: number | null | null
+    }[] | null,
+    countries?: {
+      code?: string | null,
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    states?: {
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    cities?: {
+      name?: string | null,
+      share?: number | null | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    }[] | null,
+    genders?: {
+      gender?: string | null,
+      share?: number | null | null
+    }[] | null,
+    ages?: {
+      range?: string | null,
+      share?: number | null | null
+    }[] | null,
+    gender_ages?: {
+      gender?: string | null,
+      range?: string | null,
+      share?: number | null | null
+    }[] | null,
+    languages?: {
+      code?: string | null,
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    ethnicities?: {
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    interests?: {
+      name?: string | null,
+      share?: number | null | null
+    }[] | null,
+    brand_affinity?: {
+      name?: string | null,
+      affinity?: number | null | null
+    }[] | null,
+    reachability?: {
+      following?: string | null,
+      share?: number | null | null
+    }[] | null,
+    notable_share?: number | null | null,
+    notable?: {
+      id?: string | null | null,
+      username?: string | null,
+      full_name?: string | null | null,
+      url?: string | null | null,
+      picture?: string | null | null,
+      followers?: number | null | null,
+      is_verified?: boolean | null
+    }[] | null,
+    similar_audiences?: {
+      id?: string | null | null,
+      username?: string | null,
+      full_name?: string | null | null,
+      url?: string | null | null,
+      picture?: string | null | null,
+      followers?: number | null | null,
+      is_verified?: boolean | null
+    }[] | null,
+    not_following_share?: number | null | null,
+    follower_list_hidden?: boolean | null | null
+  } | null | null
+} | {
+  status?: string | null,
+  platform?: string | null,
+  username?: string | null,
+  retry_after_seconds?: number | null,
+  message?: string | null
+} | {
+  status?: string | null,
+  platform?: string | null,
+  username?: string | null,
+  retry_after_seconds?: number | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`creators.lookup`
+
+Typeahead over the index: creators whose handle or name starts with the query. Useful to pick a seed for `similar_to`.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.creators.lookup({ platform: 'instagram', query: 'natgeo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `query` | `string` | Yes | Part of a handle or name. |
+| `limit` | `number` | No | Results to return, 1–10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creators` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creators full type">
+
+```text
+{
+  id?: string | null | null,
+  username?: string | null,
+  full_name?: string | null | null,
+  picture?: string | null | null,
+  followers?: number | null | null,
+  is_verified?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`creators.search`
+
+Find creators on one platform (`platform`) with filters on the creator, their content and their audience. Returns one page of creators and the total number of matches; page through up to 10,000 results. Locations, interests and brands accept ids or names; topics must be tags from the topics endpoint. Rows say how they matched the audience and growth filters (`match`; null when no such filter applies). Best practices 1. Searching by words: put them in `filters.content.keywords`. Keywords reach every creator who has used the words in a caption, and the default sort (keyword relevance) puts the creators who post about them most at the top, so the first pages are the strongest. Add `filters.creator.followers.min` (e.g. 10000) to skip very small accounts, and raise it (e.g. 50000) for bigger creators in the niche while keeping that sort. `sort.by: followers` ranks every account that has mentioned the words, so large general pages (news, entertainment) lead: use it when reach matters more than focus. 2. Topics: start with one broad tag from `GET /v1/dictionaries/topics`, then narrow with bio, location or hashtags. Several tags blend into one narrower topic. 3. Outside English-speaking markets, use the local language for topics and words: in France, `voyage` finds far more travel creators than `travel`. 4. For who someone is (dentist, mum, runner, UGC creator), `filters.creator.bio` is the most precise filter. 5. Search the creator's niche, not your product: for a protein powder, look for fitness creators. 6. Hashtags, caption keywords and interests cast a wide net: good for sizing a market. For a shortlist, rely on topics and bio. 7. Micro and mid-size creators: a page sorted by followers starts at the top of the range, so set `followers.max` (e.g. 150000) with an `engagement_rate.min`, or search one follower band at a time. In small markets, keep the follower floor low (1,000 to 5,000). 8. Leave brand pages out on Instagram with `filters.creator.account_types: ["personal", "creator"]`. 9. Creators for a country's audience: use `filters.audience.locations`, e.g. `[{"location": "United Kingdom", "min_share": 0.3}]`. YouTube audiences are spread wider, so 0.2 to 0.3 suits it. Audience filters read the creator's followers; set `filters.audience.source` to `followers_or_engagers` to also match creators whose likers (Instagram) or commenters (YouTube) pass, which finds more. 10. `filters.creator.locations` is where the creator says they are based. On YouTube it is the country the channel owner set, so it also returns channels set to that country that post for audiences elsewhere. Add `audience.locations` when the audience matters. 11. Engagement rate is per follower on Instagram and per view on TikTok and YouTube: compare it within one platform. 12. Lookalikes: seed `similar_to` with a well-known creator, or with a brand's own paid creators (find them with `POST /v1/brands/collaborations`). 13. Shortlist with search, decide with `POST /v1/creators/report`: it holds the complete audience breakdown, credibility and sponsored posts. Cost: 1 per creator returned (an empty page is free) credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.creators.search({
+	platform: 'instagram',
+	filters: {
+		creator: {
+			followers: { min: 20000, max: 300000 },
+			has_email: true,
+			interests: ['fitness_yoga'],
+		},
+		audience: {
+			gender: { value: 'female', min_share: 0.6 },
+			locations: [{ location: 'United States', min_share: 0.3 }],
+			ages: [{ range: '25-34' }],
+		},
+	},
+	sort: { by: 'engagement_rate' },
+	page_size: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `filters` | `object` | No | — |
+| `sort` | `object` | No | — |
+| `metrics` | `object` | No | What average likes, average views and engagement rate mean, in filters, sorts and the rows returned. |
+| `exclude_saved` | `boolean` | No | Leave out creators already saved in any of your workspace's lists. |
+| `exclude_hidden` | `boolean` | No | Leave out creators your workspace hid from search results in the app (as the app does). |
+| `page` | `number` | No | 1-based page number. |
+| `page_size` | `number` | No | Results per page, up to 50. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  creator?: {
+    followers?: {
+      min?: number,
+      max?: number
+    },
+    engagement_rate?: {
+      min?: number,
+      max?: number
+    },
+    avg_likes?: {
+      min?: number,
+      max?: number
+    },
+    avg_views?: {
+      min?: number,
+      max?: number
+    },
+    avg_shares?: {
+      min?: number,
+      max?: number
+    },
+    avg_saves?: {
+      min?: number,
+      max?: number
+    },
+    posts_count?: {
+      min?: number,
+      max?: number
+    },
+    follower_growth?: {
+      months?: number,
+      min: number
+    },
+    likes_growth?: {
+      months?: number,
+      min: number
+    },
+    views_growth?: {
+      months?: number,
+      min: number
+    },
+    last_posted_within_days?: number,
+    locations?: (number | string)[],
+    gender?: male | female | known | neutral,
+    username?: {
+      value: string,
+      match?: prefix | exact
+    },
+    category?: string,
+    age?: {
+      min?: 18 | 25 | 35 | 45 | 65,
+      max?: 18 | 25 | 35 | 45 | 65
+    },
+    language?: string,
+    is_verified?: boolean,
+    private_accounts?: exclude | only,
+    has_email?: boolean,
+    has_phone?: boolean,
+    contacts?: {
+      all_of?: (email | phone | instagram | tiktok | youtube | twitter | facebook | snapchat | telegram | whatsapp | linktree | twitch | pinterest | linkedin | viber | wechat | weibo | vk | tumblr | skype | kik | line | kakao)[],
+      any_of?: (email | phone | instagram | tiktok | youtube | twitter | facebook | snapchat | telegram | whatsapp | linktree | twitch | pinterest | linkedin | viber | wechat | weibo | vk | tumblr | skype | kik | line | kakao)[],
+      none_of?: (email | phone | instagram | tiktok | youtube | twitter | facebook | snapchat | telegram | whatsapp | linktree | twitch | pinterest | linkedin | viber | wechat | weibo | vk | tumblr | skype | kik | line | kakao)[]
+    },
+    bio?: string,
+    bio_phrases?: {
+      all_of?: string[],
+      any_of?: string[],
+      none_of?: string[]
+    },
+    has_audience_data?: true,
+    has_contacts?: true,
+    account_types?: (personal | business | creator)[],
+    interests?: string[],
+    brands?: (number | string)[],
+    sponsored_brands?: (number | string)[],
+    has_sponsored_posts?: boolean,
+    is_official_artist?: boolean
+  },
+  content?: {
+    topics?: string[],
+    keywords?: string,
+    exclude_keywords?: string,
+    hashtags?: string[],
+    exclude_hashtags?: string[],
+    mentions?: string[],
+    exclude_mentions?: string[],
+    similar_to?: string
+  },
+  audience?: {
+    locations?: {
+      location: number | string,
+      min_share?: number
+    }[],
+    gender?: {
+      value: male | female,
+      min_share?: number
+    },
+    ages?: {
+      range: 18-24 | 25-34 | 35-44 | 45-64 | 65+,
+      min_share?: number
+    }[],
+    language?: {
+      code: string,
+      min_share?: number
+    },
+    interests?: {
+      interest: string,
+      min_share?: number
+    }[],
+    brands?: (number | string)[],
+    credibility?: {
+      min: number
+    },
+    similar_to?: string,
+    source?: followers | engagers | followers_or_engagers
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  by?: followers | engagement_rate | avg_likes | avg_views | posts_count | follower_growth | likes_growth | views_growth | relevance | keyword_relevance | audience_relevance | audience_location | audience_language | audience_gender | audience_age | audience_interests | audience_brands,
+  direction?: desc | asc
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  method?: median | mean,
+  content_type?: all | videos | shorts | streams
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Creators matching the filters. |
+| `page` | `number \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `max_results` | `number \| null` | No | How deep results can be paged (10,000). |
+| `creators` | `object[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | Adjustments made to the request, e.g. a city widened to its country. |
+
+<AccordionGroup>
+<Accordion title="creators full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  full_name?: string | null | null,
+  url?: string | null,
+  picture?: string | null | null,
+  is_verified?: boolean | null,
+  account_type?: string | null | null,
+  followers?: number | null,
+  engagement_rate?: number | null | null,
+  avg_likes?: number | null | null,
+  avg_views?: number | null | null,
+  bio?: string | null | null,
+  gender?: string | null | null,
+  age_group?: string | null | null,
+  language?: string | null | null,
+  location?: Record<string, any> | null | null,
+  contacts?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null | null,
+  livestream?: Record<string, any> | null | null,
+  match?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

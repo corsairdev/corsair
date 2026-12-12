@@ -1,0 +1,710 @@
+---
+title: "Gem API: Scheduled Interviews"
+sidebarTitle: "Scheduled Interviews"
+description: "Gem API reference for Scheduled Interviews: 6 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduledInterviews.create`
+
+Create and schedule an interview based on the provided JSON body parameters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.scheduledInterviews.create({
+	application_id: '0027643b1a3ff8c5cf95ffe5',
+	end: '2026-06-03T14:00:00Z',
+	external_event_id: '0af167f79bbc99875875598b',
+	interviewers: [{ user_id: 'dXNlcjp1c3JfMTIzNDU2' }],
+	start: '2026-06-03T13:00:00Z',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `application_id` | `string` | Yes | — |
+| `interview_id` | `string` | No | — |
+| `interviewers` | `object[]` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `external_event_id` | `string` | Yes | — |
+| `job_stage_interview_item_id` | `string` | No | — |
+| `location` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="interviewers full type">
+
+```text
+{
+  user_id?: string,
+  email?: string,
+  response_status?: needs_action | declined | tentative | accepted
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `external_event_id` | `string \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `end` | `object \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `video_conferencing_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview` | `object \| null` | No | — |
+| `interview_kit` | `object \| null` | No | — |
+| `organizer` | `object \| null` | No | — |
+| `interviewers` | `object[] \| null` | No | — |
+| `job_stage_interview_item_id` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `success` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interview full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interview_kit full type">
+
+```text
+{
+  id?: string | null,
+  scorecard_template_id?: string | null,
+  content?: string | null,
+  questions?: {
+    id?: string | null,
+    question?: string | null,
+    type?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    required?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interviewers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  employee_id?: string | null,
+  response_status?: string | null,
+  scorecard_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scheduledInterviews.delete`
+
+Delete a scheduled interview. Only interviews scheduled via the ATS API can be deleted. Additionally, only interviews with the following statuses can be deleted: `scheduled`, `awaiting_feedback`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.scheduledInterviews.delete({ scheduled_interview_id: '14294bb6af47752cf86f91ff', on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_interview_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`scheduledInterviews.get`
+
+Get a scheduled interview by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.scheduledInterviews.get({ scheduled_interview_id: '14294bb6af47752cf86f91ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_interview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `external_event_id` | `string \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `end` | `object \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `video_conferencing_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview` | `object \| null` | No | — |
+| `interview_kit` | `object \| null` | No | — |
+| `organizer` | `object \| null` | No | — |
+| `interviewers` | `object[] \| null` | No | — |
+| `job_stage_interview_item_id` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interview full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interview_kit full type">
+
+```text
+{
+  id?: string | null,
+  scorecard_template_id?: string | null,
+  content?: string | null,
+  questions?: {
+    id?: string | null,
+    question?: string | null,
+    type?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    required?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interviewers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  employee_id?: string | null,
+  response_status?: string | null,
+  scorecard_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scheduledInterviews.list`
+
+Lists all of a team's scheduled interviews. Pending or cancelled interviews are not included.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.scheduledInterviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `starts_before` | `string` | No | — |
+| `starts_after` | `string` | No | — |
+| `ends_before` | `string` | No | — |
+| `ends_after` | `string` | No | — |
+| `external_event_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `interviewer_id` | `string` | No | — |
+| `actionable` | `boolean` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  application_id?: string | null,
+  candidate_id?: string | null,
+  external_event_id?: string | null,
+  start?: {
+    date_time?: string | null
+  } | null,
+  end?: {
+    date_time?: string | null
+  } | null,
+  location?: string | null,
+  video_conferencing_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  interview_kit?: {
+    id?: string | null,
+    scorecard_template_id?: string | null,
+    content?: string | null,
+    questions?: {
+      id?: string | null,
+      question?: string | null,
+      type?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      required?: boolean | null
+    }[] | null
+  } | null,
+  organizer?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null,
+  interviewers?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    employee_id?: string | null,
+    response_status?: string | null,
+    scorecard_id?: string | null
+  }[] | null,
+  job_stage_interview_item_id?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForApplication
+
+`scheduledInterviews.listForApplication`
+
+Lists all of the scheduled interviews for the specified application.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.scheduledInterviews.listForApplication({ application_id: '0027643b1a3ff8c5cf95ffe5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | — |
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `external_event_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `interviewer_id` | `string` | No | — |
+| `actionable` | `boolean` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  application_id?: string | null,
+  candidate_id?: string | null,
+  external_event_id?: string | null,
+  start?: {
+    date_time?: string | null
+  } | null,
+  end?: {
+    date_time?: string | null
+  } | null,
+  location?: string | null,
+  video_conferencing_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  interview_kit?: {
+    id?: string | null,
+    scorecard_template_id?: string | null,
+    content?: string | null,
+    questions?: {
+      id?: string | null,
+      question?: string | null,
+      type?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      required?: boolean | null
+    }[] | null
+  } | null,
+  organizer?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null,
+  interviewers?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    employee_id?: string | null,
+    response_status?: string | null,
+    scorecard_id?: string | null
+  }[] | null,
+  job_stage_interview_item_id?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scheduledInterviews.update`
+
+Update a scheduled interview based on the provided JSON body parameters. Only interviews scheduled via the ATS API can be updated. Additionally, only interviews with the following statuses can be updated: `scheduled`, `awaiting_feedback`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.scheduledInterviews.update({
+	scheduled_interview_id: '14294bb6af47752cf86f91ff',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+	start: '2026-06-03T13:30:00Z',
+	end: '2026-06-03T14:30:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_interview_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `interviewers` | `object[]` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `external_event_id` | `string` | No | — |
+| `location` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="interviewers full type">
+
+```text
+{
+  user_id?: string,
+  email?: string,
+  response_status?: needs_action | declined | tentative | accepted
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `external_event_id` | `string \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `end` | `object \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `video_conferencing_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview` | `object \| null` | No | — |
+| `interview_kit` | `object \| null` | No | — |
+| `organizer` | `object \| null` | No | — |
+| `interviewers` | `object[] \| null` | No | — |
+| `job_stage_interview_item_id` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interview full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interview_kit full type">
+
+```text
+{
+  id?: string | null,
+  scorecard_template_id?: string | null,
+  content?: string | null,
+  questions?: {
+    id?: string | null,
+    question?: string | null,
+    type?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    required?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interviewers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  employee_id?: string | null,
+  response_status?: string | null,
+  scorecard_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

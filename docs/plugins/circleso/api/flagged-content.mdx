@@ -1,0 +1,281 @@
+---
+title: "Circle API: Flagged Content"
+sidebarTitle: "Flagged Content"
+description: "Circle API reference for Flagged Content: 4 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`flaggedContent.approve`
+
+Approves a moderation report as the API token's user. Every report on the same content (a post, comment, chat message or connection) is set to approved, including reports that were already decided. If the content was held for approval, it becomes visible to members and its new-post notifications are sent. Approving a report that is already approved changes nothing and returns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.flaggedContent.approve({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Flagged content ID |
+| `action_reason_body` | `string` | No | Optional note explaining the decision, shown in the moderation history |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null | null,
+  reported_reason_type?: string | null,
+  reported_reason_body?: string | null | null,
+  reported_at?: string | null,
+  action_taken_at?: string | null | null,
+  action_reason_body?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_id?: number | null,
+  content_type?: string | null,
+  content_authored_by_id?: number | null,
+  content_authored_by_name?: string | null,
+  content_authored_by_email?: string | null,
+  reported_by_id?: number | null | null,
+  reported_by_name?: string | null | null,
+  reported_by_email?: string | null | null,
+  action_by_id?: number | null | null,
+  action_by_name?: string | null | null,
+  action_by_email?: string | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`flaggedContent.create`
+
+Reports a post, comment, connection or chat message for moderation as the API token's user, with a reason category and explanation. Depending on the community's moderation settings, the reported content may also be flagged for admin approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.flaggedContent.create({
+	flagged_content: {
+		content_id: 1,
+		content_type: 'post',
+		reported_reason_type: 'child_safety',
+		reported_reason_body: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flagged_content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="flagged_content full type">
+
+```text
+{
+  content_id: number,
+  content_type: post | comment | connect/connection | chat_room_message,
+  reported_reason_type: child_safety | harassment | spam | incorrect_location | against_guidelines | other,
+  reported_reason_body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null | null,
+  reported_reason_type?: string | null,
+  reported_reason_body?: string | null | null,
+  reported_at?: string | null,
+  action_taken_at?: string | null | null,
+  action_reason_body?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_id?: number | null,
+  content_type?: string | null,
+  content_authored_by_id?: number | null,
+  content_authored_by_name?: string | null,
+  content_authored_by_email?: string | null,
+  reported_by_id?: number | null | null,
+  reported_by_name?: string | null | null,
+  reported_by_email?: string | null | null,
+  action_by_id?: number | null | null,
+  action_by_name?: string | null | null,
+  action_by_email?: string | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`flaggedContent.list`
+
+Lists moderation reports for content in the community, most recently updated first, optionally filtered by review status (inbox for reports not yet reviewed). Reports with reported_reason_type automatically_flagged_for_approval are content held by the community's moderation settings; the others were reported by members. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.flaggedContent.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page |
+| `status` | `all \| inbox \| approved \| rejected` | No | Status. Default: 'all'. |
+| `content_type` | `post \| comment \| connect/connection \| chat_room_message` | No | Only return reports for this type of content. Must be sent with content_id; if either is missing, no reports are returned. |
+| `content_id` | `number` | No | Only return reports for the content with this ID, for example a post ID. Must be sent with content_type; if either is missing, no reports are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null | null,
+  reported_reason_type?: string | null,
+  reported_reason_body?: string | null | null,
+  reported_at?: string | null,
+  action_taken_at?: string | null | null,
+  action_reason_body?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_id?: number | null,
+  content_type?: string | null,
+  content_authored_by_id?: number | null,
+  content_authored_by_name?: string | null,
+  content_authored_by_email?: string | null,
+  reported_by_id?: number | null | null,
+  reported_by_name?: string | null | null,
+  reported_by_email?: string | null | null,
+  action_by_id?: number | null | null,
+  action_by_name?: string | null | null,
+  action_by_email?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`flaggedContent.reject`
+
+Rejects a moderation report as the API token's user. Every report on the same content (a post, comment, chat message or connection) is set to rejected, including reports that were already decided, and the content is removed from the community. Rejecting a report that is already rejected changes nothing and returns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.flaggedContent.reject({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Flagged content ID |
+| `action_reason_body` | `string` | No | Optional note explaining the decision, shown in the moderation history |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null | null,
+  reported_reason_type?: string | null,
+  reported_reason_body?: string | null | null,
+  reported_at?: string | null,
+  action_taken_at?: string | null | null,
+  action_reason_body?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_id?: number | null,
+  content_type?: string | null,
+  content_authored_by_id?: number | null,
+  content_authored_by_name?: string | null,
+  content_authored_by_email?: string | null,
+  reported_by_id?: number | null | null,
+  reported_by_name?: string | null | null,
+  reported_by_email?: string | null | null,
+  action_by_id?: number | null | null,
+  action_by_name?: string | null | null,
+  action_by_email?: string | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
