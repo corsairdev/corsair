@@ -1,0 +1,130 @@
+---
+title: "Hail API: Integrations"
+sidebarTitle: "Integrations"
+description: "Hail API reference for Integrations: 3 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disconnect
+
+`integrations.disconnect`
+
+Disconnect: the stored sign-in is deleted and agents stop using the tool's tools.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.integrations.disconnect({ connection_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listConnections
+
+`integrations.listConnections`
+
+The workspace's connections, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.integrations.listConnections({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    provider?: string | null,
+    provider_name?: string | null,
+    auth_method?: string | null,
+    account?: string | null,
+    tools?: string[] | null,
+    created_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`integrations.search`
+
+Integrations whose name starts with q (at least 2 characters).
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.integrations.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Name of the tool. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null,
+    description?: string | null,
+    connected?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

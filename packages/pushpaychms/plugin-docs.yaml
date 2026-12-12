@@ -1,0 +1,727 @@
+displayName: Pushpay ChMS
+domain: pushpay.com
+category: crm
+description: "Work with people, groups, events, schedules and workflows in Pushpay ChMS."
+recommendedAuth: oauth_2
+overviewNote: |
+  Pushpay ChMS v2 uses OAuth 2.0. Request a client ID and secret from Pushpay, then have a church administrator authorize the app. The OAuth application controls granted scopes. Each operation lists its required scopes in the API reference. Use separately issued credentials for the sandbox.
+
+  Use pushpayChmsAuthorizeUrl to start authorization and exchangePushpayChmsCode in the application callback after checking state. The helpers send the vendor's required media type. Save the app credentials and the returned access and refresh tokens through the plugin's Corsair keys. Store environment as sandbox for a sandbox account. For a default tenant with an already issued access token, use pushpaychms({ key, environment }).
+
+  The plugin refreshes two-hour access tokens for accounts with a saved refresh token. It saves the replacement refresh token after each exchange. Corsair's built-in OAuth callback does not send Pushpay's required Accept header, so use the supplied callback helper.
+
+  Paginated responses have data and pagination fields. Use the returned totalPages and page to make the next request. The reference includes appointment, scheduling, contact, and member data. Use a least-privilege grant for the operations your application needs.
+examples:
+  read:
+    path: events.list
+    title: List events on the first page
+    args: {"page": 1, "per_page": 25}
+  write:
+    path: stepIndividuals.complete
+    title: Complete a workflow step for one person
+    args: {"completed_date": "2026-09-14 11:00:00", "step_individual_id": 1}
+apiExamples:
+  assignmentSwaps.get:
+    args: {"id": 1}
+  assignmentSwaps.update:
+    args: {"status": "PENDING", "id": 1}
+  assignments.createSwap:
+    args: {"individual_ids": [1], "id": 1}
+  assignments.delete:
+    args: {"id": 1}
+  assignments.deleteMany:
+    args: {"event_ids": [1]}
+  assignments.get:
+    args: {"id": 1}
+  assignments.getAssociatedTimes:
+    args: {"id": 1}
+  assignments.getAvailableAssignmentSwaps:
+    args: {"id": 1}
+  assignments.update:
+    args: {"status": "PENDING", "id": 1}
+  assignments.updateAssociatedTimes:
+    args: {"is_required": false, "assignment_id": 1, "associated_time_id": 1}
+  autoSchedule.autoScheduleAssignments:
+    args: {"event_ids": [1]}
+  blockoutDates.deleteIndividualBlockoutDate:
+    args: {"id": 1}
+  blockoutDates.deleteIndividualBlockoutDateOccurrence:
+    args: {"id": 1, "occurrence": "2026-09-14"}
+  blockoutDates.updateIndividualBlockoutDate:
+    args: {"end": "2026-09-14T11:00:00Z", "id": 1}
+  campuses.list:
+    args: {"location": {"latitude": 40.7128, "longitude": -74.006}}
+  campuses.updateCampus:
+    args: {"online_gift_message": "volunteer"}
+  church.addIndividualFavoriteCampus:
+    args: {"individual_id": 1, "campus_id": 1}
+  church.deleteIndividualFavoriteCampus:
+    args: {"individual_id": 1, "campus_id": 1}
+  church.get:
+    args: {}
+  church.getPrivacyDefaults:
+    args: {}
+  church.listAreasOfTown:
+    args: {"page": 1, "per_page": 25}
+  church.listAttendanceGroupings:
+    args: {}
+  church.listCampusServiceTimes:
+    args: {"id": 1}
+  church.listCountries:
+    args: {}
+  church.listCustomFields:
+    args: {}
+  church.listEnvelopeUserOptions:
+    args: {}
+  church.listEthnicities:
+    args: {}
+  church.listHomeboundMinistryOptions:
+    args: {}
+  church.listLeadershipRoles:
+    args: {"id": 1}
+  church.listMembershipTypes:
+    args: {}
+  church.listMobileCarriers:
+    args: {}
+  church.listPreferredLanguages:
+    args: {}
+  church.listReasonsLeft:
+    args: {}
+  church.listReligions:
+    args: {}
+  church.listSchoolGrades:
+    args: {}
+  church.listSchools:
+    args: {}
+  church.listServices:
+    args: {}
+  church.listSocialNetworks:
+    args: {}
+  church.updatePrivacyDefaults:
+    args: {"default_address_privacy_level": "LEADERSHIP_ONLY"}
+  departments.list:
+    args: {"page": 1, "per_page": 25}
+  departments.listIndividualsDepartments:
+    args: {"id": 1}
+  eventPositions.copyEventPositionAssignments:
+    args: {"source_id": 1, "target_id": 1}
+  eventPositions.createAssignment:
+    args: {"individual_ids": [1], "id": 1}
+  eventPositions.listCandidates:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  eventPositions.update:
+    args: {"quantity": 1, "id": 1}
+  eventPositions.updateAssociatedTimes:
+    args: {"is_required": false, "event_position_id": 1, "associated_time_id": 1}
+  eventTeams.updateAssociatedTimes:
+    args: {"is_required": false, "event_team_id": 1, "associated_time_id": 1}
+  events.assignEventAttendanceGrouping:
+    args: {"grouping_id": 1, "event_id": 1}
+  events.create:
+    args: {"description": "Create event"}
+  events.createSharedCampuses:
+    args: {"campus_ids": [1], "id": 1}
+  events.delete:
+    args: {"id": 1}
+  events.deleteOccurrence:
+    args: {"id": 1, "occurrence": 1}
+  events.deletePhoto:
+    args: {"id": 1}
+  events.get:
+    args: {"id": 1}
+  events.getCalendar:
+    args: {"campus_id": 1}
+  events.getOccurrence:
+    args: {"eventId": 1, "occurrence": "2026-09-14"}
+  events.getRegistration:
+    args: {"id": 1, "event_id": 1}
+  events.getSummary:
+    args: {"id": 1, "occurrence": 1}
+  events.list:
+    args: {"page": 1, "per_page": 25}
+  events.listAttendees:
+    args: {"id": 1, "occurrence": 1, "page": 1, "per_page": 25}
+  events.listCalendar:
+    args: {"id": 1}
+  events.listCandidates:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  events.listGuests:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  events.listIndividualAdminEvents:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  events.listIndividualCalendar:
+    args: {"id": 1}
+  events.listResources:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  events.listRooms:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  events.listSharedCampuses:
+    args: {"id": 1}
+  events.listSharedEvent:
+    args: {"id": 1, "campus_id": 1}
+  events.listSharedEvents:
+    args: {"page": 1, "per_page": 25}
+  events.registerIndividual:
+    args: {"individual_ids": [1], "event_id": 1}
+  events.search:
+    args: {"page": 1, "per_page": 25}
+  events.update:
+    args: {"description": "Update event", "id": 1}
+  events.updateAttendees:
+    args: {"data": ["Update event attendees"], "id": 1, "occurrence": 1}
+  events.updateInvitationSettings:
+    args: {"allow_additional_guests": false, "id": 1}
+  events.updateRegistration:
+    args: {"status": "GOING", "comment": "volunteer", "id": 1, "event_id": 1}
+  events.updateSharedCampus:
+    args: {"id": 1, "campus_id": 1}
+  events.updateSummary:
+    args: {"notes": "Create/update event summary details", "id": 1, "occurrence": 1}
+  families.create:
+    args: {"address": {"city": "volunteer"}}
+  families.deletePhoto:
+    args: {"id": 1}
+  families.get:
+    args: {"id": 1}
+  families.list:
+    args: {"page": 1, "per_page": 25}
+  families.listFamilyMetricsGiving:
+    args: {"id": 1}
+  families.listFamilyNotes:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  families.update:
+    args: {"active": false, "id": 1}
+  files.deleteIndividualFile:
+    args: {"id": 1, "file_id": 1}
+  files.get:
+    args: {"id": 1}
+  files.importIndividuals:
+    args: {"file": {"base64": "bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K", "filename": "contacts.csv", "contentType": "text/csv"}}
+  files.importSacraments:
+    args: {"file": {"base64": "bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K", "filename": "contacts.csv", "contentType": "text/csv"}}
+  files.listIndividualFiles:
+    args: {"id": 1}
+  files.updateIndividualFile:
+    args: {"description": "Updates file", "id": 1, "file_id": 1}
+  files.upload:
+    args: {"file": {"base64": "bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K", "filename": "contacts.csv", "contentType": "text/csv"}, "label": "Sunday roster", "private": true}
+  files.uploadIndividualFile:
+    args: {"file": {"base64": "bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K", "filename": "contacts.csv", "contentType": "text/csv"}, "id": 1}
+  forms.addManager:
+    args: {"individual_id": 1, "id": 1}
+  forms.createAutomation:
+    args: {"automation_type_id": 1, "id": 1}
+  forms.createResponse:
+    args: {"answers": [{"answer": "volunteer"}], "id": 1}
+  forms.deleteAutomation:
+    args: {"id": 1}
+  forms.deleteManager:
+    args: {"id": 1, "manager_id": 1}
+  forms.get:
+    args: {"id": 1}
+  forms.getIndividualForms:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  forms.getResponse:
+    args: {"id": 1}
+  forms.list:
+    args: {"page": 1, "per_page": 25}
+  forms.listAutomations:
+    args: {"id": 1}
+  forms.listIndividualFormResponses:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  forms.listQuestions:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  forms.listRespondents:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  forms.listResponses:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  forms.updateAutomation:
+    args: {"automation_type_id": 1, "id": 1}
+  groups.addMembers:
+    args: {"id": 1, "individual_ids": [1]}
+  groups.createMessageComment:
+    args: {"body": "Create group message comment", "id": 1}
+  groups.deleteMembers:
+    args: {"ids": [1], "id": 1}
+  groups.deleteMessage:
+    args: {"id": 1}
+  groups.deleteMessageComment:
+    args: {"id": 1, "comment_id": 1}
+  groups.deletePhoto:
+    args: {"id": 1}
+  groups.get:
+    args: {"id": 1}
+  groups.getAttendanceNeededCount:
+    args: {"id": 1}
+  groups.getIndividualsGroup:
+    args: {"id": 1, "group_id": 1}
+  groups.getMessage:
+    args: {"id": 1}
+  groups.getSettings:
+    args: {"group_id": 1}
+  groups.joinGroup:
+    args: {"id": 1, "group_id": 1}
+  groups.leaveGroup:
+    args: {"id": 1, "group_id": 1}
+  groups.list:
+    args: {"page": 1, "per_page": 25}
+  groups.listAdmin:
+    args: {"page": 1, "per_page": 25}
+  groups.listAreas:
+    args: {"page": 1, "per_page": 25}
+  groups.listAttendance:
+    args: {"id": 1}
+  groups.listAttendanceGroupings:
+    args: {"id": 1}
+  groups.listCalendar:
+    args: {"id": 1}
+  groups.listEventOwnerCandidates:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listEvents:
+    args: {"id": 1}
+  groups.listIndividualsGroups:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listIndividualsGroupsHistory:
+    args: {"id": 1}
+  groups.listIndividualsRequestingToJoinGroup:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listLeaders:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listMeetDays:
+    args: {"page": 1, "per_page": 25}
+  groups.listMeetTimes:
+    args: {"page": 1, "per_page": 25}
+  groups.listMembers:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listMessageComments:
+    args: {"id": 1}
+  groups.listMessages:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listSpecialDays:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  groups.listTypes:
+    args: {"page": 1, "per_page": 25}
+  groups.searchParticipantCandidates:
+    args: {"filters": {"type": "constraint", "id": "last_name", "operator": "starts_with", "value": "A", "invert": false}, "group_id": 1, "page": 1, "per_page": 25}
+  groups.syncGroupAttendanceGroupings:
+    args: {"adds": [123], "id": 1}
+  groups.update:
+    args: {"main_leader_id": 1, "id": 1}
+  groups.updateIndividualGroups:
+    args: {"data": [{"action": "REMOVE"}], "id": 1}
+  groups.updateIndividualsGroup:
+    args: {"receive_sms": false, "id": 1, "group_id": 1}
+  groups.updateMemberRoles:
+    args: {"individual_ids": [1], "group_id": 1}
+  groups.updateMembers:
+    args: {"individual_ids": [1], "id": 1}
+  groups.updateMessage:
+    args: {"body": "Update group message", "id": 1}
+  groups.updateMessageComment:
+    args: {"body": "Update group message comment", "id": 1, "comment_id": 1}
+  groups.updateSettings:
+    args: {"attendance_grouping_ids": [1], "group_id": 1}
+  individuals.create:
+    args: {"active": false}
+  individuals.createNote:
+    args: {"context": "GROUP", "id": 1}
+  individuals.deleteMessage:
+    args: {"id": 1}
+  individuals.deleteMessageReply:
+    args: {"id": 1}
+  individuals.deletePhoto:
+    args: {"id": 1}
+  individuals.get:
+    args: {"id": 1}
+  individuals.getDuplicateIndividualsForIndividual:
+    args: {"id": 1}
+  individuals.getIgnoredIndividualsForIndividual:
+    args: {"id": 1}
+  individuals.getMergedIndividualHistory:
+    args: {}
+  individuals.getMetricsDuplicates:
+    args: {}
+  individuals.getMetricsFormResponses:
+    args: {"id": 1}
+  individuals.getMetricsGroups:
+    args: {"id": 1}
+  individuals.getPrivacySettings:
+    args: {"id": 1}
+  individuals.list:
+    args: {"page": 1, "per_page": 25, "include_inactive": true}
+  individuals.listAbilities:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listCategorizedTimelines:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listContextualTimelines:
+    args: {"id": 1, "context_type": "LEFT_GROUP", "context_id": 1, "page": 1, "per_page": 25}
+  individuals.listDuplicateIndividuals:
+    args: {}
+  individuals.listGifts:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listHistory:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listMergeIndividuals:
+    args: {"page": 1, "per_page": 25}
+  individuals.listMessageReplies:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listMessages:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listMetricsAttendance:
+    args: {"id": 1}
+  individuals.listMetricsAttendanceRange:
+    args: {"id": 1}
+  individuals.listMetricsGiving:
+    args: {"id": 1}
+  individuals.listMetricsGivingRange:
+    args: {"id": 1}
+  individuals.listMetricsGroupsHistory:
+    args: {"id": 1}
+  individuals.listMetricsServing:
+    args: {"id": 1}
+  individuals.listMetricsServingRange:
+    args: {"id": 1}
+  individuals.listNotes:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listPassions:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listPledges:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listScheduledGifts:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.listSocialNetworks:
+    args: {"id": 1}
+  individuals.listTimeline:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  individuals.mergeIndividuals:
+    args: {"loser_ids": [1], "winner_id": 1}
+  individuals.sendIndividualMessage:
+    args: {"body": "Sends an individual a message", "id": 1}
+  individuals.sendIndividualMessageReply:
+    args: {"body": "Sends a reply to an individual message", "id": 1}
+  individuals.update:
+    args: {"active": false, "id": 1}
+  individuals.updateContactInfo:
+    args: {"email": "hunter.davis@testing.com", "id": 1}
+  individuals.updateMessage:
+    args: {"body": "Edit an individual a message", "id": 1}
+  individuals.updateMessageReply:
+    args: {"body": "Edit an individual a message reply", "id": 1}
+  individuals.updatePrivacySettings:
+    args: {"address_privacy_level": "LEADERSHIP_ONLY", "id": 1}
+  individuals.updateScheduledGift:
+    args: {"merchant_status": "CANCELLED", "id": 1, "gift_id": 1}
+  individuals.updateSocialNetworks:
+    args: {"type": "volunteer", "id": 1}
+  needs.create:
+    args: {"description": "Create need", "items": [{"name": "Create need"}]}
+  needs.createItem:
+    args: {"name": "Create need item", "id": 1}
+  needs.delete:
+    args: {"id": 1}
+  needs.deleteItem:
+    args: {"id": 1, "item_id": 1}
+  needs.deleteItemAssignee:
+    args: {"id": 1}
+  needs.listGroupNeeds:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  needs.listIndividualNeeds:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  needs.listItems:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  needs.reassignNeedCoordinator:
+    args: {"coordinator_id": 1, "id": 1}
+  needs.sendNeedInformEmail:
+    args: {"message": "volunteer", "id": 1}
+  needs.update:
+    args: {"description": "Update a need", "id": 1}
+  needs.updateItem:
+    args: {"name": "Update need item", "id": 1, "item_id": 1}
+  needs.updateItemAssignee:
+    args: {"individual_id": 1, "id": 1}
+  notes.delete:
+    args: {"id": 1}
+  notes.get:
+    args: {"id": 1}
+  notes.list:
+    args: {"page": 1, "per_page": 25}
+  notes.listIndividualNoteLeaders:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  notes.update:
+    args: {"note": "volunteer", "id": 1}
+  sacraments.create:
+    args: {"id": 1}
+  sacraments.deleteIndividualSacrament:
+    args: {"individual_id": 1, "id": 1}
+  sacraments.get:
+    args: {"id": 1}
+  sacraments.updateIndividualSacrament:
+    args: {"id": 1, "individual_id": 1}
+  savedSearches.addUpdateSavedAdvancedSearchIndividual:
+    args: {"can_edit": false, "search_id": 1, "individual_id": 1}
+  savedSearches.deleteSavedSearch:
+    args: {"individual_id": 1, "id": 1}
+  savedSearches.duplicateSavedAdvancedSearch:
+    args: {"data": "Create a duplicate of a saved search", "id": 1}
+  savedSearches.leaveSavedSearch:
+    args: {"individual_id": 1, "saved_search_id": 1}
+  savedSearches.listSavedAdvancedSearch:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  savedSearches.listSavedAdvancedSearchIndividual:
+    args: {"search_id": 1, "individual_id": 1}
+  savedSearches.listSavedAdvancedSearchIndividuals:
+    args: {"search_id": 1, "page": 1, "per_page": 25}
+  savedSearches.listSavedAdvancedSearches:
+    args: {"individual_id": 1}
+  savedSearches.listSavedAdvancedSearchesList:
+    args: {"individual_id": 1, "insight_id": 1, "page": 1, "per_page": 25}
+  savedSearches.updateSavedSearchIndividualStar:
+    args: {"data": false, "search_id": 1, "individual_id": 1}
+  scheduleCategories.createCategoryFile:
+    args: {"file": {"base64": "bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K", "filename": "contacts.csv", "contentType": "text/csv"}, "id": 1}
+  scheduleCategories.createCategoryOrganizer:
+    args: {"individual_id": 1, "id": 1}
+  scheduleCategories.createPlanOrganizer:
+    args: {"individual_id": 1, "id": 1}
+  scheduleCategories.createScheduleCategory:
+    args: {"name": "Creates a new category e.g. Children's Ministry"}
+  scheduleCategories.createScheduleServicePlan:
+    args: {"name": "Create a service plan", "id": 1}
+  scheduleCategories.createServingRotationPlan:
+    args: {"name": "Create a serving rotation", "id": 1}
+  scheduleCategories.deleteEvents:
+    args: {"event_ids": [1], "id": 1}
+  scheduleCategories.deletePlanOrganizer:
+    args: {"id": 1, "individualId": 1}
+  scheduleCategories.deleteScheduleCategory:
+    args: {"id": 1}
+  scheduleCategories.deleteSchedules:
+    args: {"schedule_ids": [1], "id": 1}
+  scheduleCategories.deleteServingRotationPlan:
+    args: {"name": "Delete a serving rotation", "id": 1}
+  scheduleCategories.get:
+    args: {"id": 1}
+  scheduleCategories.getNotificationMetrics:
+    args: {"id": 1, "notification_context": "ALERT_VOLUNTEERS"}
+  scheduleCategories.list:
+    args: {}
+  scheduleCategories.listCategoryEvents:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleCategories.listCategoryIndividuals:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleCategories.listCategoryOrganizers:
+    args: {"id": 1}
+  scheduleCategories.listPlanOrganizers:
+    args: {"id": 1}
+  scheduleCategories.listScheduleDates:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleCategories.listScheduleServicePlan:
+    args: {"id": 1}
+  scheduleCategories.listServingRotations:
+    args: {"id": 1}
+  scheduleCategories.messageVolunteers:
+    args: {"body": "Please arrive at 8:30 a.m.", "id": 1, "subject": "Sunday check-in", "position_ids": [101, 102], "dry_run": true}
+  scheduleCategories.sendScheduleCategoryNotifications:
+    args: {"schedule_ids": [1], "id": 1}
+  scheduleCategories.updateScheduleCategory:
+    args: {"name": "Updates a category", "id": 1}
+  scheduleCategories.updateServingRotationPlan:
+    args: {"name": "Update a serving rotation", "id": 1}
+  scheduleEvents.assignServingRotationToEvent:
+    args: {"data": [1], "event_id": 1, "serving_rotation_id": 1}
+  scheduleEvents.conflictsServingRotationToEvent:
+    args: {"event_id": 1, "serving_rotation_id": 1}
+  scheduleEvents.copyEventAssignmentsEvent:
+    args: {"id": 1, "copyFromEventId": 1}
+  scheduleEvents.copyEventsAssignmentsEvent:
+    args: {"data": [1], "id": 1}
+  scheduleEvents.createEventFile:
+    args: {"file": {"base64": "bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K", "filename": "contacts.csv", "contentType": "text/csv"}, "id": 1}
+  scheduleEvents.getSchedulingEvent:
+    args: {"id": 1}
+  scheduleEvents.setCheckinLabels:
+    args: {"data": [{"position_id": 1}], "id": 1}
+  scheduleEvents.updateEventPositionsAssociatedTimes:
+    args: {"data": [{"associated_time_id": 1}], "event_id": 1}
+  scheduleEvents.updateSchedulingEvent:
+    args: {"id": 1}
+  scheduleFamilies.createFamilyBlockoutDate:
+    args: {"start": "2026-09-14T11:00:00Z", "end": "2026-09-14T11:00:00Z", "id": 1}
+  scheduleFamilies.listFamilyAssignments:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleFamilies.listFamilyBlockoutDates:
+    args: {"id": 1}
+  scheduleFamilies.listFamilyOpenEventPositions:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleFamilies.updateFamilyAssignments:
+    args: {"excluded_individual_ids": [1], "id": 1}
+  scheduleIndividuals.createIndividualBlockoutDate:
+    args: {"end": "2026-09-14T11:00:00Z", "id": 1}
+  scheduleIndividuals.createVolunteerPosition:
+    args: {"positions_ids": [1], "id": 1}
+  scheduleIndividuals.getIndividualOpenEventPosition:
+    args: {"id": 1, "event_position_id": 1}
+  scheduleIndividuals.getIndividualUnifiedServingPreferences:
+    args: {"id": 1}
+  scheduleIndividuals.listIndividualBlockoutDates:
+    args: {"id": 1}
+  scheduleIndividuals.listIndividualOpenEventPositions:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleIndividuals.listIndividualPositions:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduleIndividuals.updateIndividualUnifiedServingPreferences:
+    args: {"category": [{"category_id": 1, "selected_serving_times": [{"name": "Update an individual's unified serving preferences", "start": "volunteer", "end": "volunteer"}], "positions": [{"position_id": 1, "selected_serving_times": [{"name": "Update an individual's unified serving preferences", "start": "volunteer", "end": "volunteer"}]}]}], "id": 1}
+  schedulePositions.createVolunteer:
+    args: {"individual_ids": [1], "id": 1}
+  schedulePositions.migrateVolunteer:
+    args: {"from_group_id": 1, "id": 1}
+  schedulePositions.searchPositions:
+    args: {}
+  schedulePositions.updatePosition:
+    args: {"description": "Update a position", "id": 1}
+  scheduleTeams.createTeamOrganizer:
+    args: {"individual_id": 1, "id": 1}
+  scheduleTeams.deleteTeamOrganizer:
+    args: {"id": 1, "individual_id": 1}
+  scheduleTeams.listTeamOrganizers:
+    args: {"id": 1}
+  scheduleTeams.searchTeams:
+    args: {}
+  schedules.createMany:
+    args: {"count": 1, "id": 1}
+  schedules.createOrganizer:
+    args: {"individual_id": 1, "id": 1}
+  schedules.createServingReminderTime:
+    args: {"days_before": 1, "id": 1}
+  schedules.delete:
+    args: {"id": 1}
+  schedules.deleteOrganizer:
+    args: {"id": 1}
+  schedules.get:
+    args: {"id": 1}
+  schedules.list:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  schedules.listAssignmentMetrics:
+    args: {"id": 1}
+  schedules.listOrganizer:
+    args: {"id": 1}
+  schedules.listServingReminderTimes:
+    args: {"id": 1}
+  schedules.messageSchedulers:
+    args: {"assignment_id": "101", "id": 1}
+  schedules.openEventPositions:
+    args: {"data": [{"is_open": false}], "id": 1}
+  schedules.openScheduleNotification:
+    args: {"dry_run": false, "id": 1}
+  schedules.openScheduleNotificationRecipients:
+    args: {"id": 1}
+  schedules.update:
+    args: {"associated_times": [{"name": "Updates the schedule"}], "id": 1}
+  scheduling.listIndividualAssignments:
+    args: {"id": 1, "page": 1, "per_page": 25}
+  scheduling.updateIndividualAssignments:
+    args: {"status": "ACCEPTED", "id": 1}
+  search.listDepartmentDetailAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listEventAttendanceAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listGroupAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listIndividualAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"], "filter_profile_type": ["active"]}, "page": 1, "per_page": 25}
+  search.listIndividualGroupAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listScheduleAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listScheduleFileAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listScheduleTotalAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSchedulingAssignmentAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSchedulingCategoriesAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSchedulingIndividualAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSchedulingOrganizerAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSchedulingPositionAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSchedulingVolunteerAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.listSongAdvancedSearchResults:
+    args: {"configuration": {"columns": ["volunteer"]}, "page": 1, "per_page": 25}
+  search.saveAdvancedSearch:
+    args: {"name": "Save an advanced search", "page": 1, "per_page": 25}
+  search.updateAdvancedSearch:
+    args: {"name": "Update an advanced search", "id": 1, "page": 1, "per_page": 25}
+  servicePlans.createScheduleServicePlanItem:
+    args: {"description": "Create a service plan item", "id": 1}
+  servicePlans.deleteScheduleServicePlan:
+    args: {"id": 1}
+  servicePlans.deleteScheduleServicePlanItem:
+    args: {"id": 1}
+  servicePlans.updateBulkServicePlanItems:
+    args: {"count_before": 1, "id": 1}
+  servicePlans.updateScheduleServicePlan:
+    args: {"name": "Update a service plan", "id": 1}
+  servicePlans.updateScheduleServicePlanItem:
+    args: {"description": "Update a service plan item", "id": 1}
+  servingReminders.deleteTime:
+    args: {"id": 1}
+  servingReminders.updateTime:
+    args: {"days_before": 1, "id": 1}
+  servingRotations.createPositionAssignment:
+    args: {"individual_ids": [1], "id": 1}
+  servingRotations.listPositionCandidates:
+    args: {"id": 1}
+  servingRotations.updatePosition:
+    args: {"quantity": 1, "id": 1}
+  session.get:
+    args: {}
+  settings.listFinancialSettings:
+    args: {}
+  settings.updateFinancialSettings:
+    args: {"allow_credit_card": false}
+  songs.getDetail:
+    args: {"song_id": 1}
+  songs.getVersionLinks:
+    args: {"version_id": 1}
+  stepIndividuals.complete:
+    args: {"completed_date": "2026-09-14 11:00:00", "step_individual_id": 1}
+  stepIndividuals.delete:
+    args: {"step_individual_id": 1}
+  stepIndividuals.get:
+    args: {"step_individual_id": 1}
+  stepIndividuals.list:
+    args: {"page": 1, "per_page": 25}
+  stepIndividuals.update:
+    args: {"completed_date": "2026-09-14 11:00:00", "step_individual_id": 1}
+  templates.create:
+    args: {"description": "create a new template"}
+  templates.delete:
+    args: {"id": 1}
+  templates.get:
+    args: {"id": 1}
+  templates.list:
+    args: {}
+  templates.update:
+    args: {"description": "edit a template", "id": 1}
+  templates.useTemplateToCreateEntity:
+    args: {"title": "Use a template to create a new entity, such as a form or mail merge", "id": 1}
+  volunteers.update:
+    args: {"status": "ACTIVE", "id": 1}
+  workflowSteps.get:
+    args: {"step_id": 1}
+  workflowSteps.list:
+    args: {"page": 1, "per_page": 25}
+  workflowSteps.listForWorkflow:
+    args: {"workflow_id": 1, "page": 1, "per_page": 25}
+  workflowSteps.listManagers:
+    args: {"step_id": 1}
+  workflows.get:
+    args: {"workflow_id": 1}
+  workflows.list:
+    args: {"page": 1, "per_page": 25}
+  workflows.listManagers:
+    args: {"workflow_id": 1}

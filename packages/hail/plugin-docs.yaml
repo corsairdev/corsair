@@ -1,0 +1,215 @@
+displayName: Hail
+domain: hail.so
+category: chat
+description: "Manage Hail calls, texts, email, contact records, phone numbers and webhook delivery."
+recommendedAuth: api_key
+overviewNote: |
+  Create a Hail API key in your Hail workspace and store it as api_key, or supply key for the default tenant. The plugin calls Hail Cloud. Calls, sends, phone number acquisition, and settings that can trigger future sends are approval-gated. Hail bills usage and requires recipient consent for outbound calls and messages.
+
+  To receive events, create the subscription in Hail. On the Corsair account set webhook_organization_id and webhook_signature. For one subscription also set webhook_subscription_id and store the signing secret as a string. For multiple subscriptions, store webhook_signature as a JSON object keyed by subscription ID, with its signing secret as each value. For a standalone default tenant, set webhookOrganizationId, webhookSubscriptionId, and webhookSecret. Deliveries use Hail's HMAC signature and keep routing and event identifiers while omitting contact details, message content and transcripts. Delivery works with processWebhook on a self-hosted receiver. Hub delivery needs Hub support.
+examples:
+  read:
+    path: events.list
+    title: Read received events
+    args: {"limit": 2, "kind": "received"}
+  write:
+    path: contacts.create
+    title: Add a front desk contact
+    args: {"name": "Front desk", "phone_e164": "+14155550100"}
+apiExamples:
+  account.get:
+    args: {}
+  agents.create:
+    args: {"name": "Front desk", "system_prompt": "Tell callers what to bring to their appointment."}
+  agents.delete:
+    args: {"agent_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  agents.get:
+    args: {"agent_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  agents.list:
+    args: {}
+  agents.update:
+    args: {"name": "Front desk", "agent_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  callFlows.delete:
+    args: {"number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  callFlows.get:
+    args: {"number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  callFlows.replace:
+    args: {"nodes": [{"key": "appointment", "kind": "start"}], "edges": [{"from_key": "appointment", "to_key": "appointment", "kind": "next"}], "number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  calls.create:
+    args: {"recipient_consent": true, "to": "+14155550100", "system_prompt": "Tell callers what to bring to their appointment."}
+  calls.downloadRecording:
+    args: {"call_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  calls.get:
+    args: {"call_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  calls.list:
+    args: {}
+  contacts.create:
+    args: {"name": "Front desk", "phone_e164": "+14155550100"}
+  contacts.delete:
+    args: {"contact_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  contacts.list:
+    args: {}
+  contacts.update:
+    args: {"name": "Front desk", "contact_id": "31559560-5f99-404d-86c3-e66399e5d83f", "extension": "123"}
+  emailAttachments.download:
+    args: {"email_id": "31559560-5f99-404d-86c3-e66399e5d83f", "attachment_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emailAttachments.upload:
+    args: {"file": {"base64": "aW52b2ljZQo=", "filename": "invoice.txt", "contentType": "text/plain"}}
+  emailDomains.checkDns:
+    args: {"domain_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emailDomains.checkDomain:
+    args: {"domain": "yourorg.hail.so"}
+  emailDomains.create:
+    args: {"kind": "hail_mail"}
+  emailDomains.delete:
+    args: {"domain_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emailDomains.get:
+    args: {"domain_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emailDomains.list:
+    args: {}
+  emailDomains.update:
+    args: {"local_prefix_workspace": "appointment", "domain_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emailDomains.verify:
+    args: {"domain_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emailSuppressions.delete:
+    args: {"address": "sender@example.com"}
+  emailSuppressions.list:
+    args: {}
+  emails.downloadRaw:
+    args: {"email_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emails.get:
+    args: {"email_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emails.getStats:
+    args: {}
+  emails.list:
+    args: {}
+  emails.listEvents:
+    args: {"email_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  emails.send:
+    args: {"recipient_consent": true, "to": ["sender@example.com"], "subject": "Re: invoice", "from": "agent@yourorg.hail.so", "body_text": "Your appointment is confirmed."}
+  events.list:
+    args: {"limit": 2, "kind": "received"}
+  forwardTargets.list:
+    args: {}
+  forwardTargets.resendConfirmation:
+    args: {"address": "sender@example.com"}
+  integrations.disconnect:
+    args: {"connection_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  integrations.listConnections:
+    args: {}
+  integrations.search:
+    args: {}
+  knowledgeDocuments.create:
+    args: {"upload_id": "31559560-5f99-404d-86c3-e66399e5d83f", "name": "Appointment checklist"}
+  knowledgeDocuments.delete:
+    args: {"document_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  knowledgeDocuments.download:
+    args: {"document_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  knowledgeDocuments.findTags:
+    args: {"document_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  knowledgeDocuments.get:
+    args: {"document_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  knowledgeDocuments.list:
+    args: {}
+  knowledgeDocuments.search:
+    args: {"query": "appointment"}
+  knowledgeDocuments.updateTags:
+    args: {"type": "brand", "document_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  memberPhones.delete:
+    args: {"user_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  memberPhones.set:
+    args: {"phone_e164": "+14155550100", "user_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  numbers.acquire:
+    args: {"quote_id": "31559560-5f99-404d-86c3-e66399e5d83f", "country_code": "US"}
+  numbers.enableSms:
+    args: {"number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  numbers.findPlaces:
+    args: {"country_code": "US", "query": "San Francisco"}
+  numbers.get:
+    args: {"number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  numbers.list:
+    args: {}
+  numbers.listOptions:
+    args: {"country_code": "US"}
+  numbers.listRegions:
+    args: {}
+  numbers.quote:
+    args: {"country_code": "US", "capabilities": ["voice"]}
+  numbers.release:
+    args: {"number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  numbers.update:
+    args: {"voice_agent_id": "31559560-5f99-404d-86c3-e66399e5d83f", "number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  phoneChecks.confirm:
+    args: {"code": "123456", "check_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  phoneChecks.list:
+    args: {}
+  phoneChecks.start:
+    args: {"phone_e164": "+14155550100", "method": "sms"}
+  phoneChecks.stop:
+    args: {"check_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  providers.activate:
+    args: {"provider": "appointment", "layer": "appointment"}
+  providers.delete:
+    args: {"layer": "appointment", "provider": "appointment"}
+  providers.list:
+    args: {}
+  providers.upsert:
+    args: {"provider": "appointment", "layer": "appointment"}
+  providers.validate:
+    args: {"api_key": "appointment", "layer": "appointment"}
+  sipConnections.addNumber:
+    args: {"e164": "appointment", "connection_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sipConnections.delete:
+    args: {"connection_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sipConnections.get:
+    args: {"connection_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sipConnections.list:
+    args: {}
+  sipConnections.removeNumber:
+    args: {"connection_id": "31559560-5f99-404d-86c3-e66399e5d83f", "number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sipConnections.update:
+    args: {"label": "appointment", "connection_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sipConnections.verifyNumber:
+    args: {"connection_id": "31559560-5f99-404d-86c3-e66399e5d83f", "number_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sms.get:
+    args: {"sms_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  sms.list:
+    args: {}
+  sms.send:
+    args: {"recipient_consent": true, "to": "+14155550100", "body": "Your appointment is confirmed."}
+  smsSenderIds.get:
+    args: {}
+  smsSenderIds.update:
+    args: {"custom_sender_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  smsSuppressions.delete:
+    args: {"number": "+14155550100"}
+  smsSuppressions.list:
+    args: {}
+  smsTrials.get:
+    args: {}
+  verifications.cancel:
+    args: {"verification_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  verifications.get:
+    args: {"verification_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  verifications.getRequirements:
+    args: {"country_code": "US", "number_type": "local", "subject_type": "business"}
+  verifications.list:
+    args: {}
+  verifications.previewSms:
+    args: {"subject_type": "person", "fields": {}}
+  webhooks.delete:
+    args: {"sub_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  webhooks.get:
+    args: {"sub_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  webhooks.list:
+    args: {}
+  webhooks.listDeliveries:
+    args: {"sub_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  webhooks.listEventTypes:
+    args: {}
+  webhooks.redeliver:
+    args: {"sub_id": "31559560-5f99-404d-86c3-e66399e5d83f", "delivery_id": "31559560-5f99-404d-86c3-e66399e5d83f"}
+  webhooks.test:
+    args: {"target_url": "https://example.com/hooks/hail"}
+  webhooks.update:
+    args: {"sub_id": "31559560-5f99-404d-86c3-e66399e5d83f", "event_types": ["call.summarized"]}

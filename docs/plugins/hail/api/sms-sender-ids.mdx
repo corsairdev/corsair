@@ -1,0 +1,86 @@
+---
+title: "Hail API: Sms Sender Ids"
+sidebarTitle: "Sms Sender Ids"
+description: "Hail API reference for Sms Sender Ids: 2 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`smsSenderIds.get`
+
+Get the org's custom alphanumeric SMS sender ID, if any is set. effective_default is the platform sender id used for alphanumeric-eligible corridors when custom_sender_id is null.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.smsSenderIds.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  custom_sender_id?: string | null | null,
+  effective_default?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`smsSenderIds.update`
+
+Set or clear the org's custom alphanumeric SMS sender ID. Pass custom_sender_id=null to clear it and fall back to the platform default sender id. Only affects alphanumeric-eligible corridors — a corridor requiring a dedicated number is unaffected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.smsSenderIds.update({ custom_sender_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_sender_id` | `string \| null` | No | Alphanumeric sender id (2-11 characters, letters/digits only) to use on alphanumeric-eligible corridors instead of a phone number. Explicit null clears it, reverting to the platform default. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  custom_sender_id?: string | null | null,
+  effective_default?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

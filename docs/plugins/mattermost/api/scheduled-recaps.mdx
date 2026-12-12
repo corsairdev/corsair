@@ -1,0 +1,483 @@
+---
+title: "Mattermost API: Scheduled Recaps"
+sidebarTitle: "Scheduled Recaps"
+description: "Mattermost API reference for Scheduled Recaps: 7 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduledRecaps.create`
+
+Create a new scheduled recap configuration. Scheduled recaps run on a recurring or one-time schedule, generating AI-powered channel summaries at the configured time and day(s).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.create({
+	data: {
+		title: 'Channel activity',
+		days_of_week: 62,
+		time_of_day: '09:00',
+		timezone: 'America/New_York',
+		time_period: 'last_24h',
+		agent_id: 'hawos4dqtby53pd64o4a4cmeoo',
+		channel_mode: 'specific',
+		channel_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  days_of_week: number,
+  time_of_day: string,
+  timezone: string,
+  time_period: last_24h | last_week | since_last_read,
+  channel_mode: specific,
+  channel_ids: string[],
+  custom_instructions?: string,
+  agent_id: string,
+  is_recurring?: boolean
+} | {
+  title: string,
+  days_of_week: number,
+  time_of_day: string,
+  timezone: string,
+  time_period: last_24h | last_week | since_last_read,
+  channel_mode: all_unreads,
+  channel_ids?: string[],
+  custom_instructions?: string,
+  agent_id: string,
+  is_recurring?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  days_of_week?: number | null,
+  time_of_day?: string | null,
+  timezone?: string | null,
+  time_period?: string | null,
+  next_run_at?: number | null,
+  last_run_at?: number | null,
+  run_count?: number | null,
+  channel_mode?: string | null,
+  channel_ids?: string[] | null,
+  custom_instructions?: string | null,
+  agent_id?: string | null,
+  is_recurring?: boolean | null,
+  enabled?: boolean | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`scheduledRecaps.delete`
+
+Delete a scheduled recap by its ID. Only the user who owns the scheduled recap can delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.delete({ scheduled_recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_recap_id` | `string` | Yes | Scheduled Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`scheduledRecaps.get`
+
+Get a scheduled recap by its ID. Only the user who owns the scheduled recap can retrieve it.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.get({ scheduled_recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_recap_id` | `string` | Yes | Scheduled Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  days_of_week?: number | null,
+  time_of_day?: string | null,
+  timezone?: string | null,
+  time_period?: string | null,
+  next_run_at?: number | null,
+  last_run_at?: number | null,
+  run_count?: number | null,
+  channel_mode?: string | null,
+  channel_ids?: string[] | null,
+  custom_instructions?: string | null,
+  agent_id?: string | null,
+  is_recurring?: boolean | null,
+  enabled?: boolean | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`scheduledRecaps.list`
+
+Get a paginated list of scheduled recaps for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  days_of_week?: number | null,
+  time_of_day?: string | null,
+  timezone?: string | null,
+  time_period?: string | null,
+  next_run_at?: number | null,
+  last_run_at?: number | null,
+  run_count?: number | null,
+  channel_mode?: string | null,
+  channel_ids?: string[] | null,
+  custom_instructions?: string | null,
+  agent_id?: string | null,
+  is_recurring?: boolean | null,
+  enabled?: boolean | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseScheduledRecap
+
+`scheduledRecaps.pauseScheduledRecap`
+
+Pause a scheduled recap, preventing it from running until resumed. Only the user who owns the scheduled recap can pause it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.pauseScheduledRecap({ scheduled_recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_recap_id` | `string` | Yes | Scheduled Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  days_of_week?: number | null,
+  time_of_day?: string | null,
+  timezone?: string | null,
+  time_period?: string | null,
+  next_run_at?: number | null,
+  last_run_at?: number | null,
+  run_count?: number | null,
+  channel_mode?: string | null,
+  channel_ids?: string[] | null,
+  custom_instructions?: string | null,
+  agent_id?: string | null,
+  is_recurring?: boolean | null,
+  enabled?: boolean | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeScheduledRecap
+
+`scheduledRecaps.resumeScheduledRecap`
+
+Resume a previously paused scheduled recap, allowing it to run on its configured schedule again. Only the user who owns the scheduled recap can resume it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.resumeScheduledRecap({ scheduled_recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_recap_id` | `string` | Yes | Scheduled Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  days_of_week?: number | null,
+  time_of_day?: string | null,
+  timezone?: string | null,
+  time_period?: string | null,
+  next_run_at?: number | null,
+  last_run_at?: number | null,
+  run_count?: number | null,
+  channel_mode?: string | null,
+  channel_ids?: string[] | null,
+  custom_instructions?: string | null,
+  agent_id?: string | null,
+  is_recurring?: boolean | null,
+  enabled?: boolean | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`scheduledRecaps.update`
+
+Update a scheduled recap configuration. Only the user who owns the scheduled recap can update it. The user_id and create_at fields are preserved from the original and cannot be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.scheduledRecaps.update({
+	data: {
+		title: 'New activity recap',
+		days_of_week: 62,
+		time_of_day: '09:00',
+		timezone: 'America/New_York',
+		time_period: 'last_24h',
+		agent_id: 'hawos4dqtby53pd64o4a4cmeoo',
+		channel_mode: 'all_unreads',
+	},
+	scheduled_recap_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_recap_id` | `string` | Yes | Scheduled Recap GUID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  days_of_week: number,
+  time_of_day: string,
+  timezone: string,
+  time_period: last_24h | last_week | since_last_read,
+  channel_mode: specific,
+  channel_ids: string[],
+  custom_instructions?: string,
+  agent_id: string,
+  is_recurring?: boolean
+} | {
+  title: string,
+  days_of_week: number,
+  time_of_day: string,
+  timezone: string,
+  time_period: last_24h | last_week | since_last_read,
+  channel_mode: all_unreads,
+  channel_ids?: string[],
+  custom_instructions?: string,
+  agent_id: string,
+  is_recurring?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  days_of_week?: number | null,
+  time_of_day?: string | null,
+  timezone?: string | null,
+  time_period?: string | null,
+  next_run_at?: number | null,
+  last_run_at?: number | null,
+  run_count?: number | null,
+  channel_mode?: string | null,
+  channel_ids?: string[] | null,
+  custom_instructions?: string | null,
+  agent_id?: string | null,
+  is_recurring?: boolean | null,
+  enabled?: boolean | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

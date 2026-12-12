@@ -1,0 +1,161 @@
+---
+title: "Digits API: Connection Sources"
+sidebarTitle: "Connection Sources"
+description: "Digits API reference for Connection Sources: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`connectionSources.list`
+
+List all connection sources. Requires scope: `source:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.connectionSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[] \| null` | No | List of sources for this connection |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  name?: string | null,
+  type?: string | null,
+  subtype?: string | null,
+  description?: string | null,
+  mask?: string | null,
+  labels?: {
+    label?: string | null,
+    name?: string | null,
+    constraint?: string[] | null,
+    preferAi?: boolean | null,
+    search?: {
+      names?: string[] | null,
+      type?: string | null,
+      subtype?: string | null,
+      parent?: {
+        names?: string[] | null,
+        type?: string | null,
+        subtype?: string | null
+      } | null,
+      fallbackPolicy?: string | null
+    } | null,
+    categoryId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`connectionSources.sync`
+
+Sync endpoint to create, update, and archive connection sources. Connection sources organize transactions (for example, by bank account; or to separate bills and invoices) Labels allow seamless reference to the chart of accounts within the Ledger. Each request must include the complete set of sources for this connection. When omitted from a subsequent sync, existing sources become archived and their data remains in the ledger. Archived sources are excluded from List Sources. Syncing the same external_id again reactivates the source. Requires scope: `source:sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.digits.api.connectionSources.sync({
+	sources: [{
+		externalId: { issuer: 'example', id: 'doc_8f2k1x9q' },
+		name: 'example',
+		type: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[]` | Yes | The complete set of Sources for this connection. Connections which write data must have at least one source. When omitted from a subsequent sync, existing sources become archived and their data remains in the ledger. Archived sources are excluded from List Sources. Syncing the same external_id again reactivates the source. A source represents a single account in the source system, such as a bank account or credit card. Each source may have different Labels. Implementers may treat sources as logical groupings of transactions with similar configurations, such as "Bills" or "Invoices". |
+| `entity` | `object` | No | Entity to scope the request to. Required for service-account and organization-app tokens. Sync sources for each entity before other source writes; each entity has its own connection. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  externalId: {
+    issuer: string,
+    id: string
+  },
+  name: string,
+  type: string,
+  subtype?: string,
+  description?: string,
+  mask?: string,
+  labels?: {
+    label: string,
+    name: string,
+    constraint: (UnknownType | Assets | Liabilities | Equity | Income | Expenses | CostOfGoodsSold | OtherIncome | OtherExpenses)[],
+    preferAi?: boolean,
+    search?: {
+      names: string[],
+      type: UnknownType | Assets | Liabilities | Equity | Income | Expenses | CostOfGoodsSold | OtherIncome | OtherExpenses,
+      subtype: UnknownSubtype | Payroll | Pending | AccountsReceivable | AccruedRevenue | AssetClearing | BankAccounts | FixedAssets | Goodwill | IntangibleAssets | Inventory | Investments | OtherCurrentAssets | OtherLongTermAssets | PrepaidExpenses | ShareholderLoans | UncategorizedAssets | AccountsPayable | AccruedExpenses | ConvertibleNotes | CreditCards | DeferredRevenue | LiabilityClearing | LongTermDebt | OtherCurrentLiabilities | OtherLongTermLiabilities | ShortTermDebt | AdditionalPaidInCapital | CommonStock | OtherComprehensiveIncome | OwnersEquity | PreferredStock | RetainedEarnings | Safes | TreasuryStock | UncategorizedEquity | PartnerRevenue | RefundsAndDiscounts | SalesRevenue | SubscriptionRevenue | TransactionRevenue | UncategorizedIncome | BusinessApplicationsAndSoftware | Facilities | GeneralOperations | PayrollExpenses | ProfessionalFees | SalesAndMarketing | SuppliesAndMaterials | TravelAndEntertainment | UncategorizedExpense | CostOfGoods | CostOfLabor | HostingFees | OtherCostOfRevenue | PaymentProcessingFees | CreditCardRewards | InterestAndDividends | OtherMiscellaneousIncome | BadDebtExpense | DepreciationAndAmortization | InterestExpense | OtherMiscellaneousExpenses | Taxes | Other | None,
+      parent?: {
+        names: string[],
+        type: UnknownType | Assets | Liabilities | Equity | Income | Expenses | CostOfGoodsSold | OtherIncome | OtherExpenses,
+        subtype: UnknownSubtype | Payroll | Pending | AccountsReceivable | AccruedRevenue | AssetClearing | BankAccounts | FixedAssets | Goodwill | IntangibleAssets | Inventory | Investments | OtherCurrentAssets | OtherLongTermAssets | PrepaidExpenses | ShareholderLoans | UncategorizedAssets | AccountsPayable | AccruedExpenses | ConvertibleNotes | CreditCards | DeferredRevenue | LiabilityClearing | LongTermDebt | OtherCurrentLiabilities | OtherLongTermLiabilities | ShortTermDebt | AdditionalPaidInCapital | CommonStock | OtherComprehensiveIncome | OwnersEquity | PreferredStock | RetainedEarnings | Safes | TreasuryStock | UncategorizedEquity | PartnerRevenue | RefundsAndDiscounts | SalesRevenue | SubscriptionRevenue | TransactionRevenue | UncategorizedIncome | BusinessApplicationsAndSoftware | Facilities | GeneralOperations | PayrollExpenses | ProfessionalFees | SalesAndMarketing | SuppliesAndMaterials | TravelAndEntertainment | UncategorizedExpense | CostOfGoods | CostOfLabor | HostingFees | OtherCostOfRevenue | PaymentProcessingFees | CreditCardRewards | InterestAndDividends | OtherMiscellaneousIncome | BadDebtExpense | DepreciationAndAmortization | InterestExpense | OtherMiscellaneousExpenses | Taxes | Other | None
+      },
+      fallbackPolicy?: FallbackPolicyUnspecified | CreateNew | Uncategorized | Error
+    },
+    categoryId?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---

@@ -1,0 +1,2069 @@
+---
+title: "Siteleaf API reference"
+sidebarTitle: "API"
+description: "API reference for the Siteleaf plugin in Corsair: every `siteleaf.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Collections
+
+### create
+
+`collections.create`
+
+Create a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.collections.create({ site_id: '5697cc7b16d5640c40000002', title: 'Library', output: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `permalink` | `string` | No | — |
+| `output` | `boolean` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  directory?: string | null,
+  path?: string | null,
+  output?: boolean | null,
+  permalink?: any | null,
+  metadata?: Record<string, JsonValue> | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`collections.delete`
+
+Delete a collection. Removes the selected resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.collections.delete({ site_id: '5697cc7b16d5640c40000002', path: 'books' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  deleted: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`collections.get`
+
+Get a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.collections.get({ site_id: '5697cc7b16d5640c40000002', path: 'books' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  directory?: string | null,
+  path?: string | null,
+  output?: boolean | null,
+  permalink?: any | null,
+  metadata?: Record<string, JsonValue> | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`collections.list`
+
+List collections. Pass page and per_page to paginate. Continue with the nextPage value when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.collections.list({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | null,
+    title?: string | null,
+    directory?: string | null,
+    path?: string | null,
+    output?: boolean | null,
+    permalink?: any | null,
+    metadata?: Record<string, any> | null,
+    site_id?: string | null,
+    user_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[],
+  nextPage?: number,
+  lastPage?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFiles
+
+`collections.listFiles`
+
+List collection files. Pass page and per_page to paginate. Continue with the nextPage value when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.collections.listFiles({ site_id: '5697cc7b16d5640c40000002', path: 'books' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `q` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    filename?: string | null,
+    content_type?: string | null,
+    directory?: string | null,
+    basename?: string | null,
+    url?: string | null,
+    filesize?: number | null,
+    sha?: string | null,
+    download_url?: string | null,
+    site_id?: string | null,
+    user_id?: string | null,
+    edited_by_id?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[],
+  nextPage?: number,
+  lastPage?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`collections.update`
+
+Update a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.collections.update({
+	site_id: '5697cc7b16d5640c40000002',
+	path: 'books',
+	title: 'Library',
+	output: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `new_path` | `string` | No | — |
+| `permalink` | `string` | No | — |
+| `output` | `boolean` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  directory?: string | null,
+  path?: string | null,
+  output?: boolean | null,
+  permalink?: any | null,
+  metadata?: Record<string, JsonValue> | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### uploadFile
+
+`collections.uploadFile`
+
+Create a collection file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.collections.uploadFile({
+	site_id: '5697cc7b16d5640c40000002',
+	path: 'books',
+	file: { base64: 'SGVsbG8gU2l0ZWxlYWY=', filename: 'index.html', contentType: 'text/html' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  directory?: string | null,
+  basename?: string | null,
+  url?: string | null,
+  filesize?: number | null,
+  sha?: string | null,
+  download_url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  edited_by_id?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Create a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.documents.create({
+	site_id: '5697cc7b16d5640c40000002',
+	path: 'books',
+	tags: ['required reading'],
+	metadata: { author: 'F. Scott Fitzgerald' },
+	title: 'The Great Gatsby',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `body` | `string` | No | — |
+| `new_path` | `string` | No | — |
+| `permalink` | `string` | No | — |
+| `date` | `string` | No | — |
+| `visibility` | `visible \| hidden` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+| `tags` | `string[]` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  body?: string | null,
+  filename?: string | null,
+  path?: string | null,
+  basename?: string | null,
+  directory?: string | null,
+  tags?: any[] | null,
+  categories?: string[] | null,
+  defaults?: {
+    layout?: string | null
+  } | null,
+  metadata?: Record<string, any> | null,
+  type?: string | null,
+  date?: any | null,
+  sha?: string | null,
+  visibility?: string | null,
+  permalink?: any | null,
+  url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Delete a document. Removes the selected resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.documents.delete({ document_id: '5697cc7b16d5640c40000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  deleted: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`documents.get`
+
+Get a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.documents.get({ document_id: '5697cc7b16d5640c40000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  body?: string | null,
+  filename?: string | null,
+  path?: string | null,
+  basename?: string | null,
+  directory?: string | null,
+  tags?: any[] | null,
+  categories?: string[] | null,
+  defaults?: {
+    layout?: string | null
+  } | null,
+  metadata?: Record<string, any> | null,
+  type?: string | null,
+  date?: any | null,
+  sha?: string | null,
+  visibility?: string | null,
+  permalink?: any | null,
+  url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`documents.list`
+
+List documents. Pass page and per_page to paginate. Continue with the nextPage value when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.documents.list({ site_id: '5697cc7b16d5640c40000002', path: 'books', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `q` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `visibility` | `visible \| hidden \| draft` | No | — |
+| `extensions` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | null,
+    title?: string | null,
+    body?: string | null,
+    filename?: string | null,
+    path?: string | null,
+    basename?: string | null,
+    directory?: string | null,
+    tags?: any[] | null,
+    categories?: string[] | null,
+    defaults?: Record<string, any> | null,
+    metadata?: Record<string, any> | null,
+    type?: string | null,
+    date?: any | null,
+    sha?: string | null,
+    visibility?: string | null,
+    permalink?: any | null,
+    url?: string | null,
+    site_id?: string | null,
+    user_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[],
+  nextPage?: number,
+  lastPage?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`documents.update`
+
+Update a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.documents.update({
+	document_id: '5697cc7b16d5640c40000005',
+	tags: ['required reading'],
+	metadata: { author: 'F. Scott Fitzgerald' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `body` | `string` | No | — |
+| `path` | `string` | No | — |
+| `permalink` | `string` | No | — |
+| `date` | `string` | No | — |
+| `visibility` | `visible \| hidden` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+| `tags` | `string[]` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  body?: string | null,
+  filename?: string | null,
+  path?: string | null,
+  basename?: string | null,
+  directory?: string | null,
+  tags?: any[] | null,
+  categories?: string[] | null,
+  defaults?: {
+    layout?: string | null
+  } | null,
+  metadata?: Record<string, any> | null,
+  type?: string | null,
+  date?: any | null,
+  sha?: string | null,
+  visibility?: string | null,
+  permalink?: any | null,
+  url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### cancel
+
+`jobs.cancel`
+
+Cancel a job. Stops an active publish, preview, or sync job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.jobs.cancel({ job_id: 'b9982d904c02307bafadd2a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`jobs.get`
+
+Read Siteleaf job events until the job finishes or the stream closes. If the wait expires after events arrive, return them with partial set to true.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.jobs.get({ job_id: 'b9982d904c02307bafadd2a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `wait_seconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events: {
+    status: string
+  }[],
+  partial?: true
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pages
+
+### create
+
+`pages.create`
+
+Create a page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.pages.create({
+	site_id: '5697cc7b16d5640c40000002',
+	title: 'Foo Bar',
+	body: 'Lorem ipsum …',
+	metadata: {
+		FizzBuzz: [1, 2, 'fizz'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `body` | `string` | No | — |
+| `path` | `string` | No | — |
+| `permalink` | `string` | No | — |
+| `date` | `string` | No | — |
+| `visibility` | `visible \| hidden` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  body?: string | null,
+  filename?: string | null,
+  path?: string | null,
+  basename?: string | null,
+  directory?: string | null,
+  defaults?: Record<string, any> | null,
+  metadata?: {
+    layout?: string | null
+  } | null,
+  type?: string | null,
+  date?: string | null,
+  sha?: string | null,
+  visibility?: string | null,
+  permalink?: any | null,
+  url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`pages.delete`
+
+Delete a page. Removes the selected resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.pages.delete({ page_id: '5697cc7b16d5640c40000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  deleted: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`pages.get`
+
+Get a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.pages.get({ page_id: '5697cc7b16d5640c40000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  body?: string | null,
+  filename?: string | null,
+  path?: string | null,
+  basename?: string | null,
+  directory?: string | null,
+  defaults?: Record<string, any> | null,
+  metadata?: {
+    layout?: string | null
+  } | null,
+  type?: string | null,
+  date?: string | null,
+  sha?: string | null,
+  visibility?: string | null,
+  permalink?: any | null,
+  url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`pages.list`
+
+List pages. Pass page and per_page to paginate. Continue with the nextPage value when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.pages.list({ site_id: '5697cc7b16d5640c40000002', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `q` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `visibility` | `visible \| hidden` | No | — |
+| `extensions` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | null,
+    title?: string | null,
+    body?: string | null,
+    filename?: string | null,
+    path?: string | null,
+    basename?: string | null,
+    directory?: string | null,
+    defaults?: Record<string, any> | null,
+    metadata?: Record<string, any> | null,
+    type?: string | null,
+    date?: string | null,
+    sha?: string | null,
+    visibility?: string | null,
+    permalink?: any | null,
+    url?: string | null,
+    site_id?: string | null,
+    user_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[],
+  nextPage?: number,
+  lastPage?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`pages.update`
+
+Update a page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.pages.update({
+	page_id: '5697cc7b16d5640c40000003',
+	title: 'Foo Bar',
+	body: 'Lorem ipsum …',
+	metadata: {
+		FizzBuzz: [1, 2, 'fizz'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `body` | `string` | No | — |
+| `path` | `string` | No | — |
+| `permalink` | `string` | No | — |
+| `date` | `string` | No | — |
+| `visibility` | `visible \| hidden` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  body?: string | null,
+  filename?: string | null,
+  path?: string | null,
+  basename?: string | null,
+  directory?: string | null,
+  defaults?: Record<string, any> | null,
+  metadata?: {
+    layout?: string | null
+  } | null,
+  type?: string | null,
+  date?: string | null,
+  sha?: string | null,
+  visibility?: string | null,
+  permalink?: any | null,
+  url?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Roles
+
+### create
+
+`roles.create`
+
+Create a role. Changes account access to the site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.roles.create({ site_id: '5697cc7b16d5640c40000002', user_id: '51ac1ebd5dde223c94000001', kind: 'writer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `kind` | `admin \| publisher \| writer` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  kind?: string | null,
+  user_id?: string | null,
+  site_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`roles.delete`
+
+Delete a role. Changes account access to the site. Removes the selected resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.roles.delete({ role_id: '56965a9dbe6765465c000009' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  deleted: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`roles.get`
+
+Get a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.roles.get({ role_id: '56965a9dbe6765465c000009' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  kind?: string | null,
+  user_id?: string | null,
+  site_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`roles.update`
+
+Update a role. Changes account access to the site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.roles.update({ role_id: '56965a9dbe6765465c000009', kind: 'publisher' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+| `kind` | `admin \| publisher \| writer` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  kind?: string | null,
+  user_id?: string | null,
+  site_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sites
+
+### create
+
+`sites.create`
+
+Create a site. Creates a new site under the authenticated account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.sites.create({
+	title: 'Hello World',
+	domain: 'example.com',
+	timezone: 'America/New_York',
+	metadata: { foo: 'bar' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `timezone` | `string` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+| `defaults` | `object[]` | No | — |
+| `empty` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  path?: string,
+  type?: string,
+  values: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cname?: string | null,
+  created_at?: string | null,
+  defaults?: any[] | null,
+  domain?: string | null,
+  id: string,
+  jobs?: {
+    preview?: Record<string, any> | null,
+    publish?: Record<string, any> | null,
+    sync?: Record<string, any> | null
+  } | null,
+  metadata?: {
+    gems?: string[] | null
+  } | null,
+  timezone?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  user_id?: string | null,
+  version?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`sites.delete`
+
+Delete a site. Removes the selected resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.sites.delete({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  deleted: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`sites.get`
+
+Get a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.sites.get({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cname?: string | null,
+  created_at?: string | null,
+  defaults?: any[] | null,
+  domain?: string | null,
+  id: string,
+  jobs?: {
+    preview?: Record<string, any> | null,
+    publish?: Record<string, any> | null,
+    sync?: Record<string, any> | null
+  } | null,
+  metadata?: {
+    gems?: string[] | null
+  } | null,
+  timezone?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  user_id?: string | null,
+  version?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`sites.list`
+
+List your sites. Pass page and per_page to paginate. Continue with the nextPage value when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.sites.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    cname?: string | null,
+    created_at?: string | null,
+    defaults?: any[] | null,
+    domain?: string | null,
+    id?: string | null,
+    jobs?: Record<string, any> | null,
+    metadata?: Record<string, any> | null,
+    timezone?: string | null,
+    title?: string | null,
+    updated_at?: string | null,
+    user_id?: string | null,
+    version?: string | null
+  }[],
+  nextPage?: number,
+  lastPage?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCategories
+
+`sites.listCategories`
+
+List post categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.sites.listCategories({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output:** `string[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTags
+
+`sites.listTags`
+
+List post tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.sites.listTags({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output:** `string[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### publish
+
+`sites.publish`
+
+Publish a site. Starts a publishing job and can make the site public. Use the returned job_id to read status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.sites.publish({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`sites.update`
+
+Update a site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.sites.update({
+	site_id: '5697cc7b16d5640c40000002',
+	title: 'Hello World',
+	domain: 'example.com',
+	timezone: 'America/New_York',
+	metadata: { foo: 'bar' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+| `defaults` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  path?: string,
+  type?: string,
+  values: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cname?: string | null,
+  created_at?: string | null,
+  defaults?: any[] | null,
+  domain?: string | null,
+  id: string,
+  jobs?: {
+    preview?: Record<string, any> | null,
+    publish?: Record<string, any> | null,
+    sync?: Record<string, any> | null
+  } | null,
+  metadata?: {
+    gems?: string[] | null
+  } | null,
+  timezone?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  user_id?: string | null,
+  version?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Source
+
+### deleteFile
+
+`source.deleteFile`
+
+Delete a file. Removes the selected resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.source.deleteFile({ site_id: '5697cc7b16d5640c40000002', name: 'index.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  type?: string | null,
+  sha?: string | null,
+  url?: string | null,
+  download_url?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`source.get`
+
+Get files. Returns a file or directory listing. Omit name to list the root source directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.source.get({ site_id: '5697cc7b16d5640c40000002', name: 'index.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  type?: string | null,
+  sha?: string | null,
+  url?: string | null,
+  download_url?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  name?: string | null,
+  type?: string | null,
+  sha?: string | null,
+  download_url?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### putFile
+
+`source.putFile`
+
+Create or replace a file. Uploads a multipart source file and replaces any file at the same path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.siteleaf.api.source.putFile({
+	site_id: '5697cc7b16d5640c40000002',
+	name: 'index.html',
+	file: { base64: 'SGVsbG8gU2l0ZWxlYWY=', filename: 'index.html', contentType: 'text/html' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  type?: string | null,
+  sha?: string | null,
+  url?: string | null,
+  download_url?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### getMe
+
+`users.getMe`
+
+Get the currently authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  firstname?: string | null,
+  lastname?: string | null,
+  fullname?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  role?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`users.list`
+
+List users. Pass page and per_page to paginate. Continue with the nextPage value when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.siteleaf.api.users.list({ site_id: '5697cc7b16d5640c40000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    fullname?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    role?: string | null
+  }[],
+  nextPage?: number,
+  lastPage?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

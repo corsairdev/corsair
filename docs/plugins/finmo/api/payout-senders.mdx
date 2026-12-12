@@ -1,0 +1,713 @@
+---
+title: "Finmo API: Payout Senders"
+sidebarTitle: "Payout Senders"
+description: "Finmo API reference for Payout Senders: 6 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payoutSenders.create`
+
+Create a payout sender to be used as the payer for payouts. The payout sender can be an individual or a company, serving as the source of funds for payouts. Required fields: `sender_name`, `type` (must be "individual" or "company"). All other fields are optional. Conditional requirements: - If `type` is "individual", provide an `individual` object with the required individual details. - If `type` is "company", provide a `company` object with the required company details. ### Sender Party explained - As a merchant paying an invoice from a supplier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutSenders.create({
+	sender_name: 'John Doe Enterprises',
+	type: 'individual',
+	description: 'Primary sender account',
+	email: 'john@example.com',
+	organization_reference_id: 'org_ref_123',
+	address_line1: '123 Main Street',
+	address_line2: 'Suite 100',
+	address_city: 'San Francisco',
+	address_state: 'CA',
+	address_country: 'US',
+	address_zip_code: '94105',
+	phone_number: '1234567890',
+	phone_country_code: '+1',
+	phone_number_e164: '+11234567890',
+	individual: {
+		first_name: 'John',
+		last_name: 'Doe',
+		dob: '1990-01-15',
+		nationality: 'US',
+		country_of_residence: 'US',
+		identification_type: 'PASSPORT',
+		identification_value: 'AB1234567',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_name` | `string` | Yes | Name of the payout sender |
+| `type` | `individual \| company` | Yes | Type of sender. Must be either 'individual' or 'company' |
+| `description` | `string` | No | Description of the payout sender |
+| `metadata` | `object \| null` | No | Custom metadata object |
+| `email` | `string` | No | Email address |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payout sender, such as an order number. Can only be alphanumeric and must be unique. |
+| `address_line1` | `string` | No | Address line 1 |
+| `address_line2` | `string` | No | Address line 2 |
+| `address_city` | `string` | No | City |
+| `address_state` | `string` | No | State or province |
+| `address_country` | `string` | No | Country code (ISO 3166-1 alpha-2) |
+| `address_zip_code` | `string` | No | ZIP or postal code |
+| `phone_number` | `string` | No | Phone number |
+| `phone_country_code` | `string` | No | Phone country code (e.g., +1, +61) |
+| `phone_number_e164` | `string` | No | Phone number in E.164 format |
+| `individual` | `object \| null` | No | **Conditionally required:** If type is 'individual', then this field is mandatory |
+| `company` | `object \| null` | No | **Conditionally required:** If type is 'company', then this field is mandatory |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  dob?: string,
+  nationality?: string,
+  country_of_residence?: string,
+  identification_type?: string,
+  identification_custom_type?: string,
+  identification_value?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  registration_number?: string,
+  incorporation_country?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payout_sender_id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  sender_name?: string | null,
+  description?: string | null | null,
+  metadata?: {
+  } | null | null,
+  email?: string | null | null,
+  organization_reference_id?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  address_city?: string | null | null,
+  address_state?: string | null | null,
+  address_country?: string | null | null,
+  address_zip_code?: string | null | null,
+  phone_number?: string | null | null,
+  phone_country_code?: string | null | null,
+  phone_number_e164?: string | null | null,
+  individual?: {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    dob?: string | null | null,
+    nationality?: string | null | null,
+    country_of_residence?: string | null | null,
+    identification_type?: string | null | null,
+    identification_custom_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null | null,
+  company?: {
+    name?: string | null | null,
+    registration_number?: string | null | null,
+    incorporation_country?: string | null | null
+  } | null | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payoutSenders.delete`
+
+Soft-delete a payout sender profile using the payout sender ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutSenders.delete({ payout_sender_id: 'po_sender_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_sender_id` | `string` | Yes | Payout sender ID (po_sender_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payout_sender_id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  sender_name?: string | null,
+  description?: string | null | null,
+  metadata?: {
+  } | null | null,
+  email?: string | null | null,
+  organization_reference_id?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  address_city?: string | null | null,
+  address_state?: string | null | null,
+  address_country?: string | null | null,
+  address_zip_code?: string | null | null,
+  phone_number?: string | null | null,
+  phone_country_code?: string | null | null,
+  phone_number_e164?: string | null | null,
+  individual?: {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    dob?: string | null | null,
+    nationality?: string | null | null,
+    country_of_residence?: string | null | null,
+    identification_type?: string | null | null,
+    identification_custom_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null | null,
+  company?: {
+    name?: string | null | null,
+    registration_number?: string | null | null,
+    incorporation_country?: string | null | null
+  } | null | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payoutSenders.get`
+
+Retrieve the details of a specific sender that has been previously created using a sender ID (po_sender_*).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payoutSenders.get({ payout_sender_id: 'po_sender_65bfed68007d4764806ee51c1cf2f18d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_sender_id` | `string` | Yes | payout sender reference (po_sender_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    company_email?: string | null | null,
+    company_incorporation_country?: string | null | null,
+    name?: string | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    registration_number?: string | null | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  description?: string | null | null,
+  is_active?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  payout_sender_id?: string | null,
+  sender_name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payoutSenders.list`
+
+Retrieve a list of all payout senders. You can filter the list with query parameters. This API comes with Pagination support, you can customize limit and page query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payoutSenders.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (default- 1) |
+| `limit` | `number` | No | Records per page (default- 10) |
+| `payout_sender_id` | `string` | No | Filter by sender ID |
+| `type` | `company \| individual` | No | Filter by type (individual or company) |
+| `sender_name` | `string` | No | Filter by sender name |
+| `email` | `string` | No | Filter by email |
+| `organization_reference_id` | `string` | No | Filter by organization reference ID |
+| `address_line1` | `string` | No | Filter by address line 1 |
+| `address_line2` | `string` | No | Filter by address line 2 |
+| `address_city` | `string` | No | Filter by city |
+| `address_state` | `string` | No | Filter by state |
+| `address_country` | `string` | No | Filter by country |
+| `address_zip_code` | `string` | No | Filter by zip code |
+| `phone_number` | `string` | No | Filter by phone number |
+| `phone_country_code` | `string` | No | Filter by phone country code |
+| `phone_number_e164` | `string` | No | Filter by E.164 phone number |
+| `description` | `string` | No | Filter by description |
+| `is_active` | `boolean` | No | Filter by active status |
+| `created_at` | `string` | No | Filter by creation date (Format YYYY-MM-DD) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_metadata` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payout_sender_id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  sender_name?: string | null,
+  description?: string | null | null,
+  metadata?: {
+  } | null | null,
+  email?: string | null | null,
+  organization_reference_id?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  address_city?: string | null | null,
+  address_state?: string | null | null,
+  address_country?: string | null | null,
+  address_zip_code?: string | null | null,
+  phone_number?: string | null | null,
+  phone_country_code?: string | null | null,
+  phone_number_e164?: string | null | null,
+  individual?: {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    dob?: string | null | null,
+    nationality?: string | null | null,
+    country_of_residence?: string | null | null,
+    identification_type?: string | null | null,
+    identification_custom_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null | null,
+  company?: {
+    name?: string | null | null,
+    registration_number?: string | null | null,
+    incorporation_country?: string | null | null
+  } | null | null,
+  additional_data?: {
+  } | null | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  page?: number | null,
+  page_count?: number | null,
+  total_count?: number | null,
+  current_page_count?: number | null,
+  max_per_page?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    first?: string | null,
+    last?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payoutSenders.update`
+
+Update the details of an existing payout sender. All fields are optional - only include fields you want to update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutSenders.update({
+	payout_sender_id: 'po_sender_abc123def456',
+	sender_name: 'Updated Sender Name',
+	email: 'updated@example.com',
+	address_city: 'New York',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_sender_id` | `string` | Yes | Payout sender ID (po_sender_*) |
+| `sender_name` | `string` | No | Name of the payout sender |
+| `type` | `individual \| company` | No | Type of sender. Must be either 'individual' or 'company' |
+| `description` | `string` | No | Description of the payout sender |
+| `metadata` | `object \| null` | No | Custom metadata object |
+| `email` | `string` | No | Email address |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payout sender |
+| `address_line1` | `string` | No | Address line 1 |
+| `address_line2` | `string` | No | Address line 2 |
+| `address_city` | `string` | No | City |
+| `address_state` | `string` | No | State or province |
+| `address_country` | `string` | No | Country code (ISO 3166-1 alpha-2) |
+| `address_zip_code` | `string` | No | ZIP or postal code |
+| `phone_number` | `string` | No | Phone number |
+| `phone_country_code` | `string` | No | Phone country code (e.g., +1, +61) |
+| `phone_number_e164` | `string` | No | Phone number in E.164 format |
+| `individual` | `object \| null` | No | Individual details (required if type is 'individual') |
+| `company` | `object \| null` | No | Company details (required if type is 'company') |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  dob?: string,
+  nationality?: string,
+  country_of_residence?: string,
+  identification_type?: string,
+  identification_custom_type?: string,
+  identification_value?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  registration_number?: string,
+  incorporation_country?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payout_sender_id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  sender_name?: string | null,
+  description?: string | null | null,
+  metadata?: {
+  } | null | null,
+  email?: string | null | null,
+  organization_reference_id?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  address_city?: string | null | null,
+  address_state?: string | null | null,
+  address_country?: string | null | null,
+  address_zip_code?: string | null | null,
+  phone_number?: string | null | null,
+  phone_country_code?: string | null | null,
+  phone_number_e164?: string | null | null,
+  individual?: {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    dob?: string | null | null,
+    nationality?: string | null | null,
+    country_of_residence?: string | null | null,
+    identification_type?: string | null | null,
+    identification_custom_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null | null,
+  company?: {
+    name?: string | null | null,
+    registration_number?: string | null | null,
+    incorporation_country?: string | null | null
+  } | null | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`payoutSenders.validate`
+
+Validates a payout sender (either an existing one by ID, or inline sender data) against a specific payout method's required fields. Validate sender details using either the payout_sender_id or the provided payout_sender object details. Note: Provide either payout_sender_id (to validate an existing sender) OR payout_sender (to validate inline data) — not both. payout_method_name is always required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutSenders.validate({ payout_method_name: 'bank_transfer_sg', payout_sender_id: 'ps_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_method_name` | `string` | Yes | Payout method name (required) |
+| `payout_sender_id` | `string` | No | Payout sender ID to validate an existing sender (optional) |
+| `payout_sender` | `object \| null` | No | Inline payout sender data to validate (optional) |
+
+<AccordionGroup>
+<Accordion title="payout_sender full type">
+
+```text
+{
+  sender_name?: string,
+  type?: individual | company,
+  description?: string | null,
+  metadata?: {
+  } | null,
+  email?: string | null,
+  organization_reference_id?: string | null,
+  address_line1?: string | null,
+  address_line2?: string | null,
+  address_city?: string | null,
+  address_state?: string | null,
+  address_country?: string | null,
+  address_zip_code?: string | null,
+  phone_number?: string | null,
+  phone_country_code?: string | null,
+  phone_number_e164?: string | null,
+  individual?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    dob?: string | null,
+    nationality?: string | null,
+    country_of_residence?: string | null,
+    identification_type?: WORK_PERMIT | PASSPORT | NATIONAL_ID | DRIVERS_LICENCE | OTHERS | null,
+    identification_custom_type?: string | null,
+    identification_value?: string | null
+  } | null,
+  company?: {
+    name?: string | null,
+    registration_number?: string | null,
+    incorporation_country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `organization_reference_id` | `string \| null \| null` | No | — |
+| `address_line1` | `string \| null \| null` | No | — |
+| `address_line2` | `string \| null \| null` | No | — |
+| `address_city` | `string \| null \| null` | No | — |
+| `address_state` | `string \| null \| null` | No | — |
+| `address_country` | `string \| null \| null` | No | — |
+| `address_zip_code` | `string \| null \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `phone_country_code` | `string \| null \| null` | No | — |
+| `phone_number_e164` | `string \| null \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  dob?: string | null | null,
+  nationality?: string | null | null,
+  country_of_residence?: string | null | null,
+  identification_type?: string | null | null,
+  identification_custom_type?: string | null | null,
+  identification_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null | null,
+  registration_number?: string | null | null,
+  incorporation_country?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

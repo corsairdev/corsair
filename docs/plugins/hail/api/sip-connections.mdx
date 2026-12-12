@@ -1,0 +1,339 @@
+---
+title: "Hail API: Sip Connections"
+sidebarTitle: "Sip Connections"
+description: "Hail API reference for Sip Connections: 7 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNumber
+
+`sipConnections.addNumber`
+
+Add a number your phone system holds. It starts unverified: send its incoming calls to Hail, then run the ownership check (verify) soon: until it passes, someone else can buy or connect the number, and Hail removes numbers left unchecked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.sipConnections.addNumber({ e164: 'appointment', connection_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `e164` | `string` | Yes | Your number with its country code, such as +14155550100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  e164?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  provisioning_state?: string | null,
+  source?: string | null,
+  sip_connection_id?: string | null | null,
+  is_dedicated?: boolean | null,
+  voice_agent_id?: string | null | null,
+  sms_agent_id?: string | null | null,
+  inbound_registered?: boolean | null,
+  subject_type?: string | null | null,
+  verification_id?: string | null | null,
+  subject_name?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`sipConnections.delete`
+
+Delete a connected phone system. Remove its numbers first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.sipConnections.delete({ connection_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`sipConnections.get`
+
+Read one connected phone system.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.sipConnections.get({ connection_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  label?: string | null,
+  default_region?: string | null | null,
+  sip_host?: string | null,
+  sip_host_masked?: boolean | null,
+  username?: string | null,
+  password_last4?: string | null,
+  pbx_host?: string | null | null,
+  pbx_port?: number | null,
+  pbx_transport?: string | null,
+  pbx_username?: string | null | null,
+  pbx_password_set?: boolean | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sipConnections.list`
+
+List your connected phone systems, newest first. Passwords show only their last 4 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.sipConnections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    label?: string | null,
+    default_region?: string | null | null,
+    sip_host?: string | null,
+    sip_host_masked?: boolean | null,
+    username?: string | null,
+    password_last4?: string | null,
+    pbx_host?: string | null | null,
+    pbx_port?: number | null,
+    pbx_transport?: string | null,
+    pbx_username?: string | null | null,
+    pbx_password_set?: boolean | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeNumber
+
+`sipConnections.removeNumber`
+
+Remove a number from Hail. It stays with your phone system and your provider; calls stop reaching Hail agents.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.sipConnections.removeNumber({ connection_id: '31559560-5f99-404d-86c3-e66399e5d83f', number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`sipConnections.update`
+
+Change the label, or where and how Hail dials your phone system. Fields left out stay as they are. pbx_host: null stops calls out and handover through it; calls in keep working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.sipConnections.update({ label: 'appointment', connection_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `label` | `string \| null` | No | New name. |
+| `pbx_host` | `string \| null` | No | New host. Null removes it: Hail then only answers calls. A new host, port or transport needs pbx_password again when a pbx_username is set. |
+| `pbx_port` | `number \| null` | No | New SIP port. |
+| `pbx_transport` | `auto \| udp \| tcp \| tls \| null` | No | New SIP transport. |
+| `pbx_username` | `string \| null` | No | New username Hail sends. Null removes it and the password. |
+| `pbx_password` | `string \| null` | No | New password Hail sends. Stored encrypted. |
+| `default_region` | `string \| null` | No | New country of the phone system, tried first to read callers. Null clears it: Hail then uses the country of the number called. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  label?: string | null,
+  default_region?: string | null | null,
+  sip_host?: string | null,
+  sip_host_masked?: boolean | null,
+  username?: string | null,
+  password_last4?: string | null,
+  pbx_host?: string | null | null,
+  pbx_port?: number | null,
+  pbx_transport?: string | null,
+  pbx_username?: string | null | null,
+  pbx_password_set?: boolean | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verifyNumber
+
+`sipConnections.verifyNumber`
+
+Prove you own the number: Hail calls it over the phone network, and the call must come back through this connection with a code sent as key presses. Takes up to 2 minutes. Billed as a normal outbound call. A failed check is a 200 with state: unverified and a reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.sipConnections.verifyNumber({ connection_id: '31559560-5f99-404d-86c3-e66399e5d83f', number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  state?: string | null,
+  reason?: string | null | null,
+  call_id?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
