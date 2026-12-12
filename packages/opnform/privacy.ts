@@ -4,8 +4,8 @@ const CREDENTIAL =
 export const PRIVATE_LINK =
 	/https?:\/\/[^\s",<>]+(?:\?|&(?:amp;)?)(?:token|signature|sig|access_key|x-amz-[\w-]+)=[^\s",<>]*/gi;
 const PAT = /\b\d+\|[\w-]{20,}/g;
-const CONTACT =
-	/[\w.%+-]{1,64}@[\w.-]{1,255}\.[a-z]{2,63}|\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/gi;
+const PHONE =
+	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/gi;
 const VENDOR =
 	/(?<![\w.-])(?:(?:support|developers)@)?(?:[\w-]+\.)*opnform\.com(?![\w-]|\.[\w-])/gi;
 const ECHO_ONLY = new Set([
@@ -36,13 +36,17 @@ function mapJson(
 	maskText: (text: string) => string,
 	dropField: (key: string) => boolean,
 	depth = 0,
+	maskNumber?: (number: number) => unknown,
 ): unknown {
 	if (depth > 64) return REDACTED;
+	if (typeof value === 'number') return maskNumber ? maskNumber(value) : value;
 	if (typeof value === 'string') {
 		if (/^\s*[{[]/.test(value)) {
 			try {
 				const inner: unknown = JSON.parse(value);
-				return JSON.stringify(mapJson(inner, maskText, dropField, depth + 1));
+				return JSON.stringify(
+					mapJson(inner, maskText, dropField, depth + 1, maskNumber),
+				);
 			} catch {
 				// Free text that starts with a bracket still needs to be masked.
 			}
@@ -50,14 +54,16 @@ function mapJson(
 		return maskText(value);
 	}
 	if (Array.isArray(value))
-		return value.map((item) => mapJson(item, maskText, dropField, depth + 1));
+		return value.map((item) =>
+			mapJson(item, maskText, dropField, depth + 1, maskNumber),
+		);
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([key]) => !dropField(key))
 			.map(([key, inner]) => [
 				maskText(key),
-				mapJson(inner, maskText, dropField, depth + 1),
+				mapJson(inner, maskText, dropField, depth + 1, maskNumber),
 			]),
 	);
 }
@@ -79,6 +85,10 @@ function collectEchoes(
 	secrets: Set<string>,
 	isSecret = false,
 ): void {
+	if (typeof value === 'number' && isSecret) {
+		secrets.add(String(value));
+		return;
+	}
 	if (typeof value === 'string') {
 		if (!value) return;
 		if (isSecret) secrets.add(value);
@@ -122,7 +132,19 @@ export function scrubOpnFormError(
 				marks.fill(1, at, at + item.length);
 			}
 		}
-		for (const pattern of [CONTACT, PRIVATE_LINK, PAT]) {
+		// Start from each @ so a long string without email addresses is scanned once.
+		for (const match of text.matchAll(/@[\w.-]{1,255}\.[a-z]{2,63}/gi)) {
+			let start = match.index;
+			while (
+				start > 0 &&
+				match.index - start < 64 &&
+				/[\w.%+-]/.test(text.charAt(start - 1))
+			)
+				start--;
+			if (start < match.index)
+				marks.fill(1, start, match.index + match[0].length);
+		}
+		for (const pattern of [PHONE, PRIVATE_LINK, PAT]) {
 			for (const match of text.matchAll(pattern)) {
 				marks.fill(1, match.index, match.index + match[0].length);
 			}
@@ -153,5 +175,7 @@ export function scrubOpnFormError(
 		value,
 		clean,
 		(key) => CREDENTIAL.test(key) || ECHO_ONLY.has(key),
+		0,
+		(number) => (secrets.has(String(number)) ? REDACTED : number),
 	);
 }
