@@ -1,0 +1,87 @@
+displayName: DataScope
+domain: datascope.io
+category: forms
+description: "Read field forms and tasks, update lists, and manage assets and measurements."
+recommendedAuth: api_key
+overviewNote: |
+  Use a DataScope integration token for an account with API access. Asset requests use Bearer authentication; the older form, task, ticket, and list API uses the same value without the prefix. Answer export needs the export permission and asset writes use the account's existing asset permissions.
+
+  To sync modified answers, send date_modified and order_date together. Continue with since from the last answer's updated_at and form_answer_id. To sync assets, pass the last next_cursor, including the one from an empty page, and include decommissioned assets.
+
+  Replacing a list deactivates entries missing from the submitted list. This operation is destructive. Assigning tasks or changing status may send notifications. Inbound webhooks are omitted because the public reference does not specify verification credentials or a signature.
+examples:
+  read:
+    path: answers.list
+    title: Page through recent form answers
+    args: {"date_modified": true, "order_date": true, "limit": 50, "custom_fields": "answers_data_in_array"}
+  write:
+    path: answers.changeStatus
+    title: Change an answer status
+    args: {"form_name": "Inspection", "form_code": "CHECK-102", "form_state_id": 4522}
+apiExamples:
+  answers.changeStatus:
+    args: {"form_name": "Inspection", "form_code": "CHECK-102", "form_state_id": 4522}
+  answers.list:
+    args: {"date_modified": true, "order_date": true, "limit": 50, "custom_fields": "answers_data_in_array"}
+  answers.listFlat:
+    args: {}
+  answers.listStatuses:
+    args: {}
+  answers.listWithMetadata:
+    args: {}
+  answers.updateQuestion:
+    args: {"form_name": 1, "form_code": "volunteer", "question_name": "volunteer", "question_value": "volunteer"}
+  assets.create:
+    args: {"name": "Create an asset", "asset_type_id": 1, "custom_fields": [{"asset_type_field_id": 1, "value": "volunteer"}]}
+  assets.get:
+    args: {"id": 1}
+  assets.list:
+    args: {"include_decommissioned": true}
+  assets.update:
+    args: {"description": "Update an asset", "id": 1}
+  forms.getResponseSchema:
+    args: {"formId": 1}
+  forms.list:
+    args: {}
+  listItems.create:
+    args: {"list_object": {"name": "Create a list element"}, "metadata_type": "volunteer"}
+  listItems.get:
+    args: {"metadata_type": "volunteer", "metadata_id": 1}
+  listItems.list:
+    args: {"metadata_type": "volunteer"}
+  listItems.update:
+    args: {"list_object": {"description": "Update a list element"}, "id": 1}
+  lists.create:
+    args: {"list": {"name": "Create a reference list", "code": "volunteer", "list_type": "standard"}}
+  lists.replaceItems:
+    args: {"metadata_type": "volunteer", "name": "Replace list elements and deactivate omitted entries", "list_objects": [{"code": "volunteer", "name": "Replace list elements and deactivate omitted entries"}]}
+  lists.update:
+    args: {"list": {"description": "Update a reference list"}, "id": 1}
+  locations.create:
+    args: {"location": {"name": "Create a location"}}
+  locations.list:
+    args: {}
+  locations.update:
+    args: {"location": {"description": "Update a location"}, "id": 1}
+  measurements.create:
+    args: {"meter_id": 1, "value": 1, "asset_id": 1}
+  measurements.list:
+    args: {"asset_id": 1}
+  signatures.list:
+    args: {}
+  tasks.assign:
+    args: {"form_id": 101, "user_id": 102, "date": "2026-12-15 09:00"}
+  tasks.get:
+    args: {"id": 1}
+  tasks.list:
+    args: {}
+  tickets.create:
+    args: {"name": "Create a ticket and assign users", "description": "Create a ticket and assign users", "expiration_date": "2026-09-14", "assignees": "volunteer"}
+  tickets.get:
+    args: {"id": "101"}
+  tickets.list:
+    args: {}
+  tickets.listTypes:
+    args: {}
+  users.list:
+    args: {}
