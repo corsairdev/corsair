@@ -47,6 +47,7 @@ export const BaseProviders = [
 	'aimlapi',
 	'aimtell',
 	'aircall',
+	'airparser',
 	'airtable',
 	'aivoov',
 	'akta',
@@ -1350,6 +1351,7 @@ export const ProviderDisplayNames = {
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
 	aircall: 'Aircall',
+	airparser: 'Airparser',
 	airtable: 'Airtable',
 	aivoov: 'AiVOOV',
 	akta: 'Akta',
@@ -2660,6 +2662,7 @@ export type AllProviders =
 	| 'aimlapi'
 	| 'aimtell'
 	| 'aircall'
+	| 'airparser'
 	| 'airtable'
 	| 'aivoov'
 	| 'akta'
