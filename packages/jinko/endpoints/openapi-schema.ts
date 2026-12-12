@@ -193,7 +193,31 @@ function schemaFromOpenApi(
 			// fields) would show as a disabled field.
 			building.add(cacheKey);
 			try {
-				schema = schemaFromOpenApi(jinkoDefinitions[reference], mode, cache);
+				const definition = jinkoDefinitions[reference];
+				schema = schemaFromOpenApi(definition, mode, cache);
+				if (
+					!strict &&
+					reference === 'FlightAiSearchGroup' &&
+					isRecord(definition) &&
+					Array.isArray(definition.oneOf)
+				) {
+					schema = unionOf(
+						definition.oneOf.map((member) => {
+							const variant = schemaFromOpenApi(member, mode, cache);
+							const properties =
+								isRecord(member) && isRecord(member.properties)
+									? member.properties
+									: {};
+							const kind =
+								isRecord(properties.kind) && Array.isArray(properties.kind.enum)
+									? properties.kind.enum[0]
+									: undefined;
+							return variant.refine(
+								(input) => isRecord(input) && input.kind === kind,
+							);
+						}),
+					);
+				}
 			} finally {
 				building.delete(cacheKey);
 			}

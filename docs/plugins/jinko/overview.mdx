@@ -10,7 +10,7 @@ Connect a Jinko tenant key issued to the organization that operates your travel 
 
 Discovery and supplier searches can spend prepaid credit in production. Booking mutations, monitoring, cancellation and exchange commitments require destructive permission. Use trips.checkout to prepare a hosted checkout for the traveler to review and pay. Direct payment submission and account administration are handled in Jinko.
 
-To receive booking and servicing events, register an HTTPS webhook in your Jinko dashboard for the correct tenant and environment. Give that callback URL a non-secret account query parameter and store the same identifier as webhook_account_id with the endpoint’s webhook_signature. The signed event returns routing and booking metadata with private traveler and payment details omitted. Hub delivery needs Hub support.
+To receive booking and servicing events, register an HTTPS webhook in your Jinko dashboard for the correct tenant and environment. Give that callback URL a non-secret account query parameter that is unique across Corsair tenants using this plugin and store the same identifier as webhook_account_id with the endpoint’s webhook_signature. The signed event returns routing and booking metadata with private traveler and payment details omitted. Hub delivery needs Hub support.
 
 **What you get:**
 
@@ -109,11 +109,14 @@ await tenant.jinko.api.account.health({});
 ```
 
 
-**`bookings.commitExchange`**
+**Add a previously searched offer to a draft trip**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.jinko.api.bookings.commitExchange({});
+await tenant.jinko.api.trips.update({
+	trip_id: 'trip_1048576',
+	add_item: { trip_item_token: 'sample-offer-token' },
+});
 ```
 
 

@@ -144,9 +144,10 @@ export function jinko<const T extends JinkoPluginOptions>(
 					local?.webhookSecret ??
 					''
 				);
-			const token =
-				(await storedKey(() => ctx.keys?.get_api_key())) ?? local?.key;
-			if (!token?.trim()) throw new AuthMissingError('jinko', 'api_key');
+			const token = (
+				(await storedKey(() => ctx.keys?.get_api_key())) ?? local?.key
+			)?.trim();
+			if (!token) throw new AuthMissingError('jinko', 'api_key');
 			const environment =
 				(await storedKey(() => ctx.keys?.get_environment())) ??
 				local?.environment ??
@@ -158,7 +159,7 @@ export function jinko<const T extends JinkoPluginOptions>(
 				(token.startsWith('jnk_t_') && environment !== 'production')
 			)
 				throw new Error('The Jinko key belongs to a different environment');
-			return JSON.stringify([environment, token.trim()]);
+			return JSON.stringify([environment, token]);
 		},
 	} satisfies InternalJinkoPlugin;
 }

@@ -134,7 +134,7 @@ it('routes a stored sandbox key to the sandbox API', async () => {
 		});
 		const token = 'jnk_sandbox_t_mock';
 		await corsair.jinko.keys.issue_new_dek();
-		await corsair.jinko.keys.set_api_key(token);
+		await corsair.jinko.keys.set_api_key(`  ${token}  `);
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response({ status: 'ok' }));
@@ -198,4 +198,101 @@ it('does not expose payment tokens in checkout diagnostics', async () => {
 	await expect(
 		createJinkoOperation('trips.checkout')(ctx, { trip_id: 'trip_101' }),
 	).rejects.toMatchObject({ status: 402, message: 'Jinko HTTP 402' });
+});
+
+it('returns a safe quote drift recovery amount and handle', async () => {
+	const fixture = fixtures.find(
+		(item) => item.id === 'bookings.commitHotelCancellation',
+	);
+	if (!fixture) throw new Error('Missing hotel cancellation fixture');
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				code: 'quote_drift',
+				requote: 'svq_updated_quote',
+				current: {
+					refund: {
+						value: 20500,
+						currency: 'USD',
+						decimal_places: 2,
+						password: 'mock-private',
+					},
+				},
+			},
+			409,
+		),
+	);
+	await expect(
+		createJinkoOperation('bookings.commitHotelCancellation')(
+			ctx,
+			fixture.args as never,
+		),
+	).rejects.toMatchObject({
+		status: 409,
+		body: {
+			code: 'quote_drift',
+			retry_quote_id: 'svq_updated_quote',
+			current: { refund: { value: 20500, currency: 'USD', decimal_places: 2 } },
+		},
+	});
+});
+
+it('accepts documented mixed-case traveler values and returns safe document statuses', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			trip_id: 'trip_101',
+			travelers: [
+				{
+					identity_documents: {
+						passport: {
+							status: 'invalid',
+							invalid_fields: ['passport_expiry'],
+							number: 'mock-private-passport',
+						},
+						known_traveler_number: { status: 'absent' },
+						redress_number: { status: 'absent' },
+					},
+				},
+			],
+		}),
+	);
+	const result = await createJinkoOperation('trips.update')(ctx, {
+		trip_id: 'trip_101',
+		upsert_travelers: {
+			travelers: [
+				{
+					first_name: 'Sample',
+					last_name: 'Traveler',
+					date_of_birth: '1990-01-15',
+					gender: 'male',
+					traveler_type: 'Adult',
+				},
+			],
+		},
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+		upsert_travelers: {
+			travelers: [{ gender: 'male', traveler_type: 'Adult' }],
+		},
+	});
+	expect(result.travelers?.[0]?.identity_documents?.passport).toEqual({
+		status: 'invalid',
+		invalid_fields: ['passport_expiry'],
+	});
+});
+
+it('allows the full provider wait for best price guarantee polling', async () => {
+	const fallback = fixtures.find(
+		(item) => item.id === 'hotels.getPriceGuarantee',
+	);
+	if (!fallback) throw new Error('Missing guarantee fixture');
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(fallback.response));
+	await createJinkoOperation('hotels.getPriceGuarantee')(ctx, {
+		id: 'guarantee-101',
+		wait_seconds: 20,
+	});
+	expect(timeout).toHaveBeenCalledWith(45_000);
 });

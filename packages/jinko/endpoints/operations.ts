@@ -104,7 +104,12 @@ export function createJinkoOperation<Id extends JinkoOperationId>(
 			url,
 			{ method: operation.method, headers, body: payload },
 			operation.method === 'GET',
-			longSearch ? 120_000 : undefined,
+			longSearch
+				? 120_000
+				: id === 'hotels.requestPriceGuarantee' ||
+						id === 'hotels.getPriceGuarantee'
+					? 45_000
+					: undefined,
 		);
 		const raw = await readBody(response).catch(() => undefined);
 		if (!response.ok)

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { jinkoDefinitions } from './endpoints/manifest';
 
 const REDACTED = '[REDACTED]';
@@ -28,7 +29,46 @@ export function asRecord(value: unknown): Record<string, unknown> {
 }
 
 const PRIVATE_FIELD =
-	/^(?:photoSignature|signatureImage|signatureData|passportNumber|nationalIdentificationNumber|paymentToken|paymentIntentClientSecret|sharedPaymentToken|spt|sptParams|agentSptParams|sptPayload|cardNumber|cardCvc|cvv|pan|accountToken|manageBookingUrl|merchantKey|sessionId|identityDocuments)$/i;
+	/^(?:photoSignature|signatureImage|signatureData|passportNumber|nationalIdentificationNumber|paymentToken|paymentIntentClientSecret|sharedPaymentToken|spt|sptParams|agentSptParams|sptPayload|cardNumber|cardCvc|cvv|pan|accountToken|manageBookingUrl|merchantKey|sessionId)$/i;
+
+const documentStatus = z.object({
+	status: z.enum(['absent', 'saved', 'invalid']),
+	invalid_fields: z
+		.array(
+			z.enum([
+				'passport_number',
+				'passport_expiry',
+				'passport_issuing_country',
+				'passport_country',
+				'passport_issue_country',
+				'passport_expiration_date',
+				'known_traveler_number',
+				'redress_number',
+			]),
+		)
+		.optional(),
+});
+
+function documentStatuses(value: unknown, token: string) {
+	const wrapper = asRecord(value);
+	return Object.fromEntries(
+		['passport', 'known_traveler_number', 'redress_number'].flatMap((key) => {
+			const entry = asRecord(wrapper[key]);
+			const parsed = documentStatus.safeParse({
+				status: entry.status,
+				invalid_fields: Array.isArray(entry.invalid_fields)
+					? entry.invalid_fields.filter(
+							(field) =>
+								documentStatus.shape.invalid_fields
+									.unwrap()
+									.element.safeParse(field).success,
+						)
+					: undefined,
+			});
+			return parsed.success ? [[key, maskOutput(parsed.data, token)]] : [];
+		}),
+	);
+}
 
 export function maskOutput(value: unknown, token: string): unknown {
 	if (typeof value === 'number' && token === String(value)) return REDACTED;
@@ -57,7 +97,12 @@ export function maskOutput(value: unknown, token: string): unknown {
 					!PRIVATE_FIELD.test(normalized(key)) &&
 					!(token && key.includes(token)),
 			)
-			.map(([key, child]) => [key, maskOutput(child, token)]),
+			.map(([key, child]) => [
+				key,
+				normalized(key).toLowerCase() === 'identitydocuments'
+					? documentStatuses(child, token)
+					: maskOutput(child, token),
+			]),
 	);
 }
 

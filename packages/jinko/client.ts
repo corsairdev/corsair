@@ -1,6 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import type { Echo } from './privacy';
 import { asRecord, scrubText } from './privacy';
 
@@ -107,6 +108,21 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 	];
 }
 
+const recoverySchema = z.object({
+	code: z.literal('quote_drift'),
+	retry_quote_id: z.string().min(1).optional(),
+	requote: z.string().min(1).optional(),
+	current: z
+		.object({
+			refund: z.object({
+				value: z.number().int(),
+				currency: z.string().regex(/^[A-Z]{3}$/),
+				decimal_places: z.number().int().nonnegative(),
+			}),
+		})
+		.optional(),
+});
+
 export function providerError(
 	method: ApiRequestOptions['method'],
 	route: string,
@@ -116,6 +132,17 @@ export function providerError(
 ) {
 	const reasons = diagnostics(body, echoes);
 	const detail = reasons.join(' | ').slice(0, 600);
+	const recovery =
+		response.status === 409 ? recoverySchema.safeParse(body) : undefined;
+	const followUp = recovery?.success ? recovery.data : undefined;
+	const quote = followUp?.retry_quote_id ?? followUp?.requote;
+	const safeQuote =
+		quote &&
+		!echoes.some(
+			(echo) => !echo.exact && echo.text && quote.includes(echo.text),
+		)
+			? quote
+			: undefined;
 	return new ApiError(
 		{ method, url: route },
 		{
@@ -123,7 +150,16 @@ export function providerError(
 			ok: false,
 			status: response.status,
 			statusText: '',
-			body: reasons.length ? { reasons } : undefined,
+			body: followUp
+				? {
+						reasons,
+						code: followUp.code,
+						...(safeQuote ? { retry_quote_id: safeQuote } : {}),
+						...(followUp.current ? { current: followUp.current } : {}),
+					}
+				: reasons.length
+					? { reasons }
+					: undefined,
 		},
 		`Jinko HTTP ${response.status}${detail ? `: ${detail}` : ''}`,
 		{ retryAfter: retryAfter(response) },

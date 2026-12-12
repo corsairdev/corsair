@@ -25,10 +25,10 @@ pnpm add @corsair-dev/jinko
 | `bookings.previewHotelCancellation` | `jinko.api.bookings.previewHotelCancellation` | `destructive` | Preview what cancelling a hotel booking would cost. |
 | `bookings.priceExchange` | `jinko.api.bookings.priceExchange` | `destructive` | Price a specific exchange offer. |
 | `bookings.shopExchange` | `jinko.api.bookings.shopExchange` | `destructive` | Shop for flight exchange alternatives. |
-| `cars.commitCancellation` | `jinko.api.cars.commitCancellation` | `destructive` | Cancel a car rental booking. |
+| `cars.commitCancellation` | `jinko.api.cars.commitCancellation` | `destructive` | Commit the previous preview’s quote_id after customer authorization. Set manual_ok when the preview requires manual handling. |
 | `cars.getCancellation` | `jinko.api.cars.getCancellation` | `read` | Check the status of a car rental cancellation. |
 | `cars.previewCancellation` | `jinko.api.cars.previewCancellation` | `destructive` | Preview the cost of cancelling a car rental booking. |
-| `cars.search` | `jinko.api.cars.search` | `destructive` | Search live car rental offers. |
+| `cars.search` | `jinko.api.cars.search` | `read` | Search live car rental offers. |
 | `demand.getAudienceTrend` | `jinko.api.demand.getAudienceTrend` | `read` | Demand time series per traveler-type segment. |
 | `demand.getDestinationTrend` | `jinko.api.demand.getDestinationTrend` | `read` | Demand time series for the top-N destinations. |
 | `demand.getMarketTrend` | `jinko.api.demand.getMarketTrend` | `read` | Demand time series for the top-N source markets. |
@@ -38,12 +38,12 @@ pnpm add @corsair-dev/jinko
 | `demand.listMarkets` | `jinko.api.demand.listMarkets` | `read` | Rank origin markets feeding a destination. |
 | `discovery.cancelFlightAiSearch` | `jinko.api.discovery.cancelFlightAiSearch` | `destructive` | Cancel a flight AI search task. |
 | `discovery.findDates` | `jinko.api.discovery.findDates` | `destructive` | Best date options for a route. |
-| `discovery.findDestinations` | `jinko.api.discovery.findDestinations` | `destructive` | Discover travel destinations accessible from your departure airports. |
+| `discovery.findDestinations` | `jinko.api.discovery.findDestinations` | `read` | Discover travel destinations accessible from your departure airports. |
 | `discovery.flightCalendar` | `jinko.api.discovery.flightCalendar` | `destructive` | Search flights between a known origin and destination for flexible dates. |
-| `discovery.flightPriceAdvice` | `jinko.api.discovery.flightPriceAdvice` | `destructive` | Accept a flight with its current price for price advice. |
-| `discovery.flightSchedule` | `jinko.api.discovery.flightSchedule` | `destructive` | Flights observed between two places on exact dates (no price). |
+| `discovery.flightPriceAdvice` | `jinko.api.discovery.flightPriceAdvice` | `read` | Accept a flight with its current price for price advice. |
+| `discovery.flightSchedule` | `jinko.api.discovery.flightSchedule` | `read` | Flights observed between two places on exact dates (no price). |
 | `discovery.getFlightAiSearch` | `jinko.api.discovery.getFlightAiSearch` | `read` | Read a flight AI search task. |
-| `discovery.lowestFare` | `jinko.api.discovery.lowestFare` | `destructive` | Cheapest fares for a fixed route + date. |
+| `discovery.lowestFare` | `jinko.api.discovery.lowestFare` | `read` | Cheapest fares for a fixed route + date. |
 | `discovery.monitorPrice` | `jinko.api.discovery.monitorPrice` | `destructive` | Monitor price for a specific origin, destination, and dates pair. |
 | `discovery.startFlightAiSearch` | `jinko.api.discovery.startFlightAiSearch` | `destructive` | Search flights from one sentence, with follow-ups. |
 | `hotels.cancelAiSearch` | `jinko.api.hotels.cancelAiSearch` | `destructive` | Cancel a hotel AI search task. |
@@ -52,7 +52,7 @@ pnpm add @corsair-dev/jinko
 | `hotels.getPriceGuarantee` | `jinko.api.hotels.getPriceGuarantee` | `read` | Best Price Guarantee: read the result of a request. |
 | `hotels.listReviews` | `jinko.api.hotels.listReviews` | `read` | Guest review summary and recent reviews for a single hotel. |
 | `hotels.requestPriceGuarantee` | `jinko.api.hotels.requestPriceGuarantee` | `destructive` | Best Price Guarantee: ask for a hotel offer at a lower price found elsewhere. |
-| `hotels.search` | `jinko.api.hotels.search` | `destructive` | Search live hotel inventory and rates. |
+| `hotels.search` | `jinko.api.hotels.search` | `read` | Search live hotel inventory and rates. |
 | `hotels.startAiSearch` | `jinko.api.hotels.startAiSearch` | `destructive` | Search hotels from one sentence, with follow-ups. |
 | `trips.checkout` | `jinko.api.trips.checkout` | `destructive` | Create a hosted checkout link for the traveler to review and pay. |
 | `trips.get` | `jinko.api.trips.get` | `read` | Fetch the full lifecycle state of a trip. |

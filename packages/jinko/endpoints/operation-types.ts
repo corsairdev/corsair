@@ -198,9 +198,9 @@ export type JinkoTravelerInput = {
 	/** Date of birth (YYYY-MM-DD, nothing before or after it). Required for flights, and for a `child` or `infant` staying at a hotel; optional for an adult on a hotel-only trip. For flights it cannot be in the future and must agree with `traveler_type` on the trip's flight dates; otherwise… */
 	date_of_birth?: string;
 	/** Required for flights; optional for hotel-only trips. Accepted in either case (`male` reads as `MALE`). */
-	gender?: 'MALE' | 'FEMALE';
+	gender?: string;
 	/** Accepted in either case (`Adult` reads as `adult`). For flights, the traveller's age on the date the booking ages travellers on decides the type — the trip's first flight, or for some bookings the return flight of a round trip: `adult` 12 or older, `child` 2 to 11, `infant` under 2, and an… */
-	traveler_type: 'adult' | 'child' | 'infant';
+	traveler_type: string;
 	/** Nationality as an ISO 3166-1 alpha-2 country code, e.g. `FR`. For flights, another value is not sent to the airline, and when the carrier requires a nationality, checkout answers 422 `MISSING_CUSTOMER_DETAILS` with `nationality` in `missing_fields`. */
 	nationality?: string;
 	passport_number?: string;
@@ -3842,7 +3842,7 @@ export type JinkoOperationInputs = {
 	};
 	'demand.getDestinationTrend': {
 		/** Origin selector `<Level>:<Code>` (e.g. `Country:US`), or `global` for all origins. Required for the destination endpoints. */
-		origin?: string;
+		origin: string;
 		/** Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both (recommended) for no departure-date filter — each bucket then counts searches for all departure dates. A window anchored at the query date counts only long-advance-purchase searches in old buckets and… */
 		departure_date_from?: string;
 		/** End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter. */
@@ -3934,7 +3934,7 @@ export type JinkoOperationInputs = {
 	};
 	'demand.listDestinations': {
 		/** Origin selector `<Level>:<Code>` (e.g. `Country:US`), or `global` for all origins. Required for the destination endpoints. */
-		origin?: string;
+		origin: string;
 		/** Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both for no departure-date filter (all departure dates). */
 		departure_date_from?: string;
 		/** End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter (all departure dates). */

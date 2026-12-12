@@ -998,7 +998,8 @@
             "x-corsair-in": "query"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["origin"]
       },
       "output": {
         "$ref": "TrendResponse"
@@ -1383,7 +1384,8 @@
             "x-corsair-in": "query"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["origin"]
       },
       "output": {
         "$ref": "DestinationResponse"
@@ -5953,7 +5955,7 @@
         },
         "manual_required": {
           "type": "boolean",
-          "description": "true means this cancellation cannot be completed online — the fee could not be established, the rental was changed after it was paid for, or the fee is in another currency or above the rental. `cancellable` is false, no refund figure is given and `refund_review_reason` says why. It is not a dead end: car_cancel_commit takes this `cancellation_id` with `manual_ok: true`, which records the cancellation for a Jinko agent to complete and answers `state: pending` with `refund_pending_review: true`. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked. Absent (or false) on every quote that can be committed online."
+          "description": "true means this cancellation cannot be completed online — the fee could not be established, the rental was changed after it was paid for, or the fee is in another currency or above the rental. `cancellable` is false, no refund figure is given and `refund_review_reason` says why. It is not a dead end: car_cancel_commit takes this `quote_id` with `manual_ok: true`, which records the cancellation for a Jinko agent to complete and answers `state: pending` with `refund_pending_review: true`. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked. Absent (or false) on every quote that can be committed online."
         },
         "expires_at": {
           "type": "string",
@@ -13685,13 +13687,13 @@
         },
         "gender": {
           "type": "string",
-          "enum": ["MALE", "FEMALE"],
-          "description": "Required for flights; optional for hotel-only trips. Accepted in either case (`male` reads as `MALE`)."
+          "description": "Required for flights; optional for hotel-only trips. Accepted in either case (`male` reads as `MALE`).",
+          "pattern": "^(?:[mM][aA][lL][eE]|[fF][eE][mM][aA][lL][eE])$"
         },
         "traveler_type": {
           "type": "string",
-          "enum": ["adult", "child", "infant"],
-          "description": "Accepted in either case (`Adult` reads as `adult`). For flights, the traveller's age on the date the booking ages travellers on decides the type — the trip's first flight, or for some bookings the return flight of a round trip: `adult` 12 or older, `child` 2 to 11, `infant` under 2, and an `infant` must still be under 2 on the trip's last flight. A type the `date_of_birth` contradicts is refused at upsert_travelers (once the trip holds the flight) or at checkout with 400 BAD_REQUEST and `error.field` naming the traveller. A flight searched for another party is re-priced for these travellers at checkout, on the same flights and fare family; when that fare is not sold for them, checkout answers 409 `OFFER_UNAVAILABLE`. Each hotel in the trip is booked with these travellers. A hotel with several rooms places them room by room in this order, each room as many as it was priced for, so list the travellers who share a room together; `hotel_room_guests` can name a room contact, and a contact who is one of these travellers is placed in that room (see `hotel_room_guests`). The travellers cannot name more adults or more children than the hotel rooms were priced for (the hotel_search `occupancies`: `adults` and `children_ages`), and each child's age at check-in must be one of the priced `children_ages`. The hotel counts a traveller by age at check-in, 18 or older being an adult, and a traveller with no `date_of_birth` as an adult. upsert_travelers or checkout answers 400 BAD_REQUEST naming the first traveller over a count or with an age the room was not priced for; search the hotel again for the party."
+          "description": "Accepted in either case (`Adult` reads as `adult`). For flights, the traveller's age on the date the booking ages travellers on decides the type — the trip's first flight, or for some bookings the return flight of a round trip: `adult` 12 or older, `child` 2 to 11, `infant` under 2, and an `infant` must still be under 2 on the trip's last flight. A type the `date_of_birth` contradicts is refused at upsert_travelers (once the trip holds the flight) or at checkout with 400 BAD_REQUEST and `error.field` naming the traveller. A flight searched for another party is re-priced for these travellers at checkout, on the same flights and fare family; when that fare is not sold for them, checkout answers 409 `OFFER_UNAVAILABLE`. Each hotel in the trip is booked with these travellers. A hotel with several rooms places them room by room in this order, each room as many as it was priced for, so list the travellers who share a room together; `hotel_room_guests` can name a room contact, and a contact who is one of these travellers is placed in that room (see `hotel_room_guests`). The travellers cannot name more adults or more children than the hotel rooms were priced for (the hotel_search `occupancies`: `adults` and `children_ages`), and each child's age at check-in must be one of the priced `children_ages`. The hotel counts a traveller by age at check-in, 18 or older being an adult, and a traveller with no `date_of_birth` as an adult. upsert_travelers or checkout answers 400 BAD_REQUEST naming the first traveller over a count or with an age the room was not priced for; search the hotel again for the party.",
+          "pattern": "^(?:[aA][dD][uU][lL][tT]|[cC][hH][iI][lL][dD]|[iI][nN][fF][aA][nN][tT])$"
         },
         "nationality": {
           "type": "string",

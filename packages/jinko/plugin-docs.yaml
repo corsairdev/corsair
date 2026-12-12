@@ -8,12 +8,16 @@ overviewNote: |
 
   Discovery and supplier searches can spend prepaid credit in production. Booking mutations, monitoring, cancellation and exchange commitments require destructive permission. Use trips.checkout to prepare a hosted checkout for the traveler to review and pay. Direct payment submission and account administration are handled in Jinko.
 
-  To receive booking and servicing events, register an HTTPS webhook in your Jinko dashboard for the correct tenant and environment. Give that callback URL a non-secret account query parameter and store the same identifier as webhook_account_id with the endpoint’s webhook_signature. The signed event returns routing and booking metadata with private traveler and payment details omitted. Hub delivery needs Hub support.
+  To receive booking and servicing events, register an HTTPS webhook in your Jinko dashboard for the correct tenant and environment. Give that callback URL a non-secret account query parameter that is unique across Corsair tenants using this plugin and store the same identifier as webhook_account_id with the endpoint’s webhook_signature. The signed event returns routing and booking metadata with private traveler and payment details omitted. Hub delivery needs Hub support.
 examples:
   read:
     path: account.health
     title: Check service health
     args: {}
+  write:
+    path: trips.update
+    title: Add a previously searched offer to a draft trip
+    args: {"trip_id": "trip_1048576", "add_item": {"trip_item_token": "sample-offer-token"}}
 apiExamples:
   account.health:
     args: {}
@@ -52,7 +56,7 @@ apiExamples:
   demand.getAudienceTrend:
     args: {"destination": "City:PAR"}
   demand.getDestinationTrend:
-    args: {}
+    args: {"origin": "global"}
   demand.getMarketTrend:
     args: {"destination": "City:PAR"}
   demand.getTrend:
@@ -60,7 +64,7 @@ apiExamples:
   demand.listAudiences:
     args: {"destination": "City:PAR"}
   demand.listDestinations:
-    args: {}
+    args: {"origin": "global"}
   demand.listMarkets:
     args: {"destination": "City:PAR"}
   discovery.cancelFlightAiSearch:
@@ -112,4 +116,4 @@ apiExamples:
   trips.selectAncillaries:
     args: {"trip_id": "trip_1048576", "item_id": "itm_4b91c2", "selections": [{"offer_id": "anc_3f9a1c27e4b8d051", "traveler_ref": "pax_1", "quantity": 1}, {"offer_id": "anc_9b04e7d2c6a1f835", "traveler_ref": "pax_1", "segment_ref_ids": ["seg_1"], "seat_number": "14A"}]}
   trips.update:
-    args: {"trip_id": "trip_1048576", "add_item": {"trip_item_token": "htl_2d67a7441c60e5de", "special_requests": ["Expected arrival around 11:30 PM.", "A quiet room on a high floor, if available."]}}
+    args: {"trip_id": "trip_1048576", "add_item": {"trip_item_token": "sample-offer-token"}}

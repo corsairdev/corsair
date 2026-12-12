@@ -210,7 +210,8 @@ export const jinkoEndpointMeta = {
 	'cars.commitCancellation': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Cancel a car rental booking.',
+		description:
+			'Commit the previous preview’s quote_id after customer authorization. Set manual_ok when the preview requires manual handling.',
 	},
 	'cars.getCancellation': {
 		riskLevel: 'read',
@@ -221,7 +222,7 @@ export const jinkoEndpointMeta = {
 		description: 'Preview the cost of cancelling a car rental booking.',
 	},
 	'cars.search': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Search live car rental offers.',
 	},
 	'demand.getAudienceTrend': {
@@ -261,7 +262,7 @@ export const jinkoEndpointMeta = {
 		description: 'Best date options for a route.',
 	},
 	'discovery.findDestinations': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Discover travel destinations accessible from your departure airports.',
 	},
@@ -271,11 +272,11 @@ export const jinkoEndpointMeta = {
 			'Search flights between a known origin and destination for flexible dates.',
 	},
 	'discovery.flightPriceAdvice': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Accept a flight with its current price for price advice.',
 	},
 	'discovery.flightSchedule': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Flights observed between two places on exact dates (no price).',
 	},
@@ -284,7 +285,7 @@ export const jinkoEndpointMeta = {
 		description: 'Read a flight AI search task.',
 	},
 	'discovery.lowestFare': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Cheapest fares for a fixed route + date.',
 	},
 	'discovery.monitorPrice': {
@@ -323,7 +324,7 @@ export const jinkoEndpointMeta = {
 			'Best Price Guarantee: ask for a hotel offer at a lower price found elsewhere.',
 	},
 	'hotels.search': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Search live hotel inventory and rates.',
 	},
 	'hotels.startAiSearch': {

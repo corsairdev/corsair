@@ -12,7 +12,7 @@ Part of the [Jinko API reference](/plugins/jinko/api), which lists every operati
 
 `cars.commitCancellation`
 
-Cancel a car rental booking.
+Commit the previous preview’s quote_id after customer authorization. Set manual_ok when the preview requires manual handling.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -244,7 +244,7 @@ await corsair.jinko.api.cars.previewCancellation({ booking_ref: 'JNK-8PT9VS', la
 | `non_refundable` | `boolean \| null` | No | — |
 | `refund_pending_review` | `boolean \| null` | No | true means the refund figure is right but will be issued by hand rather than automatically (the rental was changed after it was paid for). The cancellation itself still goes through online; not a failure. |
 | `refund_review_reason` | `string \| null` | No | Why a person is involved, whenever `manual_required` or `refund_pending_review` is true, in words the customer can be shown. Where the reason would be the supplier’s own words — as on a `cancellable: false` preview of a rental that cannot be cancelled at all — it reads “This request needs manual handling by Jinko support.” |
-| `manual_required` | `boolean \| null` | No | true means this cancellation cannot be completed online — the fee could not be established, the rental was changed after it was paid for, or the fee is in another currency or above the rental. `cancellable` is false, no refund figure is given and `refund_review_reason` says why. It is not a dead end: car_cancel_commit takes this `cancellation_id` with `manual_ok: true`, which records the cancellation for a Jinko agent to complete and answers `state: pending` with `refund_pending_review: true`. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked. Absent (or false) on every quote that can be committed online. |
+| `manual_required` | `boolean \| null` | No | true means this cancellation cannot be completed online — the fee could not be established, the rental was changed after it was paid for, or the fee is in another currency or above the rental. `cancellable` is false, no refund figure is given and `refund_review_reason` says why. It is not a dead end: car_cancel_commit takes this `quote_id` with `manual_ok: true`, which records the cancellation for a Jinko agent to complete and answers `state: pending` with `refund_pending_review: true`. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked. Absent (or false) on every quote that can be committed online. |
 | `expires_at` | `string \| null` | No | When this preview stops being committable (RFC 3339). A commit after it is refused 409 `QUOTE_EXPIRED`; preview again. Absent where the quote carries no deadline. |
 
 <AccordionGroup>
@@ -295,7 +295,7 @@ await corsair.jinko.api.cars.previewCancellation({ booking_ref: 'JNK-8PT9VS', la
 
 Search live car rental offers.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.jinko.api.cars.search({
