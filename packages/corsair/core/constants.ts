@@ -337,6 +337,7 @@ export const BaseProviders = [
 	'datadog',
 	'dataforseo',
 	'datagma',
+	'datalegion',
 	'datarobot',
 	'datascope',
 	'dattormm',
@@ -1700,6 +1701,7 @@ export const ProviderDisplayNames = {
 	datadog: 'Datadog',
 	dataforseo: 'DataForSEO',
 	datagma: 'Datagma',
+	datalegion: 'Data Legion',
 	datarobot: 'DataRobot',
 	datascope: 'DataScope',
 	dattormm: 'Datto RMM',
@@ -3070,6 +3072,7 @@ export type AllProviders =
 	| 'datadog'
 	| 'dataforseo'
 	| 'datagma'
+	| 'datalegion'
 	| 'datarobot'
 	| 'datascope'
 	| 'dattormm'
