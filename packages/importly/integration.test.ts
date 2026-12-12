@@ -177,8 +177,47 @@ describe('error handlers', () => {
 
 	it('retries server errors', async () => {
 		const error = apiError(503, 'INTERNAL_ERROR');
+		const context = (operation: string, input: Record<string, unknown>) => ({
+			pluginId: 'importly',
+			operation,
+			input,
+			originalError: error,
+		});
 		expect(errorHandlers.SERVER_ERROR.match(error)).toBe(true);
-		expect((await errorHandlers.SERVER_ERROR.handler()).maxRetries).toBe(3);
+		expect(
+			(
+				await errorHandlers.SERVER_ERROR.handler(
+					error,
+					context('transcript.get', {}),
+				)
+			).maxRetries,
+		).toBe(3);
+		// A job start may already have landed (and been billed): only an
+		// idempotency key makes repeating it safe.
+		expect(
+			(
+				await errorHandlers.SERVER_ERROR.handler(
+					error,
+					context('media.startImport', { url: 'https://example.com/v' }),
+				)
+			).maxRetries,
+		).toBe(0);
+		expect(
+			(
+				await errorHandlers.NETWORK_ERROR.handler(
+					error,
+					context('transcript.start', { url: 'https://example.com/v' }),
+				)
+			).maxRetries,
+		).toBe(0);
+		expect(
+			(
+				await errorHandlers.TIMEOUT_ERROR.handler(
+					error,
+					context('media.startImport', { idempotencyKey: 'job-1' }),
+				)
+			).maxRetries,
+		).toBe(2);
 	});
 
 	it('does not classify a rate limit as an auth failure', () => {

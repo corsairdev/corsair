@@ -1,4 +1,4 @@
-import type { CorsairErrorHandler } from 'corsair/core';
+import type { CorsairErrorHandler, ErrorContext } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
 /**
@@ -20,6 +20,27 @@ function importlyErrorCode(error: Error): string | undefined {
 
 function hasStatus(error: Error, ...statuses: number[]): boolean {
 	return error instanceof ApiError && statuses.includes(error.status);
+}
+
+/**
+ * Operations that start a job. Importly may have accepted the first request
+ * before a 5xx, a timeout or a dropped connection, so repeating it can start
+ * (and bill) a second job. They are retried only when the caller passed an
+ * `idempotencyKey`, which Importly uses to return the first job instead.
+ */
+const JOB_STARTS = new Set([
+	'media.startImport',
+	'transcript.start',
+	'metadata.start',
+	'metadata.startBasic',
+	'collection.start',
+]);
+
+function unsafeToReplay(context: ErrorContext): boolean {
+	return (
+		JOB_STARTS.has(context.operation) &&
+		typeof context.input?.idempotencyKey !== 'string'
+	);
 }
 
 export const errorHandlers = {
@@ -79,8 +100,8 @@ export const errorHandlers = {
 		match: (error: Error) =>
 			(error instanceof ApiError && error.status >= 500) ||
 			importlyErrorCode(error) === 'INTERNAL_ERROR',
-		handler: async () => ({
-			maxRetries: 3,
+		handler: async (_error: Error, context: ErrorContext) => ({
+			maxRetries: unsafeToReplay(context) ? 0 : 3,
 			retryStrategy: 'exponential_backoff' as const,
 		}),
 	},
@@ -88,8 +109,8 @@ export const errorHandlers = {
 	/** The 20s request deadline in `client.ts` elapsed. */
 	TIMEOUT_ERROR: {
 		match: (error: Error) => error.name === 'TimeoutError',
-		handler: async () => ({
-			maxRetries: 2,
+		handler: async (_error: Error, context: ErrorContext) => ({
+			maxRetries: unsafeToReplay(context) ? 0 : 2,
 			retryStrategy: 'linear_2s' as const,
 		}),
 	},
@@ -100,8 +121,8 @@ export const errorHandlers = {
 			!(error instanceof ApiError) &&
 			(error.name === 'TypeError' ||
 				/fetch failed|redirect/i.test(error.message)),
-		handler: async () => ({
-			maxRetries: 2,
+		handler: async (_error: Error, context: ErrorContext) => ({
+			maxRetries: unsafeToReplay(context) ? 0 : 2,
 			retryStrategy: 'linear_2s' as const,
 		}),
 	},

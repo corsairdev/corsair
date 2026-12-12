@@ -160,13 +160,13 @@ export async function makeImportlyRequest(
 		headers['Content-Type'] = 'application/json';
 	}
 
-	// Headers are deliberately left off the ApiError request record: ApiError
-	// redacts the URL and query string but stores headers verbatim, which would
-	// put the API key into every thrown error.
+	// Headers and the request body are deliberately left off the ApiError
+	// request record: ApiError redacts the URL and query string but stores
+	// headers and body verbatim, which would put the API key, a media URL's
+	// signed token or a storage path into every thrown error.
 	const errorRequest: ApiRequestOptions = {
 		method,
 		url: url.toString(),
-		...(requestBody !== undefined ? { body } : {}),
 	};
 
 	let res: Response;
