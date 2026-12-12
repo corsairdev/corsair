@@ -1,0 +1,429 @@
+---
+title: "Digits API: Ledger Transactions"
+sidebarTitle: "Ledger Transactions"
+description: "Digits API reference for Ledger Transactions: 3 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ledgerTransactions.get`
+
+Get a ledger transaction by its ID. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ledgerTransactions.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The digits ledger transaction id |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object \| null` | No | The full transaction for this ID, with all lines |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  transactionId?: string | null,
+  transactionType?: string | null,
+  memo?: string | null,
+  referenceNumber?: string | null,
+  amount?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  date?: string | null,
+  sources?: {
+    institution?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  entries?: {
+    id?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    type?: string | null,
+    description?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      parentId?: string | null,
+      displayNumber?: string | null,
+      active?: boolean | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      subtype?: string | null
+    } | null,
+    counterparty?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      email?: string | null,
+      kind?: string | null,
+      description?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      roles?: string[] | null
+    } | null,
+    department?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      parentId?: string | null,
+      name?: string | null,
+      description?: string | null,
+      active?: boolean | null
+    } | null,
+    location?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      parentId?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  bill?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    billDate?: string | null,
+    dueDate?: string | null
+  } | null,
+  invoice?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null,
+    dueDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`ledgerTransactions.listEntries`
+
+List ledger entries. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ledgerTransactions.listEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `occurredBefore` | `string` | No | OccurredBefore filters entries to those that occurred before this timestamp |
+| `occurredAfter` | `string` | No | OccurredAfter filters entries to those that occurred after this timestamp |
+| `minimumAmount` | `number` | No | Filters entries to those that exceed the specified minimum amount Double formatted for compatibility, only the integer component is used. |
+| `maximumAmount` | `number` | No | Filters entries to those that are below the specified maximum amount Double formatted for compatibility, only the integer component is used. |
+| `currencyCode` | `string` | No | Currency code. USD-only. |
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination |
+| `createdBefore` | `string` | No | Filter to entries created before this timestamp |
+| `createdAfter` | `string` | No | Filter to entries created after this timestamp |
+| `updatedBefore` | `string` | No | Filter to entries updated before this timestamp |
+| `updatedAfter` | `string` | No | Filter to entries updated after this timestamp |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryDetails` | `object[] \| null` | No | EntryDetails is a list of entries which match the request. An entry is a single line item within a transaction; EntryDetail wraps with transaction info. |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entryDetails full type">
+
+```text
+{
+  transactionId?: string | null,
+  transactionType?: string | null,
+  date?: string | null,
+  entry?: {
+    id?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    type?: string | null,
+    description?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      parentId?: string | null,
+      displayNumber?: string | null,
+      active?: boolean | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      subtype?: string | null
+    } | null,
+    counterparty?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      email?: string | null,
+      kind?: string | null,
+      description?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      roles?: string[] | null
+    } | null,
+    department?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      parentId?: string | null,
+      name?: string | null,
+      description?: string | null,
+      active?: boolean | null
+    } | null,
+    location?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      parentId?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  bill?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    billDate?: string | null,
+    dueDate?: string | null
+  } | null,
+  invoice?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null,
+    dueDate?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryEntries
+
+`ledgerTransactions.queryEntries`
+
+Query ledger entries. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ledgerTransactions.queryEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Filters to apply to the query. Each filter field is `AND` by default. |
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination |
+| `entity` | `object` | No | entity to scope the request to. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  occurredBefore?: string,
+  occurredAfter?: string,
+  minimumAmount?: number,
+  maximumAmount?: number,
+  currencyCode?: string,
+  filterTerm?: string,
+  fieldSearchTerm?: {
+    field?: Unknown | Name | Description | ProductName | PartyName | InstitutionName | CategoryName | AmountTerm,
+    term?: string
+  },
+  userIds?: string[],
+  locationIds?: string[],
+  departmentIds?: string[],
+  categoryIds?: string[],
+  partyIds?: string[],
+  institutionIds?: string[],
+  categoryTypes?: (UnknownType | Assets | Liabilities | Equity | Income | Expenses | CostOfGoodsSold | OtherIncome | OtherExpenses)[],
+  type?: Unknown | Credit | Debit,
+  linkedObjectType?: Unknown | Bill | Invoice,
+  transactionTypes?: (Unknown | JournalEntry | PayIn | PayOut | BankTransfer | Bill | Invoice)[],
+  createdBefore?: string,
+  createdAfter?: string,
+  updatedBefore?: string,
+  updatedAfter?: string
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryDetails` | `object[] \| null` | No | EntryDetails is a list of entries which match the request. An entry is a single line item within a transaction; EntryDetail wraps with transaction info. |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entryDetails full type">
+
+```text
+{
+  transactionId?: string | null,
+  transactionType?: string | null,
+  date?: string | null,
+  entry?: {
+    id?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    type?: string | null,
+    description?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      parentId?: string | null,
+      displayNumber?: string | null,
+      active?: boolean | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      subtype?: string | null
+    } | null,
+    counterparty?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      email?: string | null,
+      kind?: string | null,
+      description?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      roles?: string[] | null
+    } | null,
+    department?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      parentId?: string | null,
+      name?: string | null,
+      description?: string | null,
+      active?: boolean | null
+    } | null,
+    location?: {
+      id?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      parentId?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  bill?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    billDate?: string | null,
+    dueDate?: string | null
+  } | null,
+  invoice?: {
+    id?: string | null,
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null,
+    dueDate?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

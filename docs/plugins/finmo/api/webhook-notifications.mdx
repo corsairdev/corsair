@@ -1,0 +1,305 @@
+---
+title: "Finmo API: Webhook Notifications"
+sidebarTitle: "Webhook Notifications"
+description: "Finmo API reference for Webhook Notifications: 3 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webhookNotifications.get`
+
+Retrieve the details of a specific Webhook using the Webhook Notification ID (```webhook_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.webhookNotifications.get({ webhook_id: 'webhook_530312a1e38f4362bb896ac834bd31e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook reference (webhook_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  event_description?: string | null,
+  event_detail?: {
+    advanced_redirect_url?: string | null | null,
+    amount?: number | null,
+    cancelled_at?: string | null | null,
+    checkout_id?: string | null | null,
+    created_at?: string | null,
+    credit_wallet_id?: string | null,
+    credit_wallet_transaction_id?: string | null | null,
+    currency?: string | null,
+    customer_id?: string | null | null,
+    description?: string | null,
+    expire_at?: string | null,
+    expired_at?: string | null | null,
+    fees_currency?: string | null | null,
+    fees_including_tax?: string | null | null,
+    fees_wallet_id?: string | null,
+    fees_wallet_transaction_id?: string | null | null,
+    fees_without_tax?: string | null | null,
+    is_completely_refunded?: boolean | null,
+    is_fees_charged?: boolean | null,
+    is_over_refundable?: boolean | null,
+    is_paid?: boolean | null,
+    is_partially_paid?: boolean | null,
+    is_partially_refundable?: boolean | null,
+    is_reconciled?: boolean | null,
+    is_refund_initiated?: boolean | null,
+    is_refundable?: boolean | null,
+    metadata?: {
+      any-custom-ref?: string | null
+    } | null,
+    org_id?: string | null,
+    organization_reference_id?: string | null | null,
+    paid_amount?: string | null | null,
+    paid_at?: string | null | null,
+    paid_currency?: string | null | null,
+    pay_code?: {
+      text?: string | null
+    } | null,
+    payin_id?: string | null,
+    payin_method_category?: string | null,
+    payin_method_description?: string | null,
+    payin_method_name?: string | null,
+    payin_method_param?: {
+      payid_reference?: string | null
+    } | null,
+    payin_type?: string | null,
+    redirect_url?: string | null | null,
+    refund_amount_completed?: string | null | null,
+    refund_amount_requested?: string | null | null,
+    refund_currency_completed?: string | null | null,
+    refund_currency_requested?: string | null | null,
+    refund_status?: string | null | null,
+    sender_party_detail?: string | null | null,
+    status?: string | null,
+    tax_on_fees?: string | null | null,
+    transaction_id?: string | null | null,
+    updated_at?: string | null,
+    virtual_account_id?: string | null | null,
+    webhook_url?: string | null | null
+  } | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  event_type?: string | null,
+  org_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  webhook_notification_id?: string | null,
+  webhook_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookNotifications.list`
+
+Retrieve a list of all the webhooks that were triggered. Use query parameters to filter the list. If a webhook is missed (possibly due to a communication failure), it can be retriggered. This allows for the delivery of any critical event information that may not have been received initially. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.webhookNotifications.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | No | Filter webhooks by event_type |
+| `event_id` | `string` | No | Filter webhooks by event_id. For e.g. if you have the Payin_id you can use it to find out any associated webhook |
+| `created_at` | `string` | No | Provide the date in YYYY-MM-DD format. This returns all webhook for this day |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transaction record per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  event_description?: string | null,
+  event_detail?: {
+    advanced_redirect_url?: string | null | null,
+    amount?: number | number | null,
+    associated_payin_id?: string[] | null,
+    cancelled_at?: string | null | null,
+    checkout_id?: string | null | null,
+    checkout_token?: string | null,
+    checkout_url?: string | null,
+    country?: string | null,
+    created_at?: string | null,
+    credit_wallet_id?: string | null,
+    credit_wallet_transaction_id?: string | null | null,
+    currency?: string | null,
+    customer_id?: string | null | null,
+    description?: string | null | null,
+    expire_at?: string | null,
+    expired_at?: string | null | null,
+    fees_currency?: string | null | null,
+    fees_including_tax?: number | null | string | null | any | null | null,
+    fees_wallet_id?: string | null,
+    fees_wallet_transaction_id?: string | null | null,
+    fees_without_tax?: number | null | string | null | any | null | null,
+    is_cancelled?: boolean | null,
+    is_completely_refunded?: boolean | null,
+    is_customer_said_amount_paid?: boolean | null,
+    is_expired?: boolean | null,
+    is_fees_charged?: boolean | null,
+    is_over_refundable?: boolean | null,
+    is_paid?: boolean | null,
+    is_partially_paid?: boolean | null,
+    is_partially_refundable?: boolean | null,
+    is_reconciled?: boolean | null,
+    is_refund_initiated?: boolean | null,
+    is_refundable?: boolean | null,
+    metadata?: any | null | {
+      any-custom-ref?: string | null
+    } | string | null | any | null | null,
+    notification_email?: string | null | null,
+    notification_phone_country_code?: string | null | null,
+    notification_phone_number?: string | null | null,
+    notification_phone_number_e164?: string | null | null,
+    org_id?: string | null,
+    organization_reference_id?: string | null | null,
+    paid_amount?: number | null | string | null | any | null | null,
+    paid_at?: string | null | null,
+    paid_currency?: string | null | null,
+    pay_code?: {
+      text?: string | null
+    } | null,
+    payin_id?: string | null | null,
+    payin_method_category?: string | null,
+    payin_method_description?: string | null,
+    payin_method_name?: string | null,
+    payin_method_param?: any | null | {
+      payid_reference?: string | null
+    } | string | null | any | null | null,
+    payin_type?: string | null,
+    redirect_url?: string | null | null,
+    refund_amount_completed?: string | null | null,
+    refund_amount_requested?: string | null | null,
+    refund_currency_completed?: string | null | null,
+    refund_currency_requested?: string | null | null,
+    refund_status?: string | null | null,
+    sender_party_detail?: any | null | {
+      account_number?: string | null,
+      bsb_number?: string | null,
+      holder_first_name?: string | null
+    } | string | null | any | null | null,
+    status?: string | null,
+    tax_on_fees?: number | null | string | null | any | null | null,
+    transaction_id?: string | null | null,
+    updated_at?: string | null,
+    virtual_account_id?: string | null | null,
+    webhook_url?: string | null | null
+  } | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  event_type?: string | null,
+  org_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  webhook_notification_id?: string | null,
+  webhook_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resend
+
+`webhookNotifications.resend`
+
+Resend a webhook that was not sent successfully using the Webhook Notification ID(```webhook_*```).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.webhookNotifications.resend({ webhook_id: 'webhook_530312a1e38f4362bb896ac834bd31e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook reference (webhook_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

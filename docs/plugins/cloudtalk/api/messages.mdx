@@ -1,0 +1,550 @@
+---
+title: "CloudTalk API: Messages"
+sidebarTitle: "Messages"
+description: "CloudTalk API reference for Messages: 6 `cloudtalk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkSendMessages
+
+`messages.bulkSendMessages`
+
+Bulk send messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.messages.bulkSendMessages({
+	body: {
+		from: '+12025550100',
+		body: 'Your order ships today.',
+		messages: [{ to: '+12025550164', body: 'Hi Chris, your order ships today.' }, { to: '+12025550175' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  channel?: sms | whatsapp,
+  body?: string,
+  whatsappTemplate?: {
+    id: string,
+    variables?: Record<string, string>
+  },
+  userId?: string,
+  messages: {
+    to: string,
+    body?: string,
+    variables?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    index?: number | null,
+    status?: string | null,
+    message?: {
+      id?: any | null,
+      conversationId?: any | null,
+      direction?: any | null,
+      channel?: any | null,
+      externalNumber?: any | null,
+      internalNumber?: any | null,
+      body?: any | null,
+      media?: any | null,
+      fragments?: any | null,
+      whatsappTemplate?: any | null,
+      status?: any | null,
+      error?: any | null,
+      statusUpdatedAt?: any | null,
+      sentAt?: any | null,
+      deliveredAt?: any | null,
+      contact?: any | null,
+      contactAmbiguous?: any | null,
+      user?: any | null,
+      createdAt?: any | null
+    } | null,
+    error?: {
+      code?: any | null,
+      message?: any | null,
+      target?: any | null,
+      details?: any | null
+    } | null
+  }[] | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`messages.get`
+
+Get a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.messages.get({ messageId: '918273' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null | null,
+  conversationId?: string | null | null,
+  direction?: string | null,
+  channel?: string | null,
+  externalNumber?: string | null,
+  internalNumber?: {
+    id?: string | null,
+    numberE164?: string | null,
+    internalName?: string | null | null,
+    numberType?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  body?: string | null | null,
+  media?: {
+    id?: string | null,
+    url?: string | null | null,
+    fileName?: string | null | null,
+    extension?: string | null | null,
+    contentType?: string | null | null,
+    urlExpiresAt?: string | null | null
+  }[] | null,
+  fragments?: number | null | null,
+  whatsappTemplate?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  statusUpdatedAt?: string | null,
+  sentAt?: string | null | null,
+  deliveredAt?: string | null | null,
+  contact?: {
+    id?: string | null,
+    type?: string | null | null,
+    name?: string | null | null,
+    company?: string | null | null,
+    phones?: string[] | null,
+    emails?: string[] | null
+  } | null | null,
+  contactAmbiguous?: boolean | null,
+  user?: {
+    id?: string | null,
+    name?: string | null | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null,
+    role?: string | null | null,
+    language?: string | null | null,
+    extension?: string | null | null
+  } | null | null,
+  createdAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMessages
+
+`messages.listMessages`
+
+List messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.messages.listMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `internalNumberIds` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `direction` | `inbound \| outbound` | No | — |
+| `channel` | `sms \| mms \| whatsapp` | No | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null | null,
+    conversationId?: string | null | null,
+    direction?: string | null,
+    channel?: string | null,
+    externalNumber?: string | null,
+    internalNumber?: {
+      id?: any | null,
+      numberE164?: any | null,
+      internalName?: any | null,
+      numberType?: any | null,
+      country?: any | null
+    } | null | null,
+    body?: string | null | null,
+    media?: {
+      id?: any | null,
+      url?: any | null,
+      fileName?: any | null,
+      extension?: any | null,
+      contentType?: any | null,
+      urlExpiresAt?: any | null
+    }[] | null,
+    fragments?: number | null | null,
+    whatsappTemplate?: {
+      id?: any | null,
+      name?: any | null
+    } | null | null,
+    status?: string | null | null,
+    error?: {
+      code?: any | null,
+      message?: any | null
+    } | null | null,
+    statusUpdatedAt?: string | null,
+    sentAt?: string | null | null,
+    deliveredAt?: string | null | null,
+    contact?: {
+      id?: any | null,
+      type?: any | null,
+      name?: any | null,
+      company?: any | null,
+      phones?: any | null,
+      emails?: any | null
+    } | null | null,
+    contactAmbiguous?: boolean | null,
+    user?: {
+      id?: any | null,
+      name?: any | null,
+      firstName?: any | null,
+      lastName?: any | null,
+      email?: any | null,
+      role?: any | null,
+      language?: any | null,
+      extension?: any | null
+    } | null | null,
+    createdAt?: string | null
+  }[] | null,
+  pagination?: {
+    limit?: number | null,
+    next?: string | null | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWhatsAppTemplates
+
+`messages.listWhatsAppTemplates`
+
+List WhatsApp templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.messages.listWhatsAppTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    language?: string | null | null,
+    body?: string | null,
+    variables?: string[] | null
+  }[] | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.messages.send({
+	body: { to: '+12025550143', body: 'Hi Jane, your order ships today.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  from?: string,
+  channel?: sms | whatsapp,
+  body?: string,
+  mediaIds?: string[],
+  whatsappTemplate?: {
+    id: string,
+    variables?: Record<string, string>
+  },
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null | null,
+  conversationId?: string | null | null,
+  direction?: string | null,
+  channel?: string | null,
+  externalNumber?: string | null,
+  internalNumber?: {
+    id?: string | null,
+    numberE164?: string | null,
+    internalName?: string | null | null,
+    numberType?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  body?: string | null | null,
+  media?: {
+    id?: string | null,
+    url?: string | null | null,
+    fileName?: string | null | null,
+    extension?: string | null | null,
+    contentType?: string | null | null,
+    urlExpiresAt?: string | null | null
+  }[] | null,
+  fragments?: number | null | null,
+  whatsappTemplate?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  statusUpdatedAt?: string | null,
+  sentAt?: string | null | null,
+  deliveredAt?: string | null | null,
+  contact?: {
+    id?: string | null,
+    type?: string | null | null,
+    name?: string | null | null,
+    company?: string | null | null,
+    phones?: string[] | null,
+    emails?: string[] | null
+  } | null | null,
+  contactAmbiguous?: boolean | null,
+  user?: {
+    id?: string | null,
+    name?: string | null | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null,
+    role?: string | null | null,
+    language?: string | null | null,
+    extension?: string | null | null
+  } | null | null,
+  createdAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadMedia
+
+`messages.uploadMedia`
+
+Upload media.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.messages.uploadMedia({
+	file: { url: 'https://example.com/arrival.png', filename: 'arrival.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  contentType?: string | null,
+  size?: number | null,
+  expiresAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

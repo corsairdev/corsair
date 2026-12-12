@@ -1,0 +1,2071 @@
+---
+title: "OpnForm API reference"
+sidebarTitle: "API"
+description: "API reference for the OpnForm plugin in Corsair: every `opnform.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Forms
+
+### create
+
+`forms.create`
+
+Create a form with the supplied properties. Public visibility publishes the form immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.forms.create({
+	workspace_id: 1,
+	title: 'Event Registration',
+	visibility: 'public',
+	language: 'en',
+	theme: 'default',
+	presentation_style: 'classic',
+	width: 'centered',
+	size: 'md',
+	border_radius: 'small',
+	dark_mode: 'auto',
+	color: '#3B82F6',
+	uppercase_labels: false,
+	no_branding: false,
+	transparent_background: false,
+	properties: [{
+		id: '5978c25f-0bdb-4df0-beb1-56100aed74a0',
+		type: 'short_text',
+		name: 'First name',
+		required: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `visibility` | `public \| draft \| closed` | Yes | The current visibility state of the form. |
+| `tags` | `string[] \| null` | No | — |
+| `language` | `string` | Yes | Two-letter ISO language code. |
+| `custom_domain` | `string \| null` | No | — |
+| `theme` | `default \| simple \| notion \| minimal \| transparent` | Yes | — |
+| `font_family` | `string \| null` | No | — |
+| `color` | `string` | Yes | — |
+| `dark_mode` | `light \| dark \| auto` | Yes | — |
+| `width` | `centered \| full` | Yes | — |
+| `size` | `sm \| md \| lg` | Yes | — |
+| `border_radius` | `none \| small \| full` | Yes | — |
+| `layout_rtl` | `boolean` | No | — |
+| `uppercase_labels` | `boolean` | Yes | — |
+| `cover_picture` | `string \| null` | No | — |
+| `logo_picture` | `string \| null` | No | — |
+| `no_branding` | `boolean` | Yes | Whether to hide the OpnForm branding. |
+| `transparent_background` | `boolean` | Yes | Transparent background when form is embedded. |
+| `submit_button_text` | `string` | No | — |
+| `submitted_text` | `string` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `re_fillable` | `boolean` | No | — |
+| `re_fill_button_text` | `string` | No | — |
+| `confetti_on_submission` | `boolean` | No | — |
+| `show_progress_bar` | `boolean` | No | — |
+| `submission_retention_value` | `number \| null` | No | Number of retention units before a submission is permanently deleted. Set this and submission_retention_unit to null to disable automatic deletion. |
+| `submission_retention_unit` | `day \| week \| month \| year \| null` | No | Calendar unit used by submission_retention_value. Both retention fields must be provided together. |
+| `closes_at` | `string \| null` | No | — |
+| `closed_text` | `string \| null` | No | — |
+| `max_submissions_count` | `number \| null` | No | — |
+| `max_submissions_reached_text` | `string \| null` | No | — |
+| `auto_save` | `boolean` | No | — |
+| `auto_focus` | `boolean` | No | — |
+| `enable_partial_submissions` | `boolean` | No | — |
+| `editable_submissions` | `boolean` | No | — |
+| `editable_submissions_button_text` | `string` | No | — |
+| `password` | `string \| null` | No | — |
+| `use_captcha` | `boolean` | No | — |
+| `captcha_provider` | `recaptcha \| hcaptcha` | No | — |
+| `can_be_indexed` | `boolean` | No | — |
+| `seo_meta` | `object \| null` | No | — |
+| `custom_code` | `string \| null` | No | — |
+| `database_fields_update` | `any[] \| null` | No | — |
+| `properties` | `object[]` | Yes | An array of field and layout blocks that make up the form. |
+| `presentation_style` | `classic \| focused` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="seo_meta full type">
+
+```text
+{
+  page_title?: string,
+  page_description?: string,
+  page_thumbnail?: string,
+  page_favicon?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id?: string,
+  type: string,
+  name?: string,
+  help?: string,
+  hidden?: boolean,
+  required?: boolean,
+  placeholder?: string,
+  width?: full | 1/2 | 1/3 | 2/3 | 1/4 | 3/4
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  slug?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  visibility?: string | null,
+  tags?: string[] | null | null,
+  language?: string | null,
+  custom_domain?: string | null | null,
+  theme?: string | null,
+  font_family?: string | null | null,
+  color?: string | null,
+  dark_mode?: string | null,
+  width?: string | null,
+  size?: string | null,
+  border_radius?: string | null,
+  layout_rtl?: boolean | null,
+  uppercase_labels?: boolean | null,
+  cover_picture?: string | null | null,
+  logo_picture?: string | null | null,
+  no_branding?: boolean | null,
+  transparent_background?: boolean | null,
+  submit_button_text?: string | null,
+  submitted_text?: string | null,
+  redirect_url?: string | null | null,
+  re_fillable?: boolean | null,
+  re_fill_button_text?: string | null,
+  confetti_on_submission?: boolean | null,
+  show_progress_bar?: boolean | null,
+  submission_retention_value?: number | null | null,
+  submission_retention_unit?: string | null | null,
+  closes_at?: string | null | null,
+  closed_text?: string | null | null,
+  max_submissions_count?: number | null | null,
+  max_submissions_reached_text?: string | null | null,
+  auto_save?: boolean | null,
+  auto_focus?: boolean | null,
+  enable_partial_submissions?: boolean | null,
+  editable_submissions?: boolean | null,
+  editable_submissions_button_text?: string | null,
+  use_captcha?: boolean | null,
+  captcha_provider?: string | null,
+  can_be_indexed?: boolean | null,
+  seo_meta?: {
+  } | null | null,
+  database_fields_update?: any[] | null | null,
+  properties?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    help?: string | null,
+    hidden?: boolean | null,
+    required?: boolean | null,
+    placeholder?: string | null,
+    width?: string | null
+  }[] | null
+} | {
+  message?: string | null,
+  form?: {
+    id?: number | null,
+    slug?: string | null,
+    workspace_id?: number | null,
+    title?: string | null,
+    visibility?: string | null,
+    tags?: string[] | null | null,
+    language?: string | null,
+    custom_domain?: string | null | null,
+    theme?: string | null,
+    font_family?: string | null | null,
+    color?: string | null,
+    dark_mode?: string | null,
+    width?: string | null,
+    size?: string | null,
+    border_radius?: string | null,
+    layout_rtl?: boolean | null,
+    uppercase_labels?: boolean | null,
+    cover_picture?: string | null | null,
+    logo_picture?: string | null | null,
+    no_branding?: boolean | null,
+    transparent_background?: boolean | null,
+    submit_button_text?: string | null,
+    submitted_text?: string | null,
+    redirect_url?: string | null | null,
+    re_fillable?: boolean | null,
+    re_fill_button_text?: string | null,
+    confetti_on_submission?: boolean | null,
+    show_progress_bar?: boolean | null,
+    submission_retention_value?: number | null | null,
+    submission_retention_unit?: string | null | null,
+    closes_at?: string | null | null,
+    closed_text?: string | null | null,
+    max_submissions_count?: number | null | null,
+    max_submissions_reached_text?: string | null | null,
+    auto_save?: boolean | null,
+    auto_focus?: boolean | null,
+    enable_partial_submissions?: boolean | null,
+    editable_submissions?: boolean | null,
+    editable_submissions_button_text?: string | null,
+    use_captcha?: boolean | null,
+    captcha_provider?: string | null,
+    can_be_indexed?: boolean | null,
+    seo_meta?: {
+    } | null | null,
+    database_fields_update?: any[] | null | null,
+    properties?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      help?: string | null,
+      hidden?: boolean | null,
+      required?: boolean | null,
+      placeholder?: string | null,
+      width?: string | null
+    }[] | null
+  } | null,
+  users_first_form?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`forms.delete`
+
+Delete a form so it is no longer available to respondents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.forms.delete({ id: 99 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`forms.get`
+
+Fetch the form definition and field IDs by its slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.forms.get({ slug: 'event-registration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `version_id` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  slug?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  visibility?: string | null,
+  tags?: string[] | null | null,
+  language?: string | null,
+  custom_domain?: string | null | null,
+  theme?: string | null,
+  font_family?: string | null | null,
+  color?: string | null,
+  dark_mode?: string | null,
+  width?: string | null,
+  size?: string | null,
+  border_radius?: string | null,
+  layout_rtl?: boolean | null,
+  uppercase_labels?: boolean | null,
+  cover_picture?: string | null | null,
+  logo_picture?: string | null | null,
+  no_branding?: boolean | null,
+  transparent_background?: boolean | null,
+  submit_button_text?: string | null,
+  submitted_text?: string | null,
+  redirect_url?: string | null | null,
+  re_fillable?: boolean | null,
+  re_fill_button_text?: string | null,
+  confetti_on_submission?: boolean | null,
+  show_progress_bar?: boolean | null,
+  submission_retention_value?: number | null | null,
+  submission_retention_unit?: string | null | null,
+  closes_at?: string | null | null,
+  closed_text?: string | null | null,
+  max_submissions_count?: number | null | null,
+  max_submissions_reached_text?: string | null | null,
+  auto_save?: boolean | null,
+  auto_focus?: boolean | null,
+  enable_partial_submissions?: boolean | null,
+  editable_submissions?: boolean | null,
+  editable_submissions_button_text?: string | null,
+  use_captcha?: boolean | null,
+  captcha_provider?: string | null,
+  can_be_indexed?: boolean | null,
+  seo_meta?: {
+  } | null | null,
+  database_fields_update?: any[] | null | null,
+  properties?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    help?: string | null,
+    hidden?: boolean | null,
+    required?: boolean | null,
+    placeholder?: string | null,
+    width?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listByWorkspace
+
+`forms.listByWorkspace`
+
+List form summaries in one workspace. Use page and per_page to retrieve additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.forms.listByWorkspace({ workspaceId: 1, page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `page` | `number` | No | Pagination page number |
+| `per_page` | `number` | No | Number of forms per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    id?: number | null,
+    slug?: string | null,
+    title?: string | null,
+    visibility?: string | null,
+    tags?: string[] | null | null,
+    views_count?: number | null,
+    submissions_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_edited_human?: string | null,
+    closes_at?: string | null | null,
+    is_closed?: boolean | null,
+    max_submissions_count?: number | null | null,
+    max_number_of_submissions_reached?: boolean | null,
+    is_pro?: boolean | null,
+    workspace_id?: number | null,
+    share_url?: string | null
+  }[] | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    from?: number | null,
+    last_page?: number | null,
+    per_page?: number | null,
+    to?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`forms.update`
+
+Replace the form definition and its settings. Updates to a public form are immediately visible to respondents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.forms.update({
+	id: 99,
+	title: 'Event Registration',
+	visibility: 'draft',
+	language: 'en',
+	theme: 'default',
+	presentation_style: 'classic',
+	width: 'centered',
+	size: 'md',
+	border_radius: 'small',
+	dark_mode: 'auto',
+	color: '#3B82F6',
+	uppercase_labels: false,
+	no_branding: false,
+	transparent_background: false,
+	properties: [{
+		id: '5978c25f-0bdb-4df0-beb1-56100aed74a0',
+		type: 'short_text',
+		name: 'First name',
+		required: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `visibility` | `public \| draft \| closed` | Yes | The current visibility state of the form. |
+| `tags` | `string[] \| null` | No | — |
+| `language` | `string` | Yes | Two-letter ISO language code. |
+| `custom_domain` | `string \| null` | No | — |
+| `theme` | `default \| simple \| notion \| minimal \| transparent` | Yes | — |
+| `font_family` | `string \| null` | No | — |
+| `color` | `string` | Yes | — |
+| `dark_mode` | `light \| dark \| auto` | Yes | — |
+| `width` | `centered \| full` | Yes | — |
+| `size` | `sm \| md \| lg` | Yes | — |
+| `border_radius` | `none \| small \| full` | Yes | — |
+| `layout_rtl` | `boolean` | No | — |
+| `uppercase_labels` | `boolean` | Yes | — |
+| `cover_picture` | `string \| null` | No | — |
+| `logo_picture` | `string \| null` | No | — |
+| `no_branding` | `boolean` | Yes | Whether to hide the OpnForm branding. |
+| `transparent_background` | `boolean` | Yes | Transparent background when form is embedded. |
+| `submit_button_text` | `string` | No | — |
+| `submitted_text` | `string` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `re_fillable` | `boolean` | No | — |
+| `re_fill_button_text` | `string` | No | — |
+| `confetti_on_submission` | `boolean` | No | — |
+| `show_progress_bar` | `boolean` | No | — |
+| `submission_retention_value` | `number \| null` | No | Number of retention units before a submission is permanently deleted. Set this and submission_retention_unit to null to disable automatic deletion. |
+| `submission_retention_unit` | `day \| week \| month \| year \| null` | No | Calendar unit used by submission_retention_value. Both retention fields must be provided together. |
+| `closes_at` | `string \| null` | No | — |
+| `closed_text` | `string \| null` | No | — |
+| `max_submissions_count` | `number \| null` | No | — |
+| `max_submissions_reached_text` | `string \| null` | No | — |
+| `auto_save` | `boolean` | No | — |
+| `auto_focus` | `boolean` | No | — |
+| `enable_partial_submissions` | `boolean` | No | — |
+| `editable_submissions` | `boolean` | No | — |
+| `editable_submissions_button_text` | `string` | No | — |
+| `password` | `string \| null` | No | — |
+| `use_captcha` | `boolean` | No | — |
+| `captcha_provider` | `recaptcha \| hcaptcha` | No | — |
+| `can_be_indexed` | `boolean` | No | — |
+| `seo_meta` | `object \| null` | No | — |
+| `custom_code` | `string \| null` | No | — |
+| `database_fields_update` | `any[] \| null` | No | — |
+| `properties` | `object[]` | Yes | An array of field and layout blocks that make up the form. |
+| `presentation_style` | `classic \| focused` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="seo_meta full type">
+
+```text
+{
+  page_title?: string,
+  page_description?: string,
+  page_thumbnail?: string,
+  page_favicon?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id?: string,
+  type: string,
+  name?: string,
+  help?: string,
+  hidden?: boolean,
+  required?: boolean,
+  placeholder?: string,
+  width?: full | 1/2 | 1/3 | 2/3 | 1/4 | 3/4
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  slug?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  visibility?: string | null,
+  tags?: string[] | null | null,
+  language?: string | null,
+  custom_domain?: string | null | null,
+  theme?: string | null,
+  font_family?: string | null | null,
+  color?: string | null,
+  dark_mode?: string | null,
+  width?: string | null,
+  size?: string | null,
+  border_radius?: string | null,
+  layout_rtl?: boolean | null,
+  uppercase_labels?: boolean | null,
+  cover_picture?: string | null | null,
+  logo_picture?: string | null | null,
+  no_branding?: boolean | null,
+  transparent_background?: boolean | null,
+  submit_button_text?: string | null,
+  submitted_text?: string | null,
+  redirect_url?: string | null | null,
+  re_fillable?: boolean | null,
+  re_fill_button_text?: string | null,
+  confetti_on_submission?: boolean | null,
+  show_progress_bar?: boolean | null,
+  submission_retention_value?: number | null | null,
+  submission_retention_unit?: string | null | null,
+  closes_at?: string | null | null,
+  closed_text?: string | null | null,
+  max_submissions_count?: number | null | null,
+  max_submissions_reached_text?: string | null | null,
+  auto_save?: boolean | null,
+  auto_focus?: boolean | null,
+  enable_partial_submissions?: boolean | null,
+  editable_submissions?: boolean | null,
+  editable_submissions_button_text?: string | null,
+  use_captcha?: boolean | null,
+  captcha_provider?: string | null,
+  can_be_indexed?: boolean | null,
+  seo_meta?: {
+  } | null | null,
+  database_fields_update?: any[] | null | null,
+  properties?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    help?: string | null,
+    hidden?: boolean | null,
+    required?: boolean | null,
+    placeholder?: string | null,
+    width?: string | null
+  }[] | null
+} | {
+  message?: string | null,
+  form?: {
+    id?: number | null,
+    slug?: string | null,
+    workspace_id?: number | null,
+    title?: string | null,
+    visibility?: string | null,
+    tags?: string[] | null | null,
+    language?: string | null,
+    custom_domain?: string | null | null,
+    theme?: string | null,
+    font_family?: string | null | null,
+    color?: string | null,
+    dark_mode?: string | null,
+    width?: string | null,
+    size?: string | null,
+    border_radius?: string | null,
+    layout_rtl?: boolean | null,
+    uppercase_labels?: boolean | null,
+    cover_picture?: string | null | null,
+    logo_picture?: string | null | null,
+    no_branding?: boolean | null,
+    transparent_background?: boolean | null,
+    submit_button_text?: string | null,
+    submitted_text?: string | null,
+    redirect_url?: string | null | null,
+    re_fillable?: boolean | null,
+    re_fill_button_text?: string | null,
+    confetti_on_submission?: boolean | null,
+    show_progress_bar?: boolean | null,
+    submission_retention_value?: number | null | null,
+    submission_retention_unit?: string | null | null,
+    closes_at?: string | null | null,
+    closed_text?: string | null | null,
+    max_submissions_count?: number | null | null,
+    max_submissions_reached_text?: string | null | null,
+    auto_save?: boolean | null,
+    auto_focus?: boolean | null,
+    enable_partial_submissions?: boolean | null,
+    editable_submissions?: boolean | null,
+    editable_submissions_button_text?: string | null,
+    use_captcha?: boolean | null,
+    captcha_provider?: string | null,
+    can_be_indexed?: boolean | null,
+    seo_meta?: {
+    } | null | null,
+    database_fields_update?: any[] | null | null,
+    properties?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      help?: string | null,
+      hidden?: boolean | null,
+      required?: boolean | null,
+      placeholder?: string | null,
+      width?: string | null
+    }[] | null
+  } | null,
+  users_first_form?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Integration Events
+
+### list
+
+`integrationEvents.list`
+
+List recent attempts and retry eligibility for the specified form integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.integrationEvents.list({ form: 123, integrationid: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `number` | Yes | — |
+| `integrationid` | `number` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  date?: string | null,
+  status?: string | null,
+  tracking_id?: string | null | null,
+  email_tracking?: boolean | null,
+  legacy_email?: boolean | null,
+  updated_at?: string | null | null,
+  can_retry?: boolean | null,
+  retry_unavailable_reason?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### retry
+
+`integrationEvents.retry`
+
+Retry an eligible failed delivery, sending its submission to the integration destination again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.integrationEvents.retry({ form: 123, integrationid: 456, event: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `number` | Yes | — |
+| `integrationid` | `number` | Yes | — |
+| `event` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  type?: string | null,
+  message?: string | null,
+  event?: {
+    id?: number | null,
+    date?: string | null,
+    status?: string | null,
+    tracking_id?: string | null | null,
+    email_tracking?: boolean | null,
+    legacy_email?: boolean | null,
+    updated_at?: string | null | null,
+    can_retry?: boolean | null,
+    retry_unavailable_reason?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Integrations
+
+### createWebhook
+
+`integrations.createWebhook`
+
+Register a destination for form submissions. The signing secret and optional custom headers come from the account’s stored form configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.integrations.createWebhook({
+	form: 123,
+	integration_id: 'webhook',
+	status: 'active',
+	data: { webhook_url: 'https://example.com/opnform-hook' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `number` | Yes | — |
+| `integration_id` | `webhook \| make` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `data` | `object` | Yes | — |
+| `logic` | `Record<string, JsonValue>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webhook_url: string,
+  provider_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null,
+  form_integration?: {
+    id?: number | null,
+    form_id?: number | null,
+    integration_id?: string | null,
+    status?: string | null,
+    data?: {
+    } | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`integrations.delete`
+
+Delete the integration from the form and stop further deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.integrations.delete({ form: 123, integrationid: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `number` | Yes | — |
+| `integrationid` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`integrations.list`
+
+List integration IDs, types and statuses for a form without returning webhook credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.integrations.list({ form: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `number` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  form_id?: number | null,
+  integration_id?: string | null,
+  status?: string | null,
+  data?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateWebhook
+
+`integrations.updateWebhook`
+
+Replace a webhook’s destination, status and signing settings for future submissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.integrations.updateWebhook({
+	form: 123,
+	integrationid: 456,
+	integration_id: 'webhook',
+	status: 'active',
+	data: { webhook_url: 'https://example.com/opnform-hook' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `number` | Yes | — |
+| `integrationid` | `number` | Yes | — |
+| `integration_id` | `webhook \| make` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `data` | `object` | Yes | — |
+| `logic` | `Record<string, JsonValue>` | No | — |
+| `reactivate` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webhook_url: string,
+  provider_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null,
+  form_integration?: {
+    id?: number | null,
+    form_id?: number | null,
+    integration_id?: string | null,
+    status?: string | null,
+    data?: {
+    } | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Invites
+
+### cancel
+
+`invites.cancel`
+
+Cancel the pending workspace invitation so it can no longer be accepted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.invites.cancel({ workspaceId: '1', inviteId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `inviteId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`invites.list`
+
+List pending and accepted invitations for a workspace where you are an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.invites.list({ workspaceId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  email?: string | null,
+  role?: string | null,
+  status?: string | null,
+  valid_until?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### resend
+
+`invites.resend`
+
+Send another invitation email for a pending workspace invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.invites.resend({ workspaceId: '1', inviteId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `inviteId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Members
+
+### add
+
+`members.add`
+
+Add an existing user or send a workspace invite to the specified email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.members.add({ workspaceId: '1', email: 'new.user@example.com', role: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `role` | `admin \| user \| readonly` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `response` | `any` | No | — |
+
+
+
+---
+
+### leave
+
+`members.leave`
+
+Remove the current user’s membership and access to the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.members.leave({ workspaceId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `response` | `any` | No | — |
+
+
+
+---
+
+### list
+
+`members.list`
+
+List the users who belong to the workspace and their current roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.members.list({ workspaceId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### remove
+
+`members.remove`
+
+Remove the specified member’s access to the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.members.remove({ workspaceId: '1', userId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateRole
+
+`members.updateRole`
+
+Change the workspace access level of the selected member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.members.updateRole({ workspaceId: '1', userId: '42', role: 'readonly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `role` | `admin \| user \| readonly` | Yes | New role for the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `response` | `any` | No | — |
+
+
+
+---
+
+## Submissions
+
+### create
+
+`submissions.create`
+
+Send answers to a public form by slug. A completed submission can trigger the form’s integrations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.submissions.create({
+	slug: 'event-registration',
+	answers: { '5978c25f-0bdb-4df0-beb1-56100aed74a0': 'Alice' },
+	completion_time: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `answers` | `Record<string, JsonValue>` | Yes | — |
+| `completion_time` | `number \| null` | No | — |
+| `tracking_parameters` | `object \| null` | No | Allowlisted campaign attribution. Values are strings with a maximum length of 2,048 characters. |
+| `is_partial` | `boolean` | No | — |
+| `submission_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking_parameters full type">
+
+```text
+{
+  utm_source?: string,
+  utm_medium?: string,
+  utm_campaign?: string,
+  utm_id?: string,
+  utm_term?: string,
+  utm_content?: string,
+  utm_source_platform?: string,
+  utm_creative_format?: string,
+  utm_marketing_tactic?: string,
+  gclid?: string,
+  gbraid?: string,
+  wbraid?: string,
+  dclid?: string,
+  fbclid?: string,
+  ttclid?: string,
+  msclkid?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  type?: string | null,
+  message?: string | null,
+  submission_id?: string | null | null,
+  is_first_submission?: boolean | null,
+  redirect?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`submissions.delete`
+
+Delete an individual form response and the data attached to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.opnform.api.submissions.delete({ id: 99, submission_id: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `submission_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### export
+
+`submissions.export`
+
+Export selected columns of form responses as CSV. Large exports return a job ID for submissions.getExport.
+
+**Risk:** `write`
+
+```ts
+await corsair.opnform.api.submissions.export({
+	id: 99,
+	columns: { created_at: true, 'meta.attribution.utm_source': true },
+	format: 'csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `columns` | `Record<string, boolean>` | Yes | Object mapping field IDs, system columns, or namespaced attribution columns (for example meta.attribution.utm_source) to booleans. |
+| `format` | `csv` | No | — |
+| `submissionIds` | `number[] \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  job_id?: string | null,
+  message?: string | null,
+  is_async?: boolean | null,
+  file?: {
+    contentBase64?: string | null,
+    contentType?: string | null,
+    byteLength?: number | null,
+    filename?: string | null,
+    text?: string | null,
+    fileId?: string | null,
+    contentOmitted?: string | null
+  } | null,
+  downloadError?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`submissions.get`
+
+Fetch one response by form and submission ID. Supply attachment_field to retrieve a submitted file without exposing its signed link.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.submissions.get({ id: 99, submission_id: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `submission_id` | `number` | Yes | — |
+| `attachment_field` | `string` | No | Return the file stored in this form field, without exposing its signed URL. |
+| `attachment_index` | `number` | No | Zero-based attachment in the field. Defaults to the first file. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  form_id?: number | null,
+  completion_time?: number | null | null,
+  data?: {
+  } | null,
+  meta?: {
+    attribution?: {
+      utm_source?: string | null,
+      utm_medium?: string | null,
+      utm_campaign?: string | null,
+      utm_id?: string | null,
+      utm_term?: string | null,
+      utm_content?: string | null,
+      utm_source_platform?: string | null,
+      utm_creative_format?: string | null,
+      utm_marketing_tactic?: string | null,
+      gclid?: string | null,
+      gbraid?: string | null,
+      wbraid?: string | null,
+      dclid?: string | null,
+      fbclid?: string | null,
+      ttclid?: string | null,
+      msclkid?: string | null
+    } | null
+  } | null,
+  file?: {
+    contentBase64?: string | null,
+    contentType?: string | null,
+    byteLength?: number | null,
+    filename?: string | null,
+    text?: string | null,
+    fileId?: string | null,
+    contentOmitted?: string | null
+  } | null,
+  downloadError?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getExport
+
+`submissions.getExport`
+
+Check an asynchronous export and optionally download its completed file as data. The private file URL is kept inside the plugin.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.submissions.getExport({ id: 99, job_id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d', download: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `job_id` | `string` | Yes | Export job identifier |
+| `download` | `boolean` | No | Fetch the completed file in the same call. No private file URL is returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  status?: string | null,
+  progress?: number | null,
+  job_id?: string | null,
+  processed_submissions?: number | null | null,
+  total_submissions?: number | null | null,
+  expires_at?: string | null | null,
+  error_message?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  file?: {
+    contentBase64?: string | null,
+    contentType?: string | null,
+    byteLength?: number | null,
+    filename?: string | null,
+    text?: string | null,
+    fileId?: string | null,
+    contentOmitted?: string | null
+  } | null,
+  downloadError?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`submissions.list`
+
+Page through submissions for a form and optionally filter by search text and completion status.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.submissions.list({
+	id: 99,
+	page: 1,
+	per_page: 10,
+	status: 'completed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | Pagination page number |
+| `per_page` | `number` | No | Number of results per page |
+| `search` | `string` | No | Search term to filter submissions by field values |
+| `status` | `completed \| partial \| all` | No | Filter by submission status |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    id?: number | null,
+    form_id?: number | null,
+    completion_time?: number | null | null,
+    data?: {
+    } | null,
+    meta?: {
+      attribution?: {
+        utm_source?: string | null,
+        utm_medium?: string | null,
+        utm_campaign?: string | null,
+        utm_id?: string | null,
+        utm_term?: string | null,
+        utm_content?: string | null,
+        utm_source_platform?: string | null,
+        utm_creative_format?: string | null,
+        utm_marketing_tactic?: string | null,
+        gclid?: string | null,
+        gbraid?: string | null,
+        wbraid?: string | null,
+        dclid?: string | null,
+        fbclid?: string | null,
+        ttclid?: string | null,
+        msclkid?: string | null
+      } | null
+    } | null,
+    file?: {
+      contentBase64?: string | null,
+      contentType?: string | null,
+      byteLength?: number | null,
+      filename?: string | null,
+      text?: string | null,
+      fileId?: string | null,
+      contentOmitted?: string | null
+    } | null,
+    downloadError?: string | null
+  }[] | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    from?: number | null,
+    last_page?: number | null,
+    per_page?: number | null,
+    to?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`submissions.update`
+
+Update the answers and timing of a submission. Completed updates can send the form’s configured webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opnform.api.submissions.update({
+	id: 99,
+	submission_id: 17,
+	answers: { '5978c25f-0bdb-4df0-beb1-56100aed74a0': 'Alice' },
+	completion_time: 125,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `submission_id` | `number` | Yes | — |
+| `answers` | `Record<string, JsonValue>` | Yes | — |
+| `completion_time` | `number \| null` | No | — |
+| `tracking_parameters` | `object \| null` | No | Allowlisted campaign attribution. Values are strings with a maximum length of 2,048 characters. |
+
+<AccordionGroup>
+<Accordion title="tracking_parameters full type">
+
+```text
+{
+  utm_source?: string,
+  utm_medium?: string,
+  utm_campaign?: string,
+  utm_id?: string,
+  utm_term?: string,
+  utm_content?: string,
+  utm_source_platform?: string,
+  utm_creative_format?: string,
+  utm_marketing_tactic?: string,
+  gclid?: string,
+  gbraid?: string,
+  wbraid?: string,
+  dclid?: string,
+  fbclid?: string,
+  ttclid?: string,
+  msclkid?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null,
+  data?: {
+    id?: number | null,
+    form_id?: number | null,
+    completion_time?: number | null | null,
+    data?: {
+    } | null,
+    meta?: {
+      attribution?: {
+        utm_source?: string | null,
+        utm_medium?: string | null,
+        utm_campaign?: string | null,
+        utm_id?: string | null,
+        utm_term?: string | null,
+        utm_content?: string | null,
+        utm_source_platform?: string | null,
+        utm_creative_format?: string | null,
+        utm_marketing_tactic?: string | null,
+        gclid?: string | null,
+        gbraid?: string | null,
+        wbraid?: string | null,
+        dclid?: string | null,
+        fbclid?: string | null,
+        ttclid?: string | null,
+        msclkid?: string | null
+      } | null
+    } | null,
+    file?: {
+      contentBase64?: string | null,
+      contentType?: string | null,
+      byteLength?: number | null,
+      filename?: string | null,
+      text?: string | null,
+      fileId?: string | null,
+      contentOmitted?: string | null
+    } | null,
+    downloadError?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+Create a named workspace and optionally set its icon.
+
+**Risk:** `write`
+
+```ts
+await corsair.opnform.api.workspaces.create({ name: 'My Marketing Team', emoji: '📋' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `emoji` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null,
+  workspace_id?: number | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    icon?: string | null,
+    settings?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`workspaces.delete`
+
+Permanently delete a workspace, including its forms and their submissions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.opnform.api.workspaces.delete({ workspaceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `response` | `any` | No | — |
+
+
+
+---
+
+### list
+
+`workspaces.list`
+
+List the workspaces accessible to the personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.opnform.api.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: number | null,
+  name?: string | null,
+  icon?: string | null,
+  settings?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`workspaces.update`
+
+Set the workspace name and icon. Omitting the emoji clears the existing icon.
+
+**Risk:** `write`
+
+```ts
+await corsair.opnform.api.workspaces.update({ workspaceId: 1, name: 'My Marketing Team', emoji: '📋' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `emoji` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  message?: string | null,
+  workspace_id?: number | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    icon?: string | null,
+    settings?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

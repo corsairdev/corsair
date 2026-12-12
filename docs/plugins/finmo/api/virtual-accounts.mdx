@@ -1,0 +1,507 @@
+---
+title: "Finmo API: Virtual Accounts"
+sidebarTitle: "Virtual Accounts"
+description: "Finmo API reference for Virtual Accounts: 5 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`virtualAccounts.create`
+
+Create a Virtual Account for an existing customer. Virtual Account is a Bank account number issued to a Finmo Wallet. The Virtual account can receive funds from any bank using the bank’s own tools. Merchants who wish to enable the Virtual Account creation should contact the Finmo support team at support@finmo.net, and we will review your request promptly. Please ensure to use your registered email and include your organization ID in the email. Virtual accounts can be classified into two types: 1. Static VA: As the name suggests, Static VAs are fixed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.virtualAccounts.create({
+	currency: 'AUD',
+	payin_method_name: 'au_bank_npp',
+	customer_id: 'customer_cca213f34f4949d89e059fb4ec8318ac',
+	credit_wallet_id: 'wallet123',
+	fees_wallet_id: 'wallet234',
+	description: 'description',
+	organization_reference_id: 'org123',
+	webhook_url: 'https://finmo.net',
+	metadata: { 'any-custom-ref': 'INV_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | Yes | VA currency |
+| `customer_id` | `string` | No | Customer reference (customer_*) |
+| `scope` | `CUSTOMER \| MASTER` | No | Scope of the VA, can be "CUSTOMER" or "MASTER" |
+| `credit_wallet_id` | `string` | No | **Conditionally required:** Either credit_wallet_id or credit_wallet_category should be present. Wallet ID is needed when a customer is linked to more than one wallet. If you pass a customer_id and its linked to a customer wallet, all funds are deposited there. But if the customer_id is linked to your Organization Payin wallet then you don't need to provide it here. However if you pass both the Customer_id and the wallet_id and both of them are not linked then the API would give an error. If you pass a customer wallet only and nothing in customer_id, API will still work. |
+| `credit_wallet_category` | `PAYIN \| PAYOUT \| FEES \| GENERAL` | No | **Conditionally required:** Either credit_wallet_id or credit_wallet_category should be present Credit Wallet Category. Category can be "PAYIN", "PAYOUT", "FEES", "GENERAL". |
+| `fees_wallet_id` | `string` | No | Fees Wallet ID |
+| `description` | `string` | No | VA reference or description can be passed |
+| `payin_method_name` | `string` | Yes | Payment method name. If you pass a Payin Method here that does not support the currency you passed, the API will fail |
+| `payin_method_param` | `object` | No | Provide the params required by the Payin method |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `webhook_url` | `string` | No | — |
+| `metadata` | `object` | No | Custom Data |
+
+<AccordionGroup>
+<Accordion title="payin_method_param full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  any-custom-ref?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: number | null,
+  fees_without_tax?: number | null,
+  is_active?: boolean | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_deleted?: boolean | null,
+  is_expired?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  scope?: string | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`virtualAccounts.delete`
+
+Delete a virtual account using Virtual Account reference ID (```va_*```). However, the ability to delete a virtual account depends on the underlying Payin method used to create it. If the Payin method's attribute ```is_cancellable = false```, the virtual account cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.virtualAccounts.delete({ virtual_account_id: 'va_7d642e0ea008471cb368873418d7e0c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_account_id` | `string` | Yes | Virtual Account Reference (va_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  expire_at?: string | null | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: number | null,
+  fees_without_tax?: number | null,
+  is_active?: boolean | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_deleted?: boolean | null,
+  is_expired?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  scope?: string | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`virtualAccounts.get`
+
+Retrieve the details of a virtual account by using virtual account reference ID (```va_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.virtualAccounts.get({ virtual_account_id: 'va_2651e79c66fe4622bfd35cb5a277f365' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_account_id` | `string` | Yes | Virtual Account Reference (va_*) |
+| `include_deleted` | `boolean` | No | Include deleted virtual account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null | null,
+  expired_at?: string | null | null,
+  fees_without_tax?: number | null,
+  fees_including_tax?: number | null,
+  fees_currency?: string | null,
+  is_active?: boolean | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_deleted?: boolean | null,
+  is_expired?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    client_reference?: string | null,
+    customer-name?: string | null,
+    order-id?: string | null | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_wallet_id?: string | null,
+  scope?: string | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`virtualAccounts.list`
+
+Retrieve a list of all the Virtual Accounts created for a customer. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.virtualAccounts.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | List VA for a specific Customer |
+| `include_deleted` | `boolean` | No | Include deleted virtual accounts |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_metadata` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_metadata full type">
+
+```text
+{
+  current_page_count?: number | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    self?: string | null
+  } | null,
+  max_per_page?: number | null,
+  page?: number | null,
+  page_count?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  deleted_at?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null | null,
+  expired_at?: string | null | null,
+  fees_without_tax?: number | null,
+  fees_including_tax?: number | null | string | null | any | null | null,
+  fees_currency?: string | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  is_expired?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    client_reference?: string | null,
+    customer-name?: string | null,
+    order-id?: string | null | null
+  } | null,
+  org_id?: string | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_wallet_id?: string | null,
+  scope?: string | null,
+  tax_on_fees?: number | null | string | null | any | null | null,
+  transaction_id?: string | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null,
+  webhook_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulatePayin
+
+`virtualAccounts.simulatePayin`
+
+Use this method in the sandbox to simulate a deposit to a virtual account that was issued to a customer. This method is relevant only for testing in the sandbox. The currency of the transfer must be supported by the specific virtual account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.virtualAccounts.simulatePayin({ amount: 1000, currency: 'AUD', virtual_account_id: 'va_65f40fe11ac3434f9d23227453361c5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_account_id` | `string` | Yes | Virtual Account Reference (va_*) |
+| `amount` | `number` | Yes | Funding amount. The number of decimal place will be different for each currency according to ISO 4217 |
+| `currency` | `string` | Yes | VA currency [ISO 4217 format] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  expire_at?: string | null | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_completely_refunded?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_paid?: boolean | null,
+  is_partially_paid?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_refund_initiated?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  paid_amount?: number | null,
+  paid_at?: string | null,
+  paid_currency?: string | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_id?: string | null,
+  payin_method_category?: string | null,
+  payin_method_description?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: string | null | null,
+  payin_type?: string | null,
+  redirect_url?: string | null | null,
+  refund_amount_completed?: string | null | null,
+  refund_amount_requested?: string | null | null,
+  refund_currency_completed?: string | null | null,
+  refund_currency_requested?: string | null | null,
+  refund_status?: string | null | null,
+  sender_party_detail?: {
+    account_number?: string | null,
+    bsb_number?: string | null,
+    holder_first_name?: string | null
+  } | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

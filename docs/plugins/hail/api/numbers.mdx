@@ -1,0 +1,566 @@
+---
+title: "Hail API: Numbers"
+sidebarTitle: "Numbers"
+description: "Hail API reference for Numbers: 10 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acquire
+
+`numbers.acquire`
+
+Buy a dedicated phone number for the caller's organization. This purchases a real number at the carrier and starts a recurring monthly fee immediately — it is not a reservation. quote_id is required: request live offers from POST /numbers/quotes first, then buy one. The number is usable for voice, SMS, or both, as the quote lists. A number that needs verification is bought with one of your approved verifications. With one, it is used. With more than one (several people or companies), pass verification_id: the id of one of the quote's verifications, which carry the person's or company's name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.numbers.acquire({ quote_id: '31559560-5f99-404d-86c3-e66399e5d83f', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string \| null` | No | — |
+| `quote_id` | `string` | Yes | Unexpired organization-bound quote from POST /numbers/quotes. Required: without it the request is a 422; get a quote first. |
+| `provider` | `string \| null` | No | Deprecated and ignored. Hail buys the quoted number from the carrier it picked. |
+| `country_code` | `string` | Yes | ISO alpha-2 country code to acquire a number in (e.g. 'US'). Case-insensitive. |
+| `number_type` | `local \| mobile \| toll_free \| national` | No | Kind of number to acquire: 'local', 'mobile', 'toll_free', or 'national'. |
+| `expected_total_cents` | `number \| null` | No | The total the caller expects to pay now: the quoted monthly price plus the setup price, in cents. When set, the order is refused with 409 if the quoted total differs. |
+| `subject_type` | `person \| business \| null` | No | Buy with an approved verification of this kind only: 'person' (you) or 'business' (your company). With `verification_id` it must match that verification. Ignored when the number needs no verification. |
+| `verification_id` | `string \| null` | No | Hail id of the approved verification to buy with, from the quote's `verifications`. Needed when you have more than one approved verification for this number (422 without it); with one it is used. 422 when it is not one of your approved verifications for this number. Ignored when the number needs no verification. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  e164?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  provisioning_state?: string | null,
+  source?: string | null,
+  sip_connection_id?: string | null | null,
+  is_dedicated?: boolean | null,
+  voice_agent_id?: string | null | null,
+  sms_agent_id?: string | null | null,
+  inbound_registered?: boolean | null,
+  subject_type?: string | null | null,
+  verification_id?: string | null | null,
+  subject_name?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enableSms
+
+`numbers.enableSms`
+
+Set up a dedicated number for SMS at its carrier. Hail does this itself when an sms-capable number becomes active and when a texts agent is assigned, so this call is only needed to repair a number whose setup failed, or an older one whose service lacks the inbound text settings. Idempotent — an already-enabled number gets those settings set again and returns its current state. A US long code is also put on the org's approved US SMS registration. Fails with 422 for a released number or one that lacks sms capability.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.numbers.enableSms({ number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  e164?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  provisioning_state?: string | null,
+  source?: string | null,
+  sip_connection_id?: string | null | null,
+  is_dedicated?: boolean | null,
+  voice_agent_id?: string | null | null,
+  sms_agent_id?: string | null | null,
+  inbound_registered?: boolean | null,
+  subject_type?: string | null | null,
+  verification_id?: string | null | null,
+  subject_name?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findPlaces
+
+`numbers.findPlaces`
+
+Places that match what a person typed and have local numbers in stock. Turns a city, a nickname (NYC) or a part of a city (Brooklyn) into up to 5 places, best match first, each with a local number that has capabilities (default voice and SMS) in stock now. Only local numbers belong to a city. Send a place's city and region to POST /numbers/quotes with number_type: local and the same capabilities. When the place lookup names the city a part of a city belongs to, the place comes back with that city (city "New York" for Brooklyn), and label still names the part. In the US and Canada a place has a region when its numbers name one. When none of the matching places has stock, the text as typed is checked as an exact city name too, since a carrier can list a city under another spelling. No match is an empty places list, not an error. incomplete: true means the place lookup or a carrier did not answer, so the list may be short: try again in a moment. Answers are kept for 10 minutes. Too many searches in a short time return 429: wait a moment, then try again.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.numbers.findPlaces({ country_code: 'US', query: 'San Francisco' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | ISO alpha-2 country code, such as US. Case-insensitive. |
+| `query` | `string` | Yes | What the person typed, 2 to 64 characters: a city, a nickname such as NYC, or a part of a city such as Brooklyn. |
+| `capabilities` | `(voice \| sms)[]` | No | Channels the number must support: voice, sms, or both (repeat the parameter). Default both. Send the same capabilities to POST /numbers/quotes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  places?: {
+    city?: string | null,
+    region?: string | null | null,
+    label?: string | null
+  }[] | null,
+  incomplete?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`numbers.get`
+
+Fetch one dedicated number by id, including its capabilities and state. Org-scoped: returns 404 for a number belonging to a different organization. Read-only: a pending order is advanced by the background reconciler, never by this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.numbers.get({ number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  e164?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  provisioning_state?: string | null,
+  source?: string | null,
+  sip_connection_id?: string | null | null,
+  is_dedicated?: boolean | null,
+  voice_agent_id?: string | null | null,
+  sms_agent_id?: string | null | null,
+  inbound_registered?: boolean | null,
+  subject_type?: string | null | null,
+  verification_id?: string | null | null,
+  subject_name?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`numbers.list`
+
+List dedicated numbers owned by the caller's organization. Cursor-paginated, newest first. Only org-owned numbers are listed — shared pool numbers used for outbound calls never appear here. Failed orders that were dismissed (DELETE) are not listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    e164?: string | null,
+    country_code?: string | null,
+    number_type?: string | null,
+    capabilities?: string[] | null,
+    provisioning_state?: string | null,
+    source?: string | null,
+    sip_connection_id?: string | null | null,
+    is_dedicated?: boolean | null,
+    voice_agent_id?: string | null | null,
+    sms_agent_id?: string | null | null,
+    inbound_registered?: boolean | null,
+    subject_type?: string | null | null,
+    verification_id?: string | null | null,
+    subject_name?: string | null | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOptions
+
+`numbers.listOptions`
+
+The number types sold in a country, one row each. For a person and for a business it gives the best option: price, capabilities, the papers needed, and whether this organization already has them verified. Reads the bundled catalog and your verifications. It calls no carrier, so prices are catalog prices and the live quote may differ slightly.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.numbers.listOptions({ country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | ISO alpha-2 country code, such as CH. |
+| `capabilities` | `(voice \| sms)[] \| null` | No | Optional. Keep only options that do all these jobs, priced and listed for these jobs only, the same as /numbers/quotes. Without it, options are priced for every job they do, and each number type shows its best option in this order: buy now before order by hand, then ready now, then options that do every job the type offers (even when a number that does fewer jobs costs less), then lower price, then fewer papers. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  country_code?: string | null,
+  needs_paperwork?: boolean | null,
+  types?: {
+    number_type?: string | null,
+    for?: Record<string, {
+      allowed?: boolean | null,
+      reason?: string | null | null,
+      how?: string | null,
+      monthly_cents?: number | null,
+      setup_cents?: number | null,
+      capabilities?: string[] | null,
+      paperwork?: {
+        key?: string | null,
+        label?: string | null
+      }[] | null,
+      paperwork_known?: boolean | null,
+      status?: string | null,
+      verification?: {
+        id?: string | null,
+        subject_type?: string | null,
+        subject_name?: string | null | null,
+        state?: string | null
+      } | null | null,
+      more_options?: number | null
+    }> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRegions
+
+`numbers.listRegions`
+
+US states and Canadian provinces for the region field of POST /numbers/quotes. In the US and Canada a city search needs one: city names repeat across states.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.numbers.listRegions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  regions?: {
+    country_code?: string | null,
+    code?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## quote
+
+`numbers.quote`
+
+Compare live, org-specific offers. Prices include setup + monthly rent. Recommends a ready offer with the lowest monthly rent, then setup cost. Blocked offers sort by verification effort. SMS capability does not waive messaging registration requirements. provider is ignored: Hail compares every carrier. A US or Canada toll_free search that asks for sms returns only carriers whose toll-free numbers Hail can register for texting. A number support orders by hand comes back as an offer with by_request: true and no e164, after the offers you can buy. It is never recommended and POST /numbers refuses it: ask support. Its quote_id works for GET /verifications/requirements and POST /verifications. Only without area_code, city, contains, ends_with and e164. Search by digits with contains (such as 777) or ends_with (such as 2026): every offer has those digits after the country code. A search (digits, area_code, city or one number_type) returns a longer list than a plain look. No match is an empty offers list, not an error. Send e164 to quote one exact number again, for example after its quote expired, with the same capabilities and number_type as before. The answer holds its offer while it is still free, or no offers once it is no longer available. Each offer lists subject_types (who may verify for it: a person, a business, or both) and the verifications you can buy it with, each with the name of its person or company (subject_name), approved first: yours of an accepted subject type that are under review, and the approved ones the carrier still accepts for this offer. Pass an approved one's id as verification_id to POST /numbers. An offer that needs verification is ready when one of them is approved. Send subject_type (person or business) to get offers for that subject only: offers that do not accept it are left out, the rest come best first in the same order as GET /numbers/options, and each lists the paperwork that subject must give. Without it, nothing changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.numbers.quote({
+	country_code: 'US',
+	capabilities: ['voice'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | ISO alpha-2 country code to search. Case-insensitive. |
+| `number_type` | `local \| mobile \| toll_free \| national \| null` | No | Restrict number type; omit to compare all supported types. |
+| `capabilities` | `(voice \| sms)[]` | Yes | Required channels; every returned offer must support all requested capabilities. |
+| `provider` | `string \| null` | No | Deprecated and ignored. Hail compares every carrier by readiness, remaining verification effort, and rental and setup costs. |
+| `area_code` | `string \| null` | No | Area code or first digits of the number, as dialed inside the country: 020 or 20 (London), 480 (Arizona). Any country; every returned offer starts with these digits. |
+| `city` | `string \| null` | No | City name as the carriers list it, such as London or Phoenix. Each offer's locality and region tell same-named cities apart. For what a person typed (a nickname like NYC, a borough), GET /numbers/places first and send a place's city and region. |
+| `region` | `string \| null` | No | Optional, with city: a US state or Canadian province code, such as AZ. GET /numbers/regions lists the codes. |
+| `e164` | `string \| null` | No | One exact number to quote again, E.164 format, such as a number from an earlier quote that has expired. It must be a number of country_code. Send the same capabilities and number_type as the first quote, and no area_code, city, contains or ends_with. The answer holds that number's offer while it is still free, or no offers once it is no longer available. |
+| `contains` | `string \| null` | No | 2 to 10 digits the number has anywhere after the country code, such as 777. Works with city, and in the US and Canada with a 3-digit area_code. Send contains or ends_with, not both. |
+| `ends_with` | `string \| null` | No | 2 to 10 digits the number ends with, such as 2026. Works with city, and in the US and Canada with a 3-digit area_code. Send contains or ends_with, not both. |
+| `subject_type` | `person \| business \| null` | No | Who the number is for: 'person' (you) or 'business' (your company). Offers that do not accept that subject are left out, the rest are ranked for it, and each offer lists its `paperwork`. Omit to get every offer as before. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  offers?: {
+    e164?: string | null | null,
+    country_code?: string | null,
+    number_type?: string | null,
+    capabilities?: string[] | null,
+    monthly_cents?: number | null,
+    setup_cents?: number | null,
+    currency?: string | null,
+    readiness?: string | null,
+    regulatory_friction?: string | null,
+    requirements?: string[] | null,
+    locality?: string | null | null,
+    region?: string | null | null,
+    quote_id?: string | null | null,
+    subject_types?: string[] | null,
+    verifications?: {
+      id?: string | null,
+      state?: string | null,
+      subject_type?: string | null,
+      subject_name?: string | null | null,
+      held_cents?: number | null
+    }[] | null,
+    verification?: {
+      id?: string | null,
+      state?: string | null,
+      subject_type?: string | null,
+      subject_name?: string | null | null,
+      held_cents?: number | null
+    } | null | null,
+    by_request?: boolean | null,
+    paperwork?: {
+      key?: string | null,
+      label?: string | null
+    }[] | null | null
+  }[] | null,
+  recommended_quote_id?: string | null | null,
+  incomplete?: boolean | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## release
+
+`numbers.release`
+
+Release a dedicated number. The monthly fee stops accruing after the release month; months already accrued stay owed (the rater bills late, never forgives). A number that answered calls is taken off the inbound trunk first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.numbers.release({ number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`numbers.update`
+
+Choose which agent answers this number. Setting voice_agent_id saves the call flow "the agent answers" and registers the number for inbound calls; null deletes the call flow and unregisters the number. A number whose call flow is anything other than one agent answering gets 409 (unless voice_agent_id is the value the number already shows, which changes nothing): change it with PUT /numbers/&#123;number_id&#125;/call-flow. sms_agent_id needs the sms capability and sets the number up for SMS at the carrier if that has not happened yet. A field left out keeps its value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.numbers.update({ voice_agent_id: '31559560-5f99-404d-86c3-e66399e5d83f', number_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+| `voice_agent_id` | `string \| null` | No | Agent that answers calls to this number. Setting it saves the call flow where this agent answers and registers the number for inbound calls; null deletes the call flow and unregisters it. Refused with 409 when the number's call flow is anything else, unless it is the value the number already shows. The number needs the voice capability. |
+| `sms_agent_id` | `string \| null` | No | Agent that answers texts to this number. The number needs the sms capability. Null: texts only reach your webhooks. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  e164?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  provisioning_state?: string | null,
+  source?: string | null,
+  sip_connection_id?: string | null | null,
+  is_dedicated?: boolean | null,
+  voice_agent_id?: string | null | null,
+  sms_agent_id?: string | null | null,
+  inbound_registered?: boolean | null,
+  subject_type?: string | null | null,
+  verification_id?: string | null | null,
+  subject_name?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

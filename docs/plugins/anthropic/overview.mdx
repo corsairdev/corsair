@@ -1,0 +1,122 @@
+---
+title: "Anthropic plugin"
+sidebarTitle: "Overview"
+description: "Generate Claude messages, count input tokens, discover models, manage Message Batches, and work with Claude Files."
+---
+
+Use **Anthropic** through Corsair: one client, typed API calls.
+
+Create a Developer API key in the Claude Console. To discover model IDs available to your key, call `models.list` and pass an ID to message creation, token counting, or batch creation. The adapter uses the 2026-10-21 Claude API. For organization administration, see [Anthropic Admin](/plugins/anthropicadministrator).
+Configure `workspaceId` for the default tenant when your key can select a workspace. Store `workspace_id` on an individual Corsair account to set its workspace.
+
+**What you get:**
+
+- 15 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/anthropic better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/anthropic better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/anthropic better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/anthropic better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { anthropic } from '@corsair-dev/anthropic';
+
+export const corsair = createCorsair({
+	plugins: [
+		anthropic(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `anthropic({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'anthropic',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List available Claude models**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.anthropic.api.models.list({ limit: 20 });
+```
+
+
+**Generate a Claude response**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.anthropic.api.messages.create({
+	model: 'claude-opus-5-5',
+	max_tokens: 1024,
+	messages: [{ role: 'user', content: 'Hello, world' }],
+});
+```
+
+
+See the full list on the [API](/plugins/anthropic/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/anthropic/api">
+    Every `anthropic.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

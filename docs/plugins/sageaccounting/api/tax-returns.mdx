@@ -1,0 +1,175 @@
+---
+title: "Sage Accounting API: Tax Returns"
+sidebarTitle: "Tax Returns"
+description: "Sage Accounting API reference for Tax Returns: 3 `sageaccounting.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Accounting API reference](/plugins/sageaccounting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`taxReturns.get`
+
+Returns a Tax Return in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.taxReturns.get({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Tax Return Key. |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Tax Return (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | Display text for the item, includes the period the tax return covers. |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `tax_return_number` | `string \| null` | No | The tax return number. |
+| `period_start_date` | `string \| null` | No | The tax return from date. This is the start date of the period the tax return covers. |
+| `period_end_date` | `string \| null` | No | The tax return to date. This is the end date of the period the tax return covers. |
+| `total_amount` | `number \| null` | No | The tax return total amount. |
+| `paid` | `boolean \| null` | No | The tax return paid status. |
+| `status` | `object \| null` | No | — |
+| `tax_return_type` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tax_return_type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxReturns.list`
+
+Returns all Tax Returns in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.taxReturns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_period_start_date` | `string` | No | Use this to filter tax returns by the tax return period start date |
+| `to_period_start_date` | `string` | No | Use this to filter tax returns by the tax return period start date |
+| `updated_or_created_since` | `string` | No | Use this to limit the response to Tax Returns changed since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Inclusive of the passed timestamp. |
+| `items_per_page` | `number` | No | Returns the given number of Tax Returns per request. |
+| `page` | `number` | No | Go to specific page of Tax Returns |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Tax Returns (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tax_return_number?: string | null,
+  period_start_date?: string | null,
+  period_end_date?: string | null,
+  total_amount?: number | null,
+  paid?: boolean | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tax_return_type?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## requestObligationPeriods
+
+`taxReturns.requestObligationPeriods`
+
+Returns a Tax Return of the Obligation Period in the connected Sage business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.taxReturns.requestObligationPeriods({ idempotencyKey: '0014d7b9-618c-40aa-9930-3403e0b425be' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | Require idempotency key to be passed in the request header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  due_date?: string | null,
+  received_date?: string | null,
+  hmrc_status?: string | null,
+  period_key?: string | null,
+  status?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
