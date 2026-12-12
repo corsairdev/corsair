@@ -56,17 +56,29 @@ test('an explicitly selected account never borrows the factory token', async () 
 });
 
 it('rejects selected accounts without storage and contexts without a selection flag', async () => {
-	const provider = bluebeam({key: 'factory-token'});
+	const provider = bluebeam({ authType: 'oauth_2', key: 'factory-token' });
 	const build = jest.spyOn(provider, 'keyBuilder');
-	const client = createCorsair({plugins:[provider], multiAccount:true,multiTenancy:true});
-	const selected = client.withTenant('default', { accounts: {bluebeam: 'secondary'}, connectLinks:false }).bluebeam;
-	const fetcher = jest.spyOn(globalThis,'fetch').mockResolvedValue(Response.json({}));
-	await expect(selected.api.projects.list({limit:1})).rejects.toBeInstanceOf(AuthMissingError);
+	const client = createCorsair({
+		plugins: [provider],
+		multiAccount: true,
+		multiTenancy: true,
+	});
+	const selected = client.withTenant('default', {
+		accounts: { bluebeam: 'secondary' },
+		connectLinks: false,
+	}).bluebeam;
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({}));
+	await expect(selected.api.projects.list({ limit: 1 })).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
 	expect(fetcher).not.toHaveBeenCalled();
 	const context = build.mock.calls[0]?.[0];
 	if (!context) throw new Error('Missing selection context');
-	const legacy = {...context};
-	delete legacy.hasExplicitAccount;
-	await expect(provider.keyBuilder!(legacy, 'endpoint')).rejects.toBeInstanceOf(AuthMissingError);
-
+	const { hasExplicitAccount, ...legacy } = context;
+	expect(hasExplicitAccount).toBe(true);
+	await expect(provider.keyBuilder!(legacy, 'endpoint')).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
 });

@@ -153,13 +153,11 @@ export function bluebeam<const T extends BluebeamPluginOptions>(
 				});
 			}
 			if (saved) return saved;
-			// Older SDKs cannot distinguish an explicit account from an unscoped
-			// database call. A factory token is safe only for standalone use there.
-			const unscoped =
-				'hasExplicitAccount' in ctx
-					? ctx.hasExplicitAccount === false
-					: !ctx.keys && !('database' in ctx && ctx.database);
-			if (unscoped && (ctx.tenantId ?? 'default') === 'default' && options.key)
+			if (
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				options.key
+			)
 				return options.key;
 			throw new AuthMissingError('bluebeam', 'oauth_2');
 		},
