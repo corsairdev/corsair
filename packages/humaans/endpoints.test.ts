@@ -349,11 +349,11 @@ it('redacts a clipped employee note in provider diagnostics', async () => {
 	).rejects.toThrow('Review note: [REDACTED]');
 });
 
-it('redacts echoed credentials in nested response data', async () => {
-	reply(200, { data: [{ name: `Document ${KEY}` }] });
+it('strips nested credential fields and preserves opaque JSON identifiers', async () => {
+	reply(200, { data: [{ id: KEY, name: 'Synthetic document', api_key: KEY }] });
 	await expect(
 		humaansEndpointsNested.documents.list(ctx(), {}),
-	).resolves.toMatchObject({
-		data: [{ name: 'Document [REDACTED]' }],
+	).resolves.toEqual({
+		data: [{ id: KEY, name: 'Synthetic document' }],
 	});
 });

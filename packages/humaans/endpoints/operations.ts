@@ -153,7 +153,7 @@ export function createHumaansOperation<Id extends HumaansOperationId>(
 		}
 
 		const reply = await makeHumaansRequest(ctx.key, id, request);
-		const result = safeOutput(reply.body, ctx.key);
+		const result = safeOutput(reply.body);
 		const hint =
 			operation.method === 'GET' ? '' : ' The write may already have applied.';
 		if (result === undefined)
