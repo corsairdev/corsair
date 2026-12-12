@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import cases from './fixtures.json';
 import { apiframe, apiframeEndpointSchemas } from './index';
@@ -298,4 +299,45 @@ it('keeps sanitized validation paths and private prompt echoes out of errors', a
 			'nanoBananaParams.prompt: Unsupported text: [REDACTED]',
 		),
 	});
+});
+
+jest.mock('corsair/http', () => {
+	const http =
+		jest.requireActual<typeof import('corsair/http')>('corsair/http');
+	return { ...http, resolveFileInput: jest.fn(http.resolveFileInput) };
+});
+
+it('preserves ordinary media links and downloads signed media without exposing its URL', async () => {
+	const signedUrl =
+		'https://cdn2.apiframe.ai/images/private.png?signature=mock-only';
+	const publicUrl = 'https://cdn2.apiframe.ai/images/212-555-0123.png';
+	const body = {
+		id: jobId,
+		status: 'COMPLETED',
+		result: { images: [signedUrl, publicUrl] },
+	};
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json(body))
+		.mockResolvedValueOnce(Response.json(body));
+	const bytes = Uint8Array.from([137, 80, 78, 71]);
+	jest.mocked(resolveFileInput).mockResolvedValueOnce({
+		bytes,
+		contentType: 'image/png',
+		filename: 'image.png',
+		file: new File([bytes], 'image.png'),
+	});
+	await expect(api().jobs.get({ id: jobId })).resolves.toMatchObject({
+		result: { images: [null, publicUrl] },
+	});
+	await expect(
+		api().jobs.download({ id: jobId, resultPath: ['images', 0] }),
+	).resolves.toMatchObject({
+		contentType: 'image/png',
+		contentBase64: 'iVBORw==',
+	});
+	expect(resolveFileInput).toHaveBeenCalledWith(
+		{ url: signedUrl },
+		{ maxBytes: 50 * 1024 * 1024 },
+	);
 });

@@ -50,3 +50,5 @@ Full docs, types, and examples: https://docs.corsair.dev/plugins/apiframe
 ## License
 
 Apache-2.0
+
+Use `jobs.download` with a completed job ID and the path within `result` to download CDN media, for example `resultPath: ['images', 0]`. Protected job result links appear as null in JSON responses.

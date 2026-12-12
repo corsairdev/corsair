@@ -87,6 +87,8 @@ function event<T extends string>(name: T) {
 				cleanVendorOutput(
 					req.hubVerified ? req.payload : parse(req.rawBody),
 					candidate.success ? [candidate.data.key] : [],
+					'',
+					true,
 				),
 			);
 			if (!data.success)

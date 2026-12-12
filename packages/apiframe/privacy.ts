@@ -105,25 +105,48 @@ export function errorRedactor(
 	};
 }
 
+export function providerMediaUrl(value: unknown): string | undefined {
+	if (typeof value !== 'string') return;
+	try {
+		const url = new URL(value);
+		if (
+			url.protocol === 'https:' &&
+			/^cdn[0-9]*\.apiframe\.ai$/.test(url.hostname) &&
+			!url.username &&
+			!url.password
+		)
+			return value;
+	} catch {
+		return;
+	}
+}
+
 export function cleanVendorOutput(
 	value: unknown,
 	credentials: readonly string[],
 	field = '',
+	jobMedia = false,
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanVendorOutput(item, credentials, field));
+		return value.map((item) =>
+			cleanVendorOutput(item, credentials, field, jobMedia),
+		);
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
 				.filter(([key]) => !secretField.test(key))
-				.map(([key, item]) => [key, cleanVendorOutput(item, credentials, key)]),
+				.map(([key, item]) => [
+					key,
+					cleanVendorOutput(item, credentials, key, jobMedia),
+				]),
 		);
 	}
 	if (typeof value === 'number' && credentials.includes(String(value)))
 		return '[REDACTED]';
 	if (typeof value !== 'string') return value;
+	const isMedia = jobMedia && providerMediaUrl(value);
 	let clean = maskUrlSecrets(value).replace(keyPattern, '[REDACTED]');
-	if (!/^(?:uuid|task_id|request_id|id)$/.test(field)) {
+	if (!isMedia && !/^(?:uuid|task_id|request_id|id)$/.test(field)) {
 		clean = clean.replace(email, '[REDACTED]').replace(phone, '[REDACTED]');
 	}
 	for (const credential of credentials) {
@@ -134,7 +157,7 @@ export function cleanVendorOutput(
 			'[REDACTED]',
 		);
 	}
-	return clean;
+	return isMedia && clean !== value ? null : clean;
 }
 
 function maskUrlSecrets(value: string) {

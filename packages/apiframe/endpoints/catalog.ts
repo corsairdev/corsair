@@ -1,6 +1,6 @@
 // Wire routes and schemas from the vendor API reference.
 import type { RequiredPluginEndpointSchemas } from 'corsair/core';
-import { FileInputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { define } from './define';
 
@@ -84,6 +84,19 @@ const operations = {
 				'include_models',
 			],
 		},
+	),
+	'jobs.download': define(
+		'GET',
+		'/jobs/{id}',
+		{
+			id: z.uuid(),
+			resultPath: z
+				.array(z.union([z.string().min(1), z.int().nonnegative()]))
+				.min(1)
+				.max(8),
+		},
+		FileOutputSchema,
+		{ download: true },
 	),
 	'jobs.get': define(
 		'GET',
@@ -3385,6 +3398,7 @@ export const endpoints = {
 	jobs: {
 		list: operations['jobs.list'].endpoint,
 		get: operations['jobs.get'].endpoint,
+		download: operations['jobs.download'].endpoint,
 	},
 	images: {
 		generate: operations['images.generate'].endpoint,
@@ -3429,6 +3443,10 @@ export const endpointSchemas = {
 	'jobs.list': {
 		input: operations['jobs.list'].input,
 		output: operations['jobs.list'].output,
+	},
+	'jobs.download': {
+		input: operations['jobs.download'].input,
+		output: operations['jobs.download'].output,
 	},
 	'jobs.get': {
 		input: operations['jobs.get'].input,
@@ -3520,6 +3538,11 @@ export const meta = {
 	'jobs.list': {
 		riskLevel: 'read',
 		description: 'List jobs and return a cursor for the next page.',
+	},
+	'jobs.download': {
+		riskLevel: 'read',
+		description:
+			'Download an Apiframe CDN file from a completed job result. Pass the path relative to result, such as [images, 0] or [video].',
 	},
 	'jobs.get': {
 		riskLevel: 'read',

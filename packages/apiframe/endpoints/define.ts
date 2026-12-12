@@ -10,6 +10,7 @@ type Options = {
 	headers?: readonly string[];
 	multipart?: 'upload' | 'training';
 	body?: string;
+	download?: true;
 };
 
 async function multipart(
@@ -101,6 +102,9 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			path: query.size ? `${path}?${query}` : path,
 			body,
 			values,
+			resultPath: options.download
+				? (values.resultPath as (string | number)[])
+				: undefined,
 		});
 		if (answer.bodyUnavailable)
 			return {

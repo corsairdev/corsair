@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { ApiframeContext } from './index';
-import { cleanVendorOutput, errorRedactor } from './privacy';
+import { cleanVendorOutput, errorRedactor, providerMediaUrl } from './privacy';
 
 type Request = {
 	method: 'GET' | 'POST' | 'DELETE';
@@ -10,6 +10,7 @@ type Request = {
 	body: unknown;
 	headers: Headers;
 	values: Record<string, unknown>;
+	resultPath?: readonly (string | number)[];
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -28,6 +29,35 @@ function retryDelay(response: Response, attempt: number) {
 		return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 	}
 	return response.status === 429 ? undefined : 1000 * 2 ** attempt;
+}
+
+async function downloadMedia(
+	data: unknown,
+	path: readonly (string | number)[],
+) {
+	let selected = record(data).result;
+	for (const segment of path) {
+		if (Array.isArray(selected) && typeof segment === 'number')
+			selected = selected[segment];
+		else if (
+			typeof segment === 'string' &&
+			Object.hasOwn(record(selected), segment)
+		)
+			selected = record(selected)[segment];
+		else throw new Error('No Apiframe result media exists at that path.');
+	}
+	const url = providerMediaUrl(selected);
+	if (!url)
+		throw new Error('The Apiframe result path does not contain a media URL.');
+	try {
+		const file = await resolveFileInput(
+			{ url },
+			{ maxBytes: 50 * 1024 * 1024 },
+		);
+		return toFileOutput(file.bytes, file.contentType);
+	} catch {
+		throw new Error('Apiframe could not download the result media.');
+	}
 }
 
 export async function requestApiframe(ctx: ApiframeContext, request: Request) {
@@ -101,8 +131,17 @@ export async function requestApiframe(ctx: ApiframeContext, request: Request) {
 			data = raw;
 		}
 	}
-	if (response.ok && record(data).success !== false)
-		return { status: response.status, value: cleanVendorOutput(data, [key]) };
+	if (response.ok && record(data).success !== false) {
+		const value = request.resultPath
+			? await downloadMedia(data, request.resultPath)
+			: cleanVendorOutput(
+					data,
+					[key],
+					'',
+					/^\/jobs(?:[/?]|$)/.test(request.path),
+				);
+		return { status: response.status, value };
+	}
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
 		typeof v === 'string' || typeof v === 'number'
