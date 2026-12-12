@@ -463,7 +463,7 @@ const operations = {
 		'POST',
 		'/campaigns/edit/{id}.json',
 		{
-			id: z.int(),
+			id: z.union([z.int(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({
 				name: z.string(),
 				status: z.string().optional(),
@@ -720,7 +720,7 @@ const operations = {
 		'POST',
 		'/notes/edit/{noteId}.json',
 		{
-			noteId: z.int(),
+			noteId: z.union([z.int(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({
 				contact_id: z.int(),
 				user_id: z.int().optional(),
@@ -735,7 +735,7 @@ const operations = {
 	'contacts.deleteNote': define(
 		'DELETE',
 		'/notes/delete/{noteId}.json',
-		{ noteId: z.int() },
+		{ noteId: z.union([z.int(), z.string().regex(/^\d+$/)]) },
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
@@ -811,7 +811,9 @@ const operations = {
 			responseData: z
 				.looseObject({
 					status: z.number().nullish(),
-					data: z.looseObject({ id: z.number().nullish() }).nullish(),
+					data: z
+						.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+						.nullish(),
 				})
 				.nullish(),
 		}),
@@ -821,7 +823,7 @@ const operations = {
 		'POST',
 		'/activity/edit/{activityId}.json',
 		{
-			activityId: z.int(),
+			activityId: z.union([z.int(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({
 				contact_id: z.int(),
 				type: z
@@ -853,7 +855,7 @@ const operations = {
 	'contacts.deleteActivity': define(
 		'DELETE',
 		'/activity/delete/{activityId}.json',
-		{ activityId: z.int() },
+		{ activityId: z.union([z.int(), z.string().regex(/^\d+$/)]) },
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
@@ -945,7 +947,9 @@ const operations = {
 			responseData: z
 				.looseObject({
 					status: z.number().nullish(),
-					data: z.looseObject({ id: z.number().nullish() }).nullish(),
+					data: z
+						.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+						.nullish(),
 				})
 				.nullish(),
 		}),
@@ -955,7 +959,7 @@ const operations = {
 		'POST',
 		'/blacklist/edit/{id}.json',
 		{
-			id: z.int(),
+			id: z.union([z.int(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({
 				type: z.enum(['all', 'incoming', 'outgoing']),
 				public_number: z.string(),
@@ -969,7 +973,7 @@ const operations = {
 	'utilities.deleteNumberFromBlacklist': define(
 		'DELETE',
 		'/blacklist/delete/{id}.json',
-		{ id: z.int() },
+		{ id: z.union([z.int(), z.string().regex(/^\d+$/)]) },
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),

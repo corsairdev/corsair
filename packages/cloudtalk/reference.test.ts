@@ -37,7 +37,15 @@ it.each(fixtures)('serializes $name as $method $url', async (fixture) => {
 		>
 	)[group]?.[action];
 	const result = await invoke?.(args);
-	if (name === 'contacts.addNote' || name === 'campaigns.addCampaign')
+	if (
+		[
+			'contacts.addNote',
+			'campaigns.addCampaign',
+			'contacts.addActivity',
+			'utilities.addNumberToBlacklist',
+			'sms.sendSms',
+		].includes(name)
+	)
 		expect(result).toEqual(fixture.reply);
 	const call = jest.mocked(fetch).mock.lastCall;
 	expect(String(call?.[0])).toBe(fixture.url);
