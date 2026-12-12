@@ -221,6 +221,7 @@ export const BaseProviders = [
 	'cdrplatform',
 	'celigo',
 	'censusbureau',
+	'censusdata',
 	'centralstationcrm',
 	'certifier',
 	'certn',
@@ -1597,6 +1598,7 @@ export const ProviderDisplayNames = {
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
 	censusbureau: 'US Census Bureau',
+	censusdata: 'CensusData',
 	centralstationcrm: 'CentralStationCRM',
 	certifier: 'Certifier',
 	certn: 'Certn',
@@ -2980,6 +2982,7 @@ export type AllProviders =
 	| 'cdrplatform'
 	| 'celigo'
 	| 'censusbureau'
+	| 'censusdata'
 	| 'centralstationcrm'
 	| 'certifier'
 	| 'certn'
