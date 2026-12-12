@@ -13,10 +13,16 @@ const PROVIDER = 'https://ydc-index.io/';
 // `unknown` because request bodies are parsed JSON, read with matchers.
 type Sent = { url: string; body: Record<string, unknown>; headers: Headers };
 
-type ProviderReply = { status?: number; body: unknown };
+// `unknown` because each test answers the provider call with its own JSON shape.
+type ProviderReply = {
+	status?: number;
+	body: unknown;
+	headers?: Record<string, string>;
+};
 
-function mockNetwork(providerReply: ProviderReply) {
+function mockNetwork(providerReply: ProviderReply | ProviderReply[]) {
 	const sent: Sent[] = [];
+	let providerCalls = 0;
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(input instanceof Request ? input.url : input);
 		const raw = init?.body;
@@ -28,17 +34,25 @@ function mockNetwork(providerReply: ProviderReply) {
 		// `unknown` because each route answers its own JSON shape.
 		let body: unknown = {};
 		let status = 200;
+		let headers: Record<string, string> = {};
 		if (url.endsWith('/managed-pricing/credentials')) {
 			body = { api_key: 'ydc-hub-minted-key', expires_in: 300 };
 		} else if (url.endsWith('/managed-pricing/job-kinds')) {
 			body = { kinds: [] };
 		} else if (url.startsWith(PROVIDER)) {
-			body = providerReply.body;
-			status = providerReply.status ?? 200;
+			const replies = Array.isArray(providerReply)
+				? providerReply
+				: [providerReply];
+			const reply =
+				replies[Math.min(providerCalls, replies.length - 1)] ?? replies[0];
+			providerCalls += 1;
+			body = reply?.body;
+			status = reply?.status ?? 200;
+			headers = reply?.headers ?? {};
 		}
 		return new Response(JSON.stringify(body), {
 			status,
-			headers: { 'content-type': 'application/json' },
+			headers: { 'content-type': 'application/json', ...headers },
 		});
 	});
 	return {
@@ -170,6 +184,8 @@ describe('youcom on managed pricing', () => {
 			authType: 'managed_pricing',
 		});
 		try {
+			// `unknown` because a rejected promise can hold any value; it is checked
+			// with toBeInstanceOf(Error) before its message is read.
 			const error = await corsair.youcom.api.yousearch
 				.youSearch({ query: 'corsair' })
 				.catch((e: unknown) => e);
@@ -200,6 +216,27 @@ describe('youcom on managed pricing', () => {
 			const call = net.toProvider()[0];
 			expect(call?.headers.get('x-api-key')).toBe('ydc-own-key');
 			expect(call?.url).toContain('livecrawl=web');
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('retries an ordinary 429 after Retry-After, then succeeds', async () => {
+		const net = mockNetwork([
+			{
+				status: 429,
+				body: { message: 'Too many requests' },
+				headers: { 'retry-after': '1' },
+			},
+			{ body: SEARCH_REPLY },
+		]);
+		const { corsair, testDb } = await createClient({
+			authType: 'managed_pricing',
+		});
+		try {
+			await corsair.youcom.api.yousearch.youSearch({ query: 'corsair' });
+			expect(net.toProvider()).toHaveLength(2);
+			expect(net.toHub()).toHaveLength(1);
 		} finally {
 			testDb.cleanup();
 		}
