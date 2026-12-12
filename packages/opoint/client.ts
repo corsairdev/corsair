@@ -152,6 +152,11 @@ export async function makeOpointRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('opoint', 'api_key');
 	}
+	if (!/^[!-~]+$/.test(ctx.key)) {
+		throw new Error(
+			'Opoint API key contains characters invalid in an HTTP header',
+		);
+	}
 	const base = baseUrlOf(
 		ctx,
 		await tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),

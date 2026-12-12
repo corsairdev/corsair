@@ -296,3 +296,21 @@ it('accepts interval zero only with a concrete end time', async () => {
 		new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('interval'),
 	).toBe('0');
 });
+
+it('rejects invalid key characters before initializing HTTP headers', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		makeOpointRequest(
+			{ key: 'mock-invalid\nsecond-line', options: {} },
+			{
+				method: 'GET',
+				path: '/safefeeds/',
+			},
+		),
+	).rejects.toThrow(
+		'Opoint API key contains characters invalid in an HTTP header',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});
