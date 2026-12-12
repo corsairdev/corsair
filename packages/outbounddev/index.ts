@@ -41,15 +41,10 @@ export type OutbounddevContext = CorsairPluginContext<
 	undefined,
 	typeof authConfig
 >;
-type KeyContext = KeyBuilderContext<OutbounddevOptions, typeof authConfig> &
-	Partial<Pick<OutbounddevContext, 'database'>>;
+type KeyContext = KeyBuilderContext<OutbounddevOptions, typeof authConfig>;
 
 function allowsOptionKey(ctx: KeyContext) {
-	if ((ctx.tenantId ?? 'default') !== 'default') return false;
-	if ('hasExplicitAccount' in ctx) return ctx.hasExplicitAccount === false;
-	// Older SDKs cannot tell an unscoped call from a selection by row ID,
-	// even when there is only one unnamed account. Allow standalone use only.
-	return !ctx.database && !ctx.keys;
+	return ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 }
 
 export { OutbounddevSchema, endpointSchemas as outbounddevEndpointSchemas };
