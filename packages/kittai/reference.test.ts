@@ -103,7 +103,7 @@ it('retains useful vendor error text for empty optional values and leaves HTTP 4
 	).toBe('Not authorized');
 });
 
-it('rejects a missing data response for both reads and job submissions', async () => {
+it('rejects an empty read and acknowledges an empty job response', async () => {
 	mockFetch()
 		.mockResolvedValueOnce(new Response(null, { status: 200 }))
 		.mockResolvedValueOnce(new Response(null, { status: 200 }));
@@ -112,7 +112,11 @@ it('rejects a missing data response for both reads and job submissions', async (
 	);
 	await expect(
 		api().emails.verify({ body: { email: 'jamie@example.com' } }),
-	).rejects.toThrow('may have been submitted');
+	).resolves.toMatchObject({
+		ok: true,
+		status: 200,
+		warning: expect.stringContaining('job result could not be verified'),
+	});
 });
 
 it('handles 80,000 characters with no email separator within budget', () => {
@@ -167,4 +171,17 @@ it('uses stored keys before default options and isolates custom tenants', async 
 	} finally {
 		cleanup();
 	}
+});
+
+it('redacts credentials and contact data in an unexpected successful text response', async () => {
+	mockFetch().mockResolvedValueOnce(
+		new Response('unit-kitt-key sent jamie@example.com'),
+	);
+	await expect(
+		api().emails.verify({ body: { email: 'jamie@example.com' } }),
+	).resolves.toMatchObject({
+		ok: true,
+		status: 200,
+		body: '[REDACTED] sent [REDACTED]',
+	});
 });

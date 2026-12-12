@@ -11,6 +11,13 @@ type Options = {
 	statusOnly?: true;
 };
 
+const accepted = z.object({
+	ok: z.literal(true),
+	status: z.number(),
+	body: z.json().optional(),
+	warning: z.string(),
+});
+
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: 'GET' | 'POST',
 	path: string,
@@ -22,7 +29,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	const endpoint: CorsairEndpoint<
 		KittaiContext,
 		z.input<typeof input>,
-		z.output<O>
+		z.output<O> | z.output<typeof accepted>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args ?? {});
 		if (!parsed.success) {
@@ -42,15 +49,25 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			: cleanVendorOutput(result.value);
 		const checked = output.safeParse(value);
 		if (value !== undefined && checked.success) return checked.data;
-		if (method === 'POST')
-			throw new Error(
-				'The Kitt AI email job may have been submitted, but its response could not be verified.',
-			);
+		if (method === 'POST') {
+			const raw = z.json().safeParse(value);
+			return {
+				ok: true,
+				status: result.status,
+				body: raw.success ? raw.data : undefined,
+				warning:
+					'Kitt AI accepted the request but the job result could not be verified. Check its outcome before retrying.',
+			};
+		}
 		throw new Error(
 			value === undefined
 				? 'Kitt AI returned an empty response for a read that requires a body.'
 				: 'Kitt AI returned an invalid response for this operation.',
 		);
 	};
-	return { endpoint, input, output };
+	return {
+		endpoint,
+		input,
+		output: method === 'POST' ? z.union([output, accepted]) : output,
+	};
 }

@@ -42,7 +42,9 @@ export async function requestKitt(key: string, request: KittRequest) {
 		try {
 			value = JSON.parse(raw);
 		} catch {
-			value = raw;
+			value = response.ok
+				? errorRedactor([key], { id, body })(raw.slice(0, 4_096))
+				: raw;
 		}
 	}
 	if (response.ok) return { status: response.status, value };
