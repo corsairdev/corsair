@@ -166,13 +166,11 @@ it('keeps the enum and vendor host when a provider diagnostic repeats them', asy
 	);
 });
 
-it('removes credentials from a JSON write response', async () => {
-	mockFetch(
-		response(201, { access_token: key, message: `created with ${key}` }),
-	);
+it('strips credential fields and preserves an opaque JSON identifier', async () => {
+	mockFetch(response(201, { access_token: key, id: key }));
 	await expect(
 		setup().categories.create({ name: 'Campus recruiting' }),
-	).resolves.toEqual({ message: 'created with [REDACTED]' });
+	).resolves.toEqual({ id: key });
 });
 
 it('reports a failed successful write response stream with an uncertainty hint', async () => {

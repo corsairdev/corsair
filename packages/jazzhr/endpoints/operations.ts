@@ -110,7 +110,7 @@ export function createJazzhrOperation<Id extends JazzhrOperationId>(
 		}
 
 		const reply = await makeJazzhrRequest(ctx.key, id, request);
-		const result = safeOutput(reply.body, ctx.key);
+		const result = safeOutput(reply.body);
 		const writeHint =
 			method === 'POST' ? ' The write may already have applied.' : '';
 		if (result === undefined) {
