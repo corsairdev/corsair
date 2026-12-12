@@ -113,3 +113,29 @@ test('accepts the signed-event shape after Hub verification without the signatur
 		response: { success: true },
 	});
 });
+
+test.each(['123456', '01234567', 123456])(
+	'rejects a signed identifier containing the webhook secret (%s) before the after hook',
+	async (documentId) => {
+		const after = jest.fn();
+		const webhookSecret = '123456';
+		const client = createCorsair({
+			plugins: [
+				docuware({
+					webhookOrganizationId: orgs[0],
+					webhookSecret,
+					webhookHooks: { documents: { stored: { after } } },
+				}),
+			],
+		});
+		const payload = { ...document, documentId };
+		const result = await processWebhook(
+			client,
+			sign(payload, webhookSecret),
+			payload,
+		);
+		expect(result.response).toMatchObject({ success: false, statusCode: 400 });
+		expect(JSON.stringify(result.response)).not.toContain(webhookSecret);
+		expect(after).not.toHaveBeenCalled();
+	},
+);

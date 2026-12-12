@@ -93,12 +93,14 @@ type Request = {
 	errorPath?: string;
 	method: 'GET' | 'POST' | 'PUT' | 'DELETE';
 	query?: Query;
+	// Each operation builds a different validated JSON request body.
 	body?: Record<string, unknown>;
 	file?: boolean;
 };
 type Connection = { key: string; origin: string };
 type Echo = { value: string; secret: boolean };
 
+// Nested request values can be heterogeneous arrays, objects or scalars.
 function echoValues(
 	value: unknown,
 	result: Echo[],
@@ -182,6 +184,8 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 	return safe.replace(SIGNED_PARAM, `$1${REDACTED}`);
 }
 
+// Traverse arbitrary provider JSON before schema validation. Redaction can remove
+// fields or replace values, so the output cannot claim the input type.
 export function scrubOutput(
 	value: unknown,
 	keys: readonly string[],
@@ -244,12 +248,14 @@ export async function responseBytes(response: Response): Promise<Uint8Array> {
 	}
 }
 
+// Only the object shape is known. Each error property is checked at the point of use.
 function errorFields(value: unknown): Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
 		? (value as Record<string, unknown>)
 		: {};
 }
 
+// Error bodies can decode to any JSON value, including scalars.
 function parseJson(text: string): unknown {
 	try {
 		return JSON.parse(text);
@@ -319,6 +325,7 @@ export async function send(
 			await new Promise((resolve) => setTimeout(resolve, delay));
 			continue;
 		}
+		// A non-JSON error response may also leave the envelope absent.
 		let parsed: unknown;
 		try {
 			parsed = parseJson(

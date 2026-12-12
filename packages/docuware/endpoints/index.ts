@@ -15,6 +15,7 @@ const acknowledgement = z.object({
 	ok: z.literal(true),
 	status: z.number(),
 	responseVerified: z.literal(false).optional(),
+	// An unverified write receipt can contain any sanitized provider response.
 	response: z.unknown().optional(),
 });
 type Request = Parameters<typeof send>[1];
@@ -53,6 +54,7 @@ function issueSummary(error: z.ZodError) {
 		.join(', ');
 }
 
+// The operation-specific schema validates the JSON only after decoding and redaction.
 async function decode(response: Response): Promise<unknown> {
 	const bytes = await responseBytes(response);
 	const text = Buffer.from(bytes).toString('utf8');
@@ -86,6 +88,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			{ key: ctx.key, origin: cloudUrl(origin) },
 			request,
 		);
+		// Both raw and scrubbed values remain untrusted until documented.safeParse below.
 		let data: unknown;
 		let readable = true;
 		try {
@@ -177,7 +180,61 @@ const indexValues = z.looseObject({
 const organizations = z.looseObject({
 	Organization: z.array(entity).nullish(),
 });
-const cabinets = z.looseObject({ FileCabinet: z.array(entity).nullish() });
+// DocuWare Platform ServerClient FileCabinet and FileCabinetFieldBase.
+// List responses can omit details. Validate supplied fields and retain extensions.
+const links = z
+	.array(
+		z.looseObject({
+			rel: z.string().nullish(),
+			href: z.string().nullish(),
+		}),
+	)
+	.nullish();
+const cabinetField = z.looseObject({
+	DBFieldName: z.string().nullish(),
+	DisplayName: z.string().nullish(),
+	DWFieldType: z.union([z.string(), z.int()]).nullish(),
+	DropLeadingBlanks: z.boolean().nullish(),
+	DropLeadingZero: z.boolean().nullish(),
+	FieldInfoText: z.string().nullish(),
+	FixedEntry: z.string().nullish(),
+	Length: z.int().nullish(),
+	Links: links,
+	NotEmpty: z.boolean().nullish(),
+	Precision: z.int().nullish(),
+	Scope: z.union([z.string(), z.int()]).nullish(),
+});
+const cabinet = entity.extend({
+	Id: z.string().nullish(),
+	AddIndexEntriesInUpperCase: z.boolean().nullish(),
+	AssignedCabinetId: z.string().nullish(),
+	Color: z.string().nullish(),
+	Default: z.boolean().nullish(),
+	DocumentAuditingEnabled: z.boolean().nullish(),
+	ExtendedUserRights: z
+		.looseObject({ AllowViewAuditData: z.boolean().nullish() })
+		.nullish(),
+	Fields: z
+		.array(
+			cabinetField.extend({
+				TableFieldColumns: z.array(cabinetField).nullish(),
+				UsedAsDocumentName: z.boolean().nullish(),
+			}),
+		)
+		.nullish(),
+	HasFullTextSupport: z.boolean().nullish(),
+	IntellixDialogId: z.string().nullish(),
+	IsBasket: z.boolean().nullish(),
+	Links: links,
+	Rights: z.array(z.union([z.string(), z.int()])).nullish(),
+	Usable: z.boolean().nullish(),
+	VersionHistoryResultListId: z.string().nullish(),
+	VersionManagement: z
+		.union([z.enum(['Disable', 'Manual', 'Automatic']), z.literal([0, 1, 2])])
+		.nullish(),
+	WindowsExplorerClientAccess: z.boolean().nullish(),
+});
+const cabinets = z.looseObject({ FileCabinet: z.array(cabinet).nullish() });
 const dialogs = z.looseObject({ Dialog: z.array(entity).nullish() });
 const document = z.looseObject({
 	Id: z.number().int().nullish(),
@@ -225,7 +282,7 @@ const operations = {
 		'read',
 		'Retrieve the file cabinet configuration and its available links.',
 		z.strictObject({ cabinetId: guid }),
-		entity,
+		cabinet,
 		(input) => ({
 			method: 'GET',
 			path: `/DocuWare/Platform/FileCabinets/${input.cabinetId}`,

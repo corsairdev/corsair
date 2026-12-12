@@ -45,6 +45,47 @@ describe('DocuWare HTTP API', () => {
 		);
 	});
 
+	it.each([
+		{ HasFullTextSupport: 'false' },
+		{ Fields: [{ Length: '100' }] },
+		{ ExtendedUserRights: { AllowViewAuditData: 1 } },
+	])(
+		'rejects malformed cabinet metadata on detail and list reads %j',
+		async (bad) => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json(bad))
+				.mockResolvedValueOnce(Response.json({ FileCabinet: [bad] }));
+			await expect(
+				api().cabinets.get({
+					cabinetId: '0242b887-0261-473d-aa59-96eb5cd5f709',
+				}),
+			).rejects.toThrow('documented schema');
+			await expect(
+				api().cabinets.list({
+					organizationId: '81f626d5-c5f7-4f45-8a98-346236297530',
+				}),
+			).rejects.toThrow('documented schema');
+		},
+	);
+
+	it('preserves cabinet metadata including falsy values and provider extensions', async () => {
+		const cabinet = {
+			HasFullTextSupport: false,
+			Fields: [{ DBFieldName: 'NAME', Length: 100, Precision: 0 }],
+			ExtendedUserRights: { AllowViewAuditData: true },
+			Rights: ['Search'],
+			Color: null,
+			Extension: 'retained',
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(cabinet));
+		await expect(
+			api().cabinets.get({ cabinetId: '0242b887-0261-473d-aa59-96eb5cd5f709' }),
+		).resolves.toEqual(cabinet);
+	});
+
 	it.each(cases)(
 		'$id sends the documented request and retains the response',
 		async (fixture) => {

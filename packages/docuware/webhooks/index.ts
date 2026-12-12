@@ -13,6 +13,7 @@ const stored = base.extend({ event: z.literal('documentStored') });
 const changed = base.extend({ event: z.literal('indexChanged') });
 const event = z.discriminatedUnion('event', [stored, changed]);
 
+// Requests may arrive decoded or as JSON text. Only the event schema can narrow either form.
 function parse(body: unknown): unknown {
 	if (typeof body !== 'string') return body;
 	try {
@@ -30,6 +31,7 @@ function signatureOf(headers: RawWebhookRequest['headers']) {
 	return typeof signature === 'string' ? signature : undefined;
 }
 
+// The signature covers the entire untrusted body, including fields the event schema drops.
 export function verifiesDocuWare(
 	body: unknown,
 	signature: string,
@@ -64,6 +66,7 @@ export function matchDocuWareWebhook(request: RawWebhookRequest) {
 	return !!signatureOf(request.headers) && !!matchDocuWareTenant(request);
 }
 
+// The SDK passes an unvalidated request. Only the validated event may reach after hooks.
 function handler<Event extends z.infer<typeof event>['event']>(
 	kind: Event,
 ): CorsairWebhook<DocuWareContext, unknown, z.infer<typeof event>> {
@@ -106,6 +109,23 @@ function handler<Event extends z.infer<typeof event>['event']>(
 				}
 			}
 			const payload = result.data;
+			// Replacing a matching identifier would change the referenced document.
+			// Reject the event before the SDK can dispatch a successful after hook.
+			const secret = ctx.key;
+			if (
+				secret &&
+				Object.values(payload).some(
+					(value) =>
+						String(value) === secret ||
+						(secret.length >= 6 && String(value).includes(secret)),
+				)
+			) {
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid DocuWare event',
+				};
+			}
 			return { success: true, statusCode: 202, data: payload };
 		},
 	};
