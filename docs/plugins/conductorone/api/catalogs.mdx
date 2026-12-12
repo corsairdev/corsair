@@ -1,0 +1,3499 @@
+---
+title: "ConductorOne API: Catalogs"
+sidebarTitle: "Catalogs"
+description: "ConductorOne API reference for Catalogs: 9 `conductorone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConductorOne API reference](/plugins/conductorone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`catalogs.create`
+
+Creates a new request catalog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.catalogs.create({ displayName: 'Service Desk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotations` | `Record<string, string>` | No | Bounded key/value metadata bag for IaC marking and customer tags. See .rfcs/object-annotations.md §2. Limits: ≤16 entries; keys 1–128 chars matching ^[A-Za-z][A-Za-z0-9._/-]&#123;0,127&#125;$; values 0–256 chars matching URL-safe ASCII; total serialized ≤4096 bytes. Keys starting with `c1/` are reserved for server-managed use and rejected on write. Well-known keys: `managed_by`, `iac_workspace`, `iac_resource_address`, `iac_tool_version`. |
+| `description` | `string` | No | The description of the new request catalog. |
+| `displayName` | `string` | Yes | The display name of the new request catalog. |
+| `enrollmentBehavior` | `REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_UNSPECIFIED \| REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_BYPASS_ENTITLEMENT_REQUEST_POLICY \| REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_ENFORCE_ENTITLEMENT_REQUEST_POLICY` | No | Defines how to handle the request policies of the entitlements in the catalog during enrollment. |
+| `expandMask` | `object \| null` | No | The RequestCatalogExpandMask includes the paths in the catalog view to expand in the return value of this call. |
+| `published` | `boolean` | No | Whether or not the new catalog should be created as published. |
+| `requestBundle` | `boolean` | No | Whether all the entitlements in the catalog can be requests at once. Your tenant must have the bundles feature to use this. |
+| `type` | `REQUEST_CATALOG_TYPE_UNSPECIFIED \| REQUEST_CATALOG_TYPE_CATALOG \| REQUEST_CATALOG_TYPE_PROFILE \| REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE \| REQUEST_CATALOG_TYPE_BUNDLE` | No | The type of access profile to create: CATALOG (shown as Catalog in the UI), BUNDLE (Role), or CATALOG_AND_BUNDLE (Hybrid). Omit it or send UNSPECIFIED to create a Hybrid profile. |
+| `unenrollmentBehavior` | `REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_UNSPECIFIED \| REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_LEAVE_ACCESS_AS_IS \| REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_REVOKE_ALL \| REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_REVOKE_UNJUSTIFIED` | No | Defines how to handle the revocation of the entitlements in the catalog during unenrollment. |
+| `unenrollmentEntitlementBehavior` | `REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_UNSPECIFIED \| REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_BYPASS \| REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_ENFORCE` | No | Defines how to handle the revoke policies of the entitlements in the catalog during unenrollment. |
+| `visibleToEveryone` | `boolean` | No | Whether or not the new catalog is visible to everyone by default. |
+
+<AccordionGroup>
+<Accordion title="expandMask full type">
+
+```text
+{
+  paths?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  expanded?: {
+    @type?: string | null
+  }[] | null | null,
+  requestCatalogView?: {
+    accessEntitlementsPath?: string | null,
+    createdByUserPath?: string | null,
+    memberCount?: string | null,
+    requestCatalog?: {
+      accessEntitlements?: {
+        alias?: string | null,
+        annotations?: Record<string, string> | null,
+        appId?: string | null,
+        appResourceId?: string | null,
+        appResourceTypeId?: string | null,
+        certifyPolicyId?: string | null,
+        complianceFrameworkValueIds?: string[] | null | null,
+        createdAt?: string | null | null,
+        defaultValuesApplied?: boolean | null,
+        deletedAt?: string | null | null,
+        deprovisionerPolicy?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: {
+            provisionSteps?: {
+              action?: {
+                actionName?: string | null,
+                appId?: string | null,
+                connectorId?: string | null,
+                displayName?: string | null
+              } | null | null,
+              connector?: {
+                account?: {
+                  config?: {
+                  } | null | null,
+                  connectorId?: string | null,
+                  doNotSave?: {
+                  } | null | null,
+                  saveToVault?: {
+                    vaultIds?: string[] | null | null
+                  } | null | null,
+                  schemaId?: string | null
+                } | null | null,
+                defaultBehavior?: {
+                  connectorId?: string | null
+                } | null | null,
+                deleteAccount?: {
+                  connectorId?: string | null
+                } | null | null
+              } | null | null,
+              delegated?: {
+                appId?: string | null,
+                entitlementId?: string | null,
+                implicit?: boolean | null
+              } | null | null,
+              devicePlacement?: {
+                vaultBoundaryId?: string | null
+              } | null | null,
+              externalTicket?: {
+                appId?: string | null,
+                connectorId?: string | null,
+                externalTicketProvisionerConfigId?: string | null,
+                instructions?: string | null
+              } | null | null,
+              manual?: {
+                assignee?: {
+                  appOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  entitlementOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  expression?: {
+                    allowReassignment?: boolean | null,
+                    expressions?: string[] | null | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  group?: {
+                    allowReassignment?: boolean | null,
+                    appGroupId?: string | null,
+                    appId?: string | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  manager?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  users?: {
+                    allowReassignment?: boolean | null,
+                    userIds?: string[] | null | null
+                  } | null | null
+                } | null | null,
+                instructions?: string | null,
+                userIds?: string[] | null | null
+              } | null | null,
+              multiStep?: (recursive) | null | null,
+              unconfigured?: {
+              } | null | null,
+              webhook?: {
+                webhookId?: string | null
+              } | null | null
+            }[] | null | null
+          } | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        } | null | null,
+        description?: string | null,
+        displayName?: string | null,
+        durationGrant?: string | null | null,
+        durationUnset?: {
+        } | null | null,
+        emergencyGrantEnabled?: boolean | null,
+        emergencyGrantPolicyId?: string | null,
+        externalId?: string | null,
+        grantCount?: string | null,
+        grantPolicyId?: string | null,
+        id?: string | null,
+        isAutomationEnabled?: boolean | null,
+        isManuallyManaged?: boolean | null,
+        matchBatonId?: string | null,
+        overrideAccessRequestsDefaults?: boolean | null,
+        provisionerPolicy?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: {
+            provisionSteps?: {
+              action?: {
+                actionName?: string | null,
+                appId?: string | null,
+                connectorId?: string | null,
+                displayName?: string | null
+              } | null | null,
+              connector?: {
+                account?: {
+                  config?: {
+                  } | null | null,
+                  connectorId?: string | null,
+                  doNotSave?: {
+                  } | null | null,
+                  saveToVault?: {
+                    vaultIds?: string[] | null | null
+                  } | null | null,
+                  schemaId?: string | null
+                } | null | null,
+                defaultBehavior?: {
+                  connectorId?: string | null
+                } | null | null,
+                deleteAccount?: {
+                  connectorId?: string | null
+                } | null | null
+              } | null | null,
+              delegated?: {
+                appId?: string | null,
+                entitlementId?: string | null,
+                implicit?: boolean | null
+              } | null | null,
+              devicePlacement?: {
+                vaultBoundaryId?: string | null
+              } | null | null,
+              externalTicket?: {
+                appId?: string | null,
+                connectorId?: string | null,
+                externalTicketProvisionerConfigId?: string | null,
+                instructions?: string | null
+              } | null | null,
+              manual?: {
+                assignee?: {
+                  appOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  entitlementOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  expression?: {
+                    allowReassignment?: boolean | null,
+                    expressions?: string[] | null | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  group?: {
+                    allowReassignment?: boolean | null,
+                    appGroupId?: string | null,
+                    appId?: string | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  manager?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  users?: {
+                    allowReassignment?: boolean | null,
+                    userIds?: string[] | null | null
+                  } | null | null
+                } | null | null,
+                instructions?: string | null,
+                userIds?: string[] | null | null
+              } | null | null,
+              multiStep?: (recursive) | null | null,
+              unconfigured?: {
+              } | null | null,
+              webhook?: {
+                webhookId?: string | null
+              } | null | null
+            }[] | null | null
+          } | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        } | null | null,
+        purpose?: string | null,
+        requestSchemaId?: string | null,
+        revokePolicyId?: string | null,
+        riskLevelValueId?: string | null,
+        slug?: string | null,
+        sourceConnectorIds?: Record<string, string> | null,
+        systemBuiltin?: boolean | null,
+        updatedAt?: string | null | null,
+        userEditedMask?: string | null | null
+      }[] | null | null,
+      annotations?: Record<string, string> | null,
+      createdAt?: string | null | null,
+      createdByUserId?: string | null,
+      deletedAt?: string | null | null,
+      description?: string | null,
+      displayName?: string | null,
+      enrollmentBehavior?: string | null,
+      id?: string | null,
+      published?: boolean | null,
+      requestBundle?: boolean | null,
+      type?: string | null,
+      unenrollmentBehavior?: string | null,
+      unenrollmentEntitlementBehavior?: string | null,
+      updatedAt?: string | null | null,
+      visibleToEveryone?: boolean | null
+    } | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`catalogs.delete`
+
+Delete a catalog. Empty response with a status code indicating success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.catalogs.delete({ id: '2fCjgK8tYJxV9u8d1wupBMeXZ45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Id of the RequestCatalog to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`catalogs.get`
+
+Get a catalog. The request catalog management service get response returns a request catalog view with the expanded items in the expanded array indicated by the expand mask in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.catalogs.get({ id: '2fCjgK8tYJxV9u8d1wupBMeXZ45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `requestCatalogView` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="requestCatalogView full type">
+
+```text
+{
+  accessEntitlementsPath?: string | null,
+  createdByUserPath?: string | null,
+  memberCount?: string | null,
+  requestCatalog?: {
+    accessEntitlements?: {
+      alias?: string | null,
+      annotations?: Record<string, string> | null,
+      appId?: string | null,
+      appResourceId?: string | null,
+      appResourceTypeId?: string | null,
+      certifyPolicyId?: string | null,
+      complianceFrameworkValueIds?: string[] | null | null,
+      createdAt?: string | null | null,
+      defaultValuesApplied?: boolean | null,
+      deletedAt?: string | null | null,
+      deprovisionerPolicy?: {
+        action?: {
+          actionName?: string | null,
+          appId?: string | null,
+          connectorId?: string | null,
+          displayName?: string | null
+        } | null | null,
+        connector?: {
+          account?: {
+            config?: {
+            } | null | null,
+            connectorId?: string | null,
+            doNotSave?: {
+            } | null | null,
+            saveToVault?: {
+              vaultIds?: string[] | null | null
+            } | null | null,
+            schemaId?: string | null
+          } | null | null,
+          defaultBehavior?: {
+            connectorId?: string | null
+          } | null | null,
+          deleteAccount?: {
+            connectorId?: string | null
+          } | null | null
+        } | null | null,
+        delegated?: {
+          appId?: string | null,
+          entitlementId?: string | null,
+          implicit?: boolean | null
+        } | null | null,
+        devicePlacement?: {
+          vaultBoundaryId?: string | null
+        } | null | null,
+        externalTicket?: {
+          appId?: string | null,
+          connectorId?: string | null,
+          externalTicketProvisionerConfigId?: string | null,
+          instructions?: string | null
+        } | null | null,
+        manual?: {
+          assignee?: {
+            appOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            entitlementOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            expression?: {
+              allowReassignment?: boolean | null,
+              expressions?: string[] | null | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            group?: {
+              allowReassignment?: boolean | null,
+              appGroupId?: string | null,
+              appId?: string | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            manager?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            users?: {
+              allowReassignment?: boolean | null,
+              userIds?: string[] | null | null
+            } | null | null
+          } | null | null,
+          instructions?: string | null,
+          userIds?: string[] | null | null
+        } | null | null,
+        multiStep?: {
+          provisionSteps?: {
+            action?: {
+              actionName?: string | null,
+              appId?: string | null,
+              connectorId?: string | null,
+              displayName?: string | null
+            } | null | null,
+            connector?: {
+              account?: {
+                config?: {
+                } | null | null,
+                connectorId?: string | null,
+                doNotSave?: {
+                } | null | null,
+                saveToVault?: {
+                  vaultIds?: string[] | null | null
+                } | null | null,
+                schemaId?: string | null
+              } | null | null,
+              defaultBehavior?: {
+                connectorId?: string | null
+              } | null | null,
+              deleteAccount?: {
+                connectorId?: string | null
+              } | null | null
+            } | null | null,
+            delegated?: {
+              appId?: string | null,
+              entitlementId?: string | null,
+              implicit?: boolean | null
+            } | null | null,
+            devicePlacement?: {
+              vaultBoundaryId?: string | null
+            } | null | null,
+            externalTicket?: {
+              appId?: string | null,
+              connectorId?: string | null,
+              externalTicketProvisionerConfigId?: string | null,
+              instructions?: string | null
+            } | null | null,
+            manual?: {
+              assignee?: {
+                appOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                entitlementOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                expression?: {
+                  allowReassignment?: boolean | null,
+                  expressions?: string[] | null | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                group?: {
+                  allowReassignment?: boolean | null,
+                  appGroupId?: string | null,
+                  appId?: string | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                manager?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                users?: {
+                  allowReassignment?: boolean | null,
+                  userIds?: string[] | null | null
+                } | null | null
+              } | null | null,
+              instructions?: string | null,
+              userIds?: string[] | null | null
+            } | null | null,
+            multiStep?: (recursive) | null | null,
+            unconfigured?: {
+            } | null | null,
+            webhook?: {
+              webhookId?: string | null
+            } | null | null
+          }[] | null | null
+        } | null | null,
+        unconfigured?: {
+        } | null | null,
+        webhook?: {
+          webhookId?: string | null
+        } | null | null
+      } | null | null,
+      description?: string | null,
+      displayName?: string | null,
+      durationGrant?: string | null | null,
+      durationUnset?: {
+      } | null | null,
+      emergencyGrantEnabled?: boolean | null,
+      emergencyGrantPolicyId?: string | null,
+      externalId?: string | null,
+      grantCount?: string | null,
+      grantPolicyId?: string | null,
+      id?: string | null,
+      isAutomationEnabled?: boolean | null,
+      isManuallyManaged?: boolean | null,
+      matchBatonId?: string | null,
+      overrideAccessRequestsDefaults?: boolean | null,
+      provisionerPolicy?: {
+        action?: {
+          actionName?: string | null,
+          appId?: string | null,
+          connectorId?: string | null,
+          displayName?: string | null
+        } | null | null,
+        connector?: {
+          account?: {
+            config?: {
+            } | null | null,
+            connectorId?: string | null,
+            doNotSave?: {
+            } | null | null,
+            saveToVault?: {
+              vaultIds?: string[] | null | null
+            } | null | null,
+            schemaId?: string | null
+          } | null | null,
+          defaultBehavior?: {
+            connectorId?: string | null
+          } | null | null,
+          deleteAccount?: {
+            connectorId?: string | null
+          } | null | null
+        } | null | null,
+        delegated?: {
+          appId?: string | null,
+          entitlementId?: string | null,
+          implicit?: boolean | null
+        } | null | null,
+        devicePlacement?: {
+          vaultBoundaryId?: string | null
+        } | null | null,
+        externalTicket?: {
+          appId?: string | null,
+          connectorId?: string | null,
+          externalTicketProvisionerConfigId?: string | null,
+          instructions?: string | null
+        } | null | null,
+        manual?: {
+          assignee?: {
+            appOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            entitlementOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            expression?: {
+              allowReassignment?: boolean | null,
+              expressions?: string[] | null | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            group?: {
+              allowReassignment?: boolean | null,
+              appGroupId?: string | null,
+              appId?: string | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            manager?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            users?: {
+              allowReassignment?: boolean | null,
+              userIds?: string[] | null | null
+            } | null | null
+          } | null | null,
+          instructions?: string | null,
+          userIds?: string[] | null | null
+        } | null | null,
+        multiStep?: {
+          provisionSteps?: {
+            action?: {
+              actionName?: string | null,
+              appId?: string | null,
+              connectorId?: string | null,
+              displayName?: string | null
+            } | null | null,
+            connector?: {
+              account?: {
+                config?: {
+                } | null | null,
+                connectorId?: string | null,
+                doNotSave?: {
+                } | null | null,
+                saveToVault?: {
+                  vaultIds?: string[] | null | null
+                } | null | null,
+                schemaId?: string | null
+              } | null | null,
+              defaultBehavior?: {
+                connectorId?: string | null
+              } | null | null,
+              deleteAccount?: {
+                connectorId?: string | null
+              } | null | null
+            } | null | null,
+            delegated?: {
+              appId?: string | null,
+              entitlementId?: string | null,
+              implicit?: boolean | null
+            } | null | null,
+            devicePlacement?: {
+              vaultBoundaryId?: string | null
+            } | null | null,
+            externalTicket?: {
+              appId?: string | null,
+              connectorId?: string | null,
+              externalTicketProvisionerConfigId?: string | null,
+              instructions?: string | null
+            } | null | null,
+            manual?: {
+              assignee?: {
+                appOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                entitlementOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                expression?: {
+                  allowReassignment?: boolean | null,
+                  expressions?: string[] | null | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                group?: {
+                  allowReassignment?: boolean | null,
+                  appGroupId?: string | null,
+                  appId?: string | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                manager?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                users?: {
+                  allowReassignment?: boolean | null,
+                  userIds?: string[] | null | null
+                } | null | null
+              } | null | null,
+              instructions?: string | null,
+              userIds?: string[] | null | null
+            } | null | null,
+            multiStep?: (recursive) | null | null,
+            unconfigured?: {
+            } | null | null,
+            webhook?: {
+              webhookId?: string | null
+            } | null | null
+          }[] | null | null
+        } | null | null,
+        unconfigured?: {
+        } | null | null,
+        webhook?: {
+          webhookId?: string | null
+        } | null | null
+      } | null | null,
+      purpose?: string | null,
+      requestSchemaId?: string | null,
+      revokePolicyId?: string | null,
+      riskLevelValueId?: string | null,
+      slug?: string | null,
+      sourceConnectorIds?: Record<string, string> | null,
+      systemBuiltin?: boolean | null,
+      updatedAt?: string | null | null,
+      userEditedMask?: string | null | null
+    }[] | null | null,
+    annotations?: Record<string, string> | null,
+    createdAt?: string | null | null,
+    createdByUserId?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    enrollmentBehavior?: string | null,
+    id?: string | null,
+    published?: boolean | null,
+    requestBundle?: boolean | null,
+    type?: string | null,
+    unenrollmentBehavior?: string | null,
+    unenrollmentEntitlementBehavior?: string | null,
+    updatedAt?: string | null | null,
+    visibleToEveryone?: boolean | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`catalogs.list`
+
+Get a list of request catalogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.catalogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The pageSize where 0 &lt;= pageSize &lt;= 100. Values &lt; 10 will be set to 10. A value of 0 returns the default page size (currently 25) |
+| `page_token` | `string` | No | The page_token field for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of request catalogs. |
+| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  accessEntitlementsPath?: string | null,
+  createdByUserPath?: string | null,
+  memberCount?: string | null,
+  requestCatalog?: {
+    accessEntitlements?: {
+      alias?: string | null,
+      annotations?: Record<string, string> | null,
+      appId?: string | null,
+      appResourceId?: string | null,
+      appResourceTypeId?: string | null,
+      certifyPolicyId?: string | null,
+      complianceFrameworkValueIds?: string[] | null | null,
+      createdAt?: string | null | null,
+      defaultValuesApplied?: boolean | null,
+      deletedAt?: string | null | null,
+      deprovisionerPolicy?: {
+        action?: {
+          actionName?: string | null,
+          appId?: string | null,
+          connectorId?: string | null,
+          displayName?: string | null
+        } | null | null,
+        connector?: {
+          account?: {
+            config?: {
+            } | null | null,
+            connectorId?: string | null,
+            doNotSave?: {
+            } | null | null,
+            saveToVault?: {
+              vaultIds?: string[] | null | null
+            } | null | null,
+            schemaId?: string | null
+          } | null | null,
+          defaultBehavior?: {
+            connectorId?: string | null
+          } | null | null,
+          deleteAccount?: {
+            connectorId?: string | null
+          } | null | null
+        } | null | null,
+        delegated?: {
+          appId?: string | null,
+          entitlementId?: string | null,
+          implicit?: boolean | null
+        } | null | null,
+        devicePlacement?: {
+          vaultBoundaryId?: string | null
+        } | null | null,
+        externalTicket?: {
+          appId?: string | null,
+          connectorId?: string | null,
+          externalTicketProvisionerConfigId?: string | null,
+          instructions?: string | null
+        } | null | null,
+        manual?: {
+          assignee?: {
+            appOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            entitlementOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            expression?: {
+              allowReassignment?: boolean | null,
+              expressions?: string[] | null | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            group?: {
+              allowReassignment?: boolean | null,
+              appGroupId?: string | null,
+              appId?: string | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            manager?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            users?: {
+              allowReassignment?: boolean | null,
+              userIds?: string[] | null | null
+            } | null | null
+          } | null | null,
+          instructions?: string | null,
+          userIds?: string[] | null | null
+        } | null | null,
+        multiStep?: {
+          provisionSteps?: {
+            action?: {
+              actionName?: string | null,
+              appId?: string | null,
+              connectorId?: string | null,
+              displayName?: string | null
+            } | null | null,
+            connector?: {
+              account?: {
+                config?: {
+                } | null | null,
+                connectorId?: string | null,
+                doNotSave?: {
+                } | null | null,
+                saveToVault?: {
+                  vaultIds?: string[] | null | null
+                } | null | null,
+                schemaId?: string | null
+              } | null | null,
+              defaultBehavior?: {
+                connectorId?: string | null
+              } | null | null,
+              deleteAccount?: {
+                connectorId?: string | null
+              } | null | null
+            } | null | null,
+            delegated?: {
+              appId?: string | null,
+              entitlementId?: string | null,
+              implicit?: boolean | null
+            } | null | null,
+            devicePlacement?: {
+              vaultBoundaryId?: string | null
+            } | null | null,
+            externalTicket?: {
+              appId?: string | null,
+              connectorId?: string | null,
+              externalTicketProvisionerConfigId?: string | null,
+              instructions?: string | null
+            } | null | null,
+            manual?: {
+              assignee?: {
+                appOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                entitlementOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                expression?: {
+                  allowReassignment?: boolean | null,
+                  expressions?: string[] | null | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                group?: {
+                  allowReassignment?: boolean | null,
+                  appGroupId?: string | null,
+                  appId?: string | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                manager?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                users?: {
+                  allowReassignment?: boolean | null,
+                  userIds?: string[] | null | null
+                } | null | null
+              } | null | null,
+              instructions?: string | null,
+              userIds?: string[] | null | null
+            } | null | null,
+            multiStep?: (recursive) | null | null,
+            unconfigured?: {
+            } | null | null,
+            webhook?: {
+              webhookId?: string | null
+            } | null | null
+          }[] | null | null
+        } | null | null,
+        unconfigured?: {
+        } | null | null,
+        webhook?: {
+          webhookId?: string | null
+        } | null | null
+      } | null | null,
+      description?: string | null,
+      displayName?: string | null,
+      durationGrant?: string | null | null,
+      durationUnset?: {
+      } | null | null,
+      emergencyGrantEnabled?: boolean | null,
+      emergencyGrantPolicyId?: string | null,
+      externalId?: string | null,
+      grantCount?: string | null,
+      grantPolicyId?: string | null,
+      id?: string | null,
+      isAutomationEnabled?: boolean | null,
+      isManuallyManaged?: boolean | null,
+      matchBatonId?: string | null,
+      overrideAccessRequestsDefaults?: boolean | null,
+      provisionerPolicy?: {
+        action?: {
+          actionName?: string | null,
+          appId?: string | null,
+          connectorId?: string | null,
+          displayName?: string | null
+        } | null | null,
+        connector?: {
+          account?: {
+            config?: {
+            } | null | null,
+            connectorId?: string | null,
+            doNotSave?: {
+            } | null | null,
+            saveToVault?: {
+              vaultIds?: string[] | null | null
+            } | null | null,
+            schemaId?: string | null
+          } | null | null,
+          defaultBehavior?: {
+            connectorId?: string | null
+          } | null | null,
+          deleteAccount?: {
+            connectorId?: string | null
+          } | null | null
+        } | null | null,
+        delegated?: {
+          appId?: string | null,
+          entitlementId?: string | null,
+          implicit?: boolean | null
+        } | null | null,
+        devicePlacement?: {
+          vaultBoundaryId?: string | null
+        } | null | null,
+        externalTicket?: {
+          appId?: string | null,
+          connectorId?: string | null,
+          externalTicketProvisionerConfigId?: string | null,
+          instructions?: string | null
+        } | null | null,
+        manual?: {
+          assignee?: {
+            appOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            entitlementOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            expression?: {
+              allowReassignment?: boolean | null,
+              expressions?: string[] | null | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            group?: {
+              allowReassignment?: boolean | null,
+              appGroupId?: string | null,
+              appId?: string | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            manager?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            users?: {
+              allowReassignment?: boolean | null,
+              userIds?: string[] | null | null
+            } | null | null
+          } | null | null,
+          instructions?: string | null,
+          userIds?: string[] | null | null
+        } | null | null,
+        multiStep?: {
+          provisionSteps?: {
+            action?: {
+              actionName?: string | null,
+              appId?: string | null,
+              connectorId?: string | null,
+              displayName?: string | null
+            } | null | null,
+            connector?: {
+              account?: {
+                config?: {
+                } | null | null,
+                connectorId?: string | null,
+                doNotSave?: {
+                } | null | null,
+                saveToVault?: {
+                  vaultIds?: string[] | null | null
+                } | null | null,
+                schemaId?: string | null
+              } | null | null,
+              defaultBehavior?: {
+                connectorId?: string | null
+              } | null | null,
+              deleteAccount?: {
+                connectorId?: string | null
+              } | null | null
+            } | null | null,
+            delegated?: {
+              appId?: string | null,
+              entitlementId?: string | null,
+              implicit?: boolean | null
+            } | null | null,
+            devicePlacement?: {
+              vaultBoundaryId?: string | null
+            } | null | null,
+            externalTicket?: {
+              appId?: string | null,
+              connectorId?: string | null,
+              externalTicketProvisionerConfigId?: string | null,
+              instructions?: string | null
+            } | null | null,
+            manual?: {
+              assignee?: {
+                appOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                entitlementOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                expression?: {
+                  allowReassignment?: boolean | null,
+                  expressions?: string[] | null | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                group?: {
+                  allowReassignment?: boolean | null,
+                  appGroupId?: string | null,
+                  appId?: string | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                manager?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                users?: {
+                  allowReassignment?: boolean | null,
+                  userIds?: string[] | null | null
+                } | null | null
+              } | null | null,
+              instructions?: string | null,
+              userIds?: string[] | null | null
+            } | null | null,
+            multiStep?: (recursive) | null | null,
+            unconfigured?: {
+            } | null | null,
+            webhook?: {
+              webhookId?: string | null
+            } | null | null
+          }[] | null | null
+        } | null | null,
+        unconfigured?: {
+        } | null | null,
+        webhook?: {
+          webhookId?: string | null
+        } | null | null
+      } | null | null,
+      purpose?: string | null,
+      requestSchemaId?: string | null,
+      revokePolicyId?: string | null,
+      riskLevelValueId?: string | null,
+      slug?: string | null,
+      sourceConnectorIds?: Record<string, string> | null,
+      systemBuiltin?: boolean | null,
+      updatedAt?: string | null | null,
+      userEditedMask?: string | null | null
+    }[] | null | null,
+    annotations?: Record<string, string> | null,
+    createdAt?: string | null | null,
+    createdByUserId?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    enrollmentBehavior?: string | null,
+    id?: string | null,
+    published?: boolean | null,
+    requestBundle?: boolean | null,
+    type?: string | null,
+    unenrollmentBehavior?: string | null,
+    unenrollmentEntitlementBehavior?: string | null,
+    updatedAt?: string | null | null,
+    visibleToEveryone?: boolean | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllEntitlementIdsPerApp
+
+`catalogs.listAllEntitlementIdsPerApp`
+
+List all requestable entitlement IDs in a catalog without pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.catalogs.listAllEntitlementIdsPerApp({ catalog_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The unique identifier of the access profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refs` | `object[] \| null` | No | The complete list of app entitlement references in this catalog. |
+
+<AccordionGroup>
+<Accordion title="refs full type">
+
+```text
+{
+  appId?: string | null,
+  id?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitlementsForAccess
+
+`catalogs.listEntitlementsForAccess`
+
+List visibility bindings (access entitlements) for a catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.catalogs.listEntitlementsForAccess({ catalog_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The catalogId field. |
+| `page_size` | `number` | No | The pageSize field. |
+| `page_token` | `string` | No | The pageToken field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
+| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  appEntitlement?: {
+    alias?: string | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceId?: string | null,
+    appResourceTypeId?: string | null,
+    certifyPolicyId?: string | null,
+    complianceFrameworkValueIds?: string[] | null | null,
+    createdAt?: string | null | null,
+    defaultValuesApplied?: boolean | null,
+    deletedAt?: string | null | null,
+    deprovisionerPolicy?: {
+      action?: {
+        actionName?: string | null,
+        appId?: string | null,
+        connectorId?: string | null,
+        displayName?: string | null
+      } | null | null,
+      connector?: {
+        account?: {
+          config?: {
+          } | null | null,
+          connectorId?: string | null,
+          doNotSave?: {
+          } | null | null,
+          saveToVault?: {
+            vaultIds?: string[] | null | null
+          } | null | null,
+          schemaId?: string | null
+        } | null | null,
+        defaultBehavior?: {
+          connectorId?: string | null
+        } | null | null,
+        deleteAccount?: {
+          connectorId?: string | null
+        } | null | null
+      } | null | null,
+      delegated?: {
+        appId?: string | null,
+        entitlementId?: string | null,
+        implicit?: boolean | null
+      } | null | null,
+      devicePlacement?: {
+        vaultBoundaryId?: string | null
+      } | null | null,
+      externalTicket?: {
+        appId?: string | null,
+        connectorId?: string | null,
+        externalTicketProvisionerConfigId?: string | null,
+        instructions?: string | null
+      } | null | null,
+      manual?: {
+        assignee?: {
+          appOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          entitlementOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          expression?: {
+            allowReassignment?: boolean | null,
+            expressions?: string[] | null | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          group?: {
+            allowReassignment?: boolean | null,
+            appGroupId?: string | null,
+            appId?: string | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          manager?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          users?: {
+            allowReassignment?: boolean | null,
+            userIds?: string[] | null | null
+          } | null | null
+        } | null | null,
+        instructions?: string | null,
+        userIds?: string[] | null | null
+      } | null | null,
+      multiStep?: {
+        provisionSteps?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: (recursive) | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        }[] | null | null
+      } | null | null,
+      unconfigured?: {
+      } | null | null,
+      webhook?: {
+        webhookId?: string | null
+      } | null | null
+    } | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    durationGrant?: string | null | null,
+    durationUnset?: {
+    } | null | null,
+    emergencyGrantEnabled?: boolean | null,
+    emergencyGrantPolicyId?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    grantPolicyId?: string | null,
+    id?: string | null,
+    isAutomationEnabled?: boolean | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    overrideAccessRequestsDefaults?: boolean | null,
+    provisionerPolicy?: {
+      action?: {
+        actionName?: string | null,
+        appId?: string | null,
+        connectorId?: string | null,
+        displayName?: string | null
+      } | null | null,
+      connector?: {
+        account?: {
+          config?: {
+          } | null | null,
+          connectorId?: string | null,
+          doNotSave?: {
+          } | null | null,
+          saveToVault?: {
+            vaultIds?: string[] | null | null
+          } | null | null,
+          schemaId?: string | null
+        } | null | null,
+        defaultBehavior?: {
+          connectorId?: string | null
+        } | null | null,
+        deleteAccount?: {
+          connectorId?: string | null
+        } | null | null
+      } | null | null,
+      delegated?: {
+        appId?: string | null,
+        entitlementId?: string | null,
+        implicit?: boolean | null
+      } | null | null,
+      devicePlacement?: {
+        vaultBoundaryId?: string | null
+      } | null | null,
+      externalTicket?: {
+        appId?: string | null,
+        connectorId?: string | null,
+        externalTicketProvisionerConfigId?: string | null,
+        instructions?: string | null
+      } | null | null,
+      manual?: {
+        assignee?: {
+          appOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          entitlementOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          expression?: {
+            allowReassignment?: boolean | null,
+            expressions?: string[] | null | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          group?: {
+            allowReassignment?: boolean | null,
+            appGroupId?: string | null,
+            appId?: string | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          manager?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          users?: {
+            allowReassignment?: boolean | null,
+            userIds?: string[] | null | null
+          } | null | null
+        } | null | null,
+        instructions?: string | null,
+        userIds?: string[] | null | null
+      } | null | null,
+      multiStep?: {
+        provisionSteps?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: (recursive) | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        }[] | null | null
+      } | null | null,
+      unconfigured?: {
+      } | null | null,
+      webhook?: {
+        webhookId?: string | null
+      } | null | null
+    } | null | null,
+    purpose?: string | null,
+    requestSchemaId?: string | null,
+    revokePolicyId?: string | null,
+    riskLevelValueId?: string | null,
+    slug?: string | null,
+    sourceConnectorIds?: Record<string, string> | null,
+    systemBuiltin?: boolean | null,
+    updatedAt?: string | null | null,
+    userEditedMask?: string | null | null
+  } | null | null,
+  appPath?: string | null,
+  appResourcePath?: string | null,
+  appResourceTypePath?: string | null,
+  objectPermissions?: {
+    delete?: boolean | null,
+    edit?: boolean | null,
+    extra?: Record<string, boolean> | null,
+    read?: boolean | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitlementsPerCatalog
+
+`catalogs.listEntitlementsPerCatalog`
+
+List entitlements in a catalog that are requestable.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.catalogs.listEntitlementsPerCatalog({ catalog_id: '2fCjnQxpBRyaQQgPO3rW6EWNdld' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The catalogId field. |
+| `page_size` | `number` | No | The pageSize field. |
+| `page_token` | `string` | No | The pageToken field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
+| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  appEntitlement?: {
+    alias?: string | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceId?: string | null,
+    appResourceTypeId?: string | null,
+    certifyPolicyId?: string | null,
+    complianceFrameworkValueIds?: string[] | null | null,
+    createdAt?: string | null | null,
+    defaultValuesApplied?: boolean | null,
+    deletedAt?: string | null | null,
+    deprovisionerPolicy?: {
+      action?: {
+        actionName?: string | null,
+        appId?: string | null,
+        connectorId?: string | null,
+        displayName?: string | null
+      } | null | null,
+      connector?: {
+        account?: {
+          config?: {
+          } | null | null,
+          connectorId?: string | null,
+          doNotSave?: {
+          } | null | null,
+          saveToVault?: {
+            vaultIds?: string[] | null | null
+          } | null | null,
+          schemaId?: string | null
+        } | null | null,
+        defaultBehavior?: {
+          connectorId?: string | null
+        } | null | null,
+        deleteAccount?: {
+          connectorId?: string | null
+        } | null | null
+      } | null | null,
+      delegated?: {
+        appId?: string | null,
+        entitlementId?: string | null,
+        implicit?: boolean | null
+      } | null | null,
+      devicePlacement?: {
+        vaultBoundaryId?: string | null
+      } | null | null,
+      externalTicket?: {
+        appId?: string | null,
+        connectorId?: string | null,
+        externalTicketProvisionerConfigId?: string | null,
+        instructions?: string | null
+      } | null | null,
+      manual?: {
+        assignee?: {
+          appOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          entitlementOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          expression?: {
+            allowReassignment?: boolean | null,
+            expressions?: string[] | null | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          group?: {
+            allowReassignment?: boolean | null,
+            appGroupId?: string | null,
+            appId?: string | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          manager?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          users?: {
+            allowReassignment?: boolean | null,
+            userIds?: string[] | null | null
+          } | null | null
+        } | null | null,
+        instructions?: string | null,
+        userIds?: string[] | null | null
+      } | null | null,
+      multiStep?: {
+        provisionSteps?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: (recursive) | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        }[] | null | null
+      } | null | null,
+      unconfigured?: {
+      } | null | null,
+      webhook?: {
+        webhookId?: string | null
+      } | null | null
+    } | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    durationGrant?: string | null | null,
+    durationUnset?: {
+    } | null | null,
+    emergencyGrantEnabled?: boolean | null,
+    emergencyGrantPolicyId?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    grantPolicyId?: string | null,
+    id?: string | null,
+    isAutomationEnabled?: boolean | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    overrideAccessRequestsDefaults?: boolean | null,
+    provisionerPolicy?: {
+      action?: {
+        actionName?: string | null,
+        appId?: string | null,
+        connectorId?: string | null,
+        displayName?: string | null
+      } | null | null,
+      connector?: {
+        account?: {
+          config?: {
+          } | null | null,
+          connectorId?: string | null,
+          doNotSave?: {
+          } | null | null,
+          saveToVault?: {
+            vaultIds?: string[] | null | null
+          } | null | null,
+          schemaId?: string | null
+        } | null | null,
+        defaultBehavior?: {
+          connectorId?: string | null
+        } | null | null,
+        deleteAccount?: {
+          connectorId?: string | null
+        } | null | null
+      } | null | null,
+      delegated?: {
+        appId?: string | null,
+        entitlementId?: string | null,
+        implicit?: boolean | null
+      } | null | null,
+      devicePlacement?: {
+        vaultBoundaryId?: string | null
+      } | null | null,
+      externalTicket?: {
+        appId?: string | null,
+        connectorId?: string | null,
+        externalTicketProvisionerConfigId?: string | null,
+        instructions?: string | null
+      } | null | null,
+      manual?: {
+        assignee?: {
+          appOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          entitlementOwners?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          expression?: {
+            allowReassignment?: boolean | null,
+            expressions?: string[] | null | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          group?: {
+            allowReassignment?: boolean | null,
+            appGroupId?: string | null,
+            appId?: string | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          manager?: {
+            allowReassignment?: boolean | null,
+            fallbackUserIds?: string[] | null | null
+          } | null | null,
+          users?: {
+            allowReassignment?: boolean | null,
+            userIds?: string[] | null | null
+          } | null | null
+        } | null | null,
+        instructions?: string | null,
+        userIds?: string[] | null | null
+      } | null | null,
+      multiStep?: {
+        provisionSteps?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: (recursive) | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        }[] | null | null
+      } | null | null,
+      unconfigured?: {
+      } | null | null,
+      webhook?: {
+        webhookId?: string | null
+      } | null | null
+    } | null | null,
+    purpose?: string | null,
+    requestSchemaId?: string | null,
+    revokePolicyId?: string | null,
+    riskLevelValueId?: string | null,
+    slug?: string | null,
+    sourceConnectorIds?: Record<string, string> | null,
+    systemBuiltin?: boolean | null,
+    updatedAt?: string | null | null,
+    userEditedMask?: string | null | null
+  } | null | null,
+  appPath?: string | null,
+  appResourcePath?: string | null,
+  appResourceTypePath?: string | null,
+  objectPermissions?: {
+    delete?: boolean | null,
+    edit?: boolean | null,
+    extra?: Record<string, boolean> | null,
+    read?: boolean | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchEntitlements
+
+`catalogs.searchEntitlements`
+
+Search entitlements available to the signed-in user through access profiles, ordered by application ID and entitlement ID. Results are paginated; continue with next_page_token even when a page is short or empty. Set expand_mask to only the related objects you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.catalogs.searchEntitlements({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appDisplayName` | `string` | No | Search entitlements that belong to this app name (exact match). |
+| `entitlementAlias` | `string` | No | Search for entitlements with this alias (exact match). |
+| `expandMask` | `object \| null` | No | The app entitlement expand mask allows the user to get additional information when getting responses containing app entitlement views. |
+| `grantedStatus` | `UNSPECIFIED \| ALL \| GRANTED \| NOT_GRANTED` | No | Search entitlements with this granted status for your signed in user. |
+| `includeDeleted` | `boolean` | No | Include deleted entitlements |
+| `pageSize` | `number` | No | Maximum number of results to return, from 0 to 100. Zero defaults to 25; values from 1 to 9 use 10. Filtering may produce fewer results, including an empty page, with a next_page_token. |
+| `pageToken` | `string` | No | Opaque continuation token from a previous response. Omit for the first page; reuse with the same signed-in user and search filters. Results reflect current access and data, not a fixed snapshot. |
+| `query` | `string` | No | Case-insensitive substring search of entitlement display names and aliases. When entitlement_alias is also set, either match is accepted. |
+
+<AccordionGroup>
+<Accordion title="expandMask full type">
+
+```text
+{
+  paths?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
+| `nextPageToken` | `string \| null` | No | Opaque token for the next page. Pass it as page_token with the same search filters, even if list is empty. An empty token means the search is exhausted. |
+
+<AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  appEntitlementUserBindings?: {
+    appEntitlementId?: string | null,
+    appId?: string | null,
+    appUserId?: string | null,
+    createdAt?: string | null | null,
+    deletedAt?: string | null | null,
+    deprovisionAt?: string | null | null,
+    grantSources?: {
+      appId?: string | null,
+      id?: string | null
+    }[] | null | null
+  }[] | null | null,
+  entitlement?: {
+    appEntitlement?: {
+      alias?: string | null,
+      annotations?: Record<string, string> | null,
+      appId?: string | null,
+      appResourceId?: string | null,
+      appResourceTypeId?: string | null,
+      certifyPolicyId?: string | null,
+      complianceFrameworkValueIds?: string[] | null | null,
+      createdAt?: string | null | null,
+      defaultValuesApplied?: boolean | null,
+      deletedAt?: string | null | null,
+      deprovisionerPolicy?: {
+        action?: {
+          actionName?: string | null,
+          appId?: string | null,
+          connectorId?: string | null,
+          displayName?: string | null
+        } | null | null,
+        connector?: {
+          account?: {
+            config?: {
+            } | null | null,
+            connectorId?: string | null,
+            doNotSave?: {
+            } | null | null,
+            saveToVault?: {
+              vaultIds?: string[] | null | null
+            } | null | null,
+            schemaId?: string | null
+          } | null | null,
+          defaultBehavior?: {
+            connectorId?: string | null
+          } | null | null,
+          deleteAccount?: {
+            connectorId?: string | null
+          } | null | null
+        } | null | null,
+        delegated?: {
+          appId?: string | null,
+          entitlementId?: string | null,
+          implicit?: boolean | null
+        } | null | null,
+        devicePlacement?: {
+          vaultBoundaryId?: string | null
+        } | null | null,
+        externalTicket?: {
+          appId?: string | null,
+          connectorId?: string | null,
+          externalTicketProvisionerConfigId?: string | null,
+          instructions?: string | null
+        } | null | null,
+        manual?: {
+          assignee?: {
+            appOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            entitlementOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            expression?: {
+              allowReassignment?: boolean | null,
+              expressions?: string[] | null | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            group?: {
+              allowReassignment?: boolean | null,
+              appGroupId?: string | null,
+              appId?: string | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            manager?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            users?: {
+              allowReassignment?: boolean | null,
+              userIds?: string[] | null | null
+            } | null | null
+          } | null | null,
+          instructions?: string | null,
+          userIds?: string[] | null | null
+        } | null | null,
+        multiStep?: {
+          provisionSteps?: {
+            action?: {
+              actionName?: string | null,
+              appId?: string | null,
+              connectorId?: string | null,
+              displayName?: string | null
+            } | null | null,
+            connector?: {
+              account?: {
+                config?: {
+                } | null | null,
+                connectorId?: string | null,
+                doNotSave?: {
+                } | null | null,
+                saveToVault?: {
+                  vaultIds?: string[] | null | null
+                } | null | null,
+                schemaId?: string | null
+              } | null | null,
+              defaultBehavior?: {
+                connectorId?: string | null
+              } | null | null,
+              deleteAccount?: {
+                connectorId?: string | null
+              } | null | null
+            } | null | null,
+            delegated?: {
+              appId?: string | null,
+              entitlementId?: string | null,
+              implicit?: boolean | null
+            } | null | null,
+            devicePlacement?: {
+              vaultBoundaryId?: string | null
+            } | null | null,
+            externalTicket?: {
+              appId?: string | null,
+              connectorId?: string | null,
+              externalTicketProvisionerConfigId?: string | null,
+              instructions?: string | null
+            } | null | null,
+            manual?: {
+              assignee?: {
+                appOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                entitlementOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                expression?: {
+                  allowReassignment?: boolean | null,
+                  expressions?: string[] | null | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                group?: {
+                  allowReassignment?: boolean | null,
+                  appGroupId?: string | null,
+                  appId?: string | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                manager?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                users?: {
+                  allowReassignment?: boolean | null,
+                  userIds?: string[] | null | null
+                } | null | null
+              } | null | null,
+              instructions?: string | null,
+              userIds?: string[] | null | null
+            } | null | null,
+            multiStep?: (recursive) | null | null,
+            unconfigured?: {
+            } | null | null,
+            webhook?: {
+              webhookId?: string | null
+            } | null | null
+          }[] | null | null
+        } | null | null,
+        unconfigured?: {
+        } | null | null,
+        webhook?: {
+          webhookId?: string | null
+        } | null | null
+      } | null | null,
+      description?: string | null,
+      displayName?: string | null,
+      durationGrant?: string | null | null,
+      durationUnset?: {
+      } | null | null,
+      emergencyGrantEnabled?: boolean | null,
+      emergencyGrantPolicyId?: string | null,
+      externalId?: string | null,
+      grantCount?: string | null,
+      grantPolicyId?: string | null,
+      id?: string | null,
+      isAutomationEnabled?: boolean | null,
+      isManuallyManaged?: boolean | null,
+      matchBatonId?: string | null,
+      overrideAccessRequestsDefaults?: boolean | null,
+      provisionerPolicy?: {
+        action?: {
+          actionName?: string | null,
+          appId?: string | null,
+          connectorId?: string | null,
+          displayName?: string | null
+        } | null | null,
+        connector?: {
+          account?: {
+            config?: {
+            } | null | null,
+            connectorId?: string | null,
+            doNotSave?: {
+            } | null | null,
+            saveToVault?: {
+              vaultIds?: string[] | null | null
+            } | null | null,
+            schemaId?: string | null
+          } | null | null,
+          defaultBehavior?: {
+            connectorId?: string | null
+          } | null | null,
+          deleteAccount?: {
+            connectorId?: string | null
+          } | null | null
+        } | null | null,
+        delegated?: {
+          appId?: string | null,
+          entitlementId?: string | null,
+          implicit?: boolean | null
+        } | null | null,
+        devicePlacement?: {
+          vaultBoundaryId?: string | null
+        } | null | null,
+        externalTicket?: {
+          appId?: string | null,
+          connectorId?: string | null,
+          externalTicketProvisionerConfigId?: string | null,
+          instructions?: string | null
+        } | null | null,
+        manual?: {
+          assignee?: {
+            appOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            entitlementOwners?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            expression?: {
+              allowReassignment?: boolean | null,
+              expressions?: string[] | null | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            group?: {
+              allowReassignment?: boolean | null,
+              appGroupId?: string | null,
+              appId?: string | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            manager?: {
+              allowReassignment?: boolean | null,
+              fallbackUserIds?: string[] | null | null
+            } | null | null,
+            users?: {
+              allowReassignment?: boolean | null,
+              userIds?: string[] | null | null
+            } | null | null
+          } | null | null,
+          instructions?: string | null,
+          userIds?: string[] | null | null
+        } | null | null,
+        multiStep?: {
+          provisionSteps?: {
+            action?: {
+              actionName?: string | null,
+              appId?: string | null,
+              connectorId?: string | null,
+              displayName?: string | null
+            } | null | null,
+            connector?: {
+              account?: {
+                config?: {
+                } | null | null,
+                connectorId?: string | null,
+                doNotSave?: {
+                } | null | null,
+                saveToVault?: {
+                  vaultIds?: string[] | null | null
+                } | null | null,
+                schemaId?: string | null
+              } | null | null,
+              defaultBehavior?: {
+                connectorId?: string | null
+              } | null | null,
+              deleteAccount?: {
+                connectorId?: string | null
+              } | null | null
+            } | null | null,
+            delegated?: {
+              appId?: string | null,
+              entitlementId?: string | null,
+              implicit?: boolean | null
+            } | null | null,
+            devicePlacement?: {
+              vaultBoundaryId?: string | null
+            } | null | null,
+            externalTicket?: {
+              appId?: string | null,
+              connectorId?: string | null,
+              externalTicketProvisionerConfigId?: string | null,
+              instructions?: string | null
+            } | null | null,
+            manual?: {
+              assignee?: {
+                appOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                entitlementOwners?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                expression?: {
+                  allowReassignment?: boolean | null,
+                  expressions?: string[] | null | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                group?: {
+                  allowReassignment?: boolean | null,
+                  appGroupId?: string | null,
+                  appId?: string | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                manager?: {
+                  allowReassignment?: boolean | null,
+                  fallbackUserIds?: string[] | null | null
+                } | null | null,
+                users?: {
+                  allowReassignment?: boolean | null,
+                  userIds?: string[] | null | null
+                } | null | null
+              } | null | null,
+              instructions?: string | null,
+              userIds?: string[] | null | null
+            } | null | null,
+            multiStep?: (recursive) | null | null,
+            unconfigured?: {
+            } | null | null,
+            webhook?: {
+              webhookId?: string | null
+            } | null | null
+          }[] | null | null
+        } | null | null,
+        unconfigured?: {
+        } | null | null,
+        webhook?: {
+          webhookId?: string | null
+        } | null | null
+      } | null | null,
+      purpose?: string | null,
+      requestSchemaId?: string | null,
+      revokePolicyId?: string | null,
+      riskLevelValueId?: string | null,
+      slug?: string | null,
+      sourceConnectorIds?: Record<string, string> | null,
+      systemBuiltin?: boolean | null,
+      updatedAt?: string | null | null,
+      userEditedMask?: string | null | null
+    } | null | null,
+    appPath?: string | null,
+    appResourcePath?: string | null,
+    appResourceTypePath?: string | null,
+    objectPermissions?: {
+      delete?: boolean | null,
+      edit?: boolean | null,
+      extra?: Record<string, boolean> | null,
+      read?: boolean | null
+    } | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`catalogs.update`
+
+Update a catalog. The request catalog management service get response returns a request catalog view with the expanded items in the expanded array indicated by the expand mask in the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.catalogs.update({
+	id: '2fCjgK8tYJxV9u8d1wupBMeXZ45',
+	catalog: { displayName: 'Service Desk Access' },
+	updateMask: 'displayName',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the request catalog. |
+| `catalog` | `object \| null` | No | The RequestCatalog is used for managing which entitlements are requestable, and who can request them. |
+| `expandMask` | `object \| null` | No | The RequestCatalogExpandMask includes the paths in the catalog view to expand in the return value of this call. |
+| `updateMask` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog full type">
+
+```text
+{
+  accessEntitlements?: {
+    alias?: string,
+    annotations?: Record<string, string>,
+    appId?: string,
+    appResourceId?: string,
+    appResourceTypeId?: string,
+    certifyPolicyId?: string,
+    complianceFrameworkValueIds?: string[] | null,
+    defaultValuesApplied?: boolean,
+    deprovisionerPolicy?: {
+      action?: {
+        actionName?: string,
+        appId?: string,
+        connectorId?: string,
+        displayName?: string
+      } | null,
+      connector?: {
+        account?: {
+          config?: {
+          } | null,
+          connectorId?: string,
+          doNotSave?: {
+          } | null,
+          saveToVault?: {
+            vaultIds?: string[] | null
+          } | null,
+          schemaId?: string
+        } | null,
+        defaultBehavior?: {
+          connectorId?: string
+        } | null,
+        deleteAccount?: {
+          connectorId?: string
+        } | null
+      } | null,
+      delegated?: {
+        appId?: string,
+        entitlementId?: string,
+        implicit?: boolean
+      } | null,
+      devicePlacement?: {
+        vaultBoundaryId?: string
+      } | null,
+      externalTicket?: {
+        appId?: string,
+        connectorId?: string,
+        externalTicketProvisionerConfigId?: string,
+        instructions?: string
+      } | null,
+      manual?: {
+        assignee?: {
+          appOwners?: {
+            allowReassignment?: boolean,
+            fallbackUserIds?: string[] | null
+          } | null,
+          entitlementOwners?: {
+            allowReassignment?: boolean,
+            fallbackUserIds?: string[] | null
+          } | null,
+          expression?: {
+            allowReassignment?: boolean,
+            expressions?: string[] | null,
+            fallbackUserIds?: string[] | null
+          } | null,
+          group?: {
+            allowReassignment?: boolean,
+            appGroupId?: string,
+            appId?: string,
+            fallbackUserIds?: string[] | null
+          } | null,
+          manager?: {
+            allowReassignment?: boolean,
+            fallbackUserIds?: string[] | null
+          } | null,
+          users?: {
+            allowReassignment?: boolean,
+            userIds?: string[] | null
+          } | null
+        } | null,
+        instructions?: string,
+        userIds?: string[] | null
+      } | null,
+      multiStep?: {
+        provisionSteps?: {
+          action?: {
+            actionName?: string,
+            appId?: string,
+            connectorId?: string,
+            displayName?: string
+          } | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null,
+              connectorId?: string,
+              doNotSave?: {
+              } | null,
+              saveToVault?: {
+                vaultIds?: string[] | null
+              } | null,
+              schemaId?: string
+            } | null,
+            defaultBehavior?: {
+              connectorId?: string
+            } | null,
+            deleteAccount?: {
+              connectorId?: string
+            } | null
+          } | null,
+          delegated?: {
+            appId?: string,
+            entitlementId?: string,
+            implicit?: boolean
+          } | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string
+          } | null,
+          externalTicket?: {
+            appId?: string,
+            connectorId?: string,
+            externalTicketProvisionerConfigId?: string,
+            instructions?: string
+          } | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean,
+                fallbackUserIds?: string[] | null
+              } | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean,
+                fallbackUserIds?: string[] | null
+              } | null,
+              expression?: {
+                allowReassignment?: boolean,
+                expressions?: string[] | null,
+                fallbackUserIds?: string[] | null
+              } | null,
+              group?: {
+                allowReassignment?: boolean,
+                appGroupId?: string,
+                appId?: string,
+                fallbackUserIds?: string[] | null
+              } | null,
+              manager?: {
+                allowReassignment?: boolean,
+                fallbackUserIds?: string[] | null
+              } | null,
+              users?: {
+                allowReassignment?: boolean,
+                userIds?: string[] | null
+              } | null
+            } | null,
+            instructions?: string,
+            userIds?: string[] | null
+          } | null,
+          multiStep?: {
+            provisionSteps?: (recursive)[] | null
+          } | null,
+          unconfigured?: {
+          } | null,
+          webhook?: {
+            webhookId?: string
+          } | null
+        }[] | null
+      } | null,
+      unconfigured?: {
+      } | null,
+      webhook?: {
+        webhookId?: string
+      } | null
+    } | null,
+    description?: string,
+    displayName?: string,
+    durationGrant?: string | null,
+    durationUnset?: {
+    } | null,
+    emergencyGrantEnabled?: boolean,
+    emergencyGrantPolicyId?: string,
+    grantPolicyId?: string,
+    isManuallyManaged?: boolean,
+    matchBatonId?: string,
+    overrideAccessRequestsDefaults?: boolean,
+    provisionerPolicy?: {
+      action?: {
+        actionName?: string,
+        appId?: string,
+        connectorId?: string,
+        displayName?: string
+      } | null,
+      connector?: {
+        account?: {
+          config?: {
+          } | null,
+          connectorId?: string,
+          doNotSave?: {
+          } | null,
+          saveToVault?: {
+            vaultIds?: string[] | null
+          } | null,
+          schemaId?: string
+        } | null,
+        defaultBehavior?: {
+          connectorId?: string
+        } | null,
+        deleteAccount?: {
+          connectorId?: string
+        } | null
+      } | null,
+      delegated?: {
+        appId?: string,
+        entitlementId?: string,
+        implicit?: boolean
+      } | null,
+      devicePlacement?: {
+        vaultBoundaryId?: string
+      } | null,
+      externalTicket?: {
+        appId?: string,
+        connectorId?: string,
+        externalTicketProvisionerConfigId?: string,
+        instructions?: string
+      } | null,
+      manual?: {
+        assignee?: {
+          appOwners?: {
+            allowReassignment?: boolean,
+            fallbackUserIds?: string[] | null
+          } | null,
+          entitlementOwners?: {
+            allowReassignment?: boolean,
+            fallbackUserIds?: string[] | null
+          } | null,
+          expression?: {
+            allowReassignment?: boolean,
+            expressions?: string[] | null,
+            fallbackUserIds?: string[] | null
+          } | null,
+          group?: {
+            allowReassignment?: boolean,
+            appGroupId?: string,
+            appId?: string,
+            fallbackUserIds?: string[] | null
+          } | null,
+          manager?: {
+            allowReassignment?: boolean,
+            fallbackUserIds?: string[] | null
+          } | null,
+          users?: {
+            allowReassignment?: boolean,
+            userIds?: string[] | null
+          } | null
+        } | null,
+        instructions?: string,
+        userIds?: string[] | null
+      } | null,
+      multiStep?: {
+        provisionSteps?: {
+          action?: {
+            actionName?: string,
+            appId?: string,
+            connectorId?: string,
+            displayName?: string
+          } | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null,
+              connectorId?: string,
+              doNotSave?: {
+              } | null,
+              saveToVault?: {
+                vaultIds?: string[] | null
+              } | null,
+              schemaId?: string
+            } | null,
+            defaultBehavior?: {
+              connectorId?: string
+            } | null,
+            deleteAccount?: {
+              connectorId?: string
+            } | null
+          } | null,
+          delegated?: {
+            appId?: string,
+            entitlementId?: string,
+            implicit?: boolean
+          } | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string
+          } | null,
+          externalTicket?: {
+            appId?: string,
+            connectorId?: string,
+            externalTicketProvisionerConfigId?: string,
+            instructions?: string
+          } | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean,
+                fallbackUserIds?: string[] | null
+              } | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean,
+                fallbackUserIds?: string[] | null
+              } | null,
+              expression?: {
+                allowReassignment?: boolean,
+                expressions?: string[] | null,
+                fallbackUserIds?: string[] | null
+              } | null,
+              group?: {
+                allowReassignment?: boolean,
+                appGroupId?: string,
+                appId?: string,
+                fallbackUserIds?: string[] | null
+              } | null,
+              manager?: {
+                allowReassignment?: boolean,
+                fallbackUserIds?: string[] | null
+              } | null,
+              users?: {
+                allowReassignment?: boolean,
+                userIds?: string[] | null
+              } | null
+            } | null,
+            instructions?: string,
+            userIds?: string[] | null
+          } | null,
+          multiStep?: {
+            provisionSteps?: (recursive)[] | null
+          } | null,
+          unconfigured?: {
+          } | null,
+          webhook?: {
+            webhookId?: string
+          } | null
+        }[] | null
+      } | null,
+      unconfigured?: {
+      } | null,
+      webhook?: {
+        webhookId?: string
+      } | null
+    } | null,
+    purpose?: APP_ENTITLEMENT_PURPOSE_VALUE_UNSPECIFIED | APP_ENTITLEMENT_PURPOSE_VALUE_ASSIGNMENT | APP_ENTITLEMENT_PURPOSE_VALUE_PERMISSION | APP_ENTITLEMENT_PURPOSE_VALUE_OWNERSHIP,
+    requestSchemaId?: string,
+    revokePolicyId?: string,
+    riskLevelValueId?: string,
+    slug?: string,
+    sourceConnectorIds?: Record<string, string>,
+    userEditedMask?: string | null
+  }[] | null,
+  annotations?: Record<string, string>,
+  createdByUserId?: string,
+  description?: string,
+  displayName?: string,
+  enrollmentBehavior?: REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_UNSPECIFIED | REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_BYPASS_ENTITLEMENT_REQUEST_POLICY | REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_ENFORCE_ENTITLEMENT_REQUEST_POLICY,
+  id?: string,
+  published?: boolean,
+  requestBundle?: boolean,
+  type?: REQUEST_CATALOG_TYPE_UNSPECIFIED | REQUEST_CATALOG_TYPE_CATALOG | REQUEST_CATALOG_TYPE_PROFILE | REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE | REQUEST_CATALOG_TYPE_BUNDLE,
+  unenrollmentBehavior?: REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_UNSPECIFIED | REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_LEAVE_ACCESS_AS_IS | REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_REVOKE_ALL | REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_REVOKE_UNJUSTIFIED,
+  unenrollmentEntitlementBehavior?: REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_UNSPECIFIED | REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_BYPASS | REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_ENFORCE,
+  visibleToEveryone?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="expandMask full type">
+
+```text
+{
+  paths?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  expanded?: {
+    @type?: string | null
+  }[] | null | null,
+  requestCatalogView?: {
+    accessEntitlementsPath?: string | null,
+    createdByUserPath?: string | null,
+    memberCount?: string | null,
+    requestCatalog?: {
+      accessEntitlements?: {
+        alias?: string | null,
+        annotations?: Record<string, string> | null,
+        appId?: string | null,
+        appResourceId?: string | null,
+        appResourceTypeId?: string | null,
+        certifyPolicyId?: string | null,
+        complianceFrameworkValueIds?: string[] | null | null,
+        createdAt?: string | null | null,
+        defaultValuesApplied?: boolean | null,
+        deletedAt?: string | null | null,
+        deprovisionerPolicy?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: {
+            provisionSteps?: {
+              action?: {
+                actionName?: string | null,
+                appId?: string | null,
+                connectorId?: string | null,
+                displayName?: string | null
+              } | null | null,
+              connector?: {
+                account?: {
+                  config?: {
+                  } | null | null,
+                  connectorId?: string | null,
+                  doNotSave?: {
+                  } | null | null,
+                  saveToVault?: {
+                    vaultIds?: string[] | null | null
+                  } | null | null,
+                  schemaId?: string | null
+                } | null | null,
+                defaultBehavior?: {
+                  connectorId?: string | null
+                } | null | null,
+                deleteAccount?: {
+                  connectorId?: string | null
+                } | null | null
+              } | null | null,
+              delegated?: {
+                appId?: string | null,
+                entitlementId?: string | null,
+                implicit?: boolean | null
+              } | null | null,
+              devicePlacement?: {
+                vaultBoundaryId?: string | null
+              } | null | null,
+              externalTicket?: {
+                appId?: string | null,
+                connectorId?: string | null,
+                externalTicketProvisionerConfigId?: string | null,
+                instructions?: string | null
+              } | null | null,
+              manual?: {
+                assignee?: {
+                  appOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  entitlementOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  expression?: {
+                    allowReassignment?: boolean | null,
+                    expressions?: string[] | null | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  group?: {
+                    allowReassignment?: boolean | null,
+                    appGroupId?: string | null,
+                    appId?: string | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  manager?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  users?: {
+                    allowReassignment?: boolean | null,
+                    userIds?: string[] | null | null
+                  } | null | null
+                } | null | null,
+                instructions?: string | null,
+                userIds?: string[] | null | null
+              } | null | null,
+              multiStep?: (recursive) | null | null,
+              unconfigured?: {
+              } | null | null,
+              webhook?: {
+                webhookId?: string | null
+              } | null | null
+            }[] | null | null
+          } | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        } | null | null,
+        description?: string | null,
+        displayName?: string | null,
+        durationGrant?: string | null | null,
+        durationUnset?: {
+        } | null | null,
+        emergencyGrantEnabled?: boolean | null,
+        emergencyGrantPolicyId?: string | null,
+        externalId?: string | null,
+        grantCount?: string | null,
+        grantPolicyId?: string | null,
+        id?: string | null,
+        isAutomationEnabled?: boolean | null,
+        isManuallyManaged?: boolean | null,
+        matchBatonId?: string | null,
+        overrideAccessRequestsDefaults?: boolean | null,
+        provisionerPolicy?: {
+          action?: {
+            actionName?: string | null,
+            appId?: string | null,
+            connectorId?: string | null,
+            displayName?: string | null
+          } | null | null,
+          connector?: {
+            account?: {
+              config?: {
+              } | null | null,
+              connectorId?: string | null,
+              doNotSave?: {
+              } | null | null,
+              saveToVault?: {
+                vaultIds?: string[] | null | null
+              } | null | null,
+              schemaId?: string | null
+            } | null | null,
+            defaultBehavior?: {
+              connectorId?: string | null
+            } | null | null,
+            deleteAccount?: {
+              connectorId?: string | null
+            } | null | null
+          } | null | null,
+          delegated?: {
+            appId?: string | null,
+            entitlementId?: string | null,
+            implicit?: boolean | null
+          } | null | null,
+          devicePlacement?: {
+            vaultBoundaryId?: string | null
+          } | null | null,
+          externalTicket?: {
+            appId?: string | null,
+            connectorId?: string | null,
+            externalTicketProvisionerConfigId?: string | null,
+            instructions?: string | null
+          } | null | null,
+          manual?: {
+            assignee?: {
+              appOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              entitlementOwners?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              expression?: {
+                allowReassignment?: boolean | null,
+                expressions?: string[] | null | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              group?: {
+                allowReassignment?: boolean | null,
+                appGroupId?: string | null,
+                appId?: string | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              manager?: {
+                allowReassignment?: boolean | null,
+                fallbackUserIds?: string[] | null | null
+              } | null | null,
+              users?: {
+                allowReassignment?: boolean | null,
+                userIds?: string[] | null | null
+              } | null | null
+            } | null | null,
+            instructions?: string | null,
+            userIds?: string[] | null | null
+          } | null | null,
+          multiStep?: {
+            provisionSteps?: {
+              action?: {
+                actionName?: string | null,
+                appId?: string | null,
+                connectorId?: string | null,
+                displayName?: string | null
+              } | null | null,
+              connector?: {
+                account?: {
+                  config?: {
+                  } | null | null,
+                  connectorId?: string | null,
+                  doNotSave?: {
+                  } | null | null,
+                  saveToVault?: {
+                    vaultIds?: string[] | null | null
+                  } | null | null,
+                  schemaId?: string | null
+                } | null | null,
+                defaultBehavior?: {
+                  connectorId?: string | null
+                } | null | null,
+                deleteAccount?: {
+                  connectorId?: string | null
+                } | null | null
+              } | null | null,
+              delegated?: {
+                appId?: string | null,
+                entitlementId?: string | null,
+                implicit?: boolean | null
+              } | null | null,
+              devicePlacement?: {
+                vaultBoundaryId?: string | null
+              } | null | null,
+              externalTicket?: {
+                appId?: string | null,
+                connectorId?: string | null,
+                externalTicketProvisionerConfigId?: string | null,
+                instructions?: string | null
+              } | null | null,
+              manual?: {
+                assignee?: {
+                  appOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  entitlementOwners?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  expression?: {
+                    allowReassignment?: boolean | null,
+                    expressions?: string[] | null | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  group?: {
+                    allowReassignment?: boolean | null,
+                    appGroupId?: string | null,
+                    appId?: string | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  manager?: {
+                    allowReassignment?: boolean | null,
+                    fallbackUserIds?: string[] | null | null
+                  } | null | null,
+                  users?: {
+                    allowReassignment?: boolean | null,
+                    userIds?: string[] | null | null
+                  } | null | null
+                } | null | null,
+                instructions?: string | null,
+                userIds?: string[] | null | null
+              } | null | null,
+              multiStep?: (recursive) | null | null,
+              unconfigured?: {
+              } | null | null,
+              webhook?: {
+                webhookId?: string | null
+              } | null | null
+            }[] | null | null
+          } | null | null,
+          unconfigured?: {
+          } | null | null,
+          webhook?: {
+            webhookId?: string | null
+          } | null | null
+        } | null | null,
+        purpose?: string | null,
+        requestSchemaId?: string | null,
+        revokePolicyId?: string | null,
+        riskLevelValueId?: string | null,
+        slug?: string | null,
+        sourceConnectorIds?: Record<string, string> | null,
+        systemBuiltin?: boolean | null,
+        updatedAt?: string | null | null,
+        userEditedMask?: string | null | null
+      }[] | null | null,
+      annotations?: Record<string, string> | null,
+      createdAt?: string | null | null,
+      createdByUserId?: string | null,
+      deletedAt?: string | null | null,
+      description?: string | null,
+      displayName?: string | null,
+      enrollmentBehavior?: string | null,
+      id?: string | null,
+      published?: boolean | null,
+      requestBundle?: boolean | null,
+      type?: string | null,
+      unenrollmentBehavior?: string | null,
+      unenrollmentEntitlementBehavior?: string | null,
+      updatedAt?: string | null | null,
+      visibleToEveryone?: boolean | null
+    } | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
