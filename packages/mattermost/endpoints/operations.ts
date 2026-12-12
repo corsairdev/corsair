@@ -9,7 +9,7 @@ import {
 import { providerError, readBody, readMembershipChunk, send } from '../client';
 import type { MattermostContext } from '../index';
 import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput } from '../privacy';
+import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
 import {
 	getMattermostInputSchema,
 	getMattermostOutputSchema,
@@ -46,6 +46,62 @@ async function multipart(
 		}
 	}
 	return form;
+}
+
+const membershipMedia = 'application/x-ndjson';
+
+export class MattermostMembershipError extends Error {
+	constructor(readonly partialProgress: ReturnType<typeof toFileOutput>) {
+		super('Mattermost did not complete the membership update');
+		this.name = 'MattermostMembershipError';
+	}
+}
+
+function membershipOutput(
+	bytes: Uint8Array,
+	token: string,
+	echoes: readonly Echo[],
+) {
+	const lines: string[] = [];
+	const file = () =>
+		toFileOutput(Buffer.from(lines.join('')), membershipMedia, {
+			filename: 'membership-updates.ndjson',
+			maxBytes: 32 * 1024 * 1024,
+		});
+	for (const line of new TextDecoder().decode(bytes).split('\n')) {
+		if (!line.trim()) continue;
+		let packet: ReturnType<typeof asRecord>;
+		try {
+			const parsed = JSON.parse(line);
+			if (
+				parsed === null ||
+				typeof parsed !== 'object' ||
+				Array.isArray(parsed)
+			)
+				throw new Error('Invalid membership progress record');
+			packet = asRecord(parsed);
+		} catch {
+			throw new MattermostMembershipError(file());
+		}
+		if (Object.hasOwn(packet, 'error'))
+			throw new MattermostMembershipError(file());
+		if (Array.isArray(packet.errors)) {
+			packet.errors = packet.errors.map((value) => {
+				const error = asRecord(value);
+				return {
+					user_id: error.user_id,
+					id: error.id,
+					error:
+						typeof error.error === 'string'
+							? scrubText(error.error, echoes)
+							: 'Membership batch entry failed',
+				};
+			});
+		}
+		lines.push(JSON.stringify(maskOutput(packet, token)) + '\n');
+	}
+	if (!lines.length) throw new MattermostMembershipError(file());
+	return file();
 }
 
 export function createMattermostOperation<Id extends MattermostOperationId>(
@@ -137,6 +193,7 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 		url.search = query.toString();
 		const retrySafe = operation.method === 'GET';
 		const membershipStream = id === 'channels.setChannelMembers';
+		const batchDelay = Number(parsed.data.batch_delay_ms ?? 500);
 		const response = await send(
 			url,
 			{
@@ -146,7 +203,8 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 				redirect: operation.response === 'file' ? 'manual' : 'error',
 			},
 			retrySafe,
-			membershipStream ? 30 * 60_000 : undefined,
+			membershipStream ? 20_000 + batchDelay : undefined,
+			membershipStream,
 		);
 
 		if (operation.response === 'file') {
@@ -177,10 +235,7 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 					try {
 						for (;;) {
 							const { done, value } = membershipStream
-								? await readMembershipChunk(
-										reader,
-										Number(parsed.data.batch_delay_ms ?? 500),
-									)
+								? await readMembershipChunk(reader, batchDelay)
 								: await reader.read();
 							if (done) break;
 							size += value.byteLength;
@@ -194,16 +249,10 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 						await reader.cancel().catch(() => undefined);
 					}
 				}
-				file = toFileOutput(
-					Buffer.concat(chunks),
-					response.headers.get('Content-Type'),
-					membershipStream
-						? {
-								filename: 'membership-updates.ndjson',
-								maxBytes: 32 * 1024 * 1024,
-							}
-						: undefined,
-				);
+				const bytes = Buffer.concat(chunks);
+				file = membershipStream
+					? membershipOutput(bytes, token, echoes)
+					: toFileOutput(bytes, response.headers.get('Content-Type'));
 			}
 			if (file)
 				return getMattermostOutputSchema(id).parse(

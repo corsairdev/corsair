@@ -22,20 +22,26 @@ export async function send(
 	init: RequestInit,
 	retrySafe: boolean,
 	timeoutMs = 20_000,
+	headersOnly = false,
 ) {
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
+		const controller = headersOnly ? new AbortController() : undefined;
+		const timer = controller && setTimeout(() => controller.abort(), timeoutMs);
+		timer?.unref();
 		try {
 			response = await fetch(url.toString(), {
 				...init,
 				redirect: init.redirect ?? 'error',
-				signal: AbortSignal.timeout(timeoutMs),
+				signal: controller?.signal ?? AbortSignal.timeout(timeoutMs),
 			});
 		} catch {
 			if (!retrySafe || attempt >= 2)
 				throw new Error('Could not reach Mattermost');
 			await wait(250 * 2 ** attempt);
 			continue;
+		} finally {
+			clearTimeout(timer);
 		}
 		const delay = retryAfter(response) ?? 250 * 2 ** attempt;
 		const retryable =
@@ -143,8 +149,7 @@ export async function storedKey(get: () => Promise<string | null | undefined>) {
 	}
 }
 
-// A progress stream gets a fresh idle deadline for each chunk. The request also
-// has a total deadline so a server cannot keep the connection open indefinitely.
+// The header and per-chunk idle deadlines are independent of the total batch schedule.
 export async function readMembershipChunk(
 	reader: ReadableStreamDefaultReader<Uint8Array>,
 	batchDelayMs: number,

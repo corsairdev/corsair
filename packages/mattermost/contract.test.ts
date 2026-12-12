@@ -7,7 +7,11 @@ import {
 } from './endpoints/manifest';
 import { getMattermostOutputSchema } from './endpoints/openapi-schema';
 import type { MattermostContext, MattermostOperationId } from './index';
-import { createMattermostOperation, mattermost } from './index';
+import {
+	createMattermostOperation,
+	MattermostMembershipError,
+	mattermost,
+} from './index';
 import type { Echo } from './privacy';
 import { collectEcho, maskOutput, scrubText } from './privacy';
 import examples from './response-examples.json';
@@ -22,12 +26,18 @@ function response(body: unknown = null, status = 200) {
 	return new Response(body === null ? null : JSON.stringify(body), { status });
 }
 
-it('has a wire fixture for every operation and gates every delete', () => {
+it('has a wire fixture for every operation and gates irreversible changes', () => {
 	expect(
 		MattermostManifestSchema.parse(mattermostManifest).operations.map(
 			(op) => op.id,
 		),
 	).toEqual(fixtures.map((fixture) => fixture.id));
+	expect(mattermostEndpointMeta['channels.setChannelMembers'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(mattermostEndpointMeta['preferences.delete'].riskLevel).toBe(
+		'destructive',
+	);
 	expect(
 		mattermostManifest.operations
 			.filter((op) => op.method === 'DELETE')
@@ -60,7 +70,12 @@ it.each(fixtures)(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				file
-					? new Response('meeting notes', { status })
+					? new Response(
+							id === 'channels.setChannelMembers'
+								? '{"added":[]}\n'
+								: 'meeting notes',
+							{ status },
+						)
 					: response(result, status),
 			);
 		const output = await createMattermostOperation(id as MattermostOperationId)(
@@ -336,7 +351,7 @@ it('keeps the streamed membership response open across configured batch delays',
 			filename: 'membership-updates.ndjson',
 			byteLength: Buffer.byteLength(result),
 		});
-		expect(timeout).toHaveBeenCalledWith(30 * 60_000);
+		expect(timeout).not.toHaveBeenCalled();
 	} finally {
 		timeout.mockRestore();
 	}
@@ -370,5 +385,50 @@ it('requiring selected channels does not remove the rest of the schedule contrac
 			},
 		} as never),
 	).rejects.toThrow('Invalid Mattermost input for scheduledRecaps.create');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('exposes sanitized partial membership progress on a terminal stream error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"added":["member-1"]}\n{"error":"vendor echoed mock-mattermost-connection"}\n',
+				{ headers: { 'Content-Type': 'application/x-ndjson' } },
+			),
+		);
+	const result = createMattermostOperation('channels.setChannelMembers')(ctx, {
+		channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+		members: ['member-1', 'member-2'],
+	});
+	await expect(result).rejects.toBeInstanceOf(MattermostMembershipError);
+	await expect(result).rejects.toMatchObject({
+		message: 'Mattermost did not complete the membership update',
+		partialProgress: { filename: 'membership-updates.ndjson', byteLength: 23 },
+	});
+});
+
+it('requires a replacement schedule and rejects enabled on scheduled recap updates', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const update = createMattermostOperation('scheduledRecaps.update');
+	const partial = { title: 'Recap', channel_mode: 'all_unreads' };
+	const id = { scheduled_recap_id: 'hawos4dqtby53pd64o4a4cmeoo' };
+	await expect(update(ctx, { ...id, data: partial } as never)).rejects.toThrow(
+		'Invalid Mattermost input',
+	);
+	await expect(
+		update(ctx, {
+			...id,
+			data: {
+				...partial,
+				days_of_week: 62,
+				time_of_day: '09:00',
+				timezone: 'UTC',
+				time_period: 'last_24h',
+				agent_id: 'hawos4dqtby53pd64o4a4cmeoo',
+				enabled: false,
+			},
+		} as never),
+	).rejects.toThrow('Invalid Mattermost input');
 	expect(fetch).not.toHaveBeenCalled();
 });

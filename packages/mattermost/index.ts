@@ -170,6 +170,7 @@ export {
 	getMattermostOutputSchema,
 	MATTERMOST_OPERATION_IDS,
 } from './endpoints';
+export { MattermostMembershipError } from './endpoints/operations';
 export type {
 	MattermostEndpointInputs,
 	MattermostEndpointOutputs,
