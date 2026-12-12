@@ -148,6 +148,10 @@ const FAQ: FaqItem[] = [
 		a: 'Claude, ChatGPT, Cursor / Grok Build, Codex and Claude Code all take a remote MCP URL, and each signs in to Corsair with OAuth. In ChatGPT, the plugin directory is the easiest path. OpenAI lists custom MCP servers for Business, Enterprise and Edu, on the web. Other clients are covered in the setup guide.',
 	},
 	{
+		q: 'Does Corsair work in Claude Duet?',
+		a: 'Yes. Claude Duet uses the connectors on your Claude account, so once you add the URL to Claude as a custom connector, Duet can reach every app you connected in Corsair when you ask it in a chat. On Team plans, an owner adds the connector first.',
+	},
+	{
 		q: 'Is it safe to connect Gmail and Slack?',
 		a: 'Your agent never sees an app token. Corsair adds the credential when it calls the app. Credentials are encrypted at rest with a separate key for each connected account, and the tokens issued to clients expire after an hour. Each URL also has a mode that limits what an agent may do.',
 	},
