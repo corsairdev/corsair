@@ -2415,7 +2415,11 @@ const operations = {
 		'/v1/accounts',
 		{ channel: z.enum(['email', 'linkedin']).optional() },
 		outputSchema31,
-		{ query: ['channel'], read: true },
+		{
+			query: ['channel'],
+			read: true,
+			preserveOutputField: 'accounts.signature',
+		},
 	),
 	'accounts.connectEmail': define(
 		'POST',
@@ -2430,7 +2434,12 @@ const operations = {
 			body: inputSchema32,
 		},
 		outputSchema33,
-		{ idempotency: true, body: true, long: true },
+		{
+			idempotency: true,
+			body: true,
+			long: true,
+			preserveOutputField: 'signature',
+		},
 	),
 	'accounts.connectEmailBulk': define(
 		'POST',
@@ -2462,14 +2471,14 @@ const operations = {
 		'/v1/accounts/email/{accountId}/pause',
 		{ accountId: z.string().max(320) },
 		outputSchema33,
-		{},
+		{ preserveOutputField: 'signature' },
 	),
 	'accounts.resumeEmail': define(
 		'POST',
 		'/v1/accounts/email/{accountId}/resume',
 		{ accountId: z.string().max(320) },
 		outputSchema33,
-		{},
+		{ preserveOutputField: 'signature' },
 	),
 	'accounts.startEmailWarmup': define(
 		'POST',
@@ -2481,14 +2490,14 @@ const operations = {
 			}),
 		},
 		outputSchema33,
-		{ body: true },
+		{ body: true, preserveOutputField: 'signature' },
 	),
 	'accounts.pauseEmailWarmup': define(
 		'POST',
 		'/v1/accounts/email/{accountId}/warmup/pause',
 		{ accountId: z.string().max(320) },
 		outputSchema33,
-		{},
+		{ preserveOutputField: 'signature' },
 	),
 	'accounts.get': define(
 		'GET',
@@ -2498,7 +2507,7 @@ const operations = {
 			accountId: z.string().min(1).max(320),
 		},
 		outputSchema33,
-		{ read: true },
+		{ read: true, preserveOutputField: 'signature' },
 	),
 	'accounts.update': define(
 		'PATCH',
@@ -2509,7 +2518,7 @@ const operations = {
 			body: inputSchema36,
 		},
 		outputSchema33,
-		{ body: true },
+		{ body: true, preserveOutputField: 'signature' },
 	),
 	'accounts.delete': define(
 		'DELETE',
@@ -2689,7 +2698,7 @@ const operations = {
 				.regex(new RegExp('^[0-9a-fA-F]+$')),
 		},
 		outputSchema44,
-		{ read: true },
+		{ read: true, preserveOutputField: 'variables.token' },
 	),
 	'campaigns.addLists': define(
 		'POST',

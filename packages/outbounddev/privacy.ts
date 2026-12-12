@@ -2,7 +2,7 @@ const secretUrlSegment =
 	/([?&](?:access_token|client_id|api_key|share_key|token|secret|password|code|signature|sig|x-goog-[\w-]+|x-amz-[\w-]+)=)[^&\s"'<>]+/gi;
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|qr[_-]?code|(?:join|invite|subscribe|subscription)[_-]?url|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
+	/^(?:authorization|password|app[_-]?password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|qr[_-]?code|(?:join|invite|subscribe|subscription)[_-]?url|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
 const email = /(?<![\w.+-])[\w.+-]{1,64}@[\w.-]{1,253}\.[A-Za-z]{2,63}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
@@ -136,15 +136,31 @@ export function errorRedactor(
 }
 
 const outputSecretField =
-	/^(?:authorization|password|secret|token|api[_-]?token|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:key|token|secret|url)|signature|headers|downloadUrl|download_link|download_url|configuration|join_link|join_url)$/i;
+	/^(?:authorization|password|app[_-]?password|secret|token|api[_-]?token|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:key|token|secret|url)|signature|headers|downloadUrl|download_link|download_url|configuration|join_link|join_url)$/i;
 
-export function cleanVendorOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(cleanVendorOutput);
+export type PreservedOutputField =
+	| 'accounts.signature'
+	| 'signature'
+	| 'variables.token';
+
+// Only approved paths in authenticated success responses can carry these
+// documented template fields. Other tokens and signatures stay filtered.
+export function cleanVendorOutput(
+	value: unknown,
+	preserve?: PreservedOutputField,
+	parent = '',
+): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => cleanVendorOutput(item, preserve, parent));
 	if (value !== null && typeof value === 'object')
 		return Object.fromEntries(
-			Object.entries(value)
-				.filter(([key]) => !outputSecretField.test(key))
-				.map(([key, item]) => [key, cleanVendorOutput(item)]),
+			Object.entries(value).flatMap(([key, item]): [string, unknown][] => {
+				const field = parent ? `${parent}.${key}` : key;
+				const knownText =
+					field === preserve && (typeof item === 'string' || item === null);
+				if (!knownText && outputSecretField.test(key)) return [];
+				return [[key, cleanVendorOutput(item, preserve, field)]];
+			}),
 		);
 	return typeof value === 'string' ? maskUrlSecrets(value) : value;
 }

@@ -13,19 +13,21 @@ const api = (credential = key) =>
 const mockFetch = () => jest.mocked(fetch);
 
 it.each(fixtures)('uses the published route for $name', async (row) => {
-	const [group, name] = row.name.split('.');
-	const bound = api() as unknown as Record<
-		string,
-		Record<string, (args: unknown) => Promise<unknown>>
-	>;
-	const call = bound[group!]?.[name!];
-	expect(call).toBeDefined();
+	const [groupName, name] = row.name.split('.');
+	// The wire fixture chooses its endpoint by name. Check the group and
+	// function before passing the heterogeneous JSON to the input validator.
+	const group: unknown = Reflect.get(api(), groupName ?? '');
+	if (!group || typeof group !== 'object')
+		throw new Error(`Unknown outbound.dev fixture group: ${groupName}`);
+	const call: unknown = Reflect.get(group, name ?? '');
+	if (typeof call !== 'function')
+		throw new Error(`Unknown outbound.dev fixture operation: ${row.name}`);
 	mockFetch().mockResolvedValueOnce(
 		row.status === 204
 			? new Response(null, { status: 204 })
 			: Response.json(row.response, { status: row.status }),
 	);
-	const result = await call!(row.args);
+	const result = await call(row.args);
 	if (row.status === 204) expect(result).toEqual({ ok: true, status: 204 });
 	else expect(result).toEqual(cleanVendorOutput(row.response));
 	const [url, request] = mockFetch().mock.lastCall!;
@@ -43,6 +45,65 @@ it.each(fixtures)('uses the published route for $name', async (row) => {
 	if ('body' in row.args)
 		expect(JSON.parse(String(request?.body))).toEqual(row.args.body);
 	else expect(request?.body).toBeUndefined();
+});
+
+it('preserves returned email signatures and template variables while removing credentials', async () => {
+	const signature = 'Regards, the example team';
+	const token = '{{first_name}}';
+	mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({
+				accounts: [{ id: 'example', signature, token: 'mock-credential' }],
+				signature: 'mock-signed-value',
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				id: 'example',
+				signature,
+				nested: { signature: 'mock-signed-value' },
+				appPassword: 'mock-app-password',
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				variables: [
+					{ name: 'First name', token, access_token: 'mock-credential' },
+				],
+				token: 'mock-credential',
+			}),
+		);
+	const client = api();
+	await expect(client.accounts.list({ channel: 'email' })).resolves.toEqual({
+		accounts: [{ id: 'example', signature }],
+	});
+	await expect(
+		client.accounts.get({ channel: 'email', accountId: 'example' }),
+	).resolves.toEqual({
+		id: 'example',
+		signature,
+		nested: {},
+	});
+	await expect(
+		client.campaigns.getVariables({ campaignId: 'a'.repeat(24) }),
+	).resolves.toEqual({
+		variables: [{ name: 'First name', token }],
+	});
+});
+
+it('scrubs a mailbox app password embedded in a provider error', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json(
+			{ error: { message: 'Invalid prefixq9suffix' } },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().accounts.startEmailWarmup({
+			accountId: 'example',
+			body: { appPassword: 'q9' },
+		}),
+	).rejects.toThrow('Invalid prefix[REDACTED]suffix');
 });
 
 it('enforces paid search metadata and the exclusive search body', async () => {

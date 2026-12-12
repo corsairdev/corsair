@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { requestOutbound } from '../client';
 import type { OutbounddevContext } from '../index';
+import type { PreservedOutputField } from '../privacy';
 import { cleanVendorOutput } from '../privacy';
 
 type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -9,6 +10,7 @@ type Options<S extends z.ZodRawShape> = {
 	query?: readonly string[];
 	body?: true;
 	prepareBody?: (args: z.output<z.ZodObject<S>>) => unknown;
+	preserveOutputField?: PreservedOutputField;
 	idempotency?: true;
 	search?: true;
 	read?: true;
@@ -112,7 +114,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		});
 		if (result.status === options.emptyStatus && result.value === undefined)
 			return { ok: true, status: result.status };
-		const value = cleanVendorOutput(result.value);
+		const value = cleanVendorOutput(result.value, options.preserveOutputField);
 		const checked = output.safeParse(value);
 		if (value !== undefined && checked.success) return checked.data;
 		if (options.read)
