@@ -657,6 +657,7 @@ export const BaseProviders = [
 	'jamf',
 	'jibble',
 	'jigsawstack',
+	'jiminny',
 	'jina',
 	'jinko',
 	'jira',
@@ -2020,6 +2021,7 @@ export const ProviderDisplayNames = {
 	jamf: 'Jamf Pro',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
+	jiminny: 'Jiminny',
 	jina: 'Jina',
 	jinko: 'Jinko',
 	jira: 'Jira',
@@ -3390,6 +3392,7 @@ export type AllProviders =
 	| 'jamf'
 	| 'jibble'
 	| 'jigsawstack'
+	| 'jiminny'
 	| 'jina'
 	| 'jinko'
 	| 'jira'
