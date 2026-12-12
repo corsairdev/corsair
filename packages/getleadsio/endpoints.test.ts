@@ -559,3 +559,14 @@ it('keeps metering diagnostics and scrubs names that are shorter than three lett
 		message: expect.stringContaining('No match for [REDACTED] [REDACTED].'),
 	});
 });
+
+it('rejects invalid API key header characters before constructing request headers', async () => {
+	const operation = getleadsioOperations[0]!;
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: 'bad\nkey' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toThrow(/^API key contains invalid header characters$/);
+	expect(calls).toHaveLength(0);
+});
