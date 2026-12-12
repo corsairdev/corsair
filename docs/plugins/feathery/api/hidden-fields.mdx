@@ -1,0 +1,222 @@
+---
+title: "Feathery API: Hidden Fields"
+sidebarTitle: "Hidden Fields"
+description: "Feathery API reference for Hidden Fields: 4 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hiddenFields.create`
+
+Create multiple hidden fields in your Feathery account by passing an array of field objects. Bulk creation is limited to 100 fields per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.feathery.api.hiddenFields.create({
+	id: 'NewField',
+	type: 'json_value',
+	server_side: false,
+	tags: { category: 'employment', group: 'work_history' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A new unique ID for the hidden field to create |
+| `type` | `json_value \| number_value \| text_value` | Yes | — |
+| `server_side` | `boolean` | Yes | Whether the field is server-side only |
+| `tags` | `Record<string, string>` | No | An object mapping string keys to string values. Max 10KB. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  internal_id?: string | null,
+  type?: string | null,
+  server_side?: boolean | null,
+  tags?: {
+    category?: string | null,
+    group?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`hiddenFields.deleteMany`
+
+Delete one or more hidden fields from your Feathery account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.hiddenFields.deleteMany({
+	field_ids: ['field1', 'field2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_ids` | `string[]` | Yes | The unique IDs of the hidden fields to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  field_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`hiddenFields.list`
+
+List all hidden fields in your Feathery account.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.hiddenFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  internal_id?: string | null,
+  type?: string | null,
+  server_side?: boolean | null,
+  tags?: {
+    category?: string | null,
+    group?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`hiddenFields.updateMany`
+
+Edit one or more hidden fields in your Feathery account by passing an array of field objects. Bulk edits are limited to 100 fields per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.hiddenFields.updateMany({
+	items: [{
+		id: 'NewField',
+		type: 'text_value',
+		server_side: true,
+		tags: { category: 'employment', group: 'work_history' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type?: json_value | number_value | text_value,
+  server_side?: boolean,
+  tags?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  internal_id?: string | null,
+  type?: string | null,
+  server_side?: boolean | null,
+  tags?: {
+    category?: string | null,
+    group?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,346 @@
+---
+title: "Feathery API: Logs"
+sidebarTitle: "Logs"
+description: "Feathery API reference for Logs: 7 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAudit
+
+`logs.listAudit`
+
+List audit events. Reuse next_cursor to fetch another page or poll a pending response after the returned retry delay.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listAudit({ category: 'config_change', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | Only return events at or after this time. Defaults to 7 days before end. |
+| `end` | `string` | No | Only return events at or before this time. Defaults to now. The range between start and end may span at most 90 days. |
+| `category` | `login \| data \| bulk_export \| config_change \| permission_denied` | No | — |
+| `action` | `string` | No | Only return events with this action, e.g. view, create, update, delete, login, publish, export. |
+| `actor_id` | `string` | No | Only return events performed by this actor: a dashboard user's ID, or the ID of the mode (Live/Test) whose API key was used. |
+| `resource_id` | `string` | No | Only return events about this resource, e.g. a form or submission internal ID. |
+| `limit` | `number` | No | Events per page. Defaults to 100, maximum 500. May be sent alongside cursor to change the page size. |
+| `cursor` | `string` | No | The next_cursor from a previous response. Resumes a pending query or fetches the next page. Cannot be combined with the filters above. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  status?: string | null,
+  next_cursor?: string | null,
+  events?: {
+    event_id?: string | null,
+    timestamp?: string | null,
+    category?: string | null,
+    action?: string | null,
+    actor_type?: string | null,
+    actor_id?: string | null,
+    actor_label?: string | null,
+    resource_type?: string | null,
+    resource_id?: string | null,
+    resource_label?: string | null,
+    form_id?: string | null,
+    ip?: string | null,
+    user_agent?: string | null
+  }[] | null,
+  retry_after?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConnectorErrors
+
+`logs.listConnectorErrors`
+
+List all recent response errors from API connector requests triggered from Feathery forms, up to the last week of data.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listConnectorErrors({ form_id: 'aSdsa5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+| `start_time` | `string` | No | Only return errors after this time. |
+| `end_time` | `string` | No | Only return errors before this time. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  url?: string | null,
+  status_code?: number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmailIssues
+
+`logs.listEmailIssues`
+
+List all Bounce and Complaint events that occured when sending emails using Feathery.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listEmailIssues({ event_type: 'bounce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | No | Either 'Bounce' or 'Complaint'. Defaults to both. |
+| `start_time` | `string` | No | Only return emails sent after this time. |
+| `end_time` | `string` | No | Only return emails sent before this time. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  event_type?: string | null,
+  recipients?: string[] | null,
+  rejected_recipients?: string[] | null,
+  subject?: string | null,
+  sender?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExtractionEmails
+
+`logs.listExtractionEmails`
+
+List emails that triggered an AI extraction and were then forwarded.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listExtractionEmails({ extraction_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extraction_id` | `string` | Yes | — |
+| `start_time` | `string` | No | Only return emails forwarded after this time. |
+| `end_time` | `string` | No | Only return emails forwarded before this time. |
+| `user_id` | `string` | No | The user (if identified) who triggered the AI extraction. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  sender?: string | null,
+  subject?: string | null,
+  group_name?: string | null,
+  prefix?: string | null,
+  recipients?: string[] | null,
+  created_at?: string | null,
+  user_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFormEmails
+
+`logs.listFormEmails`
+
+List all recent emails sent via Feathery's email integration, up to the last week of data.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listFormEmails({ form_id: 'aSdsa5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+| `start_time` | `string` | No | Only return emails sent after this time. |
+| `end_time` | `string` | No | Only return emails sent before this time. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  template_id?: string | null,
+  recipients?: string[] | null,
+  subject?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listQuikRequests
+
+`logs.listQuikRequests`
+
+List all recent Quik integration requests and responses triggered from Feathery forms, up to the last week of data.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listQuikRequests({ form_id: 'aSdsa5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+| `start_time` | `string` | No | Only return requests after this time. |
+| `end_time` | `string` | No | Only return errors before this time. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  url?: string | null,
+  status_code?: number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWebhookErrors
+
+`logs.listWebhookErrors`
+
+List webhook delivery failures and status metadata without logged request and response contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.logs.listWebhookErrors({ form_id: 'aSdsa5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+| `start_time` | `string` | No | Only return errors after this time. |
+| `end_time` | `string` | No | Only return errors before this time. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  url?: string | null,
+  status_code?: number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

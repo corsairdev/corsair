@@ -1,0 +1,475 @@
+---
+title: "Feathery API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Feathery API reference for Workspaces: 8 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create a new workspace connected to your main account. If querying with the test API key, will create a test workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.feathery.api.workspaces.create({ name: 'New Workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The human-readable name of the workspace, e.g. "Company 1" |
+| `logo` | `string` | No | A URL to the logo to display in this workspace |
+| `brand_url` | `string` | No | A link to the brand website |
+| `brand_favicon` | `string` | No | A link to the brand favicon to display |
+| `brand_name` | `string` | No | The name of the white label brand |
+| `brand_primary_color` | `string` | No | 6-digit hex code of the primary color of the brand |
+| `brand_secondary_color` | `string` | No | 6-digit hex code of the secondary color of the brand |
+| `features` | `Record<string, JsonValue>` | No | Key-value pairs of account features. Available options are live_forms (# of live forms available), submissions (# of submissions available in current cycle), cycle_interval (month or year for billing tracking), and ab_testing (is AB testing enabled) |
+| `disabled_global_tabs` | `(themes \| ab_tests \| all_users)[]` | No | Hide specific tabs from the global workspace dashboard. |
+| `disabled_form_tabs` | `(flow \| integrations \| results \| settings)[]` | No | Hide specific tabs from the form editor. |
+| `disabled_form_settings` | `(form_properties \| form_behavior \| user_tracking \| data_tracking \| seo \| international_support \| form_promotion \| delete)[]` | No | Hide specific tabs from form settings. |
+| `disabled_form_elements` | `string[]` | No | Hide specific elements from the form designer element selector. Element type enums can be found here. |
+| `enabled_integrations` | `string[]` | No | Only enable specific form integrations for the workspace. Specify a list of integration types to enable. |
+| `metadata` | `Record<string, JsonValue>` | No | Key-value pairs of arbitrary metadata to configure and identify this workspace |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  logo?: string | null,
+  brand_url?: string | null,
+  brand_favicon?: string | null,
+  brand_name?: string | null,
+  brand_primary_color?: string | null,
+  brand_secondary_color?: string | null,
+  features?: {
+  } | null,
+  disabled_global_tabs?: any[] | null,
+  disabled_form_tabs?: any[] | null,
+  disabled_form_settings?: any[] | null,
+  disabled_form_elements?: any[] | null,
+  enabled_integrations?: any[] | null,
+  metadata?: {
+    tag1?: string | null
+  } | null,
+  accounts?: {
+    email?: string | null,
+    role?: string | null
+  }[] | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForm
+
+`workspaces.createForm`
+
+Create a form in your workspace from one of your admin account forms or custom templates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.workspaces.createForm({ workspace_id: 'c2a7e4f1-9b3d-4e60-a8f2-5d1c7b9e0a34', form_name: 'My new form', template_id: 'c2a7e4f1-9b3d-4e60-a8f2-5d1c7b9e0a34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `form_name` | `string` | Yes | The name of the new form to create. |
+| `template_id` | `string` | Yes | The ID of the form template to populate in the workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete a workspace connected to your main Feathery account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.workspaces.delete({ workspace_id: 'c2a7e4f1-9b3d-4e60-a8f2-5d1c7b9e0a34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Retrieve a specific Feathery workspace connected to your main account, including its API keys. This is only available for Feathery's white label product. If querying with the test API key, will only return test API keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.workspaces.get({ workspace_id: 'c2a7e4f1-9b3d-4e60-a8f2-5d1c7b9e0a34', submission_data: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `submission_data` | `boolean` | No | If set to true, each workspace's submission data will be fetched as well. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  logo?: string | null,
+  brand_url?: string | null,
+  brand_favicon?: string | null,
+  brand_name?: string | null,
+  brand_primary_color?: string | null,
+  brand_secondary_color?: string | null,
+  features?: {
+  } | null,
+  disabled_global_tabs?: any[] | null,
+  disabled_form_tabs?: any[] | null,
+  disabled_form_settings?: any[] | null,
+  disabled_form_elements?: any[] | null,
+  enabled_integrations?: any[] | null,
+  metadata?: {
+    tag1?: string | null
+  } | null,
+  accounts?: {
+    email?: string | null,
+    role?: string | null
+  }[] | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List all of the Feathery workspaces connected to your main account. This is only available for Feathery's white label product. If querying with the test API key, will only return test workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.workspaces.list({ submission_data: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_data` | `boolean` | No | If set to true, each workspace's submission data will be fetched as well. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  logo?: string | null,
+  brand_url?: string | null,
+  brand_favicon?: string | null,
+  brand_name?: string | null,
+  brand_primary_color?: string | null,
+  brand_secondary_color?: string | null,
+  features?: {
+  } | null,
+  disabled_global_tabs?: any[] | null,
+  disabled_form_tabs?: any[] | null,
+  disabled_form_settings?: any[] | null,
+  disabled_form_elements?: any[] | null,
+  enabled_integrations?: any[] | null,
+  metadata?: {
+    tag1?: string | null
+  } | null,
+  accounts?: {
+  }[] | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFormReport
+
+`workspaces.listFormReport`
+
+Paginated report of all child workspaces, each with a list of their forms and per-field-type usage stats. Also returns field_types, the full list of standard field type values. This is only available for Feathery's white label product. If querying with the test API key, only test workspaces are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.workspaces.listFormReport({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `page_size` | `number` | No | Results per page. Defaults to 50, max 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  count?: number | null,
+  next?: any | null,
+  previous?: any | null,
+  total_pages?: number | null,
+  current_page?: number | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    forms?: {
+    }[] | null,
+    form_field_stats?: {
+    } | null
+  }[] | null,
+  field_types?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubmissionReport
+
+`workspaces.listSubmissionReport`
+
+For each workspace, returns the number of completed submissions within a billing cycle, optionally broken down by hidden field id. This is only available for Feathery's white label product. If querying with the test API key, only test workspaces are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.workspaces.listSubmissionReport({ page: 1, page_size: 10, billing_cycle_offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `page_size` | `number` | No | Results per page. Defaults to 50, max 100. |
+| `billing_cycle_offset` | `number` | No | — |
+| `hidden_field_id` | `string` | No | Hidden field ID(s) to include per-workspace submission counts for. Can be repeated (?hidden_field_id=a&hidden_field_id=b). Max 10 distinct values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  count?: number | null,
+  next?: any | null,
+  previous?: any | null,
+  total_pages?: number | null,
+  current_page?: number | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    submissions?: number | null,
+    hidden_field_counts?: {
+    } | null
+  }[] | null,
+  cycle_start?: string | null,
+  cycle_end?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Update an existing workspace connected to your main account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.workspaces.update({ workspace_id: 'c2a7e4f1-9b3d-4e60-a8f2-5d1c7b9e0a34', brand_url: 'https://feathery.io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `name` | `string` | No | The human-readable name of the workspace, e.g. "Company 1" |
+| `logo` | `string` | No | A URL to the logo to display in this workspace |
+| `brand_url` | `string` | No | A link to the brand website |
+| `brand_favicon` | `string` | No | A link to the brand favicon to display |
+| `brand_name` | `string` | No | The name of the white label brand |
+| `brand_primary_color` | `string` | No | 6-digit hex code of the primary color of the brand |
+| `brand_secondary_color` | `string` | No | 6-digit hex code of the secondary color of the brand |
+| `features` | `Record<string, JsonValue>` | No | Key-value pairs of account features. Available options are live_forms (# of live forms available), submissions (# of submissions available in current cycle), cycle_interval (month or year for billing tracking), and ab_testing (is AB testing enabled) |
+| `disabled_global_tabs` | `(themes \| ab_tests \| all_users)[]` | No | Hide specific tabs from the global workspace dashboard. |
+| `disabled_form_tabs` | `(flow \| integrations \| results \| settings)[]` | No | Hide specific tabs from the form editor. |
+| `disabled_form_settings` | `(form_properties \| form_behavior \| user_tracking \| data_tracking \| seo \| international_support \| delete)[]` | No | Hide specific tabs from form settings. |
+| `disabled_form_elements` | `string[]` | No | Hide specific elements from the form designer element selector. Element type enums can be found here. |
+| `enabled_integrations` | `string[]` | No | Only enable specific form integrations for the workspace. Specify a list of integration types to enable. |
+| `metadata` | `Record<string, JsonValue>` | No | Key-value pairs of arbitrary metadata to configure and identify this workspace |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  logo?: string | null,
+  brand_url?: string | null,
+  brand_favicon?: string | null,
+  brand_name?: string | null,
+  brand_primary_color?: string | null,
+  brand_secondary_color?: string | null,
+  features?: {
+  } | null,
+  disabled_global_tabs?: any[] | null,
+  disabled_form_tabs?: any[] | null,
+  disabled_form_settings?: any[] | null,
+  disabled_form_elements?: any[] | null,
+  enabled_integrations?: any[] | null,
+  metadata?: {
+    tag1?: string | null
+  } | null,
+  accounts?: {
+    email?: string | null,
+    role?: string | null
+  }[] | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

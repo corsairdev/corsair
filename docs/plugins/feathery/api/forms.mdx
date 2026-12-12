@@ -1,0 +1,464 @@
+---
+title: "Feathery API: Forms"
+sidebarTitle: "Forms"
+description: "Feathery API reference for Forms: 6 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`forms.copy`
+
+Copy a form by its identifier into a form with a new name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.forms.copy({ form_name: 'Copied Form', copy_form_id: 'AAAAAA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_name` | `string` | Yes | The name of your new form |
+| `copy_form_id` | `string` | Yes | The ID of the form to be copied |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`forms.create`
+
+Create a form by copying a template and its integrations, with custom steps, navigation and logic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.forms.create({
+	form_name: 'My New Form',
+	template_form_id: 'aaaaaa',
+	steps: [{
+		step_id: 'name_of_new_step',
+		template_step_id: 'step_to_copy',
+		origin: true,
+		fields: [{ id: 'field_to_change', field_id: 'new_field_name' }],
+		texts: [{ id: 'text_element_to_change', text: 'New Text to replace copied text' }],
+		buttons: [{ id: 'button_element_to_change', text: 'New Button Text' }],
+		images: [{ id: 'image_element_to_change', source_url: 'https://new-image-to-replace-old.com' }],
+		progress_bars: [{ id: 'name_of_progress_bar_to_change', progress: 10 }],
+	}, {
+		step_id: 'name_of_new_step_2',
+		template_step_id: 'step_to_copy_2',
+		fields: [],
+		texts: [],
+		buttons: [],
+		images: [],
+		progress_bars: [],
+	}],
+	navigation_rules: [{
+		previous_step_id: 'name_of_new_step',
+		next_step_id: 'name_of_new_step_2',
+		trigger: 'click',
+		element_type: 'button',
+		element_id: 'button_element_to_change',
+		rules: [{ comparison: 'equal', field_key: '', value: '' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_name` | `string` | Yes | The name of the new form being created (must be unique) |
+| `template_form_id` | `string` | Yes | The ID of the template form to copy from |
+| `steps` | `object[]` | Yes | — |
+| `navigation_rules` | `object[]` | Yes | — |
+| `logic_rules` | `object[]` | No | — |
+| `enabled` | `boolean` | No | If the created form should be enabled or disabled. If not specified, will inherit the status of the template form. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step_id: string,
+  template_step_id?: string,
+  origin?: boolean,
+  images?: {
+    id: string,
+    source_url: string,
+    asset?: string
+  }[],
+  videos?: {
+    id: string,
+    source_url: string,
+    asset?: string
+  }[],
+  progress_bars?: {
+    id: string,
+    progress: number,
+    asset?: string
+  }[],
+  texts?: {
+    id: string,
+    text: string,
+    asset?: string
+  }[],
+  buttons?: {
+    id: string,
+    text: string,
+    asset?: string
+  }[],
+  fields?: {
+    id: string,
+    field_id?: string,
+    type?: string,
+    description?: string,
+    required?: boolean,
+    max_length?: number,
+    min_length?: number,
+    placeholder?: string,
+    tooltipText?: string,
+    submit_trigger?: string,
+    metadata?: Record<string, JsonValue>,
+    asset?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="navigation_rules full type">
+
+```text
+{
+  previous_step_id: string,
+  next_step_id: string,
+  trigger: string,
+  element_type: string,
+  element_id: string,
+  rules: {
+    comparison: string,
+    field_key: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="logic_rules full type">
+
+```text
+{
+  name: string,
+  code: string,
+  trigger_event: change | load | form_complete | submit | error | view | action,
+  steps?: string[],
+  elements?: string[],
+  description?: string,
+  index?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Delete a specific form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.forms.delete({ form_id: 'aSdsa5', confirm_delete: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+| `confirm_delete` | `true` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`forms.get`
+
+Retrieve the schema of a form created in Feathery.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.forms.get({ form_id: 'aSdsa5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`forms.list`
+
+List your Feathery forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.forms.list({ active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string` | No | Only return forms that have all of these tags in a comma-separated list. |
+| `active` | `boolean` | No | Only return forms that are active or inactive. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`forms.update`
+
+Change form settings, including publication, webhook destinations, and replacement of code or logic rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.forms.update({ form_id: 'aSdsa5', enabled: false, form_name: 'New Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | — |
+| `enabled` | `boolean` | No | Whether the form should be enabled or disabled |
+| `form_name` | `string` | No | The new name to set for the form |
+| `translations` | `Record<string, JsonValue>` | No | A mapping of default text to translations |
+| `integrations` | `object[]` | No | — |
+| `logic_rules` | `object[]` | No | — |
+| `shared_codes` | `object[]` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  type: webhook,
+  active?: boolean,
+  metadata: {
+    webhook: string,
+    test_webhook?: string,
+    trigger?: data_received | form_completion
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="logic_rules full type">
+
+```text
+{
+  name: string,
+  code: Record<string, JsonValue>,
+  trigger_event: change | load | form_complete | submit | error | view | action,
+  steps?: string[],
+  elements?: string[],
+  description?: string,
+  index?: number,
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shared_codes full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  code: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  tags: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  enabled?: boolean | null,
+  form_name?: string | null,
+  rules?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    trigger_event?: string | null,
+    index?: number | null,
+    steps?: any[] | null,
+    code?: {
+    } | null,
+    elements?: any[] | null,
+    enabled?: boolean | null,
+    valid?: boolean | null,
+    mode?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  shared_codes?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null,
+    valid?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

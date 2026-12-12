@@ -1,0 +1,223 @@
+---
+title: "Feathery API: Extractions"
+sidebarTitle: "Extractions"
+description: "Feathery API reference for Extractions: 3 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`extractions.get`
+
+Retrieve full configuration details for a single extraction, including all queries, variants, and active integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.extractions.get({ extraction_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extraction_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  file_type?: string | null,
+  extraction_type?: string | null,
+  merge_files?: boolean | null,
+  check_continuous_pages?: boolean | null,
+  accept_spreadsheets?: boolean | null,
+  confidence_scores_enabled?: boolean | null,
+  context_rules?: string[] | null,
+  file_sources?: {
+    id?: string | null,
+    internal_id?: string | null,
+    source?: string | null,
+    type?: string | null
+  }[] | null,
+  file_filter_query?: string | null,
+  page_filter?: any | null,
+  queries?: {
+    id?: string | null,
+    question_type?: string | null,
+    entities?: string[] | null,
+    criteria?: string | null,
+    data_validation_rules?: any[] | null,
+    properties?: {
+    } | null,
+    save_to_fields?: {
+    }[] | null,
+    run_email_mode?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  variants?: any[] | null,
+  rules?: any[] | null,
+  integrations?: {
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`extractions.list`
+
+List all extractions for your organization. Requires the Document Intelligence feature to be enabled on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.extractions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  count?: number | null,
+  next?: any | null,
+  previous?: any | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    file_type?: string | null,
+    extraction_type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`extractions.run`
+
+Extract data from documents you send to Feathery via API. The extraction must already be defined in your Feathery account, and you must have document intelligence enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.extractions.run({
+	extraction_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	files: [{ filename: 'document.txt', base64: 'VGVzdCBleHRyYWN0aW9uCg==', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extraction_id` | `string` | Yes | — |
+| `files` | `object[]` | Yes | — |
+| `webhook` | `object` | No | — |
+| `hub_association` | `object` | No | Associate the generated files with a data hub record. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  waitForBoundingBoxes?: boolean,
+  waitForConfidenceScores?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="hub_association full type">
+
+```text
+{
+  hub_id: string,
+  entry_id: string,
+  field?: string | null,
+  label?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  user_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
