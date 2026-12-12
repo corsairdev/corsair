@@ -46,6 +46,7 @@ export const BaseProviders = [
 	'agiloft',
 	'aha',
 	'ahrefs',
+	'aiark',
 	'aimfox',
 	'aimlapi',
 	'aimtell',
@@ -156,6 +157,7 @@ export const BaseProviders = [
 	'blazemeter',
 	'blitzapi',
 	'blocknative',
+	'blockrun',
 	'bluebeam',
 	'bluesky',
 	'boat',
@@ -461,6 +463,7 @@ export const BaseProviders = [
 	'faraday',
 	'fathom',
 	'fathomai',
+	'favro',
 	'feedbin',
 	'feathery',
 	'fellow',
@@ -734,6 +737,7 @@ export const BaseProviders = [
 	'launchdarkly',
 	'leadfeeder',
 	'leadmagic',
+	'leadocean',
 	'leadsforge',
 	'leapsome',
 	'leewou',
@@ -827,6 +831,7 @@ export const BaseProviders = [
 	'microsoftpurview',
 	'microsoftsentinel',
 	'microsofttodo',
+	'millionphones',
 	'millionverifier',
 	'mindbody',
 	'minerstat',
@@ -920,6 +925,7 @@ export const BaseProviders = [
 	'ordinal',
 	'orshot',
 	'oura',
+	'outbounddev',
 	'outline',
 	'outlook',
 	'outreach',
@@ -1279,9 +1285,11 @@ export const BaseProviders = [
 	'transloadit',
 	'trello',
 	'tremendous',
+	'trestleiq',
 	'triggercmd',
 	'triggerdev',
 	'tripadvisor',
+	'tripo',
 	'trustpilot',
 	'truvera',
 	'tsheets',
@@ -1456,6 +1464,7 @@ export const ProviderDisplayNames = {
 	agiloft: 'Agiloft',
 	aha: 'Aha!',
 	ahrefs: 'Ahrefs',
+	aiark: 'AI Ark',
 	aimfox: 'Aimfox',
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
@@ -1566,6 +1575,7 @@ export const ProviderDisplayNames = {
 	blazemeter: 'BlazeMeter',
 	blitzapi: 'BlitzAPI',
 	blocknative: 'Blocknative',
+	blockrun: 'BlockRun',
 	bluebeam: 'Bluebeam',
 	bluesky: 'Bluesky',
 	boat: 'Boat',
@@ -1871,6 +1881,7 @@ export const ProviderDisplayNames = {
 	faraday: 'Faraday',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
+	favro: 'Favro',
 	feedbin: 'Feedbin',
 	feathery: 'Feathery',
 	fellow: 'Fellow',
@@ -2144,6 +2155,7 @@ export const ProviderDisplayNames = {
 	launchdarkly: 'LaunchDarkly',
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
+	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
 	leapsome: 'Leapsome',
 	leewou: 'Leewou',
@@ -2237,6 +2249,7 @@ export const ProviderDisplayNames = {
 	microsoftpurview: 'Microsoft Purview',
 	microsoftsentinel: 'Microsoft Sentinel',
 	microsofttodo: 'Microsoft To Do',
+	millionphones: 'MillionPhones',
 	millionverifier: 'MillionVerifier',
 	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
@@ -2330,6 +2343,7 @@ export const ProviderDisplayNames = {
 	ordinal: 'Ordinal',
 	orshot: 'Orshot',
 	oura: 'Oura',
+	outbounddev: 'outbound.dev',
 	outline: 'Outline',
 	outlook: 'Outlook',
 	outreach: 'Outreach',
@@ -2689,9 +2703,11 @@ export const ProviderDisplayNames = {
 	transloadit: 'Transloadit',
 	trello: 'Trello',
 	tremendous: 'Tremendous',
+	trestleiq: 'Trestle',
 	triggercmd: 'TRIGGERcmd',
 	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
+	tripo: 'Tripo',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
 	tsheets: 'QuickBooks Time',
@@ -2873,6 +2889,7 @@ export type AllProviders =
 	| 'agiloft'
 	| 'aha'
 	| 'ahrefs'
+	| 'aiark'
 	| 'aimfox'
 	| 'aimlapi'
 	| 'aimtell'
@@ -2983,6 +3000,7 @@ export type AllProviders =
 	| 'blazemeter'
 	| 'blitzapi'
 	| 'blocknative'
+	| 'blockrun'
 	| 'bluebeam'
 	| 'bluesky'
 	| 'boat'
@@ -3288,6 +3306,7 @@ export type AllProviders =
 	| 'faraday'
 	| 'fathom'
 	| 'fathomai'
+	| 'favro'
 	| 'feedbin'
 	| 'feathery'
 	| 'fellow'
@@ -3561,6 +3580,7 @@ export type AllProviders =
 	| 'launchdarkly'
 	| 'leadfeeder'
 	| 'leadmagic'
+	| 'leadocean'
 	| 'leadsforge'
 	| 'leapsome'
 	| 'leewou'
@@ -3654,6 +3674,7 @@ export type AllProviders =
 	| 'microsoftpurview'
 	| 'microsoftsentinel'
 	| 'microsofttodo'
+	| 'millionphones'
 	| 'millionverifier'
 	| 'mindbody'
 	| 'minerstat'
@@ -3747,6 +3768,7 @@ export type AllProviders =
 	| 'ordinal'
 	| 'orshot'
 	| 'oura'
+	| 'outbounddev'
 	| 'outline'
 	| 'outlook'
 	| 'outreach'
@@ -4106,9 +4128,11 @@ export type AllProviders =
 	| 'transloadit'
 	| 'trello'
 	| 'tremendous'
+	| 'trestleiq'
 	| 'triggercmd'
 	| 'triggerdev'
 	| 'tripadvisor'
+	| 'tripo'
 	| 'trustpilot'
 	| 'truvera'
 	| 'tsheets'

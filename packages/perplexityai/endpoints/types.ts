@@ -65,6 +65,25 @@ const ChatCompletionsResponseSchema = z.object({
 			prompt_tokens: z.number(),
 			completion_tokens: z.number(),
 			total_tokens: z.number(),
+			search_context_size: z.string().nullable().optional(),
+			citation_tokens: z.number().nullable().optional(),
+			num_search_queries: z.number().nullable().optional(),
+			reasoning_tokens: z.number().nullable().optional(),
+			/**
+			 * What the call cost, in US dollars. `total_cost` is what Corsair's
+			 * managed pricing meters.
+			 */
+			cost: z
+				.object({
+					input_tokens_cost: z.number().optional(),
+					output_tokens_cost: z.number().optional(),
+					reasoning_tokens_cost: z.number().nullable().optional(),
+					request_cost: z.number().nullable().optional(),
+					citation_tokens_cost: z.number().nullable().optional(),
+					search_queries_cost: z.number().nullable().optional(),
+					total_cost: z.number(),
+				})
+				.optional(),
 		})
 		.optional(),
 	citations: z.array(z.string()).optional(),

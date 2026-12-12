@@ -1,0 +1,138 @@
+---
+title: "outbound.dev plugin"
+sidebarTitle: "Overview"
+description: "Search and enrich business contacts, manage lists and campaigns, and read outreach conversations."
+---
+
+Use **outbound.dev** through Corsair: one client, typed API calls.
+
+Connect an outbound.dev API key. The plugin supports search, enrichment, lists, sending accounts, campaigns, conversations, jobs and usage. Create API keys, connect LinkedIn seats, and add funds in the vendor console. Search, batch enrichment, campaign activation, sending, and billable account connections are destructive operations. Use cautious mode to require approval for them. Vendor quotas are shared by organization. For writes that expose an idempotency key, reuse the same value when retrying the same request.
+
+**What you get:**
+
+- 120 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/outbounddev better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/outbounddev better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/outbounddev better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/outbounddev better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { outbounddev } from '@corsair-dev/outbounddev';
+
+export const corsair = createCorsair({
+	plugins: [
+		outbounddev({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the outbound.dev API key before the first call: `pnpm corsair setup --plugin=outbounddev --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+**For outbound.dev, use the `key` option only with a standalone client without a database.** For the database-backed client shown above, store the key for each account with `pnpm corsair setup` or through Hub. An explicitly selected account without a saved key fails authentication before any request is sent. SDKs that lack the account selection flag require stored credentials even for standalone calls.
+
+```ts
+outbounddev({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'outbounddev',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check your API key**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.outbounddev.api.me.get({});
+```
+
+
+**Enrich a business contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.outbounddev.api.people.enrich({
+	idempotencyKey: 'example',
+	body: { linkedinUrl: 'https://www.linkedin.com/in/example-person' },
+});
+```
+
+
+See the full list on the [API](/plugins/outbounddev/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/outbounddev/api">
+    Every `outbounddev.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

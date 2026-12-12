@@ -1,0 +1,1073 @@
+---
+title: "MillionPhones API reference"
+sidebarTitle: "API"
+description: "API reference for MillionPhones: every `millionphones.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### find
+
+`companies.find`
+
+Look up companies by name and/or website domain. Each name or domain returns its matching companies (up to 10, largest first) rather than a guess — pick the right one by domain, size, industry or location, then pass its `domain` to `company_domains` on `/v1/search/people`. By name: matches the full company name, ignoring case, punctuation and legal suffixes; partial names are not matched. A name often belongs to several companies. By domain: matches a company by its website or its email domain, the same way `company_domains` does on people search. A domain that matches nothing is retried one level up and then at its main domain; such matches carry `matched_via`. Several company pages can share one domain. Cost: 0.1 credits per company returned. A company you have already received is free every time after. Anything with no match is free. Limits: up to 25 names and 100 domains per call — repeat the `name` / `domain` params. One call can return up to 10 matches per input, for up to 125 credits across 25 names and 100 domains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.companies.find({
+	domain: ['acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | No | Company name. Repeat for several (up to 25). |
+| `domain` | `string \| string[]` | No | Company website domain; URLs are fine. Repeat or comma-separate for several (up to 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One entry per name sent. |
+| `domain_results` | `object[] \| null` | No | Present when `domain` was sent: one entry per domain that matched. |
+| `unmatched_domains` | `string[] \| null` | No | Present when `domain` was sent: domains that did not match a known company. |
+| `credits_charged` | `number \| null` | No | Credits debited for this call. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  total_matches?: number | null,
+  candidates?: {
+    name?: string | null,
+    domain?: string | null | null,
+    linkedin_url?: string | null | null,
+    industry?: string | null | null,
+    employee_count?: number | null | null,
+    city?: string | null | null,
+    country?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domain_results full type">
+
+```text
+{
+  domain?: string | null,
+  matched_via?: string | null | null,
+  total_matches?: number | null,
+  candidates?: {
+    name?: string | null,
+    domain?: string | null | null,
+    linkedin_url?: string | null | null,
+    industry?: string | null | null,
+    employee_count?: number | null | null,
+    city?: string | null | null,
+    country?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Credits
+
+### getBalance
+
+`credits.getBalance`
+
+Returns the caller's current credit balance, lifetime usage, and plan. Read-only — never charges credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.credits.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining` | `number \| null` | No | Credits available to spend right now (granted − used). |
+| `used` | `number \| null` | No | Lifetime credits spent on this account. |
+| `plan` | `string \| null` | No | Current plan tier. Determines the per-minute rate limit (100/min free; 300/min pro, with email finds counted separately at 450/min and email verifications at 2,500/min). |
+
+
+
+---
+
+## Emails
+
+### find
+
+`emails.find`
+
+Find a work email address for a person by their social profile URL. Costs 1 credit per returned email. Requests that return no email cost nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.emails.find({ social_url: 'williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_url` | `string` | Yes | Social profile URL or slug (e.g. "williamhgates"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean \| null` | No | Whether an email was found for this person. |
+| `email` | `string \| null` | No | The email address, when found. |
+| `status` | `string \| null` | No | Deliverability: verified = mailbox confirmed, will not bounce; risky = could not be confirmed (may bounce — send with care); none = no viable email |
+| `match_confidence` | `number \| null` | No | Probability (0–1) that this is the requested person’s address — independent of status, which speaks only to deliverability. |
+| `reason` | `string \| null` | No | Why the find was not attempted (found=false without a status). |
+
+
+
+---
+
+### verify
+
+`emails.verify`
+
+Verify the deliverability of an email address. Returns valid if the mailbox exists, invalid if the mailbox or its domain does not accept mail, catch_all if the domain accepts every address (so mailbox-level verification is impossible), or unknown if no determination could be made. Costs 0.1 credits per decisive result (valid / invalid / catch_all) — your balance is shown in whole credits, so it drops by 1 on every tenth; unknown results are free. Every call is billed, including a repeat check of the same address.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.emails.verify({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to verify |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The address that was verified (normalized to lowercase). |
+| `result` | `string \| null` | No | valid = mailbox exists, invalid = mailbox or domain rejects mail, catch_all = domain accepts everything, unknown = could not determine |
+| `credits_charged` | `number \| null` | No | Credits this call cost: 0.1 for a valid, invalid or catch_all result, 0 for unknown. |
+
+
+
+---
+
+## People
+
+### count
+
+`people.count`
+
+Count the matching profiles (position rows) for the given filters. Never returns the underlying rows, so the result is always free. Use `/v1/search/filters` to discover the valid filter values.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.people.count({
+	industry: ['Fintech'],
+	country: ['US'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `industry` | `string \| string[]` | No | Industry name. Repeat the param for multiple (OR), e.g. `?industry=Fintech&industry=SaaS`. Partial/fuzzy names resolve when unambiguous. Valid values from `/v1/search/filters`. |
+| `seniority` | `string \| string[]` | No | Seniority level name, e.g. `C-Level`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`. |
+| `department` | `string \| string[]` | No | Department name, e.g. `Engineering`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`. |
+| `country` | `string \| string[]` | No | Country name or ISO-3166 alpha-2 code, e.g. `United States` or `US`. Repeat the param for multiple (OR). |
+| `size` | `string \| string[]` | No | Company size bucket label, e.g. `11-50`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`. |
+| `company_domains` | `string \| string[]` | No | Company website domains to restrict to, e.g. `acme.com`. Repeat the param or comma-separate, up to 100. URLs are accepted (`https://www.acme.com/about` → `acme.com`). A company matches by its website or its email domain. A domain that matches no company is retried one level up and then at its main domain (`eu.careers.acme.com` → `careers.acme.com` → `acme.com`); such matches are listed in `domain_fallbacks`, and domains that match nothing in `unmatched_domains`. When no domain matches, the result is empty (and free). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of matching profiles (position rows). A person with multiple current roles is counted once per role — dedupe by person_id from /search/people for distinct people. |
+| `unmatched_domains` | `string[] \| null` | No | Present when `company_domains` was sent: domains that did not match a known company. |
+| `domain_fallbacks` | `object[] \| null` | No | Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched. |
+
+<AccordionGroup>
+<Accordion title="domain_fallbacks full type">
+
+```text
+{
+  domain?: string | null,
+  matched?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enrich
+
+`people.enrich`
+
+Identify a person and get their phone number and work email in one call. Identify them by `person_id` (from an earlier result here or from /v1/search/people), by `linkedin_url`, or by `first_name` + `last_name` + a company (`company_domain` or `company` name). It is one or the other: when `linkedin_url` is sent, it alone identifies the person and any name or company sent with it is ignored. One match: returns the person, their phone numbers and their work email. Several people match (common names at a large company) — free: returns up to 5 `candidates` (no phone or email) and `total_matches`, how many matched in all. Call again with the chosen candidate's `person_id`; if more than 5 matched, narrow the query, e.g. with `company_domain`. A last name given as an initial (`S.` or `S`) always returns candidates — every surname starting with it, abbreviated ones first — even when only one person fits, because an initial alone cannot confirm who the person is. Likewise a first name nobody at the company has exactly is retried as its common nickname or formal form (Matt ↔ Matthew, Jim ↔ James); those finds are returned as candidates too. No match — free. Cost of a single match: the phone is 10 credits and the email 1 credit, each only when found; `credits_charged` in the response is what the call cost. A matched person with neither phone nor email found costs 0.1 credits (repeats free). Set `phone=false` or `email=false` to skip either. Candidates and no-match answers are always free.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.people.enrich({ linkedin_url: 'williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string` | No | The `person_id` from an earlier /v1/person or /v1/search/people result. Use it alone. |
+| `linkedin_url` | `string` | No | LinkedIn profile URL or slug. Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. |
+| `first_name` | `string` | No | First name (with last_name and a company). |
+| `last_name` | `string` | No | Last name (with first_name and a company). |
+| `company_domain` | `string` | No | Company website domain, e.g. `gatesfoundation.org`. Matches by website or email domain. |
+| `company` | `string` | No | Company name, when you have no domain. Every company with that name is searched. |
+| `phone` | `boolean` | No | Return the phone number. Default true. |
+| `email` | `boolean` | No | Return the work email. Default true. |
+| `verified_only` | `boolean` | No | Phone from the highest-confidence source only: lower coverage. Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person` | `object \| null` | No | The matched person. Null when nobody (or several people) matched. |
+| `phone_numbers` | `string[] \| null` | No | Present when `phone` was requested for a single match. |
+| `phones` | `object[] \| null` | No | Present with `phone_numbers`. The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same. |
+| `tier` | `string \| null` | No | — |
+| `phone_status` | `string \| null` | No | Present only when a number exists for this person but can only be shared once the person has consented. `phone_numbers` is then empty and nothing is charged. |
+| `email` | `string \| null \| null` | No | Present when `email` was requested for a single match. Null when none was found. |
+| `email_status` | `string \| null` | No | — |
+| `candidates` | `object[] \| null` | No | When several people match, or the last name was an initial: up to 5, no phone or email — free (`credits_charged` 0). Call again with the chosen person_id. |
+| `total_matches` | `number \| null` | No | With `candidates`: how many people matched in all. More than listed → narrow the query. |
+| `reason` | `string \| null` | No | Why nobody matched. |
+| `credits_charged` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  person_id?: string | null | null,
+  linkedin_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  title?: string | null | null,
+  company_name?: string | null | null,
+  company_domain?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  number?: string | null,
+  dnc?: {
+    listed?: boolean | null,
+    registries?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  person_id?: string | null | null,
+  linkedin_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  title?: string | null | null,
+  company_name?: string | null | null,
+  company_domain?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFilters
+
+`people.listFilters`
+
+Returns the valid values for every search filter dimension — pass these directly to `/v1/search/count` and `/v1/search/people`. Industry / seniority / department are plain strings; size uses the `label`; country accepts either the `name` or the `iso2` code. Free, idempotent — cache client-side. (The internal numeric IDs are no longer exposed; filter by these values.).
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.people.listFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `industries` | `string[] \| null` | No | — |
+| `seniorities` | `string[] \| null` | No | — |
+| `departments` | `string[] \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `size_buckets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  name?: string | null,
+  iso2?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="size_buckets full type">
+
+```text
+{
+  label?: string | null,
+  min_employees?: number | null | null,
+  max_employees?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### saveSearch
+
+`people.saveSearch`
+
+Resolve a people search and add the matching profiles as rows in a table — the durable sibling of `/v1/search/people`. Pass `table` (a NAME): an existing table of that name is appended to, otherwise one is created. Omit `table` to auto-create an "MCP_Search_&lt;timestamp&gt;" table. Charges 0.1 credits per profile saved (the same rate as results) for people your account has not received before — a person already returned by results, an earlier save, or person enrichment is free — and only for profiles that actually fit: a near-full table fills to the 100000-row cap and reports the rest as skipped_over_cap (never overcharging), and a full table is a no-op. No client pagination — the server materializes the matches directly into the list. Use `limit` to bound how many; one call saves up to 10000 profiles. Run `/v1/search/count` first (free) to size it. Filters are natural-language VALUES (industry "Fintech", country "US"); each dimension is an array (OR within, AND across). Paid plans only: a free-plan account gets 403 PAID_PLAN_REQUIRED (with billing_url) and nothing is saved or charged. One call can consume up to 1,000 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.people.saveSearch({
+	table: 'Q3 fintech VPs',
+	industry: ['Fintech'],
+	country: ['US'],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | No | Target table NAME. Existing → append; new → created. Omit to auto-create "MCP_Search_&lt;timestamp&gt;". |
+| `industry` | `string[]` | No | — |
+| `seniority` | `string[]` | No | — |
+| `department` | `string[]` | No | — |
+| `country` | `string[]` | No | — |
+| `size` | `string[]` | No | — |
+| `company_domains` | `string[]` | No | Company website domains to restrict to (up to 100), same rules as `company_domains` on `/v1/search/people`: matches by website or email domain, a miss retries one level up and then the main domain. |
+| `sort` | `seniority` | No | Which profiles to save first when there are more matches than `limit`: `seniority` (with `direction`). Omit for the default order. |
+| `direction` | `asc \| desc` | No | `desc` (default, most senior first) or `asc`. Only with `sort`. |
+| `limit` | `number` | No | Max profiles to save this call (clamped to 10000 and to remaining capacity). Omit to save as many as fit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object \| null` | No | The resolved (or created) table — pass id to enrich/get it. |
+| `matched_total` | `number \| null` | No | Total profiles matching the filters. |
+| `added` | `number \| null` | No | Rows inserted this call. |
+| `skipped_over_cap` | `number \| null` | No | Matches not added because the table hit 100000 rows. |
+| `credits_charged` | `number \| null` | No | Credits debited for the profiles saved. |
+| `unmatched_domains` | `string[] \| null` | No | Present when `company_domains` was sent: domains that did not match a known company. |
+| `domain_fallbacks` | `object[] \| null` | No | Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched. |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="domain_fallbacks full type">
+
+```text
+{
+  domain?: string | null,
+  matched?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`people.search`
+
+Paginated profile search. Returns identity, employer, and category metadata for people matching the given filters — but never phone numbers. Use the returned `linkedin_slug` with `/v1/phone` to unlock individual phones. Free plan: rows are anonymous — title, company and category fields, but no name, `linkedin_slug` or `person_id` (`anonymous: true`), except people your account already unlocked. Anonymous rows cost nothing. Upgrade to see every row in full. Cost: 0.1 credits per person your account has not received before. A person already returned to your account — by this endpoint, by saving a search, or by person enrichment — is free, so paging back over the same results costs nothing. An empty result is free. Limits: 50 results per page by default (1..100). Hard cap of 10000 total results across all pages — once reached, `next_cursor` is null. Pagination is cursor-based (sequential). Omit `cursor` for the first page; pass the previous response's `next_cursor` to fetch the next page. `next_cursor` is null when there are no more results. A cursor is only valid for the filter set it was issued under. Result rows are per (person, current_position). A person with multiple resolved current employers appears once per role; deduplicate client-side by `person_id` if you only want distinct people. One page can consume up to 10 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.people.search({
+	country: ['US'],
+	page_size: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `industry` | `string \| string[]` | No | Industry name. Repeat the param for multiple (OR), e.g. `?industry=Fintech&industry=SaaS`. Partial/fuzzy names resolve when unambiguous. Valid values from `/v1/search/filters`. |
+| `seniority` | `string \| string[]` | No | Seniority level name, e.g. `C-Level`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`. |
+| `department` | `string \| string[]` | No | Department name, e.g. `Engineering`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`. |
+| `country` | `string \| string[]` | No | Country name or ISO-3166 alpha-2 code, e.g. `United States` or `US`. Repeat the param for multiple (OR). |
+| `size` | `string \| string[]` | No | Company size bucket label, e.g. `11-50`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`. |
+| `company_domains` | `string \| string[]` | No | Company website domains to restrict to, e.g. `acme.com`. Repeat the param or comma-separate, up to 100. URLs are accepted (`https://www.acme.com/about` → `acme.com`). A company matches by its website or its email domain. A domain that matches no company is retried one level up and then at its main domain (`eu.careers.acme.com` → `careers.acme.com` → `acme.com`); such matches are listed in `domain_fallbacks`, and domains that match nothing in `unmatched_domains`. When no domain matches, the result is empty (and free). |
+| `cursor` | `string` | No | Opaque pagination cursor from a prior response's `next_cursor`. Omit for the first page. |
+| `page_size` | `number` | No | Results per page (1..100). Default 50. |
+| `sort` | `seniority` | No | Result order. Supported: `seniority` (Founder, Owner, C-Level, VP, Head, Director, Manager, … with `direction=desc`). Omit for the default order. Use with `company_domains` to get the most senior people at each account first. |
+| `direction` | `asc \| desc` | No | `desc` (default, most senior first) or `asc`. Only with `sort`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `total_results` | `number \| null` | No | Total matching results (may exceed the hard cap; pagination stops at the cap). |
+| `total_pages` | `number \| null` | No | Number of pages reachable given the page_size and hard cap. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to fetch the next page. Null when the result set is exhausted or the hard cap is reached. |
+| `credits_charged` | `number \| null` | No | Credits debited from the caller account for this response. |
+| `unmatched_domains` | `string[] \| null` | No | Present when `company_domains` was sent: domains that did not match a known company. |
+| `domain_fallbacks` | `object[] \| null` | No | Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  person_id?: string | null,
+  linkedin_slug?: string | null,
+  name?: string | null,
+  anonymous?: boolean | null,
+  title?: string | null | null,
+  company_name?: string | null | null,
+  industry?: string | null | null,
+  seniority?: string | null | null,
+  department?: string | null | null,
+  country?: string | null | null,
+  country_iso2?: string | null | null,
+  size?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domain_fallbacks full type">
+
+```text
+{
+  domain?: string | null,
+  matched?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phones
+
+### find
+
+`phones.find`
+
+Look up phone numbers for a social profile. Costs 10 credits per lookup that returns a number. By default returns both verified and community-tier phones; pass `verifiedOnly=true` for verified only. Already hold a number you suspect is wrong? Pass it as `existing_phone` and the lookup looks for a different one. `existing_phone_status` is `alternative` when a different number was found (charged as a normal lookup), `confirmed` when your number held up and nothing different appeared (free), `not_found` when nothing turned up either way (free). `phone_numbers` never repeats the number you supplied. No profile URL? Identify the person by `first_name` + `last_name` + `company_domain` instead of `social_url`. It is one or the other: when `social_url` is sent, it alone identifies the person and any name or domain sent with it is ignored. One match: the response adds `person` (who was matched) beside `phone_numbers`. Several people match: `phone_numbers` is empty and up to 5 `candidates` come back, free; call again with the chosen `person_id`. Nobody matches: `reason` says why, free. A matched person with no phone found costs 0.1 credits (repeats free), as on /v1/person; a found phone is 10 credits either way.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.phones.find({ social_url: 'williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_url` | `string` | No | Social profile URL or slug (e.g. "williamhgates"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. The preferred identifier: when present, the name, `company_domain` and `person_id` parameters are ignored. Required unless you identify the person by name + company domain or by `person_id`. |
+| `first_name` | `string` | No | First name (with last_name and company_domain), when you have no profile URL. |
+| `last_name` | `string` | No | Last name (with first_name and company_domain). |
+| `company_domain` | `string` | No | Company website domain, e.g. `gatesfoundation.org`. Matches by website or email domain. |
+| `person_id` | `string` | No | The `person_id` of a candidate from an earlier answer, or from /v1/person or /v1/search/people. Use it alone. |
+| `verifiedOnly` | `boolean` | No | If "true", only return highest-confidence phones. If omitted or "false" (default), includes community-tier data. |
+| `existing_phone` | `string` | No | A phone number you already hold for this profile and want to improve on. Compared digit-for-digit, any formatting; at least 7 digits. The lookup looks for a different number, adds `existing_phone_status` to the response, and excludes this number from `phone_numbers`. Free unless a different number is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `string[] \| null` | No | Array of phone numbers in E.164 format |
+| `phones` | `object[] \| null` | No | The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same. |
+| `tier` | `string \| null` | No | Data tier that served this result. Only present when phone_numbers is non-empty. "verified" = highest-confidence source. "community" = all other sources. |
+| `phone_status` | `string \| null` | No | Present only when a number exists for this person but can only be shared once the person has consented. `phone_numbers` is then empty and nothing is charged. |
+| `existing_phone_status` | `string \| null` | No | Only when `existing_phone` was supplied. "alternative" = a different number was found, returned in `phone_numbers` (charged as a normal lookup). "confirmed" = the number you supplied held up and nothing different appeared (no charge, `phone_numbers` empty). "not_found" = nothing was found either way (no charge). |
+| `person` | `object \| null` | No | Only when the person was identified by name + company domain or `person_id`: who was matched. Null when nobody (or several people) matched. |
+| `candidates` | `object[] \| null` | No | When several people match the name, or the last name was an initial: up to 5, no phone — free. Call again with the chosen `person_id`. |
+| `total_matches` | `number \| null` | No | With `candidates`: how many people matched in all. More than listed → narrow the query. |
+| `reason` | `string \| null` | No | Why nobody matched the name. |
+| `credits_charged` | `number \| null` | No | Only when the person was identified by name + company domain or `person_id`: credits this call cost. |
+
+<AccordionGroup>
+<Accordion title="phones full type">
+
+```text
+{
+  number?: string | null,
+  dnc?: {
+    listed?: boolean | null,
+    registries?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  person_id?: string | null | null,
+  linkedin_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  title?: string | null | null,
+  company_name?: string | null | null,
+  company_domain?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  person_id?: string | null | null,
+  linkedin_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  title?: string | null | null,
+  company_name?: string | null | null,
+  company_domain?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submitFeedback
+
+`phones.submitFeedback`
+
+Tell us whether a phone number was right for a person, or how it was wrong. Identify the person by `social_url` or by `person_id` (either one; both may be sent). The feedback is recorded and used to improve data quality. Free. The response is empty and is the same whatever the number: it does not say whether the number is known, and feedback does not change what a later lookup returns or refund a past one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.phones.submitFeedback({ social_url: 'williamhgates', phone_number: '+15551234567', feedback: 'good' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_url` | `string` | No | Social profile URL or slug (e.g. "williamhgates"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. Required unless `person_id` is sent. |
+| `person_id` | `string` | No | The `person_id` of the person, from /v1/person, /v1/phone or /v1/search/people. Required unless `social_url` is sent. |
+| `phone_number` | `string` | Yes | The number the feedback is about, in any formatting; at least 7 digits. |
+| `feedback` | `good \| wrong_person \| same_name_different_person \| family \| disconnected` | Yes | Positive: "good" = the number reaches this person. Negative: "wrong_person" = it reaches someone else, "same_name_different_person" = it reaches someone with the same name who is not this person, "family" = it reaches a relative of this person, "disconnected" = it does not connect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Millionphones accepted the call; it answered with no body. |
+
+
+
+---
+
+### verify
+
+`phones.verify`
+
+Verify a phone number against a social profile. Compares the provided phone number with our verified records. Returns verified if the phone matches, invalid if it does not match, or unknown if we have no data. Costs 1 credit per verified/invalid result; unknown is free. Every call is billed, including a repeat check of the same profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.phones.verify({ social_url: 'williamhgates', phone_number: '+15551234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_url` | `string` | Yes | Social profile URL or slug (e.g. "williamhgates"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. |
+| `phone_number` | `string` | Yes | Phone number to verify (e.g. "+1-555-123-4567") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | verified = valid phone data exists, invalid = phone data known to be incorrect, unknown = no data available |
+| `person` | `object \| null` | No | Basic person info. Null when status is unknown. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  company_name?: string | null | null,
+  title?: string | null | null,
+  linkedin_slug?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tables
+
+### addRows
+
+`tables.addRows`
+
+Add LinkedIn profiles as rows. Accepts URLs or slugs (normalized server-side). Rows are NOT deduplicated — the same profile may appear more than once. Up to 2500 per call, and never beyond the table's 100000-row cap (overflow is reported as skipped_over_cap). Does not enrich — call enrich for that. Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.tables.addRows({
+	id: 'a1b2c3d4e5f6',
+	social_urls: ['williamhgates'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `social_urls` | `string[]` | Yes | LinkedIn profile URLs or slugs. Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `number \| null` | No | Rows inserted. |
+| `skipped_over_cap` | `number \| null` | No | Slugs dropped because the table hit 100000 rows. |
+| `skipped_unparseable` | `number \| null` | No | Inputs that did not yield a LinkedIn slug. |
+| `row_count` | `number \| null` | No | Total rows after the add. |
+
+
+
+---
+
+### create
+
+`tables.create`
+
+Create an empty table to collect and enrich profiles. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.millionphones.api.tables.create({ name: 'Q3 fintech VPs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  row_count?: number | null,
+  enriched_count?: number | null,
+  active_job?: {
+    id?: string | null,
+    status?: string | null,
+    total_rows?: number | null,
+    processed_rows?: number | null,
+    unlocked_rows?: number | null,
+    not_found_rows?: number | null,
+    failed_rows?: number | null,
+    pause_reason?: string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`tables.delete`
+
+Permanently delete a table and ALL its rows (cascades leads + any enrichment job). Cannot be undone. Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.tables.delete({ id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+| `table` | `object \| null` | No | — |
+| `rows_deleted` | `number \| null` | No | Rows removed along with the table. |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteByName
+
+`tables.deleteByName`
+
+Permanently delete a table by name (and ALL its rows). If more than one table shares the name, this returns 409 and deletes nothing — delete by id instead. Cannot be undone. Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.tables.deleteByName({ name: 'Q3 fintech VPs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Exact table name (must be unique within your account). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+| `table` | `object \| null` | No | — |
+| `rows_deleted` | `number \| null` | No | Rows removed along with the table. |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tables.get`
+
+One table: its row/enriched counts, the most-recent enrichment job (poll this to track `enrich` progress), and a cursor-paginated page of rows with their phone state. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.tables.get({ id: 'a1b2c3d4e5f6', page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `cursor` | `string` | No | Pass the previous response's `next_cursor`. Omit for the first page. |
+| `page_size` | `number` | No | Rows per page (1..100). Default 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  row_count?: number | null,
+  enriched_count?: number | null,
+  active_job?: {
+    id?: string | null,
+    status?: string | null,
+    total_rows?: number | null,
+    processed_rows?: number | null,
+    unlocked_rows?: number | null,
+    not_found_rows?: number | null,
+    failed_rows?: number | null,
+    pause_reason?: string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  linkedin_slug?: string | null | null,
+  name?: string | null | null,
+  company_name?: string | null | null,
+  phone_numbers?: string[] | null | null,
+  phones?: {
+    number?: string | null,
+    dnc?: {
+      listed?: boolean | null,
+      registries?: string[] | null
+    } | null
+  }[] | null | null,
+  tier?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tables.list`
+
+All of the caller's tables with row counts and any in-flight enrichment job. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionphones.api.tables.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  row_count?: number | null,
+  enriched_count?: number | null,
+  active_job?: {
+    id?: string | null,
+    status?: string | null,
+    total_rows?: number | null,
+    processed_rows?: number | null,
+    unlocked_rows?: number | null,
+    not_found_rows?: number | null,
+    failed_rows?: number | null,
+    pause_reason?: string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startEnrichment
+
+`tables.startEnrichment`
+
+Start a background job that finds + unlocks a phone number for every un-enriched row. Returns immediately with the job; poll `GET /v1/tables/{id}` (the `active_job` field) for progress. Each successful unlock costs 10 credits; rows already enriched are skipped. If credits run out mid-run the job pauses and resumes automatically on top-up. A full 100,000-row table can consume up to 1,000,000 credits when every row is unlocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionphones.api.tables.startEnrichment({ id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  total_rows?: number | null,
+  processed_rows?: number | null,
+  unlocked_rows?: number | null,
+  not_found_rows?: number | null,
+  failed_rows?: number | null,
+  pause_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

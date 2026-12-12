@@ -1,0 +1,275 @@
+---
+title: "Tripo webhooks"
+sidebarTitle: "Webhooks"
+description: "Tripo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Tripo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tripo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `balance`
+  - `low` (`balance.low`)
+- `tasks`
+  - `completed` (`tasks.completed`)
+  - `failed` (`tasks.failed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Balance
+
+### Low
+
+`balance.low`
+
+Receive a signed low-credit alert.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  type: task.completed,
+  data: {
+    task_id: string,
+    type: string,
+    status: string,
+    external_task_id?: string,
+    metadata?: Record<string, string>,
+    credits_consumed?: number,
+    cost_amount?: string,
+    currency?: string
+  }
+} | {
+  id: string,
+  created_at: string,
+  type: task.failed,
+  data: {
+    task_id: string,
+    type: string,
+    status: string,
+    external_task_id?: string,
+    metadata?: Record<string, string>,
+    credits_consumed?: number,
+    cost_amount?: string,
+    currency?: string
+  }
+} | {
+  id: string,
+  created_at: string,
+  type: balance.low,
+  data: {
+    balance: number,
+    threshold: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**`webhookHooks` example**
+
+```ts
+tripo({
+    webhookHooks: {
+        balance: {
+            low: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tasks
+
+### Completed
+
+`tasks.completed`
+
+Receive a signed task completion.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  type: task.completed,
+  data: {
+    task_id: string,
+    type: string,
+    status: string,
+    external_task_id?: string,
+    metadata?: Record<string, string>,
+    credits_consumed?: number,
+    cost_amount?: string,
+    currency?: string
+  }
+} | {
+  id: string,
+  created_at: string,
+  type: task.failed,
+  data: {
+    task_id: string,
+    type: string,
+    status: string,
+    external_task_id?: string,
+    metadata?: Record<string, string>,
+    credits_consumed?: number,
+    cost_amount?: string,
+    currency?: string
+  }
+} | {
+  id: string,
+  created_at: string,
+  type: balance.low,
+  data: {
+    balance: number,
+    threshold: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**`webhookHooks` example**
+
+```ts
+tripo({
+    webhookHooks: {
+        tasks: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`tasks.failed`
+
+Receive a signed task failure or cancellation.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  type: task.completed,
+  data: {
+    task_id: string,
+    type: string,
+    status: string,
+    external_task_id?: string,
+    metadata?: Record<string, string>,
+    credits_consumed?: number,
+    cost_amount?: string,
+    currency?: string
+  }
+} | {
+  id: string,
+  created_at: string,
+  type: task.failed,
+  data: {
+    task_id: string,
+    type: string,
+    status: string,
+    external_task_id?: string,
+    metadata?: Record<string, string>,
+    credits_consumed?: number,
+    cost_amount?: string,
+    currency?: string
+  }
+} | {
+  id: string,
+  created_at: string,
+  type: balance.low,
+  data: {
+    balance: number,
+    threshold: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**`webhookHooks` example**
+
+```ts
+tripo({
+    webhookHooks: {
+        tasks: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

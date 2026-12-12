@@ -1,0 +1,82 @@
+---
+title: "outbound.dev API: Usage"
+sidebarTitle: "Usage"
+description: "outbound.dev API reference for Usage: 1 `outbounddev.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`usage.list`
+
+Get usage. Calls, billed units, misses, errors and spend for each UTC day of the range, by product, and for each route. A key with full access reads the whole organization's usage, or one key's with `apiKeyId`; any other key reads only its own. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.usage.list({ from: '2026-12-01', to: '2026-12-01', apiKeyId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `apiKeyId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `object[] \| null` | No | — |
+| `endpoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  day?: string | null,
+  calls?: number | null,
+  billedUnits?: number | null,
+  misses?: number | null,
+  errors4xx?: number | null,
+  errors5xx?: number | null,
+  costUsd?: string | null,
+  rateLimited?: number | null,
+  byProduct?: {
+    product?: any | null,
+    calls?: any | null,
+    costUsd?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+{
+  endpoint?: string | null,
+  product?: string | null,
+  calls?: number | null,
+  billedUnits?: number | null,
+  misses?: number | null,
+  errors4xx?: number | null,
+  errors5xx?: number | null,
+  costUsd?: string | null,
+  p95LatencyMs?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

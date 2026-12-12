@@ -1,0 +1,106 @@
+---
+title: "LeadOcean API: Emails"
+sidebarTitle: "Emails"
+description: "LeadOcean API reference for Emails: 2 `leadocean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadOcean API reference](/plugins/leadocean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getWork
+
+`emails.getWork`
+
+Returns ONE address, or `data: null`. STABLE — the shape, the prices and the rules behind the data are all promises now. Returns only addresses at the person's CURRENT employer's domain (email type `work`) whose deliverability was actually checked (`verified`), whose mailbox we confirmed on a catch-all domain (`catch_all_valid`), or whose domain accepts everything (`catch_all`). A former employer's address (`work_other`) is never returned here, and neither is an address nobody has tested — so `data: null` means "none that qualify", not "no work email" — this door has no `found` field, and no `meta`, so `at_current_employer` is not reported; Each address carries verified_batch_date, the run we checked it in; null there means the check was not ours, NOT that it is unverified. This endpoint returns `data` and NO `meta` object. The price is unchanged at one record per call but is not reported per call - read GET /v1/usage for it. There is NO exception, including for a throttled account: the throttle is reported in headers on every response (X-Quota-State, X-Quota-Reset, X-Quota-Contact, X-RateLimit-Limit), so no meta key is needed to carry it. /v2/people/reverse still returns meta. Costs one record, the same as an enrichment, because it is the same lookup — including when the answer is found:false. Asking whether a person HAS a deliverable address is free: a people-search row publishes has_email, email_status and email_type as flags, and sizing a search spends nothing however often you ask. This door, the other v2 doors and /v1/people/enrich all resolve to the same cached record, so a person looked up once is answered from cache by all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.emails.getWork({ linkedin_url: 'https://www.linkedin.com/in/jane-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string` | No | — |
+| `contact_id` | `string` | No | — |
+| `person_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | Best first — the position in the array IS the priority. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null | null,
+  status?: string | null,
+  verified_batch_date?: string | null | null,
+  esp?: string | null | null,
+  esp_confidence?: string | null | null,
+  gateway?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPersonal
+
+`emails.listPersonal`
+
+Returns a LIST, with no status field. STABLE — the shape is a promise. Every personal address (webmail and similar) we hold and do not know to be bad. A verified-only door would return almost nothing here while looking as though it had searched — our verifier has never tested a personal address, not one. The status is APPLIED rather than published: invalid, spam_trap, abuse, disposable, risky, role and shared are WITHHELD, because a door with no status field leaves a caller nothing to be careful with. Each address carries `email` and `verified_batch_date`, and nothing else. This endpoint returns `data` and NO `meta` object. The price is unchanged at one record per call but is not reported per call - read GET /v1/usage for it. There is NO exception, including for a throttled account: the throttle is reported in headers on every response (X-Quota-State, X-Quota-Reset, X-Quota-Contact, X-RateLimit-Limit), so no meta key is needed to carry it. /v2/people/reverse still returns meta. Costs one record, the same as an enrichment, because it is the same lookup — including when the answer is found:false. Asking whether a person HAS a deliverable address is free: a people-search row publishes has_email, email_status and email_type as flags, and sizing a search spends nothing however often you ask. This door, the other v2 doors and /v1/people/enrich all resolve to the same cached record, so a person looked up once is answered from cache by all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.emails.listPersonal({ linkedin_url: 'https://www.linkedin.com/in/jane-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string` | No | — |
+| `contact_id` | `string` | No | — |
+| `person_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null | null,
+  verified_batch_date?: string | null | null,
+  esp?: string | null | null,
+  esp_confidence?: string | null | null,
+  gateway?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

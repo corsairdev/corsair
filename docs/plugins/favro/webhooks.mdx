@@ -1,0 +1,548 @@
+---
+title: "Favro webhooks"
+sidebarTitle: "Webhooks"
+description: "Favro incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Favro plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/favro/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `cards`
+  - `committed` (`cards.committed`)
+  - `created` (`cards.created`)
+  - `deleted` (`cards.deleted`)
+  - `moved` (`cards.moved`)
+  - `updated` (`cards.updated`)
+- `comments`
+  - `created` (`comments.created`)
+  - `deleted` (`comments.deleted`)
+  - `updated` (`comments.updated`)
+- `subscriptions`
+  - `ping` (`subscriptions.ping`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Cards
+
+### Committed
+
+`cards.committed`
+
+Identifiers for a card committed to a board.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `committed` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        cards: {
+            committed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`cards.created`
+
+Identifiers for a newly created card.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `created` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        cards: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`cards.deleted`
+
+Identifiers for a deleted card.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `deleted` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        cards: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved
+
+`cards.moved`
+
+Identifiers for a card moved within the workspace.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `moved` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        cards: {
+            moved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`cards.updated`
+
+Identifiers for a card changed in the workspace.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `updated` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        cards: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Comments
+
+### Created
+
+`comments.created`
+
+Identifiers for a new card comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `created` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  commentId: string,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        comments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`comments.deleted`
+
+Identifiers for a deleted card comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `deleted` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  commentId: string,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        comments: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`comments.updated`
+
+Identifiers for a revised card comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `updated` | Yes | — |
+| `card` | `object` | Yes | — |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  cardId: string,
+  organizationId: string,
+  widgetCommonId?: string,
+  columnId?: string
+}
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  commentId: string,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        comments: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Ping
+
+`subscriptions.ping`
+
+A callback verification ping sent when registering a webhook.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadId` | `string` | Yes | — |
+| `action` | `ping` | Yes | — |
+| `hookId` | `string` | Yes | — |
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+favro({
+    webhookHooks: {
+        subscriptions: {
+            ping: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

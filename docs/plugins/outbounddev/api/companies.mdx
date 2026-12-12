@@ -1,0 +1,527 @@
+---
+title: "outbound.dev API: Companies"
+sidebarTitle: "Companies"
+description: "outbound.dev API reference for Companies: 7 `outbounddev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`companies.count`
+
+Count companies. Counts the companies a search would find, without listing them. Send exactly one of `query`, `filters`, `savedSearchId` or `savedSearchName`, as the search takes them.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.companies.count({
+	body: { query: 'Engineering teams at software companies' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  filters?: Record<string, JsonValue>,
+  savedSearchId?: string,
+  savedSearchName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `filters` | `Record<string, JsonValue> \| null` | No | — |
+| `unresolvedCriteria` | `string[] \| null` | No | — |
+| `closestCompanyMatches` | `object[] \| null` | No | — |
+| `ignoredFilterKeys` | `string[] \| null` | No | — |
+| `unappliedCompanyNames` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="closestCompanyMatches full type">
+
+```text
+{
+  requestedName?: string | null,
+  name?: string | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutocomplete
+
+`companies.getAutocomplete`
+
+Suggest company filter values. Suggests company names (`company`), headquarters places (`location`, values of `headquartersCity`) or states (`state`, values of `headquartersStateName`) as they are typed. `orgType=investor` narrows company names to investors, for the `investors` filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.companies.getAutocomplete({
+	field: 'company',
+	q: 'example',
+	orgType: 'investor',
+	countries: 'US',
+	excludedCountries: 'US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `company \| location \| state` | Yes | — |
+| `q` | `string` | Yes | — |
+| `orgType` | `investor` | No | — |
+| `countries` | `string` | No | — |
+| `excludedCountries` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`companies.getFilters`
+
+List company filter values.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.companies.getFilters({ field: 'example', q: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object \| null` | No | — |
+| `industries` | `any[] \| null` | No | — |
+| `linkedinIndustries` | `any[] \| null` | No | — |
+| `countries` | `any[] \| null` | No | — |
+| `fundingStages` | `any[] \| null` | No | — |
+| `statuses` | `any[] \| null` | No | — |
+| `technologies` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+Record<string, {
+  valueShape?: string | null,
+  values?: {
+    label?: any | null,
+    value?: any | null
+  }[] | null,
+  autocomplete?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeople
+
+`companies.listPeople`
+
+List a company's people. Lists the people who work at one company, narrowed by people `filters` such as seniority or department when you send them. Send `company` as `POST /v1/companies/resolve` takes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.companies.listPeople({
+	body: {
+		company: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company: {
+    name?: string,
+    domain?: string,
+    linkedinUrl?: string
+  },
+  filters?: Record<string, JsonValue>,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  company?: {
+    name?: any | null,
+    domain?: any | null,
+    linkedinUrl?: any | null,
+    logoUrl?: any | null
+  } | null | null,
+  data?: {
+    linkedinMemberId?: string | null,
+    linkedin_url?: string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_picture_url?: string | null,
+    job_title?: string | null,
+    job_title_levels?: string[] | null,
+    job_title_role?: string | null,
+    job_title_sub_role?: string | null,
+    industry?: string | null,
+    job_company_name?: string | null,
+    job_company_website?: string | null,
+    job_company_linkedin_url?: string | null,
+    job_company_industry?: string | null,
+    job_company_employee_count?: number | null,
+    job_end_date?: string | null,
+    is_open_to_work?: boolean | null,
+    location_name?: string | null,
+    summary?: string | null,
+    experience?: {
+      company?: any | null,
+      title?: any | null,
+      start_date?: any | null,
+      end_date?: any | null,
+      summary?: any | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    nextCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolve
+
+`companies.resolve`
+
+Resolve a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.companies.resolve({
+	body: { domain: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  domain?: string,
+  linkedinUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `company` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  name?: any | null,
+  domain?: any | null,
+  linkedinUrl?: any | null,
+  logoUrl?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveSearchToList
+
+`companies.saveSearchToList`
+
+Save a company search to a list. Saves up to `limit` companies (10,000 at most) that a company search finds to one of your company lists, in the background. Send exactly one of `query`, `filters`, `savedSearchId` or `savedSearchName`, as `POST /v1/companies/search` takes them, and the company list as `listId`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.companies.saveSearchToList({
+	idempotencyKey: 'example',
+	body: { limit: 1, listId: 'aaaaaaaaaaaaaaaaaaaaaaaa', query: 'Engineering teams at software companies' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  filters?: Record<string, JsonValue>,
+  savedSearchId?: string,
+  savedSearchName?: string,
+  limit: number,
+  listId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  listId?: string | null,
+  find?: string | null,
+  providers?: string | null,
+  progress?: {
+    done?: number | null,
+    total?: number | null
+  } | null,
+  units?: {
+    item?: string | null,
+    units?: number | null
+  }[] | null,
+  chargedUsd?: string | null,
+  results?: {
+    index?: number | null,
+    personId?: string | null,
+    emails?: {
+      email?: any | null,
+      status?: any | null,
+      atCurrentCompany?: any | null
+    }[] | null,
+    phones?: {
+      phoneNumber?: any | null,
+      status?: any | null
+    }[] | null,
+    primaryEmail?: string | null,
+    primaryPhone?: string | null,
+    found?: {
+      email?: {
+        email?: any | null,
+        foundBy?: any | null
+      } | null,
+      phone?: {
+        phoneNumber?: any | null,
+        foundBy?: any | null
+      } | null
+    } | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  finishedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`companies.search`
+
+Search companies. Finds companies by a plain-language `query`, by `filters`, or by a saved company search: send exactly one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.companies.search({
+	body: { query: 'Engineering teams at software companies' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  filters?: Record<string, JsonValue>,
+  savedSearchId?: string,
+  savedSearchName?: string,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    preferred_name?: string | null,
+    names?: string[] | null,
+    domains?: string[] | null,
+    linkedin_primary_slug?: string | null,
+    standard_industries?: string[] | null,
+    naics_codes?: string[] | null,
+    tags?: string[] | null,
+    status_consensus?: any | null,
+    funding_stage?: any | null,
+    employee_count_consensus?: any | null,
+    location_consensus?: any | null
+  }[] | null,
+  pagination?: {
+    nextCursor?: string | null,
+    total?: number | null
+  } | null,
+  filters?: Record<string, JsonValue> | null,
+  unresolvedCriteria?: string[] | null,
+  unmatchedDomains?: string[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

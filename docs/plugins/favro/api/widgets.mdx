@@ -1,0 +1,292 @@
+---
+title: "Favro API: Widgets"
+sidebarTitle: "Widgets"
+description: "Favro API reference for Widgets: 5 `favro.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Favro API reference](/plugins/favro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`widgets.create`
+
+This endpoint creates a new widget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.favro.api.widgets.create({ collectionId: 'mock-collection-id', name: 'Design review', type: 'board' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `board \| backlog` | Yes | — |
+| `color` | `string` | No | — |
+| `ownerRole` | `string` | No | — |
+| `editRole` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  widgetCommonId?: string | null,
+  organizationId?: string | null,
+  collectionIds?: string[] | null,
+  name?: string | null,
+  type?: string | null,
+  color?: string | null,
+  ownerRole?: string | null,
+  editRole?: string | null,
+  archived?: boolean | null,
+  lanes?: {
+  }[] | null,
+  columns?: {
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`widgets.delete`
+
+This endpoint deletes a specific widget. Deleting a widget will also delete any columns, card or
+comments that exist on the widget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.favro.api.widgets.delete({ widgetCommonId: 'mock-widget-common-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetCommonId` | `string` | Yes | — |
+| `collectionId` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: 204,
+  responseVerified: true
+} | {
+  ok: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`widgets.get`
+
+This endpoint retrieves a specific widget.
+
+**Risk:** `read`
+
+```ts
+await corsair.favro.api.widgets.get({ widgetCommonId: 'mock-widget-common-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetCommonId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetCommonId` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `collectionIds` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `ownerRole` | `string \| null` | No | — |
+| `editRole` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `lanes` | `object[] \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lanes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`widgets.list`
+
+This endpoint retrieves a paginated list of all widgets shared to the user making the request. Use the returned requestId and backendIdentifier with page to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.favro.api.widgets.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `requestId` | `string` | No | — |
+| `page` | `number` | No | — |
+| `backendIdentifier` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `entities` | `object[]` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `backendIdentifier` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  widgetCommonId?: string | null,
+  organizationId?: string | null,
+  collectionIds?: string[] | null,
+  name?: string | null,
+  type?: string | null,
+  color?: string | null,
+  ownerRole?: string | null,
+  editRole?: string | null,
+  archived?: boolean | null,
+  lanes?: {
+  }[] | null,
+  columns?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+This endpoint updates an existing widget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.favro.api.widgets.update({ widgetCommonId: 'mock-widget-common-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetCommonId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `archive` | `boolean` | No | — |
+| `collectionId` | `string` | No | — |
+| `color` | `string` | No | — |
+| `ownerRole` | `string` | No | — |
+| `editRole` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  widgetCommonId?: string | null,
+  organizationId?: string | null,
+  collectionIds?: string[] | null,
+  name?: string | null,
+  type?: string | null,
+  color?: string | null,
+  ownerRole?: string | null,
+  editRole?: string | null,
+  archived?: boolean | null,
+  lanes?: {
+  }[] | null,
+  columns?: {
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
