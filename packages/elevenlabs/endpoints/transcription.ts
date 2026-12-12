@@ -60,6 +60,7 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 	});
 	for (const term of input.keyterms ?? []) form.append('keyterms', term);
 
+	// unknown: the body before the output schema parses it; only spread here.
 	const { body, metadata } = await elevenLabsJsonWithHeaders<
 		Record<string, unknown>
 	>('/v1/speech-to-text', ctx.key, {
@@ -126,6 +127,7 @@ export const align: ElevenLabsEndpoints['forcedAlignmentCreate'] = async (
 	const form = new FormData();
 	appendFile(form, 'file', input);
 	appendFields(form, { text: input.text });
+	// unknown: the body before the output schema parses it; only spread here.
 	const { body, metadata } = await elevenLabsJsonWithHeaders<
 		Record<string, unknown>
 	>('/v1/forced-alignment', ctx.key, {

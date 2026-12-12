@@ -23,6 +23,7 @@ type ProviderReply = {
 
 function mockNetwork(
 	reply: ProviderReply,
+	// `unknown` because each test adds its own fields to Hub's credentials answer.
 	hubExtra: Record<string, unknown> = {},
 ) {
 	const sent: Sent[] = [];
