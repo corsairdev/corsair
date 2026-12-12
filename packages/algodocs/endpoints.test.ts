@@ -110,4 +110,11 @@ describe('algodocs endpoints', () => {
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
 	});
+
+	it('rejects a key with control characters before sending it', async () => {
+		await expect(
+			calls().account.get({ key: 'test-key\u0000', options: {} } as never, {}),
+		).rejects.toThrow('api_key');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
 });

@@ -21,7 +21,7 @@ export async function algodocsRequest<T>(args: {
 	key: string;
 	base: string;
 }): Promise<T> {
-	if (!args.key.trim() || /[\r\n]/.test(args.key)) {
+	if (!args.key.trim() || /[\u0000-\u001f\u007f]/.test(args.key)) {
 		throw new AuthMissingError('algodocs', 'api_key');
 	}
 	const config: OpenAPIConfig = {
