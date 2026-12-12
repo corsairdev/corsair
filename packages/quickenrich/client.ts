@@ -55,7 +55,17 @@ export async function makeQuickenrichRequest(
 	for (const [name, value] of Object.entries(request.query))
 		url.searchParams.set(name, value);
 	const headers = new Headers({ accept: 'application/json' });
-	if (needsKey) headers.set('authorization', `Bearer ${key}`);
+	if (needsKey) {
+		// Headers.set puts the rejected value in its TypeError, so a key with a
+		// line break or other invalid character would leak through the message.
+		try {
+			headers.set('authorization', `Bearer ${key}`);
+		} catch {
+			throw new Error(
+				'QuickEnrich API key contains characters that cannot be sent in a header',
+			);
+		}
+	}
 	if (request.body !== undefined)
 		headers.set('content-type', 'application/json');
 	const timeout =

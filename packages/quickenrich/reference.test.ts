@@ -227,3 +227,18 @@ it('validates bulk verification fields on every response', async () => {
 		client.quickenrich.api.employees.getBulkVerification(args),
 	).rejects.toThrow('response did not match');
 });
+
+it('keeps a key that cannot be sent as a header out of the error', async () => {
+	const badKey = 'qe-live\nSECRET-TAIL-123';
+	const client = createCorsair({ plugins: [quickenrich({ key: badKey })] });
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const failure = client.quickenrich.api.companies
+		.search({ company_url: 'example.com' })
+		.catch((error: unknown) => error);
+	const error = (await failure) as Error;
+	expect(error).toBeInstanceOf(Error);
+	expect(error.message).toContain('cannot be sent in a header');
+	expect(String(error.stack)).not.toContain('SECRET-TAIL-123');
+	expect(JSON.stringify(error)).not.toContain('SECRET-TAIL-123');
+	expect(fetcher).not.toHaveBeenCalled();
+});
