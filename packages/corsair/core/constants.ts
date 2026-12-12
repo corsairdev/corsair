@@ -1103,6 +1103,7 @@ export const BaseProviders = [
 	'storerocket',
 	'stormboard',
 	'stormglass',
+	'strale',
 	'strava',
 	'streamtime',
 	'stripe',
@@ -2408,6 +2409,7 @@ export const ProviderDisplayNames = {
 	storerocket: 'Storerocket',
 	stormboard: 'Stormboard',
 	stormglass: 'Stormglass',
+	strale: 'Strale',
 	strava: 'Strava',
 	streamtime: 'Streamtime',
 	stripe: 'Stripe',
@@ -3720,6 +3722,7 @@ export type AllProviders =
 	| 'storerocket'
 	| 'stormboard'
 	| 'stormglass'
+	| 'strale'
 	| 'strava'
 	| 'streamtime'
 	| 'stripe'
