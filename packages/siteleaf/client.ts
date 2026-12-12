@@ -3,7 +3,8 @@ import { ApiError } from 'corsair/http';
 
 export const API_ORIGIN = 'https://api.siteleaf.com';
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
-const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
 	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|password|secret|credentials?|signature|api[-_]?secret|secret[-_]?key|access[-_]?key|hosting[-_]?options|sync[-_]?options|last[-_]?error|email)$/i;
@@ -39,6 +40,7 @@ export async function storedValue(
 type Query = Record<string, string | number | string[] | null | undefined>;
 type Request = {
 	path: string;
+	errorPath?: string;
 	method: 'GET' | 'POST' | 'PUT' | 'DELETE';
 	query?: Query;
 	body?: Record<string, unknown> | FormData;
@@ -55,6 +57,10 @@ function echoValues(
 	field = '',
 	secret = false,
 ): void {
+	if (typeof value === 'number' && secret) {
+		result.push({ value: String(value), secret: true });
+		return;
+	}
 	if (typeof value === 'string') {
 		if (
 			secret
@@ -75,6 +81,7 @@ function echoValues(
 }
 
 export function scrubErrorText(text: string, values: readonly Echo[]): string {
+	if (text.length > MAX_ERROR_TEXT) return REDACTED;
 	const marks = new Uint8Array(text.length);
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
@@ -121,7 +128,10 @@ export function scrubOutput(
 	keys: readonly string[],
 	unverified = false,
 	depth = 0,
+	preserveMetadata = false,
 ): unknown {
+	if (typeof value === 'number' && keys.includes(String(value)))
+		return REDACTED;
 	if (typeof value === 'string') {
 		let clean = value;
 		for (const key of keys) {
@@ -129,20 +139,29 @@ export function scrubOutput(
 				clean = clean.replaceAll(key, REDACTED);
 		}
 		clean = clean.replace(SIGNED_PARAM, `$1${REDACTED}`);
-		return unverified ? clean.replace(PRIVATE_TEXT, REDACTED) : clean;
+		if (!unverified) return clean;
+		return clean.length > MAX_ERROR_TEXT
+			? REDACTED
+			: clean.replace(PRIVATE_TEXT, REDACTED);
 	}
 	if (depth > 48) return REDACTED;
 	if (Array.isArray(value))
 		return value.map((entry) =>
-			scrubOutput(entry, keys, unverified, depth + 1),
+			scrubOutput(entry, keys, unverified, depth + 1, preserveMetadata),
 		);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => !SECRET_FIELD.test(name))
+			.filter(([name]) => preserveMetadata || !SECRET_FIELD.test(name))
 			.map(([name, entry]) => [
 				name,
-				scrubOutput(entry, keys, unverified, depth + 1),
+				scrubOutput(
+					entry,
+					keys,
+					unverified,
+					depth + 1,
+					preserveMetadata || (!unverified && name === 'metadata'),
+				),
 			]),
 	);
 }
@@ -254,10 +273,17 @@ export async function send(
 		}));
 		echoValues(args.query, echoed);
 		echoValues(form ? args.filename : args.body, echoed);
-		for (const segment of args.path
-			.split('/')
-			.filter((part) => /[-_]/.test(part)))
-			echoValues(segment, echoed);
+		const template = args.errorPath?.split('/');
+		const path = args.path.split('/');
+		for (const [index, value] of path.entries()) {
+			if (
+				template &&
+				(template[index]?.startsWith(':') || index >= template.length)
+			) {
+				echoValues(value, echoed);
+				echoValues(decodeURIComponent(value), echoed);
+			}
+		}
 		const raw = await responseBytes(response)
 			.then((bytes) => Buffer.from(bytes).toString('utf8'))
 			.catch(() => '');
@@ -272,10 +298,7 @@ export async function send(
 			rawReason ?? (response.statusText || 'request failed'),
 			echoed,
 		);
-		const route = args.path.replace(
-			/\/[A-Za-z0-9_-]*[-_][A-Za-z0-9_-]*/g,
-			'/:id',
-		);
+		const route = args.errorPath ?? args.path;
 		throw new ApiError(
 			{ method: args.method, url: route },
 			{

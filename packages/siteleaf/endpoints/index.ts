@@ -1,7 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
-import { responseBytes, scrubOutput, send } from '../client';
+import {
+	MAX_RESPONSE_BYTES,
+	responseBytes,
+	scrubOutput,
+	send,
+} from '../client';
 import type { SiteleafContext } from '../index';
 
 const acknowledgement = z.object({
@@ -72,29 +77,70 @@ function pagination(
 	return result;
 }
 
+type JobEvent = z.output<typeof jobEvent>;
+const jobEvent = z.looseObject({ status: z.string() });
+const jobStates = new Set([
+	'complete',
+	'completed',
+	'error',
+	'failed',
+	'canceled',
+	'cancelled',
+]);
+
+function eventFrame(frame: string): JobEvent | undefined {
+	const data = frame
+		.split(/\r?\n/)
+		.filter((line) => line.startsWith('data:'))
+		.map((line) => line.slice(5))
+		.join('\n');
+	if (!data) return undefined;
+	return jobEvent.parse(JSON.parse(data));
+}
+
+async function readEvents(response: Response) {
+	if (!response.body) return undefined;
+	const reader = response.body.getReader();
+	const decoder = new TextDecoder();
+	const events: JobEvent[] = [];
+	let pending = '';
+	let bytes = 0;
+	try {
+		while (true) {
+			const { done, value } = await reader.read();
+			bytes += value?.byteLength ?? 0;
+			if (bytes > MAX_RESPONSE_BYTES)
+				throw new Error('Siteleaf response exceeds the 25 MiB limit');
+			pending += decoder.decode(value, { stream: !done });
+			const frames = pending.split(/\r?\n\r?\n/);
+			pending = frames.pop() ?? '';
+			if (done && pending.trim()) frames.push(pending);
+			for (const frame of frames) {
+				const event = eventFrame(frame);
+				if (!event) continue;
+				events.push(event);
+				if (jobStates.has(event.status)) return { events };
+			}
+			if (done) return events.length ? { events } : undefined;
+		}
+	} catch (error) {
+		if (events.length) return { events, partial: true };
+		throw error;
+	} finally {
+		void reader.cancel().catch(() => undefined);
+	}
+}
+
 async function decode(
 	response: Response,
 	mode: Result,
 	path: string,
 ): Promise<unknown> {
+	if (mode === 'sse') return readEvents(response);
 	const bytes = await responseBytes(response);
 	if (!bytes.byteLength) return undefined;
 	const text = Buffer.from(bytes).toString('utf8');
 	if (!text.trim()) return undefined;
-	if (mode === 'sse') {
-		const events = text
-			.split(/\r?\n\r?\n/)
-			.map((part) =>
-				part
-					.split(/\r?\n/)
-					.filter((line) => line.startsWith('data:'))
-					.map((line) => line.slice(5))
-					.join('\n'),
-			)
-			.filter(Boolean)
-			.map((line) => JSON.parse(line));
-		return { events };
-	}
 	const data: unknown = JSON.parse(text);
 	return mode === 'page' ? { data, ...pagination(response, path) } : data;
 }
@@ -123,7 +169,9 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			);
 		const { file, ...request } = wire(valid.data);
 		if (file) {
-			const resolved = await resolveFileInput(file);
+			const resolved = await resolveFileInput(file, {
+				maxBytes: MAX_RESPONSE_BYTES,
+			});
 			const body = new FormData();
 			body.set('file', resolved.file);
 			request.body = body;
@@ -160,7 +208,10 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 		if (parsed.success) {
 			result = parsed.data;
 		} else if (data === undefined && readable) {
-			result = accepted;
+			result =
+				id === 'sites.publish'
+					? { ...accepted, responseVerified: false }
+					: accepted;
 		} else if (riskLevel !== 'read') {
 			result = {
 				...accepted,
@@ -330,6 +381,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}`,
+			errorPath: '/v2/sites/:site_id',
 		}),
 		'json',
 	),
@@ -370,6 +422,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}`,
+			errorPath: '/v2/sites/:site_id',
 			body: {
 				title: input.title,
 				domain: input.domain,
@@ -389,6 +442,7 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}`,
+			errorPath: '/v2/sites/:site_id',
 		}),
 		'json',
 	),
@@ -401,6 +455,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/publish`,
+			errorPath: '/v2/sites/:site_id/publish',
 		}),
 		'json',
 	),
@@ -413,6 +468,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/tags`,
+			errorPath: '/v2/sites/:site_id/tags',
 		}),
 		'json',
 	),
@@ -425,6 +481,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/categories`,
+			errorPath: '/v2/sites/:site_id/categories',
 		}),
 		'json',
 	),
@@ -474,6 +531,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/pages`,
+			errorPath: '/v2/sites/:site_id/pages',
 			query: {
 				q: input.q,
 				sort: input.sort,
@@ -523,6 +581,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/pages`,
+			errorPath: '/v2/sites/:site_id/pages',
 			body: {
 				title: input.title,
 				body: input.body,
@@ -564,6 +623,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/pages/${encodeURIComponent(input.page_id)}`,
+			errorPath: '/v2/pages/:page_id',
 		}),
 		'json',
 	),
@@ -605,6 +665,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `/v2/pages/${encodeURIComponent(input.page_id)}`,
+			errorPath: '/v2/pages/:page_id',
 			body: {
 				title: input.title,
 				body: input.body,
@@ -626,6 +687,7 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/pages/${encodeURIComponent(input.page_id)}`,
+			errorPath: '/v2/pages/:page_id',
 		}),
 		'json',
 	),
@@ -678,6 +740,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}/documents`,
+			errorPath: '/v2/sites/:site_id/collections/:path/documents',
 			query: {
 				q: input.q,
 				sort: input.sort,
@@ -732,6 +795,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}/documents`,
+			errorPath: '/v2/sites/:site_id/collections/:path/documents',
 			body: {
 				title: input.title,
 				body: input.body,
@@ -777,6 +841,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/documents/${encodeURIComponent(input.document_id)}`,
+			errorPath: '/v2/documents/:document_id',
 		}),
 		'json',
 	),
@@ -822,6 +887,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `/v2/documents/${encodeURIComponent(input.document_id)}`,
+			errorPath: '/v2/documents/:document_id',
 			body: {
 				title: input.title,
 				body: input.body,
@@ -845,6 +911,7 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/documents/${encodeURIComponent(input.document_id)}`,
+			errorPath: '/v2/documents/:document_id',
 		}),
 		'json',
 	),
@@ -879,6 +946,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections`,
+			errorPath: '/v2/sites/:site_id/collections',
 			query: { page: input.page, per_page: input.per_page },
 		}),
 		'page',
@@ -902,7 +970,7 @@ const operations = {
 			path: z.string().nullish(),
 			output: z.boolean().nullish(),
 			permalink: z.unknown().nullish(),
-			metadata: z.looseObject({ foo: z.string().nullish() }).nullish(),
+			metadata: jsonObject.nullish(),
 			site_id: z.string().nullish(),
 			user_id: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -911,6 +979,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections`,
+			errorPath: '/v2/sites/:site_id/collections',
 			body: {
 				title: input.title,
 				path: input.path,
@@ -936,7 +1005,7 @@ const operations = {
 			path: z.string().nullish(),
 			output: z.boolean().nullish(),
 			permalink: z.unknown().nullish(),
-			metadata: z.looseObject({ foo: z.string().nullish() }).nullish(),
+			metadata: jsonObject.nullish(),
 			site_id: z.string().nullish(),
 			user_id: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -945,6 +1014,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}`,
+			errorPath: '/v2/sites/:site_id/collections/:path',
 		}),
 		'json',
 	),
@@ -968,7 +1038,7 @@ const operations = {
 			path: z.string().nullish(),
 			output: z.boolean().nullish(),
 			permalink: z.unknown().nullish(),
-			metadata: z.looseObject({ foo: z.string().nullish() }).nullish(),
+			metadata: jsonObject.nullish(),
 			site_id: z.string().nullish(),
 			user_id: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -977,6 +1047,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}`,
+			errorPath: '/v2/sites/:site_id/collections/:path',
 			body: {
 				title: input.title,
 				path: input.new_path,
@@ -999,6 +1070,7 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}`,
+			errorPath: '/v2/sites/:site_id/collections/:path',
 		}),
 		'json',
 	),
@@ -1041,6 +1113,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}/files`,
+			errorPath: '/v2/sites/:site_id/collections/:path/files',
 			query: {
 				q: input.q,
 				sort: input.sort,
@@ -1077,6 +1150,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/collections/${encodeURIComponent(input.path)}/files`,
+			errorPath: '/v2/sites/:site_id/collections/:path/files',
 			file: input.file,
 		}),
 		'json',
@@ -1115,6 +1189,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/source${input.name ? `/${pathSegments(input.name)}` : ''}`,
+			errorPath: '/v2/sites/:site_id/source/:name',
 		}),
 		'json',
 	),
@@ -1140,6 +1215,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/source/${pathSegments(input.name)}`,
+			errorPath: '/v2/sites/:site_id/source/:name',
 			file: input.file,
 		}),
 		'json',
@@ -1165,18 +1241,27 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/source/${pathSegments(input.name)}`,
+			errorPath: '/v2/sites/:site_id/source/:name',
 		}),
 		'json',
 	),
 	'jobs.get': operation(
 		'jobs.get',
 		'read',
-		'Listen to a job. Read the streamed status events until the job stream ends.',
-		z.strictObject({ job_id: z.string().regex(/^[a-f0-9]{24}$/i) }),
-		z.object({ events: z.array(z.looseObject({ status: z.string() })) }),
+		'Read Siteleaf job events until the job finishes or the stream closes. If the wait expires after events arrive, return them with partial set to true.',
+		z.strictObject({
+			job_id: z.string().regex(/^[a-f0-9]{24}$/i),
+			wait_seconds: z.int().min(1).max(300).optional(),
+		}),
+		z.object({
+			events: z.array(jobEvent),
+			partial: z.literal(true).optional(),
+		}),
 		(input) => ({
 			method: 'GET',
 			path: `/v2/jobs/${encodeURIComponent(input.job_id)}`,
+			errorPath: '/v2/jobs/:job_id',
+			timeoutMs: (input.wait_seconds ?? 120) * 1000,
 		}),
 		'sse',
 	),
@@ -1189,6 +1274,7 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/jobs/${encodeURIComponent(input.job_id)}`,
+			errorPath: '/v2/jobs/:job_id',
 		}),
 		'json',
 	),
@@ -1219,6 +1305,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/users`,
+			errorPath: '/v2/sites/:site_id/users',
 			query: { page: input.page, per_page: input.per_page },
 		}),
 		'page',
@@ -1260,6 +1347,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `/v2/sites/${encodeURIComponent(input.site_id)}/roles`,
+			errorPath: '/v2/sites/:site_id/roles',
 			body: { user_id: input.user_id, kind: input.kind },
 		}),
 		'json',
@@ -1280,6 +1368,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `/v2/roles/${encodeURIComponent(input.role_id)}`,
+			errorPath: '/v2/roles/:role_id',
 		}),
 		'json',
 	),
@@ -1302,6 +1391,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `/v2/roles/${encodeURIComponent(input.role_id)}`,
+			errorPath: '/v2/roles/:role_id',
 			body: { kind: input.kind },
 		}),
 		'json',
@@ -1315,6 +1405,7 @@ const operations = {
 		(input) => ({
 			method: 'DELETE',
 			path: `/v2/roles/${encodeURIComponent(input.role_id)}`,
+			errorPath: '/v2/roles/:role_id',
 		}),
 		'json',
 	),

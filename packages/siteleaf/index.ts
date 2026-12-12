@@ -86,18 +86,14 @@ export function siteleaf<const T extends SiteleafPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			const stored = await storedValue(() => ctx.keys?.get_api_key?.());
-			const key =
-				stored ||
-				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
-			const storedSecret = await storedValue(() =>
-				ctx.keys?.get_api_secret?.(),
-			);
-			const secret =
-				storedSecret ||
-				((ctx.tenantId ?? 'default') === 'default'
-					? options.apiSecret
-					: undefined);
+			const [savedKey, savedSecret] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_api_secret?.()),
+			]);
+			const useFactory =
+				!savedKey && !savedSecret && (ctx.tenantId ?? 'default') === 'default';
+			const key = useFactory ? options.key : savedKey;
+			const secret = useFactory ? options.apiSecret : savedSecret;
 			if (!key || key.includes(':') || !secret)
 				throw new AuthMissingError('siteleaf', 'api_key');
 			return `${key}:${secret}`;

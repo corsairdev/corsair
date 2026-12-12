@@ -48,9 +48,7 @@ await corsair.siteleaf.api.collections.create({ site_id: '5697cc7b16d5640c400000
   path?: string | null,
   output?: boolean | null,
   permalink?: any | null,
-  metadata?: {
-    foo?: string | null
-  } | null,
+  metadata?: Record<string, JsonValue> | null,
   site_id?: string | null,
   user_id?: string | null,
   created_at?: string | null,
@@ -145,9 +143,7 @@ await corsair.siteleaf.api.collections.get({ site_id: '5697cc7b16d5640c40000002'
   path?: string | null,
   output?: boolean | null,
   permalink?: any | null,
-  metadata?: {
-    foo?: string | null
-  } | null,
+  metadata?: Record<string, JsonValue> | null,
   site_id?: string | null,
   user_id?: string | null,
   created_at?: string | null,
@@ -328,9 +324,7 @@ await corsair.siteleaf.api.collections.update({
   path?: string | null,
   output?: boolean | null,
   permalink?: any | null,
-  metadata?: {
-    foo?: string | null
-  } | null,
+  metadata?: Record<string, JsonValue> | null,
   site_id?: string | null,
   user_id?: string | null,
   created_at?: string | null,
@@ -806,7 +800,7 @@ await corsair.siteleaf.api.jobs.cancel({ job_id: 'b9982d904c02307bafadd2a6' });
 
 `jobs.get`
 
-Listen to a job. Read the streamed status events until the job stream ends.
+Read Siteleaf job events until the job finishes or the stream closes. If the wait expires after events arrive, return them with partial set to true.
 
 **Risk:** `read`
 
@@ -819,6 +813,7 @@ await corsair.siteleaf.api.jobs.get({ job_id: 'b9982d904c02307bafadd2a6' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `job_id` | `string` | Yes | — |
+| `wait_seconds` | `number` | No | — |
 
 
 
@@ -831,7 +826,8 @@ await corsair.siteleaf.api.jobs.get({ job_id: 'b9982d904c02307bafadd2a6' });
 {
   events: {
     status: string
-  }[]
+  }[],
+  partial?: true
 } | {
   ok: true,
   status: number,

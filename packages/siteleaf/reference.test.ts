@@ -198,6 +198,12 @@ test('reads saved credentials first and falls back to factory credentials with a
 		build(make('named', 'stored-key', 'stored-secret'), 'endpoint'),
 	).resolves.toBe('stored-key:stored-secret');
 	await expect(build(make('named', null, null), 'endpoint')).rejects.toThrow();
+	await expect(
+		build(make('default', 'saved-key', null), 'endpoint'),
+	).rejects.toThrow();
+	await expect(
+		build(make('default', null, 'saved-secret'), 'endpoint'),
+	).rejects.toThrow();
 });
 
 test('keeps the 403 reason and redacts blank inputs and punctuation-only API secrets', async () => {
@@ -266,3 +272,71 @@ test.each(wireFixtures)(
 		else expect(options?.body).toBeUndefined();
 	},
 );
+
+test('retains completed Siteleaf stream frames if the response ends unexpectedly', async () => {
+	const encoder = new TextEncoder();
+	let chunk = 0;
+	const body = new ReadableStream(
+		{
+			pull(controller) {
+				if (chunk++ === 0) {
+					controller.enqueue(
+						encoder.encode('event:status\ndata:{"status":"working"}\n\n'),
+					);
+				} else controller.error(new DOMException('Timed out', 'TimeoutError'));
+			},
+		},
+		{ highWaterMark: 0 },
+	);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }),
+		);
+	await expect(
+		api().jobs.get({ job_id: jobId, wait_seconds: 120 }),
+	).resolves.toEqual({ events: [{ status: 'working' }], partial: true });
+});
+
+test('keeps collection metadata and masks actual credential values', async () => {
+	const metadata = {
+		foo: 42,
+		signature: 'sample-public-value',
+		keyEcho: apiSecret,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id: siteId, metadata }));
+	await expect(
+		api().collections.get({ site_id: siteId, path: 'books' }),
+	).resolves.toHaveProperty('metadata', { ...metadata, keyEcho: '[REDACTED]' });
+});
+
+test('keeps private source paths out of provider errors', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'File draft.html was not found' },
+				{ status: 404 },
+			),
+		);
+	await expect(
+		api().source.get({ site_id: siteId, name: 'draft.html' }),
+	).rejects.toMatchObject({
+		url: 'https://api.siteleaf.com/v2/sites/:site_id/source/:name',
+		status: 404,
+		message: expect.stringContaining('[REDACTED]'),
+	});
+});
+
+test('marks a publish without a job ID as accepted and unverified', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	await expect(api().sites.publish({ site_id: siteId })).resolves.toEqual({
+		ok: true,
+		status: 202,
+		responseVerified: false,
+	});
+});
