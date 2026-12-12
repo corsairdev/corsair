@@ -378,6 +378,11 @@ const operations = {
 					customCTA: z.json().optional(),
 					nextSlide: z.string().optional(),
 					idx: z.int().optional(),
+					responseLimit: z.int().min(1).optional(),
+					responseLimitType: z
+						.enum(['at-least', 'exactly', 'at-most'])
+						.optional(),
+					allowedFileTypes: z.array(z.string()).optional(),
 				})
 				.refine(
 					(value) => value.dryRun === true || Boolean(value.pollId),
@@ -689,79 +694,110 @@ const operations = {
 				slideId: z.string().min(1),
 				pollId: z.string().min(1).optional(),
 				type: z
-					.enum([
-						'question',
-						'checkbox',
-						'dropdown',
-						'autocomplete',
-						'image-choice',
-						'binary',
-						'legal-consent',
-						'inline-multiple-choice',
-						'star-rating',
-						'range',
-						'satisfaction',
-						'slider',
-						'short-answer',
-						'long-answer',
-						'email-capture',
-						'phone-capture',
-						'date',
-						'file-upload',
-						'country',
-						'rank',
-						'form',
-						'copy',
-						'thank-you',
-						'reward',
-						'action',
-						'matrix',
+					.union([
+						z.enum([
+							'question',
+							'checkbox',
+							'dropdown',
+							'autocomplete',
+							'image-choice',
+							'binary',
+							'legal-consent',
+							'inline-multiple-choice',
+							'star-rating',
+							'range',
+							'satisfaction',
+							'slider',
+							'short-answer',
+							'long-answer',
+							'email-capture',
+							'phone-capture',
+							'date',
+							'file-upload',
+							'country',
+							'rank',
+							'form',
+							'copy',
+							'thank-you',
+							'reward',
+							'action',
+							'matrix',
+						]),
+						z.literal(-1),
 					])
 					.optional(),
-				title: z.string().optional(),
-				subtitle: z.string().optional(),
-				copy: z.string().optional(),
-				placeholder: z.string().optional(),
+				title: z.union([z.string(), z.literal(-1)]).optional(),
+				subtitle: z.union([z.string(), z.literal(-1)]).optional(),
+				copy: z.union([z.string(), z.literal(-1)]).optional(),
+				placeholder: z.union([z.string(), z.literal(-1)]).optional(),
 				answers: z
-					.array(z.strictObject({ title: z.string().optional() }))
+					.union([
+						z.array(z.strictObject({ title: z.string().optional() })),
+						z.literal(-1),
+					])
 					.optional(),
 				rows: z
-					.array(z.strictObject({ title: z.string().optional() }))
+					.union([
+						z.array(z.strictObject({ title: z.string().optional() })),
+						z.literal(-1),
+					])
 					.optional(),
 				actions: z
-					.array(
-						z.strictObject({
-							title: z.string().optional(),
-							color: z.string().optional(),
-							icon: z.string().optional(),
-							link: z.string().optional(),
-						}),
-					)
+					.union([
+						z.array(
+							z.strictObject({
+								title: z.string().optional(),
+								color: z.string().optional(),
+								icon: z.string().optional(),
+								link: z.string().optional(),
+							}),
+						),
+						z.literal(-1),
+					])
 					.optional(),
 				formInputs: z
-					.array(
-						z.strictObject({
-							label: z.string().optional(),
-							type: z.string().optional(),
-							optional: z.boolean().optional(),
-							attached: z.boolean().optional(),
-							options: z.array(z.string()).optional(),
-						}),
-					)
+					.union([
+						z.array(
+							z.strictObject({
+								label: z.string().optional(),
+								type: z.string().optional(),
+								optional: z.boolean().optional(),
+								attached: z.boolean().optional(),
+								options: z.array(z.string()).optional(),
+							}),
+						),
+						z.literal(-1),
+					])
 					.optional(),
-				settings: z.record(z.string(), z.json()).optional(),
-				logic: z.array(z.record(z.string(), z.json())).optional(),
-				displayLogic: z.array(z.record(z.string(), z.json())).optional(),
-				leftLabel: z.string().optional(),
-				rightLabel: z.string().optional(),
-				multi: z.boolean().optional(),
-				rewardCode: z.string().optional(),
+				settings: z
+					.union([z.record(z.string(), z.json()), z.literal(-1)])
+					.optional(),
+				logic: z
+					.union([z.array(z.record(z.string(), z.json())), z.literal(-1)])
+					.optional(),
+				displayLogic: z
+					.union([z.array(z.record(z.string(), z.json())), z.literal(-1)])
+					.optional(),
+				leftLabel: z.union([z.string(), z.literal(-1)]).optional(),
+				rightLabel: z.union([z.string(), z.literal(-1)]).optional(),
+				multi: z.union([z.boolean(), z.literal(-1)]).optional(),
+				rewardCode: z.union([z.string(), z.literal(-1)]).optional(),
 				rewardCodeType: z
-					.enum(['static', 'dynamic', 'free-shipping'])
+					.union([
+						z.enum(['static', 'dynamic', 'free-shipping']),
+						z.literal(-1),
+					])
 					.optional(),
-				rewardBanner: z.string().optional(),
-				customCTA: z.json().optional(),
-				nextSlide: z.string().optional(),
+				rewardBanner: z.union([z.string(), z.literal(-1)]).optional(),
+				customCTA: z.union([z.json(), z.literal(-1)]).optional(),
+				nextSlide: z.union([z.string(), z.literal(-1)]).optional(),
+				responseLimit: z.union([z.int().min(1), z.literal(-1)]).optional(),
+				responseLimitType: z
+					.union([z.enum(['at-least', 'exactly', 'at-most']), z.literal(-1)])
+					.optional(),
+				allowedFileTypes: z
+					.union([z.array(z.string()), z.literal(-1)])
+					.optional(),
 			}),
 		},
 		z.looseObject({

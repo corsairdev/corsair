@@ -15,6 +15,14 @@ const fallback = empty.extend({ body: z.unknown() });
 
 function issuePath(path: PropertyKey[]) {
 	const maps = new Set([
+		'displaySettings',
+		'emailDisplaySettings',
+		'smsDisplaySettings',
+		'pageDisplaySettings',
+		'visibilitySettings',
+		'targetingSettings',
+		'schedule',
+		'languageSettings',
 		'metadata',
 		'settings',
 		'translations',

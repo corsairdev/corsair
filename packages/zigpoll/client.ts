@@ -17,7 +17,7 @@ function record(value: unknown): Record<string, unknown> {
 		: {};
 }
 
-function retryDelay(response: Response, attempt: number) {
+function retryDelay(response: Response, attempt: number, retryable = false) {
 	const header = response.headers.get('Retry-After');
 	if (header !== null) {
 		const seconds = +header;
@@ -26,7 +26,9 @@ function retryDelay(response: Response, attempt: number) {
 			: Date.parse(header) - Date.now();
 		return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 	}
-	return response.status === 429 ? undefined : 1000 * 2 ** attempt;
+	return response.status === 429 && !retryable
+		? undefined
+		: 1000 * 2 ** attempt;
 }
 
 export async function requestZigpoll(ctx: ZigpollContext, request: Request) {
@@ -66,7 +68,7 @@ export async function requestZigpoll(ctx: ZigpollContext, request: Request) {
 			(response.status !== 429 && (!retryable || response.status < 500))
 		)
 			break;
-		const wait = retryDelay(response, attempt);
+		const wait = retryDelay(response, attempt, retryable);
 		if (wait === undefined || waited + wait > 20_000) break;
 		await response.body?.cancel().catch(() => undefined);
 		await delay(wait);

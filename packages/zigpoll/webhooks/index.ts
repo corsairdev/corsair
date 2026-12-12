@@ -40,6 +40,21 @@ export function matchZigpollTenant(req: RawWebhookRequest) {
 		: null;
 }
 
+function protectedRespondentFields(input: unknown): unknown {
+	if (Array.isArray(input)) return input.map(protectedRespondentFields);
+	if (!input || typeof input !== 'object') return input;
+	return Object.fromEntries(
+		Object.entries(input)
+			.filter(
+				([name]) =>
+					!/^(?:(?:first|last|full)[_-]?name|address(?:[_-]?line[12])?|ip[_-]?address|postal[_-]?code)$/i.test(
+						name,
+					),
+			)
+			.map(([key, value]) => [key, protectedRespondentFields(value)]),
+	);
+}
+
 function event<T extends (typeof eventTypes)[number]>(type: T) {
 	const schema = z.looseObject({
 		type: z.literal(type),
@@ -91,7 +106,7 @@ function event<T extends (typeof eventTypes)[number]>(type: T) {
 			}
 			const data = schema.safeParse(
 				cleanVendorOutput(
-					incoming,
+					protectedRespondentFields(incoming),
 					stored.success ? [stored.data.signingSecret] : [],
 				),
 			);
@@ -101,7 +116,8 @@ function event<T extends (typeof eventTypes)[number]>(type: T) {
 					statusCode: 400,
 					error: 'Invalid Zigpoll event.',
 				};
-			const deliveryId = header(req, 'x-zigpoll-delivery-id');
+			const deliveryId =
+				header(req, 'x-zigpoll-delivery-id')?.trim() || undefined;
 			return { success: true, data: { ...data.data, deliveryId } };
 		},
 	};
