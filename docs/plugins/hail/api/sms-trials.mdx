@@ -1,0 +1,150 @@
+---
+title: "Hail API: Sms Trials"
+sidebarTitle: "Sms Trials"
+description: "Hail API reference for Sms Trials: 3 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirmPhone
+
+`smsTrials.confirmPhone`
+
+Confirm the workspace's trial phone with the texted code. On success the phone receives trial texts. Each code allows 5 tries. A phone can be the trial phone of only one workspace. Console sessions only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.smsTrials.confirmPhone({ code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The 6-digit code Hail texted to the trial phone. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  configured?: boolean | null,
+  available?: boolean | null,
+  status?: string | null,
+  phone?: string | null | null,
+  pending_phone?: string | null | null,
+  code_expires_at?: string | null | null,
+  texts_used?: number | null,
+  texts_limit?: number | null,
+  texts_left?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`smsTrials.get`
+
+Read the workspace's US trial texting status. Shows whether trial texting is set up and can send now, the workspace's trial phone and its status, and how many trial texts are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.smsTrials.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  configured?: boolean | null,
+  available?: boolean | null,
+  status?: string | null,
+  phone?: string | null | null,
+  pending_phone?: string | null | null,
+  code_expires_at?: string | null | null,
+  texts_used?: number | null,
+  texts_limit?: number | null,
+  texts_left?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startPhoneCheck
+
+`smsTrials.startPhoneCheck`
+
+Text a 6-digit code to the workspace's own US mobile. The code expires in 10 minutes. A new code replaces the old one. A verified phone keeps getting trial texts until the new phone is confirmed; until then the new phone shows as pending_phone. Asking again for the verified phone drops the waiting new phone. A workspace or a phone gets at most 5 codes in 24 hours. Code texts are free and do not count as trial texts. Console sessions only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.smsTrials.startPhoneCheck({ phone: '+14155550100', recipient_consent: true, consent_version: 'appointment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | Your own US mobile in E.164 (e.g. +14155551234). Hail texts a 6-digit code to it. |
+| `recipient_consent` | `true` | Yes | Must be true: the phone's owner agreed to get the code and the trial texts. |
+| `consent_version` | `string` | Yes | Version of the consent wording the person agreed to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  configured?: boolean | null,
+  available?: boolean | null,
+  status?: string | null,
+  phone?: string | null | null,
+  pending_phone?: string | null | null,
+  code_expires_at?: string | null | null,
+  texts_used?: number | null,
+  texts_limit?: number | null,
+  texts_left?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

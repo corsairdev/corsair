@@ -543,6 +543,7 @@ export const BaseProviders = [
 	'habitica',
 	'hackernews',
 	'hackerrankwork',
+	'hail',
 	'halopsa',
 	'handwrytten',
 	'happyscribe',
@@ -1836,6 +1837,7 @@ export const ProviderDisplayNames = {
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
 	hackerrankwork: 'HackerRank Work',
+	hail: 'Hail',
 	halopsa: 'HaloPSA',
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
@@ -3136,6 +3138,7 @@ export type AllProviders =
 	| 'habitica'
 	| 'hackernews'
 	| 'hackerrankwork'
+	| 'hail'
 	| 'halopsa'
 	| 'handwrytten'
 	| 'happyscribe'
