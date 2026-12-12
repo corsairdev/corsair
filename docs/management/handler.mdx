@@ -14,7 +14,7 @@ const handler = managementHandler(corsair, { basePath: "/api/corsair" });
 
 ## Routes
 
-The handler dispatches 9 read/write routes. Connect/OAuth is covered separately on the [Connect page](/management/connect).
+The handler dispatches 11 read/write routes. Connect/OAuth is covered separately on the [Connect page](/management/connect).
 
 | Method | Path                                | Purpose                                       |
 | ------ | ----------------------------------- | --------------------------------------------- |
@@ -27,6 +27,8 @@ The handler dispatches 9 read/write routes. Connect/OAuth is covered separately 
 | GET    | `/connection-status`                | Per-plugin OAuth status for a tenant          |
 | GET    | `/permissions/:id`                  | Get a permission record                       |
 | POST   | `/permissions/lookup-by-token`      | Resolve a permission by email-link token      |
+| POST   | `/disconnect`                       | Remove a tenant's accounts for a plugin       |
+| POST   | `/accounts/update`                  | Name an account, note it, or make it default  |
 
 All routes return JSON. Errors return `{ error, message, …extra }` with a non-2xx status. See [Errors](#errors).
 
@@ -95,9 +97,51 @@ await corsair.manage.tenants.list();
 await corsair.manage.tenants.create({ id: "acme" });
 await corsair.manage.plugins.get("github");
 await corsair.manage.connectionStatus.get({ tenantId: "acme" });
+await corsair.manage.disconnect({ tenantId: "acme", plugin: "gmail", revoke: true });
+await corsair.manage.accounts.update({ tenantId: "acme", plugin: "gmail", account: "work", default: true });
 ```
 
 Every route on the HTTP handler has a matching `manage.*` method with the same shape.
+
+## Accounts
+
+A tenant can connect more than one account for a plugin, such as a work and a personal Gmail.
+
+### Disconnect
+
+`disconnect` takes `plugin`, `tenantId`, and an optional `account` (row id, provider id, or label). Without `account`, it removes every account the tenant has for the plugin, with their stored entities and events. It returns `{ ok: true, disconnected }`, where `disconnected` is `false` when there was nothing to remove.
+
+Pass `revoke: true` to also end the grant at the provider. After the delete commits, Corsair POSTs each removed account's refresh token (or its access token when there is no refresh token) to the plugin's `oauthConfig.revokeUrl`, as RFC 7009 describes. Corsair knows Google's endpoint, so Google plugins need no setting. Plugins without a revocation endpoint only disconnect.
+
+Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort and never throws. The result gains a `revoke` object counting each removed account:
+
+| Field      | Meaning                                                    |
+| ---------- | ---------------------------------------------------------- |
+| `revoked`  | The provider ended the grant                               |
+| `shared`   | Not sent: another account is still signed in as that login |
+| `failed`   | Sent and refused, or no answer: the grant may still stand  |
+| `noToken`  | No stored token to send                                    |
+
+### Name, note, and default
+
+`accounts.update` takes `plugin`, `tenantId`, `account` (row id, provider id, label, name, or short name), and at least one of:
+
+| Field     | Type              | Effect                                                                                       |
+| --------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| `name`    | `string \| null`  | A name `{ as }` picks the account by, up to 60 characters on one line. `null` or `""` clears it. |
+| `note`    | `string \| null`  | What agents should know when choosing the account, up to 280 characters. Line breaks are kept. `null` or `""` clears it. |
+| `default` | `boolean`         | `true` makes it the default and clears the default on the tenant's other accounts of the plugin. |
+
+A call that changes something and names no account goes to the default. A read that names no account among several is still refused, default or not. A name that another account of the plugin already answers to is refused with `409 name_taken`. Names, notes, and the default are sealed with the account's credentials, so setting them needs a `kek`. A reconnect of the same login keeps them.
+
+It returns the account as it now reads:
+
+```json
+{
+  "ok": true,
+  "account": { "id": "…", "ref": "pranay@corsair.dev", "label": "Account 1", "name": "work", "isDefault": true }
+}
+```
 
 ## Errors
 
@@ -115,6 +159,7 @@ In-process `corsair.manage.*` calls throw errors with `status`, `code`, `message
 | Status | `error`                 | When                                              |
 | ------ | ----------------------- | ------------------------------------------------- |
 | 400    | `bad_request`           | Missing or invalid request body / params          |
-| 404    | `not_found`             | Tenant / plugin / permission lookup misses        |
+| 404    | `not_found`             | Tenant / plugin / permission / account lookup misses |
+| 409    | `name_taken`            | `accounts.update` name already picks another account |
 
 Connect-route codes are documented on the [Connect page](/management/connect#errors).
