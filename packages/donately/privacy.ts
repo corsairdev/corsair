@@ -121,6 +121,10 @@ export function collectDonatelyInput(
 	sent: Set<string>,
 	secrets: Set<string>,
 ) {
+	if (typeof value === 'number' && SECRET_FIELD.test(field)) {
+		secrets.add(String(value));
+		return;
+	}
 	if (typeof value === 'string') {
 		if (SECRET_FIELD.test(field)) {
 			if (value) secrets.add(value);

@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type DonatelyJsonValue =
 	| null
 	| boolean
@@ -709,17 +711,8 @@ export type DonatelyOperationOutputs = {
 	'people.get': {
 		object?: string | null;
 		id?: string | null;
-		title?: string | null;
-		type?: string | null;
-		parent?: {
-			id?: string | null;
-			title?: string | null;
-		} | null;
-		page_template?: Record<string, DonatelyJsonValue> | null;
-		goal_in_cents?: number | null;
-		total_raised_in_cents?: number | null;
-		campaign_id?: string | null;
 		created_at?: string | null;
+		updated_at?: string | null;
 		request_id?: string | null;
 	};
 	'people.list': {
@@ -727,17 +720,8 @@ export type DonatelyOperationOutputs = {
 		data?: Array<{
 			object?: string | null;
 			id?: string | null;
-			title?: string | null;
-			type?: string | null;
-			parent?: {
-				id?: string | null;
-				title?: string | null;
-			} | null;
-			page_template?: Record<string, DonatelyJsonValue> | null;
-			goal_in_cents?: number | null;
-			total_raised_in_cents?: number | null;
-			campaign_id?: string | null;
 			created_at?: string | null;
+			updated_at?: string | null;
 			request_id?: string | null;
 		}> | null;
 		summary?: {
