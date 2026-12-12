@@ -2,11 +2,11 @@ import type { z } from 'zod';
 import {
 	autoboundInputSchemas,
 	autoboundOutputSchemas,
-} from './openapi-schema';
+} from './openapi-schema.js';
 import type {
 	AutoboundOperationInputs,
 	AutoboundOperationOutputs,
-} from './operation-types';
+} from './operation-types.js';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
 // (`alerts.delete.create`, `invoices.list`).
@@ -17,7 +17,7 @@ export type AutoboundEndpointOutputs = AutoboundOperationOutputs;
 export type {
 	AutoboundJsonValue,
 	AutoboundOperationId,
-} from './operation-types';
+} from './operation-types.js';
 
 /**
  * Every operation's zod schemas by id. Each key is a getter that builds its

@@ -453,7 +453,7 @@
             "$ref": "AlertFilters"
           },
           "schedule": {
-            "$ref": "AlertSchedule"
+            "$ref": "AlertSchedulePatch"
           },
           "channels": {
             "$ref": "AlertChannels"
@@ -812,7 +812,8 @@
         "required": ["exportId"]
       },
       "output": {
-        "$ref": "ExportStatusResponse"
+        "$ref": "ExportStatusResponse",
+        "description": "Export job status and result metadata. Fetch a ready file with buyerIntent.downloadExport."
       }
     },
     {
@@ -1000,6 +1001,12 @@
           "cursor": {
             "type": "string",
             "description": "Cursor from a previous response's `next_cursor` for keyset pagination"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Alias for page_size. Use matching values if both are sent."
           }
         },
         "required": ["topic_ids"]
@@ -1152,6 +1159,12 @@
           "cursor": {
             "type": "string",
             "description": "Cursor from a previous response's `next_cursor` for keyset pagination"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Alias for page_size. Use matching values if both are sent."
           }
         },
         "required": ["topic_ids"]
@@ -1503,7 +1516,6 @@
           },
           "signal_types": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "$ref": "SignalTypeSlug"
             },
@@ -1752,7 +1764,6 @@
           },
           "signal_types": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "$ref": "SignalTypeSlug"
             },
@@ -5664,6 +5675,11 @@
               "type": "integer"
             }
           }
+        },
+        "next_cursor": {
+          "type": "string",
+          "nullable": true,
+          "description": "Send as cursor for the next page of a no-signal search."
         }
       }
     },
@@ -7329,7 +7345,12 @@
         "new-business-formation",
         "conference-speaker",
         "podcast-company",
-        "podcast-contact"
+        "podcast-contact",
+        "10k",
+        "10q",
+        "8k",
+        "6k",
+        "20f"
       ]
     },
     "SignalTypesWithCountsResponse": {
@@ -7526,6 +7547,59 @@
               "type": "integer"
             }
           }
+        }
+      }
+    },
+    "AlertSchedulePatch": {
+      "type": "object",
+      "description": "How often the alert sends: `daily`, `weekly`, `every_2_weeks` or `monthly`. At most once a day. `hourly` is refused (400). An alert saved as hourly before reads as daily at its time.",
+      "properties": {
+        "cadence": {
+          "type": "string",
+          "enum": ["daily", "weekly", "every_2_weeks", "monthly"]
+        },
+        "time": {
+          "type": "string",
+          "description": "Local time of day, 24-hour, in `timeZone`.",
+          "default": "08:00"
+        },
+        "day": {
+          "type": "string",
+          "description": "For `weekly` and `every_2_weeks`.",
+          "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ],
+          "default": "monday"
+        },
+        "dayOfMonth": {
+          "description": "Required for `monthly`. 1 to 28, or `last` (the last day of each month).",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 28
+            },
+            {
+              "type": "string",
+              "enum": ["last"]
+            }
+          ]
+        },
+        "anchor": {
+          "type": "string",
+          "readOnly": true,
+          "description": "`every_2_weeks` only. The date of one send (YYYY-MM-DD, local). The server sets it; sends fall on it plus 14 days x n. A new `day` or `timeZone` moves it to the next such day."
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "An IANA time zone name.",
+          "default": "America/New_York"
         }
       }
     }

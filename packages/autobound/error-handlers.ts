@@ -1,6 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { autoboundOperations } from './endpoints/manifest';
+import { autoboundOperations } from './endpoints/manifest.js';
 
 // Autobound uses a one-minute workspace rate limit and sends Retry-After on HTTP 429.
 // The status is the signal; the message text is a fallback for an error that

@@ -419,3 +419,58 @@ it('polls without exposing the signed URL and downloads through the public file 
 		`${BASE}/v1/buyer-intent/exports/${exportId}`,
 	]);
 });
+
+it('sends a partial alert schedule, a legacy signal alias and a buyer-intent limit', async () => {
+	const request = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ alert: { id: 'al_7c6e0da7' } }))
+		.mockResolvedValueOnce(reply({ type: 'sec-8k' }))
+		.mockResolvedValueOnce(reply({ contacts: [] }));
+	await corsair.autobound.api.alerts.update({
+		id: 'al_7c6e0da7',
+		schedule: { time: '10:00' },
+	});
+	await corsair.autobound.api.signals.getTypeHistory({ type: '8k' });
+	await corsair.autobound.api.buyerIntent.searchContacts({
+		topic_ids: ['b2b_2990'],
+		limit: 5,
+	});
+	expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body))).toEqual({
+		schedule: { time: '10:00' },
+	});
+	expect(String(request.mock.calls[1]?.[0])).toBe(
+		`${BASE}/v1/signals/types/8k/history`,
+	);
+	expect(JSON.parse(String(request.mock.calls[2]?.[1]?.body))).toEqual({
+		topic_ids: ['b2b_2990'],
+		limit: 5,
+	});
+});
+
+it('sends explicit empty signal types to no-signal company search', async () => {
+	const request = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ companies: [] }))
+		.mockResolvedValueOnce(reply({ results: [] }));
+	await corsair.autobound.api.companies.search({ signal_types: [] });
+	await corsair.autobound.api.companies.previewSearch({ signal_types: [] });
+	expect(
+		request.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([{ signal_types: [] }, { signal_types: [] }]);
+});
+
+it('does not retry the daily preview quota', async () => {
+	const request = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		reply(
+			{
+				error: 'preview_rate_limited',
+				message: 'Preview limit reached for this workspace today.',
+			},
+			429,
+		),
+	);
+	await expect(
+		corsair.autobound.api.companies.previewSearch({ signal_types: ['news'] }),
+	).rejects.toMatchObject({ status: 429 });
+	expect(request).toHaveBeenCalledTimes(1);
+});

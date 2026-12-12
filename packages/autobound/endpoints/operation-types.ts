@@ -253,7 +253,12 @@ export type AutoboundSignalTypeSlugInput =
 	| 'new-business-formation'
 	| 'conference-speaker'
 	| 'podcast-company'
-	| 'podcast-contact';
+	| 'podcast-contact'
+	| '10k'
+	| '10q'
+	| '8k'
+	| '6k'
+	| '20f';
 
 export type AutoboundAccountResponse = {
 	/** Your unique account identifier */
@@ -1030,6 +1035,7 @@ export type AutoboundContactsSearchResponse = {
 		creditsActionCost?: number | null;
 		creditsCharged?: number | null;
 	} | null;
+	next_cursor?: string | null;
 };
 
 /** Running credit balance. The shape has no `monthly_limit` and no `period_reset` field. A plan workspace gets its monthly plan credits in this same balance; see `plan` and `breakdown` on `GET /v1/credits`. `used` is derived as `max(0, granted - balance)`. For env-var exempt keys, `exempt` is… */
@@ -1757,7 +1763,7 @@ export type AutoboundOperationInputs = {
 		target?: AutoboundAlertTargetInput;
 		choices?: Array<string>;
 		filters?: AutoboundAlertFiltersInput;
-		schedule?: AutoboundAlertScheduleInput;
+		schedule?: Partial<AutoboundAlertScheduleInput>;
 		channels?: AutoboundAlertChannelsInput;
 	};
 	'buyerIntent.downloadExport': {
@@ -1911,6 +1917,7 @@ export type AutoboundOperationInputs = {
 		page_size?: number;
 		/** Cursor from a previous response's `next_cursor` for keyset pagination */
 		cursor?: string;
+		limit?: number;
 	};
 	'buyerIntent.searchContacts': {
 		/** Optional trace ID returned in the response X-Request-ID header. */
@@ -1972,6 +1979,7 @@ export type AutoboundOperationInputs = {
 		page_size?: number;
 		/** Cursor from a previous response's `next_cursor` for keyset pagination */
 		cursor?: string;
+		limit?: number;
 	};
 	'companies.countSearch': {
 		/** Optional trace ID returned in the response X-Request-ID header. */

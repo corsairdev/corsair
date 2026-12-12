@@ -1,9 +1,9 @@
 import { STATUS_CODES } from 'node:http';
-import type { AutoboundRequest } from './client';
+import type { AutoboundRequest } from './client.js';
 import {
 	autoboundDefinitions,
 	autoboundOperations,
-} from './endpoints/manifest';
+} from './endpoints/manifest.js';
 
 export function objectOf(value: unknown): Record<string, unknown> | undefined {
 	return value && typeof value === 'object' && !Array.isArray(value)

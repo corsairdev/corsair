@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
-import { objectOf, safeOutput, vendorError } from './privacy';
+import { objectOf, safeOutput, vendorError } from './privacy.js';
 
 export const AUTOBOUND_API_BASE = 'https://signals.autobound.ai';
 
@@ -114,7 +114,9 @@ async function send(
 				headers: response.headers,
 			};
 		const delay = retryDelay(response, attempt);
-		const dailyLimit = objectOf(result)?.error === 'daily_byte_budget_exceeded';
+		const code = objectOf(result)?.error;
+		const dailyLimit =
+			code === 'daily_byte_budget_exceeded' || code === 'preview_rate_limited';
 		if (
 			response.status === 429 &&
 			!dailyLimit &&
@@ -179,6 +181,7 @@ export async function makeAutoboundRequest(
 		return {
 			output: toFileOutput(file.bytes, 'application/x-ndjson', {
 				filename: 'autobound-export.jsonl',
+				maxBytes: 25 * 1024 * 1024,
 			}),
 			status: reply.status,
 		};

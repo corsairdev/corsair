@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type {
 	AutoboundOpenApiSchema,
 	AutoboundOperationDefinition,
-} from './manifest';
-import { autoboundDefinitions, autoboundOperations } from './manifest';
+} from './manifest.js';
+import { autoboundDefinitions, autoboundOperations } from './manifest.js';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;

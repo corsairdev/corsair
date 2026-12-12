@@ -2,10 +2,10 @@ export {
 	autoboundEndpointMeta,
 	autoboundEndpointSchemas,
 	autoboundEndpointsNested,
-} from './catalog';
+} from './catalog.js';
 export {
 	getAutoboundInputSchema,
 	getAutoboundOutputSchema,
-} from './openapi-schema';
-export { AUTOBOUND_OPERATION_IDS } from './operation-types';
-export { createAutoboundOperation } from './operations';
+} from './openapi-schema.js';
+export { AUTOBOUND_OPERATION_IDS } from './operation-types.js';
+export { createAutoboundOperation } from './operations.js';

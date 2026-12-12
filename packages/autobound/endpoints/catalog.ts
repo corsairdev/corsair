@@ -5,8 +5,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { autoboundSchemaEntry } from './openapi-schema';
-import { createAutoboundOperation as op } from './operations';
+import { autoboundSchemaEntry } from './openapi-schema.js';
+import { createAutoboundOperation as op } from './operations.js';
 
 export const autoboundEndpointsNested = {
 	account: {
@@ -221,7 +221,7 @@ export const autoboundEndpointMeta = {
 	'buyerIntent.getExport': {
 		riskLevel: 'read',
 		description:
-			'Unified status poll for bulk export jobs. Handles both contact exports (`exp_`-prefixed IDs, from `POST /v1/buyer-intent/contacts/export`) and company exports (`cexp_`-prefixed IDs, from `POST /v1/buyer-intent/companies/export`) — the ID prefix selects the handler. Poll until `status` is `ready` or `failed`: - `processing` — job still running (or queued). A job that fails is marked `failed` at once (and refunded under the new pricing). A job can run for up to 60 minutes. - `ready` — includes a 24-hour signed `download_url` to the JSONL result file (auto-deleted after 24 hours). - `failed` — includes a generic `error` message and any refunded credits. Credit cost: free (status reads are not charged). Fetch the result with buyerIntent.downloadExport when status is ready.',
+			'Poll a buyer-intent export job. Fetch the file with buyerIntent.downloadExport after it is ready.',
 	},
 	'buyerIntent.listFilters': {
 		riskLevel: 'read',
