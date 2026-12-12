@@ -103,7 +103,7 @@ describe('Kibana API client', () => {
 		);
 	});
 
-	it('sends body only on POST/PUT/PATCH, never on GET/DELETE', async () => {
+	it('sends body on POST/PUT/PATCH/DELETE, never on GET', async () => {
 		await makeKibanaRequest('api/status', BASE, 'k', {
 			method: 'GET',
 			body: { attributes: { title: 'T' } },
@@ -123,6 +123,19 @@ describe('Kibana API client', () => {
 			expect.objectContaining({
 				method: 'PUT',
 				body: { attributes: { title: 'T' } },
+			}),
+		);
+
+		jest.clearAllMocks();
+		await makeKibanaRequest('api/fleet/enrollment_api_keys/1', BASE, 'k', {
+			method: 'DELETE',
+			body: { force: true },
+		});
+		expect(mockRequest).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				method: 'DELETE',
+				body: { force: true },
 			}),
 		);
 	});
