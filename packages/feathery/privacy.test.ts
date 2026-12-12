@@ -1,4 +1,13 @@
-import { scrubFeatheryError } from './privacy';
+import { maskFeatheryOutput, scrubFeatheryError } from './privacy';
+
+it('redacts private links after adjacent URL starts in errors and results', () => {
+	const text =
+		'https://public.example/?q=1,https://files.example/?token=private-value';
+	expect(maskFeatheryOutput(text, 'fixture-key')).toBe('[REDACTED]');
+	expect(scrubFeatheryError({ message: text }, [], [])).toEqual({
+		message: '[REDACTED]',
+	});
+});
 
 it('masks numeric and punctuation-only credentials in returned diagnostics', () => {
 	expect(

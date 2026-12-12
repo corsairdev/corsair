@@ -529,16 +529,11 @@ export type FeatheryOperationInputs = {
 		items: Array<{
 			/** The unique ID of the hidden field to edit */
 			id: string;
-			type?:
-				| 'text_value'
-				| 'number_value'
-				| 'boolean_value'
-				| 'json_value'
-				| 'file_value';
+			type?: 'json_value' | 'number_value' | 'text_value';
 			/** Whether the field is server-side only */
 			server_side?: boolean;
 			/** An object mapping string keys to string values. Replaces the field's existing tags. Max 10KB. */
-			tags?: Record<string, FeatheryJsonValue>;
+			tags?: Record<string, string>;
 		}>;
 	};
 	'logs.listAudit': {
@@ -808,7 +803,7 @@ export type FeatheryOperationInputs = {
 		page_size?: number;
 		billing_cycle_offset?: number;
 		/** Hidden field ID(s) to include per-workspace submission counts for. Can be repeated (?hidden_field_id=a&hidden_field_id=b). Max 10 distinct values. */
-		hidden_field_id?: string;
+		hidden_field_id?: string | string[];
 	};
 	'workspaces.update': {
 		workspace_id: string;

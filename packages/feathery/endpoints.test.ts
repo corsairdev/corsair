@@ -82,6 +82,28 @@ function endpointFor(id: string): AnyEndpoint {
 	return node as AnyEndpoint;
 }
 
+it('sends each documented hidden field filter as a separate query parameter', async () => {
+	reply(200, {});
+	await featheryEndpointsNested.workspaces.listSubmissionReport(ctx(), {
+		hidden_field_id: ['project', 'status'],
+	});
+	expect(
+		new URL(captured(0).url).searchParams.getAll('hidden_field_id'),
+	).toEqual(['project', 'status']);
+});
+
+it('preserves multiline logic source when creating a form', async () => {
+	const code = 'const complete = true;\nreturn complete;';
+	reply(201, {});
+	await endpointFor('forms.create')(ctx(), {
+		...docs.apiExamples['forms.create']?.args,
+		logic_rules: [{ name: 'Complete', code, trigger_event: 'load' }],
+	});
+	expect(JSON.parse(String(captured(0).body))).toMatchObject({
+		logic_rules: [{ name: 'Complete', code, trigger_event: 'load' }],
+	});
+});
+
 // `unknown` because the schema is raw JSON Schema from the manifest.
 function resolveSchema(schema: unknown): Record<string, unknown> {
 	let current = schema as Record<string, unknown> | undefined;

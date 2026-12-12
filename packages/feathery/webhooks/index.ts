@@ -87,6 +87,6 @@ export const featheryWebhookSchemas = {
 	'events.submissionReceived': {
 		payload,
 		description:
-			'Data was received for a Feathery form or the form was completed.',
+			'Provides the form and user IDs, and the step ID when available, for a Feathery data or completion event.',
 	},
 };
