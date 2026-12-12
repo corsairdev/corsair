@@ -4,8 +4,6 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
-import type { FileOutput } from 'corsair/http';
-
 export type MillionphonesJsonValue =
 	| null
 	| boolean

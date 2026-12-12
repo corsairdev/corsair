@@ -127,11 +127,12 @@ export async function makeMillionphonesRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('millionphones', 'api_key');
 	}
-	if (/[^!-~]/.test(ctx.key)) {
+	const key = ctx.key.replace(/^[ \t]+|[ \t]+$/g, '');
+	if (!key || /[^!-~]/.test(key)) {
 		throw new Error('API key contains invalid header characters');
 	}
 	const base = MILLIONPHONES_API_BASE;
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -152,10 +153,10 @@ export async function makeMillionphonesRequest(
 			rateLimit,
 		);
 		if (options.responseType === 'binary') return result;
-		return safeOutput(result, ctx.key);
+		return safeOutput(result, key);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, key, base);
 		}
 		throw error;
 	}
