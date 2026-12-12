@@ -9,6 +9,7 @@ import {
 import type { PiapiContext } from '../index';
 import type { Echo } from '../privacy';
 import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
+import { piapiWebhookAccountId } from '../webhooks';
 import {
 	getPiapiInputSchema,
 	getPiapiOutputSchema,
@@ -90,9 +91,15 @@ export function createPiapiOperation<Id extends PiapiOperationId>(
 				local?.webhookSecret;
 			const endpoint =
 				origin && URL.canParse(origin) ? new URL(origin) : undefined;
-			if (!endpoint || endpoint.protocol !== 'https:' || !account || !secret)
+			if (
+				!endpoint ||
+				endpoint.protocol !== 'https:' ||
+				!account ||
+				!piapiWebhookAccountId.safeParse(account).success ||
+				!secret
+			)
 				throw new Error(
-					'Configure a PiAPI HTTPS webhook endpoint, account routing id, and secret before requesting notifications',
+					'Configure a PiAPI HTTPS webhook endpoint, a routing id of letters, numbers, hyphens or underscores, and a secret before requesting notifications',
 				);
 			endpoint.searchParams.set('account', account);
 			body.config = {
@@ -116,10 +123,14 @@ export function createPiapiOperation<Id extends PiapiOperationId>(
 			operation.timeoutMs,
 		);
 
+		let unreadable = false;
 		const raw =
 			response.ok && operation.method === 'GET'
 				? await readBody(response)
-				: await readBody(response).catch(() => undefined);
+				: await readBody(response).catch(() => {
+						unreadable = true;
+						return undefined;
+					});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -151,7 +162,9 @@ export function createPiapiOperation<Id extends PiapiOperationId>(
 		if (result === undefined) {
 			if (operation.method === 'GET')
 				throw new Error(`PiAPI ${id} returned an empty response body`);
-			return done as PiapiOperationOutputs[Id];
+			return (
+				unreadable ? { ...done, body: { responseReadFailed: true } } : done
+			) as PiapiOperationOutputs[Id];
 		}
 		const output = getPiapiOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as PiapiOperationOutputs[Id];

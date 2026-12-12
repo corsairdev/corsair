@@ -144,6 +144,10 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (exact || !text) continue;
 		for (const spelling of new Set([
 			text,
+			new URLSearchParams({ v: text })
+				.toString()
+				.slice(2)
+				.replaceAll('+', '%20'),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		])) {
 			for (

@@ -15,6 +15,8 @@ const envelope = z.looseObject({
 type Event = z.infer<typeof envelope>;
 type Status = Event['data']['status'];
 
+export const piapiWebhookAccountId = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/);
+
 function parse(body: unknown) {
 	try {
 		return envelope.safeParse(
@@ -26,10 +28,7 @@ function parse(body: unknown) {
 }
 
 export function piapiTenantMatcher(request: RawWebhookRequest) {
-	const route = z
-		.string()
-		.regex(/^[a-zA-Z0-9_-]{1,128}$/)
-		.safeParse(request.query?.account);
+	const route = piapiWebhookAccountId.safeParse(request.query?.account);
 	return route.success
 		? { linkType: 'webhook_account_id', externalId: route.data }
 		: null;

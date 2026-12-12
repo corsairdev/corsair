@@ -184,3 +184,36 @@ it('uses a saved credential before the default tenant option', async () => {
 		db.cleanup();
 	}
 });
+
+it('redacts form and URI encodings of a credential', () => {
+	const echoes: Echo[] = [];
+	collectEcho('alpha beta', {}, 'password', echoes);
+	expect(
+		scrubText('Invalid credentials alpha+beta and alpha%20beta', echoes),
+	).toBe('Invalid credentials [REDACTED] and [REDACTED]');
+});
+
+it('reports an unreadable accepted task response without replaying the submission', async () => {
+	const broken = new Response(
+		new ReadableStream({
+			start(controller) {
+				controller.error(new Error('Body interrupted'));
+			},
+		}),
+		{ status: 200 },
+	);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(broken);
+	const submit = createPiapiOperation('tasks.create');
+	await expect(
+		submit(ctx, {
+			model: 'Qubico/flux1-schnell',
+			task_type: 'txt2img',
+			input: { prompt: 'A landscape' },
+		}),
+	).resolves.toEqual({
+		ok: true,
+		status: 200,
+		body: { responseReadFailed: true },
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
