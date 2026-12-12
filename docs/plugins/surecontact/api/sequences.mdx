@@ -1,0 +1,200 @@
+---
+title: "SureContact API: Sequences"
+sidebarTitle: "Sequences"
+description: "SureContact API reference for Sequences: 4 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enroll
+
+`sequences.enroll`
+
+Enrolls a contact in an active sequence. The contact must belong to the caller's workspace and the sequence must be in `active` status. The first sequence email is sent shortly after enrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.sequences.enroll({ automation_uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', contact_uuid: '550e8400-e29b-41d4-a716-446655440000', contact_email: 'john.doe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_uuid` | `string` | Yes | UUID of the sequence. |
+| `contact_uuid` | `string \| null` | No | UUID of the contact (required if contact_email not provided). This field is required when `contact_email` is not present. Must be a valid UUID. |
+| `contact_email` | `string \| null` | No | Email of the contact (alternative to contact_uuid). This field is required when `contact_uuid` is not present. Must be a valid email address. Must not be greater than 255 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    sequence?: {
+      uuid?: string | null,
+      name?: string | null
+    } | null,
+    contact?: {
+      uuid?: string | null,
+      email?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`sequences.get`
+
+Returns a single sequence by UUID. Returns 404 if the automation exists but is not a sequence (i.e., a workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.sequences.get({ automation_uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_uuid` | `string` | Yes | UUID of the sequence. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sequences.list`
+
+Public-API alias of `index()` filtered to type=sequence. Returns a paginated list of sequences (Automations of type=sequence) in the current workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.sequences.list({
+	status: 'active',
+	sort_by: 'created_at',
+	sort_order: 'desc',
+	per_page: 15,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filter by sequence name. |
+| `status` | `string` | No | Filter by status (draft, active, inactive). |
+| `sort_by` | `string` | No | Field to sort by. |
+| `sort_order` | `string` | No | asc or desc. |
+| `per_page` | `number` | No | Items per page (max 100). |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unenroll
+
+`sequences.unenroll`
+
+Cancels any active executions for the contact in the sequence and marks the subscriber as cancelled. Idempotent — calling on a non-enrolled contact returns success with `cancelled_executions: 0`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.sequences.unenroll({ automation_uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', contact_uuid: '550e8400-e29b-41d4-a716-446655440000', contact_email: 'john.doe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_uuid` | `string` | Yes | UUID of the sequence. |
+| `contact_uuid` | `string \| null` | No | UUID of the contact (required if contact_email not provided). This field is required when `contact_email` is not present. Must be a valid UUID. |
+| `contact_email` | `string \| null` | No | Email of the contact (alternative to contact_uuid). This field is required when `contact_uuid` is not present. Must be a valid email address. Must not be greater than 255 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    cancelled_executions?: number | null,
+    sequence?: {
+      uuid?: string | null,
+      name?: string | null
+    } | null,
+    contact?: {
+      uuid?: string | null,
+      email?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,82 @@
+---
+title: "SureContact API: Emails"
+sidebarTitle: "Emails"
+description: "SureContact API reference for Emails: 1 `surecontact.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`emails.send`
+
+Send a one-off email to a contact. The email is queued and delivered asynchronously. Provide either a raw `subject` + HTML `body`, or a `template_uuid` (with optional `variables` substituted into the template). Caller-provided variables are applied first; standard `@{{contact.*}}` and `@{{workspace.*}}` placeholders are resolved at send time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.emails.send({ subject: 'Welcome to our newsletter', body: '<p>Thanks for subscribing.</p>', contact_email: 'john.doe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string \| null` | No | UUID of the recipient contact (required if contact_email not provided). This field is required when `contact_email` is not present. Must be a valid UUID. |
+| `contact_email` | `string \| null` | No | Email of the recipient contact (alternative to contact_uuid). This field is required when `contact_uuid` is not present. Must be a valid email address. Must not be greater than 255 characters. |
+| `subject` | `string` | Yes | Email subject line. Required unless template_uuid is supplied (then optional override). Must not be greater than 500 characters. |
+| `body` | `string` | Yes | HTML email body. Required unless template_uuid is supplied. |
+| `template_uuid` | `string \| null` | No | UUID of an email template in this workspace. When set, the template subject/HTML are used (and overridden by any inline subject/body). Must be a valid UUID. The `uuid` of an existing record in the email_templates table. |
+| `smtp_configuration_uuid` | `string \| null` | No | UUID of the SMTP configuration to use. Falls back to the workspace default when omitted. Must be a valid UUID. The `uuid` of an existing record in the smtp_configurations table. |
+| `from_email` | `string \| null` | No | Sender email. Falls back to the SMTP configuration default. Must be a valid email address. Must not be greater than 255 characters. |
+| `from_name` | `string \| null` | No | Sender display name. Falls back to the SMTP configuration default. Must not be greater than 255 characters. |
+| `reply_to` | `string \| null` | No | Reply-to email address. Must be a valid email address. Must not be greater than 255 characters. |
+| `track_opens` | `boolean \| null` | No | Whether to track opens. Defaults to true. |
+| `track_clicks` | `boolean \| null` | No | Whether to track link clicks. Defaults to true (false for transactional). |
+| `purpose` | `marketing \| transactional \| null` | No | marketing (default) or transactional. Transactional mail is sent even if the contact unsubscribed, carries no unsubscribe link or watermark and has tracking off by default, but is still blocked for hard-bounced or complaining addresses. Use only for event-driven mail the recipient expects (receipts, confirmations); promotional content is not allowed. |
+| `attachments` | `object[]` | No | Up to 10 files as &#123;name, content (base64), content_type&#125;. Allowed for marketing and transactional mail. Size, count and file-type limits apply; executables and other disallowed types are rejected with 422. Must not have more than 10 items. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    name: string,
+    content: string,
+    content_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    uuid?: string | null,
+    status?: string | null,
+    subject?: string | null,
+    recipient_email?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
