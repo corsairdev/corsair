@@ -1,5 +1,7 @@
 import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { errorHandlers } from './error-handlers';
 import { tavily } from './index';
 
 // A call on Corsair's key, through the path customers use: createCorsair with
@@ -13,14 +15,20 @@ const PROVIDER = 'https://api.tavily.com/';
 // `unknown` because request bodies are parsed JSON, read with matchers.
 type Sent = { url: string; body: Record<string, unknown>; headers: Headers };
 
-type ProviderReply = { status?: number; body: unknown };
+// `unknown` because each test answers the provider call with its own JSON shape.
+type ProviderReply = {
+	status?: number;
+	body: unknown;
+	headers?: Record<string, string>;
+};
 
 // `unknown` because each test answers the provider call with its own JSON shape.
 function mockNetwork(
-	providerReply: ProviderReply,
+	providerReply: ProviderReply | ProviderReply[],
 	hubExtra: Record<string, unknown> = {},
 ) {
 	const sent: Sent[] = [];
+	let providerCalls = 0;
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(input instanceof Request ? input.url : input);
 		const raw = init?.body;
@@ -32,17 +40,25 @@ function mockNetwork(
 		// `unknown` because each route answers its own JSON shape.
 		let body: unknown = {};
 		let status = 200;
+		let headers: Record<string, string> = {};
 		if (url.endsWith('/managed-pricing/credentials')) {
 			body = { api_key: 'tvly-hub-minted-key', expires_in: 300, ...hubExtra };
 		} else if (url.endsWith('/managed-pricing/job-kinds')) {
 			body = { kinds: [] };
 		} else if (url.startsWith(PROVIDER)) {
-			body = providerReply.body;
-			status = providerReply.status ?? 200;
+			const replies = Array.isArray(providerReply)
+				? providerReply
+				: [providerReply];
+			const reply =
+				replies[Math.min(providerCalls, replies.length - 1)] ?? replies[0];
+			providerCalls += 1;
+			body = reply?.body;
+			status = reply?.status ?? 200;
+			headers = reply?.headers ?? {};
 		}
 		return new Response(JSON.stringify(body), {
 			status,
-			headers: { 'content-type': 'application/json' },
+			headers: { 'content-type': 'application/json', ...headers },
 		});
 	});
 	return {
@@ -227,6 +243,8 @@ describe('tavily on managed pricing', () => {
 		});
 		const { corsair, testDb } = await createClient();
 		try {
+			// `unknown` because a rejected promise can hold any value; it is checked
+			// with toBeInstanceOf(Error) before its message is read.
 			const error = await corsair.tavily.api.search
 				.search({ query: 'corsair' })
 				.catch((e: unknown) => e);
@@ -265,9 +283,82 @@ describe('tavily on managed pricing', () => {
 		}
 	});
 
+	it('retries an ordinary 429 after Retry-After, then succeeds', async () => {
+		const net = mockNetwork([
+			{
+				status: 429,
+				body: { detail: { error: 'Rate limit exceeded' } },
+				headers: { 'retry-after': '1' },
+			},
+			{ body: SEARCH_REPLY },
+		]);
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.tavily.api.search.search({ query: 'corsair' });
+			expect(net.toProvider()).toHaveLength(2);
+			expect(net.toHub()).toHaveLength(1);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('stops retrying a 429 that persists after three retries', async () => {
+		const net = mockNetwork({
+			status: 429,
+			body: { detail: { error: 'Rate limit exceeded' } },
+			headers: { 'retry-after': '1' },
+		});
+		const { corsair, testDb } = await createClient();
+		try {
+			await expect(
+				corsair.tavily.api.search.search({ query: 'corsair' }),
+			).rejects.toThrow(/429/);
+			expect(net.toProvider()).toHaveLength(4);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('refuses an explicit key together with managed_pricing', () => {
 		expect(() =>
 			tavily({ authType: 'managed_pricing', key: 'own-key' }),
 		).toThrow(/managed_pricing/);
 	});
+});
+
+describe('tavily error handlers', () => {
+	function apiError(status: number, retryAfter?: number) {
+		return new ApiError(
+			{ method: 'POST', url: '/search' },
+			{
+				url: 'https://api.tavily.com/search',
+				ok: false,
+				status,
+				statusText: '',
+				body: { detail: { error: 'x' } },
+			},
+			`Tavily HTTP ${status}`,
+			{ retryAfter },
+		);
+	}
+
+	it('waits as long as Retry-After asks before retrying a 429', async () => {
+		await expect(
+			errorHandlers.RATE_LIMIT_ERROR.handler(apiError(429, 2000)),
+		).resolves.toEqual({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	});
+
+	it.each([432, 433])(
+		'never retries a %i (credits or pay-as-you-go limit used up)',
+		async (status) => {
+			expect(errorHandlers.QUOTA_EXCEEDED_ERROR.match(apiError(status))).toBe(
+				true,
+			);
+			await expect(
+				errorHandlers.QUOTA_EXCEEDED_ERROR.handler(),
+			).resolves.toEqual({
+				maxRetries: 0,
+			});
+		},
+	);
 });
