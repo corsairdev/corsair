@@ -37,8 +37,12 @@ function retryAfterMs(header: string | null): number | undefined {
 	return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined;
 }
 
-async function readBody(response: Response): Promise<unknown> {
-	const text = await response.text().catch(() => '');
+async function readBody(response: Response, isRead: boolean): Promise<unknown> {
+	const text = await response.text().catch(() => {
+		if (response.ok && isRead)
+			throw new Error('Could not read the Donately response body.');
+		return '';
+	});
 	if (!text.trim()) return undefined;
 	try {
 		return JSON.parse(text);
@@ -105,7 +109,7 @@ export async function makeDonatelyRequest(
 			waited += wait;
 			continue;
 		}
-		const body = await readBody(response);
+		const body = await readBody(response, options.method === 'GET');
 		const secrets = [ctx.key, encoded, ...inputSecrets];
 		if (response.ok) {
 			return {

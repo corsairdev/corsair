@@ -112,6 +112,14 @@ export function createDonatelyOperation<Id extends DonatelyOperationId>(
 				collectDonatelyInput(field.wire, value, sent, secrets);
 			}
 		}
+		if (typeof body.post_url === 'string') {
+			const url = URL.parse(body.post_url);
+			if (!url || !['https:', 'http:'].includes(url.protocol)) {
+				throw new Error(
+					'Invalid input for Donately: post_url must be a valid HTTP or HTTPS URL.',
+				);
+			}
+		}
 		if (id === 'webhooks.update' && Object.keys(body).length === 0) {
 			throw new Error(
 				'Donately webhooks.update requires a title, URL, or disabled state.',

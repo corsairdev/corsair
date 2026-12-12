@@ -376,3 +376,53 @@ it('honors a Retry-After over the total wait budget without delaying', async () 
 	});
 	expect(globalThis.fetch).toHaveBeenCalledTimes(1);
 });
+
+it('rejects malformed webhook URLs without including the caller URL', async () => {
+	const input = {
+		hook: 'account.donation.create.success' as const,
+		post_url: 'https://bad host/?token=mock-secret',
+	};
+	await expect(
+		donatelyEndpointsNested.webhooks.create(ctx(), input),
+	).rejects.toThrow('post_url must be a valid');
+	expect(calls).toHaveLength(0);
+});
+
+it('accepts an ordinary post_url field in arbitrary donation metadata', async () => {
+	reply(200, { id: 'dnt_9f8e7d6c5b4a' });
+	await expect(
+		donatelyEndpointsNested.donations.create(ctx(), {
+			amount_in_cents: 5000,
+			meta_data: { post_url: 'newsletter' },
+		}),
+	).resolves.toMatchObject({ id: 'dnt_9f8e7d6c5b4a' });
+});
+
+it('protects a signed link without changing IDs that contain its short token', async () => {
+	reply(200, {
+		id: 'hok_ba7d12ab27bb',
+		title: 'Annual Fund',
+		post_url: 'https://example.com/hook?token=a',
+	});
+	await expect(
+		donatelyEndpointsNested.webhooks.create(ctx(), {
+			hook: 'account.donation.create.success',
+			post_url: 'https://example.com/hook?token=a',
+		}),
+	).resolves.toMatchObject({
+		id: 'hok_ba7d12ab27bb',
+		title: 'Annual Fund',
+		post_url: '[REDACTED]',
+	});
+});
+
+it('reports a failed response-body read without exposing transport details', async () => {
+	const broken = Response.json({ id: 'act_ba7d12ab27bb' });
+	jest
+		.spyOn(broken, 'text')
+		.mockRejectedValueOnce(new Error('transport containing mock-donately-key'));
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(broken);
+	await expect(
+		donatelyEndpointsNested.accounts.getCurrent(ctx(), {}),
+	).rejects.toThrow('Could not read the Donately response body.');
+});
