@@ -455,14 +455,12 @@ it('downloads a requested carousel page without exposing its signed URL', async 
 	const signedUrl = 'https://example.com/page-2.png?X-Amz-Signature=demo-only';
 	const result = { export_url: [publicUrl, signedUrl] };
 	const bytes = Uint8Array.from([137, 80, 78, 71]);
-	jest
-		.mocked(resolveFileInput)
-		.mockResolvedValueOnce({
-			bytes,
-			contentType: 'image/png',
-			filename: 'page-2.png',
-			file: new File([bytes], 'page-2.png'),
-		});
+	jest.mocked(resolveFileInput).mockResolvedValueOnce({
+		bytes,
+		contentType: 'image/png',
+		filename: 'page-2.png',
+		file: new File([bytes], 'page-2.png'),
+	});
 	jest
 		.mocked(fetch)
 		.mockResolvedValueOnce(Response.json(result))
