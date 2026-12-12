@@ -1,6 +1,11 @@
 import type { CorsairInternalConfig } from '../core';
-import { listAccountSummaries } from '../core/account-lookup';
+import { clientCanRunAs, listAccountSummaries } from '../core/account-lookup';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
+import type {
+	WebhookSubscribeRequest,
+	WebhookSubscription,
+} from '../core/webhooks';
+import { WebhookSubscribeError } from '../core/webhooks';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
 	isConnectionsSyncRetryableError,
@@ -19,6 +24,7 @@ import { consumeDeliveryReplayKey } from '../hub/internal/delivery-replay-guard'
 import { processManagedOAuthDelivery } from '../hub/managed-oauth';
 import type { ServerDeliveryAckBody } from '../hub/signing/envelope';
 import { verifySignedTunnelDelivery } from '../hub/signing/envelope';
+import { sealJson } from '../hub/sync-payload';
 import { processOAuthCallback } from '../oauth';
 import { processWebhook } from '../webhooks';
 import {
@@ -53,6 +59,9 @@ export type TunnelAck = {
 	status: 'ok' | 'failed';
 	retryable?: boolean;
 	error?: string;
+	/** Typed refusal from webhook.subscribe / webhook.unsubscribe. */
+	code?: string;
+	scope?: string;
 	webhookResponse?: {
 		status?: number;
 		body?: unknown;
@@ -106,6 +115,144 @@ export type WebhookTunnelPayload = {
 	/** Hub already verified the provider signature before signing this delivery. */
 	hubVerified?: boolean;
 };
+
+export type WebhookSubscribeTunnelPayload = {
+	plugin: string;
+	tenantId: string;
+	account: { id: string };
+	request: WebhookSubscribeRequest;
+};
+
+export type WebhookUnsubscribeTunnelPayload = {
+	plugin: string;
+	tenantId: string;
+	account: { id: string };
+	subscription: { vendorId: string; resource: string };
+};
+
+type WebhookSubscriptionClient = {
+	subscribe?: (
+		request: WebhookSubscribeRequest,
+	) => Promise<WebhookSubscription>;
+	unsubscribe?: (subscription: {
+		vendorId: string;
+		resource: string;
+	}) => Promise<void>;
+};
+
+/**
+ * The plugin's subscribe/unsubscribe bound to exactly the account the envelope
+ * names, or the ack to return instead.
+ */
+async function subscriptionClientFor(
+	corsair: unknown,
+	payload: { plugin: string; tenantId: string; account?: { id: string } },
+): Promise<{ client: WebhookSubscriptionClient } | { ack: TunnelAck }> {
+	const ref = payload.account?.id;
+	if (!payload.plugin || !payload.tenantId || !ref) {
+		return noAccount('This delivery needs a plugin, tenant and account', false);
+	}
+	const internal = getCorsairInternal(corsair);
+	const multiTenant =
+		typeof (corsair as { withTenant?: unknown })?.withTenant === 'function';
+	const named = await namedAccount(
+		internal,
+		payload,
+		multiTenant ? payload.tenantId : 'default',
+	);
+	if ('ack' in named) return named;
+	const { accountId } = named;
+	let scoped = corsair as {
+		withTenant?: (
+			tenantId: string,
+			options?: { accounts?: Record<string, string | undefined> },
+		) => unknown;
+	};
+	if (multiTenant) {
+		scoped = scoped.withTenant!(payload.tenantId, {
+			accounts: { [payload.plugin]: accountId },
+		}) as typeof scoped;
+	} else if (
+		accountId &&
+		!(await clientCanRunAs(scoped, payload.plugin, accountId))
+	) {
+		return noAccount(
+			'This client runs as another account; choosing one needs multiTenancy',
+			false,
+		);
+	}
+	const client = (
+		scoped as unknown as Record<
+			string,
+			{ webhookSubscription?: WebhookSubscriptionClient } | undefined
+		>
+	)[payload.plugin]?.webhookSubscription;
+	return client ? { client } : { ack: notSupported(payload.plugin) };
+}
+
+const notSupported = (plugin: string): TunnelAck => ({
+	status: 'failed',
+	retryable: false,
+	code: 'not_supported',
+	error: `${plugin} does not support webhook subscription`,
+});
+
+function subscribeFailure(error: unknown, fallback: string): TunnelAck {
+	if (error instanceof WebhookSubscribeError) {
+		return {
+			status: 'failed',
+			retryable: false,
+			error: error.message,
+			code: error.code,
+			...(error.scope ? { scope: error.scope } : {}),
+		};
+	}
+	return {
+		status: 'failed',
+		retryable: true,
+		error: error instanceof Error ? error.message : fallback,
+	};
+}
+
+async function handleWebhookSubscribeTunnel(
+	corsair: unknown,
+	payload: WebhookSubscribeTunnelPayload,
+	signingSecret: string,
+): Promise<TunnelAck> {
+	const bound = await subscriptionClientFor(corsair, payload);
+	if ('ack' in bound) return bound.ack;
+	if (!bound.client.subscribe) return notSupported(payload.plugin);
+	try {
+		const subscription = await bound.client.subscribe(payload.request);
+		return {
+			status: 'ok',
+			webhookResponse: {
+				status: 200,
+				body: {
+					status: 'ok',
+					subscription: { encrypted: sealJson(subscription, signingSecret) },
+				} satisfies ServerDeliveryAckBody,
+			},
+		};
+	} catch (error) {
+		return subscribeFailure(error, 'Webhook subscribe failed');
+	}
+}
+
+async function handleWebhookUnsubscribeTunnel(
+	corsair: unknown,
+	payload: WebhookUnsubscribeTunnelPayload,
+): Promise<TunnelAck> {
+	const bound = await subscriptionClientFor(corsair, payload);
+	if ('ack' in bound) return bound.ack;
+	if (!bound.client.unsubscribe) return notSupported(payload.plugin);
+	try {
+		await bound.client.unsubscribe(payload.subscription);
+		return { status: 'ok' };
+	} catch (error) {
+		return subscribeFailure(error, 'Webhook unsubscribe failed');
+	}
+}
 
 export type OAuthCallbackTunnelPayload = {
 	code: string;
@@ -284,7 +431,7 @@ const noAccount = (error: string, retryable: boolean): { ack: TunnelAck } => ({
  */
 async function namedAccount(
 	internal: CorsairInternalConfig,
-	payload: WebhookTunnelPayload,
+	payload: { plugin?: string; account?: { id: string } },
 	tenantId: string | undefined,
 ): Promise<{ accountId?: string } | { ack: TunnelAck }> {
 	const ref = payload.account?.id;
@@ -793,6 +940,28 @@ export async function processCorsair(
 				};
 			}
 			return handleConnectionsSyncTunnel(corsair, signingSecret);
+		}
+		case 'webhook.subscribe':
+		case 'webhook.unsubscribe': {
+			// The subscribe reply carries a vendor secret, so only a verified envelope and a sealing key will do.
+			const signingSecret = options.signingSecret?.trim();
+			if (!envelopeVerified || !signingSecret) {
+				return {
+					status: 'failed',
+					retryable: false,
+					error: `A signed tunnel is required for ${envelope.type}`,
+				};
+			}
+			return envelope.type === 'webhook.subscribe'
+				? handleWebhookSubscribeTunnel(
+						corsair,
+						envelope.payload as WebhookSubscribeTunnelPayload,
+						signingSecret,
+					)
+				: handleWebhookUnsubscribeTunnel(
+						corsair,
+						envelope.payload as WebhookUnsubscribeTunnelPayload,
+					);
 		}
 		case 'run':
 			if (!options.allowWorkflowExecution) {

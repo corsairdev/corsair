@@ -123,6 +123,38 @@ export type WebhookHandshakeResponse = {
 	headers?: Record<string, string>;
 };
 
+/** Asks a plugin to arm its vendor-side webhook; Hub owns `target` and `secret`. */
+export type WebhookSubscribeRequest = {
+	target: string;
+	secret: string;
+	resource: string;
+	current?: { vendorId: string; expiresAt?: string };
+};
+
+/** `secret` is set only when the vendor made it; otherwise Hub keeps the one it sent. */
+export type WebhookSubscription = {
+	vendorId: string;
+	secret?: string;
+	expiresAt?: string;
+};
+
+export type WebhookSubscribeErrorCode =
+	| 'missing_scope'
+	| 'needs_admin'
+	| 'limit'
+	| 'not_supported';
+
+export class WebhookSubscribeError extends Error {
+	constructor(
+		readonly code: WebhookSubscribeErrorCode,
+		readonly scope?: string,
+		message?: string,
+	) {
+		super(message ?? `Webhook subscribe failed: ${code}`);
+		this.name = 'WebhookSubscribeError';
+	}
+}
+
 /**
  * What a plugin tells Hub about its webhooks, so Hub runs the plugin's own
  * checks instead of keeping a copy of them per app. `secret` is the
@@ -150,6 +182,19 @@ export type PluginWebhookContract = {
 	 * is not an event the plugin knows.
 	 */
 	eventName(request: WebhookContractRequest): string | null;
+	/**
+	 * Arms the vendor side. `ctx` is the plugin's endpoint context with the
+	 * account's key resolved (`any`, like CorsairKeyBuilderBase, for array variance).
+	 */
+	subscribe?(
+		ctx: any,
+		request: WebhookSubscribeRequest,
+	): Promise<WebhookSubscription>;
+	/** A vendor 404 is success; every other failure throws. */
+	unsubscribe?(
+		ctx: any,
+		subscription: { vendorId: string; resource: string },
+	): Promise<void>;
 };
 
 /**

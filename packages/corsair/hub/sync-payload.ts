@@ -37,13 +37,10 @@ function deriveKey(signingSecret: string, salt: Buffer): Buffer {
 	return scryptSync(signingSecret.trim(), salt, KEY_LENGTH);
 }
 
-export function encryptSyncManifest(
-	manifest: ConnectionsSyncManifest,
-	signingSecret: string,
-): string {
+export function sealJson(value: unknown, signingSecret: string): string {
 	const secret = signingSecret.trim();
 	if (!secret) {
-		throw new Error('Signing secret is required to encrypt sync manifest');
+		throw new Error('Signing secret is required to seal a payload');
 	}
 
 	const salt = randomBytes(SALT_LENGTH);
@@ -53,7 +50,7 @@ export function encryptSyncManifest(
 		authTagLength: AUTH_TAG_LENGTH,
 	});
 
-	const plaintext = JSON.stringify(manifest);
+	const plaintext = JSON.stringify(value);
 	const encrypted = Buffer.concat([
 		cipher.update(plaintext, 'utf8'),
 		cipher.final(),
@@ -68,18 +65,15 @@ export function encryptSyncManifest(
 	].join(':');
 }
 
-export function decryptSyncManifest(
-	ciphertext: string,
-	signingSecret: string,
-): ConnectionsSyncManifest {
+export function openJson(ciphertext: string, signingSecret: string): unknown {
 	const secret = signingSecret.trim();
 	if (!secret) {
-		throw new Error('Signing secret is required to decrypt sync manifest');
+		throw new Error('Signing secret is required to open a sealed payload');
 	}
 
 	const [saltB64, ivB64, authTagB64, encryptedB64] = ciphertext.split(':');
 	if (!saltB64 || !ivB64 || !authTagB64 || !encryptedB64) {
-		throw new Error('Invalid encrypted sync manifest format');
+		throw new Error('Invalid sealed payload format');
 	}
 
 	const salt = Buffer.from(saltB64, 'base64');
@@ -98,7 +92,21 @@ export function decryptSyncManifest(
 		decipher.final(),
 	]);
 
-	const parsed = JSON.parse(decrypted.toString('utf8')) as unknown;
+	return JSON.parse(decrypted.toString('utf8')) as unknown;
+}
+
+export function encryptSyncManifest(
+	manifest: ConnectionsSyncManifest,
+	signingSecret: string,
+): string {
+	return sealJson(manifest, signingSecret);
+}
+
+export function decryptSyncManifest(
+	ciphertext: string,
+	signingSecret: string,
+): ConnectionsSyncManifest {
+	const parsed = openJson(ciphertext, signingSecret);
 	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
 		throw new Error('Invalid sync manifest payload');
 	}

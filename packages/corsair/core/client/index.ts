@@ -58,6 +58,7 @@ import type {
 	BindWebhooks,
 	CorsairWebhookTenantMatcher,
 	RawWebhookRequest,
+	WebhookSubscribeRequest,
 	WebhookTree,
 } from '../webhooks';
 import { bindWebhooksRecursively } from '../webhooks/bind';
@@ -826,6 +827,27 @@ export function buildCorsairClient<
 				apiUnsafe[plugin.id]!.pluginTenantWebhookMatcher =
 					plugin.pluginTenantWebhookMatcher;
 			}
+		}
+
+		const contract = plugin.webhookContract;
+		if (contract?.subscribe || contract?.unsubscribe) {
+			const keyBuilder = plugin.keyBuilder as CorsairKeyBuilderBase | undefined;
+			const withKey = async () => ({
+				...ctxForPlugin,
+				key: keyBuilder
+					? await keyBuilder(ctxForPlugin, 'endpoint')
+					: undefined,
+			});
+			apiUnsafe[plugin.id]!.webhookSubscription = {
+				subscribe: contract.subscribe
+					? async (request: WebhookSubscribeRequest) =>
+							contract.subscribe!(await withKey(), request)
+					: undefined,
+				unsubscribe: contract.unsubscribe
+					? async (subscription: { vendorId: string; resource: string }) =>
+							contract.unsubscribe!(await withKey(), subscription)
+					: undefined,
+			};
 		}
 	}
 

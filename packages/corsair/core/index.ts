@@ -506,6 +506,10 @@ export type {
 	WebhookPathsOf,
 	WebhookRequest,
 	WebhookResponse,
+	WebhookSubscribeError,
+	WebhookSubscribeErrorCode,
+	WebhookSubscribeRequest,
+	WebhookSubscription,
 	WebhookTenantMatch,
 	WebhookTree,
 } from './webhooks';
