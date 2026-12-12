@@ -1575,7 +1575,7 @@ export type FiltratEnrichmentJobResponsePublic = {
 	failed_cells?: number | null;
 	/** Company cells skipped because the row has no company website. */
 	skipped_cells?: number | null;
-	/** Credits charged so far (10 per value found, 1 with your own AI key). */
+	/** Credits charged so far. Use the estimate operation for the expected charge in your workspace. */
 	credits_charged?: number | null;
 	/** Why the run stopped early; null otherwise. */
 	error?: string | null;
