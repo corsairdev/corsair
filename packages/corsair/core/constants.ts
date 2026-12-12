@@ -590,6 +590,7 @@ export const BaseProviders = [
 	'handwrytten',
 	'happyscribe',
 	'harvest',
+	'harvestapi',
 	'hashnode',
 	'headout',
 	'helixdb',
@@ -1961,6 +1962,7 @@ export const ProviderDisplayNames = {
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
 	harvest: 'Harvest',
+	harvestapi: 'HarvestAPI',
 	hashnode: 'Hashnode',
 	headout: 'Headout',
 	helixdb: 'HelixDB',
@@ -3339,6 +3341,7 @@ export type AllProviders =
 	| 'handwrytten'
 	| 'happyscribe'
 	| 'harvest'
+	| 'harvestapi'
 	| 'hashnode'
 	| 'headout'
 	| 'helixdb'
