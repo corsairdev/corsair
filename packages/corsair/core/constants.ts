@@ -1062,6 +1062,7 @@ export const BaseProviders = [
 	'site24x7',
 	'sitespeakai',
 	'sixtyfour',
+	'skyfire',
 	'skyvern',
 	'slack',
 	'slackbot',
@@ -2362,6 +2363,7 @@ export const ProviderDisplayNames = {
 	site24x7: 'Site24x7',
 	sitespeakai: 'SiteSpeakAI',
 	sixtyfour: 'Sixtyfour',
+	skyfire: 'Skyfire',
 	skyvern: 'Skyvern',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
@@ -3669,6 +3671,7 @@ export type AllProviders =
 	| 'site24x7'
 	| 'sitespeakai'
 	| 'sixtyfour'
+	| 'skyfire'
 	| 'skyvern'
 	| 'slack'
 	| 'slackbot'
