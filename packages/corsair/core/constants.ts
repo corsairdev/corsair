@@ -46,6 +46,7 @@ export const BaseProviders = [
 	'agiloft',
 	'aha',
 	'ahrefs',
+	'aiark',
 	'aimfox',
 	'aimlapi',
 	'aimtell',
@@ -1455,6 +1456,7 @@ export const ProviderDisplayNames = {
 	agiloft: 'Agiloft',
 	aha: 'Aha!',
 	ahrefs: 'Ahrefs',
+	aiark: 'AI Ark',
 	aimfox: 'Aimfox',
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
@@ -2871,6 +2873,7 @@ export type AllProviders =
 	| 'agiloft'
 	| 'aha'
 	| 'ahrefs'
+	| 'aiark'
 	| 'aimfox'
 	| 'aimlapi'
 	| 'aimtell'

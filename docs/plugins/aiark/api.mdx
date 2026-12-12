@@ -1,0 +1,3827 @@
+---
+title: "AI Ark API reference"
+sidebarTitle: "API"
+description: "API reference for the AI Ark plugin in Corsair: every `aiark.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### search
+
+`companies.search`
+
+Search companies by account filters or up to five lookalike domains. Costs 0.1 credits per company returned. The request accepts a maximum of 100 results per page, with at most 10,000 results reachable by paging.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.companies.search({
+	page: 0,
+	size: 25,
+	lookalikeDomains: ['raisin.com', 'https://www.linkedin.com/company/n26'],
+	account: {
+		location: {
+			any: {
+				include: ['Germany'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookalikeDomains` | `string[]` | No | **Lookalike Search:** provide up to **5** company domains or LinkedIn company URLs, and AI Ark returns companies similar to them. Combine with `account` filters to constrain the lookalikes (e.g. lookalikes of `raisin.com`, but only in `Germany` with 51–200 employees). ```json { "lookalikeDomains": ["raisin.com", "https://www.linkedin.com/company/n26"], "account": { "location": { "any": { "include": ["Germany"] } } }, "page": 0, "size": 25 } ``` |
+| `account` | `object` | No | — |
+| `lists` | `object` | No | Reference up to &lt;strong&gt;10 lists per request&lt;/strong&gt; (&lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; counted together; each list holds up to &lt;strong&gt;10,000 items&lt;/strong&gt;) to &lt;strong&gt;include only&lt;/strong&gt; or &lt;strong&gt;exclude&lt;/strong&gt; the matching companies. &lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; can be combined. |
+| `page` | `number` | Yes | **Required** on People Search and Company Search (default `0`). Zero-based page number. Use with `size` to paginate. The full result set is capped at 10,000 records per search — see the Lists pagination pattern above to go deeper. |
+| `size` | `number` | Yes | **Required** on People Search and Company Search. Results per page: max 100. Default **10** on People Search / Company Search, **25** on Preview. On Export People with Email, `size` is the total export size, up to 10,000. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  domain?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  url?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  name?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  phoneNumber?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  industries?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  productAndServices?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMedia?: {
+    any?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    },
+    all?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    }
+  },
+  type?: {
+    any?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    },
+    all?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    }
+  },
+  foundedYear?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  employeeSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  retailSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  revenue?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  language?: {
+    any?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    all?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  geoLocation?: {
+    position?: {
+      lat?: number,
+      lng?: number
+    },
+    radius?: number,
+    unit?: km | mi
+  },
+  keyword?: {
+    any?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    }
+  },
+  funding?: {
+    type?: (PRE_SEED | SEED | SERIES_A | SERIES_B | SERIES_C | SERIES_D | SERIES_E | SERIES_F | SERIES_G | SERIES_H | SERIES_I | SERIES_J | VENTURE_ROUND | ANGEL | PRIVATE_EQUITY | DEBT_FINANCING | CONVERTIBLE_NOTE | GRANT | CORPORATE_ROUND | EQUITY_CROWDFUNDING | PRODUCT_CROWDFUNDING | SECONDARY_MARKET | POST_IPO_EQUITY | POST_IPO_DEBT | POST_IPO_SECONDARY | NON_EQUITY_ASSISTANCE | INITIAL_COIN_OFFERING | UNDISCLOSED | SERIES_UNKNOWN | FUNDING_ROUND)[],
+    totalAmount?: {
+      start?: number,
+      end?: number
+    },
+    lastAmount?: {
+      start?: number,
+      end?: number
+    },
+    duration?: {
+      start?: string,
+      end?: string
+    }
+  },
+  metric?: {
+    employee?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number
+    }[],
+    growth?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number,
+      timeFrame?: ONE | SIX | THREE | TWELVE | TWENTY_FOUR
+    }[]
+  },
+  technology?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  technologies?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  naics?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  mail?: {
+    platform?: {
+      any?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      },
+      all?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      }
+    },
+    security?: {
+      any?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      },
+      all?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      }
+    }
+  },
+  employee?: {
+    title?: {
+      any?: {
+        include?: {
+          mode?: SMART | WORD | STRICT,
+          content?: string[]
+        },
+        exclude?: {
+          mode?: SMART | WORD | STRICT,
+          content?: string[]
+        }
+      },
+      all?: {
+        include?: {
+          mode?: SMART | WORD | STRICT,
+          content?: string[]
+        },
+        exclude?: {
+          mode?: SMART | WORD | STRICT,
+          content?: string[]
+        }
+      }
+    },
+    seniority?: {
+      any?: {
+        include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+        exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+      },
+      all?: {
+        include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+        exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+      }
+    },
+    departmentAndFunction?: {
+      any?: {
+… 10 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  company_id?: {
+    include?: string[],
+    exclude?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageable` | `object \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    sorted?: boolean | null,
+    unsorted?: boolean | null
+  } | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  empty?: boolean | null,
+  sorted?: boolean | null,
+  unsorted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  summary?: {
+    name?: string | null,
+    legal_name?: string | null,
+    description?: string | null,
+    industry?: string | null
+  } | null,
+  link?: {
+    website?: string | null,
+    domain?: string | null,
+    linkedin?: string | null
+  } | null,
+  industries?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Credits
+
+### getBalance
+
+`credits.getBalance`
+
+Retrieves the number of remaining credits in your account. Free — this endpoint never costs credits. Call it before large jobs to make sure your balance covers the estimated cost (e.g. an Export People with Email of 1,000 people can cost up to 1,000 credits). 💡 What credits buy (quick reference): • People Search : 0.5 / result • Company Search (incl. Lookalike): 0.1 / result • Find Emails by Track ID : 1 / found valid email (0 if not found) • Export People with Email : 0.5 / person + 0.5 / found valid email • Export Single Person : 1 if email found, 0 if not • Mobile Phone Finder : 5 / result • Reverse People Lookup : 0.5 / request • Personality Analysis : 4 / request • Lists : free The header Content-Type: application/json must be included in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.credits.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Number of remaining credits in your account |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+
+
+---
+
+## Email Jobs
+
+### getStatus
+
+`emailJobs.getStatus`
+
+Free — polling never costs credits (you already paid at submission). Use this to track state and statistics until the job is DONE (Email Finder: total, found · Export: total, success, failed, found). A fully refunded ( STUCK_* ) trackId returns 403 with the refund reason — resubmit it. Returns email-finding statistics for a given trackId . The trackId is from the Find Emails by Track ID endpoint. Use this endpoint to poll progress (e.g. statistics.total , statistics.found ) and state until the job completes. All emails (SMTP & CATCH_ALL) returned by the API are verified in real time by BounceBan . Fully-refunded submissions: if the submission was auto-refunded for non-delivery ( STUCK_HARD_REFUND / STUCK_SOFT_REFUND ), this endpoint returns 403 Forbidden with an actionable message — the results are not retrievable, so submit the request again. If it was refunded because there was no deliverable result ( SEARCH_NO_RESULTS / NO_EMAILS_FOUND ), it returns 200 with zeroed statistics. The header Content-Type: application/json must be included in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.emailJobs.getStatus({ trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The track ID from a Find Emails by Track ID response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  total?: number | null,
+  found?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  state?: string | null | null,
+  retry?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`emailJobs.list`
+
+Free. Your own submission history, including refund status ( fullyRefunded , refundReason : STUCK_SOFT_REFUND / STUCK_HARD_REFUND ) — check here if a charged job was never delivered (auto-refund within up to 10 hours). Returns the caller's own Email-Finder submission history, paged and filterable. The list is automatically scoped to the authenticated token's customer — no special role is required. Each item is a submission summary including its trackId , state , refund status ( fullyRefunded , refundReason ) and timestamps. refundReason is null unless the submission was fully refunded. The header Content-Type: application/json must be included in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.emailJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `PENDING \| SETTLED` | No | Optional filter by submission state. |
+| `fullyRefunded` | `boolean` | No | Optional filter by whether the submission was fully refunded. |
+| `page` | `number` | No | Zero-based page index. (&gt;= 0) |
+| `size` | `number` | No | Number of items per page. (1 to 100) |
+| `sort` | `string[]` | No | Sort criteria in the format &lt;code&gt;property,(asc\|desc)&lt;/code&gt;. May be specified multiple times. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `pageable` | `object \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  trackId?: string | null,
+  service?: string | null,
+  requestSize?: number | null,
+  state?: string | null,
+  fullyRefunded?: boolean | null,
+  refundReason?: string | null | null,
+  attempts?: number | null,
+  created?: string | null,
+  submittedDate?: string | null | null,
+  doneDate?: string | null | null,
+  settledAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    sorted?: boolean | null,
+    unsorted?: boolean | null
+  } | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  empty?: boolean | null,
+  sorted?: boolean | null,
+  unsorted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listResults
+
+`emailJobs.listResults`
+
+Free — fetching results never costs credits (you already paid at submission). Paginate with page (zero-based) and size (1–100, default 10). Export People Results: returns 409 while the export is still in progress — poll Statistics until state: DONE . Email Finder Results: readable while running; unfinished items show state: PROCESSING . A fully refunded ( STUCK_* ) trackId returns 403 — resubmit it. Returns paginated email finder results for a given trackId . The trackId is from the Find Emails by Track ID response. Use the page and size query parameters to paginate through results. Each item includes a refId , state , input (firstname, lastname, domain), and output (email results with verification details). All emails (SMTP & CATCH_ALL) returned by the API are verified in real time by BounceBan . Fully-refunded submissions: if the submission was auto-refunded for non-delivery ( STUCK_HARD_REFUND / STUCK_SOFT_REFUND ), this endpoint returns 403 Forbidden with an actionable message — the results are not retrievable, so submit the request again. If it was refunded because there was no deliverable result ( SEARCH_NO_RESULTS / NO_EMAILS_FOUND ), it returns 200 with an empty page.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.emailJobs.listResults({ trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The track ID from a Find Emails by Track ID response. |
+| `page` | `number` | No | Zero-based page index. |
+| `size` | `number` | No | Number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `pageable` | `object \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `trackId` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    sorted?: boolean | null,
+    unsorted?: boolean | null
+  } | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  empty?: boolean | null,
+  sorted?: boolean | null,
+  unsorted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resendWebhook
+
+`emailJobs.resendWebhook`
+
+Free. Re-sends the completion webhook for a trackId to the URL you specify — use it when the initial delivery (auto-retried 3×) failed or you need to notify a different URL. Resends the webhook notification for a given trackId to the specified webhook URL. Use this when the initial webhook delivery failed or you need to trigger a new notification to a different URL. All emails (SMTP & CATCH_ALL) returned by the API are verified in real time by BounceBan . Returns a structured WebhookDeliveryResult : delivered tells you whether your webhook accepted the delivery (HTTP 2xx) and webhook.status echoes the status your endpoint returned. A rejected or unreachable webhook still returns 200 with delivered: false — inspect those fields rather than the HTTP status. A failure on our side likewise returns 200 with delivered: false and fault: SERVICE (contact support). If the submission was auto-refunded for non-delivery ( STUCK_HARD_REFUND / STUCK_SOFT_REFUND ) it returns 403 and is not retrievable — resubmit. If it was fully refunded with no deliverable result ( SEARCH_NO_RESULTS / NO_EMAILS_FOUND ), the re-delivered webhook carries the full-refund payload. The header Content-Type: application/json must be included in the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.emailJobs.resendWebhook({ webhook: 'https://example.com/hook', trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The track ID from a Find Emails by Track ID response. |
+| `webhook` | `string` | Yes | HTTPS URL notified when the job completes (retried up to 3×). You can re-send later via the &lt;code&gt;notify&lt;/code&gt; endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string \| null` | No | — |
+| `delivered` | `boolean \| null` | No | Whether your webhook accepted the delivery (HTTP 2xx). &lt;code&gt;false&lt;/code&gt; if it rejected the call or was unreachable. |
+| `fault` | `string \| null \| null` | No | When &lt;code&gt;delivered&lt;/code&gt; is &lt;code&gt;false&lt;/code&gt;, which side caused the non-delivery. &lt;code&gt;WEBHOOK&lt;/code&gt; = your endpoint failed (reachable but returned non-2xx, or unreachable); &lt;code&gt;SERVICE&lt;/code&gt; = a failure on our side (contact support). &lt;code&gt;null&lt;/code&gt; on success. |
+| `message` | `string \| null \| null` | No | Human-readable explanation of the delivery outcome. Populated when delivery fails; &lt;code&gt;null&lt;/code&gt; on success. |
+| `webhook` | `object \| null` | No | The result returned by your webhook endpoint. &lt;code&gt;null&lt;/code&gt; when delivery failed on our side before your endpoint was called (&lt;code&gt;fault: SERVICE&lt;/code&gt;). |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  status?: number | null,
+  body?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`emailJobs.start`
+
+Start email finding for a people search track ID. The track ID is valid for six hours and single-use. Each valid email found costs one credit. Provide a public HTTPS callback. Poll emailJobs.getStatus.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.emailJobs.start({ webhook: 'https://example.com/hook', trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The &lt;code&gt;trackId&lt;/code&gt; from a previous People Search response. &lt;strong&gt;Single use&lt;/strong&gt; and expires &lt;strong&gt;6 hours&lt;/strong&gt; after the search. A used/expired id returns 404 — run the search again for a fresh one. |
+| `webhook` | `string` | Yes | HTTPS URL notified when the job completes (retried up to 3×). You can re-send later via the &lt;code&gt;notify&lt;/code&gt; endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  total?: number | null,
+  found?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  state?: string | null,
+  retry?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Exports
+
+### getStatus
+
+`exports.getStatus`
+
+Free — polling never costs credits (you already paid at submission). Use this to track state and statistics until the job is DONE (Email Finder: total, found · Export: total, success, failed, found). A fully refunded ( STUCK_* ) trackId returns 403 with the refund reason — resubmit it. Returns export statistics for a given trackId . The trackId is from the Export People with Email endpoint. Use this endpoint to poll progress (e.g. statistics.total , statistics.found ) and state until the job completes. All emails (SMTP & CATCH_ALL) returned by the API are verified in real time by BounceBan . Fully-refunded submissions: if the submission was auto-refunded for non-delivery ( STUCK_HARD_REFUND / STUCK_SOFT_REFUND ), this endpoint returns 403 Forbidden with an actionable message — the results are not retrievable, so submit the request again. If it was refunded because there was no deliverable result ( SEARCH_NO_RESULTS / NO_EMAILS_FOUND ), it returns 200 with zeroed statistics. The header Content-Type: application/json must be included in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.exports.getStatus({ trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The track ID from an Export People with Email response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  total?: number | null,
+  found?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  state?: string | null | null,
+  retry?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`exports.list`
+
+Free. Your own submission history, including refund status ( fullyRefunded , refundReason : STUCK_SOFT_REFUND / STUCK_HARD_REFUND ) — check here if a charged job was never delivered (auto-refund within up to 10 hours). Returns the caller's own People-Export submission history, paged and filterable. The list is automatically scoped to the authenticated token's customer — no special role is required. Each item is a submission summary including its trackId , state , refund status ( fullyRefunded , refundReason ) and timestamps. refundReason is null unless the submission was fully refunded. The header Content-Type: application/json must be included in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.exports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `PENDING \| SETTLED` | No | Optional filter by submission state. |
+| `fullyRefunded` | `boolean` | No | Optional filter by whether the submission was fully refunded. |
+| `page` | `number` | No | Zero-based page index. (&gt;= 0) |
+| `size` | `number` | No | Number of items per page. (1 to 100) |
+| `sort` | `string[]` | No | Sort criteria in the format &lt;code&gt;property,(asc\|desc)&lt;/code&gt;. May be specified multiple times. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `pageable` | `object \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  trackId?: string | null,
+  service?: string | null,
+  requestSize?: number | null,
+  state?: string | null,
+  fullyRefunded?: boolean | null,
+  refundReason?: string | null | null,
+  attempts?: number | null,
+  created?: string | null,
+  submittedDate?: string | null | null,
+  doneDate?: string | null | null,
+  settledAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    sorted?: boolean | null,
+    unsorted?: boolean | null
+  } | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  empty?: boolean | null,
+  sorted?: boolean | null,
+  unsorted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listResults
+
+`exports.listResults`
+
+Free — fetching results never costs credits (you already paid at submission). Paginate with page (zero-based) and size (1–100, default 10). Export People Results: returns 409 while the export is still in progress — poll Statistics until state: DONE . Email Finder Results: readable while running; unfinished items show state: PROCESSING . A fully refunded ( STUCK_* ) trackId returns 403 — resubmit it. Returns paginated export results for a given trackId . The trackId is from the Export People with Email response. Use the page and size query parameters to paginate through results. Returns full people data with email, company, and profile information. When email finding is still in progress, items may have email.state PROCESSING and an empty email.output array. When complete, email.state is DONE and email.output contains the found email(s). All emails (SMTP & CATCH_ALL) returned by the API are verified in real time by BounceBan . Returns 409 Conflict when the track ID is still in progress. Fully-refunded submissions: if the submission was auto-refunded for non-delivery ( STUCK_HARD_REFUND / STUCK_SOFT_REFUND ), this endpoint returns 403 Forbidden with an actionable message — the results are not retrievable, so submit the request again. If it was refunded because there was no deliverable result ( SEARCH_NO_RESULTS / NO_EMAILS_FOUND ), it returns 200 with an empty page.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.exports.listResults({ trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The track ID from an Export People with Email response. |
+| `page` | `number` | No | Zero-based page index. (&gt;= 0) |
+| `size` | `number` | No | Number of items per page. (1 to 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | List of people with profile and optional email data |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `pageable` | `object \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `trackId` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resendWebhook
+
+`exports.resendWebhook`
+
+Free. Re-sends the completion webhook for a trackId to the URL you specify — use it when the initial delivery (auto-retried 3×) failed or you need to notify a different URL. Resends the webhook notification for a given trackId to the specified webhook URL. All emails (SMTP & CATCH_ALL) returned by the API are verified in real time by BounceBan . Returns a structured WebhookDeliveryResult : delivered tells you whether your webhook accepted the delivery (HTTP 2xx) and webhook.status echoes the status your endpoint returned. A rejected or unreachable webhook still returns 200 with delivered: false — inspect those fields rather than the HTTP status. A failure on our side likewise returns 200 with delivered: false and fault: SERVICE (contact support). If the submission was auto-refunded for non-delivery ( STUCK_HARD_REFUND / STUCK_SOFT_REFUND ) it returns 403 and is not retrievable — resubmit. If it was fully refunded with no deliverable result ( SEARCH_NO_RESULTS / NO_EMAILS_FOUND ), the re-delivered webhook carries the full-refund payload. The header Content-Type: application/json must be included in the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.exports.resendWebhook({ webhook: 'https://example.com/hook', trackId: '592439b8-13c7-e31c-296e-b6e2f7339aeb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string` | Yes | The track ID from an Export People with Email response. |
+| `webhook` | `string` | Yes | HTTPS URL notified when the job completes (retried up to 3×). You can re-send later via the &lt;code&gt;notify&lt;/code&gt; endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string \| null` | No | — |
+| `delivered` | `boolean \| null` | No | Whether your webhook accepted the delivery (HTTP 2xx). &lt;code&gt;false&lt;/code&gt; if it rejected the call or was unreachable. |
+| `fault` | `string \| null \| null` | No | When &lt;code&gt;delivered&lt;/code&gt; is &lt;code&gt;false&lt;/code&gt;, which side caused the non-delivery. &lt;code&gt;WEBHOOK&lt;/code&gt; = your endpoint failed (reachable but returned non-2xx, or unreachable); &lt;code&gt;SERVICE&lt;/code&gt; = a failure on our side (contact support). &lt;code&gt;null&lt;/code&gt; on success. |
+| `message` | `string \| null \| null` | No | Human-readable explanation of the delivery outcome. Populated when delivery fails; &lt;code&gt;null&lt;/code&gt; on success. |
+| `webhook` | `object \| null` | No | The result returned by your webhook endpoint. &lt;code&gt;null&lt;/code&gt; when delivery failed on our side before your endpoint was called (&lt;code&gt;fault: SERVICE&lt;/code&gt;). |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  status?: number | null,
+  body?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`exports.start`
+
+Start an asynchronous export and return its track ID. Up to 10,000 people per job. Each person costs 0.5 credits and a found valid email adds 0.5 credits, up to 10,000 credits. Provide a public HTTPS callback and poll exports.getStatus.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.exports.start({ page: 0, size: 25, webhook: 'https://example.com/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object` | No | — |
+| `contact` | `object` | No | — |
+| `lists` | `object` | No | Reference up to &lt;strong&gt;10 lists per request&lt;/strong&gt; (&lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; counted together; each list holds up to &lt;strong&gt;10,000 items&lt;/strong&gt;) to &lt;strong&gt;include only&lt;/strong&gt; or &lt;strong&gt;exclude&lt;/strong&gt; the matching people. &lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; can be combined. |
+| `page` | `number` | Yes | **Required** on People Search and Company Search (default `0`). Zero-based page number. Use with `size` to paginate. The full result set is capped at 10,000 records per search — see the Lists pagination pattern above to go deeper. |
+| `size` | `number` | Yes | **Required** on People Search and Company Search. Results per page: max 100. Default **10** on People Search / Company Search, **25** on Preview. On Export People with Email, `size` is the total export size, up to 10,000. |
+| `webhook` | `string` | Yes | HTTPS URL notified when the job completes (retried up to 3×). You can re-send later via the &lt;code&gt;notify&lt;/code&gt; endpoint. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  domain?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  url?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  name?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  phoneNumber?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  industries?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  productAndServices?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMedia?: {
+    any?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    },
+    all?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    }
+  },
+  type?: {
+    any?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    },
+    all?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    }
+  },
+  foundedYear?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  employeeSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  retailSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  revenue?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  language?: {
+    any?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    all?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  geoLocation?: {
+    position?: {
+      lat?: number,
+      lng?: number
+    },
+    radius?: number,
+    unit?: km | mi
+  },
+  keyword?: {
+    any?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    }
+  },
+  funding?: {
+    type?: (PRE_SEED | SEED | SERIES_A | SERIES_B | SERIES_C | SERIES_D | SERIES_E | SERIES_F | SERIES_G | SERIES_H | SERIES_I | SERIES_J | VENTURE_ROUND | ANGEL | PRIVATE_EQUITY | DEBT_FINANCING | CONVERTIBLE_NOTE | GRANT | CORPORATE_ROUND | EQUITY_CROWDFUNDING | PRODUCT_CROWDFUNDING | SECONDARY_MARKET | POST_IPO_EQUITY | POST_IPO_DEBT | POST_IPO_SECONDARY | NON_EQUITY_ASSISTANCE | INITIAL_COIN_OFFERING | UNDISCLOSED | SERIES_UNKNOWN | FUNDING_ROUND)[],
+    totalAmount?: {
+      start?: number,
+      end?: number
+    },
+    lastAmount?: {
+      start?: number,
+      end?: number
+    },
+    duration?: {
+      start?: string,
+      end?: string
+    }
+  },
+  metric?: {
+    employee?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number
+    }[],
+    growth?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number,
+      timeFrame?: ONE | SIX | THREE | TWELVE | TWENTY_FOUR
+    }[]
+  },
+  technology?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  technologies?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  naics?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  mail?: {
+    platform?: {
+      any?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      },
+      all?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      }
+    },
+    security?: {
+      any?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      },
+      all?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  fullName?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  company?: {
+    latest?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    },
+    current?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    },
+    previous?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    }
+  },
+  experience?: {
+    latest?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      }
+    },
+    current?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      },
+      duration?: {
+        currentCompany?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        },
+        currentJob?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        },
+        total?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        }
+      }
+    },
+    previous?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      }
+    }
+  },
+  seniority?: {
+    any?: {
+      include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+      exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+    },
+    all?: {
+      include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+      exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  departmentAndFunction?: {
+    any?: {
+      include?: (accounting | accounting_management | accounts_payable | accounts_receivable | bookkeeping | consolidation_accounting | cost_accounting | external_audit_and_assurance | financial_reporting | fixed_asset_accounting | general_ledger_and_close | other_accounting | payroll_accounting | revenue_accounting | tax_accounting | administrative | administrative_assistant | calendar_travel_coordination | data_entry_and_clerical | document_and_mail_services | executive_assistant | facility_administration | front_desk_reception | meeting_and_event_coordination | office_management | other_administrative | personal_assistance | records_management | virtual_assistant_remote_admin | agriculture_forestry_and_animal_care | agricultural_operations | crop_production | environmental_and_natural_resource_management | farming_and_ranching | fisheries_and_aquaculture | forestry_and_conservation | livestock_and_animal_care | other_agriculture_forestry_and_animal_care | arts_entertainment_and_performance | acting_and_performance | cultural_and_museum_programming | dance_and_choreography | directing_and_producing | film_and_screen_production | live_entertainment_production | music_and_singing | other_arts_entertainment_and_performance | talent_and_casting | theatre_and_stage_production | beauty_and_personal_care | barbering | cosmetology_general | esthetics_and_skin_care | hair_styling | makeup_artistry | massage_and_bodywork | nail_care | other_beauty_and_personal_care | salon_and_spa_management | business_development | bids_proposals_and_capture_management | channel_development | corporate_development | corporate_strategy | country_management | franchise_development | international_expansion | market_development | new_ventures_and_corporate_innovation | other_business_development | partnerships_and_alliances | strategic_business_development | community_and_social_services | advocacy_public_policy | case_management | child_family_services | community_health_services | community_outreach | counseling | crisis_intervention | family_caregiving | fundraising_development | grants_management | nonprofit_program_management | other_community_and_social_services | philanthropy_and_foundation_relations | rehabilitation_services | religious_spiritual_services | social_work | volunteer_coordination | consulting | financial_consulting | human_capital_consulting | implementation_consulting | it_consulting | management_consulting | marketing_and_sales_consulting | operations_consulting | other_consulting | risk_consulting | solutions_consulting | strategy_consulting | supply_chain_consulting | sustainability_esg_consulting | transformation_consulting | customer_success_and_support | call_center | customer_community_management | customer_education | customer_experience | customer_onboarding | customer_retention | customer_success | customer_success_operations | customer_support | customer_support_operations | implementation_services | other_customer_success_and_support | professional_services_and_customer_delivery | renewals_management | technical_support | design | brand_design | design_management | design_operations | fashion_and_apparel_design | fine_arts_illustration | floristry | graphic_design | industrial_design | interaction_design | interior_and_environmental_design | lighting_design | motion_design | other_design | photography_visual_storytelling | product_design | service_design | ui_ux | web_design | education | academic_affairs | admissions_enrollment | adult_and_continuing_education | alumni_development | assessment_and_accreditation | career_services | corporate_training_enablement | curriculum_development | early_childhood_education | education_policy | education_technology | higher_education_faculty | instructional_design | k12_instruction | library_services | online_learning_and_elearning | other_education | school_leadership_and_administration | special_education | student_affairs | tutoring_and_test_preparation | vocational_and_technical_education | energy_mining_and_utilities | energy_and_utilities_operations | grid_transmission_and_distribution_operations | mining_and_extractive_operations | oil_and_gas_operations | other_energy_mining_and_utilities | power_generation_operations | water_and_waste_operations | engineering_technical | aerospace_engineering | artificial_intelligence_machine_learning | bioengineering | business_intelligence | cad_and_drafting | chemical_engineering | civil_and_structural_engineering | data_engineering | data_science | devops | electrical_engineering | embedded_and_firmware_engineering | engineering_management | engineering_ops_sre | engineering_technician | environmental_engineering | geospatial_and_gis | hardware_engineering_electronics | industrial_engineering | manufacturing_and_process_engineering | marine_and_naval_engineering | materials_engineering | mechanical_engineering | mobile_development | other_engineering_technical | platform_engineering | robotics_and_automation | software_development | surveying_and_geomatics | systems_engineering | finance | asset_and_wealth_management | commercial_banking | corporate_finance | credit_and_lending | financial_planning_analysis | financial_risk_management | financial_strategy | financial_systems | fraud_and_financial_crime | insurance_actuarial_and_underwriting | internal_audit_control | investment_banking_and_capital_markets | investor_relations | mergers_acquisitions | other_finance | pricing_and_revenue_management | project_finance | real_estate_finance | securities_and_commodities_trading | tax_strategy_and_planning | treasury | general_management | executive_leadership_and_general_management | hospitality_food_and_guest_services | casino_and_gaming_operations | culinary_and_kitchen_operations | event_hospitality_and_catering | food_and_beverage_service | guest_services_and_concierge | hospitality_management | hospitality_revenue_management | hotel_and_lodging_operations | housekeeping_and_accommodation_services | other_hospitality_food_and_guest_services | restaurant_operations | travel_and_tourism_services | human_resources | compensation_benefits | diversity_equity_inclusion | employee_experience | employee_labor_relations | employee_wellbeing | employer_branding | global_mobility | hr_business_partner | hr_compliance | hr_generalist_and_administration | human_resource_information_system | leadership_development | learning_development | organizational_development | other_human_resources | people_analytics | people_operations | recruiting_talent_acquisition | succession_planning | talent_management | workforce_management | workforce_planning | information_technology | business_continuity_disaster_recovery | business_service_management_itsm | cloud_engineering | cybersecurity | cybersecurity_operations | data_center | data_governance | data_warehouse | database_administration | digital_transformation | emerging_technology_innovation | end_user_support | enterprise_applications_erp_crm | enterprise_architecture | identity_and_access_management | infrastructure | integration_and_middleware | it_asset_management | it_governance_risk_and_compliance | it_strategy | it_training | it_vendor_management | network_operations_center | networking | observability_and_monitoring | other_information_technology | retail_store_systems | solution_architecture | technology_operations | telecommunications | virtualization | legal | antitrust_and_competition | claims_and_disputes | commercial_transactions | compliance | contracts | corporate_and_securities_law | corporate_secretary | ediscovery | ethics_and_investigations | governance | immigration_law | intellectual_property_patent | judiciary_and_courts | labor_and_employment_law | legal_counsel | legal_operations | legal_support_and_paralegal | litigation | other_legal | privacy | regulatory_affairs | regulatory_law | manufacturing_and_production | food_and_beverage_production | industrial_production_management | manufacturing_and_plant_operations | materials_and_fabrication | other_manufacturing_and_production | process_and_machine_operations | production_and_assembly | marketing | account_based_marketing | advertising | affiliate_marketing | brand_management | community_marketing | content_marketing | conversion_rate_optimization | customer_marketing | demand_generation | digital_marketing | ecommerce_marketing | event_marketing | field_marketing | growth_marketing | influencer_creator_marketing | lead_generation | lifecycle_and_crm_marketing | marketing_analytics_insights | marketing_automation | marketing_communications | marketing_management | marketing_operations | other_marketing | paid_search_and_performance_marketing | partner_and_channel_marketing | product_marketing | search_engine_optimization | social_media_marketing | technical_marketing | media_and_communication | broadcast_production | content_strategy | copywriting | corporate_communications | creative_writing_authoring | crisis_communications | digital_content_production | editorial | foreign_affairs | government_affairs | internal_communications | journalism_reporting | media_relations | multimedia_audiovisual | other_media_and_communication | podcast_and_audio_production | public_affairs | public_relations | publishing | speechwriting | technical_writing | translation_localization | medical_health | anesthesiology | athletic_training | audiology | behavioral_and_mental_health | cardiology | chiropractics | clinical_systems | complementary_and_alternative_medicine | dentistry | dermatology | emergency_medicine | epidemiology | exercise_physiology | gastroenterology | health_information_management_and_medical_coding | health_promotion_and_clinical_wellness | healthcare_operations | home_health_and_long_term_care | infectious_disease | laboratory_and_diagnostics | medical_administration | medical_education_training | neurology | nursing | nutrition_dietetics | obstetrics_gynecology | occupational_health | occupational_therapy | oncology | ophthalmology | optometry | orthopedics | other_medical_health | pathology | patient_care_support | pediatrics | pharmacy | physical_therapy | physicians_and_general_medicine | primary_care_family_and_internal_medicine | psychiatry | psychology | public_health | radiology | respiratory_therapy | speech_language_pathology | sports_medicine | surgery | urology | veterinary_medicine | military_and_protective_services | corrections | customs_and_border_security | emergency_management | emergency_response | enlisted_operations | fire_and_rescue | intelligence_security | investigations | law_enforcement | loss_prevention | officer_command | other_military_and_protective_services | private_security | protective_intelligence | security_operations | operations | business_operations | event_management_production | field_operations | health_safety_and_environment | inventory_and_materials_management | operational_excellence_and_process_improvement | other_operations | service_delivery | shared_services | store_operations | supply_chain | product_management | general_product_management | growth_product_management | other_product_management | platform_product_management | product_analytics | product_development | product_discovery | product_operations | product_owner | product_portfolio_management | product_strategy | technical_product_management | program_and_project_management | change_management | construction_project_management | delivery_management | implementation_project_management | monitoring_evaluation_and_learning | other_program_and_project_management | pmo | portfolio_management | program_management | project_controls_and_planning | project_management | scrum_master_agile_coach | technical_program_management | transformation_program_management | public_administration_and_government | defense_policy | diplomacy_and_foreign_service | elected_office_and_legislative_affairs | government_program_administration | other_public_administration_and_government | public_administration_and_civil_service | public_finance_and_tax_administration | public_policy_and_policy_analysis | regulatory_and_inspection_services | urban_and_regional_planning | purchasing | category_management | contract_management | direct_materials_procurement | indirect_procurement | other_purchasing | procurement | procurement_analytics | purchasing_operations | spend_analysis | strategic_sourcing | supplier_relationship_management | vendor_management | quality_assurance | manufacturing_quality | other_quality_assurance | quality_audit | quality_control | quality_management | regulatory_quality | software_testing | supplier_quality | test_automation | test_engineering | validation | real_estate | acquisitions_and_dispositions | brokerage_and_real_estate_sales | commercial_real_estate | leasing | other_real_estate | property_management | real_estate_asset_management | real_estate_development | real_estate_investment | real_estate_operations | residential_real_estate | tenant_relations | valuation_and_appraisal | workplace_real_estate | research | academic_research | clinical_research | clinical_trials | competitive_intelligence | consumer_insights | economic_affairs | laboratory_research | market_research | medical_research | operations_research | other_research | policy_research | qualitative_research | quantitative_research | research_development | research_operations | scientific_research | social_and_behavioral_research | user_research | sales | account_executive_and_new_business_sales | account_management | channel_sales | commercial_operations | enterprise_sales | field_outside_sales | inside_sales | insurance_sales_and_brokerage | other_sales | partner_sales | retail_merchandising | retail_sales | revenue_operations | sales_compensation_and_planning | sales_development | sales_enablement | sales_engineering | sales_management | sales_operations | sales_training | strategic_and_key_accounts | territory_sales | skilled_trades_construction_and_maintenance | automotive_service_and_repair | building_and_grounds_services | construction_estimating | construction_operations | construction_trades | electrical_trades | facilities_management | field_service_technical | heavy_equipment_operation | installation_and_repair | maintenance_reliability_and_mro | mechanical_and_hvac_trades | other_skilled_trades_construction_and_maintenance | plumbing_and_pipefitting | sports_and_recreation | fitness_and_personal_training | other_sports_and_recreation | professional_athletes | recreation_and_leisure_services | sports_coaching | sports_management_and_operations | sports_officiating | sports_science_and_performance_coaching | transportation_and_logistics | cabin_crew_and_inflight_services | dispatch_and_transport_coordination | fleet_management | flight_operations_and_pilots | import_export_and_customs | logistics | maritime_and_deck_operations | order_management_and_fulfillment | other_transportation_and_logistics | road_and_rail_transport | transportation_operations | warehouse_operations | unknown)[],
+… 211 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  people_id?: {
+    include?: string[],
+    exclude?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackId` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  total?: number | null,
+  found?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  state?: string | null,
+  retry?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### search
+
+`jobs.search`
+
+Find hiring companies by their job posts and company filters. Costs 0.1 credits per result. The request accepts a maximum of 100 results per page, with at most 10,000 results reachable by paging.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.jobs.search({ page: 0, size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | No | — |
+| `company` | `object` | No | — |
+| `page` | `number` | Yes | **Required** (default `0`). Zero-based page number. Use with `size` to paginate. The full result set is capped at 10,000 records per search. |
+| `size` | `number` | Yes | **Required**. Results per page: max 100. Default **25**. |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  title?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  description?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  titleOrDescription?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  location?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  employmentType?: {
+    any?: {
+      include?: (full_time | part_time | contract | temporary | internship | volunteer | full-time | part-time)[],
+      exclude?: (full_time | part_time | contract | temporary | internship | volunteer | full-time | part-time)[]
+    },
+    all?: {
+      include?: (full_time | part_time | contract | temporary | internship | volunteer | full-time | part-time)[],
+      exclude?: (full_time | part_time | contract | temporary | internship | volunteer | full-time | part-time)[]
+    }
+  },
+  seniority?: {
+    any?: {
+      include?: (internship | entry | associate | mid_senior | director | executive | mid-senior)[],
+      exclude?: (internship | entry | associate | mid_senior | director | executive | mid-senior)[]
+    },
+    all?: {
+      include?: (internship | entry | associate | mid_senior | director | executive | mid-senior)[],
+      exclude?: (internship | entry | associate | mid_senior | director | executive | mid-senior)[]
+    }
+  },
+  industries?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  technologies?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  yearlySalaryUsd?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  language?: {
+    name?: {
+      any?: {
+        include?: (english | german | french | dutch | portuguese | spanish | chinese | italian | swedish | korean | polish | japanese | czech | turkish | danish | vietnamese | norwegian | greek | finnish | indonesian | hungarian | romanian | arabic | russian | catalan | ukrainian | hebrew | slovak | lithuanian | thai | croatian | slovenian | latvian | bulgarian | azerbaijani | albanian | serbian | georgian | estonian | luxembourgish | latin | bengali | armenian | welsh | hindi | macedonian | serbo-croatian | persian | burmese | malay | dhivehi | marathi | khmer | malayalam | mongolian | basque | icelandic | afrikaans | esperanto | kazakh | uzbek | galician | urdu | irish | tagalog | tamil | nepali | oriya | punjabi | pashto | telugu | western frisian | amharic | egyptian arabic | tatar | cebuano | central kurdish | sinhala | gujarati | lao | maltese | assamese | breton | interlingua | lojban | low german | mazanderani | minangkabau | scottish gaelic | waray)[],
+        exclude?: (english | german | french | dutch | portuguese | spanish | chinese | italian | swedish | korean | polish | japanese | czech | turkish | danish | vietnamese | norwegian | greek | finnish | indonesian | hungarian | romanian | arabic | russian | catalan | ukrainian | hebrew | slovak | lithuanian | thai | croatian | slovenian | latvian | bulgarian | azerbaijani | albanian | serbian | georgian | estonian | luxembourgish | latin | bengali | armenian | welsh | hindi | macedonian | serbo-croatian | persian | burmese | malay | dhivehi | marathi | khmer | malayalam | mongolian | basque | icelandic | afrikaans | esperanto | kazakh | uzbek | galician | urdu | irish | tagalog | tamil | nepali | oriya | punjabi | pashto | telugu | western frisian | amharic | egyptian arabic | tatar | cebuano | central kurdish | sinhala | gujarati | lao | maltese | assamese | breton | interlingua | lojban | low german | mazanderani | minangkabau | scottish gaelic | waray)[]
+      },
+      all?: {
+        include?: (english | german | french | dutch | portuguese | spanish | chinese | italian | swedish | korean | polish | japanese | czech | turkish | danish | vietnamese | norwegian | greek | finnish | indonesian | hungarian | romanian | arabic | russian | catalan | ukrainian | hebrew | slovak | lithuanian | thai | croatian | slovenian | latvian | bulgarian | azerbaijani | albanian | serbian | georgian | estonian | luxembourgish | latin | bengali | armenian | welsh | hindi | macedonian | serbo-croatian | persian | burmese | malay | dhivehi | marathi | khmer | malayalam | mongolian | basque | icelandic | afrikaans | esperanto | kazakh | uzbek | galician | urdu | irish | tagalog | tamil | nepali | oriya | punjabi | pashto | telugu | western frisian | amharic | egyptian arabic | tatar | cebuano | central kurdish | sinhala | gujarati | lao | maltese | assamese | breton | interlingua | lojban | low german | mazanderani | minangkabau | scottish gaelic | waray)[],
+        exclude?: (english | german | french | dutch | portuguese | spanish | chinese | italian | swedish | korean | polish | japanese | czech | turkish | danish | vietnamese | norwegian | greek | finnish | indonesian | hungarian | romanian | arabic | russian | catalan | ukrainian | hebrew | slovak | lithuanian | thai | croatian | slovenian | latvian | bulgarian | azerbaijani | albanian | serbian | georgian | estonian | luxembourgish | latin | bengali | armenian | welsh | hindi | macedonian | serbo-croatian | persian | burmese | malay | dhivehi | marathi | khmer | malayalam | mongolian | basque | icelandic | afrikaans | esperanto | kazakh | uzbek | galician | urdu | irish | tagalog | tamil | nepali | oriya | punjabi | pashto | telugu | western frisian | amharic | egyptian arabic | tatar | cebuano | central kurdish | sinhala | gujarati | lao | maltese | assamese | breton | interlingua | lojban | low german | mazanderani | minangkabau | scottish gaelic | waray)[]
+      }
+    }
+  },
+  hiringModel?: DIRECT | AGENCY,
+  postedAt?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: string,
+      end?: string
+    }
+  },
+  expiredAt?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: string,
+      end?: string
+    }
+  },
+  created?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: string,
+      end?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  domain?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  name?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageable` | `object \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    sorted?: boolean | null,
+    unsorted?: boolean | null
+  } | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  empty?: boolean | null,
+  sorted?: boolean | null,
+  unsorted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  url?: string | null,
+  employment_type?: string | null,
+  seniority?: string | null,
+  industries?: string[] | null,
+  posted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### save
+
+`lists.save`
+
+Create a list or update an existing list by ID. A call can overwrite its values, so it requires approval. Lists are free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.lists.save({
+	type: 'company_id',
+	values: ['6a4082d5-5de3-4a26-bf30-5dac8cba42cd'],
+	mode: 'REPLACE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Existing list id to update. Omit to create a new list. |
+| `type` | `people_id \| company_id` | No | &lt;code&gt;people_id&lt;/code&gt; or &lt;code&gt;company_id&lt;/code&gt;. Required when creating. |
+| `values` | `string[]` | Yes | The IDs to store (person or company ids, matching &lt;code&gt;type&lt;/code&gt;). Max &lt;strong&gt;10,000&lt;/strong&gt; per list. |
+| `mode` | `APPEND \| REPLACE` | No | &lt;code&gt;APPEND&lt;/code&gt; (default) merges the values into the list; &lt;code&gt;REPLACE&lt;/code&gt; overwrites it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `values` | `string[] \| null` | No | — |
+| `created` | `number \| null` | No | Epoch milliseconds at creation time. |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+
+
+---
+
+## People
+
+### analyzePersonality
+
+`people.analyzePersonality`
+
+Get AI Ark’s personality profile for one LinkedIn profile URL. Costs four credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.people.analyzePersonality({ url: 'https://www.linkedin.com/in/john-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The person's full LinkedIn profile URL. Provide &lt;code&gt;id&lt;/code&gt; or &lt;code&gt;url&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+
+
+---
+
+### enrich
+
+`people.enrich`
+
+Find and verify an email for one person by AI Ark ID or LinkedIn URL. Costs one credit if an email is found.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.people.enrich({ url: 'https://www.linkedin.com/in/john-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The person's AI Ark &lt;code&gt;id&lt;/code&gt; (from People Search / Preview results). Provide &lt;code&gt;id&lt;/code&gt; or &lt;code&gt;url&lt;/code&gt;. |
+| `url` | `string` | No | The person's full LinkedIn profile URL. Provide &lt;code&gt;id&lt;/code&gt; or &lt;code&gt;url&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+
+
+---
+
+### enrichForClay
+
+`people.enrichForClay`
+
+Use the Clay response envelope to find one person by AI Ark ID or LinkedIn URL. The envelope carries null data when no person matches. A verified email costs one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.people.enrichForClay({ url: 'https://www.linkedin.com/in/john-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The person's AI Ark &lt;code&gt;id&lt;/code&gt; (from People Search / Preview results). Provide &lt;code&gt;id&lt;/code&gt; or &lt;code&gt;url&lt;/code&gt;. |
+| `url` | `string` | No | The person's full LinkedIn profile URL. Provide &lt;code&gt;id&lt;/code&gt; or &lt;code&gt;url&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### preview
+
+`people.preview`
+
+Preview a matching people page with the total count. Each page costs one credit regardless of results. Returned records do not include contact points.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.people.preview({ page: 0, size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object` | No | — |
+| `contact` | `object` | No | — |
+| `lists` | `object` | No | Reference up to &lt;strong&gt;10 lists per request&lt;/strong&gt; (&lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; counted together; each list holds up to &lt;strong&gt;10,000 items&lt;/strong&gt;) to &lt;strong&gt;include only&lt;/strong&gt; or &lt;strong&gt;exclude&lt;/strong&gt; the matching people. &lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; can be combined. |
+| `page` | `number` | Yes | **Required** on People Search and Company Search (default `0`). Zero-based page number. Use with `size` to paginate. The full result set is capped at 10,000 records per search — see the Lists pagination pattern above to go deeper. |
+| `size` | `number` | Yes | **Required** on People Search and Company Search. Results per page: max 100. Default **10** on People Search / Company Search, **25** on Preview. On Export People with Email, `size` is the total export size, up to 10,000. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  domain?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  url?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  name?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  phoneNumber?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  industries?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  productAndServices?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMedia?: {
+    any?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    },
+    all?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    }
+  },
+  type?: {
+    any?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    },
+    all?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    }
+  },
+  foundedYear?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  employeeSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  retailSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  revenue?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  language?: {
+    any?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    all?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  geoLocation?: {
+    position?: {
+      lat?: number,
+      lng?: number
+    },
+    radius?: number,
+    unit?: km | mi
+  },
+  keyword?: {
+    any?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    }
+  },
+  funding?: {
+    type?: (PRE_SEED | SEED | SERIES_A | SERIES_B | SERIES_C | SERIES_D | SERIES_E | SERIES_F | SERIES_G | SERIES_H | SERIES_I | SERIES_J | VENTURE_ROUND | ANGEL | PRIVATE_EQUITY | DEBT_FINANCING | CONVERTIBLE_NOTE | GRANT | CORPORATE_ROUND | EQUITY_CROWDFUNDING | PRODUCT_CROWDFUNDING | SECONDARY_MARKET | POST_IPO_EQUITY | POST_IPO_DEBT | POST_IPO_SECONDARY | NON_EQUITY_ASSISTANCE | INITIAL_COIN_OFFERING | UNDISCLOSED | SERIES_UNKNOWN | FUNDING_ROUND)[],
+    totalAmount?: {
+      start?: number,
+      end?: number
+    },
+    lastAmount?: {
+      start?: number,
+      end?: number
+    },
+    duration?: {
+      start?: string,
+      end?: string
+    }
+  },
+  metric?: {
+    employee?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number
+    }[],
+    growth?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number,
+      timeFrame?: ONE | SIX | THREE | TWELVE | TWENTY_FOUR
+    }[]
+  },
+  technology?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  technologies?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  naics?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  mail?: {
+    platform?: {
+      any?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      },
+      all?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      }
+    },
+    security?: {
+      any?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      },
+      all?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  fullName?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  company?: {
+    latest?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    },
+    current?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    },
+    previous?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    }
+  },
+  experience?: {
+    latest?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      }
+    },
+    current?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      },
+      duration?: {
+        currentCompany?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        },
+        currentJob?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        },
+        total?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        }
+      }
+    },
+    previous?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      }
+    }
+  },
+  seniority?: {
+    any?: {
+      include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+      exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+    },
+    all?: {
+      include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+      exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  departmentAndFunction?: {
+    any?: {
+      include?: (accounting | accounting_management | accounts_payable | accounts_receivable | bookkeeping | consolidation_accounting | cost_accounting | external_audit_and_assurance | financial_reporting | fixed_asset_accounting | general_ledger_and_close | other_accounting | payroll_accounting | revenue_accounting | tax_accounting | administrative | administrative_assistant | calendar_travel_coordination | data_entry_and_clerical | document_and_mail_services | executive_assistant | facility_administration | front_desk_reception | meeting_and_event_coordination | office_management | other_administrative | personal_assistance | records_management | virtual_assistant_remote_admin | agriculture_forestry_and_animal_care | agricultural_operations | crop_production | environmental_and_natural_resource_management | farming_and_ranching | fisheries_and_aquaculture | forestry_and_conservation | livestock_and_animal_care | other_agriculture_forestry_and_animal_care | arts_entertainment_and_performance | acting_and_performance | cultural_and_museum_programming | dance_and_choreography | directing_and_producing | film_and_screen_production | live_entertainment_production | music_and_singing | other_arts_entertainment_and_performance | talent_and_casting | theatre_and_stage_production | beauty_and_personal_care | barbering | cosmetology_general | esthetics_and_skin_care | hair_styling | makeup_artistry | massage_and_bodywork | nail_care | other_beauty_and_personal_care | salon_and_spa_management | business_development | bids_proposals_and_capture_management | channel_development | corporate_development | corporate_strategy | country_management | franchise_development | international_expansion | market_development | new_ventures_and_corporate_innovation | other_business_development | partnerships_and_alliances | strategic_business_development | community_and_social_services | advocacy_public_policy | case_management | child_family_services | community_health_services | community_outreach | counseling | crisis_intervention | family_caregiving | fundraising_development | grants_management | nonprofit_program_management | other_community_and_social_services | philanthropy_and_foundation_relations | rehabilitation_services | religious_spiritual_services | social_work | volunteer_coordination | consulting | financial_consulting | human_capital_consulting | implementation_consulting | it_consulting | management_consulting | marketing_and_sales_consulting | operations_consulting | other_consulting | risk_consulting | solutions_consulting | strategy_consulting | supply_chain_consulting | sustainability_esg_consulting | transformation_consulting | customer_success_and_support | call_center | customer_community_management | customer_education | customer_experience | customer_onboarding | customer_retention | customer_success | customer_success_operations | customer_support | customer_support_operations | implementation_services | other_customer_success_and_support | professional_services_and_customer_delivery | renewals_management | technical_support | design | brand_design | design_management | design_operations | fashion_and_apparel_design | fine_arts_illustration | floristry | graphic_design | industrial_design | interaction_design | interior_and_environmental_design | lighting_design | motion_design | other_design | photography_visual_storytelling | product_design | service_design | ui_ux | web_design | education | academic_affairs | admissions_enrollment | adult_and_continuing_education | alumni_development | assessment_and_accreditation | career_services | corporate_training_enablement | curriculum_development | early_childhood_education | education_policy | education_technology | higher_education_faculty | instructional_design | k12_instruction | library_services | online_learning_and_elearning | other_education | school_leadership_and_administration | special_education | student_affairs | tutoring_and_test_preparation | vocational_and_technical_education | energy_mining_and_utilities | energy_and_utilities_operations | grid_transmission_and_distribution_operations | mining_and_extractive_operations | oil_and_gas_operations | other_energy_mining_and_utilities | power_generation_operations | water_and_waste_operations | engineering_technical | aerospace_engineering | artificial_intelligence_machine_learning | bioengineering | business_intelligence | cad_and_drafting | chemical_engineering | civil_and_structural_engineering | data_engineering | data_science | devops | electrical_engineering | embedded_and_firmware_engineering | engineering_management | engineering_ops_sre | engineering_technician | environmental_engineering | geospatial_and_gis | hardware_engineering_electronics | industrial_engineering | manufacturing_and_process_engineering | marine_and_naval_engineering | materials_engineering | mechanical_engineering | mobile_development | other_engineering_technical | platform_engineering | robotics_and_automation | software_development | surveying_and_geomatics | systems_engineering | finance | asset_and_wealth_management | commercial_banking | corporate_finance | credit_and_lending | financial_planning_analysis | financial_risk_management | financial_strategy | financial_systems | fraud_and_financial_crime | insurance_actuarial_and_underwriting | internal_audit_control | investment_banking_and_capital_markets | investor_relations | mergers_acquisitions | other_finance | pricing_and_revenue_management | project_finance | real_estate_finance | securities_and_commodities_trading | tax_strategy_and_planning | treasury | general_management | executive_leadership_and_general_management | hospitality_food_and_guest_services | casino_and_gaming_operations | culinary_and_kitchen_operations | event_hospitality_and_catering | food_and_beverage_service | guest_services_and_concierge | hospitality_management | hospitality_revenue_management | hotel_and_lodging_operations | housekeeping_and_accommodation_services | other_hospitality_food_and_guest_services | restaurant_operations | travel_and_tourism_services | human_resources | compensation_benefits | diversity_equity_inclusion | employee_experience | employee_labor_relations | employee_wellbeing | employer_branding | global_mobility | hr_business_partner | hr_compliance | hr_generalist_and_administration | human_resource_information_system | leadership_development | learning_development | organizational_development | other_human_resources | people_analytics | people_operations | recruiting_talent_acquisition | succession_planning | talent_management | workforce_management | workforce_planning | information_technology | business_continuity_disaster_recovery | business_service_management_itsm | cloud_engineering | cybersecurity | cybersecurity_operations | data_center | data_governance | data_warehouse | database_administration | digital_transformation | emerging_technology_innovation | end_user_support | enterprise_applications_erp_crm | enterprise_architecture | identity_and_access_management | infrastructure | integration_and_middleware | it_asset_management | it_governance_risk_and_compliance | it_strategy | it_training | it_vendor_management | network_operations_center | networking | observability_and_monitoring | other_information_technology | retail_store_systems | solution_architecture | technology_operations | telecommunications | virtualization | legal | antitrust_and_competition | claims_and_disputes | commercial_transactions | compliance | contracts | corporate_and_securities_law | corporate_secretary | ediscovery | ethics_and_investigations | governance | immigration_law | intellectual_property_patent | judiciary_and_courts | labor_and_employment_law | legal_counsel | legal_operations | legal_support_and_paralegal | litigation | other_legal | privacy | regulatory_affairs | regulatory_law | manufacturing_and_production | food_and_beverage_production | industrial_production_management | manufacturing_and_plant_operations | materials_and_fabrication | other_manufacturing_and_production | process_and_machine_operations | production_and_assembly | marketing | account_based_marketing | advertising | affiliate_marketing | brand_management | community_marketing | content_marketing | conversion_rate_optimization | customer_marketing | demand_generation | digital_marketing | ecommerce_marketing | event_marketing | field_marketing | growth_marketing | influencer_creator_marketing | lead_generation | lifecycle_and_crm_marketing | marketing_analytics_insights | marketing_automation | marketing_communications | marketing_management | marketing_operations | other_marketing | paid_search_and_performance_marketing | partner_and_channel_marketing | product_marketing | search_engine_optimization | social_media_marketing | technical_marketing | media_and_communication | broadcast_production | content_strategy | copywriting | corporate_communications | creative_writing_authoring | crisis_communications | digital_content_production | editorial | foreign_affairs | government_affairs | internal_communications | journalism_reporting | media_relations | multimedia_audiovisual | other_media_and_communication | podcast_and_audio_production | public_affairs | public_relations | publishing | speechwriting | technical_writing | translation_localization | medical_health | anesthesiology | athletic_training | audiology | behavioral_and_mental_health | cardiology | chiropractics | clinical_systems | complementary_and_alternative_medicine | dentistry | dermatology | emergency_medicine | epidemiology | exercise_physiology | gastroenterology | health_information_management_and_medical_coding | health_promotion_and_clinical_wellness | healthcare_operations | home_health_and_long_term_care | infectious_disease | laboratory_and_diagnostics | medical_administration | medical_education_training | neurology | nursing | nutrition_dietetics | obstetrics_gynecology | occupational_health | occupational_therapy | oncology | ophthalmology | optometry | orthopedics | other_medical_health | pathology | patient_care_support | pediatrics | pharmacy | physical_therapy | physicians_and_general_medicine | primary_care_family_and_internal_medicine | psychiatry | psychology | public_health | radiology | respiratory_therapy | speech_language_pathology | sports_medicine | surgery | urology | veterinary_medicine | military_and_protective_services | corrections | customs_and_border_security | emergency_management | emergency_response | enlisted_operations | fire_and_rescue | intelligence_security | investigations | law_enforcement | loss_prevention | officer_command | other_military_and_protective_services | private_security | protective_intelligence | security_operations | operations | business_operations | event_management_production | field_operations | health_safety_and_environment | inventory_and_materials_management | operational_excellence_and_process_improvement | other_operations | service_delivery | shared_services | store_operations | supply_chain | product_management | general_product_management | growth_product_management | other_product_management | platform_product_management | product_analytics | product_development | product_discovery | product_operations | product_owner | product_portfolio_management | product_strategy | technical_product_management | program_and_project_management | change_management | construction_project_management | delivery_management | implementation_project_management | monitoring_evaluation_and_learning | other_program_and_project_management | pmo | portfolio_management | program_management | project_controls_and_planning | project_management | scrum_master_agile_coach | technical_program_management | transformation_program_management | public_administration_and_government | defense_policy | diplomacy_and_foreign_service | elected_office_and_legislative_affairs | government_program_administration | other_public_administration_and_government | public_administration_and_civil_service | public_finance_and_tax_administration | public_policy_and_policy_analysis | regulatory_and_inspection_services | urban_and_regional_planning | purchasing | category_management | contract_management | direct_materials_procurement | indirect_procurement | other_purchasing | procurement | procurement_analytics | purchasing_operations | spend_analysis | strategic_sourcing | supplier_relationship_management | vendor_management | quality_assurance | manufacturing_quality | other_quality_assurance | quality_audit | quality_control | quality_management | regulatory_quality | software_testing | supplier_quality | test_automation | test_engineering | validation | real_estate | acquisitions_and_dispositions | brokerage_and_real_estate_sales | commercial_real_estate | leasing | other_real_estate | property_management | real_estate_asset_management | real_estate_development | real_estate_investment | real_estate_operations | residential_real_estate | tenant_relations | valuation_and_appraisal | workplace_real_estate | research | academic_research | clinical_research | clinical_trials | competitive_intelligence | consumer_insights | economic_affairs | laboratory_research | market_research | medical_research | operations_research | other_research | policy_research | qualitative_research | quantitative_research | research_development | research_operations | scientific_research | social_and_behavioral_research | user_research | sales | account_executive_and_new_business_sales | account_management | channel_sales | commercial_operations | enterprise_sales | field_outside_sales | inside_sales | insurance_sales_and_brokerage | other_sales | partner_sales | retail_merchandising | retail_sales | revenue_operations | sales_compensation_and_planning | sales_development | sales_enablement | sales_engineering | sales_management | sales_operations | sales_training | strategic_and_key_accounts | territory_sales | skilled_trades_construction_and_maintenance | automotive_service_and_repair | building_and_grounds_services | construction_estimating | construction_operations | construction_trades | electrical_trades | facilities_management | field_service_technical | heavy_equipment_operation | installation_and_repair | maintenance_reliability_and_mro | mechanical_and_hvac_trades | other_skilled_trades_construction_and_maintenance | plumbing_and_pipefitting | sports_and_recreation | fitness_and_personal_training | other_sports_and_recreation | professional_athletes | recreation_and_leisure_services | sports_coaching | sports_management_and_operations | sports_officiating | sports_science_and_performance_coaching | transportation_and_logistics | cabin_crew_and_inflight_services | dispatch_and_transport_coordination | fleet_management | flight_operations_and_pilots | import_export_and_customs | logistics | maritime_and_deck_operations | order_management_and_fulfillment | other_transportation_and_logistics | road_and_rail_transport | transportation_operations | warehouse_operations | unknown)[],
+… 211 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  people_id?: {
+    include?: string[],
+    exclude?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | Preview records: real ids, masked last names, availability flags, full company data. |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | Total matches for these filters across the whole database — your market-size number. |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `trackId` | `string \| null \| null` | No | Always &lt;code&gt;null&lt;/code&gt; on Preview — run People Search to obtain a trackId for email finding. |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  profile?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    title?: string | null,
+    headline?: string | null
+  } | null,
+  company?: {
+    id?: string | null,
+    summary?: {
+      name?: string | null,
+      description?: string | null,
+      industry?: string | null,
+      founded_year?: number | null,
+      type?: string | null,
+      staff?: {
+        total?: number | null,
+        range?: {
+          start?: number | null,
+          end?: number | null
+        } | null
+      } | null
+    } | null,
+    financial?: {
+      revenue?: {
+        annual?: {
+          start?: number | null,
+          end?: number | null,
+          amount?: string | null
+        } | null,
+        quarter?: string | null
+      } | null
+    } | null,
+    location?: {
+      headquarter?: {
+        continent?: string | null,
+        country?: string | null,
+        state?: string | null,
+        city?: string | null,
+        street?: string | null,
+        postal_code?: string | null,
+        raw_address?: string | null,
+        position?: {
+          lng?: number | null,
+          lat?: number | null
+        } | null
+      } | null,
+      locations?: {
+        continent?: string | null,
+        country?: string | null,
+        state?: string | null,
+        city?: string | null,
+        street?: string | null,
+        postal_code?: string | null,
+        raw_address?: string | null,
+        position?: {
+          lng?: number | null,
+          lat?: number | null
+        } | null
+      }[] | null
+    } | null,
+    industries?: string[] | null,
+    keywords?: string[] | null,
+    languages?: string[] | null,
+    sic?: string[] | null,
+    naics?: string[] | null,
+    has_contact?: boolean | null,
+    has_retail?: boolean | null,
+    has_technologies?: boolean | null,
+    has_sub_organizations?: boolean | null
+  } | null,
+  location?: {
+    country?: string | null,
+    city?: string | null,
+    default?: string | null,
+    short?: string | null
+  } | null,
+  department?: {
+    departments?: string[] | null,
+    sub_departments?: string[] | null,
+    functions?: string[] | null,
+    seniority?: string | null
+  } | null,
+  position_groups?: {
+    company?: {
+      name?: string | null,
+      employees?: {
+        start?: number | null,
+        end?: string | null
+      } | null
+    } | null,
+    date?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    profile_positions?: {
+      location?: string | null
+    }[] | null
+  }[] | null,
+  has_mobile?: boolean | null,
+  has_treasury_media?: boolean | null,
+  has_languages?: boolean | null,
+  has_educations?: boolean | null,
+  has_patents?: boolean | null,
+  has_awards?: boolean | null,
+  has_certifications?: boolean | null,
+  has_organizations?: boolean | null,
+  has_projects?: boolean | null,
+  has_publications?: boolean | null,
+  has_courses?: boolean | null,
+  has_test_scores?: boolean | null,
+  has_volunteer_experiences?: boolean | null,
+  has_skills?: boolean | null,
+  has_member_badges?: boolean | null,
+  last_updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reverseLookup
+
+`people.reverseLookup`
+
+Find one person from an email address or a mobile number. Costs 0.5 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiark.api.people.reverseLookup({ search: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The email address or the mobile number (international format, e.g. &lt;code&gt;+14155550100&lt;/code&gt;) to look up — the only request field. Example: &lt;code&gt;bnorris@cnyric.org&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `industry` | `string \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  headline?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  linkedin?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`people.search`
+
+Search for people by contact or company filters. Costs 0.5 credits per returned person. Page with page and size. A track ID can submit one email job before it expires in six hours. The request accepts a maximum of 100 results per page, with at most 10,000 results reachable by paging.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.people.search({ page: 0, size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object` | No | — |
+| `contact` | `object` | No | — |
+| `lists` | `object` | No | Reference up to &lt;strong&gt;10 lists per request&lt;/strong&gt; (&lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; counted together; each list holds up to &lt;strong&gt;10,000 items&lt;/strong&gt;) to &lt;strong&gt;include only&lt;/strong&gt; or &lt;strong&gt;exclude&lt;/strong&gt; the matching people. &lt;code&gt;include&lt;/code&gt; and &lt;code&gt;exclude&lt;/code&gt; can be combined. |
+| `page` | `number` | Yes | **Required** on People Search and Company Search (default `0`). Zero-based page number. Use with `size` to paginate. The full result set is capped at 10,000 records per search — see the Lists pagination pattern above to go deeper. |
+| `size` | `number` | Yes | **Required** on People Search and Company Search. Results per page: max 100. Default **10** on People Search / Company Search, **25** on Preview. On Export People with Email, `size` is the total export size, up to 10,000. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  domain?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  url?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  name?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  phoneNumber?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  industries?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  productAndServices?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMedia?: {
+    any?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    },
+    all?: {
+      include?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[],
+      exclude?: (FACEBOOK | INSTAGRAM | TWITTER | LINKEDIN)[]
+    }
+  },
+  type?: {
+    any?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    },
+    all?: {
+      include?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[],
+      exclude?: (PRIVATELY_HELD | SELF_OWNED | SELF_EMPLOYED | PARTNERSHIP | PUBLIC_COMPANY | NON_PROFIT | EDUCATIONAL | GOVERNMENT_AGENCY)[]
+    }
+  },
+  foundedYear?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  employeeSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  retailSize?: {
+    type?: RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  revenue?: {
+    type?: ALL | NONE | RANGE,
+    range?: {
+      start?: number,
+      end?: number
+    }[]
+  },
+  language?: {
+    any?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    all?: {
+      include?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[],
+      exclude?: (english | spanish | french | portuguese | german | dutch | italian | chinese | turkish | polish | russian | swedish | arabic | indonesian | danish | czech | norwegian | japanese | korean | romanian | ukrainian | thai | hindi | malay | tagalog | vietnamese | finnish | persian | greek | hungarian | bengali | marathi | telugu | panjabi | serbian | slovak | croatian | lithuanian | latvian | albanian | icelandic | armenian | bosnian | tamil | javanese | malayalam | kannada | burmese)[]
+    },
+    range?: {
+      start?: number,
+      end?: number
+    }
+  },
+  geoLocation?: {
+    position?: {
+      lat?: number,
+      lng?: number
+    },
+    radius?: number,
+    unit?: km | mi
+  },
+  keyword?: {
+    any?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      },
+      exclude?: {
+        sources?: {
+          mode?: SMART | WORD | STRICT,
+          source?: NAME | KEYWORD | SEO | DESCRIPTION | INDUSTRY
+        }[],
+        content?: string[]
+      }
+    }
+  },
+  funding?: {
+    type?: (PRE_SEED | SEED | SERIES_A | SERIES_B | SERIES_C | SERIES_D | SERIES_E | SERIES_F | SERIES_G | SERIES_H | SERIES_I | SERIES_J | VENTURE_ROUND | ANGEL | PRIVATE_EQUITY | DEBT_FINANCING | CONVERTIBLE_NOTE | GRANT | CORPORATE_ROUND | EQUITY_CROWDFUNDING | PRODUCT_CROWDFUNDING | SECONDARY_MARKET | POST_IPO_EQUITY | POST_IPO_DEBT | POST_IPO_SECONDARY | NON_EQUITY_ASSISTANCE | INITIAL_COIN_OFFERING | UNDISCLOSED | SERIES_UNKNOWN | FUNDING_ROUND)[],
+    totalAmount?: {
+      start?: number,
+      end?: number
+    },
+    lastAmount?: {
+      start?: number,
+      end?: number
+    },
+    duration?: {
+      start?: string,
+      end?: string
+    }
+  },
+  metric?: {
+    employee?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number
+    }[],
+    growth?: {
+      function?: (program_and_project_management | education | purchasing | accounting | sales | research | operations | customer_success_and_support | legal | product_management | media_and_communication | real_estate | quality_assurance | consulting | arts_and_design | healthcare_services | entrepreneurship | engineering | community_and_social_services | marketing | information_technology | business_development | administrative | military_and_protective_services | finance | human_resources | support)[],
+      start?: number,
+      end?: number,
+      timeFrame?: ONE | SIX | THREE | TWELVE | TWENTY_FOUR
+    }[]
+  },
+  technology?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  technologies?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  naics?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  mail?: {
+    platform?: {
+      any?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      },
+      all?: {
+        include?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[],
+        exclude?: (263 | microsoft | google | self_hosted | other | ionos | hostinger | godaddy | zoho | strato | ovh | siteground | allinkl | opensrs | cloudflare | namecheap | locaweb | onecom | tencent | titan | 20i | rackspace | alibaba | netease | jimdo | uolhost | 123reg | infomaniak | gandi | network_solutions | mailgun | domainfactory | register_it | dogado | hetzner | amazon | yandex | proton | yahoo | mittwald | kinghost | united_domains | telekom | mijndomein | combell | hostpoint | transip | icloud | namesco | fastmail | aruba | intermedia | aplus | mailhostbox | web_com | lolipop | hostnet | domeneshop | amen | improvmx | loopia | webnode | mxroute | dreamhost | simply | jouwweb | dondominio | skymail | ocn | nominalia | openxchange | lark | forwardemail | seeweb | lcn | goneo | sakura | krystal | zenbox | rediffmail | home_pl | umbler | cpi | nazwa | namebright | wordpress | kagoya | mailbox | wedos | mailru | seznam | naver | xserver)[]
+      }
+    },
+    security?: {
+      any?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      },
+      all?: {
+        include?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[],
+        exclude?: (proofpoint | mimecast | other | barracuda | hornetsecurity | mailchannels | spamexperts | appriver | trendmicro | cisco | sophos | mailinblack | spamtitan | vipre | spamhero | mesh | mailprotector | datev | cloudflare | symantec | fortimail | vade | mailguard | topsec | securence | libraesva | forcepoint | nospamproxy | retarus | heimdal | trellix | altospam | mailroute | seppmail | gosecure)[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  fullName?: {
+    any?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    },
+    all?: {
+      include?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      },
+      exclude?: {
+        mode?: SMART | WORD | STRICT,
+        content?: string[]
+      }
+    }
+  },
+  socialMediaLink?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  company?: {
+    latest?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    },
+    current?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    },
+    previous?: {
+      any?: {
+        include?: string[],
+        exclude?: string[]
+      },
+      all?: {
+        include?: string[],
+        exclude?: string[]
+      }
+    }
+  },
+  experience?: {
+    latest?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      }
+    },
+    current?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      },
+      duration?: {
+        currentCompany?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        },
+        currentJob?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        },
+        total?: {
+          min?: {
+            year?: number,
+            month?: number
+          },
+          max?: {
+            year?: number,
+            month?: number
+          }
+        }
+      }
+    },
+    previous?: {
+      title?: {
+        any?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        },
+        all?: {
+          include?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          },
+          exclude?: {
+            mode?: SMART | WORD | STRICT,
+            content?: string[]
+          }
+        }
+      }
+    }
+  },
+  seniority?: {
+    any?: {
+      include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+      exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+    },
+    all?: {
+      include?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[],
+      exclude?: (founder | owner | partner | c_suite | vp | director | head | manager | senior | mid_level | entry | intern)[]
+    }
+  },
+  location?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  linkedin?: {
+    any?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    all?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  departmentAndFunction?: {
+    any?: {
+      include?: (accounting | accounting_management | accounts_payable | accounts_receivable | bookkeeping | consolidation_accounting | cost_accounting | external_audit_and_assurance | financial_reporting | fixed_asset_accounting | general_ledger_and_close | other_accounting | payroll_accounting | revenue_accounting | tax_accounting | administrative | administrative_assistant | calendar_travel_coordination | data_entry_and_clerical | document_and_mail_services | executive_assistant | facility_administration | front_desk_reception | meeting_and_event_coordination | office_management | other_administrative | personal_assistance | records_management | virtual_assistant_remote_admin | agriculture_forestry_and_animal_care | agricultural_operations | crop_production | environmental_and_natural_resource_management | farming_and_ranching | fisheries_and_aquaculture | forestry_and_conservation | livestock_and_animal_care | other_agriculture_forestry_and_animal_care | arts_entertainment_and_performance | acting_and_performance | cultural_and_museum_programming | dance_and_choreography | directing_and_producing | film_and_screen_production | live_entertainment_production | music_and_singing | other_arts_entertainment_and_performance | talent_and_casting | theatre_and_stage_production | beauty_and_personal_care | barbering | cosmetology_general | esthetics_and_skin_care | hair_styling | makeup_artistry | massage_and_bodywork | nail_care | other_beauty_and_personal_care | salon_and_spa_management | business_development | bids_proposals_and_capture_management | channel_development | corporate_development | corporate_strategy | country_management | franchise_development | international_expansion | market_development | new_ventures_and_corporate_innovation | other_business_development | partnerships_and_alliances | strategic_business_development | community_and_social_services | advocacy_public_policy | case_management | child_family_services | community_health_services | community_outreach | counseling | crisis_intervention | family_caregiving | fundraising_development | grants_management | nonprofit_program_management | other_community_and_social_services | philanthropy_and_foundation_relations | rehabilitation_services | religious_spiritual_services | social_work | volunteer_coordination | consulting | financial_consulting | human_capital_consulting | implementation_consulting | it_consulting | management_consulting | marketing_and_sales_consulting | operations_consulting | other_consulting | risk_consulting | solutions_consulting | strategy_consulting | supply_chain_consulting | sustainability_esg_consulting | transformation_consulting | customer_success_and_support | call_center | customer_community_management | customer_education | customer_experience | customer_onboarding | customer_retention | customer_success | customer_success_operations | customer_support | customer_support_operations | implementation_services | other_customer_success_and_support | professional_services_and_customer_delivery | renewals_management | technical_support | design | brand_design | design_management | design_operations | fashion_and_apparel_design | fine_arts_illustration | floristry | graphic_design | industrial_design | interaction_design | interior_and_environmental_design | lighting_design | motion_design | other_design | photography_visual_storytelling | product_design | service_design | ui_ux | web_design | education | academic_affairs | admissions_enrollment | adult_and_continuing_education | alumni_development | assessment_and_accreditation | career_services | corporate_training_enablement | curriculum_development | early_childhood_education | education_policy | education_technology | higher_education_faculty | instructional_design | k12_instruction | library_services | online_learning_and_elearning | other_education | school_leadership_and_administration | special_education | student_affairs | tutoring_and_test_preparation | vocational_and_technical_education | energy_mining_and_utilities | energy_and_utilities_operations | grid_transmission_and_distribution_operations | mining_and_extractive_operations | oil_and_gas_operations | other_energy_mining_and_utilities | power_generation_operations | water_and_waste_operations | engineering_technical | aerospace_engineering | artificial_intelligence_machine_learning | bioengineering | business_intelligence | cad_and_drafting | chemical_engineering | civil_and_structural_engineering | data_engineering | data_science | devops | electrical_engineering | embedded_and_firmware_engineering | engineering_management | engineering_ops_sre | engineering_technician | environmental_engineering | geospatial_and_gis | hardware_engineering_electronics | industrial_engineering | manufacturing_and_process_engineering | marine_and_naval_engineering | materials_engineering | mechanical_engineering | mobile_development | other_engineering_technical | platform_engineering | robotics_and_automation | software_development | surveying_and_geomatics | systems_engineering | finance | asset_and_wealth_management | commercial_banking | corporate_finance | credit_and_lending | financial_planning_analysis | financial_risk_management | financial_strategy | financial_systems | fraud_and_financial_crime | insurance_actuarial_and_underwriting | internal_audit_control | investment_banking_and_capital_markets | investor_relations | mergers_acquisitions | other_finance | pricing_and_revenue_management | project_finance | real_estate_finance | securities_and_commodities_trading | tax_strategy_and_planning | treasury | general_management | executive_leadership_and_general_management | hospitality_food_and_guest_services | casino_and_gaming_operations | culinary_and_kitchen_operations | event_hospitality_and_catering | food_and_beverage_service | guest_services_and_concierge | hospitality_management | hospitality_revenue_management | hotel_and_lodging_operations | housekeeping_and_accommodation_services | other_hospitality_food_and_guest_services | restaurant_operations | travel_and_tourism_services | human_resources | compensation_benefits | diversity_equity_inclusion | employee_experience | employee_labor_relations | employee_wellbeing | employer_branding | global_mobility | hr_business_partner | hr_compliance | hr_generalist_and_administration | human_resource_information_system | leadership_development | learning_development | organizational_development | other_human_resources | people_analytics | people_operations | recruiting_talent_acquisition | succession_planning | talent_management | workforce_management | workforce_planning | information_technology | business_continuity_disaster_recovery | business_service_management_itsm | cloud_engineering | cybersecurity | cybersecurity_operations | data_center | data_governance | data_warehouse | database_administration | digital_transformation | emerging_technology_innovation | end_user_support | enterprise_applications_erp_crm | enterprise_architecture | identity_and_access_management | infrastructure | integration_and_middleware | it_asset_management | it_governance_risk_and_compliance | it_strategy | it_training | it_vendor_management | network_operations_center | networking | observability_and_monitoring | other_information_technology | retail_store_systems | solution_architecture | technology_operations | telecommunications | virtualization | legal | antitrust_and_competition | claims_and_disputes | commercial_transactions | compliance | contracts | corporate_and_securities_law | corporate_secretary | ediscovery | ethics_and_investigations | governance | immigration_law | intellectual_property_patent | judiciary_and_courts | labor_and_employment_law | legal_counsel | legal_operations | legal_support_and_paralegal | litigation | other_legal | privacy | regulatory_affairs | regulatory_law | manufacturing_and_production | food_and_beverage_production | industrial_production_management | manufacturing_and_plant_operations | materials_and_fabrication | other_manufacturing_and_production | process_and_machine_operations | production_and_assembly | marketing | account_based_marketing | advertising | affiliate_marketing | brand_management | community_marketing | content_marketing | conversion_rate_optimization | customer_marketing | demand_generation | digital_marketing | ecommerce_marketing | event_marketing | field_marketing | growth_marketing | influencer_creator_marketing | lead_generation | lifecycle_and_crm_marketing | marketing_analytics_insights | marketing_automation | marketing_communications | marketing_management | marketing_operations | other_marketing | paid_search_and_performance_marketing | partner_and_channel_marketing | product_marketing | search_engine_optimization | social_media_marketing | technical_marketing | media_and_communication | broadcast_production | content_strategy | copywriting | corporate_communications | creative_writing_authoring | crisis_communications | digital_content_production | editorial | foreign_affairs | government_affairs | internal_communications | journalism_reporting | media_relations | multimedia_audiovisual | other_media_and_communication | podcast_and_audio_production | public_affairs | public_relations | publishing | speechwriting | technical_writing | translation_localization | medical_health | anesthesiology | athletic_training | audiology | behavioral_and_mental_health | cardiology | chiropractics | clinical_systems | complementary_and_alternative_medicine | dentistry | dermatology | emergency_medicine | epidemiology | exercise_physiology | gastroenterology | health_information_management_and_medical_coding | health_promotion_and_clinical_wellness | healthcare_operations | home_health_and_long_term_care | infectious_disease | laboratory_and_diagnostics | medical_administration | medical_education_training | neurology | nursing | nutrition_dietetics | obstetrics_gynecology | occupational_health | occupational_therapy | oncology | ophthalmology | optometry | orthopedics | other_medical_health | pathology | patient_care_support | pediatrics | pharmacy | physical_therapy | physicians_and_general_medicine | primary_care_family_and_internal_medicine | psychiatry | psychology | public_health | radiology | respiratory_therapy | speech_language_pathology | sports_medicine | surgery | urology | veterinary_medicine | military_and_protective_services | corrections | customs_and_border_security | emergency_management | emergency_response | enlisted_operations | fire_and_rescue | intelligence_security | investigations | law_enforcement | loss_prevention | officer_command | other_military_and_protective_services | private_security | protective_intelligence | security_operations | operations | business_operations | event_management_production | field_operations | health_safety_and_environment | inventory_and_materials_management | operational_excellence_and_process_improvement | other_operations | service_delivery | shared_services | store_operations | supply_chain | product_management | general_product_management | growth_product_management | other_product_management | platform_product_management | product_analytics | product_development | product_discovery | product_operations | product_owner | product_portfolio_management | product_strategy | technical_product_management | program_and_project_management | change_management | construction_project_management | delivery_management | implementation_project_management | monitoring_evaluation_and_learning | other_program_and_project_management | pmo | portfolio_management | program_management | project_controls_and_planning | project_management | scrum_master_agile_coach | technical_program_management | transformation_program_management | public_administration_and_government | defense_policy | diplomacy_and_foreign_service | elected_office_and_legislative_affairs | government_program_administration | other_public_administration_and_government | public_administration_and_civil_service | public_finance_and_tax_administration | public_policy_and_policy_analysis | regulatory_and_inspection_services | urban_and_regional_planning | purchasing | category_management | contract_management | direct_materials_procurement | indirect_procurement | other_purchasing | procurement | procurement_analytics | purchasing_operations | spend_analysis | strategic_sourcing | supplier_relationship_management | vendor_management | quality_assurance | manufacturing_quality | other_quality_assurance | quality_audit | quality_control | quality_management | regulatory_quality | software_testing | supplier_quality | test_automation | test_engineering | validation | real_estate | acquisitions_and_dispositions | brokerage_and_real_estate_sales | commercial_real_estate | leasing | other_real_estate | property_management | real_estate_asset_management | real_estate_development | real_estate_investment | real_estate_operations | residential_real_estate | tenant_relations | valuation_and_appraisal | workplace_real_estate | research | academic_research | clinical_research | clinical_trials | competitive_intelligence | consumer_insights | economic_affairs | laboratory_research | market_research | medical_research | operations_research | other_research | policy_research | qualitative_research | quantitative_research | research_development | research_operations | scientific_research | social_and_behavioral_research | user_research | sales | account_executive_and_new_business_sales | account_management | channel_sales | commercial_operations | enterprise_sales | field_outside_sales | inside_sales | insurance_sales_and_brokerage | other_sales | partner_sales | retail_merchandising | retail_sales | revenue_operations | sales_compensation_and_planning | sales_development | sales_enablement | sales_engineering | sales_management | sales_operations | sales_training | strategic_and_key_accounts | territory_sales | skilled_trades_construction_and_maintenance | automotive_service_and_repair | building_and_grounds_services | construction_estimating | construction_operations | construction_trades | electrical_trades | facilities_management | field_service_technical | heavy_equipment_operation | installation_and_repair | maintenance_reliability_and_mro | mechanical_and_hvac_trades | other_skilled_trades_construction_and_maintenance | plumbing_and_pipefitting | sports_and_recreation | fitness_and_personal_training | other_sports_and_recreation | professional_athletes | recreation_and_leisure_services | sports_coaching | sports_management_and_operations | sports_officiating | sports_science_and_performance_coaching | transportation_and_logistics | cabin_crew_and_inflight_services | dispatch_and_transport_coordination | fleet_management | flight_operations_and_pilots | import_export_and_customs | logistics | maritime_and_deck_operations | order_management_and_fulfillment | other_transportation_and_logistics | road_and_rail_transport | transportation_operations | warehouse_operations | unknown)[],
+… 211 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  people_id?: {
+    include?: string[],
+    exclude?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageable` | `object \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+| `trackId` | `string \| null` | No | The search identifier for subsequent email finder requests. |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageable full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    sorted?: boolean | null,
+    unsorted?: boolean | null
+  } | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  empty?: boolean | null,
+  sorted?: boolean | null,
+  unsorted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  profile?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    headline?: string | null,
+    title?: string | null
+  } | null,
+  link?: {
+    linkedin?: string | null
+  } | null,
+  industry?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phones
+
+### find
+
+`phones.find`
+
+Find mobile numbers from a LinkedIn URL or a company domain and full name. Each number found costs five credits. A miss is free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.phones.find({ domain: 'stripe.com', name: 'Patrick Collison' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin` | `string` | No | The person's full LinkedIn profile URL. Alternative to &lt;code&gt;domain&lt;/code&gt; + &lt;code&gt;name&lt;/code&gt;. |
+| `domain` | `string` | No | Company domain name. Must be provided together with name. |
+| `name` | `string` | No | The person's full name — use together with &lt;code&gt;domain&lt;/code&gt; when no LinkedIn URL is available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+| `id` | `string \| null` | No | — |
+| `linkedin` | `string \| null` | No | — |
+| `data` | `string[][] \| null` | No | — |
+
+
+
+---
+
+### findForClay
+
+`phones.findForClay`
+
+Find mobile numbers with the Clay response envelope. Each number found costs five credits. No match returns a successful HTTP response with null data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiark.api.phones.findForClay({ domain: 'stripe.com', name: 'Patrick Collison' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin` | `string` | No | The person's full LinkedIn profile URL. Alternative to &lt;code&gt;domain&lt;/code&gt; + &lt;code&gt;name&lt;/code&gt;. |
+| `domain` | `string` | No | Company domain name. Must be provided together with name. |
+| `name` | `string` | No | The person's full name — use together with &lt;code&gt;domain&lt;/code&gt; when no LinkedIn URL is available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | Credits charged, when AI Ark supplies the X-Credit header. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
