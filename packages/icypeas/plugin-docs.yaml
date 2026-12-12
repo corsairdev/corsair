@@ -9,6 +9,10 @@ overviewNote: |
   Store an API key on every named tenant account. The SDK key and baseUrl options apply to the default tenant.
 
   Use the Icypeas API key as-is. Single lookups and synchronous batches may consume credits. Webhooks use the API secret and the configured callback path.
+
+  With `authType: 'managed_pricing'`, lookups run on Corsair's Icypeas key and are billed in Corsair credits. Do not pass `key` or `baseUrl` with managed pricing. A lookup that finds nothing is not charged. Email searches and verifications start a search: read it with `results.list` and the `item._id` it returned (only your own searches can be read). Corsair's account refuses the calls that would show its own account or other callers' searches (`account.getSubscription`, `bulkJobs.*`, `results.list` without an `id`), the 50-row batch routes (`phones.searchMany`, `emails.reverseLookupMany`, `scrapes.lookupMany`, `urls.findMany`; send one lookup per call), and a lead-database `pagination.size` above 50 (left out, it is 50). Incoming webhooks can't be verified on Corsair's account, so they are turned off there.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. Both hold the people looked up: names, email addresses, phone numbers and profile URLs. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result. For an email search or verification, the saved record is the call that started it (the search id); the finished result read later with `results.list` is not saved.
 examples:
   read:
     path: account.getSubscription

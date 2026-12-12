@@ -11,6 +11,10 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	icypeasEndpointMeta as generatedEndpointMeta,
@@ -32,7 +36,11 @@ import {
 } from './webhooks';
 
 export type IcypeasPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: the tenant's own Icypeas key. `managed_pricing`: Corsair's
+	 * Icypeas account, billed in Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** API key from the Icypeas API page, without a prefix. */
 	key?: string;
 	/**
@@ -91,6 +99,10 @@ const icypeasEndpointMeta =
 
 const defaultAuthType = 'api_key' as const;
 
+// Short-lived keys Hub mints for Corsair's own Icypeas account, one per
+// metered operation, cached until they expire.
+const icypeasManagedPricingCache = createManagedPricingCredentialCache();
+
 export type BaseIcypeasPlugin<T extends IcypeasPluginOptions> = CorsairPlugin<
 	'icypeas',
 	typeof IcypeasSchema,
@@ -114,6 +126,17 @@ export function icypeas<const T extends IcypeasPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder: an explicit key would be dropped silently, and a
+	// baseUrl would send Corsair's key to a server the caller chose.
+	if (
+		options.authType === 'managed_pricing' &&
+		(options.key || options.baseUrl)
+	) {
+		throw new Error(
+			"icypeas: `key` and `baseUrl` can't be used with authType 'managed_pricing', which runs on Corsair's Icypeas key at Icypeas's own API. Drop them, or use authType 'api_key' to call Icypeas with your own key.",
+		);
+	}
 	return {
 		id: 'icypeas',
 		schema: IcypeasSchema,
@@ -144,6 +167,20 @@ export function icypeas<const T extends IcypeasPluginOptions>(
 		keyBuilder: async (ctx: IcypeasKeyBuilderContext, source) => {
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+			// Icypeas signs webhooks with the account's API secret. On managed
+			// pricing that is Corsair's account, whose secret no tenant holds,
+			// so incoming webhooks can't be verified and are refused; results
+			// are read with results.list instead.
+			if (ctx.authType === 'managed_pricing') {
+				if (source === 'webhook') {
+					throw new AuthMissingError('icypeas', 'webhook_signature');
+				}
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'icypeas',
+					cache: icypeasManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 			if (source === 'webhook') {
 				const [secret, path] = await Promise.all([
 					local?.webhookSecret ??
