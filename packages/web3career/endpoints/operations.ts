@@ -89,7 +89,10 @@ export function createWeb3CareerOperation<Id extends Web3CareerOperationId>(
 				throw new Error('Web3 Career returned an invalid RSS feed');
 			const safe = raw
 				.replaceAll(token, '[REDACTED]')
-				.replaceAll(encodeURIComponent(token.toWellFormed()), '[REDACTED]');
+				.replaceAll(
+					encodeURIComponent(token.replace(/\p{Surrogate}/gu, '\uFFFD')),
+					'[REDACTED]',
+				);
 			data = {
 				text: safe,
 				contentType:
@@ -112,7 +115,9 @@ export function createWeb3CareerOperation<Id extends Web3CareerOperationId>(
 					if (typeof applyUrl === 'string') {
 						if (
 							applyUrl.includes(token) ||
-							applyUrl.includes(encodeURIComponent(token.toWellFormed()))
+							applyUrl.includes(
+								encodeURIComponent(token.replace(/\p{Surrogate}/gu, '\uFFFD')),
+							)
 						)
 							throw new Error('Web3 Career returned an unsafe attribution URL');
 						// The provider requires preserving this exact URL for attribution.
