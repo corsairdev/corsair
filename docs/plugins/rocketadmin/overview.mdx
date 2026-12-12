@@ -1,0 +1,122 @@
+---
+title: "Rocketadmin plugin"
+sidebarTitle: "Overview"
+description: "List database connections and tables, inspect columns, and manage table rows through Rocketadmin."
+---
+
+Use **Rocketadmin** through Corsair: one client, typed API calls.
+
+Create an API key in your Rocketadmin profile. For self-hosted installations, use the dashboard's HTTPS URL as the account's `base_url`, including a deployment path prefix if present. Set `baseUrl` for a default tenant configured in code. Store a `master_password` for a connection protected by client-side encryption.
+Table writes can trigger actions configured in Rocketadmin. Find the primary columns with `tables.getStructure` before updating or deleting rows.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/rocketadmin better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/rocketadmin better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/rocketadmin better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/rocketadmin better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { rocketadmin } from '@corsair-dev/rocketadmin';
+
+export const corsair = createCorsair({
+	plugins: [
+		rocketadmin(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `rocketadmin({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'rocketadmin',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List my Rocketadmin connections**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rocketadmin.api.connections.list({});
+```
+
+
+**Insert an inventory row**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rocketadmin.api.rows.create({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	values: { quantity: 9, region: 'us' },
+});
+```
+
+
+See the full list on the [API](/plugins/rocketadmin/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/rocketadmin/api">
+    Every `rocketadmin.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,39 @@
+displayName: Rocketadmin
+description: List database connections and tables, inspect columns, and manage table rows through Rocketadmin.
+category: databases
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key in your Rocketadmin profile. For self-hosted installations, use the dashboard's HTTPS URL as the account's `base_url`, including a deployment path prefix if present. Set `baseUrl` for a default tenant configured in code. Store a `master_password` for a connection protected by client-side encryption.
+  Table writes can trigger actions configured in Rocketadmin. Find the primary columns with `tables.getStructure` before updating or deleting rows.
+examples:
+  read:
+    path: connections.list
+    title: List my Rocketadmin connections
+    args: {}
+  write:
+    path: rows.create
+    title: Insert an inventory row
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "values": {"quantity": 9, "region": "us"}}
+apiExamples:
+  connections.list:
+    args: {}
+  tables.list:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66"}
+  tables.getStructure:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "fresh": true}
+  rows.list:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "page": 1, "perPage": 20, "filters": {"quantity": {"gt": 8, "lt": 30}}}
+  rows.get:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "primaryKey": {"id": 27, "region": "us"}}
+  rows.create:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "values": {"quantity": 9, "region": "us"}}
+  rows.update:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "primaryKey": {"id": 27, "region": "us"}, "values": {"quantity": 12}}
+  rows.updateMany:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "primaryKeys": [{"id": 27, "region": "us"}, {"id": 28, "region": "ca"}], "newValues": {"quantity": 9}}
+  rows.delete:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "primaryKey": {"id": 27, "region": "us"}}
+  rows.deleteMany:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "primaryKeys": [{"id": 27, "region": "us"}, {"id": 28, "region": "ca"}]}
+  rows.importCsv:
+    args: {"connectionId": "9f243e69-ea47-4dc5-ad70-98a426bdeb66", "tableName": "inventory", "file": {"base64": "aWQscXVhbnRpdHkKMjcsOQo=", "filename": "inventory.csv"}}

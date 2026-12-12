@@ -1,0 +1,663 @@
+---
+title: "Rocketadmin API reference"
+sidebarTitle: "API"
+description: "API reference for the Rocketadmin plugin in Corsair: every `rocketadmin.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Connections
+
+### list
+
+`connections.list`
+
+List database connections visible to the API key holder. Returns connection metadata and access levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketadmin.api.connections.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connections: {
+    connection: {
+      id: string,
+      title?: string | null,
+      type?: string | null,
+      database?: string | null,
+      schema?: string | null,
+      isTestConnection?: boolean,
+      isFrozen?: boolean,
+      masterEncryption?: boolean
+    },
+    accessLevel?: string
+  }[],
+  connectionsCount?: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rows
+
+### create
+
+`rows.create`
+
+Insert a row from a map of column values. Inserts can fire table actions configured by the connection owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketadmin.api.rows.create({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	values: { quantity: 9, region: 'us' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `values` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object \| boolean`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  row: Record<string, JsonValue>,
+  primaryColumns?: {
+    column_name: string
+  }[] | null,
+  structure?: {
+    column_name: string,
+    data_type?: string,
+    auto_increment?: boolean,
+    allow_null?: boolean,
+    isExcluded?: boolean,
+    character_maximum_length?: number | null
+  }[] | null
+} | boolean | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`rows.delete`
+
+Delete a row identified by its full primary key. Deletion can fire table actions and cannot be undone in Rocketadmin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketadmin.api.rows.delete({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	primaryKey: { id: 27, region: 'us' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `_uncached` | `boolean` | No | — |
+| `primaryKey` | `Record<string, string \| number \| boolean>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  row: Record<string, JsonValue>,
+  primaryColumns?: {
+    column_name: string
+  }[] | null,
+  structure?: {
+    column_name: string,
+    data_type?: string,
+    auto_increment?: boolean,
+    allow_null?: boolean,
+    isExcluded?: boolean,
+    character_maximum_length?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteMany
+
+`rows.deleteMany`
+
+Permanently delete rows by explicit primary keys. Each composite key must include every primary-key column.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketadmin.api.rows.deleteMany({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	primaryKeys: [{ id: 27, region: 'us' }, { id: 28, region: 'ca' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `primaryKeys` | `Record<string, string \| number \| boolean>[]` | Yes | — |
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`rows.get`
+
+Fetch a row by its primary key. Supply all primary-key columns for a composite key.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketadmin.api.rows.get({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	primaryKey: { id: 27, region: 'us' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `_uncached` | `boolean` | No | — |
+| `primaryKey` | `Record<string, string \| number \| boolean>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  row: Record<string, JsonValue>,
+  primaryColumns?: {
+    column_name: string
+  }[] | null,
+  structure?: {
+    column_name: string,
+    data_type?: string,
+    auto_increment?: boolean,
+    allow_null?: boolean,
+    isExcluded?: boolean,
+    character_maximum_length?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### importCsv
+
+`rows.importCsv`
+
+Import CSV records into a table. Imported records can trigger table actions and may contain customer data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketadmin.api.rows.importCsv({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	file: { base64: 'aWQscXVhbnRpdHkKMjcsOQo=', filename: 'inventory.csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`rows.list`
+
+Read table rows with pagination, search, sorting, and optional column filters. Send page and perPage together. Look at pagination.lastPage to check for another page.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketadmin.api.rows.list({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	page: 1,
+	perPage: 20,
+	filters: {
+		quantity: { gt: 8, lt: 30 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `_uncached` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sort_by` | `string` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+Record<string, {
+  startswith?: string,
+  endswith?: string,
+  contains?: string,
+  icontains?: string,
+  gt?: string | number | boolean,
+  lt?: string | number | boolean,
+  gte?: string | number | boolean,
+  lte?: string | number | boolean,
+  eq?: string | number | boolean | null,
+  empty?: boolean,
+  in?: (string | number | boolean)[],
+  between?: [
+    string | number | boolean,
+    string | number | boolean
+  ]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rows: Record<string, JsonValue>[],
+  primaryColumns?: {
+    column_name: string
+  }[] | null,
+  structure?: {
+    column_name: string,
+    data_type?: string,
+    auto_increment?: boolean,
+    allow_null?: boolean,
+    isExcluded?: boolean,
+    character_maximum_length?: number | null
+  }[] | null,
+  pagination?: {
+    total: number,
+    lastPage: number,
+    perPage: number,
+    currentPage: number
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`rows.update`
+
+Set column values on one row identified by its full primary key. An update can trigger configured table actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketadmin.api.rows.update({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	primaryKey: { id: 27, region: 'us' },
+	values: { quantity: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `_uncached` | `boolean` | No | — |
+| `primaryKey` | `Record<string, string \| number \| boolean>` | Yes | — |
+| `values` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  row: Record<string, JsonValue>,
+  primaryColumns?: {
+    column_name: string
+  }[] | null,
+  structure?: {
+    column_name: string,
+    data_type?: string,
+    auto_increment?: boolean,
+    allow_null?: boolean,
+    isExcluded?: boolean,
+    character_maximum_length?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateMany
+
+`rows.updateMany`
+
+Set the same column values on rows selected by explicit primary keys. Updates can fire configured table actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketadmin.api.rows.updateMany({
+	connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66',
+	tableName: 'inventory',
+	primaryKeys: [{ id: 27, region: 'us' }, { id: 28, region: 'ca' }],
+	newValues: { quantity: 9 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `primaryKeys` | `Record<string, string \| number \| boolean>[]` | Yes | — |
+| `newValues` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tables
+
+### getStructure
+
+`tables.getStructure`
+
+Read column definitions and primary columns for a table. Set fresh to true to fetch directly from the database.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketadmin.api.tables.getStructure({ connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66', tableName: 'inventory', fresh: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `fresh` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  structure: {
+    column_name: string,
+    data_type?: string,
+    auto_increment?: boolean,
+    allow_null?: boolean,
+    isExcluded?: boolean,
+    character_maximum_length?: number | null
+  }[],
+  primaryColumns?: {
+    column_name: string
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tables.list`
+
+List tables and their categories for a Rocketadmin connection. Set hidden to true to include hidden tables when permissions allow it.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketadmin.api.tables.list({ connectionId: '9f243e69-ea47-4dc5-ad70-98a426bdeb66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `hidden` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tables: {
+    table: string,
+    display_name?: string | null,
+    isView?: boolean
+  }[],
+  table_categories?: {
+    category_id: string,
+    category_name?: string | null,
+    category_color?: string | null,
+    tables?: string[]
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

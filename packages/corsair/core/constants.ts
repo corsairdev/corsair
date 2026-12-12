@@ -974,6 +974,7 @@ export const BaseProviders = [
 	'ritekit',
 	'roam',
 	'roboflow',
+	'rocketadmin',
 	'rocketlane',
 	'rocketreach',
 	'rollbar',
@@ -2267,6 +2268,7 @@ export const ProviderDisplayNames = {
 	ritekit: 'RiteKit',
 	roam: 'Roam HQ',
 	roboflow: 'Roboflow',
+	rocketadmin: 'Rocketadmin',
 	rocketlane: 'Rocketlane',
 	rocketreach: 'RocketReach',
 	rollbar: 'Rollbar',
@@ -3567,6 +3569,7 @@ export type AllProviders =
 	| 'ritekit'
 	| 'roam'
 	| 'roboflow'
+	| 'rocketadmin'
 	| 'rocketlane'
 	| 'rocketreach'
 	| 'rollbar'
