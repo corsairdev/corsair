@@ -297,3 +297,65 @@ it('omits dynamic keys from validation paths', async () => {
 		} as never),
 	).rejects.toThrow('metadata.<field>');
 });
+
+it('preserves fractional seconds when validating the usage window', async () => {
+	const result = { code: 0, data: { items: [], has_more: false } };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(result));
+	const usage = createTripoOperation('account.listUsageHistory');
+	await expect(
+		usage(ctx, {
+			start_time: '2026-10-01T02:00:00.0001+02:00',
+			end_time: '2026-10-01T00:00:00.0009Z',
+		}),
+	).resolves.toEqual(result);
+	await expect(
+		usage(ctx, {
+			start_time: '2026-10-01T00:00:00Z',
+			end_time: '2026-11-01T00:00:00.0009Z',
+		}),
+	).rejects.toThrow('31 days');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('checks default image reference limits and reserves credential metadata keys', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const generate = createTripoOperation('generation.imageToImage');
+	const args = {
+		prompt: 'Blend references',
+		inputs: ['https://example.com/a.png'],
+	};
+	await expect(
+		generate(ctx, {
+			...args,
+			inputs: Array.from(
+				{ length: 5 },
+				(_, i) => `https://example.com/${i}.png`,
+			),
+		}),
+	).rejects.toThrow('at most 4 input images');
+	await expect(
+		generate(ctx, { ...args, metadata: { token: 'synthetic-value' } }),
+	).rejects.toThrow('no credential fields');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('requires a nonblank task status and a batch task map', async () => {
+	const task_id = '123e4567-e89b-42d3-a456-426614174000';
+	const noMatches = { code: 0, data: { tasks: {}, missed: [task_id] } };
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		Response.json({ code: 0, data: { task_id, status: ' ' } }),
+	);
+	fetch.mockResolvedValueOnce(Response.json({ code: 0, data: {} }));
+	fetch.mockResolvedValueOnce(Response.json(noMatches));
+	await expect(
+		createTripoOperation('tasks.get')(ctx, { task_id }),
+	).rejects.toThrow('documented schema');
+	const batch = createTripoOperation('tasks.getMany');
+	await expect(batch(ctx, { task_ids: [task_id] })).rejects.toThrow(
+		'documented schema',
+	);
+	await expect(batch(ctx, { task_ids: [task_id] })).resolves.toEqual(noMatches);
+});

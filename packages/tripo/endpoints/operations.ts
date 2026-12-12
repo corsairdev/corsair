@@ -147,8 +147,12 @@ export function createTripoOperation<Id extends TripoOperationId>(
 				: id === 'tasks.get'
 					? typeof data.task_id === 'string' &&
 						Boolean(data.task_id) &&
-						typeof data.status === 'string'
-					: read || (typeof data.task_id === 'string' && Boolean(data.task_id));
+						typeof data.status === 'string' &&
+						Boolean(data.status.trim())
+					: id === 'tasks.getMany'
+						? data.tasks != null
+						: read ||
+							(typeof data.task_id === 'string' && Boolean(data.task_id));
 		const usable = validEnvelope && validReference;
 		if (result.success && usable)
 			return result.data as TripoOperationOutputs[Id];

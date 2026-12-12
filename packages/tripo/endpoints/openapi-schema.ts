@@ -1,5 +1,6 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { isCredentialField } from '../privacy';
 import type { TripoOpenApiSchema, TripoOperationDefinition } from './manifest';
 import { tripoDefinitions, tripoOperations } from './manifest';
 
@@ -443,6 +444,29 @@ export function tripoOperationFor(id: string): TripoOperationDefinition {
 	return operation;
 }
 
+const isoTimestamp = z.iso.datetime({ offset: true });
+const maxUsageWindow = 31 * 86_400_000;
+
+function isUsageWindow(startValue: unknown, endValue: unknown) {
+	const start = isoTimestamp.safeParse(startValue);
+	const end = isoTimestamp.safeParse(endValue);
+	if (!start.success || !end.success) return false;
+	const fraction = /\.(\d+)/;
+	const startDigits = start.data.match(fraction)?.[1] ?? '';
+	const endDigits = end.data.match(fraction)?.[1] ?? '';
+	const scale = Math.max(startDigits.length, endDigits.length);
+	const fractionIncreases =
+		endDigits.padEnd(scale, '0') > startDigits.padEnd(scale, '0');
+	const wholeMilliseconds =
+		Date.parse(end.data.replace(fraction, '')) -
+		Date.parse(start.data.replace(fraction, ''));
+	return (
+		(wholeMilliseconds > 0 || (wholeMilliseconds === 0 && fractionIncreases)) &&
+		(wholeMilliseconds < maxUsageWindow ||
+			(wholeMilliseconds === maxUsageWindow && !fractionIncreases))
+	);
+}
+
 function buildInputSchema(operation: TripoOperationDefinition): z.ZodType {
 	return schemaFromOpenApi(operation.input, 'request', new Map()).superRefine(
 		(input, ctx) => {
@@ -457,26 +481,20 @@ function buildInputSchema(operation: TripoOperationDefinition): z.ZodType {
 					tags.some(
 						([key, value]) =>
 							!/^[a-z][a-z0-9_]{0,39}$/.test(key) ||
+							isCredentialField(key) ||
 							typeof value !== 'string' ||
 							/[@\p{Cc}]/u.test(value) ||
 							!/[^\s\p{Cf}]/u.test(value),
 					)
 				)
 					issue(
-						'Use up to 16 valid metadata tags with nonblank, non-personal values',
+						'Use up to 16 metadata tags with nonblank values and no credential fields or personal data',
 						'metadata',
 					);
 			}
 			switch (operation.id) {
 				case 'account.listUsageHistory': {
-					const format = z.iso.datetime({ offset: true });
-					const start = format.safeParse(input.start_time);
-					const end = format.safeParse(input.end_time);
-					const duration =
-						start.success && end.success
-							? Date.parse(end.data) - Date.parse(start.data)
-							: Number.NaN;
-					if (!(duration > 0 && duration <= 31 * 86_400_000))
+					if (!isUsageWindow(input.start_time, input.end_time))
 						issue(
 							'Usage history requires an ordered RFC 3339 interval of up to 31 days',
 							'end_time',
@@ -497,7 +515,7 @@ function buildInputSchema(operation: TripoOperationDefinition): z.ZodType {
 					if ((input.input === undefined) === (input.inputs === undefined))
 						issue('Provide exactly one of input or inputs', 'inputs');
 					if (Array.isArray(input.inputs)) {
-						const model = String(input.model);
+						const model = String(input.model ?? 'seedream_v5');
 						const max = model.startsWith('seedream')
 							? 4
 							: model.startsWith('banana')
