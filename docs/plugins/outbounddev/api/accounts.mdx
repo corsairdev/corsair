@@ -1,0 +1,921 @@
+---
+title: "outbound.dev API: Accounts"
+sidebarTitle: "Accounts"
+description: "outbound.dev API reference for Accounts: 11 `outbounddev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectEmail
+
+`accounts.connectEmail`
+
+Connect a mailbox. Connects any mailbox with SMTP and IMAP: both sign-ins are checked before it is saved, and replies come back over IMAP. Connecting a mailbox the organization has signs it in again and keeps its settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.accounts.connectEmail({
+	idempotencyKey: 'example',
+	body: {
+		emailAddress: 'person@example.com',
+		smtpHost: 'example',
+		imapHost: 'example',
+		password: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emailAddress: string,
+  name?: string,
+  smtpHost: string,
+  smtpPort?: number,
+  smtpSecure?: boolean,
+  imapHost: string,
+  imapPort?: number,
+  imapSecure?: boolean,
+  authUser?: string,
+  password: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: number | null,
+      inbox?: number | null,
+      spam?: number | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connectEmailBulk
+
+`accounts.connectEmailBulk`
+
+Connect mailboxes in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.accounts.connectEmailBulk({
+	idempotencyKey: 'example',
+	body: {
+		mailboxes: [{
+			emailAddress: 'person@example.com',
+			smtpHost: 'example',
+			imapHost: 'example',
+			password: 'example',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mailboxes: {
+    emailAddress: string,
+    name?: string,
+    smtpHost: string,
+    smtpPort?: number,
+    smtpSecure?: boolean,
+    imapHost: string,
+    imapPort?: number,
+    imapSecure?: boolean,
+    authUser?: string,
+    password: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  totalRows?: number | null,
+  connectingRows?: number | null,
+  skipped?: {
+    index?: number | null,
+    reason?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Disconnect a sending account. Disconnects a mailbox, with its synced emails and warmup, or a LinkedIn seat: campaigns stop sending from it. Disconnecting it again answers `404` `account_not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.accounts.delete({ channel: 'email', accountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get a sending account. One mailbox (`email`) or LinkedIn seat (`linkedin`), with its signature. A seat also shows its status and its daily and weekly limits with what is left of them. An account the organization does not have answers `404` `account_not_found`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.accounts.get({ channel: 'email', accountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isConnected` | `boolean \| null` | No | — |
+| `emailAddress` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `dailyCapacity` | `number \| null` | No | — |
+| `availableCapacity` | `number \| null` | No | — |
+| `needsReauthAt` | `string \| null` | No | — |
+| `needsReauthReason` | `string \| null` | No | — |
+| `warmup` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `publicIdentifier` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dailyLimits` | `object \| null` | No | — |
+| `dailyRemaining` | `object \| null` | No | — |
+| `weeklyLimits` | `object \| null` | No | — |
+| `weeklyRemaining` | `object \| null` | No | — |
+| `signature` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warmup full type">
+
+```text
+{
+  status?: string | null,
+  startedAt?: string | null,
+  daysActive?: number | null,
+  last7Days?: {
+    sent?: number | null,
+    inbox?: number | null,
+    spam?: number | null
+  } | null,
+  dnsGrade?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyLimits full type">
+
+```text
+{
+  invitations?: number | null,
+  messages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyRemaining full type">
+
+```text
+{
+  invitations?: number | null,
+  messages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weeklyLimits full type">
+
+```text
+{
+  invitations?: number | null,
+  messages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weeklyRemaining full type">
+
+```text
+{
+  invitations?: number | null,
+  messages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailBulkStatus
+
+`accounts.getEmailBulkStatus`
+
+Get the mailbox import status. Whether a mailbox import is still connecting mailboxes, and when it started. It says so for the organization, not for one import.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.accounts.getEmailBulkStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isImporting` | `boolean \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List sending accounts. The organization's mailboxes and LinkedIn seats, each with its `channel`: whether campaigns may send from it (`isActive`) and whether its sign-in works (`isConnected`). A mailbox shows how many emails it sends a day, what is left of that today, and its warmup.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.accounts.list({ channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: any | null,
+      inbox?: any | null,
+      spam?: any | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseEmail
+
+`accounts.pauseEmail`
+
+Pause a mailbox. Stops campaigns sending from a mailbox: `isActive` becomes false. A mailbox the organization does not have answers `404` `account_not_found`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.accounts.pauseEmail({ accountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: number | null,
+      inbox?: number | null,
+      spam?: number | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseEmailWarmup
+
+`accounts.pauseEmailWarmup`
+
+Pause a mailbox's warmup. Pauses a mailbox's warmup. A mailbox whose warmup never started answers `404` `warmup_not_found`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.accounts.pauseEmailWarmup({ accountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: number | null,
+      inbox?: number | null,
+      spam?: number | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeEmail
+
+`accounts.resumeEmail`
+
+Resume a mailbox. Lets campaigns send from a paused mailbox again. A mailbox the organization does not have answers `404` `account_not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.accounts.resumeEmail({ accountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: number | null,
+      inbox?: number | null,
+      spam?: number | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startEmailWarmup
+
+`accounts.startEmailWarmup`
+
+Start a mailbox's warmup. Starts warming a mailbox up, or starts a paused warmup again: it exchanges emails with other mailboxes so providers come to trust it. Follow it in the mailbox's `warmup`. Warmup sends under the mailbox's sender name: one without a name answers `409` `mailbox_name_required`. Included at no charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.accounts.startEmailWarmup({
+	accountId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: number | null,
+      inbox?: number | null,
+      spam?: number | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update a sending account.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.accounts.update({
+	channel: 'email',
+	accountId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `accountId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  dailyCapacity?: number,
+  dailyLimits?: {
+    invitations: number,
+    messages: number
+  },
+  weeklyLimits?: {
+    invitations: number,
+    messages: number
+  },
+  signature?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  emailAddress?: string | null,
+  provider?: string | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: string | null,
+  needsReauthReason?: string | null,
+  warmup?: {
+    status?: string | null,
+    startedAt?: string | null,
+    daysActive?: number | null,
+    last7Days?: {
+      sent?: number | null,
+      inbox?: number | null,
+      spam?: number | null
+    } | null,
+    dnsGrade?: string | null
+  } | null,
+  email?: string | null,
+  publicIdentifier?: string | null,
+  type?: string | null,
+  status?: string | null,
+  dailyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: number | null,
+    messages?: number | null
+  } | null,
+  signature?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

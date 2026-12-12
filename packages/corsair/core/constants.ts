@@ -881,6 +881,7 @@ export const BaseProviders = [
 	'ordinal',
 	'orshot',
 	'oura',
+	'outbounddev',
 	'outline',
 	'outlook',
 	'outreach',
@@ -2244,6 +2245,7 @@ export const ProviderDisplayNames = {
 	ordinal: 'Ordinal',
 	orshot: 'Orshot',
 	oura: 'Oura',
+	outbounddev: 'outbound.dev',
 	outline: 'Outline',
 	outlook: 'Outlook',
 	outreach: 'Outreach',
@@ -3614,6 +3616,7 @@ export type AllProviders =
 	| 'ordinal'
 	| 'orshot'
 	| 'oura'
+	| 'outbounddev'
 	| 'outline'
 	| 'outlook'
 	| 'outreach'

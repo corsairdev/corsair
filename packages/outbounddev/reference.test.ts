@@ -1,0 +1,175 @@
+import { performance } from 'node:perf_hooks';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { outbounddev } from './index';
+import { cleanVendorOutput, errorRedactor } from './privacy';
+import fixtures from './wire-fixtures.json';
+
+const key = 'unit-outbound-key';
+const api = (credential = key) =>
+	createCorsair({ plugins: [outbounddev({ key: credential })] }).outbounddev
+		.api;
+const mockFetch = () => jest.mocked(fetch);
+
+it.each(fixtures)('uses the published route for $name', async (row) => {
+	const [group, name] = row.name.split('.');
+	const bound = api() as unknown as Record<
+		string,
+		Record<string, (args: unknown) => Promise<unknown>>
+	>;
+	const call = bound[group!]?.[name!];
+	expect(call).toBeDefined();
+	mockFetch().mockResolvedValueOnce(
+		row.status === 204
+			? new Response(null, { status: 204 })
+			: Response.json(row.response, { status: row.status }),
+	);
+	const result = await call!(row.args);
+	if (row.status === 204) expect(result).toEqual({ ok: true, status: 204 });
+	else expect(result).toEqual(cleanVendorOutput(row.response));
+	const [url, request] = mockFetch().mock.lastCall!;
+	const sent = new URL(String(url));
+	expect(sent.origin).toBe('https://api.outbound.dev');
+	expect(sent.pathname).toBe(row.path);
+	expect(Object.fromEntries(sent.searchParams)).toEqual(row.query);
+	expect(request?.method).toBe(row.method);
+	expect(request?.redirect).toBe('manual');
+	const headers = new Headers(request?.headers);
+	expect(headers.get('Authorization')).toBe(`Bearer ${key}`);
+	expect(headers.get('Idempotency-Key')).toBe(
+		'idempotencyKey' in row.args ? row.args.idempotencyKey : null,
+	);
+	if ('body' in row.args)
+		expect(JSON.parse(String(request?.body))).toEqual(row.args.body);
+	else expect(request?.body).toBeUndefined();
+});
+
+it('enforces paid search metadata and the exclusive search body', async () => {
+	expect(outbounddev().endpointMeta?.['people.search']?.riskLevel).toBe(
+		'destructive',
+	);
+	expect(outbounddev().endpointMeta?.['campaigns.launch']?.riskLevel).toBe(
+		'destructive',
+	);
+	expect(outbounddev().endpointMeta?.['messages.send']?.riskLevel).toBe(
+		'destructive',
+	);
+	await expect(
+		api().people.search({
+			body: { query: 'Software companies', savedSearchName: 'Existing search' },
+		}),
+	).rejects.toThrow('Choose one outbound.dev search mode');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('preserves a documented provider reason and code for empty request data', async () => {
+	const message = 'The supplied key scope does not cover this call';
+	mockFetch().mockResolvedValueOnce(
+		Response.json(
+			{
+				error: { code: 'out_of_scope', message, param: 'scope' },
+			},
+			{ status: 403 },
+		),
+	);
+	await expect(
+		api().people.enrich({
+			body: {
+				linkedinUrl: 'https://www.linkedin.com/in/example-person',
+			},
+		}),
+	).rejects.toThrow(`(out_of_scope) ${message}`);
+	expect(errorRedactor([''], { password: '', name: '' })(message)).toBe(
+		message,
+	);
+});
+
+it.each(['123', '+!#'])(
+	'scrubs a digit or punctuation only API key in an error',
+	async (credential) => {
+		mockFetch().mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						code: 'invalid_api_key',
+						message: `Key ${credential} was rejected`,
+					},
+				},
+				{ status: 401 },
+			),
+		);
+		await expect(api(credential).me.get({})).rejects.toThrow(
+			'Key [REDACTED] was rejected',
+		);
+	},
+);
+
+it('preserves a number equal to the credential', async () => {
+	mockFetch().mockResolvedValueOnce(Response.json({ org: { counter: 123 } }));
+	await expect(api('123').me.get({})).resolves.toEqual({
+		org: { counter: 123 },
+	});
+});
+
+it('scans 80,000 characters without an email separator within budget', () => {
+	const value = 'a'.repeat(80_000);
+	const started = performance.now();
+	expect(errorRedactor([], {})(value)).toBe(value);
+	expect(performance.now() - started).toBeLessThan(100);
+});
+
+it('rejects an empty read and handles an acknowledged write with an unexpected body', async () => {
+	mockFetch()
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(
+			Response.json({ id: false, password: 'mock-secret' }),
+		);
+	await expect(api().me.get({})).rejects.toThrow('empty response for a read');
+	await expect(
+		api().lists.create({ body: { name: 'Leads' } }),
+	).resolves.toEqual({
+		ok: true,
+		status: 200,
+		body: { id: false },
+		warning: expect.stringContaining('result could not be verified'),
+	});
+});
+
+it('honors Retry-After for reads while retaining the authorization header', async () => {
+	mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({}, { status: 429, headers: { 'Retry-After': '0' } }),
+		)
+		.mockResolvedValueOnce(Response.json({ org: {} }));
+	await expect(api().me.get({})).resolves.toEqual({ org: {} });
+	expect(fetch).toHaveBeenCalledTimes(2);
+	expect(
+		new Headers(mockFetch().mock.lastCall?.[1]?.headers).get('Authorization'),
+	).toBe(`Bearer ${key}`);
+});
+
+it('prefers a stored key and falls back to the default option', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'outbounddev', 'default');
+		const app = createCorsair({
+			plugins: [outbounddev({ key })],
+			database: db,
+			kek: Buffer.alloc(32, 6).toString('base64'),
+		});
+		await app.keys.outbounddev.issue_new_dek();
+		mockFetch().mockImplementation(async () => Response.json({ org: {} }));
+		await app.outbounddev.api.me.get({});
+		expect(
+			new Headers(mockFetch().mock.lastCall?.[1]?.headers).get('Authorization'),
+		).toBe(`Bearer ${key}`);
+		await app.outbounddev.keys.issue_new_dek();
+		await app.outbounddev.keys.set_api_key('unit-stored-key');
+		await app.outbounddev.api.me.get({});
+		expect(
+			new Headers(mockFetch().mock.lastCall?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer unit-stored-key');
+	} finally {
+		cleanup();
+	}
+});

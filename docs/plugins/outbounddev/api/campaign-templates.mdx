@@ -1,0 +1,166 @@
+---
+title: "outbound.dev API: Campaign Templates"
+sidebarTitle: "Campaign Templates"
+description: "outbound.dev API reference for Campaign Templates: 3 `outbounddev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaignTemplates.create`
+
+Save a campaign as a template. Keeps a campaign's steps and schedule as a template. Start a campaign from it with `templateId` on `POST /v1/campaigns`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaignTemplates.create({
+	body: { name: 'example', campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  campaignId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaignTemplates.delete`
+
+Delete a campaign template. Deletes a template. Campaigns made from it keep their steps. Another organization's template answers `404` `template_not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaignTemplates.delete({ templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaignTemplates.list`
+
+List campaign templates. The organization's campaign templates, up to 100, each with its steps and schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaignTemplates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  timezone?: string | null,
+  emailDays?: string[] | null,
+  emailStartHour?: string | null,
+  emailEndHour?: string | null,
+  listIds?: string[] | null,
+  generalTopic?: string | null,
+  createdAt?: string | null,
+  steps?: {
+    id?: any | null,
+    sequenceNumber?: any | null,
+    channel?: any | null,
+    daysBetween?: any | null,
+    topic?: any | null,
+    subject?: any | null,
+    body?: any | null,
+    parentStepId?: any | null,
+    branchKey?: any | null,
+    conditionType?: any | null,
+    splitArms?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
