@@ -1025,6 +1025,7 @@ export const BaseProviders = [
 	'retellai',
 	'retently',
 	'revai',
+	'reversecontact',
 	'revolt',
 	'revolutbusiness',
 	'ringcentral',
@@ -2388,6 +2389,7 @@ export const ProviderDisplayNames = {
 	retellai: 'Retell AI',
 	retently: 'Retently',
 	revai: 'RevAI',
+	reversecontact: 'Reverse Contact',
 	revolt: 'Revolt (Stoat)',
 	revolutbusiness: 'Revolut Business',
 	ringcentral: 'RingCentral',
@@ -3758,6 +3760,7 @@ export type AllProviders =
 	| 'retellai'
 	| 'retently'
 	| 'revai'
+	| 'reversecontact'
 	| 'revolt'
 	| 'revolutbusiness'
 	| 'ringcentral'
