@@ -293,6 +293,15 @@ describe('billed speech characters', () => {
 		).toBe('Your number is 4 7 2.  Anything else?'.length);
 	});
 
+	it('reads unclosed or invalid markers in one pass', () => {
+		const unclosed = '\\{'.repeat(200_000);
+		const invalid = `${'\\{x'.repeat(100_000)}\\}`;
+		const started = Date.now();
+		expect(billedSpeechCharacters(unclosed)).toBe(400_000);
+		expect(billedSpeechCharacters(invalid)).toBe(300_002);
+		expect(Date.now() - started).toBeLessThan(1_000);
+	});
+
 	it('counts braces that are not a documented control as text', () => {
 		expect(billedSpeechCharacters('a \\{not json\\} b')).toBe(16);
 	});

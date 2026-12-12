@@ -26,10 +26,23 @@ import type {
 	DeepgramOperationOutputs,
 } from './operation-types';
 
-// An inline control in speak text, written `\{...\}` (escaped braces), or a
-// structured pause, `{pause:{duration_ms:500}}`, written without backslashes.
-const ESCAPED_CONTROL = /\\\{(.*?)\\\}/gs;
+// A structured pause, `{pause:{duration_ms:500}}`, written without backslashes.
+// `[^{}]*` stops at the next brace, so the match is linear.
 const STRUCTURED_PAUSE = /\{pause:\{[^{}]*\}\}/g;
+
+/** What an escaped control `\{inner\}` is billed as. */
+function billedControl(inner: string): string | undefined {
+	if (/^\s*pause\s*:/.test(inner)) return '';
+	try {
+		// `unknown` because the control is the caller's JSON, checked below.
+		const control: unknown = JSON.parse(`{${inner}}`);
+		const word = (control as { word?: unknown } | null)?.word;
+		if (typeof word === 'string') return word;
+	} catch {
+		// Not a control Deepgram documents: it is sent, and billed, as text.
+	}
+	return undefined;
+}
 
 /**
  * The characters Deepgram bills for a speak call's text, counted as Unicode
@@ -37,23 +50,26 @@ const STRUCTURED_PAUSE = /\{pause:\{[^{}]*\}\}/g;
  * before billing and a pronunciation override
  * (`\{"word": "Mr.", "pronounce": "ˈmɪstɚ"\}`) is billed as its `word` only.
  * The `dg-char-count` header would say the same, but core's binary transport
- * doesn't return headers.
+ * doesn't return headers. One pass with indexOf, each marker read once: an
+ * opening `\{` with no closing `\}` after it ends the scan.
  */
 export function billedSpeechCharacters(text: string): number {
-	const billed = text
-		.replace(STRUCTURED_PAUSE, '')
-		.replace(ESCAPED_CONTROL, (marker, inner: string) => {
-			if (/^\s*pause\s*:/.test(inner)) return '';
-			try {
-				// `unknown` because the control is the caller's JSON, checked below.
-				const control: unknown = JSON.parse(`{${inner}}`);
-				const word = (control as { word?: unknown } | null)?.word;
-				if (typeof word === 'string') return word;
-			} catch {
-				// Not a control Deepgram documents: it is sent, and billed, as text.
-			}
-			return marker;
-		});
+	const source = text.replace(STRUCTURED_PAUSE, '');
+	let billed = '';
+	let at = 0;
+	while (at < source.length) {
+		const open = source.indexOf('\\{', at);
+		if (open === -1) break;
+		const close = source.indexOf('\\}', open + 2);
+		if (close === -1) break;
+		// Not a control Deepgram documents: the marker stays, billed as text.
+		billed +=
+			source.slice(at, open) +
+			(billedControl(source.slice(open + 2, close)) ??
+				source.slice(open, close + 2));
+		at = close + 2;
+	}
+	billed += source.slice(at);
 	return [...billed].length;
 }
 
