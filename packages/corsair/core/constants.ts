@@ -365,6 +365,7 @@ export const BaseProviders = [
 	'docmosis',
 	'docparser',
 	'docraptor',
+	'docsautomator',
 	'docsbotai',
 	'docsumo',
 	'documenso',
@@ -1709,6 +1710,7 @@ export const ProviderDisplayNames = {
 	docmosis: 'Docmosis',
 	docparser: 'Docparser',
 	docraptor: 'DocRaptor',
+	docsautomator: 'DocsAutomator',
 	docsbotai: 'DocsBot AI',
 	docsumo: 'Docsumo',
 	documenso: 'Documenso',
@@ -3060,6 +3062,7 @@ export type AllProviders =
 	| 'docmosis'
 	| 'docparser'
 	| 'docraptor'
+	| 'docsautomator'
 	| 'docsbotai'
 	| 'docsumo'
 	| 'documenso'
