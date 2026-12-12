@@ -165,17 +165,31 @@ export function filtrat<const T extends FiltratPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: FiltratKeyBuilderContext, source) => {
+			// A selected account can belong to the default tenant, even without a DB.
+			// Older SDKs cannot confirm that the caller left the account unselected.
 			const fallback =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options
+					: undefined;
 			if (source === 'webhook') {
 				const [workspaceId, secret] = await Promise.all([
 					tryGetStoredKey(() => ctx.keys?.get_webhook_workspace_id?.()),
 					tryGetStoredKey(() => ctx.keys?.get_webhook_signing_secret?.()),
 				]);
-				return JSON.stringify({
-					workspaceId: workspaceId || fallback?.webhookWorkspaceId,
-					secret: secret || fallback?.webhookSecret,
-				});
+				// Never pair a stored workspace with another workspace's signing secret.
+				if (workspaceId !== undefined || secret !== undefined) {
+					return workspaceId && secret
+						? JSON.stringify({ workspaceId, secret })
+						: '{}';
+				}
+				return fallback?.webhookWorkspaceId && fallback.webhookSecret
+					? JSON.stringify({
+							workspaceId: fallback.webhookWorkspaceId,
+							secret: fallback.webhookSecret,
+						})
+					: '{}';
 			}
 			const key =
 				(await tryGetStoredKey(() => ctx.keys?.get_api_key?.())) ||

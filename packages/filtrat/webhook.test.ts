@@ -102,23 +102,37 @@ it('routes two workspaces to separate stored keys and rejects a cross-tenant sig
 
 it('rejects stale signatures and tampered raw bodies', async () => {
 	const secret = 'mock-west-signature';
-	const corsair = createCorsair({
-		plugins: [
-			filtrat({
-				webhookWorkspaceId: signal.workspace_id,
-				webhookSecret: secret,
-			}),
-		],
-	});
-	const raw = JSON.stringify(signal);
-	for (const headers of [
-		signed(raw, secret, timestamp - 301),
-		signed(`${raw} `, secret),
-		{},
-	]) {
-		await expect(processWebhook(corsair, headers, raw)).resolves.toMatchObject({
-			response: { success: false, statusCode: 401 },
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'filtrat');
+		const corsair = createCorsair({
+			plugins: [filtrat()],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
 		});
+		const keys = corsair.filtrat.keys;
+		await keys.issue_new_dek();
+		await keys.set_webhook_workspace_id(signal.workspace_id);
+		await keys.set_webhook_signing_secret(secret);
+		const raw = JSON.stringify(signal);
+		await expect(
+			processWebhook(corsair, signed(raw, secret), raw),
+		).resolves.toMatchObject({
+			response: { success: true },
+		});
+		for (const headers of [
+			signed(raw, secret, timestamp - 301),
+			signed(`${raw} `, secret),
+			{},
+		]) {
+			await expect(
+				processWebhook(corsair, headers, raw),
+			).resolves.toMatchObject({
+				response: { success: false, statusCode: 401 },
+			});
+		}
+	} finally {
+		cleanup();
 	}
 });
 

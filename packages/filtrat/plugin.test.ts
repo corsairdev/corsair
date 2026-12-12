@@ -48,10 +48,43 @@ describe('filtrat plugin', () => {
 		const plugin = filtrat({ key: 'from-options' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_api_key: async () => null },
+				},
 				'endpoint',
 			),
 		).resolves.toBe('from-options');
+	});
+
+	it('only uses a complete webhook pair from the same account', async () => {
+		const build = keyBuilderOf(
+			filtrat({
+				webhookWorkspaceId: 'factory-id',
+				webhookSecret: 'factory-secret',
+			}),
+		);
+		const unscoped = { tenantId: 'default', hasExplicitAccount: false };
+		expect(JSON.parse(await build(unscoped, 'webhook'))).toEqual({
+			workspaceId: 'factory-id',
+			secret: 'factory-secret',
+		});
+		for (const context of [
+			{ tenantId: 'default' },
+			{ ...unscoped, hasExplicitAccount: true },
+			{ ...unscoped, tenantId: 'other' },
+			{
+				...unscoped,
+				keys: { get_webhook_workspace_id: async () => 'stored-id' },
+			},
+			{
+				...unscoped,
+				keys: { get_webhook_signing_secret: async () => 'stored-secret' },
+			},
+		]) {
+			expect(JSON.parse(await build(context, 'webhook'))).toEqual({});
+		}
 	});
 
 	it('reads the stored key', async () => {
