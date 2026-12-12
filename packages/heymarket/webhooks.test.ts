@@ -14,6 +14,36 @@ const delivery = {
 	},
 };
 
+it.each(['undelivered', 'dropped', 'bounce'])(
+	'preserves the documented failure status %s',
+	async (status) => {
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				heymarket({ webhookHooks: { events: { messageFailed: { after } } } }),
+			],
+		});
+		const payload = {
+			...delivery,
+			type: 'message_failed',
+			event_data: { ...delivery.event_data, status },
+		};
+		await processWebhook(app, {}, JSON.stringify(payload), undefined, {
+			plugin: 'heymarket',
+			hubVerified: true,
+		});
+		expect(after).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				data: expect.objectContaining({
+					event_data: expect.objectContaining({ status }),
+				}),
+			}),
+			undefined,
+		);
+	},
+);
+
 it.each(Object.entries(heymarketWebhookSchemas))(
 	'handles verified Hub replay for %s',
 	async (_, { response }) => {

@@ -204,18 +204,36 @@ it('signs the documented JWT and resolves every stored field before the default 
 	}
 });
 
-it('sends an empty first message page and a timestamp in the next request', async () => {
+it('sends the recent page and preserves ascending order for a historical scan', async () => {
 	const client = api();
 	jest
 		.mocked(fetch)
 		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(
+			Response.json([{ id: 7, date: '2026-04-16T14:22:00Z' }]),
+		)
 		.mockResolvedValueOnce(Response.json([]));
 	await client.messages.list({ body: {} });
 	expect(jest.mocked(fetch).mock.lastCall?.[1]?.body).toBe('{}');
-	await client.messages.list({ body: { created_at: '2026-04-16T14:22:00Z' } });
-	expect(jest.mocked(fetch).mock.lastCall?.[1]?.body).toBe(
-		'{"created_at":"2026-04-16T14:22:00Z"}',
-	);
+	const sorting = { ascending: true, order: 'created_at' as const };
+	const history = await client.messages.list({
+		body: { ...sorting, created_at: '2026-04-16T00:00:00Z' },
+	});
+	await client.messages.list({
+		body: {
+			...sorting,
+			created_at: Array.isArray(history)
+				? (history[0]?.date ?? undefined)
+				: undefined,
+		},
+	});
+	expect(
+		JSON.parse(String(jest.mocked(fetch).mock.lastCall?.[1]?.body)),
+	).toEqual({
+		ascending: true,
+		order: 'created_at',
+		created_at: '2026-04-16T14:22:00Z',
+	});
 });
 
 it('enforces the exclusive search modes and validates filter depth and total leaves', async () => {

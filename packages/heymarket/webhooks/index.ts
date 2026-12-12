@@ -45,6 +45,9 @@ const eventData = z.object({
 			'received',
 			'delivered',
 			'failed',
+			'undelivered',
+			'dropped',
+			'bounce',
 		])
 		.optional()
 		.catch(undefined),

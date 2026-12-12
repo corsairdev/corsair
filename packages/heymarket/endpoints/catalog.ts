@@ -3368,7 +3368,7 @@ export const meta = {
 	'messages.list': {
 		riskLevel: 'read',
 		description:
-			'List team messages. Send an empty JSON body for the latest page. For the next page, pass the last message timestamp as created_at.',
+			'List team messages. An empty JSON body returns the most recent page. For a historical scan, set created_at to the start timestamp, order to created_at, and ascending to true. Keep that order and send the last message date as created_at on subsequent pages. The timestamp boundary is inclusive, so deduplicate by message ID.',
 	},
 	'messages.count': {
 		riskLevel: 'read',
