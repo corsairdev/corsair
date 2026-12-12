@@ -120,17 +120,20 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 }
 
 function isPublicFileLink(value: string) {
-	const url = URL.parse(value);
-	return Boolean(
-		url &&
+	try {
+		const url = new URL(value);
+		return (
 			(url.protocol === 'https:' || url.protocol === 'http:') &&
 			!url.username &&
 			!url.password &&
 			!value.includes(REDACTED) &&
 			!Array.from(url.searchParams.keys()).some((name) =>
 				SIGNED_LINK_KEY.test(name),
-			),
-	);
+			)
+		);
+	} catch {
+		return false;
+	}
 }
 
 export function scrubOutput(

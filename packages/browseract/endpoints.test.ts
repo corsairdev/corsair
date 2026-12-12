@@ -176,6 +176,7 @@ describe('BrowserAct HTTP API', () => {
 						'https://files.example.test/private.csv?X-Amz-Signature=mock-signature',
 						'https://files.example.test/hidden.csv?%74oken=mock-token',
 						'https://account:mock-password@files.example.test/private.csv',
+						'not-a-link',
 					],
 				},
 				downloadFiles: [
