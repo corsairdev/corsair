@@ -1,0 +1,2358 @@
+---
+title: "Eagle Doc API reference"
+sidebarTitle: "API"
+description: "API reference for the Eagle Doc plugin in Corsair: every `eagledoc.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Businesses
+
+### list
+
+`businesses.list`
+
+List businesses the personal key can access and the holder’s role.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.businesses.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  myRole?: string | null,
+  externalClientRef?: string | null,
+  billingMode?: string | null,
+  parentBusinessId?: string | null,
+  wrapsPersonalAccount?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Business Keys
+
+### list
+
+`businessKeys.list`
+
+List business API key metadata. Requires a personal administrator key.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.businessKeys.list({ businessId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`businessKeys.rename`
+
+Rename an existing business key without retrieving the credential.
+
+**Risk:** `write`
+
+```ts
+await corsair.eagledoc.api.businessKeys.rename({ businessId: '665f1c9d3a2b4e0011cd77ef', keyId: '66cc0f2a4b1e8a0012ab34cd', name: 'Invoice import' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `keyId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null` | No | — |
+
+
+
+---
+
+### revoke
+
+`businessKeys.revoke`
+
+Revoke the selected business API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.businessKeys.revoke({ businessId: '665f1c9d3a2b4e0011cd77ef', keyId: '66cc0f2a4b1e8a0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `keyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `messageCode` | `number \| null` | No | — |
+
+
+
+---
+
+## Business Usage
+
+### getBreakdown
+
+`businessUsage.getBreakdown`
+
+Read pages, requests and billed credits by client for a billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.businessUsage.getBreakdown({ businessId: '665f1c9d3a2b4e0011cd77ef', period: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `period` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subBusinessId?: string | null,
+  subBusinessName?: string | null,
+  externalClientRef?: string | null,
+  pages?: number | null,
+  pageCredits?: number | null,
+  requests?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCurrent
+
+`businessUsage.getCurrent`
+
+Read the business-wide current usage using the personal key and business ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.businessUsage.getCurrent({ businessId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentMonth` | `string \| null` | No | — |
+| `contractQuota` | `number \| null` | No | — |
+| `quotaUsed` | `number \| null` | No | — |
+| `overUsageAllowed` | `boolean \| null` | No | — |
+| `hardLimit` | `number \| null` | No | — |
+| `overUsage` | `number \| null` | No | — |
+| `pricePerPageOverUsage` | `number \| null` | No | — |
+| `overUsageCost` | `number \| null` | No | — |
+
+
+
+---
+
+### listMonths
+
+`businessUsage.listMonths`
+
+Read the business-wide monthly usage using the personal key and business ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.businessUsage.listMonths({ businessId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  quotaUsed?: number | null,
+  quotaDate?: string | null,
+  additionalInfo?: {
+    PricePerPageOverUsage?: number | null,
+    ContractQuota?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRequests
+
+`businessUsage.listRequests`
+
+Read the business-wide logs usage using the personal key and business ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.businessUsage.listRequests({ businessId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `subBusinessId` | `string` | No | Return requests for one client within the selected business. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pages?: number | null,
+  time?: string | null,
+  timeRequested?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Clients
+
+### create
+
+`clients.create`
+
+Create a client under the business for usage attribution.
+
+**Risk:** `write`
+
+```ts
+await corsair.eagledoc.api.clients.create({ businessId: '665f1c9d3a2b4e0011cd77ef', name: 'Client A', externalClientRef: 'CRM-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `externalClientRef` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `myRole` | `string \| null` | No | — |
+| `externalClientRef` | `string \| null` | No | — |
+| `billingMode` | `string \| null` | No | — |
+| `parentBusinessId` | `string \| null` | No | — |
+| `wrapsPersonalAccount` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`clients.delete`
+
+Soft-delete the client while retaining its historical usage records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.clients.delete({ businessId: '665f1c9d3a2b4e0011cd77ef', subBusinessId: '66cc0f2a4b1e8a0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `subBusinessId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `messageCode` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`clients.list`
+
+List active client businesses. Requires a personal key with the member role or higher.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.clients.list({ businessId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  myRole?: string | null,
+  externalClientRef?: string | null,
+  billingMode?: string | null,
+  parentBusinessId?: string | null,
+  wrapsPersonalAccount?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`clients.update`
+
+Change the client name, description or attribution reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.clients.update({ businessId: '665f1c9d3a2b4e0011cd77ef', subBusinessId: '66cc0f2a4b1e8a0012ab34cd', name: 'Client A (EU)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `subBusinessId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `externalClientRef` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `myRole` | `string \| null` | No | — |
+| `externalClientRef` | `string \| null` | No | — |
+| `billingMode` | `string \| null` | No | — |
+| `parentBusinessId` | `string \| null` | No | — |
+| `wrapsPersonalAccount` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## Documents
+
+### classify
+
+`documents.classify`
+
+Classify an uploaded document without requesting field extraction. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.documents.classify({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DocType` | `string \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+| `FileHash` | `string \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `Version` | `string \| null` | No | — |
+
+
+
+---
+
+### extract
+
+`documents.extract`
+
+Classify the document and extract its fields using the v1 response. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.documents.extract({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `saveResult` | `boolean` | No | — |
+| `configId` | `string` | No | — |
+| `docType` | `BankStatement \| TravelTicket \| Passport \| BusinessCard \| EmployeeIDCard \| StudentIDCard \| DrivingLicense \| BirthCertificate \| DeliverySheet \| Resume` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docType` | `string \| null` | No | — |
+| `general` | `object \| null` | No | — |
+| `lists` | `object \| null` | No | — |
+| `verification` | `object \| null` | No | — |
+| `processingInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  BankName?: string | null,
+  AccountHolderName?: string | null,
+  AccountNumber?: string | null,
+  StatementPeriod?: string | null,
+  OpeningBalance?: string | null,
+  ClosingBalance?: string | null,
+  TotalDeposits?: string | null,
+  TotalWithdrawals?: string | null,
+  BranchAddress?: string | null,
+  BranchCode?: string | null,
+  IFSCCode?: string | null,
+  MICRCode?: string | null,
+  SWIFTCode?: string | null,
+  Currency?: string | null,
+  AccountType?: string | null,
+  InterestEarned?: string | null,
+  FeesCharged?: string | null,
+  MinimumBalanceRequired?: string | null,
+  AccountStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  TransactionList?: {
+    TransactionAmount?: string | null,
+    TransactionType?: string | null,
+    TransactionDescription?: string | null,
+    TransactionDate?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  NonDuplication?: {
+    flagValid?: boolean | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="processingInfo full type">
+
+```text
+{
+  Language?: string | null,
+  Version?: string | null,
+  FileHash?: string | null,
+  Duration?: string | null,
+  NumberOfPages?: string | null,
+  DocType?: string | null,
+  DocConfigId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### extractSignatures
+
+`documents.extractSignatures`
+
+Extract signature images from the supplied document. This uploads personally identifying material.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.documents.extractSignatures({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signatures` | `object[] \| null` | No | — |
+| `fileHash` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signatures full type">
+
+```text
+{
+  image?: string | null,
+  binary?: string | null,
+  boundingBox?: number[] | null,
+  page?: number | null,
+  confidence?: number | null,
+  signatureColor?: number[] | null,
+  numberOfSignaturesExpected?: number | null,
+  hasVisibleBoxSurrounding?: boolean | null,
+  hasSignatureLabelsNearby?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### extractWithConfidence
+
+`documents.extractWithConfidence`
+
+Extract structured fields and page coordinates with confidence scores. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.documents.extractWithConfidence({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `saveResult` | `boolean` | No | — |
+| `configId` | `string` | No | — |
+| `docType` | `BankStatement \| TravelTicket \| Passport \| BusinessCard \| EmployeeIDCard \| StudentIDCard \| DrivingLicense \| BirthCertificate \| DeliverySheet \| Resume` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docType` | `string \| null` | No | — |
+| `general` | `object \| null` | No | — |
+| `lists` | `object \| null` | No | — |
+| `verification` | `object \| null` | No | — |
+| `fullText` | `string[] \| null` | No | — |
+| `processingInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  DeliveryNoteNumber?: {
+    value?: string | null,
+    confidence?: string | null,
+    ocrConfidence?: number | null,
+    page?: number | null,
+    polygon?: {
+      p1?: number[] | null,
+      p2?: number[] | null,
+      p3?: number[] | null,
+      p4?: number[] | null
+    } | null,
+    agentRounds?: any[] | null
+  } | null,
+  DeliveryDate?: {
+    value?: string | null,
+    confidence?: string | null,
+    ocrConfidence?: number | null,
+    page?: number | null,
+    polygon?: {
+      p1?: number[] | null,
+      p2?: number[] | null,
+      p3?: number[] | null,
+      p4?: number[] | null
+    } | null,
+    agentRounds?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  ProductList?: {
+    ProductName?: {
+      value?: string | null,
+      confidence?: string | null,
+      ocrConfidence?: number | null,
+      page?: number | null,
+      polygon?: {
+        p1?: number[] | null,
+        p2?: number[] | null,
+        p3?: number[] | null,
+        p4?: number[] | null
+      } | null,
+      agentRounds?: any[] | null
+    } | null,
+    Quantity?: {
+      value?: string | null,
+      confidence?: string | null,
+      ocrConfidence?: number | null,
+      page?: number | null,
+      polygon?: {
+        p1?: number[] | null,
+        p2?: number[] | null,
+        p3?: number[] | null,
+        p4?: number[] | null
+      } | null,
+      agentRounds?: any[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  NonDuplication?: {
+    flagValid?: boolean | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="processingInfo full type">
+
+```text
+{
+  Language?: string | null,
+  Version?: string | null,
+  FileHash?: string | null,
+  Duration?: string | null,
+  NumberOfPages?: string | null,
+  DocType?: string | null,
+  DocConfigId?: string | null,
+  AgenticLoopCount?: number | null,
+  SignatureDetectionEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### split
+
+`documents.split`
+
+Find document page ranges inside a multi-page upload, using one-based inclusive boundaries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.documents.split({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `splits` | `number[][] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  emptyPages?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Finance
+
+### extract
+
+`finance.extract`
+
+Classify and extract one receipt or invoice. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.finance.extract({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `polygon` | `boolean` | No | — |
+| `fullText` | `boolean` | No | — |
+| `signature` | `boolean` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docType` | `string \| null` | No | — |
+| `fullText` | `string[][] \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `general` | `object \| null` | No | — |
+| `productItems` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `paymentBanks` | `object[] \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `mainLanguage` | `string \| null` | No | — |
+| `fileHash` | `string \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="productItems full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="paymentBanks full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoices
+
+### extract
+
+`invoices.extract`
+
+Extract invoice parties, dates, amounts, tax and lines. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.invoices.extract({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `polygon` | `boolean` | No | — |
+| `fullText` | `boolean` | No | — |
+| `signature` | `boolean` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docType` | `string \| null` | No | — |
+| `fullText` | `string[][] \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `general` | `object \| null` | No | — |
+| `productItems` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `paymentBanks` | `object[] \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `mainLanguage` | `string \| null` | No | — |
+| `fileHash` | `string \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="productItems full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="paymentBanks full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### extractBase64
+
+`invoices.extractBase64`
+
+Extract invoice fields from a base64-encoded request body. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.invoices.extractBase64({ base64: 'JVBERi0xLjY=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `polygon` | `boolean` | No | — |
+| `fullText` | `boolean` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `base64` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docType` | `string \| null` | No | — |
+| `fullText` | `string[][] \| null` | No | — |
+| `general` | `object \| null` | No | — |
+| `productItems` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `paymentBanks` | `object[] \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `mainLanguage` | `string \| null` | No | — |
+| `fileHash` | `string \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="productItems full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="paymentBanks full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  page?: number | null,
+  confidence?: number | null,
+  polygon?: any | null
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Learning
+
+### addInstructions
+
+`learning.addInstructions`
+
+Train future extraction using instructions and a corrected result. The overwrite flag replaces earlier learning.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.learning.addInstructions({
+	instructions: 'from text \'paid by Feb 02, 2025\', get InvoiceDueDate: \'2025-02-02\'',
+	corrected: { base64: 'eyJkb2NUeXBlIjoiSW52b2ljZSJ9', filename: 'corrected.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instructions` | `string` | Yes | — |
+| `overwrite` | `boolean` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `corrected` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="corrected full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `messageCode` | `number \| null` | No | — |
+
+
+
+---
+
+### submitCorrection
+
+`learning.submitCorrection`
+
+Submit a document with its original and corrected extraction JSON to teach Eagle Doc.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.learning.submitCorrection({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+	original: { base64: 'eyJkb2NUeXBlIjoiSW52b2ljZSJ9', filename: 'original.json', contentType: 'application/json' },
+	corrected: { base64: 'eyJkb2NUeXBlIjoiSW52b2ljZSJ9', filename: 'corrected.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+| `original` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `corrected` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="original full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="corrected full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `messageCode` | `number \| null` | No | — |
+
+
+
+---
+
+## Receipts
+
+### extract
+
+`receipts.extract`
+
+Extract shop, totals, tax, and line items from a receipt. Eagle Doc bills by page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.receipts.extract({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `polygon` | `boolean` | No | — |
+| `fullText` | `boolean` | No | — |
+| `speed` | `boolean` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `general` | `object \| null` | No | — |
+| `productItems` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `performanceOption` | `string \| null` | No | — |
+| `fileHash` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+| `fullText` | `string[][] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  ShopName?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ShopStreet?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ShopCity?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ShopZip?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ShopTel?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ShopEmail?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  Date?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  Time?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ReceiptNumber?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  TotalPrice?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  Currency?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="productItems full type">
+
+```text
+{
+  TaxPercentage?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ProductName?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  ProductPrice?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  TaxAmount?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  TaxNetAmount?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  TaxGrossAmount?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  TaxPercentage?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  PaymentMethod?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null,
+  PaymentCardNumber?: {
+    value?: string | null,
+    polygon?: {
+      p1?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p2?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p3?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      p4?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    page?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### delete
+
+`tasks.delete`
+
+Delete a document processing task and its saved results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.tasks.delete({ taskId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `messageCode` | `number \| null` | No | — |
+| `ok` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Read the state and results of a submitted document processing task.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.tasks.get({ taskId: '665f1c9d3a2b4e0011cd77ef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdTime` | `string \| null` | No | — |
+| `finishedTime` | `string \| null` | No | — |
+| `numberOfFiles` | `number \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+| `result` | `any \| null` | No | — |
+| `results` | `any[] \| null` | No | — |
+| `queryParams` | `object \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `id` | `string \| null` | No | Eagle Doc task ID. Supply this value as taskId to poll or delete the task. |
+
+<AccordionGroup>
+<Accordion title="queryParams full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startDocuments
+
+`tasks.startDocuments`
+
+Start an extraction task for a batch of documents. Each submitted page can count against the subscription quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.tasks.startDocuments({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `docType` | `BankStatement \| TravelTicket \| Passport \| BusinessCard \| EmployeeIDCard \| StudentIDCard \| DrivingLicense \| BirthCertificate \| DeliverySheet \| Resume` | No | — |
+| `configId` | `string` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdTime` | `string \| null` | No | — |
+| `finishedTime` | `string \| null` | No | — |
+| `numberOfFiles` | `number \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+| `result` | `any \| null` | No | — |
+| `results` | `any[] \| null` | No | — |
+| `queryParams` | `object \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `id` | `string \| null` | No | Eagle Doc task ID. Supply this value as taskId to poll or delete the task. |
+
+<AccordionGroup>
+<Accordion title="queryParams full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startFinance
+
+`tasks.startFinance`
+
+Start a receipt or invoice extraction task. Each submitted page can count against the subscription quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eagledoc.api.tasks.startFinance({
+	file: [{ base64: 'JVBERi0xLjY=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+	docType: 'Invoice',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacy` | `boolean` | No | — |
+| `polygon` | `boolean` | No | — |
+| `fullText` | `boolean` | No | — |
+| `docType` | `Invoice \| Receipt` | No | — |
+| `subBusinessRef` | `string` | No | — |
+| `subBusinessId` | `string` | No | — |
+| `file` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdTime` | `string \| null` | No | — |
+| `finishedTime` | `string \| null` | No | — |
+| `numberOfFiles` | `number \| null` | No | — |
+| `numberOfPages` | `number \| null` | No | — |
+| `result` | `any \| null` | No | — |
+| `results` | `any[] \| null` | No | — |
+| `queryParams` | `object \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `id` | `string \| null` | No | Eagle Doc task ID. Supply this value as taskId to poll or delete the task. |
+
+<AccordionGroup>
+<Accordion title="queryParams full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Usage
+
+### getCurrent
+
+`usage.getCurrent`
+
+Read quota and billed overage for the current subscription month.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.usage.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentMonth` | `string \| null` | No | — |
+| `contractQuota` | `number \| null` | No | — |
+| `quotaUsed` | `number \| null` | No | — |
+| `overUsageAllowed` | `boolean \| null` | No | — |
+| `hardLimit` | `number \| null` | No | — |
+| `overUsage` | `number \| null` | No | — |
+| `pricePerPageOverUsage` | `number \| null` | No | — |
+| `overUsageCost` | `number \| null` | No | — |
+
+
+
+---
+
+### listMonths
+
+`usage.listMonths`
+
+Read usage and contract quota for past billing months.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.usage.listMonths({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  quotaUsed?: number | null,
+  quotaDate?: string | null,
+  additionalInfo?: {
+    PricePerPageOverUsage?: number | null,
+    ContractQuota?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRequests
+
+`usage.listRequests`
+
+Read the per-request page usage log in reverse time order.
+
+**Risk:** `read`
+
+```ts
+await corsair.eagledoc.api.usage.listRequests({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pages?: number | null,
+  time?: string | null,
+  timeRequested?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
