@@ -490,7 +490,7 @@ export const domoEndpointMeta = {
 	'streamExecutions.abort': {
 		riskLevel: 'destructive',
 		description:
-			'If needed during an execution, aborts an entire Stream execution. Best Practice To abort the current stream execution within request, simply identify the Stream’s ID within the request.',
+			'Abort the specified execution using both the stream ID and execution ID.',
 	},
 	'streamExecutions.commit': {
 		riskLevel: 'destructive',
@@ -505,7 +505,7 @@ export const domoEndpointMeta = {
 	'streamExecutions.get': {
 		riskLevel: 'read',
 		description:
-			'Import data into a DataSet in your Domo instance. This request will replace the data currently in the DataSet. Known Limitation The only supported content type is currently CSV format. Best Practice To upload data in CSV format, the Domo specification used for representing data grids in CSV format closely follows the RFC standard for CSV (RFC-4180). For more details on correct CSV formatting, click here.',
+			'Retrieve status and metadata for the specified stream execution.',
 	},
 	'streamExecutions.list': {
 		riskLevel: 'read',
@@ -515,7 +515,7 @@ export const domoEndpointMeta = {
 	'streamExecutions.uploadPart': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a data part within the Stream execution to upload chunks of rows to the DataSet. The calling client should keep track of parts and order them accordingly in an increasing sequence. If a part upload fails, retry the upload as all parts must be present before committing the stream execution. Best Practice Parts can be uploaded simultaneously in separate threads assuming that each part has a distinct part ID and is ordered correctly. To reduce upload time, compress each data as a gzip file (application/gzip).',
+			'Upload a CSV part for a stream execution. Use a distinct, sequential part number for every part.',
 	},
 	'streams.create': {
 		riskLevel: 'destructive',

@@ -400,6 +400,7 @@ export type DomoOperationInputs = {
 		name?: string;
 		type?: {
 			id?: string;
+			/** Connector-specific settings accepted by the selected account type. */
 			properties?: {
 				password?: string;
 				authenticateBy?: string;
@@ -428,6 +429,7 @@ export type DomoOperationInputs = {
 		name?: string;
 		type?: {
 			id: string;
+			/** Connector-specific settings accepted by the selected account type. */
 			properties?: {
 				password?: string;
 				authenticateBy?: string;
@@ -1289,7 +1291,7 @@ export type DomoOperationOutputs = {
 			minLength?: number | null;
 			periodIndex?: number | null;
 		}> | null;
-		rows?: Array<string> | null;
+		rows?: Array<Array<DomoJsonValue>> | null;
 		numRows?: number | null;
 		numColumns?: number | null;
 		fromcache?: boolean | null;

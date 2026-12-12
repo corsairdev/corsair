@@ -308,3 +308,32 @@ describe('errors', () => {
 		).rejects.toThrow(/instead of CSV/);
 	});
 });
+
+it('keeps query columns and documented row values together', async () => {
+	reply(200, {
+		columns: ['Name', 'Value'],
+		rows: [
+			['Maintenance', 0.0035],
+			['Other', null],
+		],
+	});
+	await expect(
+		endpointFor('datasets.query')(ctx(), {
+			datasetId: 'example',
+			sql: 'SELECT * FROM table',
+		}),
+	).resolves.toMatchObject({
+		rows: [
+			['Maintenance', 0.0035],
+			['Other', null],
+		],
+	});
+});
+
+it('returns CSV with ordinary URLs in cells', async () => {
+	const text = 'id,url\n1,https://example.test/?key=public\n2,plain\n';
+	reply(200, text, 'text/csv');
+	await expect(
+		endpointFor('datasets.exportCsv')(ctx(), { datasetId: 'example' }),
+	).resolves.toMatchObject({ text, contentType: 'text/csv' });
+});

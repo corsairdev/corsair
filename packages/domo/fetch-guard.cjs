@@ -6,7 +6,8 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.DOMO_API_KEY
+		process.env.DOMO_CLIENT_ID &&
+		process.env.DOMO_CLIENT_SECRET
 	) {
 		return;
 	}
