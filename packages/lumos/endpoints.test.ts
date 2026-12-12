@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import {
-	baseUrlOf,
-	LUMOS_API_BASE,
-	lumosErrorMessage,
-	withoutRequestData,
-} from './client';
+import { baseUrlOf, LUMOS_API_BASE, lumosErrorMessage } from './client';
 import { lumosEndpointsNested } from './endpoints/catalog';
 import { lumosDefinitions, lumosOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';
@@ -117,15 +112,17 @@ describe('every operation', () => {
 			} else {
 				reply(
 					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
+					id === 'operations.getOperation'
+						? { id: 'mock-operation', done: true }
+						: output.type === 'array'
+							? []
+							: output.type === 'string'
+								? 'ok'
+								: output.type === 'integer' || output.type === 'number'
+									? 1
+									: output.type === 'boolean'
+										? true
+										: {},
 				);
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
@@ -436,5 +433,50 @@ test('sends documented knowledge fields as multipart text when the attachment is
 	expect(Object.fromEntries((calls[0]?.body as FormData).entries())).toEqual({
 		title: 'Service Desk Setup',
 		content: 'Request the incident responder role.',
+	});
+});
+
+test('an accepted sync with no job ID returns provider status and a masked acknowledgment', async () => {
+	reply(202, { access_token: 'should-disappear' });
+	const args = docs.apiExamples['apps.triggerAppSync']?.args ?? {};
+	await expect(
+		endpointFor('apps.triggerAppSync')(ctx(), args),
+	).resolves.toEqual({
+		success: true,
+		status: 202,
+		responseVerified: false,
+		response: {},
+	});
+});
+
+test('sends knowledge attachment bytes as a multipart file', async () => {
+	reply(201, { title: 'Service Desk Setup' });
+	await lumosEndpointsNested.knowledge.createKnowledgeContext(ctx(), {
+		title: 'Service Desk Setup',
+		file: { base64: 'YQ==', filename: 'guide.txt', contentType: 'text/plain' },
+	});
+	const upload = (calls[0]?.body as FormData).get('file');
+	expect(upload).toBeInstanceOf(Blob);
+	expect(await (upload as Blob).text()).toBe('a');
+});
+
+test('preserves connection schema credential field definitions and strips examples of secret values', async () => {
+	const apiKey = { type: 'string', writeOnly: true };
+	reply(200, {
+		app_class_id: 'test',
+		auth_schema: {
+			properties: { api_key: { ...apiKey, default: 'remove-this' } },
+		},
+		settings_schema: {
+			properties: { region: { type: 'string', enum: ['us'] } },
+		},
+	});
+	const args =
+		docs.apiExamples['integrations.getIntegrationConnectionSchema']?.args ?? {};
+	await expect(
+		endpointFor('integrations.getIntegrationConnectionSchema')(ctx(), args),
+	).resolves.toMatchObject({
+		auth_schema: { properties: { api_key: apiKey } },
+		settings_schema: { properties: { region: { enum: ['us'] } } },
 	});
 });

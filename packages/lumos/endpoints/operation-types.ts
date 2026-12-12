@@ -4,7 +4,7 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
-import type { FileInput, FileOutput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
 
 export type LumosJsonValue =
 	| null
@@ -2165,7 +2165,7 @@ export type LumosOperationInputs = {
 		access_review_id: string;
 		/** The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. */
 		app_review_id: string;
-		/** Replaces the app review's scope filters wholesale — this is a PUT, not a merge, so send the full set you want and omit the field entirely to sync against the filters already set. An empty list clears them. `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists the… */
+		/** Replaces the app review's scope filters wholesale — this POST replaces the filters, so send the full set you want and omit the field entirely to sync against the filters already set. An empty list clears them. `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists the… */
 		filters?: Array<LumosFilterInput> | null;
 		/** When true, rebuilds the subject set from data already synced instead of pulling fresh data from the integration — the fast path when only the filters changed. */
 		skip_new_data?: boolean;
@@ -3295,6 +3295,11 @@ export type LumosOperationOutputs = {
 				| 'workflows.createWorkflow'
 				| 'workflows.deleteWorkflow'
 				| 'workflows.updateWorkflow'
-				? { success: true }
+				? {
+						success: true;
+						status?: number;
+						responseVerified?: false;
+						response?: unknown;
+					}
 				: never);
 };

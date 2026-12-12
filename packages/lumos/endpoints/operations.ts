@@ -1,10 +1,11 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { BinaryResponse, FileInput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import type { LumosRequest } from '../client';
 import {
 	LUMOS_UPLOAD_MAX_BYTES,
 	makeLumosRequest,
+	sanitizeLumosConnectionSchema,
 	sanitizeLumosResponse,
 } from '../client';
 import type { LumosContext } from '../index';
@@ -98,7 +99,12 @@ export function fileFields(operation: LumosOperationDefinition): Set<string> {
 		// `unknown` because a property schema is raw provider JSON Schema.
 		const record = schema as Record<string, unknown>;
 		const items = record.items as Record<string, unknown> | undefined;
-		if (record.format === 'binary' || items?.format === 'binary') {
+		if (
+			record.format === 'binary' ||
+			items?.format === 'binary' ||
+			(Array.isArray(record.anyOf) &&
+				record.anyOf.some((item) => item?.format === 'binary'))
+		) {
 			names.add(name);
 		}
 	}
@@ -153,36 +159,6 @@ async function buildForm(
 		}
 	}
 	return form;
-}
-
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
-/**
- * The body of a route the spec documents as JSON or no body at all, read as
- * bytes: a valid JSON payload is returned when available.
- */
-// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
-export function decodeMaybeEmpty(value: unknown): unknown {
-	if (!isBinaryResponse(value)) return value;
-	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
-	try {
-		return JSON.parse(text);
-	} catch {
-		// The body itself stays out of the message: it can hold user data.
-		return undefined;
-	}
-}
-
-// `unknown` because the value came from core's binary transport.
-function isBinaryResponse(value: unknown): value is BinaryResponse {
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'bytes' in value &&
-		value.bytes instanceof Uint8Array
-	);
 }
 
 /**
@@ -262,12 +238,7 @@ export function createLumosOperation<Id extends LumosOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
+
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -283,25 +254,38 @@ export function createLumosOperation<Id extends LumosOperationId>(
 			request.body = await buildForm(operation, valid, wire);
 		}
 
-		const raw = await makeLumosRequest(ctx, request);
+		const { data, status, bodyReadFailed } = await makeLumosRequest(
+			ctx,
+			request,
+		);
 		const write = operation.method !== 'GET';
-		const decoded =
-			operation.emptyOk || operation.response === 'empty'
-				? decodeMaybeEmpty(raw)
-				: raw;
-		if (!write && (decoded === undefined || decoded === EMPTY)) {
+		if (!write && bodyReadFailed)
+			throw new Error(`Could not read the Lumos ${id} response body`);
+		if (!write && data === undefined)
 			throw new Error(`Lumos ${id} returned an empty response body`);
+		if (
+			!bodyReadFailed &&
+			data === undefined &&
+			(operation.response === 'empty' || operation.emptyOk)
+		) {
+			return { success: true } as LumosOperationOutputs[Id];
 		}
 		const response =
-			operation.response === 'empty' ||
-			decoded === undefined ||
-			decoded === EMPTY
-				? { success: true }
-				: sanitizeLumosResponse(decoded, ctx.key);
+			id === 'integrations.getIntegrationConnectionSchema'
+				? sanitizeLumosConnectionSchema(data, ctx.key)
+				: sanitizeLumosResponse(data, ctx.key);
 		const parsedOutput = getLumosOutputSchema(id).safeParse(response);
 		if (parsedOutput.success)
 			return parsedOutput.data as LumosOperationOutputs[Id];
-		if (write) return { success: true } as LumosOperationOutputs[Id];
+		if (write)
+			return {
+				success: true,
+				status,
+				responseVerified: false,
+				...(response === undefined
+					? {}
+					: { response: sanitizeLumosResponse(response, ctx.key, true) }),
+			} as LumosOperationOutputs[Id];
 		throw new Error(
 			`Lumos ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 		);

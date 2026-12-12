@@ -63,7 +63,10 @@ await corsair.lumos.api.apps.create({ label_override: 'Custom HR Portal', catego
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   label?: string | null | null,
@@ -191,7 +194,7 @@ await corsair.lumos.api.apps.create({ label_override: 'Custom HR Portal', catego
 
 `apps.delete`
 
-Delete an app — a custom app or a connected integration. A custom app is deleted in the request, together with its own App Store settings, admins and custom attribute configuration, and the call returns 204. If it still has accounts, or other Lumos data still references it, the app is kept and the call returns 409 with code `app.delete_blocked`. An integration is disconnected in the request, removing its stored credentials, and the call returns `202 Accepted` with an operation. Its accounts are removed and its record deleted in the background; poll `GET /v1/operations/{id}` until `done` is true. The operation fails with `app_delete.record_retained` if other Lumos data still references the record. Returns 404 if `app_id` is unknown in the caller's organization. Use operations.get to poll a returned operation ID.
+Delete an app — a custom app or a connected integration. A custom app is deleted in the request, together with its own App Store settings, admins and custom attribute configuration, and the call returns 204. If it still has accounts, or other Lumos data still references it, the app is kept and the call returns 409 with code `app.delete_blocked`. An integration is disconnected in the request, removing its stored credentials, and the call returns `202 Accepted` with an operation. Its accounts are removed and its record deleted in the background; poll `GET /v1/operations/{id}` until `done` is true. The operation fails with `app_delete.record_retained` if other Lumos data still references the record. Returns 404 if `app_id` is unknown in the caller's organization. Use operations.getOperation to poll a returned operation ID.
 
 **Risk:** `destructive`
 
@@ -214,11 +217,14 @@ await corsair.lumos.api.apps.delete({ app_id: '85786053-5d8f-4caf-afc4-97f02f153
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
-  operation?: {
-    id?: string | null,
-    done?: boolean | null,
+  operation: {
+    id: string,
+    done: boolean,
     result?: {
     } | null | null,
     error?: {
@@ -231,7 +237,7 @@ await corsair.lumos.api.apps.delete({ app_id: '85786053-5d8f-4caf-afc4-97f02f153
       }[] | null
     } | null | null,
     metadata?: Record<string, string> | null | null
-  } | null
+  }
 } | {
   success: true
 }
@@ -269,7 +275,10 @@ await corsair.lumos.api.apps.disconnect({ app_id: '85786053-5d8f-4caf-afc4-97f02
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   app_class_id?: string | null,
@@ -865,7 +874,10 @@ await corsair.lumos.api.apps.ignore({ app_id: '85786053-5d8f-4caf-afc4-97f02f153
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   label?: string | null | null,
@@ -1469,7 +1481,10 @@ await corsair.lumos.api.apps.patchStoreSettings({ app_id: '85786053-5d8f-4caf-af
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   request_instructions?: string | null | null,
   allow_permission_selection?: boolean | null,
@@ -1539,7 +1554,10 @@ await corsair.lumos.api.apps.restore({ app_id: '85786053-5d8f-4caf-afc4-97f02f15
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   label?: string | null | null,
@@ -1706,7 +1724,10 @@ await corsair.lumos.api.apps.setAdmins({
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   admins?: {
     id?: string | null,
@@ -1748,7 +1769,10 @@ await corsair.lumos.api.apps.setAppApprovalWorkflow({ app_id: '85786053-5d8f-4ca
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   name?: string | null | null,
@@ -1797,7 +1821,10 @@ await corsair.lumos.api.apps.setAppDeprovisioningWorkflow({ app_id: '85786053-5d
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   name?: string | null | null,
@@ -1846,7 +1873,10 @@ await corsair.lumos.api.apps.setAppProvisioningWorkflow({ app_id: '85786053-5d8f
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   name?: string | null | null,
@@ -1871,7 +1901,7 @@ await corsair.lumos.api.apps.setAppProvisioningWorkflow({ app_id: '85786053-5d8f
 
 `apps.triggerAppSync`
 
-Triggers a sync for a connected app. The sync runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true to follow its status. Use operations.get to poll a returned operation ID.
+Triggers a sync for a connected app. The sync runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true to follow its status. Use operations.getOperation to poll a returned operation ID.
 
 **Risk:** `destructive`
 
@@ -1896,11 +1926,14 @@ await corsair.lumos.api.apps.triggerAppSync({ app_id: '85786053-5d8f-4caf-afc4-9
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
-  operation?: {
-    id?: string | null,
-    done?: boolean | null,
+  operation: {
+    id: string,
+    done: boolean,
     result?: {
     } | null | null,
     error?: {
@@ -1913,7 +1946,7 @@ await corsair.lumos.api.apps.triggerAppSync({ app_id: '85786053-5d8f-4caf-afc4-9
       }[] | null
     } | null | null,
     metadata?: Record<string, string> | null | null
-  } | null
+  }
 }
 ```
 </Accordion>
@@ -1979,7 +2012,10 @@ await corsair.lumos.api.apps.update({ app_id: '85786053-5d8f-4caf-afc4-97f02f153
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   label?: string | null | null,

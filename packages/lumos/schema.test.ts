@@ -119,6 +119,12 @@ describe('schemas', () => {
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
 			const parsed = getLumosOutputSchema(operation.id).safeParse({
+				...(JSON.stringify(output).includes('OperationEnvelope')
+					? { operation: { id: 'mock-operation', done: true } }
+					: {}),
+				...(output.$ref === 'OperationOutput'
+					? { id: 'mock-operation', done: true }
+					: {}),
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);

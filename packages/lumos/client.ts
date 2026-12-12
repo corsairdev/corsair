@@ -1,10 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { lumosDefinitions, lumosOperations } from './endpoints/manifest';
 
 /**
@@ -72,8 +68,6 @@ export type LumosRequest = {
 	/** A JSON value or a multipart form. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** `binary`: the success comes back as `{ bytes, contentType }`. */
-	responseType?: 'binary';
 	timeoutMs?: number;
 };
 
@@ -105,21 +99,6 @@ export function baseUrlOf(ctx: LumosCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeLumosPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? LUMOS_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			Authorization: `Bearer ${key}`,
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -131,82 +110,130 @@ export const LUMOS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function mediaTypeFor(options: LumosRequest): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	if (typeof FormData !== 'undefined' && body instanceof FormData) {
-		return undefined;
+function appendQuery(url: URL, name: string, value: unknown): void {
+	if (value === undefined || value === null) return;
+	if (Array.isArray(value)) {
+		for (const entry of value) appendQuery(url, name, entry);
+	} else if (typeof value === 'object') {
+		for (const [field, entry] of Object.entries(value))
+			appendQuery(url, `${name}[${field}]`, entry);
+	} else {
+		url.searchParams.append(name, String(value));
 	}
-	return 'application/json';
 }
 
-/**
- * Sends one Lumos call through core's transport (a 429 is retried by
- * withCappedRateLimitWaits) and raises `ApiError` with the status.
- */
+async function readBody(response: Response): Promise<unknown> {
+	if (!response.body) return undefined;
+	const limit = 25 * 1024 * 1024;
+	const reader = response.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	try {
+		for (;;) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			total += value.byteLength;
+			if (total > limit) {
+				await reader.cancel().catch(() => undefined);
+				throw new Error('Lumos response exceeds the 25 MiB limit');
+			}
+			chunks.push(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
+	const text = Buffer.concat(chunks, total).toString('utf8');
+	if (!text.trim()) return undefined;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return text;
+	}
+}
+
 export async function makeLumosRequest(
 	ctx: LumosCallContext,
 	options: LumosRequest,
-): Promise<unknown> {
-	if (!ctx.key) {
+): Promise<{ data: unknown; status: number; bodyReadFailed: boolean }> {
+	if (!ctx.key || /[^!-~]/.test(ctx.key))
 		throw new AuthMissingError('lumos', 'api_key');
-	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, ctx.key, options.timeoutMs);
-	// Lumos defines the skill file parameter as a slash-separated path.
-	const skillFile =
-		options.path === '/v1/knowledge/skills/{skill_id}/files/{path}'
-			? options.pathParameters?.path
-			: undefined;
-	const path =
-		skillFile === undefined
-			? options.path
-			: options.path.replace(
-					'{path}',
-					skillFile.split('/').map(encodeLumosPathValue).join('/'),
-				);
-	const requestOptions: ApiRequestOptions = {
+	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) => {
+		const value = options.pathParameters?.[name] ?? '';
+		return name === 'path' &&
+			options.path === '/v1/knowledge/skills/{skill_id}/files/{path}'
+			? value.split('/').map(encodeLumosPathValue).join('/')
+			: encodeLumosPathValue(value);
+	});
+	const url = new URL(base + path);
+	for (const [name, value] of Object.entries(options.query ?? {}))
+		appendQuery(url, name, value);
+	const headers = new Headers(options.headers);
+	headers.set('Accept', 'application/json');
+	headers.set('Authorization', `Bearer ${ctx.key}`);
+	const form = options.body instanceof FormData ? options.body : undefined;
+	const body =
+		form ??
+		(options.body === undefined ? undefined : JSON.stringify(options.body));
+	if (body !== undefined && !form)
+		headers.set('Content-Type', 'application/json');
+	const sent: ApiRequestOptions = {
 		method: options.method,
-		url: path,
+		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
 		headers: options.headers,
 		body: options.body,
-		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		const rateLimit = LUMOS_RATE_LIMIT_CONFIG;
-		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
-			rateLimit,
-		);
-	} catch (error) {
-		if (error instanceof ApiError) {
-			if (skillFile === undefined)
-				throw withoutRequestData(error, ctx.key, base);
-			throw withoutRequestData(
-				new ApiError(
-					{ ...requestOptions, url: options.path },
-					{
-						url: base + options.path,
-						status: error.status,
-						statusText: error.statusText,
-						body: error.body,
-						ok: false,
-					},
-					error.message,
-					{ retryAfter: error.retryAfter },
+	const send = async () => {
+		let response: Response;
+		try {
+			response = await fetch(url.toString(), {
+				method: options.method,
+				headers,
+				body,
+				redirect: 'error',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(
+					options.timeoutMs ?? LUMOS_DEFAULT_TIMEOUT_MS,
 				),
-				ctx.key,
-				base,
-			);
+			});
+		} catch {
+			throw new Error('Could not reach Lumos or the request timed out.');
 		}
-		throw error;
-	}
+		let bodyReadFailed = false;
+		const data = await readBody(response).catch(() => {
+			bodyReadFailed = true;
+			return undefined;
+		});
+		if (response.ok) return { data, status: response.status, bodyReadFailed };
+		const retry = response.headers.get('Retry-After');
+		const ms =
+			retry === null
+				? Number.NaN
+				: /^\d+(?:\.\d+)?$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry) - Date.now();
+		throw withoutRequestData(
+			new ApiError(
+				sent,
+				{
+					url: url.toString(),
+					status: response.status,
+					statusText: response.statusText,
+					body: data,
+					ok: false,
+				},
+				'Lumos request failed',
+				{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
+			),
+			ctx.key,
+			base,
+		);
+	};
+	return options.method === 'GET'
+		? withCappedRateLimitWaits(send, LUMOS_RATE_LIMIT_CONFIG)
+		: send();
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
@@ -250,9 +277,9 @@ export async function withCappedRateLimitWaits<T>(
 }
 
 const OUTPUT_SECRET =
-	/^(?:authorization|headers|auth|credentials?|password|secret|api[-_]?key|client[-_]?secret|access[-_]?token|refresh[-_]?token|signing[-_]?secret|private[-_]?key|token|pin|otp|email|phone)$/i;
+	/^(?:authorization|headers|auth|credentials?|password|secret|api[-_]?key|client[-_]?secret|access[-_]?token|refresh[-_]?token|signing[-_]?secret|private[-_]?key|token|pin|otp)$/i;
 const WEBHOOK_PRIVATE =
-	/^(?:given_name|family_name|email_address|phone_number|business_justification|itsm_ticket_link|error_message|success_message)$/i;
+	/^(?:given_name|family_name|email_address|phone_number|business_justification|itsm_ticket_link|error_message|success_message|username|identifier|email|phone)$/i;
 
 export function sanitizeLumosResponse(
 	value: unknown,
@@ -263,7 +290,9 @@ export function sanitizeLumosResponse(
 	if (depth > 48) return '[REDACTED]';
 	if (typeof value === 'string') {
 		const safe =
-			key && /[a-z]/i.test(key) ? value.replaceAll(key, '[REDACTED]') : value;
+			key && (value === key || key.length >= 6)
+				? value.replaceAll(key, '[REDACTED]')
+				: value;
 		const unsigned = safe.replace(
 			/([?&](?:token|signature|sig|x-amz-[\w-]+)=)[^&#\s]+/gi,
 			'$1[REDACTED]',
@@ -288,6 +317,50 @@ export function sanitizeLumosResponse(
 				sanitizeLumosResponse(child, key, webhook, depth + 1),
 			]),
 	);
+}
+
+// The connection endpoint returns schema definitions, not stored credentials.
+function connectionSchema(value: unknown, key: string, depth = 0): unknown {
+	if (depth > 32) return undefined;
+	if (Array.isArray(value))
+		return value.map((item) => connectionSchema(item, key, depth + 1));
+	if (!value || typeof value !== 'object')
+		return sanitizeLumosResponse(value, key);
+	const record = value as Record<string, unknown>;
+	return Object.fromEntries(
+		Object.entries(record)
+			.filter(
+				([name]) =>
+					name !== key &&
+					!['default', 'examples', 'const'].includes(name) &&
+					(name !== 'enum' || record.writeOnly !== true),
+			)
+			.map(([name, child]) => [name, connectionSchema(child, key, depth + 1)]),
+	);
+}
+
+export function sanitizeLumosConnectionSchema(value: unknown, key: string) {
+	const sanitized = sanitizeLumosResponse(value, key);
+	if (
+		!sanitized ||
+		!value ||
+		typeof sanitized !== 'object' ||
+		Array.isArray(sanitized) ||
+		typeof value !== 'object'
+	)
+		return sanitized;
+	const result = { ...sanitized } as Record<string, unknown>;
+	const original = value as Record<string, unknown>;
+	for (const name of ['auth_schema', 'settings_schema']) {
+		if (
+			original[name] &&
+			typeof original[name] === 'object' &&
+			!Array.isArray(original[name])
+		) {
+			result[name] = connectionSchema(original[name], key);
+		}
+	}
+	return result;
 }
 
 const REDACTED = '[REDACTED]';
@@ -452,11 +525,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -760,7 +844,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

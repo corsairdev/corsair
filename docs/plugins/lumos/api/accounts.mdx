@@ -201,7 +201,7 @@ await corsair.lumos.api.accounts.listAccounts({});
 
 `accounts.uploadAccounts`
 
-Uploads accounts to an app. The upload runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true to follow its status. Uploaded accounts whose email matches no user are still ingested; `GET /v1/accounts` lists them with a `null` `user_id`. Use operations.get to poll a returned operation ID.
+Uploads accounts to an app. The upload runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true to follow its status. Uploaded accounts whose email matches no user are still ingested; `GET /v1/accounts` lists them with a `null` `user_id`. Use operations.getOperation to poll a returned operation ID.
 
 **Risk:** `destructive`
 
@@ -255,11 +255,14 @@ await corsair.lumos.api.accounts.uploadAccounts({
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
-  operation?: {
-    id?: string | null,
-    done?: boolean | null,
+  operation: {
+    id: string,
+    done: boolean,
     result?: {
     } | null | null,
     error?: {
@@ -272,7 +275,7 @@ await corsair.lumos.api.accounts.uploadAccounts({
       }[] | null
     } | null | null,
     metadata?: Record<string, string> | null | null
-  } | null
+  }
 }
 ```
 </Accordion>

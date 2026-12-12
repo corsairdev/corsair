@@ -379,7 +379,10 @@ function schemaFromOpenApi(
 					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
-					strict && required.includes(name)
+					(strict ||
+						value === lumosDefinitions.OperationEnvelope ||
+						value === lumosDefinitions.OperationOutput) &&
+					required.includes(name)
 						? propertySchema
 						: strict
 							? propertySchema.optional()
@@ -497,8 +500,16 @@ export function getLumosOutputSchema(id: string): z.ZodType {
 	if (!schema) {
 		const operation = lumosOperationFor(id);
 		schema = buildOutputSchema(operation);
-		if (operation.method !== 'GET' && operation.response !== 'empty') {
-			schema = z.union([z.object({ success: z.literal(true) }), schema]);
+		if (operation.method !== 'GET') {
+			schema = z.union([
+				z.strictObject({
+					success: z.literal(true),
+					status: z.number().int(),
+					responseVerified: z.literal(false),
+					response: z.unknown().optional(),
+				}),
+				schema,
+			]);
 		}
 		outputSchemaCache.set(id, schema);
 	}

@@ -12,7 +12,7 @@ Part of the [Lumos API reference](/plugins/lumos/api), which lists every operati
 
 `accessReviews.addAppsToAccessReview`
 
-Add apps to an access review that isn't completed. The app reviews are created, and each app's accounts and entitlements imported, asynchronously. Poll `GET /v1/operations/{id}` until `done` is true: every app review exists once it is. Until then, an app review you added may not be listed yet, and its settings can't be changed with `PATCH /v1/access-reviews/{access_review_id}`. The operation covers every app review in the access review, so it also waits for one that was already importing. It ends in `access_review_import.failed` if the import ends before every app review is created, and in an error listing any app review that failed to import. Retry a failed one with `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. Use operations.get to poll a returned operation ID.
+Add apps to an access review that isn't completed. The app reviews are created, and each app's accounts and entitlements imported, asynchronously. Poll `GET /v1/operations/{id}` until `done` is true: every app review exists once it is. Until then, an app review you added may not be listed yet, and its settings can't be changed with `PATCH /v1/access-reviews/{access_review_id}`. The operation covers every app review in the access review, so it also waits for one that was already importing. It ends in `access_review_import.failed` if the import ends before every app review is created, and in an error listing any app review that failed to import. Retry a failed one with `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. Use operations.getOperation to poll a returned operation ID.
 
 **Risk:** `destructive`
 
@@ -56,11 +56,14 @@ await corsair.lumos.api.accessReviews.addAppsToAccessReview({
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
-  operation?: {
-    id?: string | null,
-    done?: boolean | null,
+  operation: {
+    id: string,
+    done: boolean,
     result?: {
     } | null | null,
     error?: {
@@ -73,7 +76,7 @@ await corsair.lumos.api.accessReviews.addAppsToAccessReview({
       }[] | null
     } | null | null,
     metadata?: Record<string, string> | null | null
-  } | null
+  }
 }
 ```
 </Accordion>
@@ -128,7 +131,10 @@ await corsair.lumos.api.accessReviews.assignReviewers({ access_review_id: '85786
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   matched_count?: number | null,
   applied_count?: number | null,
@@ -154,12 +160,12 @@ await corsair.lumos.api.accessReviews.assignReviewers({ access_review_id: '85786
 
 `accessReviews.create`
 
-Create an access review, with the apps it reviews. The access review exists when the request returns, and its ID is the operation's `metadata.access_review_id`. Its app reviews are then created, and each app's accounts and entitlements imported, asynchronously. Poll `GET /v1/operations/{id}` until `done` is true. If the import ends before every app review is created, the operation ends in `access_review_import.failed`. If an app review fails to import, the operation ends in an error that lists it. Retry it with `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. With no apps, the operation is already done. The access review is `in-preparation` while its apps import and `in-progress` after. With a `target_launch_date` it is `scheduled-in-preparation` and then `scheduled`. The users and groups in `owners` own it, or you alone when you leave `owners` out. To review what a set of people can access, send `identities`. Without `apps`, the apps are the ones where those people hold an account, each scoped to them. Use operations.get to poll a returned operation ID.
+Create an access review, with the apps it reviews. The access review exists when the request returns, and its ID is the operation's `metadata.access_review_id`. Its app reviews are then created, and each app's accounts and entitlements imported, asynchronously. Poll `GET /v1/operations/{id}` until `done` is true. If the import ends before every app review is created, the operation ends in `access_review_import.failed`. If an app review fails to import, the operation ends in an error that lists it. Retry it with `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. With no apps, the operation is already done. The access review is `in-preparation` while its apps import and `in-progress` after. With a `target_launch_date` it is `scheduled-in-preparation` and then `scheduled`. The users and groups in `owners` own it, or you alone when you leave `owners` out. To review what a set of people can access, send `identities`. Without `apps`, the apps are the ones where those people hold an account, each scoped to them. Use operations.getOperation to poll a returned operation ID.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.lumos.api.accessReviews.create({ name: 'Service Desk Access', deadline_at: '2026-04-09T10:00:00Z' });
+await corsair.lumos.api.accessReviews.create({ name: 'Service Desk Access', deadline_at: '2027-06-01T10:00:00Z' });
 ```
 
 **Input**
@@ -241,11 +247,14 @@ await corsair.lumos.api.accessReviews.create({ name: 'Service Desk Access', dead
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
-  operation?: {
-    id?: string | null,
-    done?: boolean | null,
+  operation: {
+    id: string,
+    done: boolean,
     result?: {
     } | null | null,
     error?: {
@@ -258,7 +267,7 @@ await corsair.lumos.api.accessReviews.create({ name: 'Service Desk Access', dead
       }[] | null
     } | null | null,
     metadata?: Record<string, string> | null | null
-  } | null
+  }
 }
 ```
 </Accordion>
@@ -287,12 +296,23 @@ await corsair.lumos.api.accessReviews.delete({ access_review_id: '85786053-5d8f-
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lumos accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -318,12 +338,23 @@ await corsair.lumos.api.accessReviews.deleteApp({ access_review_id: '85786053-5d
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lumos accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -643,7 +674,10 @@ await corsair.lumos.api.accessReviews.launchAppReview({ access_review_id: '85786
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   status?: string | null,
@@ -1048,7 +1082,7 @@ await corsair.lumos.api.accessReviews.listSubjects({ access_review_id: '85786053
 
 `accessReviews.syncAppReview`
 
-Run the sync for one app review, optionally replacing its scope filters in the same call. The sync runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true. Rebuilding the subject set is what re-scoping means. Reviewer assignments survive for subjects that survive; subjects that fall out of scope take their assignments with them. A caller that re-scopes after assigning should re-check how many subjects are still unassigned before launching. Only an app review at or before `assigning-reviewers` can be synced — once the review has launched, reviewers hold decisions a sync would invalidate. Use operations.get to poll a returned operation ID.
+Run the sync for one app review, optionally replacing its scope filters in the same call. The sync runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true. Rebuilding the subject set is what re-scoping means. Reviewer assignments survive for subjects that survive; subjects that fall out of scope take their assignments with them. A caller that re-scopes after assigning should re-check how many subjects are still unassigned before launching. Only an app review at or before `assigning-reviewers` can be synced — once the review has launched, reviewers hold decisions a sync would invalidate. Use operations.getOperation to poll a returned operation ID.
 
 **Risk:** `destructive`
 
@@ -1062,7 +1096,7 @@ await corsair.lumos.api.accessReviews.syncAppReview({ access_review_id: '8578605
 |------|------|----------|-------------|
 | `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
 | `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
-| `filters` | `object[] \| null` | No | Replaces the app review's scope filters wholesale — this is a PUT, not a merge, so send the full set you want and omit the field entirely to sync against the filters already set. An empty list clears them. `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists the fields, operators and values this app review accepts. A whole-number field takes one `GTE` and one `LTE` together, for a range. The filters can name at most 1,000 values in all. |
+| `filters` | `object[] \| null` | No | Replaces the app review's scope filters wholesale — this POST replaces the filters, so send the full set you want and omit the field entirely to sync against the filters already set. An empty list clears them. `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists the fields, operators and values this app review accepts. A whole-number field takes one `GTE` and one `LTE` together, for a range. The filters can name at most 1,000 values in all. |
 | `skip_new_data` | `boolean` | No | When true, rebuilds the subject set from data already synced instead of pulling fresh data from the integration — the fast path when only the filters changed. |
 
 <AccordionGroup>
@@ -1087,11 +1121,14 @@ await corsair.lumos.api.accessReviews.syncAppReview({ access_review_id: '8578605
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
-  operation?: {
-    id?: string | null,
-    done?: boolean | null,
+  operation: {
+    id: string,
+    done: boolean,
     result?: {
     } | null | null,
     error?: {
@@ -1104,7 +1141,7 @@ await corsair.lumos.api.accessReviews.syncAppReview({ access_review_id: '8578605
       }[] | null
     } | null | null,
     metadata?: Record<string, string> | null | null
-  } | null
+  }
 }
 ```
 </Accordion>
@@ -1117,7 +1154,7 @@ await corsair.lumos.api.accessReviews.syncAppReview({ access_review_id: '8578605
 
 `accessReviews.unassignReviewers`
 
-Remove reviewers from every subject a selection matches, and report each subject left as it was. `filters` and `search` select subjects as `GET .../subjects` does. With `reviewer_ids`, each selected subject loses only those users and groups and keeps its other reviewers, so a call can undo a bulk assign without touching the reviewers subjects already had. Without it, each selected subject loses every reviewer it has, as clearing reviewers in the UI does. A `reviewer` filter only selects subjects: it picks the subjects those users or groups review, and takes nothing off them by itself, so pair it with `reviewer_ids` to remove only that reviewer. With neither `filters` nor `search`, every subject in the app review is selected. Removers are never unassigned. The call is synchronous. `matched_count` counts the subjects selected and `applied_count` those that lost at least one reviewer. `skipped[]` names each subject that had no reviewer to remove (none at all, or none of `reviewer_ids`), as `subject.not_assigned`, and `errors[]` names each `ids` value that names no subject in this app review, as `subject.not_found`, both by the subject's id in `field`. So `matched_count` is always `applied_count` plus the lengths of `skipped[]` and `errors[]`. Repeating a call removes nothing more and reports the subjects in `skipped[]`. Read the result back from `GET .../subjects`. Reviewers can be unassigned while the app review is assigning reviewers or in review.
+Remove reviewers from every subject a selection matches, and report each subject left as it was. `filters` and `search` select subjects as `GET .../subjects` does. With `reviewer_ids`, each selected subject loses only those users and groups and keeps its other reviewers, including reviewers who already held that assignment. Without it, each selected subject loses every reviewer it has, as clearing reviewers in the UI does. A `reviewer` filter only selects subjects: it picks the subjects those users or groups review, and takes nothing off them by itself, so pair it with `reviewer_ids` to remove only that reviewer. With neither `filters` nor `search`, every subject in the app review is selected. Removers are never unassigned. The call is synchronous. `matched_count` counts the subjects selected and `applied_count` those that lost at least one reviewer. `skipped[]` names each subject that had no reviewer to remove (none at all, or none of `reviewer_ids`), as `subject.not_assigned`, and `errors[]` names each `ids` value that names no subject in this app review, as `subject.not_found`, both by the subject's id in `field`. So `matched_count` is always `applied_count` plus the lengths of `skipped[]` and `errors[]`. Repeating a call removes nothing more and reports the subjects in `skipped[]`. Read the result back from `GET .../subjects`. Reviewers can be unassigned while the app review is assigning reviewers or in review.
 
 **Risk:** `destructive`
 
@@ -1157,7 +1194,10 @@ await corsair.lumos.api.accessReviews.unassignReviewers({ access_review_id: '857
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   matched_count?: number | null,
   applied_count?: number | null,
@@ -1267,7 +1307,10 @@ await corsair.lumos.api.accessReviews.update({ access_review_id: '85786053-5d8f-
 
 ```text
 {
-  success: true
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
 } | {
   id?: string | null,
   url?: string | null,
