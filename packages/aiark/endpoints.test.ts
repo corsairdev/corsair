@@ -456,3 +456,19 @@ it('preserves the diagnostic when sent fields and headers are empty', () => {
 		'AI Ark 400: Specify a person.',
 	);
 });
+
+it('masks coordinates echoed by a provider error', async () => {
+	reply(400, { message: 'Cannot search around 53.5511, 9.9937.' });
+	await expect(
+		aiarkEndpointsNested.companies.search(ctx(), {
+			page: 0,
+			size: 10,
+			account: { geoLocation: { position: { lat: 53.5511, lng: 9.9937 } } },
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining(
+			'Cannot search around [REDACTED], [REDACTED].',
+		),
+	});
+});

@@ -130,9 +130,12 @@ async function send(
 	}
 	if (!response.ok) {
 		const rawWait = response.headers.get('Retry-After') ?? '';
+		const date = Date.parse(rawWait);
 		const retryAfter = /^\d+$/.test(rawWait)
 			? Number(rawWait) * 1000
-			: undefined;
+			: Number.isFinite(date)
+				? Math.max(0, date - Date.now())
+				: undefined;
 		throw new ApiError(
 			wire,
 			{
@@ -491,7 +494,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/^(?:password|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]?token|idempotency[-_]?key|phone|email|address)$/i;
+	/^(?:password|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]?token|idempotency[-_]?key|phone|email|address|(?:first|last|full)_?name|lat|lng)$/i;
 
 type SentString = { text: string; wholeWord: boolean; credential?: boolean };
 
