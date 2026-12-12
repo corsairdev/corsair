@@ -942,6 +942,7 @@ export const BaseProviders = [
 	'polymarket',
 	'postalytics',
 	'postgrid',
+	'postgridverify',
 	'postiz',
 	'postmark',
 	'postonce',
@@ -2293,6 +2294,7 @@ export const ProviderDisplayNames = {
 	polymarket: 'Polymarket',
 	postalytics: 'Postalytics',
 	postgrid: 'PostGrid',
+	postgridverify: 'PostGrid Verify',
 	postiz: 'Postiz',
 	postmark: 'Postmark',
 	postonce: 'PostOnce',
@@ -3651,6 +3653,7 @@ export type AllProviders =
 	| 'polymarket'
 	| 'postalytics'
 	| 'postgrid'
+	| 'postgridverify'
 	| 'postiz'
 	| 'postmark'
 	| 'postonce'
