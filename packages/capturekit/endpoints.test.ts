@@ -200,15 +200,13 @@ it('retains the documented quota summary without the API key value', async () =>
 		active: true,
 		quotas: { total: null, daily: 10, weekly: 50, monthly: 100 },
 	};
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json({
-				remaining: 100,
-				total_used: 0,
-				api_key: { ...apiKeyInfo, key, password: 'mock-private-value' },
-			}),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			remaining: 100,
+			total_used: 0,
+			api_key: { ...apiKeyInfo, key, password: 'mock-private-value' },
+		}),
+	);
 	await expect(api().account.getUsage({})).resolves.toEqual({
 		remaining: 100,
 		total_used: 0,
