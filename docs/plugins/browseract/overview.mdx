@@ -1,0 +1,120 @@
+---
+title: "BrowserAct plugin"
+sidebarTitle: "Overview"
+description: "Run and monitor BrowserAct workflow tasks."
+---
+
+Use **BrowserAct** through Corsair: one client, typed API calls.
+
+Create a BrowserAct API key. Use it to run a workflow created and published in your BrowserAct workspace. Read task status and output using the task ID. Workflow runs and resuming tasks can consume credits.
+
+**What you get:**
+
+- 8 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/browseract better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/browseract better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/browseract better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/browseract better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { browseract } from '@corsair-dev/browseract';
+
+export const corsair = createCorsair({
+	plugins: [
+		browseract(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `browseract({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'browseract',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List published workflows**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.browseract.api.workflows.list({ page: 1, limit: 20 });
+```
+
+
+**Run a sample workflow**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.browseract.api.tasks.run({
+	workflow_id: 'workflow-example',
+	input_parameters: [{ name: 'url', value: 'https://example.com/' }],
+});
+```
+
+
+See the full list on the [API](/plugins/browseract/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/browseract/api">
+    Every `browseract.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
