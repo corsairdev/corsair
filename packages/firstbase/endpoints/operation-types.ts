@@ -106,6 +106,8 @@ export type FirstbaseAddressInput = {
 	streetAddress?: string;
 	/** When true, the address will be the user's mailing address. */
 	primary?: boolean;
+	/** SCIM address classification such as home, work, or other. */
+	type?: string;
 };
 
 /** Update the assignment of the inventory */
@@ -329,15 +331,15 @@ export type FirstbasePackagePackageRulesV2CreateRequestInput = {
 /** Partial package-level settings under `rules.package` on PATCH. Only fields present in the JSON are updated. Explicit null is rejected for each field. */
 export type FirstbasePackagePackageRulesV2PatchRequestInput = {
 	/** Whether package orders require approval */
-	approvalRequired: boolean;
+	approvalRequired?: boolean;
 	/** Whether order items in this package require justification */
-	requireJustification: boolean;
+	requireJustification?: boolean;
 	/** Whether orders for this package are placed automatically */
-	automaticOrder: boolean;
+	automaticOrder?: boolean;
 	/** Default office UUID for OFFICE/FLEXIBLE delivery */
-	defaultOfficeId: string;
+	defaultOfficeId?: string;
 	/** Package delivery setting (PERSON, OFFICE, FLEXIBLE) */
-	deliverySetting: 'PERSON' | 'OFFICE' | 'FLEXIBLE';
+	deliverySetting?: 'PERSON' | 'OFFICE' | 'FLEXIBLE';
 };
 
 /** A category rule under `rules.categories` (create or patch). Uses camelCase `categoryCode`. */
@@ -376,33 +378,59 @@ export type FirstbasePackageSkuLineV2RequestInput = {
 	regionIds: Array<string>;
 };
 
-/** Per-item update instruction inside a shipment. */
-export type FirstbasePatchShipmentNoticeItemRequestInput = {
-	/** Existing item ID. Required for update or delete; omit for additions. */
-	id?: string | null;
-	/** When true, remove this item. Mutually exclusive with all other fields except `id`. */
-	delete: boolean;
-	/** SKU ID for this item. */
-	skuId: string;
-	/** Expected quantity. Maps to domain expectedQuantity. */
-	quantity: number;
-	/** Region ID. Required when the org has MULTI_ENTITY_M1 enabled and regional transfer is disallowed. Enforcement of regional-transfer rules is handled by the domain layer (post-reconcile); violations are returned as a 400 with source 'shipmentNotice' rather than a field-level path. */
-	regionId: string;
-};
+export type FirstbasePatchShipmentNoticeItemRequestInput =
+	| {
+			/** Existing item ID. Required for update or delete; omit for additions. */
+			id: string | null;
+			delete: true;
+	  }
+	| {
+			/** SKU ID for this item. */
+			skuId: string;
+			/** Expected quantity. Maps to domain expectedQuantity. */
+			quantity: number;
+			/** Region ID. Required when the org has MULTI_ENTITY_M1 enabled and regional transfer is disallowed. Enforcement of regional-transfer rules is handled by the domain layer (post-reconcile); violations are returned as a 400 with source 'shipmentNotice' rather than a field-level path. */
+			regionId?: string;
+			delete?: false;
+	  }
+	| {
+			/** SKU ID for this item. */
+			skuId?: string;
+			/** Expected quantity. Maps to domain expectedQuantity. */
+			quantity?: number;
+			/** Region ID. Required when the org has MULTI_ENTITY_M1 enabled and regional transfer is disallowed. Enforcement of regional-transfer rules is handled by the domain layer (post-reconcile); violations are returned as a 400 with source 'shipmentNotice' rather than a field-level path. */
+			regionId?: string;
+			/** Existing item ID. Required for update or delete; omit for additions. */
+			id: string | null;
+			delete?: false;
+	  };
 
-/** Per-shipment update instruction. See parent description. */
-export type FirstbasePatchShipmentNoticeShipmentRequestInput = {
-	/** Existing shipment ID. Required for update or delete; omit for additions. */
-	id?: string | null;
-	/** When true, remove this shipment. Mutually exclusive with all other fields except `id`. */
-	delete: boolean;
-	/** Shipping carrier. Required together with trackingCode when either is present. Both are required when adding a shipment (omit id). */
-	shippingCarrier: string;
-	/** Tracking code. Required together with shippingCarrier when either is present. Both are required when adding a shipment (omit id). tracking_url is server-derived. */
-	trackingCode: string;
-	/** Per-item instructions inside this package. Same add/update/delete semantics as `shipmentNoticePackages[]`. */
-	items: Array<FirstbasePatchShipmentNoticeItemRequestInput>;
-};
+export type FirstbasePatchShipmentNoticeShipmentRequestInput =
+	| {
+			/** Existing shipment ID. Required for update or delete; omit for additions. */
+			id: string | null;
+			delete: true;
+	  }
+	| {
+			/** Shipping carrier. Required together with trackingCode when either is present. Both are required when adding a shipment (omit id). */
+			shippingCarrier: string;
+			/** Tracking code. Required together with shippingCarrier when either is present. Both are required when adding a shipment (omit id). tracking_url is server-derived. */
+			trackingCode: string;
+			/** Per-item instructions inside this package. Same add/update/delete semantics as `shipmentNoticePackages[]`. */
+			items: Array<FirstbasePatchShipmentNoticeItemRequestInput>;
+			delete?: false;
+	  }
+	| {
+			/** Shipping carrier. Required together with trackingCode when either is present. Both are required when adding a shipment (omit id). */
+			shippingCarrier?: string;
+			/** Tracking code. Required together with shippingCarrier when either is present. Both are required when adding a shipment (omit id). tracking_url is server-derived. */
+			trackingCode?: string;
+			/** Per-item instructions inside this package. Same add/update/delete semantics as `shipmentNoticePackages[]`. */
+			items?: Array<FirstbasePatchShipmentNoticeItemRequestInput>;
+			/** Existing shipment ID. Required for update or delete; omit for additions. */
+			id: string | null;
+			delete?: false;
+	  };
 
 export type FirstbasePhoneNumberInput = {
 	/** Phone number. Prefer E.164 / RFC3966 format (for example `tel:+1-201-555-0123`). */
@@ -433,54 +461,44 @@ export type FirstbasePublicAPICreateShippingAddressInput = {
 	phoneNumber?: string | null;
 };
 
-/** Office address (full replace) */
-export type FirstbasePublicAPIOfficeAddressInput = {
-	/** Street address line 1 */
-	street1: string;
-	/** Street address line 2 */
-	street2?: string;
-	/** City */
-	city: string;
-	/** State or province */
-	province?: string;
-	/** Postal / ZIP code */
-	postalCode?: string;
-	/** ISO 3166-1 alpha-2 country code */
-	countryCode: string;
-	/** Contact phone number for the office */
-	phoneNumber?: string;
-	postalCodeField?: string;
-	countryCodeField: string;
-	phoneNumberField?: string;
-	addressLine1: string;
-	addressLine2?: string;
-	administrativeArea?: string;
-	dependentLocality?: string;
-	locality: string;
-	sortingCode?: string;
-	integrations: FirstbaseUpdateAddressIntegrationsInput;
-	validate?: boolean;
-};
-
-/** Inventory-order line patch entry. Three modes: - Add: omit `id`. Require `skuId`, `pricingId`, `quantity`. - Update: include `id` plus any subset of {quantity, discountedPrice, warrantyPricingId, inventoryOrderItemType}. Server prefills `skuId`, `pricingId`, `discountedPrice`,… */
-export type FirstbasePublicAPIPatchInventoryOrderItemInput = {
-	/** Existing line id. Omit to add a new line; include to update or delete. */
-	id?: string | null;
-	/** SKU id. Required when adding. */
-	skuId: string;
-	/** Pricing id. Required when adding. */
-	pricingId: string;
-	/** Quantity (>= 1). Required when adding. */
-	quantity: number;
-	/** Discounted unit price. Optional; defaults to pricing's discount. */
-	discountedPrice: number | null;
-	/** Warranty pricing id, if applicable. */
-	warrantyPricingId: string | null;
-	/** Item type. Defaults to PHYSICAL. */
-	inventoryOrderItemType: 'PHYSICAL' | 'SERVICE' | null;
-	/** If true, cancel this line. Requires `id`. */
-	delete?: boolean | null;
-};
+export type FirstbasePublicAPIPatchInventoryOrderItemInput =
+	| {
+			/** Existing line id. Omit to add a new line; include to update or delete. */
+			id: string | null;
+			delete: true;
+	  }
+	| {
+			/** SKU id. Required when adding. */
+			skuId: string;
+			/** Pricing id. Required when adding. */
+			pricingId: string;
+			/** Quantity (>= 1). Required when adding. */
+			quantity: number;
+			/** Discounted unit price. Optional; defaults to pricing's discount. */
+			discountedPrice?: number | null;
+			/** Warranty pricing id, if applicable. */
+			warrantyPricingId?: string | null;
+			/** Item type. Defaults to PHYSICAL. */
+			inventoryOrderItemType?: 'PHYSICAL' | 'SERVICE' | null;
+			delete?: false;
+	  }
+	| {
+			/** SKU id. Required when adding. */
+			skuId?: string;
+			/** Pricing id. Required when adding. */
+			pricingId?: string;
+			/** Quantity (>= 1). Required when adding. */
+			quantity?: number;
+			/** Discounted unit price. Optional; defaults to pricing's discount. */
+			discountedPrice?: number | null;
+			/** Warranty pricing id, if applicable. */
+			warrantyPricingId?: string | null;
+			/** Item type. Defaults to PHYSICAL. */
+			inventoryOrderItemType?: 'PHYSICAL' | 'SERVICE' | null;
+			/** Existing line id. Omit to add a new line; include to update or delete. */
+			id: string | null;
+			delete?: false;
+	  };
 
 /** Line in `products`. Same shape as create-order `skus[]` for condition: only `preferredCondition` (NEW or USED); used-equipment preference is derived as on create (NEW→NEW_ONLY, USED→USED_ONLY, omitted→NEW_ONLY). Omit `id` for a newly added row. Include `id` to update expedited shipping or… */
 export type FirstbasePublicAPIPatchOrderItemInput = {
@@ -672,6 +690,8 @@ export type FirstbaseAddress = {
 	streetAddress?: string | null;
 	/** When true, the address will be the user's mailing address. */
 	primary?: boolean | null;
+	/** SCIM address classification such as home, work, or other. */
+	type?: string | null;
 };
 
 export type FirstbaseAddressInfo = {
@@ -2625,7 +2645,8 @@ export type FirstbaseOperationInputs = {
 			| 'LOCKED_MDM'
 			| 'LOCKED_PIN'
 			| 'REQUIRES_REPAIR'
-			| 'OUT_FOR_REPAIR';
+			| 'OUT_FOR_REPAIR'
+			| null;
 		assignedTo?: FirstbaseAssigneeInput;
 		/** Optional IMEI(s) for cellular/mobile inventory only. Omit this field when updating other attributes (for example renewalDate on laptops). Omit or send null to leave unchanged; send [] to clear all IMEIs. When provided, each value must be a 14- or 15-digit ASCII numeric string (GSMA IMEI). */
 		imei?: Array<string> | null;
@@ -2697,7 +2718,6 @@ export type FirstbaseOperationInputs = {
 		active?: boolean;
 		/** Customer purchase order number to apply to restock orders created from this level */
 		customerPoNumber?: string;
-		unknownFields: Record<string, FirstbaseJsonValue>;
 	};
 	'inventoryOrders.cancel': {
 		inventoryOrderId: string;
@@ -2783,13 +2803,13 @@ export type FirstbaseOperationInputs = {
 	'inventoryOrders.update': {
 		inventoryOrderId: string;
 		/** New warehouse for the order. Writable only when status is SUBMITTED. */
-		warehouseId: string;
+		warehouseId?: string;
 		/** New region. Writable only when status is SUBMITTED. */
-		regionId: string;
+		regionId?: string;
 		/** Customer PO number. Writable when status is SUBMITTED, PROCESSING, or SHIPPED. Send an explicit JSON null to clear the existing value; omit the key to leave it unchanged. */
-		customerPoNumber: string | null;
+		customerPoNumber?: string | null;
 		/** Billing type. Writable only when status is SUBMITTED. */
-		billingType: 'SUBSCRIPTION' | 'PURCHASED';
+		billingType?: 'SUBSCRIPTION' | 'PURCHASED';
 		/** Optional list of item changes. Omit the key to leave items unchanged. Sending an empty array returns 409 (orders must keep at least one active line). */
 		items?: Array<FirstbasePublicAPIPatchInventoryOrderItemInput>;
 	};
@@ -2884,17 +2904,13 @@ export type FirstbaseOperationInputs = {
 	'offices.update': {
 		officeId: string;
 		/** Office name */
-		name: string;
+		name?: string;
 		/** Office contact name */
-		contactName: string;
+		contactName?: string;
 		/** Office address (full replace when present) */
-		address: FirstbaseUpdateAddressInput;
+		address?: FirstbaseUpdateAddressInput;
 		/** Set to false to soft-delete the office. Must be a boolean if present; null is invalid. Reactivation (true) is not supported. */
-		active: boolean;
-		nameField: string;
-		contactNameField: string;
-		addressField: FirstbasePublicAPIOfficeAddressInput;
-		activeField: boolean;
+		active?: boolean;
 	};
 	'orders.approve': {
 		orderId: string;
@@ -3001,23 +3017,23 @@ export type FirstbaseOperationInputs = {
 	'orders.update': {
 		orderId: string;
 		/** When present, declares how order lines should look after this update (must contain at least one item). Lines that include `id` are kept for in-place edits (expedited / preferred condition) unless `cancelled` is true. Lines without `id` are treated as additions. Existing lines whose `id` is… */
-		products: Array<FirstbasePublicAPIPatchOrderItemInput>;
+		products?: Array<FirstbasePublicAPIPatchOrderItemInput>;
 		/** New shipping address (full replace). */
-		shippingAddress: FirstbasePublicAPIUpdateShippingAddressInput;
+		shippingAddress?: FirstbasePublicAPIUpdateShippingAddressInput;
 		/** Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. */
-		deliverToPersonId: string;
+		deliverToPersonId?: string;
 		/** Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. */
-		deliverToOfficeId: string;
+		deliverToOfficeId?: string;
 		/** Set to CANCELLED to cancel the entire order. Only CANCELLED is accepted. Omit the field to leave status unchanged; explicit null is invalid. */
-		status: 'CANCELLED' | null;
+		status?: 'CANCELLED' | null;
 	};
 	'packageNotes.update': {
 		slug: string;
 		noteId: string;
 		/** Package note text */
-		note: string;
+		note?: string;
 		/** Set to false to deactivate the note. Must be a boolean if present; null is invalid. */
-		active: boolean;
+		active?: boolean;
 	};
 	'packages.create': {
 		/** Display name of the package */
@@ -3059,15 +3075,15 @@ export type FirstbaseOperationInputs = {
 	'packages.update': {
 		slug: string;
 		/** Package name */
-		name: string;
+		name?: string;
 		/** Set to false to soft-delete the package */
-		active: boolean;
+		active?: boolean;
 		/** Per-SKU region lines. Omitted means no change; present list replaces stored lines. */
 		skuLines?: Array<FirstbasePackageSkuLineV2RequestInput>;
 		/** Bundle references. Omitted means no change; present list replaces stored bundle lines; empty list clears all bundle refs. */
 		bundleRefs?: Array<FirstbasePackageBundleRefV2RequestInput>;
 		/** Employee-facing instructions shown at order time. Omit to leave unchanged; send null or a blank string to clear; a non-blank value creates or updates the package's instruction text. */
-		instructions: string;
+		instructions?: string;
 		/** Used-equipment preferences per category (e.g. NEW_ONLY, used-first, in-stock-only). Omit to leave unchanged. */
 		usedEquipmentPreferences?: Array<FirstbasePublicAPIPatchUsedEquipmentPrefRequestInput>;
 		/** Nested rules. Omitted means no change to package settings or categories. See type description for partial-update semantics. */
@@ -3207,18 +3223,54 @@ export type FirstbaseOperationInputs = {
 		/** The number of results to return in a page */
 		size?: number;
 		/** Filter by replacement order status (calculated from order and return statuses). */
-		replacementOrderStatus?:
+		replacementOrderStatus?: Array<
 			| 'SUBMITTED'
 			| 'PROCESSING'
 			| 'COMPLETED'
 			| 'PARTIALLY_COMPLETED'
-			| 'CANCELLED';
+			| 'CANCELLED'
+			| 'SUBMITTED'
+			| 'PROCESSING'
+			| 'COMPLETED'
+			| 'PARTIALLY_COMPLETED'
+			| 'CANCELLED'
+		>;
 		/** Filter by country codes */
 		country?: Array<string>;
 		/** Filter by person IDs who submitted the replacement */
 		submittedBy?: Array<string>;
 		/** Filter by the shipment order status of the replacement's linked order. */
-		shipmentStatus?:
+		shipmentStatus?: Array<
+			| 'AWAITING_APPROVAL'
+			| 'ORDERED'
+			| 'PROCESSING'
+			| 'ORDERED_NOT_SHIPPED'
+			| 'SHIPPED'
+			| 'COMPLETED'
+			| 'PARTIALLY_SHIPPED'
+			| 'DECLINED'
+			| 'AWAITING_DELIVERY_SCHEDULING'
+			| 'DELIVERY_SCHEDULED'
+			| 'DELIVERED'
+			| 'ACTIVATED'
+			| 'NONE'
+			| 'APPROVED'
+			| 'AWAITING_FULFILLMENT'
+			| 'ACTION_REQUIRED'
+			| 'PENDING'
+			| 'RETURN_KIT_SENT'
+			| 'RETURN_KIT_DELIVERED'
+			| 'RETURN_KIT_SENT_BACK'
+			| 'RECEIVED_IN_WAREHOUSE'
+			| 'RETURNED'
+			| 'NOT_RETURNED'
+			| 'OUT_FOR_DELIVERY'
+			| 'DELIVERY_EXCEPTION'
+			| 'SUBMITTED'
+			| 'CANCELLED'
+			| 'CONFIRMED'
+			| 'NOT_COMPLETED'
+			| 'PARTIALLY_COMPLETED'
 			| 'AWAITING_APPROVAL'
 			| 'ORDERED'
 			| 'PROCESSING'
@@ -3245,9 +3297,10 @@ export type FirstbaseOperationInputs = {
 			| 'CANCELLED'
 			| 'CONFIRMED'
 			| 'NOT_COMPLETED'
-			| 'PARTIALLY_COMPLETED';
+			| 'PARTIALLY_COMPLETED'
+		>;
 		/** Filter by retrieval method (return kit) statuses. */
-		returnKitStatus?:
+		returnKitStatus?: Array<
 			| 'REQUESTED'
 			| 'PROCESSED'
 			| 'CANCELLED'
@@ -3259,7 +3312,20 @@ export type FirstbaseOperationInputs = {
 			| 'DELIVERY_EXCEPTION'
 			| 'NOT_PROCESSED'
 			| 'PARTIALLY_PROCESSED'
-			| 'SCHEDULING_PICK_UP';
+			| 'SCHEDULING_PICK_UP'
+			| 'REQUESTED'
+			| 'PROCESSED'
+			| 'CANCELLED'
+			| 'LABEL_CREATED'
+			| 'SHIPPED'
+			| 'DELIVERED'
+			| 'SENT_BACK'
+			| 'ARRIVED_AT_PROCESSING_FACILITY'
+			| 'DELIVERY_EXCEPTION'
+			| 'NOT_PROCESSED'
+			| 'PARTIALLY_PROCESSED'
+			| 'SCHEDULING_PICK_UP'
+		>;
 		/** Filter by vendor SKUs */
 		vendorSku?: Array<string>;
 		/** Filter by SKU IDs */
@@ -3313,7 +3379,22 @@ export type FirstbaseOperationInputs = {
 		/** UTC Date-time to filter orders created before (ISO-8601 without timezone). Only applied together with startDate. */
 		endDate?: string;
 		/** Filter by the return order's status. */
-		status?:
+		status?: Array<
+			| 'PENDING'
+			| 'PROCESSING'
+			| 'COMPLETED'
+			| 'RETURN_KIT_SENT'
+			| 'RETURN_KIT_DELIVERED'
+			| 'RETURN_KIT_SENT_BACK'
+			| 'RECEIVED_IN_WAREHOUSE'
+			| 'RETURNED'
+			| 'NOT_RETURNED'
+			| 'SUBMITTED'
+			| 'CANCELLED'
+			| 'NONE'
+			| 'CONFIRMED'
+			| 'PARTIALLY_COMPLETED'
+			| 'NOT_COMPLETED'
 			| 'PENDING'
 			| 'PROCESSING'
 			| 'COMPLETED'
@@ -3327,9 +3408,10 @@ export type FirstbaseOperationInputs = {
 			| 'NONE'
 			| 'CONFIRMED'
 			| 'PARTIALLY_COMPLETED'
-			| 'NOT_COMPLETED';
+			| 'NOT_COMPLETED'
+		>;
 		/** Filter by retrieval method (return kit) statuses. */
-		returnKitStatus?:
+		returnKitStatus?: Array<
 			| 'REQUESTED'
 			| 'PROCESSED'
 			| 'CANCELLED'
@@ -3341,7 +3423,20 @@ export type FirstbaseOperationInputs = {
 			| 'DELIVERY_EXCEPTION'
 			| 'NOT_PROCESSED'
 			| 'PARTIALLY_PROCESSED'
-			| 'SCHEDULING_PICK_UP';
+			| 'SCHEDULING_PICK_UP'
+			| 'REQUESTED'
+			| 'PROCESSED'
+			| 'CANCELLED'
+			| 'LABEL_CREATED'
+			| 'SHIPPED'
+			| 'DELIVERED'
+			| 'SENT_BACK'
+			| 'ARRIVED_AT_PROCESSING_FACILITY'
+			| 'DELIVERY_EXCEPTION'
+			| 'NOT_PROCESSED'
+			| 'PARTIALLY_PROCESSED'
+			| 'SCHEDULING_PICK_UP'
+		>;
 		/** Filter by person IDs who submitted the return */
 		submittedBy?: Array<string>;
 		/** Filter by shipping address country codes */
@@ -3355,7 +3450,9 @@ export type FirstbaseOperationInputs = {
 		/** Filter by inventory serial numbers */
 		serialNumber?: Array<string>;
 		/** Filter by the return's delivery location (corresponds to the FE 'Delivery location' multi-select on the Returns page). Allowed values: FIRSTBASE, OFFICE, MULTIPLE. */
-		deliveryLocation?: 'FIRSTBASE' | 'OFFICE' | 'MULTIPLE';
+		deliveryLocation?: Array<
+			'OFFICE' | 'FIRSTBASE' | 'MULTIPLE' | 'FIRSTBASE' | 'OFFICE' | 'MULTIPLE'
+		>;
 		/** Start of the inclusive date range applied to the associated person's Last Day. Must be sent together with lastDayEnd. Returns whose person has no Last Day are excluded. */
 		lastDayStart?: string;
 		/** End of the inclusive date range applied to the associated person's Last Day. Must be sent together with lastDayStart. Returns whose person has no Last Day are excluded. */
@@ -3427,13 +3524,13 @@ export type FirstbaseOperationInputs = {
 	'shipmentNotices.update': {
 		shipmentNoticeId: string;
 		/** New warehouse ID for the shipment notice. Only editable when the shipment notice is editable. */
-		warehouseId: string;
+		warehouseId?: string;
 		/** New condition. Only editable when shipment notice sourceType is OFFICE; rejected for any other source type. */
-		condition: 'NEW' | 'USED';
+		condition?: 'NEW' | 'USED';
 		/** New purchase order number. */
-		purchaseOrderNumber: string;
+		purchaseOrderNumber?: string;
 		/** Per-package instructions. Omit to leave packages unchanged. Send `{id, delete: true}` to remove a package. Send `{...without id...}` to add a new package (only allowed when the shipment notice itself is editable). Send `{id, ...fields...}` to update a package (only allowed when that package is… */
-		shipmentNoticePackages: Array<FirstbasePatchShipmentNoticeShipmentRequestInput>;
+		shipmentNoticePackages?: Array<FirstbasePatchShipmentNoticeShipmentRequestInput>;
 	};
 	'shipments.list': {
 		/** One or more carrier tracking numbers to look up (required) */

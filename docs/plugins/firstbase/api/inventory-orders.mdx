@@ -508,13 +508,7 @@ Partially update an inventory order. Field writability depends on order status â
 **Risk:** `destructive`
 
 ```ts
-await corsair.firstbase.api.inventoryOrders.update({
-	inventoryOrderId: '9c3efafb-101b-4279-a080-74d9ca231598',
-	billingType: 'SUBSCRIPTION',
-	customerPoNumber: 'example',
-	regionId: 'example',
-	warehouseId: 'example',
-});
+await corsair.firstbase.api.inventoryOrders.update({ inventoryOrderId: '9c3efafb-101b-4279-a080-74d9ca231598', customerPoNumber: 'PO-42' });
 ```
 
 **Input**
@@ -522,26 +516,39 @@ await corsair.firstbase.api.inventoryOrders.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `inventoryOrderId` | `string` | Yes | â€” |
-| `warehouseId` | `string` | Yes | New warehouse for the order. Writable only when status is SUBMITTED. |
-| `regionId` | `string` | Yes | New region. Writable only when status is SUBMITTED. |
-| `customerPoNumber` | `string \| null` | Yes | Customer PO number. Writable when status is SUBMITTED, PROCESSING, or SHIPPED. Send an explicit JSON null to clear the existing value; omit the key to leave it unchanged. |
-| `billingType` | `SUBSCRIPTION \| PURCHASED` | Yes | Billing type. Writable only when status is SUBMITTED. |
+| `warehouseId` | `string` | No | New warehouse for the order. Writable only when status is SUBMITTED. |
+| `regionId` | `string` | No | New region. Writable only when status is SUBMITTED. |
+| `customerPoNumber` | `string \| null` | No | Customer PO number. Writable when status is SUBMITTED, PROCESSING, or SHIPPED. Send an explicit JSON null to clear the existing value; omit the key to leave it unchanged. |
+| `billingType` | `SUBSCRIPTION \| PURCHASED` | No | Billing type. Writable only when status is SUBMITTED. |
 | `items` | `object[]` | No | Optional list of item changes. Omit the key to leave items unchanged. Sending an empty array returns 409 (orders must keep at least one active line). |
 
 <AccordionGroup>
 <Accordion title="items full type">
 
 ```text
-{
-  id?: string | null,
-  skuId: string,
-  pricingId: string,
-  quantity: number,
-  discountedPrice: number | null,
-  warrantyPricingId: string | null,
-  inventoryOrderItemType: PHYSICAL | SERVICE | null,
-  delete?: boolean | null
-}[]
+(
+  {
+    id: string | null,
+    delete: true
+  } | {
+    skuId: string,
+    pricingId: string,
+    quantity: number,
+    discountedPrice?: number | null,
+    warrantyPricingId?: string | null,
+    inventoryOrderItemType?: PHYSICAL | SERVICE | null,
+    delete?: false
+  } | {
+    skuId?: string,
+    pricingId?: string,
+    quantity?: number,
+    discountedPrice?: number | null,
+    warrantyPricingId?: string | null,
+    inventoryOrderItemType?: PHYSICAL | SERVICE | null,
+    id: string | null,
+    delete?: false
+  }
+)[]
 ```
 </Accordion>
 </AccordionGroup>

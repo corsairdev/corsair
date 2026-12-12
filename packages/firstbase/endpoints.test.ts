@@ -363,3 +363,55 @@ it('fails a read with a successful HTTP status and no JSON body', async () => {
 		firstbaseEndpointsNested.regions.list(ctx(), {}),
 	).rejects.toThrow('Expected a valid JSON response');
 });
+
+it('preserves enum-backed list filters as arrays including the documented kit status', async () => {
+	reply(200, []);
+	await firstbaseEndpointsNested.returns.list(ctx(), {
+		status: ['PENDING', 'RETURN_KIT_SENT'],
+	});
+	const url = new URL(calls[0]?.url ?? '');
+	expect(url.searchParams.getAll('status')).toEqual([
+		'PENDING',
+		'RETURN_KIT_SENT',
+	]);
+});
+
+it.each([
+	[
+		'packages.update',
+		{
+			slug: 'equipment-package',
+			rules: { package: { approvalRequired: true } },
+		},
+		{ rules: { package: { approvalRequired: true } } },
+	],
+	[
+		'inventoryOrders.update',
+		{
+			inventoryOrderId: '9c3efafb-101b-4279-a080-74d9ca231598',
+			items: [{ id: '9c3efafb-101b-4279-a080-74d9ca231598', delete: true }],
+		},
+		{ items: [{ id: '9c3efafb-101b-4279-a080-74d9ca231598', delete: true }] },
+	],
+	[
+		'shipmentNotices.update',
+		{
+			shipmentNoticeId: '9c3efafb-101b-4279-a080-74d9ca231598',
+			shipmentNoticePackages: [
+				{ id: '9c3efafb-101b-4279-a080-74d9ca231598', delete: true },
+			],
+		},
+		{
+			shipmentNoticePackages: [
+				{ id: '9c3efafb-101b-4279-a080-74d9ca231598', delete: true },
+			],
+		},
+	],
+])(
+	'%s sends only the supplied conditional update fields',
+	async (id, args, json) => {
+		reply(200, {});
+		await endpointFor(id)(ctx(), args);
+		expect(JSON.parse(String(calls[0]?.body))).toEqual(json);
+	},
+);

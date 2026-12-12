@@ -190,6 +190,12 @@ export function createFirstbaseOperation<Id extends FirstbaseOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		if (
+			operation.method === 'PATCH' &&
+			Object.values(body).every((value) => value === undefined)
+		) {
+			throw new Error('Firstbase updates require at least one writable field.');
+		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}

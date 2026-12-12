@@ -362,23 +362,7 @@ Partially updates a shipment notice and its packages/items. Editability follows 
 **Risk:** `destructive`
 
 ```ts
-await corsair.firstbase.api.shipmentNotices.update({
-	shipmentNoticeId: '9c3efafb-101b-4279-a080-74d9ca231598',
-	condition: 'NEW',
-	purchaseOrderNumber: 'example',
-	shipmentNoticePackages: [{
-		delete: true,
-		items: [{
-			delete: true,
-			quantity: 1,
-			regionId: 'example',
-			skuId: '9c3efafb-101b-4279-a080-74d9ca231598',
-		}],
-		shippingCarrier: 'example',
-		trackingCode: 'example',
-	}],
-	warehouseId: 'example',
-});
+await corsair.firstbase.api.shipmentNotices.update({ shipmentNoticeId: '9c3efafb-101b-4279-a080-74d9ca231598', purchaseOrderNumber: 'PO-42' });
 ```
 
 **Input**
@@ -386,28 +370,64 @@ await corsair.firstbase.api.shipmentNotices.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `shipmentNoticeId` | `string` | Yes | — |
-| `warehouseId` | `string` | Yes | New warehouse ID for the shipment notice. Only editable when the shipment notice is editable. |
-| `condition` | `NEW \| USED` | Yes | New condition. Only editable when shipment notice sourceType is OFFICE; rejected for any other source type. |
-| `purchaseOrderNumber` | `string` | Yes | New purchase order number. |
-| `shipmentNoticePackages` | `object[]` | Yes | Per-package instructions. Omit to leave packages unchanged. Send `{id, delete: true}` to remove a package. Send `{...without id...}` to add a new package (only allowed when the shipment notice itself is editable). Send `{id, ...fields...}` to update a package (only allowed when that package is editable). |
+| `warehouseId` | `string` | No | New warehouse ID for the shipment notice. Only editable when the shipment notice is editable. |
+| `condition` | `NEW \| USED` | No | New condition. Only editable when shipment notice sourceType is OFFICE; rejected for any other source type. |
+| `purchaseOrderNumber` | `string` | No | New purchase order number. |
+| `shipmentNoticePackages` | `object[]` | No | Per-package instructions. Omit to leave packages unchanged. Send `{id, delete: true}` to remove a package. Send `{...without id...}` to add a new package (only allowed when the shipment notice itself is editable). Send `{id, ...fields...}` to update a package (only allowed when that package is editable). |
 
 <AccordionGroup>
 <Accordion title="shipmentNoticePackages full type">
 
 ```text
-{
-  id?: string | null,
-  delete: boolean,
-  shippingCarrier: string,
-  trackingCode: string,
-  items: {
-    id?: string | null,
-    delete: boolean,
-    skuId: string,
-    quantity: number,
-    regionId: string
-  }[]
-}[]
+(
+  {
+    id: string | null,
+    delete: true
+  } | {
+    shippingCarrier: string,
+    trackingCode: string,
+    items: (
+      {
+        id: string | null,
+        delete: true
+      } | {
+        skuId: string,
+        quantity: number,
+        regionId?: string,
+        delete?: false
+      } | {
+        skuId?: string,
+        quantity?: number,
+        regionId?: string,
+        id: string | null,
+        delete?: false
+      }
+    )[],
+    delete?: false
+  } | {
+    shippingCarrier?: string,
+    trackingCode?: string,
+    items?: (
+      {
+        id: string | null,
+        delete: true
+      } | {
+        skuId: string,
+        quantity: number,
+        regionId?: string,
+        delete?: false
+      } | {
+        skuId?: string,
+        quantity?: number,
+        regionId?: string,
+        id: string | null,
+        delete?: false
+      }
+    )[],
+    id: string | null,
+    delete?: false
+  }
+)[]
 ```
 </Accordion>
 </AccordionGroup>
