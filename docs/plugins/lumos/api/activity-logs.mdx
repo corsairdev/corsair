@@ -1,0 +1,66 @@
+---
+title: "Lumos API: Activity Logs"
+sidebarTitle: "Activity Logs"
+description: "Lumos API reference for Activity Logs: 1 `lumos.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`activityLogs.list`
+
+List activity logs — a record of actions taken across your company's apps and identities. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Pages never repeat an entry. Pass explicit `since` and `until` to hold the result set fixed across a multi-request walk: when omitted, they default to the last 7 days as of each request.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.activityLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string \| null` | No | Only include logs whose `event_began_at` is at or after this ISO-8601 timestamp (inclusive). |
+| `until` | `string \| null` | No | Only include logs whose `event_began_at` is at or before this ISO-8601 timestamp (inclusive). |
+| `product_area` | `APP_STORE \| ACCESS_REVIEW \| VENDORS \| OTHER \| null` | No | Filter logs by product area (APP_STORE, ACCESS_REVIEW, VENDORS, or OTHER). When specified, only returns activity logs associated with that product area and requires the corresponding product-area-specific READ permission. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `activity_logs` | `object[] \| null` | No | Activity logs returned in this page. |
+
+<AccordionGroup>
+<Accordion title="activity_logs full type">
+
+```text
+{
+  event_hash?: string | null,
+  event_type?: string | null,
+  event_type_user_friendly?: string | null,
+  outcome?: string | null,
+  targets?: {
+  }[] | null,
+  actor?: {
+  } | null,
+  event_began_at?: string | null | null,
+  event_metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

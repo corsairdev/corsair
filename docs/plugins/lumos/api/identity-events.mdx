@@ -1,0 +1,62 @@
+---
+title: "Lumos API: Identity Events"
+sidebarTitle: "Identity Events"
+description: "Lumos API reference for Identity Events: 1 `lumos.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`identityEvents.list`
+
+List identity events — changes detected on your company's identities (status, group membership, custom attributes, and more). Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.identityEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_ids` | `string[] \| null` | No | Filter events tied to specific user UUIDs. |
+| `changed_fields` | `string[] \| null` | No | Filter to events whose `changed_field` is one of these labels, matched exactly and case-sensitively. Use the labels `changed_field` returns, such as `Status` or `Group Membership`, or a custom attribute's label. An event whose custom attribute has been deleted shows `-`, which is not a filter value. An unrecognized label returns 400. |
+| `start_time` | `string \| null` | No | Only include events detected at or after this ISO-8601 timestamp (inclusive). |
+| `end_time` | `string \| null` | No | Only include events detected at or before this ISO-8601 timestamp (inclusive). |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `identity_events` | `object[] \| null` | No | Identity events returned in this page. |
+
+<AccordionGroup>
+<Accordion title="identity_events full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  detected_time?: string | null,
+  changed_field?: string | null,
+  old_field_value?: string | null | null,
+  new_field_value?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
