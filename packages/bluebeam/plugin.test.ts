@@ -57,11 +57,15 @@ describe('bluebeam plugin', () => {
 		},
 	);
 
-	it('uses the options token when the stored value is empty', async () => {
+	it('uses the options token for an unscoped default with no saved token', async () => {
 		const plugin = bluebeam({ key: 'from-options' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ tenantId: 'default', keys: { get_access_token: async () => '' } },
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_access_token: async () => '' },
+				},
 				'endpoint',
 			),
 		).resolves.toBe('from-options');

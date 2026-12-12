@@ -26,7 +26,7 @@ import { BluebeamSchema } from './schema';
 
 export type BluebeamPluginOptions = {
 	authType?: 'oauth_2';
-	/** Bluebeam Studio OAuth access token. */
+	/** Bluebeam Studio OAuth token for standalone or unscoped default calls. */
 	key?: string;
 	/** Choose before sign-in. Authorization and code exchange use one region per client. */
 	region?: BluebeamRegion;
@@ -152,11 +152,16 @@ export function bluebeam<const T extends BluebeamPluginOptions>(
 					tokenAuthMethod: 'basic',
 				});
 			}
-			const token =
-				saved ||
-				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
-			if (!token) throw new AuthMissingError('bluebeam', 'oauth_2');
-			return token;
+			if (saved) return saved;
+			// Older SDKs cannot distinguish an explicit account from an unscoped
+			// database call. A factory token is safe only for standalone use there.
+			const unscoped =
+				'hasExplicitAccount' in ctx
+					? ctx.hasExplicitAccount === false
+					: !ctx.keys && !('database' in ctx && ctx.database);
+			if (unscoped && (ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
+			throw new AuthMissingError('bluebeam', 'oauth_2');
 		},
 	} satisfies InternalBluebeamPlugin;
 }
