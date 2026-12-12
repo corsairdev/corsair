@@ -154,6 +154,7 @@ export const BaseProviders = [
 	'booqable',
 	'borneo',
 	'botbaba',
+	'botpenguin',
 	'botpress',
 	'botsonic',
 	'bouncer',
@@ -1457,6 +1458,7 @@ export const ProviderDisplayNames = {
 	booqable: 'Booqable',
 	borneo: 'Borneo',
 	botbaba: 'Botbaba',
+	botpenguin: 'BotPenguin',
 	botpress: 'Botpress',
 	botsonic: 'Botsonic',
 	bouncer: 'Bouncer',
@@ -2767,6 +2769,7 @@ export type AllProviders =
 	| 'booqable'
 	| 'borneo'
 	| 'botbaba'
+	| 'botpenguin'
 	| 'botpress'
 	| 'botsonic'
 	| 'bouncer'
