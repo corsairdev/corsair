@@ -734,6 +734,7 @@ export const BaseProviders = [
 	'launchdarkly',
 	'leadfeeder',
 	'leadmagic',
+	'leadocean',
 	'leadsforge',
 	'leapsome',
 	'leewou',
@@ -2146,6 +2147,7 @@ export const ProviderDisplayNames = {
 	launchdarkly: 'LaunchDarkly',
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
+	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
 	leapsome: 'Leapsome',
 	leewou: 'Leewou',
@@ -3565,6 +3567,7 @@ export type AllProviders =
 	| 'launchdarkly'
 	| 'leadfeeder'
 	| 'leadmagic'
+	| 'leadocean'
 	| 'leadsforge'
 	| 'leapsome'
 	| 'leewou'
