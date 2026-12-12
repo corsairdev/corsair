@@ -545,6 +545,8 @@ function buildInputSchema(
 		case 'companies.find':
 			return fields.refine(
 				(input) =>
+					present(input.name) ||
+					present(input.domain) ||
 					(Array.isArray(input.name) && input.name.length > 0) ||
 					(Array.isArray(input.domain) && input.domain.length > 0),
 				{

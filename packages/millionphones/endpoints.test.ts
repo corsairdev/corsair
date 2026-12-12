@@ -497,3 +497,51 @@ it('rejects a missing lookup identity and an unknown filter before fetch', async
 	).rejects.toThrow(/unknown field/);
 	expect(calls).toHaveLength(0);
 });
+
+it('sends a scalar company name or domain', async () => {
+	for (const [name, value] of [
+		['name', 'Example Company'],
+		['domain', 'example.org'],
+	] as const) {
+		reply(200, { results: [], domain_results: [] });
+		await millionphonesEndpointsNested.companies.find(ctx(), { [name]: value });
+		expect(new URL(calls.at(-1)?.url ?? '').searchParams.get(name)).toBe(value);
+	}
+});
+
+it('redacts short personal names inside a vendor diagnostic', async () => {
+	reply(400, {
+		error: {
+			code: 'INVALID_REQUEST',
+			message: 'No match for Jo Li at example.org',
+		},
+	});
+	await expect(
+		millionphonesEndpointsNested.phones.find(ctx(), {
+			first_name: 'Jo',
+			last_name: 'Li',
+			company_domain: 'example.org',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining(
+			'No match for [REDACTED] [REDACTED] at [REDACTED]',
+		),
+	});
+});
+
+it('does not retry after exhausting the daily feedback allowance', async () => {
+	reply(429, {
+		error: {
+			code: 'FEEDBACK_LIMIT',
+			message: 'Daily feedback allowance exhausted.',
+		},
+	});
+	await expect(
+		millionphonesEndpointsNested.phones.submitFeedback(
+			ctx(),
+			docs.apiExamples['phones.submitFeedback']!.args as never,
+		),
+	).rejects.toMatchObject({ status: 429 });
+	expect(calls).toHaveLength(1);
+});

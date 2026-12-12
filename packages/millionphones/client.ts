@@ -180,6 +180,7 @@ export async function withCappedRateLimitWaits<T>(
 			if (
 				!(error instanceof ApiError) ||
 				!rateLimit.enabled ||
+				isFeedbackQuota(error.body) ||
 				!(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true
@@ -196,6 +197,11 @@ export async function withCappedRateLimitWaits<T>(
 			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	}
+}
+
+function isFeedbackQuota(body: unknown): boolean {
+	const root = recordOf(body);
+	return (recordOf(root?.error)?.code ?? root?.code) === 'FEEDBACK_LIMIT';
 }
 
 const REDACTED = '[REDACTED]';
@@ -470,7 +476,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/^(?:password|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|idempotency[-_]?key|phone|email|address)$/i;
+	/^(?:password|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|idempotency[-_]?key|phone|email|address|(?:first|last|full)_name)$/i;
 
 type SentString = { text: string; wholeWord: boolean; credential?: boolean };
 
