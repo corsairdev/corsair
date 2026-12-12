@@ -283,3 +283,13 @@ it('requires exactly the matching knowledge-base source', () => {
 		}).success,
 	).toBe(false);
 });
+
+it('serializes a legacy campaign ID returned as a string', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json({ responseData: { status: 200 } }));
+	await api().campaigns.deleteCampaign({ id: '12345' });
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toContain(
+		'/12345.json',
+	);
+});

@@ -513,7 +513,7 @@ const operations = {
 	'campaigns.deleteCampaign': define(
 		'DELETE',
 		'/campaigns/delete/{id}.json',
-		{ id: z.int() },
+		{ id: z.union([z.int(), z.string().regex(/^\d+$/)]) },
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
