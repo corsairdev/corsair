@@ -80,6 +80,11 @@ const nextConfig: NextConfig = {
 				},
 			]),
 			{
+				source: '/partnerships',
+				destination: '/partners',
+				permanent: true,
+			},
+			{
 				source: '/oss/waitlist',
 				destination: '/oss',
 				permanent: true,
