@@ -1,0 +1,129 @@
+---
+title: "Sage Accounting plugin"
+sidebarTitle: "Overview"
+description: "Manage Sage Business Cloud Accounting business records through the v3.1 API."
+---
+
+Use **Sage Accounting** through Corsair: one client, typed API calls.
+
+Connect a Sage OAuth application and authorize a Sage Accounting user in a supported region. The API uses one host across regions. Set a business ID to select a business with X-Business.
+
+**What you get:**
+
+- 284 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sageaccounting better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sageaccounting better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sageaccounting better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sageaccounting better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sageaccounting } from '@corsair-dev/sageaccounting';
+
+export const corsair = createCorsair({
+	plugins: [
+		sageaccounting(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Sage Accounting OAuth app.
+
+```ts
+sageaccounting()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sageaccounting',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List businesses the current user can access**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sageaccounting.api.businesses.list({});
+```
+
+
+**Request a draft tax return**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sageaccounting.api.draftTaxReturns.create({ idempotencyKey: '0014d7b9-618c-40aa-9930-3403e0b425be' });
+```
+
+
+See the full list on the [API](/plugins/sageaccounting/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sageaccounting/api">
+    Every `sageaccounting.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
