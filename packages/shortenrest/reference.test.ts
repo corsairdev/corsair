@@ -247,7 +247,11 @@ it('redacts a punctuation-only credential without changing the vendor reason', a
 it('masks secrets before returning an unexpected write result without replay', async () => {
 	jest.mocked(fetch).mockResolvedValueOnce(
 		Response.json({
-			next: { api_key: key, url: 'https://your.domain.com/?sig=private-value' },
+			next: {
+				api_key: key,
+				token: 'unit-private-token',
+				url: 'https://your.domain.com/?sig=private-value',
+			},
 			shortUrl: 7,
 		}),
 	);

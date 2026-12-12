@@ -1,6 +1,6 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|password|secret|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
+	/^(?:authorization|password|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
 const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
