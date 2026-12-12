@@ -221,6 +221,7 @@ export const BaseProviders = [
 	'cdrplatform',
 	'celigo',
 	'censusbureau',
+	'censusdata',
 	'centralstationcrm',
 	'certifier',
 	'certn',
@@ -288,6 +289,7 @@ export const BaseProviders = [
 	'companycam',
 	'companyenrich',
 	'composio',
+	'conductorone',
 	'configcat',
 	'confluence',
 	'connecteam',
@@ -340,6 +342,7 @@ export const BaseProviders = [
 	'datarobot',
 	'datascope',
 	'dattormm',
+	'dayforce',
 	'daytona',
 	'dbtcloud',
 	'deel',
@@ -349,6 +352,7 @@ export const BaseProviders = [
 	'deepseek',
 	'defillama',
 	'demio',
+	'demodesk',
 	'deployhq',
 	'deputy',
 	'desearch',
@@ -472,6 +476,7 @@ export const BaseProviders = [
 	'firecrawl',
 	'fireflies',
 	'fireworks',
+	'firstbase',
 	'fishaudio',
 	'fitbit',
 	'fixer',
@@ -506,6 +511,7 @@ export const BaseProviders = [
 	'fullstory',
 	'fundable',
 	'fundmomentum',
+	'fuseai',
 	'gagelist',
 	'gamma',
 	'garmin',
@@ -589,12 +595,14 @@ export const BaseProviders = [
 	'handwrytten',
 	'happyscribe',
 	'harvest',
+	'harvestapi',
 	'hashnode',
 	'headout',
 	'helixdb',
 	'helpscout',
 	'helpwise',
 	'here',
+	'hevy',
 	'heypocket',
 	'hex',
 	'heygen',
@@ -619,6 +627,7 @@ export const BaseProviders = [
 	'hubspot',
 	'hubstaff',
 	'huggingface',
+	'humaans',
 	'humanitix',
 	'hunterio',
 	'hydradb',
@@ -654,8 +663,11 @@ export const BaseProviders = [
 	'ipdataco',
 	'ipinfo',
 	'iplocate',
+	'iqair',
 	'ironclad',
+	'itglue',
 	'jamf',
+	'jazzhr',
 	'jibble',
 	'jigsawstack',
 	'jina',
@@ -664,6 +676,7 @@ export const BaseProviders = [
 	'jiradatacenter',
 	'jobadder',
 	'jobber',
+	'jobdiva',
 	'jobnimbus',
 	'jotform',
 	'judgeme',
@@ -706,6 +719,7 @@ export const BaseProviders = [
 	'leadfeeder',
 	'leadmagic',
 	'leadsforge',
+	'leapsome',
 	'leexi',
 	'leiga',
 	'lemlist',
@@ -724,6 +738,7 @@ export const BaseProviders = [
 	'listclean',
 	'listennotes',
 	'litescrape',
+	'litmos',
 	'livechat',
 	'livesession',
 	'livestorm',
@@ -777,6 +792,7 @@ export const BaseProviders = [
 	'meshy',
 	'metaads',
 	'metabase',
+	'metaview',
 	'mezmo',
 	'microsoftadvertising',
 	'microsoftbookings',
@@ -916,6 +932,7 @@ export const BaseProviders = [
 	'personio',
 	'phantombuster',
 	'phrase',
+	'piapi',
 	'piggy',
 	'pigment',
 	'pinata',
@@ -1092,6 +1109,7 @@ export const BaseProviders = [
 	'servicem8',
 	'servicenow',
 	'sevdesk',
+	'sevenshifts',
 	'sharefile',
 	'sharepoint',
 	'shipday',
@@ -1208,6 +1226,7 @@ export const BaseProviders = [
 	'theoddsapi',
 	'thinkific',
 	'threads',
+	'threecx',
 	'thrivecart',
 	'ticketmaster',
 	'ticktick',
@@ -1585,6 +1604,7 @@ export const ProviderDisplayNames = {
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
 	censusbureau: 'US Census Bureau',
+	censusdata: 'CensusData',
 	centralstationcrm: 'CentralStationCRM',
 	certifier: 'Certifier',
 	certn: 'Certn',
@@ -1652,6 +1672,7 @@ export const ProviderDisplayNames = {
 	companycam: 'CompanyCam',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
+	conductorone: 'ConductorOne',
 	configcat: 'ConfigCat',
 	confluence: 'Confluence',
 	connecteam: 'Connecteam',
@@ -1704,6 +1725,7 @@ export const ProviderDisplayNames = {
 	datarobot: 'DataRobot',
 	datascope: 'DataScope',
 	dattormm: 'Datto RMM',
+	dayforce: 'Dayforce',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
 	deel: 'Deel',
@@ -1713,6 +1735,7 @@ export const ProviderDisplayNames = {
 	deepseek: 'DeepSeek',
 	defillama: 'DefiLlama',
 	demio: 'Demio',
+	demodesk: 'Demodesk',
 	deployhq: 'DeployHQ',
 	deputy: 'Deputy',
 	desearch: 'Desearch',
@@ -1836,6 +1859,7 @@ export const ProviderDisplayNames = {
 	firecrawl: 'Firecrawl',
 	fireflies: 'Fireflies',
 	fireworks: 'Fireworks AI',
+	firstbase: 'Firstbase',
 	fishaudio: 'Fish Audio',
 	fitbit: 'Fitbit',
 	fixer: 'Fixer',
@@ -1870,6 +1894,7 @@ export const ProviderDisplayNames = {
 	fullstory: 'Fullstory',
 	fundable: 'Fundable',
 	fundmomentum: 'Fund Momentum',
+	fuseai: 'Fuse AI',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
 	garmin: 'Garmin',
@@ -1953,12 +1978,14 @@ export const ProviderDisplayNames = {
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
 	harvest: 'Harvest',
+	harvestapi: 'HarvestAPI',
 	hashnode: 'Hashnode',
 	headout: 'Headout',
 	helixdb: 'HelixDB',
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
+	hevy: 'Hevy',
 	heypocket: 'Pocket',
 	hex: 'Hex',
 	heygen: 'HeyGen',
@@ -1983,6 +2010,7 @@ export const ProviderDisplayNames = {
 	hubspot: 'HubSpot',
 	hubstaff: 'Hubstaff',
 	huggingface: 'Hugging Face',
+	humaans: 'Humaans',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
 	hydradb: 'HydraDB',
@@ -2018,8 +2046,11 @@ export const ProviderDisplayNames = {
 	ipdataco: 'IPdata.co',
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
+	iqair: 'IQAir',
 	ironclad: 'Ironclad',
+	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
+	jazzhr: 'JazzHR',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
@@ -2028,6 +2059,7 @@ export const ProviderDisplayNames = {
 	jiradatacenter: 'Jira Data Center',
 	jobadder: 'JobAdder',
 	jobber: 'Jobber',
+	jobdiva: 'JobDiva',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
 	judgeme: 'Judge.me',
@@ -2070,6 +2102,7 @@ export const ProviderDisplayNames = {
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
 	leadsforge: 'LeadsForge',
+	leapsome: 'Leapsome',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
@@ -2088,6 +2121,7 @@ export const ProviderDisplayNames = {
 	listclean: 'Listclean',
 	listennotes: 'Listen Notes',
 	litescrape: 'LiteScrape',
+	litmos: 'Litmos',
 	livechat: 'LiveChat',
 	livesession: 'LiveSession',
 	livestorm: 'Livestorm',
@@ -2141,6 +2175,7 @@ export const ProviderDisplayNames = {
 	meshy: 'Meshy',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
+	metaview: 'Metaview',
 	mezmo: 'Mezmo',
 	microsoftadvertising: 'Microsoft Advertising',
 	microsoftbookings: 'Microsoft Bookings',
@@ -2280,6 +2315,7 @@ export const ProviderDisplayNames = {
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
 	phrase: 'Phrase Strings',
+	piapi: 'Piapi',
 	piggy: 'Piggy',
 	pigment: 'Pigment',
 	pinata: 'Pinata',
@@ -2456,6 +2492,7 @@ export const ProviderDisplayNames = {
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
 	sevdesk: 'Sevdesk',
+	sevenshifts: '7shifts',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
 	shipday: 'Shipday',
@@ -2572,6 +2609,7 @@ export const ProviderDisplayNames = {
 	textrazor: 'TextRazor',
 	thinkific: 'Thinkific',
 	threads: 'Threads',
+	threecx: '3CX',
 	thrivecart: 'ThriveCart',
 	ticketmaster: 'Ticketmaster',
 	ticktick: 'TickTick',
@@ -2956,6 +2994,7 @@ export type AllProviders =
 	| 'cdrplatform'
 	| 'celigo'
 	| 'censusbureau'
+	| 'censusdata'
 	| 'centralstationcrm'
 	| 'certifier'
 	| 'certn'
@@ -3023,6 +3062,7 @@ export type AllProviders =
 	| 'companycam'
 	| 'companyenrich'
 	| 'composio'
+	| 'conductorone'
 	| 'configcat'
 	| 'confluence'
 	| 'connecteam'
@@ -3075,6 +3115,7 @@ export type AllProviders =
 	| 'datarobot'
 	| 'datascope'
 	| 'dattormm'
+	| 'dayforce'
 	| 'daytona'
 	| 'dbtcloud'
 	| 'deel'
@@ -3084,6 +3125,7 @@ export type AllProviders =
 	| 'deepseek'
 	| 'defillama'
 	| 'demio'
+	| 'demodesk'
 	| 'deployhq'
 	| 'deputy'
 	| 'desearch'
@@ -3207,6 +3249,7 @@ export type AllProviders =
 	| 'firecrawl'
 	| 'fireflies'
 	| 'fireworks'
+	| 'firstbase'
 	| 'fishaudio'
 	| 'fitbit'
 	| 'fixer'
@@ -3241,6 +3284,7 @@ export type AllProviders =
 	| 'fullstory'
 	| 'fundable'
 	| 'fundmomentum'
+	| 'fuseai'
 	| 'gagelist'
 	| 'gamma'
 	| 'garmin'
@@ -3324,12 +3368,14 @@ export type AllProviders =
 	| 'handwrytten'
 	| 'happyscribe'
 	| 'harvest'
+	| 'harvestapi'
 	| 'hashnode'
 	| 'headout'
 	| 'helixdb'
 	| 'helpscout'
 	| 'helpwise'
 	| 'here'
+	| 'hevy'
 	| 'hex'
 	| 'heygen'
 	| 'heypocket'
@@ -3354,6 +3400,7 @@ export type AllProviders =
 	| 'hubspot'
 	| 'hubstaff'
 	| 'huggingface'
+	| 'humaans'
 	| 'humanitix'
 	| 'hunterio'
 	| 'hydradb'
@@ -3389,8 +3436,11 @@ export type AllProviders =
 	| 'ipdataco'
 	| 'ipinfo'
 	| 'iplocate'
+	| 'iqair'
 	| 'ironclad'
+	| 'itglue'
 	| 'jamf'
+	| 'jazzhr'
 	| 'jibble'
 	| 'jigsawstack'
 	| 'jina'
@@ -3399,6 +3449,7 @@ export type AllProviders =
 	| 'jiradatacenter'
 	| 'jobadder'
 	| 'jobber'
+	| 'jobdiva'
 	| 'jobnimbus'
 	| 'jotform'
 	| 'judgeme'
@@ -3441,6 +3492,7 @@ export type AllProviders =
 	| 'leadfeeder'
 	| 'leadmagic'
 	| 'leadsforge'
+	| 'leapsome'
 	| 'leexi'
 	| 'leiga'
 	| 'lemlist'
@@ -3459,6 +3511,7 @@ export type AllProviders =
 	| 'listclean'
 	| 'listennotes'
 	| 'litescrape'
+	| 'litmos'
 	| 'livechat'
 	| 'livesession'
 	| 'livestorm'
@@ -3512,6 +3565,7 @@ export type AllProviders =
 	| 'meshy'
 	| 'metaads'
 	| 'metabase'
+	| 'metaview'
 	| 'mezmo'
 	| 'microsoftadvertising'
 	| 'microsoftbookings'
@@ -3651,6 +3705,7 @@ export type AllProviders =
 	| 'personio'
 	| 'phantombuster'
 	| 'phrase'
+	| 'piapi'
 	| 'piggy'
 	| 'pigment'
 	| 'pinata'
@@ -3827,6 +3882,7 @@ export type AllProviders =
 	| 'servicem8'
 	| 'servicenow'
 	| 'sevdesk'
+	| 'sevenshifts'
 	| 'sharefile'
 	| 'sharepoint'
 	| 'shipday'
@@ -3943,6 +3999,7 @@ export type AllProviders =
 	| 'theoddsapi'
 	| 'thinkific'
 	| 'threads'
+	| 'threecx'
 	| 'thrivecart'
 	| 'ticketmaster'
 	| 'ticktick'

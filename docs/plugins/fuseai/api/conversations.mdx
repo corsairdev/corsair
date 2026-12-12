@@ -1,0 +1,424 @@
+---
+title: "Fuse AI API: Conversations"
+sidebarTitle: "Conversations"
+description: "Fuse AI API reference for Conversations: 6 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateConversations
+
+`conversations.bulkUpdateConversations`
+
+Mark or move many conversations.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.conversations.bulkUpdateConversations({
+	body: {
+		channel: 'email',
+		conversationIds: ['aaaaaaaaaaaaaaaaaaaaaaaa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email,
+  conversationIds: string[],
+  isRead?: boolean,
+  isFavorite?: boolean,
+  isArchived?: boolean,
+  isSpam?: boolean,
+  isDeleted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  results?: {
+    conversationId?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## countConversations
+
+`conversations.countConversations`
+
+Count conversations by folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.conversations.countConversations({ channel: 'email', folders: 'example', mailbox: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email` | Yes | — |
+| `folders` | `string` | No | — |
+| `mailbox` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  inbox?: number | null,
+  sent?: number | null,
+  unread?: number | null,
+  favorite?: number | null,
+  archived?: number | null,
+  spam?: number | null,
+  trash?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Get one conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.conversations.get({ conversationId: 'aaaaaaaaaaaaaaaaaaaaaaaa', channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `channel` | `email \| linkedin` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversationId?: string | null,
+  channel?: string | null,
+  mailbox?: string | null,
+  subject?: string | null | null,
+  participants?: string[] | null,
+  labels?: string[] | null,
+  messages?: {
+    messageId?: any | null,
+    direction?: string | null,
+    from?: any | null,
+    to?: any[] | null,
+    cc?: any[] | null,
+    bcc?: any[] | null,
+    subject?: any | null,
+    body?: any | null,
+    sentAt?: any | null,
+    isRead?: boolean | null,
+    labels?: any[] | null,
+    attachments?: any[] | null
+  }[] | null
+} | {
+  conversationId?: string | null,
+  channel?: string | null,
+  messages?: {
+    text?: any | null,
+    sentAt?: any | null,
+    direction?: string | null,
+    sender?: {
+      name?: any | null,
+      linkedinUrl?: any | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`conversations.list`
+
+List conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.conversations.list({
+	channel: 'email',
+	pageNum: 1,
+	limit: 1,
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	since: '2026-12-01T12:00:00Z',
+	to: '2026-12-01T12:00:00Z',
+	search: 'example',
+	folder: 'inbox',
+	mailbox: 'example',
+	repliesOnly: false,
+	accountId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `pageNum` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `campaignId` | `string` | No | — |
+| `since` | `string` | No | — |
+| `to` | `string` | No | — |
+| `search` | `string` | No | — |
+| `folder` | `inbox \| sent \| unread \| favorite \| archived \| spam \| trash` | No | — |
+| `mailbox` | `string` | No | — |
+| `repliesOnly` | `boolean` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    conversationId?: string | null,
+    channel?: string | null,
+    mailbox?: any | null,
+    subject?: any | null,
+    participants?: any[] | null,
+    messageCount?: number | null,
+    unreadCount?: number | null,
+    labels?: any[] | null,
+    lastMessage?: any | null
+  } | {
+    conversationId?: string | null,
+    channel?: string | null,
+    accountId?: string | null,
+    campaignId?: any | null,
+    participants?: any[] | null,
+    lastMessage?: any | null,
+    unreadCount?: number | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replyToConversation
+
+`conversations.replyToConversation`
+
+Reply in a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.conversations.replyToConversation({
+	conversationId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	idempotencyKey: 'examplee',
+	body: { channel: 'email', content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin,
+  content: string,
+  cc?: string[],
+  bcc?: string[],
+  inReplyToMessageId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: {
+    channel?: string | null,
+    conversationId?: string | null | null,
+    messageId?: string | null | null,
+    status?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`conversations.update`
+
+Mark, move or label a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.conversations.update({
+	conversationId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { channel: 'email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin,
+  isRead?: boolean,
+  isFavorite?: boolean,
+  isArchived?: boolean,
+  isSpam?: boolean,
+  isDeleted?: boolean,
+  label?: interested | not_interested | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversationId?: string | null,
+  channel?: string | null,
+  isRead?: boolean | null,
+  isFavorite?: boolean | null,
+  isArchived?: boolean | null,
+  isSpam?: boolean | null,
+  isDeleted?: boolean | null,
+  label?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

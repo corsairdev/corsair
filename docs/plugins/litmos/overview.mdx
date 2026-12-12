@@ -1,0 +1,142 @@
+---
+title: "Litmos plugin"
+sidebarTitle: "Overview"
+description: "Manage Litmos users, teams, training, and instructor-led sessions."
+---
+
+Use **Litmos** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a Litmos Account Owner API key. Set region to us, eu, or au for the connected account.
+List calls accept paging where documented. The client adds the required source identifier and requests JSON.
+Store the endpoint signing secret as webhook_secret for each tenant. The default tenant can also use the webhookSecret option. Include a clientId in your callback URL and store it as webhook_client_id for tenant routing. Direct deliveries accept signed timestamps up to eight hours old and five minutes ahead.
+Session events with the same wire type use the same handler. Deduplicate retries using the notification ID and type.
+
+**What you get:**
+
+- 38 typed API operations
+- 6 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/litmos better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/litmos better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/litmos better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/litmos better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { litmos } from '@corsair-dev/litmos';
+
+export const corsair = createCorsair({
+	plugins: [
+		litmos(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Litmos API key before the first call: `pnpm corsair setup --plugin=litmos --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+litmos()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'litmos',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Litmos users**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.litmos.api.users.list({ limit: 1 });
+```
+
+
+**`courses.delete`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.litmos.api.courses.delete({});
+```
+
+
+See the full list on the [API](/plugins/litmos/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/litmos/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/litmos/api">
+    Every `litmos.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/litmos/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,339 @@
+---
+title: "Humaans API: Job Roles"
+sidebarTitle: "Job Roles"
+description: "Humaans API reference for Job Roles: 5 `humaans.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobRoles.create`
+
+An employee can have any number of job roles. The role in effect is the one with the latest effectiveDate that is not in the future. To keep an accurate history, create a new role when a job title, manager or other part of the role changes, rather than editing the existing one. Custom values are not copied from the previous role, so include them in customValues .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.jobRoles.create({ jobTitle: 'Product Engineer', personId: 'VMB1yzL5uL8VvNNCJc9rykJz', effectiveDate: '2022-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of the person that this object is associated to. |
+| `jobTitle` | `string` | Yes | Job title. |
+| `department` | `string \| null` | No | The name of the department. |
+| `effectiveDate` | `string` | Yes | The date when this role took effect. Can be a past or future date. |
+| `note` | `string \| null` | No | An optional note about this particular job role entry. |
+| `reportingTo` | `string \| null` | No | The ID of the manager. |
+| `jobLibraryProfileId` | `string \| null` | No | The job library profile this role is linked to. |
+| `customValues` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customValues full type">
+
+```text
+{
+  customFieldId: string,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `jobTitle` | `string \| null` | No | — |
+| `department` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `reportingTo` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `jobLibraryProfileId` | `string \| null` | No | — |
+| `jobLibraryLevelId` | `string \| null` | No | — |
+| `jobLibraryLevelCode` | `string \| null` | No | — |
+| `jobLibraryLevelName` | `string \| null` | No | — |
+| `jobLibraryLevelTrack` | `string \| null` | No | — |
+| `jobLibraryLevelGrade` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `deletedAt` | `any \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`jobRoles.delete`
+
+Permanently deletes a job role. It cannot be undone. Note that every employee must have at least one job role, deleting the last job role is going to return an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.jobRoles.delete({ id: 'hmA5GnUq9ojK86LLKKWbiuKG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`jobRoles.get`
+
+Retrieves the job role with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.jobRoles.get({ id: 'hmA5GnUq9ojK86LLKKWbiuKG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `jobTitle` | `string \| null` | No | — |
+| `department` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `reportingTo` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `jobLibraryProfileId` | `string \| null` | No | — |
+| `jobLibraryLevelId` | `string \| null` | No | — |
+| `jobLibraryLevelCode` | `string \| null` | No | — |
+| `jobLibraryLevelName` | `string \| null` | No | — |
+| `jobLibraryLevelTrack` | `string \| null` | No | — |
+| `jobLibraryLevelGrade` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `deletedAt` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobRoles.list`
+
+Returns a list of job roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.jobRoles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `string \| "" \| null` | No | Filter job roles by department name, or null to find roles with no department. Each role is matched against the department in effect on $asOf, or on the role’s own effectiveDate when $asOf is omitted. Use with $asOf to get current roles in a department. |
+| `effectiveDate` | `string \| object` | No | Filter job roles by the date the role takes or took effect. Dates may be past or future. |
+| `personId` | `string \| object` | No | The person to filter queries by. |
+| `createdAt` | `string \| object` | No | Filter job roles by created at date. |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `deletedAt` | `string \| null \| object` | No | Filter records by deletion status. Use with $includeDeleted . |
+| `$asOf` | `string` | No | Filter the list to at most one role per employee, finding the job role that was in effect on the provided date. Cannot be combined with $includeDeleted . |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="effectiveDate full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="personId full type">
+
+```text
+string | {
+  $in?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="deletedAt full type">
+
+```text
+string | null | {
+  $ne?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  effectiveDate?: number,
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  jobTitle?: string | null,
+  department?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  reportingTo?: string | null,
+  note?: string | null,
+  jobLibraryProfileId?: string | null,
+  jobLibraryLevelId?: string | null,
+  jobLibraryLevelCode?: string | null,
+  jobLibraryLevelName?: string | null,
+  jobLibraryLevelTrack?: string | null,
+  jobLibraryLevelGrade?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  deletedAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobRoles.update`
+
+Updates the job role object. Note, that to preserve accurate records and history typically you want to create new roles instead of editing existing ones when job titles, managers or other aspects of the role change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.jobRoles.update({ id: 'hmA5GnUq9ojK86LLKKWbiuKG', jobTitle: 'Product Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `jobTitle` | `string` | No | Job title. |
+| `department` | `string \| null` | No | The name of the department. |
+| `effectiveDate` | `string` | No | The date when this role took effect. Can be a past or future date. |
+| `note` | `string \| null` | No | An optional note about this particular job role entry. |
+| `reportingTo` | `string \| null` | No | The ID of the manager. |
+| `jobLibraryProfileId` | `string \| null` | No | The job library profile this role is linked to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `jobTitle` | `string \| null` | No | — |
+| `department` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `reportingTo` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `jobLibraryProfileId` | `string \| null` | No | — |
+| `jobLibraryLevelId` | `string \| null` | No | — |
+| `jobLibraryLevelCode` | `string \| null` | No | — |
+| `jobLibraryLevelName` | `string \| null` | No | — |
+| `jobLibraryLevelTrack` | `string \| null` | No | — |
+| `jobLibraryLevelGrade` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `deletedAt` | `any \| null` | No | — |
+
+
+
+---

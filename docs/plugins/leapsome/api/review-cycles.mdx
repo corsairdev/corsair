@@ -1,0 +1,122 @@
+---
+title: "Leapsome API: Review Cycles"
+sidebarTitle: "Review Cycles"
+description: "Leapsome API reference for Review Cycles: 2 `leapsome.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reviewCycles.get`
+
+Provides details of a specific review cycle.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.reviewCycles.get({ reviewCycleId: '5e3aa7a21b70585ef48d01c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewCycleId` | `string` | Yes | ID of your review cycle |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `__v2` | `boolean \| null` | No | — |
+| `` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  questions?: {
+    _id?: string | null,
+    name?: string | null
+  }[] | null,
+  timeline?: {
+    start?: string | null,
+    peerNominationsDeadline?: string | null,
+    peerApprovalDeadline?: string | null,
+    peerReviewsDeadline?: string | null,
+    managerReviewsDeadline?: string | null,
+    conversationsDeadline?: string | null
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviewCycles.list`
+
+Get a paginated list of all review cycles or templates in your Leapsome instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.reviewCycles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `all \| draft \| upcoming \| ongoing \| complete` | No | Use predefined filters to filter the list: "all" gives all cycles, "draft" all draft cycles, "upcoming" all cycles that haven't been launched yet, "ongoing" all currently ongoing cycles and "complete" all completed cycles. |
+| `page` | `number` | No | Page number, starting at 0 |
+| `pageSize` | `number` | No | Page size for pagination |
+| `template` | `string` | No | ID of the template that the cycle was created from |
+| `sort` | `string` | No | Sort by "creationDate" or "kickoffDate" (descending order) |
+| `name` | `string` | No | Filter by review cycle name (partial match, case-insensitive) |
+| `templateName` | `string` | No | Filter by template name (partial match, case-insensitive) - only returns cycles created from templates |
+| `conversationDeadlineAfter` | `string` | No | Filter for review cycles with conversation deadline after the specified date (ISO 8601 format) |
+| `lastModifiedAfter` | `string` | No | Filter for review cycles where any participant was last modified after the specified date (ISO 8601 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  kickoffDate?: string | null,
+  template?: string | null,
+  lastModifiedOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

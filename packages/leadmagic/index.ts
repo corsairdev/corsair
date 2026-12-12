@@ -11,6 +11,10 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	leadmagicEndpointMeta as generatedEndpointMeta,
@@ -31,7 +35,11 @@ import {
 } from './webhooks';
 
 export type LeadmagicPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs enrichment and search on Corsair's LeadMagic key,
+	 * billed in Corsair credits by the `credits_consumed` LeadMagic reports.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** API key from the LeadMagic dashboard. */
 	key?: string;
 	/**
@@ -88,6 +96,8 @@ const leadmagicEndpointMeta =
 
 const defaultAuthType = 'api_key' as const;
 
+const leadmagicManagedPricingCache = createManagedPricingCredentialCache();
+
 export type BaseLeadmagicPlugin<T extends LeadmagicPluginOptions> =
 	CorsairPlugin<
 		'leadmagic',
@@ -114,6 +124,17 @@ export function leadmagic<const T extends LeadmagicPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"leadmagic: `key` can't be used with authType 'managed_pricing', which runs on Corsair's LeadMagic key. Drop `key`, or use authType 'api_key' to call LeadMagic with your own key.",
+		);
+	}
+	// Corsair's key only goes to LeadMagic itself, never to a proxy.
+	if (options.authType === 'managed_pricing' && options.baseUrl?.trim()) {
+		throw new Error(
+			"leadmagic: `baseUrl` can't be used with authType 'managed_pricing', which sends Corsair's LeadMagic key to api.leadmagic.io only. Drop `baseUrl`, or use authType 'api_key' with your own key.",
+		);
+	}
 	return {
 		id: 'leadmagic',
 		schema: LeadmagicSchema,
@@ -146,15 +167,25 @@ export function leadmagic<const T extends LeadmagicPluginOptions>(
 				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
 				if (local?.webhookSecret) return local.webhookSecret;
-				const secret = await tryGetStoredKey(() =>
-					ctx.keys?.get_webhook_signature(),
-				);
+				// Managed pricing stores no signing secret: the routes that set up
+				// webhooks (client webhooks, batches) are refused on Corsair's key.
+				const secret =
+					ctx.authType === 'managed_pricing'
+						? undefined
+						: await tryGetStoredKey(() => ctx.keys?.get_webhook_signature());
 				if (!secret?.trim()) {
 					throw new AuthMissingError('leadmagic', 'webhook_signature');
 				}
 				return secret;
 			}
 			if (local?.key) return local.key;
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'leadmagic',
+					cache: leadmagicManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
