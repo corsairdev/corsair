@@ -118,6 +118,7 @@ export type WebhookContractRequest = {
 /** What a vendor's first request (a handshake) is answered with. */
 export type WebhookHandshakeResponse = {
 	status: number;
+	// A JSON answer whose shape each vendor sets (an echoed challenge, a token): Hub only serializes it, so no stricter type fits every vendor.
 	body?: string | Record<string, unknown>;
 	headers?: Record<string, string>;
 };
