@@ -333,3 +333,19 @@ test('masks customer-supplied map keys in schema errors', async () => {
 	expect(String(result)).toContain('Invalid Favro input');
 	expect(String(result)).not.toContain('private_customer_field');
 });
+
+it('rejects selected accounts without storage and contexts without a selection flag', async () => {
+	const provider = favro({ authType: 'api_key', key, email, organizationId, webhookSecret: 'test-secret' });
+	const build = jest.spyOn(provider, 'keyBuilder');
+	const client = createCorsair({plugins:[provider], multiAccount:true,multiTenancy:true});
+	const selected = client.withTenant('default', { accounts: {favro: 'secondary'}, connectLinks:false }).favro;
+	const fetcher = jest.spyOn(globalThis,'fetch').mockResolvedValue(Response.json({}));
+	await expect(selected.api.organizations.list({})).rejects.toBeInstanceOf(AuthMissingError);
+	expect(fetcher).not.toHaveBeenCalled();
+	const context = build.mock.calls[0]?.[0];
+	if (!context) throw new Error('Missing selection context');
+	const {hasExplicitAccount, ...legacy} = context;
+	expect(hasExplicitAccount).toBe(true);
+	await expect(provider.keyBuilder!(legacy, 'endpoint')).rejects.toBeInstanceOf(AuthMissingError);
+	await expect(provider.keyBuilder!(legacy, 'webhook')).resolves.toBe('');
+});
