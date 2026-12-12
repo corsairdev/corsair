@@ -1534,11 +1534,17 @@ export type ConductoroneC1ApiAppV1ListAppsResponse = {
 	nextPageToken?: string | null;
 };
 
-/** The SearchAppResourceTypesResponse message contains a list of results and a nextPageToken if applicable. */
-export type ConductoroneC1ApiAppV1SearchAppResourceTypesResponse = {
-	/** The list of results containing up to X results, where X is the page size defined in the request. */
-	list?: Array<ConductoroneC1ApiAppV1AppResourceType> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
+export type ConductoroneC1ApiAppV1SecretAgingFilterInput = {
+	lastUsedAfter?: string | null;
+	lastUsedBefore?: string | null;
+	secretCreatedAfter?: string | null;
+	secretCreatedBefore?: string | null;
+	secretExpiresAfter?: string | null;
+	secretExpiresBefore?: string | null;
+};
+export type ConductoroneC1ApiAppV1SearchAppResourcesResponse = {
+	expanded?: Array<Record<string, ConductoroneJsonValue>> | null;
+	list?: Array<ConductoroneC1ApiAppV1AppResourceView> | null;
 	nextPageToken?: string | null;
 };
 
@@ -4991,7 +4997,14 @@ export type ConductoroneOperationInputs = {
 	'appUsers.update': {
 		app_user_app_id: string;
 		app_user_id: string;
-		appUser?: ConductoroneC1ApiAppV1AppUserInput | null;
+		appUser?: {
+			appUserType?:
+				| 'APP_USER_TYPE_UNSPECIFIED'
+				| 'APP_USER_TYPE_USER'
+				| 'APP_USER_TYPE_SERVICE_ACCOUNT'
+				| 'APP_USER_TYPE_SYSTEM_ACCOUNT';
+			identityUserId?: string;
+		} | null;
 		expandMask?: ConductoroneC1ApiAppV1AppUserExpandMaskInput | null;
 		updateMask?: string | null;
 	};
@@ -5470,26 +5483,51 @@ export type ConductoroneOperationInputs = {
 		page_token?: string;
 	};
 	'resources.search': {
-		/** A list of app IDs to restrict the search by. */
+		agentStatuses?: Array<
+			| 'AGENT_STATUS_UNSPECIFIED'
+			| 'AGENT_STATUS_READY'
+			| 'AGENT_STATUS_DISABLED'
+			| 'AGENT_STATUS_DELETED'
+		> | null;
+		appId?: string;
 		appIds?: Array<string> | null;
-		/** A list of app user IDs to restrict the search by. */
 		appUserIds?: Array<string> | null;
-		/** Exact match on display name */
-		displayName?: string;
-		/** A list of resource type IDs to exclude from the search. */
-		excludeResourceTypeIds?: Array<string> | null;
-		/** A list of resource type trait IDs to exclude from the search. */
+		credentialTypes?: Array<
+			| 'CREDENTIAL_TYPE_UNSPECIFIED'
+			| 'CREDENTIAL_TYPE_STATIC_SECRET'
+			| 'CREDENTIAL_TYPE_ASYMMETRIC_KEY'
+			| 'CREDENTIAL_TYPE_CERTIFICATE'
+		> | null;
+		direction?:
+			| 'SORT_DIRECTION_UNSPECIFIED'
+			| 'SORT_DIRECTION_ASC'
+			| 'SORT_DIRECTION_DESC';
+		excludeDeletedApps?: boolean;
+		excludeDeletedResourceBindings?: boolean;
+		excludeResourceIds?: Array<string> | null;
 		excludeResourceTypeTraitIds?: Array<string> | null;
-		/** The pageSize where 10 <= pageSize <= 100, default 25. */
+		nhiTypes?: Array<
+			| 'NHI_TYPE_UNSPECIFIED'
+			| 'NHI_TYPE_APP_REGISTRATION'
+			| 'NHI_TYPE_ASSUMABLE_ROLE'
+			| 'NHI_TYPE_MANAGED_IDENTITY'
+		> | null;
+		ownerUserIds?: Array<string> | null;
 		pageSize?: number;
-		/** The pageToken field. */
 		pageToken?: string;
-		/** Fuzzy search the display name of resource types. */
 		query?: string;
-		/** A list of resource type IDs to restrict the search by. */
+		refs?: Array<ConductoroneC1ApiAppV1AppResourceRefInput> | null;
+		resourceIds?: Array<string> | null;
 		resourceTypeIds?: Array<string> | null;
-		/** A list of resource type trait IDs to restrict the search by. */
 		resourceTypeTraitIds?: Array<string> | null;
+		secretAging?: ConductoroneC1ApiAppV1SecretAgingFilterInput | null;
+		sortField?:
+			| 'APP_RESOURCE_SORT_FIELD_UNSPECIFIED'
+			| 'APP_RESOURCE_SORT_FIELD_SECRET_CREATED_AT'
+			| 'APP_RESOURCE_SORT_FIELD_SECRET_EXPIRES_AT'
+			| 'APP_RESOURCE_SORT_FIELD_LAST_USED_AT';
+		unownedOnly?: boolean;
+		withOpenFindings?: boolean;
 	};
 	'resources.update': {
 		/** The app that this resource belongs to. */
@@ -5829,7 +5867,7 @@ type ProviderOutputs = {
 	'resources.delete': ConductoroneC1ApiAppV1DeleteManuallyManagedAppResourceResponse;
 	'resources.get': ConductoroneC1ApiAppV1AppResourceServiceGetResponse;
 	'resources.list': ConductoroneC1ApiAppV1AppResourceServiceListResponse;
-	'resources.search': ConductoroneC1ApiAppV1SearchAppResourceTypesResponse;
+	'resources.search': ConductoroneC1ApiAppV1SearchAppResourcesResponse;
 	'resources.update': ConductoroneC1ApiAppV1AppResourceServiceUpdateResponse;
 	'systemLogs.list': ConductoroneC1ApiSystemlogV1SystemLogServiceListEventsResponse;
 	'tasks.get': ConductoroneC1ApiTaskV1TaskServiceGetResponse;

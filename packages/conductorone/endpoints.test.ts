@@ -193,6 +193,38 @@ describe('every operation', () => {
 	);
 });
 
+it('searches resource records on the resource search route', async () => {
+	const data = {
+		list: [{ appResource: { id: 'mock-resource' } }],
+		nextPageToken: 'page-2',
+	};
+	reply(200, data);
+	await expect(
+		conductoroneEndpointsNested.resources.search(ctx(), {
+			appId: 'test-app',
+			query: 'workspace',
+		}),
+	).resolves.toEqual(data);
+	expect(calls[0]).toMatchObject({
+		url: `${origin}/api/v1/search/app_resources`,
+		method: 'POST',
+		body: '{"appId":"test-app","query":"workspace"}',
+	});
+});
+
+it('sends identityUserId inside the app user update', async () => {
+	reply(200, {});
+	await conductoroneEndpointsNested.appUsers.update(ctx(), {
+		app_user_app_id: 'test-app',
+		app_user_id: 'test-user',
+		appUser: { identityUserId: 'test-identity' },
+		updateMask: 'identityUserId',
+	});
+	expect(calls[0]?.body).toBe(
+		'{"appUser":{"identityUserId":"test-identity"},"updateMask":"identityUserId"}',
+	);
+});
+
 describe('requests', () => {
 	it('encodes path values so they stay one segment', async () => {
 		// A GET whose path field takes free text (no pattern or format).

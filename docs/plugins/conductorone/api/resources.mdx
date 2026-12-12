@@ -343,16 +343,56 @@ await corsair.conductorone.api.resources.search({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appIds` | `string[] \| null` | No | A list of app IDs to restrict the search by. |
+| `agentStatuses` | `(AGENT_STATUS_UNSPECIFIED \| AGENT_STATUS_READY \| AGENT_STATUS_DISABLED \| AGENT_STATUS_DELETED)[] \| null` | No | Restrict the search to AI-agent resources with one of the given agent<br /> lifecycle statuses (READY, DISABLED, DELETED). When empty, agent status is<br /> not used as a filter. |
+| `appId` | `string` | No | The app ID to restrict the search to. |
+| `appIds` | `string[] \| null` | No | A list of app IDs to restrict the search to. Mirrors the singular app_id;<br /> both fold into the same filter, so callers may set either or both. |
 | `appUserIds` | `string[] \| null` | No | A list of app user IDs to restrict the search by. |
-| `displayName` | `string` | No | Exact match on display name |
-| `excludeResourceTypeIds` | `string[] \| null` | No | A list of resource type IDs to exclude from the search. |
+| `credentialTypes` | `(CREDENTIAL_TYPE_UNSPECIFIED \| CREDENTIAL_TYPE_STATIC_SECRET \| CREDENTIAL_TYPE_ASYMMETRIC_KEY \| CREDENTIAL_TYPE_CERTIFICATE)[] \| null` | No | Restrict the search to resources whose credential material spine (K1) matches<br /> one of the given CredentialType values. Applies to resources with a<br /> secret_trait. When empty, credential_type is not used as a filter. |
+| `direction` | `SORT_DIRECTION_UNSPECIFIED \| SORT_DIRECTION_ASC \| SORT_DIRECTION_DESC` | No | Direction to sort in. Unspecified falls back to ASC when sort_field is set. |
+| `excludeDeletedApps` | `boolean` | No | When true, excludes resources belonging to soft-deleted apps. |
+| `excludeDeletedResourceBindings` | `boolean` | No | If true, exclude resources whose bindings have been deleted. |
+| `excludeResourceIds` | `string[] \| null` | No | A list of resource IDs to exclude from the search results. |
 | `excludeResourceTypeTraitIds` | `string[] \| null` | No | A list of resource type trait IDs to exclude from the search. |
-| `pageSize` | `number` | No | The pageSize where 10 &lt;= pageSize &lt;= 100, default 25. |
-| `pageToken` | `string` | No | The pageToken field. |
-| `query` | `string` | No | Fuzzy search the display name of resource types. |
+| `nhiTypes` | `(NHI_TYPE_UNSPECIFIED \| NHI_TYPE_APP_REGISTRATION \| NHI_TYPE_ASSUMABLE_ROLE \| NHI_TYPE_MANAGED_IDENTITY)[] \| null` | No | Restrict the search to resources whose NHI classification spine (K3) is one<br /> of the given NhiType values. When empty, nhi_type is not used as a filter. |
+| `ownerUserIds` | `string[] \| null` | No | A list of C1 user IDs to filter resources by ownership. The sentinel<br /> value "none" matches resources with no owner. Mutually exclusive with<br /> unowned_only — combine "none" with real owner IDs instead of setting<br /> unowned_only alongside them. |
+| `pageSize` | `number` | No | The maximum number of results to return per page. |
+| `pageToken` | `string` | No | The token for fetching the next page of results. |
+| `query` | `string` | No | Fuzzy search the display name of resources. |
+| `refs` | `object[] \| null` | No | A list of specific app resource references to restrict the search to. |
+| `resourceIds` | `string[] \| null` | No | A list of resource IDs to restrict the search to. |
 | `resourceTypeIds` | `string[] \| null` | No | A list of resource type IDs to restrict the search by. |
 | `resourceTypeTraitIds` | `string[] \| null` | No | A list of resource type trait IDs to restrict the search by. |
+| `secretAging` | `object \| null` | No | SecretAgingFilter restricts a resource search to secrets (credential_type != 0)<br /> whose secret-trait timestamps fall in the given half-open ranges. Each bound is<br /> optional; leave one unset for an open-ended range. All set bounds are ANDed.<br /> Callers pass absolute timestamps (computed against their reference "now"). |
+| `sortField` | `APP_RESOURCE_SORT_FIELD_UNSPECIFIED \| APP_RESOURCE_SORT_FIELD_SECRET_CREATED_AT \| APP_RESOURCE_SORT_FIELD_SECRET_EXPIRES_AT \| APP_RESOURCE_SORT_FIELD_LAST_USED_AT` | No | Column to sort by. Unspecified (0) keeps the server's default order (app, then display name). |
+| `unownedOnly` | `boolean` | No | When true, restrict results to resources with no ownership-v2 primary-role<br /> owner. Mutually exclusive with owner_user_ids — use owner_user_ids:<br /> ["none"] instead if you also need to combine it with real owner IDs. |
+| `withOpenFindings` | `boolean` | No | When true, restrict results to resources that have at least one open finding<br /> (index-backed EXISTS semi-join). When false/unset, results are unfiltered. |
+
+<AccordionGroup>
+<Accordion title="refs full type">
+
+```text
+{
+  appId?: string,
+  appResourceTypeId?: string,
+  id?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secretAging full type">
+
+```text
+{
+  lastUsedAfter?: string | null,
+  lastUsedBefore?: string | null,
+  secretCreatedAfter?: string | null,
+  secretCreatedBefore?: string | null,
+  secretExpiresAfter?: string | null,
+  secretExpiresBefore?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -360,21 +400,69 @@ await corsair.conductorone.api.resources.search({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
-| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+| `expanded` | `object[] \| null` | No | List of serialized related objects. |
+| `list` | `object[] \| null` | No | The list of app resource results. |
+| `nextPageToken` | `string \| null` | No | The token for fetching the next page of results. |
 
 <AccordionGroup>
+<Accordion title="expanded full type">
+
+```text
+{
+  @type?: string | null
+}[] | null | null
+```
+</Accordion>
+
 <Accordion title="list full type">
 
 ```text
 {
-  appId?: string | null,
-  createdAt?: string | null | null,
-  deletedAt?: string | null | null,
-  displayName?: string | null,
-  id?: string | null,
-  traitIds?: string[] | null | null,
-  updatedAt?: string | null | null
+  appPath?: string | null,
+  appResource?: {
+    accessConfigId?: string | null,
+    agentTrait?: {
+      identityAppUserId?: string | null,
+      status?: string | null
+    } | null | null,
+    annotations?: Record<string, string> | null,
+    appId?: string | null,
+    appResourceTypeId?: string | null,
+    createdAt?: string | null | null,
+    customDescription?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    externalId?: string | null,
+    grantCount?: string | null,
+    id?: string | null,
+    isManuallyManaged?: boolean | null,
+    matchBatonId?: string | null,
+    nhiDetail?: string | null,
+    nhiType?: string | null,
+    parentAppResourceId?: string | null,
+    parentAppResourceTypeId?: string | null,
+    profile?: {
+    } | null | null,
+    secretTrait?: {
+      createdByAppUserId?: string | null,
+      credentialDetail?: string | null,
+      identityAppUserId?: string | null,
+      lastUsedAt?: string | null | null,
+      secretCreatedAt?: string | null | null,
+      secretExpiresAt?: string | null | null
+    } | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  objectPermissions?: {
+    delete?: boolean | null,
+    edit?: boolean | null,
+    extra?: Record<string, boolean> | null,
+    read?: boolean | null
+  } | null | null,
+  parentResourcePath?: string | null,
+  parentResourceTypePath?: string | null,
+  resourceTypePath?: string | null
 }[] | null | null
 ```
 </Accordion>
@@ -527,4 +615,3 @@ await corsair.conductorone.api.resources.update({
 
 
 ---
-

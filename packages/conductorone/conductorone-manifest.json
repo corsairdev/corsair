@@ -294,7 +294,23 @@
           "appUser": {
             "oneOf": [
               {
-                "$ref": "c1.api.app.v1.AppUser"
+                "type": "object",
+                "properties": {
+                  "appUserType": {
+                    "description": "The appplication user type. Type can be user, system or service.",
+                    "enum": [
+                      "APP_USER_TYPE_UNSPECIFIED",
+                      "APP_USER_TYPE_USER",
+                      "APP_USER_TYPE_SERVICE_ACCOUNT",
+                      "APP_USER_TYPE_SYSTEM_ACCOUNT"
+                    ],
+                    "type": "string"
+                  },
+                  "identityUserId": {
+                    "description": "The conductor one user ID of the account owner.",
+                    "type": "string"
+                  }
+                }
               },
               {
                 "type": "null"
@@ -2027,16 +2043,33 @@
     {
       "id": "resources.search",
       "method": "POST",
-      "path": "/api/v1/search/app_resource_types",
+      "path": "/api/v1/search/app_resources",
       "tag": "Other",
-      "summary": "Search App Resource Types",
+      "summary": "Search App Resources",
       "request": "json",
       "response": "json",
       "input": {
         "type": "object",
         "properties": {
+          "agentStatuses": {
+            "description": "Restrict the search to AI-agent resources with one of the given agent\n lifecycle statuses (READY, DISABLED, DELETED). When empty, agent status is\n not used as a filter.",
+            "items": {
+              "enum": [
+                "AGENT_STATUS_UNSPECIFIED",
+                "AGENT_STATUS_READY",
+                "AGENT_STATUS_DISABLED",
+                "AGENT_STATUS_DELETED"
+              ],
+              "type": "string"
+            },
+            "type": ["array", "null"]
+          },
+          "appId": {
+            "description": "The app ID to restrict the search to.",
+            "type": "string"
+          },
           "appIds": {
-            "description": "A list of app IDs to restrict the search by.",
+            "description": "A list of app IDs to restrict the search to. Mirrors the singular app_id;\n both fold into the same filter, so callers may set either or both.",
             "items": {
               "type": "string"
             },
@@ -2049,12 +2082,38 @@
             },
             "type": ["array", "null"]
           },
-          "displayName": {
-            "description": "Exact match on display name",
+          "credentialTypes": {
+            "description": "Restrict the search to resources whose credential material spine (K1) matches\n one of the given CredentialType values. Applies to resources with a\n secret_trait. When empty, credential_type is not used as a filter.",
+            "items": {
+              "enum": [
+                "CREDENTIAL_TYPE_UNSPECIFIED",
+                "CREDENTIAL_TYPE_STATIC_SECRET",
+                "CREDENTIAL_TYPE_ASYMMETRIC_KEY",
+                "CREDENTIAL_TYPE_CERTIFICATE"
+              ],
+              "type": "string"
+            },
+            "type": ["array", "null"]
+          },
+          "direction": {
+            "description": "Direction to sort in. Unspecified falls back to ASC when sort_field is set.",
+            "enum": [
+              "SORT_DIRECTION_UNSPECIFIED",
+              "SORT_DIRECTION_ASC",
+              "SORT_DIRECTION_DESC"
+            ],
             "type": "string"
           },
-          "excludeResourceTypeIds": {
-            "description": "A list of resource type IDs to exclude from the search.",
+          "excludeDeletedApps": {
+            "description": "When true, excludes resources belonging to soft-deleted apps.",
+            "type": "boolean"
+          },
+          "excludeDeletedResourceBindings": {
+            "description": "If true, exclude resources whose bindings have been deleted.",
+            "type": "boolean"
+          },
+          "excludeResourceIds": {
+            "description": "A list of resource IDs to exclude from the search results.",
             "items": {
               "type": "string"
             },
@@ -2067,17 +2126,52 @@
             },
             "type": ["array", "null"]
           },
+          "nhiTypes": {
+            "description": "Restrict the search to resources whose NHI classification spine (K3) is one\n of the given NhiType values. When empty, nhi_type is not used as a filter.",
+            "items": {
+              "enum": [
+                "NHI_TYPE_UNSPECIFIED",
+                "NHI_TYPE_APP_REGISTRATION",
+                "NHI_TYPE_ASSUMABLE_ROLE",
+                "NHI_TYPE_MANAGED_IDENTITY"
+              ],
+              "type": "string"
+            },
+            "type": ["array", "null"]
+          },
+          "ownerUserIds": {
+            "description": "A list of C1 user IDs to filter resources by ownership. The sentinel\n value \"none\" matches resources with no owner. Mutually exclusive with\n unowned_only — combine \"none\" with real owner IDs instead of setting\n unowned_only alongside them.",
+            "items": {
+              "type": "string"
+            },
+            "type": ["array", "null"]
+          },
           "pageSize": {
-            "description": "The pageSize where 10 <= pageSize <= 100, default 25.",
+            "description": "The maximum number of results to return per page.",
+            "format": "int32",
             "type": "integer"
           },
           "pageToken": {
-            "description": "The pageToken field.",
+            "description": "The token for fetching the next page of results.",
             "type": "string"
           },
           "query": {
-            "description": "Fuzzy search the display name of resource types.",
+            "description": "Fuzzy search the display name of resources.",
             "type": "string"
+          },
+          "refs": {
+            "description": "A list of specific app resource references to restrict the search to.",
+            "items": {
+              "$ref": "c1.api.app.v1.AppResourceRef"
+            },
+            "type": ["array", "null"]
+          },
+          "resourceIds": {
+            "description": "A list of resource IDs to restrict the search to.",
+            "items": {
+              "type": "string"
+            },
+            "type": ["array", "null"]
           },
           "resourceTypeIds": {
             "description": "A list of resource type IDs to restrict the search by.",
@@ -2092,11 +2186,40 @@
               "type": "string"
             },
             "type": ["array", "null"]
+          },
+          "secretAging": {
+            "oneOf": [
+              {
+                "$ref": "c1.api.app.v1.SecretAgingFilter"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortField": {
+            "description": "Column to sort by. Unspecified (0) keeps the server's default order (app, then display name).",
+            "enum": [
+              "APP_RESOURCE_SORT_FIELD_UNSPECIFIED",
+              "APP_RESOURCE_SORT_FIELD_SECRET_CREATED_AT",
+              "APP_RESOURCE_SORT_FIELD_SECRET_EXPIRES_AT",
+              "APP_RESOURCE_SORT_FIELD_LAST_USED_AT"
+            ],
+            "type": "string"
+          },
+          "unownedOnly": {
+            "description": "When true, restrict results to resources with no ownership-v2 primary-role\n owner. Mutually exclusive with owner_user_ids — use owner_user_ids:\n [\"none\"] instead if you also need to combine it with real owner IDs.",
+            "type": "boolean"
+          },
+          "withOpenFindings": {
+            "description": "When true, restrict results to resources that have at least one open finding\n (index-backed EXISTS semi-join). When false/unset, results are unfiltered.",
+            "type": "boolean"
           }
-        }
+        },
+        "required": []
       },
       "output": {
-        "$ref": "c1.api.app.v1.SearchAppResourceTypesResponse"
+        "$ref": "c1.api.app.v1.SearchAppResourcesResponse"
       }
     },
     {
@@ -2920,6 +3043,68 @@
     }
   ],
   "definitions": {
+    "c1.api.app.v1.SearchAppResourcesResponse": {
+      "description": "The SearchAppResourcesResponse message contains a list of results and a nextPageToken if applicable.",
+      "properties": {
+        "expanded": {
+          "description": "List of serialized related objects.",
+          "items": {
+            "additionalProperties": true,
+            "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.",
+            "properties": {
+              "@type": {
+                "description": "The type of the serialized message.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": ["array", "null"]
+        },
+        "list": {
+          "description": "The list of app resource results.",
+          "items": {
+            "$ref": "c1.api.app.v1.AppResourceView"
+          },
+          "type": ["array", "null"]
+        },
+        "nextPageToken": {
+          "description": "The token for fetching the next page of results.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "c1.api.app.v1.SecretAgingFilter": {
+      "description": "SecretAgingFilter restricts a resource search to secrets (credential_type != 0)\n whose secret-trait timestamps fall in the given half-open ranges. Each bound is\n optional; leave one unset for an open-ended range. All set bounds are ANDed.\n Callers pass absolute timestamps (computed against their reference \"now\").",
+      "properties": {
+        "lastUsedAfter": {
+          "format": "date-time",
+          "type": ["string", "null"]
+        },
+        "lastUsedBefore": {
+          "format": "date-time",
+          "type": ["string", "null"]
+        },
+        "secretCreatedAfter": {
+          "format": "date-time",
+          "type": ["string", "null"]
+        },
+        "secretCreatedBefore": {
+          "format": "date-time",
+          "type": ["string", "null"]
+        },
+        "secretExpiresAfter": {
+          "format": "date-time",
+          "type": ["string", "null"]
+        },
+        "secretExpiresBefore": {
+          "format": "date-time",
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
     "c1.api.app.v1.AgentTrait": {
       "description": "AgentTrait carries metadata for AI-agent resources surfaced in the Inventory.",
       "properties": {
