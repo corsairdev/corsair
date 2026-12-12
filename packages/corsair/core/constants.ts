@@ -450,6 +450,7 @@ export const BaseProviders = [
 	'flexisign',
 	'float',
 	'floo',
+	'flotiq',
 	'flutterwave',
 	'fluxguard',
 	'fly',
@@ -1766,6 +1767,7 @@ export const ProviderDisplayNames = {
 	flexisign: 'Flexisign',
 	float: 'Float',
 	floo: 'Floo',
+	flotiq: 'Flotiq',
 	flutterwave: 'Flutterwave',
 	fluxguard: 'Fluxguard',
 	fly: 'Fly',
@@ -3089,6 +3091,7 @@ export type AllProviders =
 	| 'flexisign'
 	| 'float'
 	| 'floo'
+	| 'flotiq'
 	| 'flutterwave'
 	| 'fluxguard'
 	| 'fly'
