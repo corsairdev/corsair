@@ -268,3 +268,11 @@ it('redacts a clipped private note when the error itself fits the diagnostic bud
 	).rejects.toThrow('Invalid private note: [REDACTED]');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('redacts a short echo clipped by the local diagnostic limit', async () => {
+	const message = 'Hidden note'.padEnd(16_371, 'x');
+	reply(Response.json({ message: `${message} | ${message}` }, { status: 400 }));
+	await expect(
+		api().logBookComments.create({ company_id: 1, log_book_id: 2, message }),
+	).rejects.toThrow('7shifts 400: [REDACTED] | [REDACTED]');
+});
