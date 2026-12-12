@@ -663,6 +663,7 @@ export const BaseProviders = [
 	'jiradatacenter',
 	'jobadder',
 	'jobber',
+	'jobdiva',
 	'jobnimbus',
 	'jotform',
 	'judgeme',
@@ -2026,6 +2027,7 @@ export const ProviderDisplayNames = {
 	jiradatacenter: 'Jira Data Center',
 	jobadder: 'JobAdder',
 	jobber: 'Jobber',
+	jobdiva: 'JobDiva',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
 	judgeme: 'Judge.me',
@@ -3396,6 +3398,7 @@ export type AllProviders =
 	| 'jiradatacenter'
 	| 'jobadder'
 	| 'jobber'
+	| 'jobdiva'
 	| 'jobnimbus'
 	| 'jotform'
 	| 'judgeme'
