@@ -58,6 +58,7 @@ export const BaseProviders = [
 	'alphavantage',
 	'altoviz',
 	'alttextai',
+	'alttextlab',
 	'amara',
 	'amazingmarvin',
 	'amazonsellingpartner',
@@ -1351,6 +1352,7 @@ export const ProviderDisplayNames = {
 	alphavantage: 'Alpha Vantage',
 	altoviz: 'Altoviz',
 	alttextai: 'AltText.ai',
+	alttextlab: 'AltTextLab',
 	amara: 'Amara',
 	amazingmarvin: 'Amazing Marvin',
 	amazonsellingpartner: 'Amazon Selling Partner',
@@ -2651,6 +2653,7 @@ export type AllProviders =
 	| 'alphavantage'
 	| 'altoviz'
 	| 'alttextai'
+	| 'alttextlab'
 	| 'amara'
 	| 'amazingmarvin'
 	| 'amazonsellingpartner'
