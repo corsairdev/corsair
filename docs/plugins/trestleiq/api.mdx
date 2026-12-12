@@ -158,7 +158,7 @@ await corsair.trestleiq.api.addresses.validate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `street_line_1` | `string` | Yes | The first line of the street part of the address. If it is missing, the response has `is_valid: false` and the `Missing Input` warning. Example `800 Bellevue Way NE` |
+| `street_line_1` | `string` | No | The first line of the street part of the address. If it is missing, the response has `is_valid: false` and the `Missing Input` warning. Example `800 Bellevue Way NE` |
 | `street_line_2` | `string` | No | The second line of the street part of the address, for example an apartment or suite number. Example `Ste 100` |
 | `city` | `string` | No | The name of the city. Example `Bellevue` |
 | `state_code` | `string` | No | Two-letter state code, any case. Example `WA` |
@@ -394,6 +394,7 @@ await corsair.trestleiq.api.identity.getSignals({
 | `ip_address_checks` | `object \| null` | No | Null when no IP address was submitted. |
 | `warnings` | `string[] \| null` | No | Warnings from every check plus root-level warnings, each prefixed by its component, e.g. `Primary Phone: Invalid Phone`. |
 | `errors` | `string[] \| null` | No | Errors from every check, aggregated. |
+| `response_id` | `string \| null` | No | The Response-ID header used when reporting phone feedback. |
 
 <AccordionGroup>
 <Accordion title="primary_phone_checks full type">
@@ -801,7 +802,7 @@ await corsair.trestleiq.api.phones.identifyCaller({ phone: '+12025550120' });
 
 `phones.submitFeedback`
 
-Submits feedback about a dialed phone number: whether it was connected or disconnected, and whether the call confirmed the right party was reached. Pair it with the `response_id` from a prior Trestle API call. A request the API rejects still returns HTTP 200 with `status: failed`, so always check `status`.
+Submits feedback about a dialed phone number: whether it was connected or disconnected, and whether the call confirmed the right party was reached. Pair it with the `response_id` from a prior Trestle API call. The endpoint requires `status: success` to confirm delivery. A rejection raises an error even when Trestle returns HTTP 200.
 
 **Risk:** `destructive`
 
@@ -821,7 +822,7 @@ await corsair.trestleiq.api.phones.submitFeedback({
 | `response_id` | `string` | No | The value of the `Response-ID` header (format `T_<uuid>`) returned by the prior Trestle API call this feedback is about. Returned by Address Validation, Reverse Address, Phone Validation, Real Contact 1.1 and 2.0, and Decision Signals. Smart CNAM, Caller Identification, and Reverse Phone do not return it. Optional, but send it whenever you have it so the feedback is linked to that lookup. Example `T_b5d031b8-e8a3-4eef-8fa8-d87d3b7e386f` |
 | `phone` | `string` | Yes | The phone number in E.164 or local format. The default country calling code is +1 (USA). Example `2069735100` |
 | `name` | `string` | No | Person or business name associated with the phone number. Optional. Example `Waidong Syrws` |
-| `phone_status` | `Connected \| Disconnected` | No | Live-call status for the phone number: `Connected` or `Disconnected` (case-insensitive). Optional. Any other value is rejected with `status: failed`. |
+| `phone_status` | `string` | No | Live-call status for the phone number: `Connected` or `Disconnected` (case-insensitive). Optional. Any other value is rejected with `status: failed`. |
 | `phone_right_party_contact` | `boolean` | No | True if the call confirmed the number belongs to the right party. Optional. Any value other than true or false is rejected with `status: failed`. |
 
 

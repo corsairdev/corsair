@@ -91,8 +91,7 @@
             "description": "The postal code: a 5-digit ZIP (`98004`) or a ZIP+4, with or without the dash (`98004-4286` or `980044286`). The response always returns the 5-digit ZIP in `postal_code` and the 4-digit extension in `zip4`. Example `98004`",
             "x-corsair-in": "query"
           }
-        },
-        "required": ["street_line_1"]
+        }
       },
       "output": {
         "$ref": "AddressValidationAddressValidationResponse"
@@ -190,7 +189,6 @@
           },
           "source_id": {
             "type": "string",
-            "maxLength": 255,
             "description": "Optional identifier used to group queries by source, campaign, channel, or cohort. Maximum length is 255 characters. Use only letters, numbers, spaces, and `. _ - : / | #`; the value cannot begin with `-`. An invalid value does not fail the request: it is dropped and a warning is added.",
             "x-corsair-in": "query"
           }
@@ -225,12 +223,14 @@
           "primary.name": {
             "type": "string",
             "description": "Full legal name of the primary person. Either `primary.name` or `primary.business_name` is required. Example `Robin Cooke` The request sends this dotted name as a literal query parameter.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "primary.business_name": {
             "type": "string",
             "description": "Full legal name of the primary business. Either `primary.name` or `primary.business_name` is required. Example `The Golden Company` The request sends this dotted name as a literal query parameter.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "secondary.name": {
             "type": "string",
@@ -343,7 +343,15 @@
             "x-corsair-in": "query"
           }
         },
-        "required": ["transaction_id", "transaction_time"]
+        "required": ["transaction_id", "transaction_time"],
+        "anyOf": [
+          {
+            "required": ["primary.name"]
+          },
+          {
+            "required": ["primary.business_name"]
+          }
+        ]
       },
       "output": {
         "$ref": "DecisionSignalsDecisionSignalsResponse"
@@ -473,7 +481,6 @@
           },
           "source_id": {
             "type": "string",
-            "maxLength": 255,
             "description": "Optional identifier used to group queries by source, campaign, channel, or cohort. Maximum length is 255 characters. Use only letters, numbers, spaces, and `. _ - : / | #`; the value cannot begin with `-`. An invalid value does not fail the request: it is dropped and a warning is added.",
             "x-corsair-in": "query"
           }
@@ -509,8 +516,8 @@
           },
           "phone_status": {
             "type": "string",
-            "enum": ["Connected", "Disconnected"],
-            "description": "Live-call status for the phone number: `Connected` or `Disconnected` (case-insensitive). Optional. Any other value is rejected with `status: failed`."
+            "description": "Live-call status for the phone number: `Connected` or `Disconnected` (case-insensitive). Optional. Any other value is rejected with `status: failed`.",
+            "pattern": "^([Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ee][Dd]|[Dd][Ii][Ss][Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ee][Dd])$"
           },
           "phone_right_party_contact": {
             "type": "boolean",
@@ -556,7 +563,6 @@
           },
           "source_id": {
             "type": "string",
-            "maxLength": 255,
             "description": "Optional identifier used to group queries by source, campaign, channel, or cohort. Maximum length is 255 characters. Use only letters, numbers, spaces, and `. _ - : / | #`; the value cannot begin with `-`. An invalid value does not fail the request: it is dropped and a warning is added.",
             "x-corsair-in": "query"
           }
@@ -1014,6 +1020,10 @@
             "type": "string"
           },
           "description": "Errors from every check, aggregated."
+        },
+        "response_id": {
+          "type": "string",
+          "description": "The Response-ID header used when reporting phone feedback."
         }
       }
     },

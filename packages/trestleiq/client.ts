@@ -141,11 +141,9 @@ async function send(
 			result = text;
 		}
 	}
-	if (
-		!response.ok ||
-		(options.path === '/1.0/phone_feedback' &&
-			recordOf(result)?.status === 'failed')
-	) {
+	const record = recordOf(result);
+	const isPhoneFeedback = options.path === '/1.0/phone_feedback';
+	if (!response.ok || (isPhoneFeedback && record?.status === 'failed')) {
 		const rawWait = response.headers.get('Retry-After') ?? '';
 		const date = Date.parse(rawWait);
 		const retryAfter = /^\d+$/.test(rawWait)
@@ -166,8 +164,10 @@ async function send(
 			{ retryAfter },
 		);
 	}
+	if (isPhoneFeedback && record?.status !== 'success') {
+		throw new Error('Trestle did not acknowledge phone feedback');
+	}
 	const trace = response.headers.get('Response-ID');
-	const record = recordOf(result);
 	return trace && record ? { ...record, response_id: trace } : result;
 }
 

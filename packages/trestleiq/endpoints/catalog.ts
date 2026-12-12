@@ -83,7 +83,7 @@ export const trestleiqEndpointMeta = {
 	'phones.submitFeedback': {
 		riskLevel: 'destructive',
 		description:
-			'Submits feedback about a dialed phone number: whether it was connected or disconnected, and whether the call confirmed the right party was reached. Pair it with the `response_id` from a prior Trestle API call. A request the API rejects still returns HTTP 200 with `status: failed`, so always check `status`.',
+			'Submits feedback about a dialed phone number: whether it was connected or disconnected, and whether the call confirmed the right party was reached. Pair it with the `response_id` from a prior Trestle API call. The endpoint requires `status: success` to confirm delivery. A rejection raises an error even when Trestle returns HTTP 200.',
 	},
 	'phones.validate': {
 		riskLevel: 'read',

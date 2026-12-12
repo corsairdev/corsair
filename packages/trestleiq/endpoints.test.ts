@@ -112,15 +112,17 @@ describe('every operation', () => {
 			const output = resolveSchema(operation.output);
 			reply(
 				200,
-				output.type === 'array'
-					? []
-					: output.type === 'string'
-						? 'ok'
-						: output.type === 'integer' || output.type === 'number'
-							? 1
-							: output.type === 'boolean'
-								? true
-								: {},
+				id === 'phones.submitFeedback'
+					? { status: 'success' }
+					: output.type === 'array'
+						? []
+						: output.type === 'string'
+							? 'ok'
+							: output.type === 'integer' || output.type === 'number'
+								? 1
+								: output.type === 'boolean'
+									? true
+									: {},
 			);
 			const args = docs.apiExamples[id]?.args ?? {};
 			const result = await endpointFor(id)(ctx(), args);
@@ -338,6 +340,80 @@ it('retains the provider response ID for reporting an actual call outcome', asyn
 		message: expect.stringContaining('Invalid phone status in request body'),
 	});
 });
+
+it('requires positive confirmation and accepts mixed-case phone feedback', async () => {
+	reply(200, { status: 'success' });
+	const input = { phone: '+12025550120', phone_status: 'dIsConNecTEd' };
+	await expect(
+		trestleiqEndpointsNested.phones.submitFeedback(ctx(), input),
+	).resolves.toMatchObject({ status: 'success' });
+	expect(calls[0]?.body).toBe(JSON.stringify(input));
+
+	reply(200, {});
+	await expect(
+		trestleiqEndpointsNested.phones.submitFeedback(ctx(), input),
+	).rejects.toThrow('Trestle did not acknowledge phone feedback');
+});
+
+it('keeps the Decision Signals response ID and accepts a primary business name', async () => {
+	const responseId = 'T_b5d031b8-e8a3-4eef-8fa8-d87d3b7e386f';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(JSON.stringify({ identity_score: 50 }), {
+			headers: { 'Response-ID': responseId },
+		}),
+	);
+	const result = await trestleiqEndpointsNested.identity.getSignals(ctx(), {
+		transaction_id: 'test-transaction',
+		transaction_time: '2026-06-23 10:00',
+		'primary.business_name': 'Example Business',
+		is_sandbox: true,
+	});
+	expect(result.response_id).toBe(responseId);
+});
+
+it('requires a primary name before sending a Decision Signals request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		endpointFor('identity.getSignals')(ctx(), {
+			transaction_id: 'test-transaction',
+			transaction_time: '2026-06-23 10:00',
+		}),
+	).rejects.toThrow('primary.name, primary.business_name');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('preserves Trestle’s warning when the street is missing', async () => {
+	const result = { is_valid: false, warnings: ['Missing Input'] };
+	reply(200, result);
+	await expect(
+		trestleiqEndpointsNested.addresses.validate(ctx(), {
+			postal_code: '98004',
+		}),
+	).resolves.toMatchObject(result);
+	expect(new URL(calls[0]?.url ?? '').searchParams.has('street_line_1')).toBe(
+		false,
+	);
+});
+
+it.each(['contacts.verify', 'phones.identifyCaller', 'phones.validate'])(
+	'%s forwards an oversized source_id and preserves Trestle’s warning',
+	async (id) => {
+		const source_id = 'x'.repeat(256);
+		const result = {
+			warnings: ['Could not store source_id. 255 character limit exceeded'],
+		};
+		reply(200, result);
+		await expect(
+			endpointFor(id)(ctx(), {
+				...docs.apiExamples[id]?.args,
+				source_id,
+			}),
+		).resolves.toMatchObject(result);
+		expect(new URL(calls[0]?.url ?? '').searchParams.get('source_id')).toBe(
+			source_id,
+		);
+	},
+);
 
 it('returns the monthly quota error on the first refusal', async () => {
 	reply(429, {

@@ -192,6 +192,8 @@ export type TrestleiqDecisionSignalsAddressChecks = {
 } | null;
 
 export type TrestleiqDecisionSignalsDecisionSignalsResponse = {
+	/** The Response-ID header used when reporting phone feedback. */
+	response_id?: string | null;
 	/** Composite trust score, 100 safest and 0 riskiest, starting from a neutral baseline of 50. Never null. Requires a name plus at least one phone, address, email, or IP input; a name alone returns 50. */
 	identity_score?: number | null;
 	/** Reserved for a forthcoming score model. Always `null`. */
@@ -725,7 +727,7 @@ export type TrestleiqOperationInputs = {
 	};
 	'addresses.validate': {
 		/** The first line of the street part of the address. If it is missing, the response has `is_valid: false` and the `Missing Input` warning. Example `800 Bellevue Way NE` */
-		street_line_1: string;
+		street_line_1?: string;
 		/** The second line of the street part of the address, for example an apartment or suite number. Example `Ste 100` */
 		street_line_2?: string;
 		/** The name of the city. Example `Bellevue` */
@@ -822,7 +824,7 @@ export type TrestleiqOperationInputs = {
 		ip_address?: string;
 		/** When `true`, returns a pre-stored response for a sandbox scenario without live enrichment. See the Sandbox section of the API reference for the inputs that select each scenario. */
 		is_sandbox?: boolean;
-	};
+	} & ({ 'primary.name': string } | { 'primary.business_name': string });
 	'phones.findOwners': {
 		/** Phone number in E.164 or local format. The default country calling code is +1 (USA). Example `2069735100` */
 		phone: string;
@@ -865,7 +867,7 @@ export type TrestleiqOperationInputs = {
 		/** Person or business name associated with the phone number. Optional. Example `Waidong Syrws` */
 		name?: string;
 		/** Live-call status for the phone number: `Connected` or `Disconnected` (case-insensitive). Optional. Any other value is rejected with `status: failed`. */
-		phone_status?: 'Connected' | 'Disconnected';
+		phone_status?: string;
 		/** True if the call confirmed the number belongs to the right party. Optional. Any value other than true or false is rejected with `status: failed`. */
 		phone_right_party_contact?: boolean;
 	};
