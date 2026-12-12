@@ -99,8 +99,16 @@ export async function makeLivestormRequest(
 			}
 		}
 		const envelope = objectOf(result);
-		if (response.ok && envelope?.success !== false)
+		if (response.ok && envelope?.success !== false) {
+			if (id === 'identity.ping') {
+				if (result !== undefined && (!envelope || Object.keys(envelope).length))
+					throw new Error(
+						'Livestorm identity.ping returned an unexpected response body',
+					);
+				return { output: undefined };
+			}
 			return { output: safeOutput(result, key, resultLink) };
+		}
 		const delay = retryDelay(response, attempt);
 		const canRetry = livestormEndpointMeta[id].riskLevel === 'read';
 		if (

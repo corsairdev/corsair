@@ -261,10 +261,34 @@ it('recognizes subscription and nested team-member fields and validates list sha
 it('does not mistake an HTML proxy page for successful authentication', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(new Response('<html>Proxy</html>'));
+		.mockResolvedValueOnce(new Response('<html>Proxy</html>'))
+		.mockResolvedValueOnce(response({ token: 'synthetic_token' }));
 	await expect(client.livestorm.api.identity.ping({})).rejects.toThrow(
 		'unexpected response body',
 	);
+	await expect(client.livestorm.api.identity.ping({})).rejects.toThrow(
+		'unexpected response body',
+	);
+});
+
+it('returns flat failed task outcomes from a documented 207 response', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				data: [
+					{
+						status: 'failed',
+						errors: [
+							{ code: 'already_registered', message: 'Already registered' },
+						],
+					},
+				],
+			},
+			207,
+		),
+	);
+	const page = await client.livestorm.api.jobs.listTasks({ id });
+	expect(page.data?.[0]?.errors?.[0]?.code).toBe('already_registered');
 });
 
 it('reports a depleted monthly quota without retrying before the reset', async () => {

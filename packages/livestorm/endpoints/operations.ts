@@ -3,7 +3,6 @@ import { logEventFromContext } from 'corsair/core';
 import type { LivestormRequest } from '../client';
 import { makeLivestormRequest } from '../client';
 import type { LivestormContext } from '../index';
-import { objectOf } from '../privacy';
 import {
 	getLivestormInputSchema,
 	getLivestormOutputSchema,
@@ -104,10 +103,7 @@ export function createLivestormOperation<Id extends LivestormOperationId>(
 			body: operation.request === 'json' ? body : undefined,
 		};
 		const { output } = await makeLivestormRequest(ctx.key, id, request);
-		const pingBody = id === 'identity.ping' ? objectOf(output) : undefined;
-		const confirmedEmpty =
-			output === undefined || (pingBody && Object.keys(pingBody).length === 0);
-		if (operation.response === 'empty' && !confirmedEmpty)
+		if (operation.response === 'empty' && output !== undefined)
 			throw new Error(`Livestorm ${id} returned an unexpected response body`);
 		const candidate =
 			operation.response === 'empty' ? { success: true } : output;

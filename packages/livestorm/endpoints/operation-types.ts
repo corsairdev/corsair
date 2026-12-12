@@ -447,10 +447,10 @@ export type LivestormOperationInputs = {
 			type?: string;
 			attributes?: {
 				tasks?: Array<{
-					fields?: Array<{
+					fields: Array<{
 						id?: string;
 						value?: string;
-					}> | null;
+					}>;
 					referrer?: string | null;
 					utm_source?: string | null;
 					utm_medium?: string | null;
@@ -904,11 +904,26 @@ export type LivestormOperationOutputs = {
 		/** Data */
 		data?: Array<
 			LivestormBaseResponse & {
+				status?: string | null;
+				errors?: Array<{
+					first_name?: string | null;
+					code?: string | null;
+					message?: string | null;
+				}> | null;
+				data?: {
+					fields?: Array<
+						LivestormBaseResponse & {
+							email?: string | null;
+						}
+					> | null;
+				} | null;
 				/** Attributes */
 				attributes?: {
 					status?: string | null;
 					errors?: Array<{
 						first_name?: string | null;
+						code?: string | null;
+						message?: string | null;
 					}> | null;
 					data?: {
 						fields?: Array<
