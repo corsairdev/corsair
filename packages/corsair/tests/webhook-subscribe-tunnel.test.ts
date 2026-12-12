@@ -63,15 +63,15 @@ const request = { target: 'https://h/wh/1', secret: 's', resource: '' };
 
 describe('webhook.subscribe tunnel', () => {
 	let env: ReturnType<typeof createTestDatabase>;
-	let corsair: ReturnType<typeof makeCorsair>;
-	const makeCorsair = (multiTenancy: boolean) =>
-		createCorsair({
-			plugins: [vendor, bare],
-			database: env.db,
-			kek: KEK,
-			multiTenancy,
-			multiAccount: multiTenancy,
-		});
+	let corsair: ReturnType<typeof makeMulti>;
+	const base = () => ({
+		plugins: [vendor, bare],
+		database: env.db,
+		kek: KEK,
+	});
+	const makeMulti = () =>
+		createCorsair({ ...base(), multiTenancy: true, multiAccount: true });
+	const makeSingle = () => createCorsair({ ...base() });
 
 	async function addAccount(
 		id: string,
@@ -117,7 +117,7 @@ describe('webhook.subscribe tunnel', () => {
 		env = createTestDatabase();
 		seen.length = 0;
 		mode = 'ok';
-		corsair = makeCorsair(true);
+		corsair = makeMulti();
 		getCorsairInternal(corsair).database!.isPg = false;
 		await setupCorsair(corsair, { tenantId: 't1' });
 		await env.db.deleteFrom('corsair_accounts').execute();
@@ -209,7 +209,7 @@ describe('webhook.subscribe tunnel', () => {
 	});
 
 	it('a single-tenant client refuses another account', async () => {
-		const single = makeCorsair(false);
+		const single = makeSingle();
 		getCorsairInternal(single).database!.isPg = false;
 		await env.db.deleteFrom('corsair_accounts').execute();
 		await addAccount('acct-a', 'default', '2026-01-01');
