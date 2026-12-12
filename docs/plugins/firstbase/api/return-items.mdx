@@ -1,0 +1,99 @@
+---
+title: "Firstbase API: Return Items"
+sidebarTitle: "Return Items"
+description: "Firstbase API reference for Return Items: 1 `firstbase.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`returnItems.update`
+
+Bulk-update items on a return order (used when items physically arrive). Each item: `id`, `status`. When `status` is NOT_RETURNED, send `notReturnedDisposition` DEPLOYED (keep deployed; omit deploy fields) or ARCHIVE (`deployReason` required; non-blank `deployReasonDetails` when deployReason is OTHER). Matches org-app Process Return. Offboarding returns: domain validation may still require deployReason for NOT_RETURNED. Additional RETURNED validation may return 400 with domain detail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.returnItems.update({
+	returnOrderId: '9c3efafb-101b-4279-a080-74d9ca231598',
+	items: [{ id: '9c3efafb-101b-4279-a080-74d9ca231598', status: 'RETURNED' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnOrderId` | `string` | Yes | — |
+| `items` | `object[]` | Yes | One or more item updates. All items must belong to the path return order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: RETURNED | NOT_RETURNED,
+  notReturnedDisposition?: DEPLOYED | ARCHIVE,
+  deployReason?: ASSIGNED_TO_ADMIN | AWAITING_INFORMATION | BOUGHT_OUT | CANCELLED_BY_FIRSTBASE | CANCELLED_BY_VENDOR | CHURNED_CUSTOMER | DATA_ERROR | DATA_HOLD | DECOMMISSIONED_BY_EMPLOYER | DECOMMISSIONED_BY_FIRSTBASE | END_OF_USEFUL_LIFE_DESTROYED | END_OF_USEFUL_LIFE_DONATED | PENDING_FULFILLMENT | GIFTED_BY_EMPLOYER | GIFTED_BY_FIRSTBASE | IN_TRANSIT | LOCKED_APPLE_ACTIVATION | LOCKED_FMD_REPORTED_LOST_STOLEN | LOCKED_MDM | LOCKED_PIN | LOST_BY_FIRSTBASE | LOST_IN_TRANSIT | LOST_BY_WORKER | MARKED_FOR_DESTRUCTION | NA | NEVER_RECEIVED_BY_WORKER | NEVER_RETURNED_BY_WORKER | OTHER | OUT_FOR_DESTRUCTION | OUT_FOR_REPAIR | PENDING_BUY_OUT | RECYCLING_REQUESTED | REQUIRES_CLEANING | REQUIRES_REPAIR | RETURN_IN_PROGRESS | SENT_TO_OFFICE | STOLEN | UNRESPONSIVE_WORKER | UNSUPPORTED_REGION | PERSONAL_DEVICE,
+  deployReasonDetails?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnOrderId` | `string \| null` | No | Return order ID from the request path. |
+| `updatedItemCount` | `number \| null` | No | Number of items actually updated by the domain service. |
+| `items` | `object[] \| null` | No | All return order items for this return order after the patch (same shape as GET return retrievals[].items). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  title?: string | null,
+  categoryCode?: string | null,
+  status?: string | null,
+  shipment?: {
+    trackingUrl?: string | null | null,
+    trackingCode?: string | null,
+    carrier?: string | null,
+    status?: string | null,
+    trackingHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null
+  } | null,
+  returnReason?: string | null,
+  inventoryId?: string | null,
+  retrievalMethodStatus?: string | null,
+  inboundTrackingLink?: string | null,
+  inboundCarrier?: string | null,
+  inboundTrackingCode?: string | null,
+  outboundTrackingLink?: string | null,
+  outboundCarrier?: string | null,
+  outboundTrackingCode?: string | null,
+  itad?: boolean | null,
+  vendorSku?: string | null | null,
+  vendorCode?: string | null | null,
+  serialNumber?: string | null | null,
+  holdRequested?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

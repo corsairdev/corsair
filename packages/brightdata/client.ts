@@ -30,6 +30,38 @@ export class BrightDataRateLimitError extends BrightDataAPIError {
 	}
 }
 
+/**
+ * The zones on Corsair's Bright Data account that managed pricing sends every
+ * request through, one per product: a Web Unlocker zone and a SERP API zone,
+ * neither with premium domains turned on. A caller's `zone` is ignored there,
+ * so a request can't reach another of Corsair's zones (a different product or
+ * price) or a zone that doesn't exist.
+ */
+export const BRIGHTDATA_MANAGED_ZONES = {
+	unlocker: 'corsair_unlocker',
+	serp: 'corsair_serp',
+} as const;
+
+/**
+ * The zone a /request call goes through: Corsair's zone for the product under
+ * managed pricing, otherwise the caller's own zone, which Bright Data requires.
+ */
+export function zoneFor(
+	ctx: { options: { authType?: string } },
+	product: keyof typeof BRIGHTDATA_MANAGED_ZONES,
+	zone: string | undefined,
+): string {
+	if (ctx.options.authType === 'managed_pricing') {
+		return BRIGHTDATA_MANAGED_ZONES[product];
+	}
+	if (!zone?.trim()) {
+		throw new Error(
+			`brightdata: \`zone\` is required with your own key. Pass the name of a ${product === 'serp' ? 'SERP API' : 'Web Unlocker'} zone from your Bright Data account (listWebUnlockerZones lists them).`,
+		);
+	}
+	return zone;
+}
+
 const BRIGHTDATA_API_BASE = 'https://api.brightdata.com';
 const REQUEST_TIMEOUT_MS = 60_000;
 

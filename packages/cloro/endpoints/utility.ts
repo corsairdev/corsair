@@ -41,6 +41,13 @@ export const states: CloroEndpoints['utilityStates'] = async (ctx, input) => {
 };
 
 export const credits: CloroEndpoints['utilityCredits'] = async (ctx, input) => {
+	// The balance belongs to the account behind the key: under managed pricing
+	// that is Corsair's cloro account, not the caller's.
+	if (ctx.options.authType === 'managed_pricing') {
+		throw new Error(
+			"cloro: utility.credits reads the cloro account behind the key, so it isn't available with authType 'managed_pricing'. Use your own key (authType 'api_key') to read your balance.",
+		);
+	}
 	CloroEndpointInputSchemas.utilityCredits.parse(input ?? {});
 	const result = CloroEndpointOutputSchemas.utilityCredits.parse(
 		await makeCloroRequest('v1/credits', ctx.key),

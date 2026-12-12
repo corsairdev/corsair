@@ -13,6 +13,10 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import { Account, Analytics, Results, Scrape, Scrapers } from './endpoints';
 import type {
@@ -27,20 +31,30 @@ import { errorHandlers } from './error-handlers';
 import { MrscraperSchema } from './schema';
 
 export type MrscraperPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed_pricing` runs scrapes on Corsair's MrScraper key, billed in Corsair credits. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
+	/** MrScraper API token, sent as `x-api-token`. */
 	key?: string;
 	hooks?: InternalMrscraperPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof mrscraperEndpointsNested>;
 };
 
+export const mrscraperAuthConfig = {
+	api_key: {},
+} as const satisfies PluginAuthConfig;
+
 export type MrscraperContext = CorsairPluginContext<
 	typeof MrscraperSchema,
-	MrscraperPluginOptions
+	MrscraperPluginOptions,
+	undefined,
+	typeof mrscraperAuthConfig
 >;
 
-export type MrscraperKeyBuilderContext =
-	KeyBuilderContext<MrscraperPluginOptions>;
+export type MrscraperKeyBuilderContext = KeyBuilderContext<
+	MrscraperPluginOptions,
+	typeof mrscraperAuthConfig
+>;
 
 export type MrscraperBoundEndpoints = BindEndpoints<
 	typeof mrscraperEndpointsNested
@@ -253,9 +267,7 @@ const mrscraperEndpointMeta = {
 	typeof mrscraperEndpointsNested
 >;
 
-export const mrscraperAuthConfig = {
-	api_key: {},
-} as const satisfies PluginAuthConfig;
+const mrscraperManagedPricingCache = createManagedPricingCredentialCache();
 
 export type BaseMrscraperPlugin<T extends MrscraperPluginOptions> =
 	CorsairPlugin<
@@ -264,7 +276,8 @@ export type BaseMrscraperPlugin<T extends MrscraperPluginOptions> =
 		typeof mrscraperEndpointsNested,
 		Record<string, never>,
 		T,
-		typeof defaultAuthType
+		typeof defaultAuthType,
+		typeof mrscraperAuthConfig
 	>;
 
 export type InternalMrscraperPlugin =
@@ -281,6 +294,11 @@ export function mrscraper<const T extends MrscraperPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"mrscraper: `key` can't be used with authType 'managed_pricing', which runs on Corsair's MrScraper key. Drop `key`, or use authType 'api_key' to call MrScraper with your own key.",
+		);
+	}
 
 	return {
 		id: 'mrscraper',
@@ -310,20 +328,34 @@ export function mrscraper<const T extends MrscraperPluginOptions>(
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
-		// A missing stored key throws AuthMissingError from the key builder so
-		// Corsair creates the account-connect link; the request client keeps its
-		// fast-fail guard for keys that resolve empty by any other route.
+		// Returns the explicit option, a key Hub mints on Corsair's account
+		// (managed_pricing), or the stored MrScraper key. A missing stored key
+		// throws AuthMissingError so Corsair creates the account-connect link;
+		// the request client keeps its fast-fail guard for keys that resolve
+		// empty by any other route.
 		keyBuilder: async (ctx: MrscraperKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
 			}
 
-			if (source === 'endpoint') {
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'mrscraper',
+					cache: mrscraperManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 				if (!storedKey) {
 					throw new AuthMissingError('mrscraper', 'api_key');
 				}
 				return storedKey;
+			}
+
+			if (source === 'endpoint') {
+				throw new AuthMissingError('mrscraper', ctx.authType ?? 'api_key');
 			}
 
 			return '';

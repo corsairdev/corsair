@@ -12,6 +12,10 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import {
 	contacts_list,
 	excludedDomains_add,
 	excludedDomains_list,
@@ -51,10 +55,15 @@ import {
 } from './endpoints';
 import * as schemas from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { withManagedPricingLimits } from './managed-pricing';
 import { FindymailSchema } from './schema';
 
 export type FindymailPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: the tenant's own Findymail key. `managed_pricing`: Corsair's
+	 * Findymail account, billed in Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
 	hooks?: InternalFindymailPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -66,7 +75,7 @@ export type FindymailContext = CorsairPluginContext<
 >;
 export type FindymailKeyBuilderContext =
 	KeyBuilderContext<FindymailPluginOptions>;
-const findymailEndpointsNested = {
+const findymailEndpointsNested = withManagedPricingLimits({
 	verification: { verify: verification_verify },
 	lists: {
 		list: lists_list,
@@ -115,7 +124,7 @@ const findymailEndpointsNested = {
 		summary: usage_summary,
 		teamSummary: usage_teamSummary,
 	},
-} as const;
+} as const);
 export type FindymailBoundEndpoints = BindEndpoints<
 	typeof findymailEndpointsNested
 >;
@@ -378,6 +387,10 @@ const findymailEndpointMeta = {
 export const findymailAuthConfig = {
 	api_key: { account: ['tenant_external_id'] as const },
 } as const satisfies PluginAuthConfig;
+// Short-lived keys Hub mints for Corsair's own Findymail account, one per
+// metered operation, cached until they expire.
+const findymailManagedPricingCache = createManagedPricingCredentialCache();
+
 export type BaseFindymailPlugin<T extends FindymailPluginOptions> =
 	CorsairPlugin<
 		'findymail',
@@ -399,6 +412,14 @@ export function findymail<const T extends FindymailPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? ('api_key' as const),
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently and
+	// the call billed to Corsair credits.
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"findymail: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Findymail key. Drop `key`, or use authType 'api_key' to call Findymail with your own key.",
+		);
+	}
 	const { DEFAULT, ...specificHandlers } = {
 		...errorHandlers,
 		...options.errorHandlers,
@@ -417,6 +438,22 @@ export function findymail<const T extends FindymailPluginOptions>(
 		pluginWebhookMatcher: () => false,
 		errorHandlers: { ...specificHandlers, DEFAULT },
 		keyBuilder: async (ctx: FindymailKeyBuilderContext, source) => {
+			// The configured auth type too: without a database core leaves
+			// ctx.authType unset, and a managed call must never fall through to
+			// the FINDYMAIL_API_KEY fallback below.
+			if (
+				source === 'endpoint' &&
+				(ctx.authType === 'managed_pricing' ||
+					options.authType === 'managed_pricing')
+			) {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'findymail',
+					cache: findymailManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
+			// The plugin has no webhooks.
+			if (source === 'webhook') return '';
 			if (source === 'endpoint' && options.key?.trim()) return options.key;
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();

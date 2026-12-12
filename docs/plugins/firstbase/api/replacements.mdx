@@ -1,0 +1,785 @@
+---
+title: "Firstbase API: Replacements"
+sidebarTitle: "Replacements"
+description: "Firstbase API reference for Replacements: 4 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`replacements.cancel`
+
+Cancels a replacement. Allowed only when status is SUBMITTED. Cascades to cancel the associated return order and releases any reserved inventory. Gated by the FBS_2976_PUBLIC_API_ENTITY_MODIFICATION feature flag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.replacements.cancel({ replacementId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replacementId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`replacements.create`
+
+Creates a replacement consisting of a return order and a new equipment order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.replacements.create({
+	order: {
+		skus: [{ id: '56d81214-6864-4775-a459-a137c595b37d' }],
+	},
+	personId: '9c3efafb-101b-4279-a080-74d9ca231598',
+	requestAddressConfirmation: true,
+	returnItems: [{ inventoryId: 'dc20091e-c864-4257-9ce8-a3aa7213235f', returnMethod: 'SHIPMENT', returnReason: 'DAMAGED' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of the person whose equipment is being replaced |
+| `returnItems` | `object[]` | Yes | Items to return as part of the replacement |
+| `order` | `object` | Yes | Details of the replacement order (new equipment to ship) |
+| `returnKitAddress` | `object` | No | Shipping or return kit address |
+| `officeId` | `string` | No | Office ID for office returns. When set, items are returned to the office via SHIPMENT |
+| `requestAddressConfirmation` | `boolean` | Yes | Whether to request address confirmation from the person before shipping the return kit |
+
+<AccordionGroup>
+<Accordion title="returnItems full type">
+
+```text
+{
+  inventoryId?: string,
+  serialNumber?: string,
+  returnReason: OFFBOARDING | UNKNOWN | OFF_CYCLE | DAMAGED | UPGRADE | STANDARD_LIFECYCLE | PRODUCT_CHANGE | OTHER | LOST_BY_WORKER | LOST_BY_PARTNER | FULFILLMENT_ERROR,
+  returnReasonComment?: string,
+  returnMethod: DROP_OFF | SHIPMENT | MULTIPLE,
+  itad?: boolean,
+  holdRequested?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  skus?: {
+    id: string,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null
+  }[],
+  productGroupIds?: string[],
+  shippingAddress?: {
+    addressLine1: string,
+    addressLine2?: string,
+    city: string,
+    state?: string,
+    zipCode: string,
+    country: string,
+    phoneNumber?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="returnKitAddress full type">
+
+```text
+{
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  state?: string,
+  zipCode: string,
+  country: string,
+  phoneNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Replacement ID |
+| `orderId` | `string \| null` | No | ID of the replacement order (new equipment) |
+| `returnOrderId` | `string \| null` | No | ID of the return order |
+| `status` | `string \| null` | No | Current status of the replacement |
+
+
+
+---
+
+## get
+
+`replacements.get`
+
+Returns the details of a single replacement order by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.replacements.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Replacement ID |
+| `status` | `string \| null` | No | Replacement status |
+| `createdAt` | `string \| null` | No | Date the replacement was created |
+| `person` | `object \| null` | No | — |
+| `submittedBy` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `returnOrder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  officeId?: string | null,
+  status?: string | null,
+  orderItems?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: {
+      id?: string | null,
+      skuId?: string | null,
+      title?: string | null,
+      categoryCode?: string | null,
+      status?: string | null,
+      shipment?: {
+        trackingUrl?: string | null | null,
+        trackingCode?: string | null,
+        carrier?: string | null,
+        status?: string | null,
+        trackingHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null
+      } | null,
+      statusHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null,
+      fulfillmentMethod?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      serialNumber?: string | null | null,
+      justification?: string | null | null,
+      purchaseOrderNumber?: string | null | null,
+      type?: string | null | null,
+      intendedFulfillmentMethod?: string | null | null,
+      orderedPricing?: {
+        id?: string | null | null,
+        unitPrice?: number | null | null,
+        currencyCode?: string | null | null
+      } | null,
+      discountedPrice?: number | null | null,
+      orderedWarrantyItem?: (recursive) | null,
+      firstbaseManaged?: boolean | null | null,
+      productGroupId?: string | null | null,
+      productGroupComponentId?: string | null | null,
+      productGroupInstanceId?: string | null | null,
+      productGroupFriendlyId?: string | null | null,
+      productGroupName?: string | null | null
+    } | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  }[] | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  shippingAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null,
+  orderType?: string | null,
+  submittedBy?: string | null,
+  approvedBy?: string | null,
+  approvedAt?: string | null,
+  deliverToOffice?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      administrativeArea?: string | null,
+      countryCode?: string | null,
+      locality?: string | null,
+      postalCode?: string | null
+    } | null
+  } | null,
+  deliverToPerson?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  expectedBy?: string | null | null,
+  packageSlug?: string | null | null,
+  deliveryLocation?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnOrder full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  officeId?: string | null,
+  status?: string | null,
+  orderItems?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: {
+      id?: string | null,
+      skuId?: string | null,
+      title?: string | null,
+      categoryCode?: string | null,
+      status?: string | null,
+      shipment?: {
+        trackingUrl?: string | null | null,
+        trackingCode?: string | null,
+        carrier?: string | null,
+        status?: string | null,
+        trackingHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null
+      } | null,
+      statusHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null,
+      fulfillmentMethod?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      serialNumber?: string | null | null,
+      justification?: string | null | null,
+      purchaseOrderNumber?: string | null | null,
+      type?: string | null | null,
+      intendedFulfillmentMethod?: string | null | null,
+      orderedPricing?: {
+        id?: string | null | null,
+        unitPrice?: number | null | null,
+        currencyCode?: string | null | null
+      } | null,
+      discountedPrice?: number | null | null,
+      orderedWarrantyItem?: (recursive) | null,
+      firstbaseManaged?: boolean | null | null,
+      productGroupId?: string | null | null,
+      productGroupComponentId?: string | null | null,
+      productGroupInstanceId?: string | null | null,
+      productGroupFriendlyId?: string | null | null,
+      productGroupName?: string | null | null
+    } | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  }[] | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  shippingAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null,
+  orderType?: string | null,
+  submittedBy?: string | null,
+  approvedBy?: string | null,
+  approvedAt?: string | null,
+  deliverToOffice?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      administrativeArea?: string | null,
+      countryCode?: string | null,
+      locality?: string | null,
+      postalCode?: string | null
+    } | null
+  } | null,
+  deliverToPerson?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  expectedBy?: string | null | null,
+  packageSlug?: string | null | null,
+  deliveryLocation?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`replacements.list`
+
+Returns a paginated list of replacement orders for the organization. A replacement is created when a defective or lost device needs to be swapped for a new one.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.replacements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to request (1 based) |
+| `size` | `number` | No | The number of results to return in a page |
+| `replacementOrderStatus` | `(SUBMITTED \| PROCESSING \| COMPLETED \| PARTIALLY_COMPLETED \| CANCELLED)[]` | No | Filter by replacement order status (calculated from order and return statuses). |
+| `country` | `string[]` | No | Filter by country codes |
+| `submittedBy` | `string[]` | No | Filter by person IDs who submitted the replacement |
+| `shipmentStatus` | `(AWAITING_APPROVAL \| ORDERED \| PROCESSING \| ORDERED_NOT_SHIPPED \| SHIPPED \| COMPLETED \| PARTIALLY_SHIPPED \| DECLINED \| AWAITING_DELIVERY_SCHEDULING \| DELIVERY_SCHEDULED \| DELIVERED \| ACTIVATED \| NONE \| APPROVED \| AWAITING_FULFILLMENT \| ACTION_REQUIRED \| PENDING \| RETURN_KIT_SENT \| RETURN_KIT_DELIVERED \| RETURN_KIT_SENT_BACK \| RECEIVED_IN_WAREHOUSE \| RETURNED \| NOT_RETURNED \| OUT_FOR_DELIVERY \| DELIVERY_EXCEPTION \| SUBMITTED \| CANCELLED \| CONFIRMED \| NOT_COMPLETED \| PARTIALLY_COMPLETED)[]` | No | Filter by the shipment order status of the replacement's linked order. |
+| `returnKitStatus` | `(REQUESTED \| PROCESSED \| CANCELLED \| LABEL_CREATED \| SHIPPED \| DELIVERED \| SENT_BACK \| ARRIVED_AT_PROCESSING_FACILITY \| DELIVERY_EXCEPTION \| NOT_PROCESSED \| PARTIALLY_PROCESSED \| SCHEDULING_PICK_UP)[]` | No | Filter by retrieval method (return kit) statuses. |
+| `vendorSku` | `string[]` | No | Filter by vendor SKUs |
+| `skuId` | `string[]` | No | Filter by SKU IDs |
+| `serialNumber` | `string[]` | No | Filter by serial numbers |
+| `startDate` | `string` | No | Filter replacements created after this date (ISO-8601) |
+| `endDate` | `string` | No | Filter replacements created before this date (ISO-8601) |
+| `sortBy` | `string` | No | Field to sort by (createdAt, country, person, status) |
+| `sortDirection` | `string` | No | Sort direction (ASC, DESC) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  person?: {
+    id?: string | null,
+    forename?: string | null | null,
+    surname?: string | null | null
+  } | null,
+  submittedBy?: {
+    id?: string | null,
+    forename?: string | null | null,
+    surname?: string | null | null
+  } | null,
+  order?: {
+    id?: string | null,
+    personId?: string | null,
+    officeId?: string | null,
+    status?: string | null,
+    orderItems?: {
+      id?: string | null,
+      skuId?: string | null,
+      title?: string | null,
+      categoryCode?: string | null,
+      status?: string | null,
+      shipment?: {
+        trackingUrl?: string | null | null,
+        trackingCode?: string | null,
+        carrier?: string | null,
+        status?: string | null,
+        trackingHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null
+      } | null,
+      statusHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null,
+      fulfillmentMethod?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      serialNumber?: string | null | null,
+      justification?: string | null | null,
+      purchaseOrderNumber?: string | null | null,
+      type?: string | null | null,
+      intendedFulfillmentMethod?: string | null | null,
+      orderedPricing?: {
+        id?: string | null | null,
+        unitPrice?: number | null | null,
+        currencyCode?: string | null | null
+      } | null,
+      discountedPrice?: number | null | null,
+      orderedWarrantyItem?: {
+        id?: string | null,
+        skuId?: string | null,
+        title?: string | null,
+        categoryCode?: string | null,
+        status?: string | null,
+        shipment?: {
+          trackingUrl?: string | null | null,
+          trackingCode?: string | null,
+          carrier?: string | null,
+          status?: string | null,
+          trackingHistory?: {
+            status?: string | null,
+            timestamp?: string | null
+          }[] | null
+        } | null,
+        statusHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null,
+        fulfillmentMethod?: string | null,
+        vendorSku?: string | null | null,
+        vendorCode?: string | null | null,
+        serialNumber?: string | null | null,
+        justification?: string | null | null,
+        purchaseOrderNumber?: string | null | null,
+        type?: string | null | null,
+        intendedFulfillmentMethod?: string | null | null,
+        orderedPricing?: {
+          id?: string | null | null,
+          unitPrice?: number | null | null,
+          currencyCode?: string | null | null
+        } | null,
+        discountedPrice?: number | null | null,
+        orderedWarrantyItem?: (recursive) | null,
+        firstbaseManaged?: boolean | null | null,
+        productGroupId?: string | null | null,
+        productGroupComponentId?: string | null | null,
+        productGroupInstanceId?: string | null | null,
+        productGroupFriendlyId?: string | null | null,
+        productGroupName?: string | null | null
+      } | null,
+      firstbaseManaged?: boolean | null | null,
+      productGroupId?: string | null | null,
+      productGroupComponentId?: string | null | null,
+      productGroupInstanceId?: string | null | null,
+      productGroupFriendlyId?: string | null | null,
+      productGroupName?: string | null | null
+    }[] | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    shippingAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      administrativeArea?: string | null,
+      countryCode?: string | null,
+      locality?: string | null,
+      postalCode?: string | null
+    } | null,
+    orderType?: string | null,
+    submittedBy?: string | null,
+    approvedBy?: string | null,
+    approvedAt?: string | null,
+    deliverToOffice?: {
+      id?: string | null,
+      name?: string | null,
+      address?: {
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        administrativeArea?: string | null,
+        countryCode?: string | null,
+        locality?: string | null,
+        postalCode?: string | null
+      } | null
+    } | null,
+    deliverToPerson?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null
+    } | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null,
+    expectedBy?: string | null | null,
+    packageSlug?: string | null | null,
+    deliveryLocation?: string | null | null
+  } | null,
+  returnOrder?: {
+    id?: string | null,
+    personId?: string | null,
+    officeId?: string | null,
+    status?: string | null,
+    orderItems?: {
+      id?: string | null,
+      skuId?: string | null,
+      title?: string | null,
+      categoryCode?: string | null,
+      status?: string | null,
+      shipment?: {
+        trackingUrl?: string | null | null,
+        trackingCode?: string | null,
+        carrier?: string | null,
+        status?: string | null,
+        trackingHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null
+      } | null,
+      statusHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null,
+      fulfillmentMethod?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      serialNumber?: string | null | null,
+      justification?: string | null | null,
+      purchaseOrderNumber?: string | null | null,
+      type?: string | null | null,
+      intendedFulfillmentMethod?: string | null | null,
+      orderedPricing?: {
+        id?: string | null | null,
+        unitPrice?: number | null | null,
+        currencyCode?: string | null | null
+      } | null,
+      discountedPrice?: number | null | null,
+      orderedWarrantyItem?: {
+        id?: string | null,
+        skuId?: string | null,
+        title?: string | null,
+        categoryCode?: string | null,
+        status?: string | null,
+        shipment?: {
+          trackingUrl?: string | null | null,
+          trackingCode?: string | null,
+          carrier?: string | null,
+          status?: string | null,
+          trackingHistory?: {
+            status?: string | null,
+            timestamp?: string | null
+          }[] | null
+        } | null,
+        statusHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null,
+        fulfillmentMethod?: string | null,
+        vendorSku?: string | null | null,
+        vendorCode?: string | null | null,
+        serialNumber?: string | null | null,
+        justification?: string | null | null,
+        purchaseOrderNumber?: string | null | null,
+        type?: string | null | null,
+        intendedFulfillmentMethod?: string | null | null,
+        orderedPricing?: {
+          id?: string | null | null,
+          unitPrice?: number | null | null,
+          currencyCode?: string | null | null
+        } | null,
+        discountedPrice?: number | null | null,
+        orderedWarrantyItem?: (recursive) | null,
+        firstbaseManaged?: boolean | null | null,
+        productGroupId?: string | null | null,
+        productGroupComponentId?: string | null | null,
+        productGroupInstanceId?: string | null | null,
+        productGroupFriendlyId?: string | null | null,
+        productGroupName?: string | null | null
+      } | null,
+      firstbaseManaged?: boolean | null | null,
+      productGroupId?: string | null | null,
+      productGroupComponentId?: string | null | null,
+      productGroupInstanceId?: string | null | null,
+      productGroupFriendlyId?: string | null | null,
+      productGroupName?: string | null | null
+    }[] | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    shippingAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      administrativeArea?: string | null,
+      countryCode?: string | null,
+      locality?: string | null,
+      postalCode?: string | null
+    } | null,
+    orderType?: string | null,
+    submittedBy?: string | null,
+    approvedBy?: string | null,
+    approvedAt?: string | null,
+    deliverToOffice?: {
+      id?: string | null,
+      name?: string | null,
+      address?: {
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        administrativeArea?: string | null,
+        countryCode?: string | null,
+        locality?: string | null,
+        postalCode?: string | null
+      } | null
+    } | null,
+    deliverToPerson?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null
+    } | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null,
+    expectedBy?: string | null | null,
+    packageSlug?: string | null | null,
+    deliveryLocation?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

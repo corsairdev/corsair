@@ -59,6 +59,8 @@ export async function sendBlitzApi(
 	input: Record<string, unknown>,
 	retryable: boolean,
 	write = false,
+	/** Managed pricing: leave Corsair's record balance and reset date out of errors. */
+	hideAccountUsage = false,
 ): Promise<{ status: number; data: unknown; landed?: true }> {
 	if (route !== PUBLIC_ROUTE && !key)
 		throw new AuthMissingError('blitzapi', 'api_key');
@@ -131,16 +133,18 @@ export async function sendBlitzApi(
 				if (name === 'records_used' && typeof value === 'number')
 					return [[name, value]];
 				if (
+					!hideAccountUsage &&
 					name === 'records_remaining' &&
 					(typeof value === 'number' || value === 'unlimited')
 				)
 					return [[name, value]];
 				if (
-					(name === 'next_reset_at' || name === 'request_id') &&
+					(name === 'request_id' ||
+						(!hideAccountUsage && name === 'next_reset_at')) &&
 					typeof value === 'string'
 				)
 					return [[name, redact(value)]];
-				if (name === 'rate_limit') {
+				if (!hideAccountUsage && name === 'rate_limit') {
 					const rate = asErrorRecord(value);
 					return [
 						[
