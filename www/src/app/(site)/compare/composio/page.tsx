@@ -31,6 +31,17 @@ const sdk = content as ComparePageContent;
 
 const SDK_EXAMPLE = `npm install corsair @corsair-dev/github @corsair-dev/slack
 
+import { createCorsair } from 'corsair';
+import { github } from '@corsair-dev/github';
+import { slack } from '@corsair-dev/slack';
+
+// Credentials stay in your own database, encrypted with your key.
+const corsair = createCorsair({
+  plugins: [github(), slack()],
+  database: db, // your Postgres or SQLite connection
+  kek: process.env.CORSAIR_KEK,
+});
+
 await corsair.github.api.issues.create({ owner: 'acme', repo: 'app', title: 'Bug' });
 await corsair.slack.api.messages.post({ channel: 'C123', text: 'On it.' });`;
 

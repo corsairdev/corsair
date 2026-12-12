@@ -75,9 +75,9 @@ export const COMPARISONS: GatewayComparison[] = [
 		card: 'More apps and a free team plan. No built-in file store and no routines; replaced Rube in May 2026.',
 		metaTitle: 'Open-source alternative to Composio: Corsair vs Composio',
 		metaDescription:
-			'Corsair is an open-source alternative to Composio: a TypeScript SDK and MCP gateway for 1,000+ apps under Apache 2.0. Compared on license, hosting and MCP.',
+			'Corsair is an open-source alternative to Composio: an Apache 2.0 TypeScript SDK and MCP package for 1,000+ apps. Compared on license, hosting and MCP.',
 		answer:
-			"Corsair is an open-source alternative to Composio: a TypeScript SDK and MCP gateway for 1,000+ apps, licensed under Apache 2.0. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
+			"Corsair is an open-source alternative to Composio: its TypeScript SDK, app packages and MCP package for 1,000+ apps are licensed under Apache 2.0, and its hosted MCP gateway is an optional service on top. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
 		intro:
 			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
 		rows: [
