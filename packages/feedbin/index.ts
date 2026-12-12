@@ -92,7 +92,11 @@ export function feedbin<const T extends FeedbinPluginOptions>(
 				storedValue(() => ctx.keys?.get_api_email?.()),
 				storedValue(() => ctx.keys?.get_api_key?.()),
 			]);
+			// Older runtimes cannot distinguish an empty selected account from
+			// an unscoped one. Only use configured credentials when unambiguous.
 			const useOptions =
+				(!ctx.keys ||
+					('hasExplicitAccount' in ctx && ctx.hasExplicitAccount === false)) &&
 				!savedEmail &&
 				!savedPassword &&
 				(ctx.tenantId ?? 'default') === 'default';

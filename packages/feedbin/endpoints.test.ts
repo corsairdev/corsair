@@ -1,4 +1,5 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { scrubErrorText, scrubOutput } from './client';
 import { feedbin, feedbinEndpointSchemas } from './index';
 
@@ -166,21 +167,56 @@ describe('Feedbin API v2', () => {
 			);
 		},
 	);
+	it('does not send the configured login for an empty selected account on the default tenant', async () => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'feedbin');
+			const client = createCorsair({
+				plugins: [plugin],
+				database: db.db,
+				multiTenancy: true,
+				multiAccount: true,
+				kek: Buffer.alloc(32, 7).toString('base64'),
+			});
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValue(new Response(null));
+			const selected = client.withTenant('default', {
+				accounts: { feedbin: 'feedbin-account' },
+				connectLinks: false,
+			}).feedbin;
+			await selected.keys.issue_new_dek();
+			await expect(selected.api.account.verify({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			expect(wire).not.toHaveBeenCalled();
+		} finally {
+			db.cleanup();
+		}
+	});
 	it('prefers stored paired credentials and never shares default credentials with a named tenant', async () => {
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		type Context = Parameters<typeof build>[0];
 		const empty = {
+			hasExplicitAccount: false,
 			tenantId: 'default',
 			keys: { get_api_email: async () => '', get_api_key: async () => '' },
 		};
 		const saved = {
 			...empty,
+			hasExplicitAccount: true,
 			keys: {
 				get_api_email: async () => 'saved@example.com',
 				get_api_key: async () => 'saved password',
 			},
 		};
+		await expect(
+			build(
+				{ tenantId: 'default', keys: empty.keys } as unknown as Context,
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
 		await expect(build(empty as unknown as Context, 'endpoint')).resolves.toBe(
 			`${email}\n${key}`,
 		);
