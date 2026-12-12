@@ -99,9 +99,7 @@ export const HAIL_OPERATION_IDS = [
 	'smsSenderIds.update',
 	'smsSuppressions.delete',
 	'smsSuppressions.list',
-	'smsTrials.confirmPhone',
 	'smsTrials.get',
-	'smsTrials.startPhoneCheck',
 	'verifications.cancel',
 	'verifications.get',
 	'verifications.getRequirements',
@@ -2343,19 +2341,7 @@ export type HailOperationInputs = {
 		cursor?: string | null;
 		limit?: number;
 	};
-	'smsTrials.confirmPhone': {
-		/** The 6-digit code Hail texted to the trial phone. */
-		code: string;
-	};
 	'smsTrials.get': Record<string, never>;
-	'smsTrials.startPhoneCheck': {
-		/** Your own US mobile in E.164 (e.g. +14155551234). Hail texts a 6-digit code to it. */
-		phone: string;
-		/** Must be true: the phone's owner agreed to get the code and the trial texts. */
-		recipient_consent: true;
-		/** Version of the consent wording the person agreed to. */
-		consent_version: string;
-	};
 	'verifications.cancel': {
 		verification_id: string;
 	};
@@ -2701,13 +2687,7 @@ export type HailOperationOutputs = {
 	'smsSuppressions.list':
 		| HailSuppressionListResponse
 		| { ok: true; status: number; body?: unknown };
-	'smsTrials.confirmPhone':
-		| HailSmsTrialResponse
-		| { ok: true; status: number; body?: unknown };
 	'smsTrials.get':
-		| HailSmsTrialResponse
-		| { ok: true; status: number; body?: unknown };
-	'smsTrials.startPhoneCheck':
 		| HailSmsTrialResponse
 		| { ok: true; status: number; body?: unknown };
 	'verifications.cancel':

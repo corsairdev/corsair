@@ -136,9 +136,7 @@ export const hailEndpointsNested = {
 		list: op('smsSuppressions.list'),
 	},
 	smsTrials: {
-		confirmPhone: op('smsTrials.confirmPhone'),
 		get: op('smsTrials.get'),
-		startPhoneCheck: op('smsTrials.startPhoneCheck'),
 	},
 	verifications: {
 		cancel: op('verifications.cancel'),
@@ -250,9 +248,7 @@ export const hailEndpointSchemas = {
 	'smsSenderIds.update': hailSchemaEntry('smsSenderIds.update'),
 	'smsSuppressions.delete': hailSchemaEntry('smsSuppressions.delete'),
 	'smsSuppressions.list': hailSchemaEntry('smsSuppressions.list'),
-	'smsTrials.confirmPhone': hailSchemaEntry('smsTrials.confirmPhone'),
 	'smsTrials.get': hailSchemaEntry('smsTrials.get'),
-	'smsTrials.startPhoneCheck': hailSchemaEntry('smsTrials.startPhoneCheck'),
 	'verifications.cancel': hailSchemaEntry('verifications.cancel'),
 	'verifications.get': hailSchemaEntry('verifications.get'),
 	'verifications.getRequirements': hailSchemaEntry(
@@ -701,20 +697,10 @@ export const hailEndpointMeta = {
 		description:
 			'List SMS numbers suppressed from receiving messages, newest first. Cursor-paginated. A suppressed number blocks POST /v1/sms sends to it with a 403 until removed via DELETE /v1/sms/suppressions/{number}.',
 	},
-	'smsTrials.confirmPhone': {
-		riskLevel: 'destructive',
-		description:
-			"Confirm the workspace's trial phone with the texted code. On success the phone receives trial texts. Each code allows 5 tries. A phone can be the trial phone of only one workspace. Console sessions only.",
-	},
 	'smsTrials.get': {
 		riskLevel: 'read',
 		description:
 			"Read the workspace's US trial texting status. Shows whether trial texting is set up and can send now, the workspace's trial phone and its status, and how many trial texts are left.",
-	},
-	'smsTrials.startPhoneCheck': {
-		riskLevel: 'destructive',
-		description:
-			"Text a 6-digit code to the workspace's own US mobile. The code expires in 10 minutes. A new code replaces the old one. A verified phone keeps getting trial texts until the new phone is confirmed; until then the new phone shows as pending_phone. Asking again for the verified phone drops the waiting new phone. A workspace or a phone gets at most 5 codes in 24 hours. Code texts are free and do not count as trial texts. Console sessions only.",
 	},
 	'verifications.cancel': {
 		riskLevel: 'destructive',
