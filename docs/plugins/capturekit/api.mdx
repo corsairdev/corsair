@@ -1,0 +1,356 @@
+---
+title: "CaptureKit API reference"
+sidebarTitle: "API"
+description: "API reference for the CaptureKit plugin in Corsair: every `capturekit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getStats
+
+`account.getStats`
+
+Read the last-hour operational metrics for an endpoint or engine on a workspace with stats enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.capturekit.api.account.getStats({ path: '/v1/capture' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | No | — |
+| `path` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  engine: string,
+  path: string | null,
+  health: operational | degraded | down,
+  success_rate: number,
+  avg_response_time_ms: number,
+  window: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getUsage
+
+`account.getUsage`
+
+Read the remaining credit balance and monthly usage without consuming credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.capturekit.api.account.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  remaining: number | unlimited,
+  total_used: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Poll an asynchronous request for its current status, progress and result without consuming credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.capturekit.api.jobs.get({ id: 'job-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: Queued | Running | CompletedJob,
+  progress?: number | null,
+  success?: boolean | null,
+  result?: JsonValue | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pages
+
+### analyze
+
+`pages.analyze`
+
+Ask CaptureKit to summarize a public page and return structured insights. This call can consume one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.capturekit.api.pages.analyze({ url: 'https://example.com/', is_async: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `is_async` | `boolean` | No | — |
+| `cache` | `boolean` | No | — |
+| `cache_ttl` | `number` | No | — |
+| `custom_prompt` | `string` | No | — |
+| `custom_response` | `Record<string, string>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: true,
+  data: {
+  }
+} | {
+  job_id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### capture
+
+`pages.capture`
+
+Capture an image or PDF of a webpage or start an asynchronous screenshot job. This call can consume one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.capturekit.api.pages.capture({ url: 'https://example.com/', format: 'png', viewport_width: 1200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `is_async` | `boolean` | No | — |
+| `delay` | `number` | No | — |
+| `wait_for_selector` | `string` | No | — |
+| `cache` | `boolean` | No | — |
+| `cache_ttl` | `number` | No | — |
+| `format` | `png \| jpeg \| jpg \| webp \| pdf` | No | — |
+| `full_page` | `boolean` | No | — |
+| `full_page_scroll` | `boolean` | No | — |
+| `full_page_scroll_duration` | `number` | No | — |
+| `viewport_width` | `number` | No | — |
+| `viewport_height` | `number` | No | — |
+| `scale_factor` | `number` | No | — |
+| `image_quality` | `string` | No | — |
+| `selector` | `string` | No | — |
+| `remove_selectors` | `string` | No | — |
+| `remove_ads` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  job_id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fetch
+
+`pages.fetch`
+
+Retrieve page source or the non-rendered crawler response. This call can consume one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.capturekit.api.pages.fetch({ query: 'https://example.com/', allow_redirects: false, return_page_source: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `allow_redirects` | `boolean` | No | — |
+| `return_page_source` | `boolean` | No | — |
+| `is_async` | `boolean` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id: string
+} | string | {
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getContent
+
+`pages.getContent`
+
+Extract links, metadata, and optional HTML, Markdown or sitemap. This call can consume one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.capturekit.api.pages.getContent({ url: 'https://example.com/', include_markdown: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `is_async` | `boolean` | No | — |
+| `delay` | `number` | No | — |
+| `wait_for_selector` | `string` | No | — |
+| `include_html` | `boolean` | No | — |
+| `include_markdown` | `boolean` | No | — |
+| `include_sitemap` | `boolean` | No | — |
+| `use_defuddle` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: true,
+  data: {
+  }
+} | {
+  job_id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
