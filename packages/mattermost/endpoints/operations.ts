@@ -6,7 +6,7 @@ import {
 	toFileOutput,
 } from 'corsair/http';
 
-import { providerError, readBody, send } from '../client';
+import { providerError, readBody, readMembershipChunk, send } from '../client';
 import type { MattermostContext } from '../index';
 import type { Echo } from '../privacy';
 import { asRecord, collectEcho, maskOutput } from '../privacy';
@@ -136,6 +136,7 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 		const url = new URL(path.slice(1), `${base}/`);
 		url.search = query.toString();
 		const retrySafe = operation.method === 'GET';
+		const membershipStream = id === 'channels.setChannelMembers';
 		const response = await send(
 			url,
 			{
@@ -145,6 +146,7 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 				redirect: operation.response === 'file' ? 'manual' : 'error',
 			},
 			retrySafe,
+			membershipStream ? 30 * 60_000 : undefined,
 		);
 
 		if (operation.response === 'file') {
@@ -174,7 +176,12 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 				if (reader) {
 					try {
 						for (;;) {
-							const { done, value } = await reader.read();
+							const { done, value } = membershipStream
+								? await readMembershipChunk(
+										reader,
+										Number(parsed.data.batch_delay_ms ?? 500),
+									)
+								: await reader.read();
 							if (done) break;
 							size += value.byteLength;
 							if (size > 32 * 1024 * 1024)
@@ -190,6 +197,12 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 				file = toFileOutput(
 					Buffer.concat(chunks),
 					response.headers.get('Content-Type'),
+					membershipStream
+						? {
+								filename: 'membership-updates.ndjson',
+								maxBytes: 32 * 1024 * 1024,
+							}
+						: undefined,
 				);
 			}
 			if (file)

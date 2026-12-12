@@ -267,7 +267,7 @@ function schemaFromOpenApi(
 
 	let schema: z.ZodType;
 	if (strict && value.format === 'binary') {
-		schema = FileInputSchema;
+		schema = z.union([FileInputSchema, z.instanceof(Blob)]);
 	} else if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
@@ -394,7 +394,12 @@ function schemaFromOpenApi(
 				objectSchema = z
 					.object(shape)
 					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
-			} else if (strict && value.additionalProperties === true) {
+			} else if (
+				strict &&
+				(value.additionalProperties === true ||
+					(value.additionalProperties === undefined &&
+						Object.keys(properties).length === 0))
+			) {
 				objectSchema = z.object(shape).catchall(z.json());
 			}
 			const minimumFields = value.minProperties;

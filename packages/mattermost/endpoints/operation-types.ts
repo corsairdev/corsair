@@ -3305,11 +3305,45 @@ export type MattermostOperationInputs = {
 	'scheduledRecaps.create': {
 		data:
 			| {
+					/** Title for the scheduled recap */
+					title: string;
+					/** Bitmask for days of the week the recap should run. Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. For example, weekdays = 62, every day = 127. */
+					days_of_week: number;
+					/** Time of day in HH:MM format (e.g., "09:00") */
+					time_of_day: string;
+					/** IANA timezone (e.g., "America/New_York") */
+					timezone: string;
+					/** The lookback period for the recap content */
+					time_period: 'last_24h' | 'last_week' | 'since_last_read';
 					channel_mode: 'specific';
 					channel_ids: Array<string>;
+					/** Custom AI instructions for the recap */
+					custom_instructions?: string;
+					/** ID of the AI agent to use for generating the recap */
+					agent_id: string;
+					/** Whether the recap runs on a recurring schedule or just once */
+					is_recurring?: boolean;
 			  }
 			| {
+					/** Title for the scheduled recap */
+					title: string;
+					/** Bitmask for days of the week the recap should run. Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. For example, weekdays = 62, every day = 127. */
+					days_of_week: number;
+					/** Time of day in HH:MM format (e.g., "09:00") */
+					time_of_day: string;
+					/** IANA timezone (e.g., "America/New_York") */
+					timezone: string;
+					/** The lookback period for the recap content */
+					time_period: 'last_24h' | 'last_week' | 'since_last_read';
 					channel_mode: 'all_unreads';
+					/** List of channel IDs to include (required when channel_mode is "specific") */
+					channel_ids?: Array<string>;
+					/** Custom AI instructions for the recap */
+					custom_instructions?: string;
+					/** ID of the AI agent to use for generating the recap */
+					agent_id: string;
+					/** Whether the recap runs on a recurring schedule or just once */
+					is_recurring?: boolean;
 			  };
 	};
 	'scheduledRecaps.delete': {
@@ -3338,11 +3372,49 @@ export type MattermostOperationInputs = {
 		scheduled_recap_id: string;
 		data:
 			| {
+					/** Title for the scheduled recap */
+					title?: string;
+					/** Bitmask for days of the week the recap should run. Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. */
+					days_of_week?: number;
+					/** Time of day in HH:MM format (e.g., "09:00") */
+					time_of_day?: string;
+					/** IANA timezone (e.g., "America/New_York") */
+					timezone?: string;
+					/** The lookback period for the recap content */
+					time_period?: 'last_24h' | 'last_week' | 'since_last_read';
 					channel_mode: 'specific';
 					channel_ids: Array<string>;
+					/** Custom AI instructions for the recap */
+					custom_instructions?: string;
+					/** ID of the AI agent to use for generating the recap */
+					agent_id?: string;
+					/** Whether the recap runs on a recurring schedule or just once */
+					is_recurring?: boolean;
+					/** Whether the scheduled recap is active */
+					enabled?: boolean;
 			  }
 			| {
+					/** Title for the scheduled recap */
+					title?: string;
+					/** Bitmask for days of the week the recap should run. Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. */
+					days_of_week?: number;
+					/** Time of day in HH:MM format (e.g., "09:00") */
+					time_of_day?: string;
+					/** IANA timezone (e.g., "America/New_York") */
+					timezone?: string;
+					/** The lookback period for the recap content */
+					time_period?: 'last_24h' | 'last_week' | 'since_last_read';
 					channel_mode: 'all_unreads';
+					/** List of channel IDs to include (required when channel_mode is "specific") */
+					channel_ids?: Array<string>;
+					/** Custom AI instructions for the recap */
+					custom_instructions?: string;
+					/** ID of the AI agent to use for generating the recap */
+					agent_id?: string;
+					/** Whether the recap runs on a recurring schedule or just once */
+					is_recurring?: boolean;
+					/** Whether the scheduled recap is active */
+					enabled?: boolean;
 			  };
 	};
 	'status.getUserStatus': {

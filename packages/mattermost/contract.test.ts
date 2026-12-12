@@ -315,3 +315,60 @@ it('masks numeric and punctuation-only credentials while retaining unrelated val
 		'[REDACTED]',
 	);
 });
+
+it('keeps the streamed membership response open across configured batch delays', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	const result = '{"added":["member-1"]}\n{"added":["member-2"]}\n';
+	try {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(result, {
+				headers: { 'Content-Type': 'application/x-ndjson' },
+			}),
+		);
+		await expect(
+			createMattermostOperation('channels.setChannelMembers')(ctx, {
+				channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+				members: ['member-1', 'member-2', 'member-3', 'member-4'],
+				batch_size: 1,
+				batch_delay_ms: 10_000,
+			}),
+		).resolves.toMatchObject({
+			filename: 'membership-updates.ndjson',
+			byteLength: Buffer.byteLength(result),
+		});
+		expect(timeout).toHaveBeenCalledWith(30 * 60_000);
+	} finally {
+		timeout.mockRestore();
+	}
+});
+
+it('sends Blob bytes through the documented resumable upload endpoint', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ name: 'meeting.txt' }));
+	const contents = new Blob(['meeting notes\n'], { type: 'text/plain' });
+	await createMattermostOperation('uploads.uploadBytes')(ctx, {
+		upload_id: 'hawos4dqtby53pd64o4a4cmeoo',
+		file: contents,
+	});
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		'https://chat.example.com/api/v4/uploads/hawos4dqtby53pd64o4a4cmeoo',
+	);
+	expect(Buffer.from(request?.body as Uint8Array).toString()).toBe(
+		'meeting notes\n',
+	);
+});
+
+it('requiring selected channels does not remove the rest of the schedule contract', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createMattermostOperation('scheduledRecaps.create')(ctx, {
+			data: {
+				channel_mode: 'specific',
+				channel_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+			},
+		} as never),
+	).rejects.toThrow('Invalid Mattermost input for scheduledRecaps.create');
+	expect(fetch).not.toHaveBeenCalled();
+});

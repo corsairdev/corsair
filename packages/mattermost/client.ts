@@ -17,14 +17,19 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
-export async function send(url: URL, init: RequestInit, retrySafe: boolean) {
+export async function send(
+	url: URL,
+	init: RequestInit,
+	retrySafe: boolean,
+	timeoutMs = 20_000,
+) {
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
 		try {
 			response = await fetch(url.toString(), {
 				...init,
 				redirect: init.redirect ?? 'error',
-				signal: AbortSignal.timeout(20_000),
+				signal: AbortSignal.timeout(timeoutMs),
 			});
 		} catch {
 			if (!retrySafe || attempt >= 2)
@@ -135,5 +140,31 @@ export async function storedKey(get: () => Promise<string | null | undefined>) {
 		if (error instanceof Error && /no DEK found/i.test(error.message))
 			return undefined;
 		throw error;
+	}
+}
+
+// A progress stream gets a fresh idle deadline for each chunk. The request also
+// has a total deadline so a server cannot keep the connection open indefinitely.
+export async function readMembershipChunk(
+	reader: ReadableStreamDefaultReader<Uint8Array>,
+	batchDelayMs: number,
+) {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			reader.read(),
+			new Promise<never>((_resolve, reject) => {
+				timer = setTimeout(
+					() =>
+						reject(
+							new Error('Mattermost member update stopped reporting progress'),
+						),
+					20_000 + batchDelayMs,
+				);
+				timer.unref();
+			}),
+		]);
+	} finally {
+		clearTimeout(timer);
 	}
 }
