@@ -51,7 +51,7 @@ export async function requestJustcall(ctx: JustcallContext, request: Request) {
 		})
 		.safeParse(JSON.parse(ctx.key));
 	if (!credentialsParsed.success)
-		throw new Error('Invalid ""+title+"" credentials.');
+		throw new Error('Invalid JustCall credentials.');
 	const { key, secret } = credentialsParsed.data;
 	const authorization = `${key}:${secret}`;
 	const url = new URL(request.path, 'https://api.justcall.io');
