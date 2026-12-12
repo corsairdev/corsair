@@ -1279,6 +1279,7 @@ export const BaseProviders = [
 	'transloadit',
 	'trello',
 	'tremendous',
+	'trestleiq',
 	'triggercmd',
 	'triggerdev',
 	'tripadvisor',
@@ -2689,6 +2690,7 @@ export const ProviderDisplayNames = {
 	transloadit: 'Transloadit',
 	trello: 'Trello',
 	tremendous: 'Tremendous',
+	trestleiq: 'Trestle',
 	triggercmd: 'TRIGGERcmd',
 	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
@@ -4106,6 +4108,7 @@ export type AllProviders =
 	| 'transloadit'
 	| 'trello'
 	| 'tremendous'
+	| 'trestleiq'
 	| 'triggercmd'
 	| 'triggerdev'
 	| 'tripadvisor'
