@@ -540,3 +540,29 @@ describe('Stackby error and validation contract', () => {
 		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 });
+
+it('redacts a numeric PIN in error text and structured diagnostics', async () => {
+	const fields = { PIN: 862451, Revenue: 130000 };
+	queue(
+		{
+			method: 'PATCH',
+			path: '/rowupdate/stk123abc/tbl456def/row_abc001',
+			body: { fields },
+		},
+		{
+			error: {
+				code: 'INVALID_FIELD_VALUE',
+				message: 'Invalid PIN 862451. Revenue must be under 130000.',
+			},
+			diagnostics: { submitted: 862451 },
+		},
+		422,
+	);
+	await expect(
+		endpoints.rows.update(context, { ...ROW, fields }),
+	).rejects.toMatchObject({
+		message:
+			'Stackby 422: Invalid PIN [REDACTED]. Revenue must be under 130000. (INVALID_FIELD_VALUE)',
+		body: { diagnostics: { submitted: '[REDACTED]' } },
+	});
+});

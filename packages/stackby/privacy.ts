@@ -38,6 +38,10 @@ function mapJson(
 	depth = 0,
 ): unknown {
 	if (depth > 64) return REDACTED;
+	if (typeof value === 'number') {
+		const text = String(value);
+		return maskText(text) === text ? value : REDACTED;
+	}
 	if (typeof value === 'string') {
 		if (/^\s*[{[]/.test(value)) {
 			try {
@@ -79,6 +83,10 @@ function collectEchoes(
 	secrets: Set<string>,
 	isSecret = false,
 ): void {
+	if (typeof value === 'number' && isSecret) {
+		secrets.add(String(value));
+		return;
+	}
 	if (typeof value === 'string') {
 		if (!value) return;
 		if (isSecret) secrets.add(value);
