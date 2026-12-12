@@ -182,3 +182,12 @@ it('prefers a stored API key and falls back to a default option', async () => {
 		cleanup();
 	}
 });
+
+it('redacts a complete credential before truncating the vendor error text', async () => {
+	const credential = 'unit-redaction-boundary-key-1234567890';
+	const message = 'a'.repeat(4_065) + ' ' + credential;
+	mockFetch().mockResolvedValueOnce(
+		Response.json({ error: { message } }, { status: 400 }),
+	);
+	await expect(api(credential).account.getMe({})).rejects.toThrow('[REDACTED]');
+});

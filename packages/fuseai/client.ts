@@ -85,16 +85,17 @@ export async function requestFuse(key: string, request: FuseRequest) {
 		try {
 			value = JSON.parse(raw);
 		} catch {
-			value = scrub(raw.slice(0, 4_096));
+			value = raw;
 		}
 	}
+	if (typeof value === 'string') value = scrub(value).slice(0, 4_096);
 	if (response.ok)
 		return { status: response.status, value, unreadable: raw === undefined };
 
 	const parsed = errorResponse.safeParse(value);
 	const details = parsed.success ? parsed.data.error : undefined;
 	const reason = details?.message
-		? scrub(details.message.slice(0, 4_096))
+		? scrub(details.message).slice(0, 4_096)
 		: typeof value === 'string'
 			? value
 			: undefined;
@@ -117,6 +118,7 @@ export async function requestFuse(key: string, request: FuseRequest) {
 	]
 		.filter(Boolean)
 		.join(' ');
+	const seconds = retryAfter(response);
 	throw new ApiError(
 		{ method, url: 'Fuse AI API' },
 		{
@@ -135,6 +137,6 @@ export async function requestFuse(key: string, request: FuseRequest) {
 			},
 		},
 		`Fuse AI HTTP ${response.status}${context ? `: ${context}` : ''}`,
-		{ retryAfter: retryAfter(response) },
+		{ retryAfter: seconds === undefined ? undefined : seconds * 1_000 },
 	);
 }
