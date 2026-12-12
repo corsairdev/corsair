@@ -287,6 +287,23 @@ export function createPostGridVerifyOperation<
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (
+			id === 'international.complete' &&
+			safe &&
+			typeof safe === 'object' &&
+			'data' in safe
+		) {
+			const data = safe.data;
+			if (
+				data &&
+				typeof data === 'object' &&
+				'geoData' in data &&
+				data.geoData != null &&
+				(typeof data.geoData !== 'object' || Array.isArray(data.geoData))
+			) {
+				throw new Error('PostGrid returned invalid geocoding information.');
+			}
+		}
 		const parsedOutput = getPostGridVerifyOutputSchema(id).safeParse(safe);
 		if (!parsedOutput.success) {
 			if (id === 'bulkLists.upload') {

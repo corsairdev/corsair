@@ -36,16 +36,6 @@ export const POSTGRIDVERIFY_OPERATION_IDS = [
 export type PostGridVerifyOperationId =
 	(typeof POSTGRIDVERIFY_OPERATION_IDS)[number];
 
-export type PostGridVerifyAddressVerificationBatchVerificationParamsStandardFreeformAddressInputInput =
-	{
-		address: string;
-	};
-
-export type PostGridVerifyAddressVerificationBatchVerificationParamsStandardStructuredAddressInputInput =
-	{
-		address: PostGridVerifyAddressVerificationBatchVerificationParamsStandardStructuredAddressInputAddressInput;
-	};
-
 export type PostGridVerifyAddressVerificationBatchVerificationParamsStandardStructuredAddressInputAddressInput =
 	{
 		city: string;
@@ -90,16 +80,6 @@ export type PostGridVerifyBulkVerificationUploadParamsMappingsInput = {
 	postalOrZip?: string;
 	provinceOrState?: string;
 };
-
-export type PostGridVerifyIntlAddressVerificationBatchVerificationParamsFreeformAddressInputInput =
-	{
-		address: string;
-	};
-
-export type PostGridVerifyIntlAddressVerificationBatchVerificationParamsStructuredAddressInputInput =
-	{
-		address: PostGridVerifyIntlAddressVerificationBatchVerificationParamsStructuredAddressInputAddressInput;
-	};
 
 export type PostGridVerifyIntlAddressVerificationBatchVerificationParamsStructuredAddressInputAddressInput =
 	{
@@ -1069,8 +1049,8 @@ export type PostGridVerifyOperationInputs = {
 		includeDetails?: boolean;
 		properCase?: boolean;
 		addresses: Array<
-			| PostGridVerifyAddressVerificationBatchVerificationParamsStandardFreeformAddressInputInput
-			| PostGridVerifyAddressVerificationBatchVerificationParamsStandardStructuredAddressInputInput
+			| string
+			| PostGridVerifyAddressVerificationBatchVerificationParamsStandardStructuredAddressInputAddressInput
 		>;
 	};
 	'bulkLists.get': {
@@ -1126,8 +1106,8 @@ export type PostGridVerifyOperationInputs = {
 		properCase?: boolean;
 		useEnhancedChinaDataset?: boolean;
 		addresses: Array<
-			| PostGridVerifyIntlAddressVerificationBatchVerificationParamsStructuredAddressInputInput
-			| PostGridVerifyIntlAddressVerificationBatchVerificationParamsFreeformAddressInputInput
+			| PostGridVerifyIntlAddressVerificationBatchVerificationParamsStructuredAddressInputAddressInput
+			| string
 		>;
 	};
 	'postalCodes.listCities': {

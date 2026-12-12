@@ -300,3 +300,19 @@ it('reports a completed bulk result without returning signed download URLs', asy
 	});
 	expect(JSON.stringify(result)).not.toContain('storage.example');
 });
+
+it('passes mixed batch items in the platform wire shape', async () => {
+	const addresses = [
+		'10 Example Road, London',
+		{
+			line1: '20 Example Road',
+			city: 'London',
+			country: 'GB',
+			provinceOrState: 'London',
+			postalOrZip: 'SW1A 2AA',
+		},
+	];
+	reply(200, { status: 'success', data: { results: [] } });
+	await endpointFor('international.verifyBatch')(ctx(), { addresses });
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({ addresses });
+});
