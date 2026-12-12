@@ -595,6 +595,7 @@ export const BaseProviders = [
 	'imejisio',
 	'imgbb',
 	'imgix',
+	'importly',
 	'inboxkit',
 	'incidentio',
 	'infisical',
@@ -1894,6 +1895,7 @@ export const ProviderDisplayNames = {
 	imejisio: 'Imejis.io',
 	imgbb: 'ImgBB',
 	imgix: 'Imgix',
+	importly: 'Importly',
 	inboxkit: 'InboxKit',
 	incidentio: 'incident.io',
 	infisical: 'Infisical',
@@ -3200,6 +3202,7 @@ export type AllProviders =
 	| 'imejisio'
 	| 'imgbb'
 	| 'imgix'
+	| 'importly'
 	| 'inboxkit'
 	| 'incidentio'
 	| 'infisical'
