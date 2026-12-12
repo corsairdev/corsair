@@ -345,11 +345,11 @@ pnpm add @corsair-dev/pushpaychms
 | `settings.updateFinancialSettings` | `pushpaychms.api.settings.updateFinancialSettings` | `destructive` | Update organization financial settings. Requires write:settings_financial. |
 | `songs.getDetail` | `pushpaychms.api.songs.getDetail` | `read` | Get song detail. Requires read:scheduling. |
 | `songs.getVersionLinks` | `pushpaychms.api.songs.getVersionLinks` | `read` | Get song version links. Requires read:scheduling. |
-| `stepIndividuals.complete` | `pushpaychms.api.stepIndividuals.complete` | `destructive` | Mark the person done and run the step’s actions, which can send mail or change group, event, workflow or profile records. Requires write:step_individuals. |
+| `stepIndividuals.complete` | `pushpaychms.api.stepIndividuals.complete` | `destructive` | Mark the person done and run the step’s actions, which can send mail or change group, event, workflow or profile records. Supply completed_date in church local time as YYYY-MM-DD HH:MM:SS. Requires write:step_individuals. |
 | `stepIndividuals.delete` | `pushpaychms.api.stepIndividuals.delete` | `destructive` | Delete a step individual. Requires delete:step_individuals. |
 | `stepIndividuals.get` | `pushpaychms.api.stepIndividuals.get` | `read` | Get a step individual by ID. Requires read:step_individuals. |
 | `stepIndividuals.list` | `pushpaychms.api.stepIndividuals.list` | `read` | List all step individuals across all steps. Use page and per_page to continue and read the pagination object in the result. Requires read:step_individuals. |
-| `stepIndividuals.update` | `pushpaychms.api.stepIndividuals.update` | `write` | Update a step individual. Requires write:step_individuals. |
+| `stepIndividuals.update` | `pushpaychms.api.stepIndividuals.update` | `write` | Update a step individual. Supply completed_date in church local time as YYYY-MM-DD HH:MM:SS. Requires write:step_individuals. |
 | `templates.create` | `pushpaychms.api.templates.create` | `write` | create a new template. Requires write:templates. |
 | `templates.delete` | `pushpaychms.api.templates.delete` | `destructive` | delete a template. Requires write:templates. |
 | `templates.get` | `pushpaychms.api.templates.get` | `read` | get a single template. Requires read:templates. |

@@ -2872,7 +2872,7 @@ export const pushpaychmsEndpointMeta = {
 	'stepIndividuals.complete': {
 		riskLevel: 'destructive',
 		description:
-			'Mark the person done and run the step’s actions, which can send mail or change group, event, workflow or profile records. Requires write:step_individuals.',
+			'Mark the person done and run the step’s actions, which can send mail or change group, event, workflow or profile records. Supply completed_date in church local time as YYYY-MM-DD HH:MM:SS. Requires write:step_individuals.',
 	},
 	'stepIndividuals.delete': {
 		riskLevel: 'destructive',
@@ -2890,7 +2890,8 @@ export const pushpaychmsEndpointMeta = {
 	},
 	'stepIndividuals.update': {
 		riskLevel: 'write',
-		description: 'Update a step individual. Requires write:step_individuals.',
+		description:
+			'Update a step individual. Supply completed_date in church local time as YYYY-MM-DD HH:MM:SS. Requires write:step_individuals.',
 	},
 	'templates.create': {
 		riskLevel: 'write',

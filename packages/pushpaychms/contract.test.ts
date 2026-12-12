@@ -14,7 +14,7 @@ import {
 	pushpaychms,
 } from './index';
 import type { Echo } from './privacy';
-import { collectEcho, scrubText } from './privacy';
+import { collectEcho, maskOutput, scrubText } from './privacy';
 import fixtures from './wire-fixtures.json';
 
 const key = 'mock-chms-token';
@@ -343,3 +343,33 @@ it('renews a named tenant after a write 401 and saves the rotated token', async 
 		db.cleanup();
 	}
 });
+
+it('masks numeric and punctuation-only credentials while retaining unrelated values', () => {
+	const echoes: Echo[] = [];
+	collectEcho(862451, {}, 'PIN', echoes);
+	collectEcho('--..', {}, 'password', echoes);
+	expect(
+		scrubText('Invalid PIN 862451 and --.. with 130000 remaining', echoes),
+	).toBe('Invalid PIN [REDACTED] and [REDACTED] with 130000 remaining');
+	expect(maskOutput({ diagnostic: 862451, count: 130000 }, '862451')).toEqual({
+		diagnostic: '[REDACTED]',
+		count: 130000,
+	});
+	expect(scrubText('x'.repeat(80_000) + ' private@example.com', echoes)).toBe(
+		'[REDACTED]',
+	);
+});
+
+it.each(['stepIndividuals.complete', 'stepIndividuals.update'] as const)(
+	'%s rejects ISO completion timestamps before sending a request',
+	async (id) => {
+		const fetch = fetchMock();
+		await expect(
+			createPushpayChmsOperation(id)(ctx, {
+				step_individual_id: 98765,
+				completed_date: '2026-12-10T17:45:00Z',
+			}),
+		).rejects.toThrow(/completed_date/);
+		expect(fetch).not.toHaveBeenCalled();
+	},
+);
