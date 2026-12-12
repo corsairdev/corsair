@@ -736,6 +736,7 @@ export const BaseProviders = [
 	'mailtrap',
 	'maintainx',
 	'make',
+	'malwarebytes',
 	'mapbox',
 	'maritime',
 	'marketstack',
@@ -2072,6 +2073,7 @@ export const ProviderDisplayNames = {
 	mailtrap: 'Mailtrap',
 	maintainx: 'MaintainX',
 	make: 'Make',
+	malwarebytes: 'Malwarebytes',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
 	marketstack: 'Marketstack',
@@ -3415,6 +3417,7 @@ export type AllProviders =
 	| 'mailtrap'
 	| 'maintainx'
 	| 'make'
+	| 'malwarebytes'
 	| 'mapbox'
 	| 'maritime'
 	| 'marketstack'
