@@ -103,7 +103,8 @@ async function readEvents(response: Response) {
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
 	const events: JobEvent[] = [];
-	let pending = '';
+	const pending: string[] = [];
+	let overlap = '';
 	let bytes = 0;
 	try {
 		while (true) {
@@ -111,17 +112,26 @@ async function readEvents(response: Response) {
 			bytes += value?.byteLength ?? 0;
 			if (bytes > MAX_RESPONSE_BYTES)
 				throw new Error('Siteleaf response exceeds the 25 MiB limit');
-			pending += decoder.decode(value, { stream: !done });
-			const frames = pending.split(/\r?\n\r?\n/);
-			pending = frames.pop() ?? '';
-			if (done && pending.trim()) frames.push(pending);
-			for (const frame of frames) {
-				const event = eventFrame(frame);
+			const text = overlap + decoder.decode(value, { stream: !done });
+			let start = 0;
+			for (const match of text.matchAll(/\r?\n\r?\n/g)) {
+				pending.push(text.slice(start, match.index));
+				start = match.index + match[0].length;
+				const event = eventFrame(pending.join(''));
+				pending.length = 0;
 				if (!event) continue;
 				events.push(event);
 				if (jobStates.has(event.status)) return { events };
 			}
-			if (done) return events.length ? { events } : undefined;
+			// Keep only the longest possible incomplete separator for the next scan.
+			const end = done ? text.length : Math.max(start, text.length - 3);
+			if (end > start) pending.push(text.slice(start, end));
+			overlap = text.slice(end);
+			if (done) {
+				const event = eventFrame(pending.join(''));
+				if (event) events.push(event);
+				return events.length ? { events } : undefined;
+			}
 		}
 	} catch (error) {
 		if (events.length) return { events, partial: true };

@@ -49,7 +49,7 @@ type Request = {
 	timeoutMs?: number;
 };
 type Connection = { key: string };
-type Echo = { value: string; secret: boolean };
+type Echo = { value: string; secret: boolean; route?: true };
 
 function echoValues(
 	value: unknown,
@@ -86,8 +86,12 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
 	}
-	for (const { value, secret } of values) {
-		if (secret || !value || !/[\p{L}\p{N}]/u.test(value)) continue;
+	for (const match of text.matchAll(PRIVATE_TEXT))
+		mark(match.index, match[0].length, 1);
+	for (const match of text.matchAll(SUPPORT))
+		mark(match.index, match[0].length, 0);
+	for (const { value, secret, route } of values) {
+		if (secret || !value || (!route && !/[\p{L}\p{N}]/u.test(value))) continue;
 		for (
 			let index = text.indexOf(value);
 			index >= 0;
@@ -102,10 +106,7 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 			mark(index, value.length, 1);
 		}
 	}
-	for (const match of text.matchAll(PRIVATE_TEXT))
-		mark(match.index, match[0].length, 1);
-	for (const match of text.matchAll(SUPPORT))
-		mark(match.index, match[0].length, 0);
+
 	for (const { value, secret } of values) {
 		if (!secret || !value) continue;
 		for (
@@ -280,8 +281,10 @@ export async function send(
 				template &&
 				(template[index]?.startsWith(':') || index >= template.length)
 			) {
-				echoValues(value, echoed);
-				echoValues(decodeURIComponent(value), echoed);
+				const decoded = decodeURIComponent(value);
+				echoed.push({ value: decoded, secret: false, route: true });
+				if (decoded !== value)
+					echoed.push({ value, secret: false, route: true });
 			}
 		}
 		const raw = await responseBytes(response)

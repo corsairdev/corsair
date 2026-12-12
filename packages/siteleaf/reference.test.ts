@@ -340,3 +340,36 @@ test('marks a publish without a job ID as accepted and unverified', async () => 
 		responseVerified: false,
 	});
 });
+
+test('recognizes a streaming event delimiter split across chunks after a large event', async () => {
+	const message = 'x'.repeat(500_000);
+	const prefix = `data:{"status":"working","message":"${message}"}`;
+	const pieces = [...(prefix.match(/.{1,1024}/g) ?? [])];
+	pieces.push('\r', '\n', '\r', '\ndata:{"status":"complete"}\n', '\n');
+	const encoder = new TextEncoder();
+	const stream = new ReadableStream(
+		{
+			pull(controller) {
+				const text = pieces.shift();
+				if (text === undefined) controller.close();
+				else controller.enqueue(encoder.encode(text));
+			},
+		},
+		{ highWaterMark: 0 },
+	);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(stream));
+	await expect(api().jobs.get({ job_id: jobId })).resolves.toEqual({
+		events: [{ status: 'working', message }, { status: 'complete' }],
+	});
+});
+
+test('redacts a short source name echoed by Siteleaf', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message: 'File ab was not found' }, { status: 404 }),
+		);
+	await expect(
+		api().source.get({ site_id: siteId, name: 'ab' }),
+	).rejects.toThrow('File [REDACTED] was not found');
+});
