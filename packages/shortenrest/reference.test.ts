@@ -384,7 +384,7 @@ it('redacts numeric and punctuation-only secrets from vendor text and numeric ec
 		options: { PIN: 63214, password: '!?%', limit: 42 },
 	});
 	expect(scrub('87654 63214 !?% %21%3F%25 42')).toBe(
-		'[REDACTED] [REDACTED] [REDACTED] %21%3F%25 42',
+		'[REDACTED] [REDACTED] [REDACTED] [REDACTED] 42',
 	);
 	expect(scrub('echo=' + encodeURIComponent('!?%'))).toBe('echo=[REDACTED]');
 	expect(cleanVendorOutput({ result: 87654, count: 42 }, ['87654'])).toEqual({
@@ -409,4 +409,13 @@ it('preserves phone-shaped aliases in working short links', async () => {
 	await expect(
 		app().api.aliases.create({ body: createBody }),
 	).resolves.toMatchObject({ shortUrl });
+});
+
+it('preserves query credential redaction when a submitted field matches the parameter name', () => {
+	const ambiguous = errorRedactor([], { description: 'token' });
+	expect(ambiguous('See https://example.com/?token=secret-value')).toBe(
+		'See https://example.com/?[REDACTED]=[REDACTED]',
+	);
+	const encoded = errorRedactor(['!?%'], {});
+	expect(encoded('Reflected %21%3f%25')).toBe('Reflected [REDACTED]');
 });
