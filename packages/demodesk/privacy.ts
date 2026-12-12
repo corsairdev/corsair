@@ -133,16 +133,9 @@ export function errorRedactor(
 
 const outputSecretField =
 	/^(?:authorization|password|secret|tokens|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:key|token|secret|url)|signature|headers|temporaryDirectUrl|temporaryVideoUrl|downloadUrl|customerUrl|hostUrl)$/i;
-const eventPrivateField =
-	/^(?:email|hostEmail|phone|latitude|longitude|link|url|participant(?:FirstName|LastName|Name|Company)|notes)$/i;
-
-export function cleanVendorOutput(
-	value: unknown,
-	share = false,
-	event = false,
-): unknown {
+export function cleanVendorOutput(value: unknown, share = false): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanVendorOutput(item, share, event));
+		return value.map((item) => cleanVendorOutput(item, share));
 	if (value !== null && typeof value === 'object')
 		return Object.fromEntries(
 			Object.entries(value)
@@ -150,21 +143,15 @@ export function cleanVendorOutput(
 					([key]) =>
 						!outputSecretField.test(key) &&
 						(share || key !== 'shareUrl') &&
-						(event || key !== 'token') &&
-						(!event || !eventPrivateField.test(key)),
+						key !== 'token',
 				)
 				.map(([key, item]) => [
 					key,
-					share && key === 'shareUrl'
-						? item
-						: cleanVendorOutput(item, share, event),
+					share && key === 'shareUrl' ? item : cleanVendorOutput(item, share),
 				]),
 		);
 	if (typeof value !== 'string') return value;
-	const clean = maskUrlSecrets(value);
-	return event
-		? clean.replace(email, '[REDACTED]').replace(phone, '[REDACTED]')
-		: clean;
+	return maskUrlSecrets(value);
 }
 
 function maskUrlSecrets(value: string) {

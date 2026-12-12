@@ -3,7 +3,6 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import type { DemodeskContext } from '../index';
-import { cleanVendorOutput } from '../privacy';
 
 const routing = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,127}$/i);
 const config = z.object({ token: z.string().min(1), routingId: routing });
@@ -69,9 +68,7 @@ export function event<T extends z.ZodType>(action: string, schema: T) {
 						error: 'Invalid Demodesk webhook token.',
 					};
 			}
-			const result = schema.safeParse(
-				cleanVendorOutput(request.payload, false, true),
-			);
+			const result = schema.safeParse(request.payload);
 			if (!result.success)
 				return {
 					success: false,

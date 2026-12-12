@@ -20,13 +20,15 @@ const downloadUrl = 'https://media.example.com/clip.mp4?token=unit-download';
 it.each(fixtures.routes)(
 	'uses the published path and method for $name',
 	async (row) => {
-		const [group, verb] = row.name.split('.');
-		const bound = api() as unknown as Record<
-			string,
-			Record<string, (args: unknown) => Promise<unknown>>
-		>;
-		const run = bound[group!]?.[verb!];
-		expect(run).toBeDefined();
+		const [groupName, verb] = row.name.split('.');
+		// The provider fixtures name heterogeneous endpoints at runtime. Check the
+		// group and function before passing the JSON data to its input validator.
+		const group: unknown = Reflect.get(api(), groupName ?? '');
+		if (!group || typeof group !== 'object')
+			throw new Error(`Unknown Demodesk fixture group: ${groupName}`);
+		const run: unknown = Reflect.get(group, verb ?? '');
+		if (typeof run !== 'function')
+			throw new Error(`Unknown Demodesk fixture operation: ${row.name}`);
 		if (verb === 'download') {
 			jest.mocked(fetch).mockResolvedValueOnce(
 				Response.json({
@@ -38,7 +40,7 @@ it.each(fixtures.routes)(
 				contentType: 'video/mp4',
 				url: downloadUrl,
 			});
-			expect(await run!(row.args)).toMatchObject({
+			expect(await run(row.args)).toMatchObject({
 				byteLength: 3,
 				contentType: 'video/mp4',
 			});
@@ -51,7 +53,7 @@ it.each(fixtures.routes)(
 						? new Response(null, { status: 204 })
 						: Response.json(row.response),
 				);
-			expect(await run!(row.args)).toEqual(
+			expect(await run(row.args)).toEqual(
 				row.response === null
 					? { ok: true, status: 204 }
 					: cleanVendorOutput(row.response, row.name === 'clips.share'),
@@ -106,6 +108,27 @@ it('fetches the next cursor and sends bracketed two-value filters', async () => 
 	);
 	expect(options?.method).toBe('GET');
 });
+
+it.each([
+	{ bytes: new Uint8Array(0), contentType: 'video/mp4' },
+	{
+		bytes: new TextEncoder().encode('<html>Error</html>'),
+		contentType: 'text/html; charset=utf-8',
+	},
+])(
+	'rejects a download that is empty or an error page',
+	async ({ bytes, contentType }) => {
+		jest
+			.mocked(fetch)
+			.mockResolvedValueOnce(Response.json({ data: { downloadUrl } }));
+		jest
+			.mocked(downloadPublicFile)
+			.mockResolvedValueOnce({ bytes, contentType, url: downloadUrl });
+		await expect(api().clips.download({ clipId: '101' })).rejects.toThrow(
+			'did not return a media file',
+		);
+	},
+);
 
 it('creates a restricted group with the published JSON body', async () => {
 	jest

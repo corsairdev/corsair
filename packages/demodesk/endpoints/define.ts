@@ -127,6 +127,15 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						: 'Could not download the Demodesk media.',
 				);
 			});
+			const mediaType = file.contentType.split(';')[0]?.trim();
+			if (
+				file.bytes.length === 0 ||
+				(mediaType &&
+					/^(?:text\/html|application\/(?:xhtml\+xml|(?:problem\+)?json))$/i.test(
+						mediaType,
+					))
+			)
+				throw new Error('Demodesk did not return a media file.');
 			result = toFileOutput(file.bytes, file.contentType);
 		} else {
 			result = cleanVendorOutput(answer.value, options.share);

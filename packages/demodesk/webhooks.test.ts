@@ -84,7 +84,9 @@ it('routes callbacks through the stored tenant settings and rejects the other te
 			});
 			expect(after).toHaveBeenLastCalledWith(
 				expect.objectContaining({ tenantId: tenant }),
-				expect.objectContaining({ data: payload }),
+				expect.objectContaining({
+					data: { ...payload, data: { ...payload.data, attributes: {} } },
+				}),
 				undefined,
 			);
 		}
@@ -94,7 +96,7 @@ it('routes callbacks through the stored tenant settings and rejects the other te
 	}
 });
 
-it('drops participant names, company and free-text notes before calling a webhook hook', async () => {
+it('exposes only identifiers and timing in webhook hooks', async () => {
 	const after = jest.fn();
 	const app = createCorsair({
 		plugins: [
@@ -115,6 +117,12 @@ it('drops participant names, company and free-text notes before calling a webhoo
 					participantCompany: 'Example Company',
 					participantName: 'Alice Example',
 					notes: 'Customer notes',
+					description: 'Customer discussion',
+					hubspotCompanyName: 'Customer account',
+					latestAiSummaryPlaintext: 'Customer summary',
+					customFields: { buyer: 'Customer details' },
+					startDate: '2026-03-04T00:00:00Z',
+					duration: 30,
 				},
 			},
 		}),
@@ -122,14 +130,8 @@ it('drops participant names, company and free-text notes before calling a webhoo
 		{ plugin: 'demodesk', hubVerified: true },
 	);
 	expect(after).toHaveBeenCalledTimes(1);
-	for (const name of [
-		'participantFirstName',
-		'participantLastName',
-		'participantCompany',
-		'participantName',
-		'notes',
-	])
-		expect(after.mock.calls[0]?.[1]?.data.data.attributes).not.toHaveProperty(
-			name,
-		);
+	expect(after.mock.calls[0]?.[1]?.data.data.attributes).toEqual({
+		startDate: '2026-03-04T00:00:00Z',
+		duration: 30,
+	});
 });
