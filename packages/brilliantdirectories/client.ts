@@ -128,14 +128,6 @@ async function send(
 		body = new URLSearchParams();
 		for (const [field, value] of Object.entries(request.body))
 			queryField(body, field, value);
-		if (id === 'memberships.update' && request.body.lead_price === null) {
-			const existing = body.get('__clear_fields');
-			body.set(
-				'__clear_fields',
-				existing ? `${existing},lead_price` : 'lead_price',
-			);
-			body.set('lead_price', '');
-		}
 		headers.set('content-type', 'application/x-www-form-urlencoded');
 	}
 	let waited = 0;
@@ -152,7 +144,11 @@ async function send(
 			throw new Error('Brilliant Directories could not be reached');
 		});
 		const text = await response.text().catch(() => {
-			throw new Error('Brilliant Directories response body could not be read');
+			if (response.ok)
+				throw new Error(
+					'Brilliant Directories response body could not be read',
+				);
+			return undefined;
 		});
 		let result: unknown;
 		if (text?.trim()) {

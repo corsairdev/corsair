@@ -126,6 +126,162 @@ export const BRILLIANTDIRECTORIES_OPERATION_IDS = [
 export type BrilliantdirectoriesOperationId =
 	(typeof BRILLIANTDIRECTORIES_OPERATION_IDS)[number];
 
+type BrilliantdirectoriesPropertyOperator =
+	| 'AND'
+	| 'OR'
+	| 'and'
+	| 'or'
+	| '='
+	| 'eq'
+	| 'equals'
+	| '!='
+	| '<>'
+	| 'ne'
+	| 'neq'
+	| 'not_equals'
+	| '>'
+	| 'gt'
+	| '>='
+	| 'gte'
+	| '<'
+	| 'lt'
+	| '<='
+	| 'lte'
+	| 'like'
+	| 'not like'
+	| 'not_like'
+	| 'in'
+	| 'not in'
+	| 'not_in'
+	| 'is null'
+	| 'is_null'
+	| 'is not null'
+	| 'is_not_null'
+	| 'is set'
+	| 'is_set'
+	| 'is not set'
+	| 'is_not_set'
+	| 'between'
+	| 'starts with'
+	| 'starts_with'
+	| 'not starts with'
+	| 'not_starts_with'
+	| 'ends with'
+	| 'ends_with'
+	| 'not ends with'
+	| 'not_ends_with'
+	| 'contains'
+	| 'not contains'
+	| 'not_contains'
+	| 'since days'
+	| 'since_days'
+	| 'until days'
+	| 'until_days'
+	| 'since date'
+	| 'since_date'
+	| 'until date'
+	| 'until_date'
+	| 'between dates'
+	| 'between_dates'
+	| 'year eq'
+	| 'year_eq'
+	| 'not year eq'
+	| 'not_year_eq'
+	| 'month eq'
+	| 'month_eq'
+	| 'not month eq'
+	| 'not_month_eq'
+	| 'day eq'
+	| 'day_eq'
+	| 'not day eq'
+	| 'not_day_eq'
+	| 'length eq'
+	| 'length_eq'
+	| 'length lt'
+	| 'length_lt'
+	| 'length gt'
+	| 'length_gt'
+	| 'length between'
+	| 'length_between'
+	| Array<
+			| 'AND'
+			| 'OR'
+			| 'and'
+			| 'or'
+			| '='
+			| 'eq'
+			| 'equals'
+			| '!='
+			| '<>'
+			| 'ne'
+			| 'neq'
+			| 'not_equals'
+			| '>'
+			| 'gt'
+			| '>='
+			| 'gte'
+			| '<'
+			| 'lt'
+			| '<='
+			| 'lte'
+			| 'like'
+			| 'not like'
+			| 'not_like'
+			| 'in'
+			| 'not in'
+			| 'not_in'
+			| 'is null'
+			| 'is_null'
+			| 'is not null'
+			| 'is_not_null'
+			| 'is set'
+			| 'is_set'
+			| 'is not set'
+			| 'is_not_set'
+			| 'between'
+			| 'starts with'
+			| 'starts_with'
+			| 'not starts with'
+			| 'not_starts_with'
+			| 'ends with'
+			| 'ends_with'
+			| 'not ends with'
+			| 'not_ends_with'
+			| 'contains'
+			| 'not contains'
+			| 'not_contains'
+			| 'since days'
+			| 'since_days'
+			| 'until days'
+			| 'until_days'
+			| 'since date'
+			| 'since_date'
+			| 'until date'
+			| 'until_date'
+			| 'between dates'
+			| 'between_dates'
+			| 'year eq'
+			| 'year_eq'
+			| 'not year eq'
+			| 'not_year_eq'
+			| 'month eq'
+			| 'month_eq'
+			| 'not month eq'
+			| 'not_month_eq'
+			| 'day eq'
+			| 'day_eq'
+			| 'not day eq'
+			| 'not_day_eq'
+			| 'length eq'
+			| 'length_eq'
+			| 'length lt'
+			| 'length_lt'
+			| 'length gt'
+			| 'length_gt'
+			| 'length between'
+			| 'length_between'
+	  >;
+
 export type BrilliantdirectoriesOperationInputs = {
 	'albums.count': {
 		/** Column or columns to filter. Pass an array for multiple clauses. */
@@ -276,9 +432,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -515,9 +673,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -671,9 +831,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -815,9 +977,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1005,9 +1169,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1415,9 +1581,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1445,8 +1613,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		social_link?: number;
 		/** Whether this plan is active and available for signup: 1 active, 0 inactive */
 		sub_active?: number;
-		/** Price charged per lead delivered to members on this plan; null to disable lead pricing */
-		lead_price?: number | null;
+		/** Price charged per lead delivered to members on this plan. */
+		lead_price?: number;
 		/** Maximum number of service area locations; 0 for unlimited */
 		location_limit?: string;
 		/** Whether the phone number is displayed on the profile: 1 yes, 0 no */
@@ -1761,9 +1929,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1895,9 +2065,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2151,9 +2323,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2433,9 +2607,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2647,9 +2823,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 		'property[]'?: string;
@@ -2778,9 +2956,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2856,9 +3036,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2897,161 +3079,7 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_connector?: 'AND' | 'OR' | 'and' | 'or';
 		since_days?: number;
 		/** AND or OR between clauses, or the comparison operator when property_logic is omitted. */
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| '='
-			| 'eq'
-			| 'equals'
-			| '!='
-			| '<>'
-			| 'ne'
-			| 'neq'
-			| 'not_equals'
-			| '>'
-			| 'gt'
-			| '>='
-			| 'gte'
-			| '<'
-			| 'lt'
-			| '<='
-			| 'lte'
-			| 'like'
-			| 'not like'
-			| 'not_like'
-			| 'in'
-			| 'not in'
-			| 'not_in'
-			| 'is null'
-			| 'is_null'
-			| 'is not null'
-			| 'is_not_null'
-			| 'is set'
-			| 'is_set'
-			| 'is not set'
-			| 'is_not_set'
-			| 'between'
-			| 'starts with'
-			| 'starts_with'
-			| 'not starts with'
-			| 'not_starts_with'
-			| 'ends with'
-			| 'ends_with'
-			| 'not ends with'
-			| 'not_ends_with'
-			| 'contains'
-			| 'not contains'
-			| 'not_contains'
-			| 'since days'
-			| 'since_days'
-			| 'until days'
-			| 'until_days'
-			| 'since date'
-			| 'since_date'
-			| 'until date'
-			| 'until_date'
-			| 'between dates'
-			| 'between_dates'
-			| 'year eq'
-			| 'year_eq'
-			| 'not year eq'
-			| 'not_year_eq'
-			| 'month eq'
-			| 'month_eq'
-			| 'not month eq'
-			| 'not_month_eq'
-			| 'day eq'
-			| 'day_eq'
-			| 'not day eq'
-			| 'not_day_eq'
-			| 'length eq'
-			| 'length_eq'
-			| 'length lt'
-			| 'length_lt'
-			| 'length gt'
-			| 'length_gt'
-			| 'length between'
-			| 'length_between'
-			| Array<
-					| 'AND'
-					| 'OR'
-					| 'and'
-					| 'or'
-					| '='
-					| 'eq'
-					| 'equals'
-					| '!='
-					| '<>'
-					| 'ne'
-					| 'neq'
-					| 'not_equals'
-					| '>'
-					| 'gt'
-					| '>='
-					| 'gte'
-					| '<'
-					| 'lt'
-					| '<='
-					| 'lte'
-					| 'like'
-					| 'not like'
-					| 'not_like'
-					| 'in'
-					| 'not in'
-					| 'not_in'
-					| 'is null'
-					| 'is_null'
-					| 'is not null'
-					| 'is_not_null'
-					| 'is set'
-					| 'is_set'
-					| 'is not set'
-					| 'is_not_set'
-					| 'between'
-					| 'starts with'
-					| 'starts_with'
-					| 'not starts with'
-					| 'not_starts_with'
-					| 'ends with'
-					| 'ends_with'
-					| 'not ends with'
-					| 'not_ends_with'
-					| 'contains'
-					| 'not contains'
-					| 'not_contains'
-					| 'since days'
-					| 'since_days'
-					| 'until days'
-					| 'until_days'
-					| 'since date'
-					| 'since_date'
-					| 'until date'
-					| 'until_date'
-					| 'between dates'
-					| 'between_dates'
-					| 'year eq'
-					| 'year_eq'
-					| 'not year eq'
-					| 'not_year_eq'
-					| 'month eq'
-					| 'month_eq'
-					| 'not month eq'
-					| 'not_month_eq'
-					| 'day eq'
-					| 'day_eq'
-					| 'not day eq'
-					| 'not_day_eq'
-					| 'length eq'
-					| 'length_eq'
-					| 'length lt'
-					| 'length_lt'
-					| 'length gt'
-					| 'length_gt'
-					| 'length between'
-					| 'length_between'
-			  >;
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 	};
 	'users.create': {
 		/** User's first name */
@@ -3222,9 +3250,11 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_direction?: string;
+		order_type?: string;
 		/** Random sort seed. */
-		rnd_seed?: number;
+		seed?: number;
+		/** AND or OR for each filter clause, or a legacy comparison operator. */
+		property_operator?: BrilliantdirectoriesPropertyOperator;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 		include_labels?: 0 | 1;

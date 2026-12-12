@@ -71,7 +71,6 @@ function sentValues(id: string, request: BrilliantdirectoriesRequest) {
 			if (!value) return;
 			if (credential) secrets.add(value);
 			else if (
-				value.length >= 3 &&
 				HAS_TEXT.test(value) &&
 				!variants.some(
 					(item) =>
@@ -243,8 +242,7 @@ export function vendorError(
 /** Remove secret fields and signed links before normal parsing or write fallback. */
 export function safeOutput(value: unknown, key: string, depth = 0): unknown {
 	if (depth > 64) return REDACTED;
-	if (typeof value === 'number' && key && String(value).includes(key))
-		return REDACTED;
+	if (typeof value === 'number' && String(value) === key) return REDACTED;
 	if (typeof value === 'string') {
 		let result = value.replace(SECRET_LINK, REDACTED);
 		if (key && result.includes(key)) result = result.replaceAll(key, REDACTED);

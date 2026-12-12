@@ -349,25 +349,24 @@ it('supports form-specific album fields and legacy filter comparisons', async ()
 	).toBe('gt');
 });
 
-it('sends a price-only change and uses the provider clear-field protocol for a null lead price', async () => {
+it('sends a price-only plan update and rejects a null lead price without a documented wire encoding', async () => {
 	const transport = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(response({ status: 'success', message: {} }))
 		.mockResolvedValueOnce(response({ status: 'success', message: {} }));
 	await client.brilliantdirectories.api.memberships.update({
 		subscription_id: 4,
 		monthly_amount: 14.99,
 	});
-	await client.brilliantdirectories.api.memberships.update({
-		subscription_id: 4,
-		lead_price: null,
-	});
+	await expect(
+		endpoint('memberships.update')(
+			{ key: JSON.stringify({ key, origin }) } as BrilliantdirectoriesContext,
+			{ subscription_id: 4, lead_price: null },
+		),
+	).rejects.toThrow('Invalid input');
 	expect(String(transport.mock.calls[0]?.[1]?.body)).toBe(
 		'monthly_amount=14.99&subscription_id=4',
 	);
-	const clear = new URLSearchParams(String(transport.mock.calls[1]?.[1]?.body));
-	expect(clear.get('__clear_fields')).toBe('lead_price');
-	expect(clear.get('lead_price')).toBe('');
+	expect(transport).toHaveBeenCalledTimes(1);
 });
 
 it('accepts an email template ID and flattens substitution fields without overriding the recipient', async () => {
@@ -412,7 +411,7 @@ it('omits review credentials and redacts a numeric API key echo', async () => {
 			status: 'success',
 			message: [
 				{
-					review_id: 100,
+					review_id: 792101450,
 					review_token: 'mock-review-token',
 					cookie: 'mock-cookie',
 					echo: 792101,
@@ -424,6 +423,23 @@ it('omits review credentials and redacts a numeric API key echo', async () => {
 		directory.brilliantdirectories.api.reviews.list({}),
 	).resolves.toEqual({
 		status: 'success',
-		message: [{ review_id: 100, echo: '[REDACTED]' }],
+		message: [{ review_id: 792101450, echo: '[REDACTED]' }],
 	});
+});
+
+it('sends documented sort, seed and OR-clause fields on lists', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ status: 'success', message: [] }));
+	await client.brilliantdirectories.api.users.list({
+		property: ['state_code', 'state_code'],
+		property_value: ['CA', 'TX'],
+		property_operator: ['OR', 'OR'],
+		order_type: 'RAND',
+		seed: 42,
+	});
+	const { searchParams } = new URL(String(transport.mock.calls[0]?.[0]));
+	expect(searchParams.getAll('property_operator[]')).toEqual(['OR', 'OR']);
+	expect(searchParams.get('order_type')).toBe('RAND');
+	expect(searchParams.get('seed')).toBe('42');
 });
