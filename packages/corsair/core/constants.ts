@@ -340,6 +340,7 @@ export const BaseProviders = [
 	'datarobot',
 	'datascope',
 	'dattormm',
+	'dayforce',
 	'daytona',
 	'dbtcloud',
 	'deel',
@@ -1703,6 +1704,7 @@ export const ProviderDisplayNames = {
 	datarobot: 'DataRobot',
 	datascope: 'DataScope',
 	dattormm: 'Datto RMM',
+	dayforce: 'Dayforce',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
 	deel: 'Deel',
@@ -3073,6 +3075,7 @@ export type AllProviders =
 	| 'datarobot'
 	| 'datascope'
 	| 'dattormm'
+	| 'dayforce'
 	| 'daytona'
 	| 'dbtcloud'
 	| 'deel'
