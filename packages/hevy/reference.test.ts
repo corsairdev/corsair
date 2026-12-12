@@ -121,6 +121,22 @@ it('deletes a pinned note and treats the documented empty 204 as success', async
 	);
 });
 
+it('allows reuse of a measurement without sending its server-owned image URL', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(null, { status: 204 }));
+	const measurement = {
+		date: '2024-08-14',
+		weight_kg: 80.5,
+		picture_url: 'https://example.org/measurement.png',
+	};
+	await api().bodyMeasurements.create(measurement);
+	await api().bodyMeasurements.update(measurement);
+	expect(
+		wire.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([{ date: '2024-08-14', weight_kg: 80.5 }, { weight_kg: 80.5 }]);
+});
+
 it('does not retry the empty vendor 429 from a fixed rate-limit window', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -165,6 +181,17 @@ function hevyError(body: unknown, requestBody?: unknown) {
 		'HTTP 400',
 	);
 }
+
+it('removes provider error fields keyed by the API key without colliding with diagnostics', () => {
+	const original = hevyError({
+		error: 'Invalid key.',
+		context: { [`echo_${KEY}`]: true, stable: 'retained' },
+	});
+	expect(withoutRequestData(original, KEY).body).toEqual({
+		error: 'Invalid key.',
+		context: { stable: 'retained' },
+	});
+});
 
 it('preserves error text when sent normal and secret fields are empty', () => {
 	expect(

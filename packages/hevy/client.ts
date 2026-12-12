@@ -634,10 +634,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	}
 	if (typeof value === 'object' && value !== null) {
 		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				scrubSent(child, sent, depth + 1),
-			]),
+			Object.entries(value)
+				.filter(([field]) => scrubSent(field, sent, depth + 1) === field)
+				.map(([field, child]) => [field, scrubSent(child, sent, depth + 1)]),
 		);
 	}
 	return value;

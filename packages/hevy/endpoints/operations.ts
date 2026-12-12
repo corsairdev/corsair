@@ -165,7 +165,18 @@ export function createHevyOperation<Id extends HevyOperationId>(
 ): HevyOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = hevyOperationFor(id);
-		const parsedInput = getHevyInputSchema(id).safeParse(input ?? {});
+		const suppliedInput = input ?? {};
+		let callerInput: unknown = suppliedInput;
+		if (
+			operation.serverSetFields &&
+			typeof suppliedInput === 'object' &&
+			!Array.isArray(suppliedInput)
+		) {
+			const body: Record<string, unknown> = { ...suppliedInput };
+			for (const name of operation.serverSetFields) delete body[name];
+			callerInput = body;
+		}
+		const parsedInput = getHevyInputSchema(id).safeParse(callerInput);
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
 			throw new Error(
@@ -222,8 +233,6 @@ export function createHevyOperation<Id extends HevyOperationId>(
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
