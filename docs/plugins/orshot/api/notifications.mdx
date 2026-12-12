@@ -1,0 +1,221 @@
+---
+title: "Orshot API: Notifications"
+sidebarTitle: "Notifications"
+description: "Orshot API reference for Notifications: 3 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`notifications.archive`
+
+Archives the signed-in person's notifications by id so they leave the inbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.notifications.archive({
+	body: {
+		ids: [29],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated?: number | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notifications.list`
+
+Lists the signed-in person's in-app notifications, newest first, across the workspaces this connection can reach.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.notifications.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unread` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notifications?: {
+    id?: number | null,
+    event?: {
+      id?: number | null,
+      kind?: string | null,
+      label?: string | null,
+      actor?: {
+        id?: any | null,
+        name?: any | null,
+        role?: any | null
+      } | null,
+      via?: string | null,
+      source?: string | null,
+      client?: any | null,
+      subject?: {
+        type?: any | null,
+        id?: any | null
+      } | null,
+      flowId?: number | null,
+      itemId?: number | null,
+      payload?: {
+        template?: any | null,
+        commentId?: any | null,
+        parentId?: any | null,
+        excerpt?: any | null,
+        mentioned?: any | null,
+        flow?: any | null,
+        from?: any | null,
+        to?: any | null,
+        reason?: any | null,
+        revision?: any | null,
+        round?: any | null,
+        bulkId?: any | null
+      } | null,
+      createdAt?: string | null
+    } | null,
+    readAt?: any | null,
+    archivedAt?: any | null,
+    createdAt?: string | null
+  }[] | null,
+  unreadCount?: number | null,
+  nextCursor?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## read
+
+`notifications.read`
+
+Marks notifications read by id, or all of them with all: true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.notifications.read({
+	body: {
+		ids: [29],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: number[],
+  all?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated?: number | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

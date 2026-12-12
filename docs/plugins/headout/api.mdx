@@ -1,0 +1,380 @@
+---
+title: "Headout API reference"
+sidebarTitle: "API"
+description: "API reference for the Headout plugin in Corsair: every `headout.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Categories
+
+### list
+
+`categories.list`
+
+List categories for a city
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.categories.list({ city_code: 'NEW_YORK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `city_code` | `string` | Yes | — |
+| `language_code` | `string` | No | — |
+
+Lists category ids and names for one city.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Cities
+
+### list
+
+`cities.list`
+
+List cities
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.cities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+
+Lists city codes and names. Images are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cities full type">
+
+```text
+{
+  code?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Collections
+
+### list
+
+`collections.list`
+
+List collections for a city
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.collections.list({ city_code: 'NEW_YORK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `city_code` | `string` | Yes | — |
+| `language_code` | `string` | No | — |
+
+Lists collection ids and names for one city.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Inventory
+
+### list
+
+`inventory.list`
+
+List inventory slots for a variant
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.inventory.list({ variant_id: '2671', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant_id` | `string` | Yes | — |
+| `currency_code` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+Lists slot id, start time, and remaining count. Prices are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slots` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="slots full type">
+
+```text
+{
+  id?: string,
+  start_date_time?: string,
+  remaining?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### byCategory
+
+`products.byCategory`
+
+List products in a category
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.products.byCategory({ category_id: '3956', language: 'EN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+| `language` | `string` | No | — |
+| `currency_code` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+Lists product ids and names in one category.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`products.get`
+
+Read one product by id
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.products.get({ product_id: '18969' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `language_code` | `string` | No | — |
+| `currency_code` | `string` | No | — |
+
+Reads one product id and name. Prices are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`products.list`
+
+List products for a city
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.products.list({ city_code: 'NEW_YORK', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `city_code` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `language_code` | `string` | No | — |
+| `currency_code` | `string` | No | — |
+
+Lists product ids and names for one city. Prices are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subcategories
+
+### list
+
+`subcategories.list`
+
+List subcategories for a city
+
+**Risk:** `read`
+
+```ts
+await corsair.headout.api.subcategories.list({ city_code: 'NEW_YORK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `city_code` | `string` | Yes | — |
+| `language_code` | `string` | No | — |
+
+Lists subcategory ids and names for one city.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

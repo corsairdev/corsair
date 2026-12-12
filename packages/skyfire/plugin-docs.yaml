@@ -1,0 +1,33 @@
+displayName: Skyfire
+category: finance
+description: Skyfire API v1 integration covering KYA/PAY tokens, Directory discovery, Seller Services, Agent balance and source IP allowlists, Organization Users, Organization Agents, Agent API Keys, and Agent Groups.
+domain: skyfire.xyz
+recommendedAuth: api_key
+overviewNote: |
+  Authenticates every request with the `skyfire-api-key` header (never Bearer). Skyfire uses role-scoped keys across the same header: Buyer agent keys (`tokens.create`, `tokens.introspect`, `tokens.getCharges`, `agent.*`, `directory.*`), Seller agent keys (`tokens.charge`, `tokens.introspect`, `tokens.getCharges`, `sellerServices.*`, `agent.*`), and Organization Administrator user keys (`organizationUsers.*`, `organizationAgents.*`, `agentApiKeys.*`, `agentGroups.*`).
+
+  Pass `sandbox: true` in `skyfire({ key, sandbox: true })` to target `https://api-sandbox.skyfire.xyz` instead of `https://api.skyfire.xyz`. Keys are environment-specific and cannot be used across environments.
+
+  Skyfire exposes no webhook events (`webhooks: {}`).
+examples:
+  read:
+    path: directory.searchServicesByTags
+    title: Search approved directory services by tag
+    args:
+      commaDelimitedTags: weather,api
+  write:
+    path: tokens.create
+    title: Create a kya-pay token for an onboarded seller service
+    args:
+      type: kya-pay
+      sellerServiceId: 350d433d-6ed4-4482-bcfc-14b7da807f9b
+      tokenAmount: '0.01'
+      buyerTag: research-agent-1
+apiNotes:
+  tokens.create: "Provide exactly one of `sellerServiceId` (onboarded seller) or `sellerDomainOrUrl` (external seller, requires an Organization Buyer key). `tokenAmount` is required for `pay` and `kya-pay` and must be omitted for `kya`. `identityPermissions` is rejected on `pay` tokens."
+  tokens.charge: "Irreversible payment capture against a buyer-issued `pay` or `kya-pay` JWT. `chargeAmount` is required unless the seller service uses `PAY_PER_USE`."
+  tokens.introspect: "Always returns HTTP 200 even for invalid tokens; inspect `isValid` and `validationError` in the response."
+  agent.setSourceIps: "Replaces the agent's source IP allowlist (`PUT /api/v1/agents/source-ips` sends a JSON array body and returns HTTP 204)."
+  organizationUsers.list: "Supports cursor pagination (`pageSize` 1-1000, `pageCursor`) and `filter` (JSON object or JSON-encoded string)."
+  organizationUsers.createSessionToken: "Returns the 5-minute session token as a bare JSON string rather than an object."
+  agentGroups.unenrollUser: "Permanently deactivates the user's group instance agent and removes all enrolled cards; re-enrolling mints a new instance."

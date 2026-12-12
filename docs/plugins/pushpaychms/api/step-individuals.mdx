@@ -1,0 +1,628 @@
+---
+title: "Pushpay ChMS API: Step Individuals"
+sidebarTitle: "Step Individuals"
+description: "Pushpay ChMS API reference for Step Individuals: 5 `pushpaychms.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pushpay ChMS API reference](/plugins/pushpaychms/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`stepIndividuals.complete`
+
+Mark the person done and run the step’s actions, which can send mail or change group, event, workflow or profile records. Supply completed_date in church local time as YYYY-MM-DD HH:MM:SS. Requires write:step_individuals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.stepIndividuals.complete({ completed_date: '2026-09-14 11:00:00', step_individual_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `step_individual_id` | `number` | Yes | The step individual ID |
+| `actions` | `object[]` | No | Runtime choices submitted for actions while completing this individual |
+| `completed_date` | `string` | Yes | Completion time in church local time, formatted YYYY-MM-DD HH:MM:SS. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  action_id: number,
+  filter_ids?: number[] | null,
+  runtime_params?: {
+    selected?: boolean,
+    value?: number | string | boolean | number,
+    auxiliary_value?: number | string | boolean | number,
+    send_as_id?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator_id` | `number \| null \| null` | No | — |
+| `modifier_id` | `number \| null \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `date_modified` | `string \| null \| null` | No | — |
+| `date_completed` | `string \| null \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+| `step` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  email_primary?: string | null | null,
+  campus_id?: number | null,
+  phones?: {
+    number?: string | null,
+    type?: string | null
+  }[] | null,
+  mailing_address?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null
+  } | null | null,
+  family_id?: number | null | null,
+  preferred_phone_type?: string | null | null,
+  images?: {
+    thumbnail?: string | null,
+    medium?: string | null,
+    large?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="step full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  archived?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  date_time_stamp?: string | null,
+  activity_type?: string | null,
+  change?: {
+    from?: string | null | number | null | null,
+    to?: string | number | null
+  } | null | null,
+  entity?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null | null,
+  actor?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  source?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null | null
+  } | null | null,
+  result?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`stepIndividuals.delete`
+
+Delete a step individual. Requires delete:step_individuals.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pushpaychms.api.stepIndividuals.delete({ step_individual_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `step_individual_id` | `number` | Yes | The step individual ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`stepIndividuals.get`
+
+Get a step individual by ID. Requires read:step_individuals.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.stepIndividuals.get({ step_individual_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `step_individual_id` | `number` | Yes | The step individual ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator_id` | `number \| null \| null` | No | — |
+| `modifier_id` | `number \| null \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `date_modified` | `string \| null \| null` | No | — |
+| `date_completed` | `string \| null \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+| `step` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  email_primary?: string | null | null,
+  campus_id?: number | null,
+  phones?: {
+    number?: string | null,
+    type?: string | null
+  }[] | null,
+  mailing_address?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null
+  } | null | null,
+  family_id?: number | null | null,
+  preferred_phone_type?: string | null | null,
+  images?: {
+    thumbnail?: string | null,
+    medium?: string | null,
+    large?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="step full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  archived?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  date_time_stamp?: string | null,
+  activity_type?: string | null,
+  change?: {
+    from?: string | null | number | null | null,
+    to?: string | number | null
+  } | null | null,
+  entity?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null | null,
+  actor?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  source?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null | null
+  } | null | null,
+  result?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stepIndividuals.list`
+
+List all step individuals across all steps. Use page and per_page to continue and read the pagination object in the result. Requires read:step_individuals.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.stepIndividuals.list({ page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter by individual name |
+| `manager_ids` | `number[]` | No | Filter by assigned manager IDs |
+| `manager_individual_ids` | `number[]` | No | Filter by the individual IDs of step guides |
+| `assignment_filter` | `ANY \| ASSIGNED \| UNASSIGNED` | No | Filter by assignment state |
+| `include_inactive` | `boolean` | No | Include inactive individuals in results. Defaults to false. |
+| `overdue_only` | `boolean` | No | Only return overdue individuals. |
+| `card_filters_any` | `boolean` | No | When true, combine statuses, assignment_filter=UNASSIGNED, and overdue_only with OR semantics instead of AND. Used by step detail stat card filters. Defaults to false. |
+| `statuses` | `(NOT_STARTED \| IN_PROCESS \| WAITING \| DONE)[]` | No | Filter by status. Defaults to NOT_STARTED, IN_PROCESS, and WAITING when omitted. |
+| `sort` | `NAME \| STATUS \| DATE_ADDED \| TIME_IN_STEP \| DATE_DUE \| ASSIGNED_TO \| LAST_ACTIVITY \| STEP \| WORKFLOW \| CAMPUS` | No | Field to sort by |
+| `direction` | `ASC \| DESC` | No | Sort direction |
+| `date_added_start` | `string` | No | Start of the date added range (inclusive). Required when date_added_end is provided. |
+| `date_added_end` | `string` | No | End of the date added range (inclusive). Required when date_added_start is provided. |
+| `step_ids` | `number[]` | No | Filter by step IDs |
+| `workflow_ids` | `number[]` | No | Filter by workflow IDs |
+| `individual_ids` | `number[]` | No | Filter by individual IDs |
+| `family_ids` | `number[]` | No | Filter to individuals belonging to these families |
+| `campus_ids` | `number[]` | No | Filter by campus IDs |
+| `step_individuals_ids` | `number[]` | No | Filter by specific step individual IDs |
+| `per_page` | `25 \| 50 \| 75 \| 100` | No | The size of a page |
+| `page` | `number` | No | The page number to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  creator_id?: number | null | null,
+  modifier_id?: number | null | null,
+  date_created?: string | null | null,
+  date_modified?: string | null | null,
+  date_completed?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  individual?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    email_primary?: string | null | null,
+    campus_id?: number | null,
+    phones?: {
+      number?: string | null,
+      type?: string | null
+    }[] | null,
+    mailing_address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      postal_code?: string | null | null
+    } | null | null,
+    family_id?: number | null | null,
+    preferred_phone_type?: string | null | null,
+    images?: {
+      thumbnail?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null
+  } | null,
+  manager?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null
+  } | null | null,
+  step?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  workflow?: {
+    archived?: boolean | null,
+    id?: number | null,
+    name?: string | null,
+    public?: boolean | null
+  } | null,
+  history?: {
+    date_time_stamp?: string | null,
+    activity_type?: string | null,
+    change?: {
+      from?: string | null | number | null | null,
+      to?: string | number | null
+    } | null | null,
+    entity?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    } | null | null,
+    actor?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    } | null,
+    source?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null | null
+    } | null | null,
+    result?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  total?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`stepIndividuals.update`
+
+Update a step individual. Supply completed_date in church local time as YYYY-MM-DD HH:MM:SS. Requires write:step_individuals.
+
+**Risk:** `write`
+
+```ts
+await corsair.pushpaychms.api.stepIndividuals.update({ completed_date: '2026-09-14 11:00:00', step_individual_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `step_individual_id` | `number` | Yes | The step individual ID |
+| `status` | `NOT_STARTED \| IN_PROCESS \| WAITING \| DONE \| null` | No | — |
+| `wf_step_manager_id` | `number \| null` | No | ID of the step manager to assign. Pass null to unassign. |
+| `due_date` | `string \| null` | No | — |
+| `completed_date` | `string \| null` | No | Completion time in church local time, formatted YYYY-MM-DD HH:MM:SS. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator_id` | `number \| null \| null` | No | — |
+| `modifier_id` | `number \| null \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `date_modified` | `string \| null \| null` | No | — |
+| `date_completed` | `string \| null \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+| `step` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  email_primary?: string | null | null,
+  campus_id?: number | null,
+  phones?: {
+    number?: string | null,
+    type?: string | null
+  }[] | null,
+  mailing_address?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null
+  } | null | null,
+  family_id?: number | null | null,
+  preferred_phone_type?: string | null | null,
+  images?: {
+    thumbnail?: string | null,
+    medium?: string | null,
+    large?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="step full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  archived?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  date_time_stamp?: string | null,
+  activity_type?: string | null,
+  change?: {
+    from?: string | null | number | null | null,
+    to?: string | number | null
+  } | null | null,
+  entity?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null | null,
+  actor?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  source?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null | null
+  } | null | null,
+  result?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
