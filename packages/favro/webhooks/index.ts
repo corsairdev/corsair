@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
-import { storedValue } from '../client';
+import { canUseDefaults, storedValue } from '../client';
 import type { FavroContext } from '../index';
 
 const id = z.string().min(1).max(256);
@@ -112,8 +112,7 @@ function handler(
 				};
 			}
 			const event = parsed.data;
-			const local =
-				(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
+			const local = canUseDefaults(ctx) ? ctx.options : undefined;
 			const url =
 				(await storedValue(() => ctx.keys?.get_callback_url?.())) ||
 				local?.callbackUrl;

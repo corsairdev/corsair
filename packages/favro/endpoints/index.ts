@@ -1,6 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import { responseBytes, scrubOutput, send, storedValue } from '../client';
+import {
+	canUseDefaults,
+	responseBytes,
+	scrubOutput,
+	send,
+	storedValue,
+} from '../client';
 import type { FavroContext } from '../index';
 
 const acknowledgement = z.object({
@@ -90,13 +96,14 @@ function operation<
 			throw new Error(
 				`Invalid Favro input for ${id}. ${issueSummary(valid.error)}`,
 			);
+		const [savedEmail, savedOrg] = await Promise.all([
+			storedValue(() => ctx.keys?.get_api_email?.()),
+			storedValue(() => ctx.keys?.get_organization_id?.()),
+		]);
 		const defaults =
-			(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
-		const email =
-			(await storedValue(() => ctx.keys?.get_api_email?.())) || defaults?.email;
-		const organizationId =
-			(await storedValue(() => ctx.keys?.get_organization_id?.())) ||
-			defaults?.organizationId;
+			!savedEmail && !savedOrg && canUseDefaults(ctx) ? ctx.options : undefined;
+		const email = savedEmail || defaults?.email;
+		const organizationId = savedOrg || defaults?.organizationId;
 		const request = wire(valid.data);
 		const response = await send(
 			{ key: ctx.key, email: email ?? '', organizationId },

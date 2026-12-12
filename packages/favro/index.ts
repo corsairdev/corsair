@@ -9,7 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { canUseDefaults, storedValue } from './client';
 import {
 	favroEndpointMeta,
 	favroEndpointSchemas,
@@ -120,18 +120,27 @@ export function favro<const T extends FavroPluginOptions>(
 				const saved = await storedValue(() => ctx.keys?.get_hook_secret?.());
 				return (
 					saved ||
-					((ctx.tenantId ?? 'default') === 'default'
-						? options.webhookSecret
-						: undefined) ||
+					(canUseDefaults(ctx) ? options.webhookSecret : undefined) ||
 					''
 				);
 			}
-			const stored = await storedValue(() => ctx.keys?.get_api_key?.());
-			const key =
-				stored ||
-				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
-			if (!key) throw new AuthMissingError('favro', 'api_key');
-			return key;
+			const [key, email, organizationId] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_api_email?.()),
+				storedValue(() => ctx.keys?.get_organization_id?.()),
+			]);
+			if (key && email) return key;
+			// Do not combine a partial stored connection with another login.
+			if (
+				!key &&
+				!email &&
+				!organizationId &&
+				canUseDefaults(ctx) &&
+				options.key &&
+				options.email
+			)
+				return options.key;
+			throw new AuthMissingError('favro', 'api_key');
 		},
 	};
 }

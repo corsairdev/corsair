@@ -1,4 +1,5 @@
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { scrubErrorText, scrubOutput } from './client';
 import { favro, favroEndpointSchemas } from './index';
 
@@ -105,6 +106,82 @@ describe('Favro API', () => {
 		await expect(api.columns.list({})).rejects.toThrow();
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+	it('isolates the sole explicitly selected account from the configured default', async () => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'favro');
+			const provider = favro({
+				key,
+				email,
+				organizationId,
+				webhookSecret: 'mock-secret',
+			});
+			const build = jest.spyOn(provider, 'keyBuilder');
+			const client = createCorsair({
+				plugins: [provider],
+				database: db,
+				multiTenancy: true,
+				multiAccount: true,
+				kek: Buffer.alloc(32, 7).toString('base64'),
+			});
+			const selected = client.withTenant('default', {
+				accounts: { favro: 'favro-account' },
+				connectLinks: false,
+			}).favro;
+			await selected.keys.issue_new_dek();
+			const fetcher = jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async () =>
+					Response.json({
+						entities: [],
+						page: 0,
+						pages: 1,
+						limit: 2,
+						requestId: 'test',
+					}),
+				);
+			await expect(selected.api.organizations.list({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			expect(fetcher).not.toHaveBeenCalled();
+			const unscoped = client.withTenant('default', {
+				connectLinks: false,
+			}).favro;
+			const context = build.mock.calls[0]?.[0];
+			if (!context) throw new Error('Expected an account context');
+			await expect(provider.keyBuilder!(context, 'webhook')).resolves.toBe('');
+			if (Object.hasOwn(context, 'hasExplicitAccount')) {
+				await unscoped.api.organizations.list({});
+				expect(
+					new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
+				).toBe(authorization);
+				fetcher.mockClear();
+			} else {
+				await expect(
+					unscoped.api.organizations.list({}),
+				).rejects.toBeInstanceOf(AuthMissingError);
+			}
+			await selected.keys.set_api_key('saved-key');
+			await expect(selected.api.organizations.list({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			await selected.keys.set_api_email('saved@example.com');
+			await expect(selected.api.cards.list({})).rejects.toThrow(
+				'organization ID',
+			);
+			expect(fetcher).not.toHaveBeenCalled();
+			await selected.keys.set_organization_id('saved-org');
+			await selected.api.cards.list({});
+			const sent = new Headers(fetcher.mock.lastCall?.[1]?.headers);
+			expect(sent.get('Authorization')).toBe(
+				'Basic ' +
+					Buffer.from('saved@example.com:saved-key').toString('base64'),
+			);
+			expect(sent.get('organizationId')).toBe('saved-org');
+		} finally {
+			cleanup();
+		}
+	});
 	it('uses stored account values and isolates named tenants', async () => {
 		const build = plugin.keyBuilder;
 		const list = plugin.endpoints?.cards.list;
@@ -113,16 +190,22 @@ describe('Favro API', () => {
 		type Context = Parameters<typeof list>[0];
 		const account = {
 			tenantId: 'default',
-			keys: { get_api_key: async () => '' },
+			hasExplicitAccount: false,
+			keys: { get_api_key: async () => '', get_api_email: async () => '' },
 		};
 		await expect(
 			build(account as unknown as BuildContext, 'endpoint'),
 		).resolves.toBe(key);
 		account.keys.get_api_key = async () => 'stored';
+		account.keys.get_api_email = async () => 'saved@example.com';
 		await expect(
 			build(account as unknown as BuildContext, 'endpoint'),
 		).resolves.toBe('stored');
 		account.keys.get_api_key = async () => '';
+		await expect(
+			build(account as unknown as BuildContext, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		account.keys.get_api_email = async () => '';
 		await expect(
 			build(
 				{ ...account, tenantId: 'named' } as unknown as BuildContext,
@@ -130,6 +213,7 @@ describe('Favro API', () => {
 			),
 		).rejects.toThrow();
 		const ctx = {
+			hasExplicitAccount: false,
 			tenantId: 'default',
 			key,
 			options: { key, email, organizationId },
