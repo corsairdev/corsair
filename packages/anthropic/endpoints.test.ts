@@ -1,6 +1,8 @@
 import type { KeyBuilderContext } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
+import { scrubErrorText, scrubOutput } from './client';
 import { anthropicEndpoints } from './endpoints';
+import { createMessage } from './endpoints/schemas';
 import type {
 	AnthropicContext,
 	AnthropicPluginOptions,
@@ -542,5 +544,137 @@ describe('Claude API requests', () => {
 		expect(
 			anthropicEndpointSchemas['files.get'].output.safeParse(file).success,
 		).toBe(true);
+	});
+});
+
+describe('Claude 2026-10-21 compatibility', () => {
+	it('replays cited text and custom tool-use arguments through a follow-up request', async () => {
+		const text = {
+			type: 'text',
+			text: 'Checking this.',
+			citations: [
+				{
+					type: 'char_location',
+					cited_text: 'Example',
+					document_index: 0,
+					document_title: 'Sample',
+					start_char_index: 0,
+					end_char_index: 7,
+				},
+			],
+		};
+		const toolUse = {
+			type: 'tool_use',
+			id: 'toolu_test',
+			name: 'record_sample',
+			input: {
+				signature: 'fixture-signature',
+				nested: { results_url: 'https://example.com' },
+				credentialEcho: key,
+			},
+			caller: { type: 'direct' },
+			toolset_name: null,
+		};
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					...message,
+					content: [text, toolUse],
+					stop_reason: 'tool_use',
+				}),
+			)
+			.mockResolvedValueOnce(Response.json(message));
+		const api = setup();
+		const first = await api.messages.create({ ...request, max_tokens: 256 });
+		if (!('content' in first))
+			throw new Error('Expected Claude to return message content');
+		const args = createMessage.parse({
+			...request,
+			max_tokens: 256,
+			messages: [
+				...request.messages,
+				{ role: 'assistant', content: first.content },
+				{
+					role: 'user',
+					content: [
+						{ type: 'tool_result', tool_use_id: toolUse.id, content: 'Saved.' },
+					],
+				},
+			],
+		});
+		await api.messages.create(args);
+		const { options } = checkWire(mock, 1, 'POST', '/v1/messages');
+		expect(JSON.parse(String(options?.body)).messages[1].content).toEqual([
+			text,
+			{ ...toolUse, input: { ...toolUse.input, credentialEcho: '[REDACTED]' } },
+		]);
+	});
+
+	it('accepts zero tokens to warm the cache and rejects a zero-token batch', async () => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ ...message, content: [] }));
+		await expect(
+			setup().messages.create({ ...request, max_tokens: 0 }),
+		).resolves.toHaveProperty('content', []);
+		expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toHaveProperty(
+			'max_tokens',
+			0,
+		);
+		await expect(
+			setup().batches.create({
+				requests: [
+					{ custom_id: 'test', params: { ...request, max_tokens: 0 } },
+				],
+			}),
+		).rejects.toThrow('Invalid Claude input');
+	});
+
+	it('surfaces an exhausted spend cap without a retry', async () => {
+		const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						type: 'rate_limit_error',
+						message: 'Spend cap reached',
+						details: { error_code: 'enforced_spend_limit_reached' },
+					},
+				},
+				{ status: 429 },
+			),
+		);
+		await expect(
+			setup().messages.create({ ...request, max_tokens: 256 }),
+		).rejects.toThrow('enforced_spend_limit_reached');
+		expect(mock).toHaveBeenCalledTimes(1);
+	});
+
+	it('returns a file beyond the shared inline default when called without a sink', async () => {
+		const bytes = new Uint8Array(800_000).fill(42);
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } }),
+			);
+		await expect(
+			setup().files.download({ id: fileId }),
+		).resolves.toHaveProperty(
+			'contentBase64',
+			Buffer.from(bytes).toString('base64'),
+		);
+	});
+});
+
+it('redacts numeric and punctuation credentials without masking unrelated numeric IDs', () => {
+	expect(
+		scrubErrorText('Rejected [!@!] and 117314.', [
+			{ value: '!@!', secret: true },
+			{ value: '117314', secret: true },
+		]),
+	).toBe('Rejected [[REDACTED]] and [REDACTED].');
+	expect(scrubOutput({ echoed: 117314, id: 117315 }, '117314')).toEqual({
+		echoed: '[REDACTED]',
+		id: 117315,
 	});
 });

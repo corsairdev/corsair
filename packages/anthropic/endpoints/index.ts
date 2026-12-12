@@ -6,7 +6,13 @@ import {
 	toFileOutput,
 } from 'corsair/http';
 import { z } from 'zod';
-import { responseBytes, scrubOutput, send, storedValue } from '../client';
+import {
+	MAX_RESPONSE_BYTES,
+	responseBytes,
+	scrubOutput,
+	send,
+	storedValue,
+} from '../client';
 import type { AnthropicContext } from '../index';
 import * as schema from './schemas';
 
@@ -63,7 +69,9 @@ async function decode(response: Response, mode: Result): Promise<unknown> {
 	const bytes = await responseBytes(response);
 	if (!bytes.byteLength) return undefined;
 	if (mode === 'file')
-		return toFileOutput(bytes, response.headers.get('Content-Type'));
+		return toFileOutput(bytes, response.headers.get('Content-Type'), {
+			maxBytes: MAX_RESPONSE_BYTES,
+		});
 	const text = Buffer.from(bytes).toString('utf8');
 	if (!text.trim()) return undefined;
 	if (mode === 'jsonl')

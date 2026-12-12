@@ -13,6 +13,7 @@ const cacheControl = z.strictObject({
 const text = z.strictObject({
 	type: z.literal('text'),
 	text: z.string(),
+	citations: z.array(z.json()).nullish(),
 	cache_control: cacheControl.nullish(),
 });
 const fileSource = z.strictObject({ type: z.literal('file'), file_id: id });
@@ -69,6 +70,8 @@ const content = z.discriminatedUnion('type', [
 		id,
 		name: toolName,
 		input: jsonObject,
+		caller: z.json().optional(),
+		toolset_name: z.string().nullish(),
 		cache_control: cacheControl.nullish(),
 	}),
 	z.strictObject({
@@ -164,7 +167,11 @@ const messageFields = {
 		.optional(),
 	stream: z.literal(false).optional(),
 };
-export const createMessage = z.strictObject({ ...messageFields, ...profile });
+export const createMessage = z.strictObject({
+	...messageFields,
+	...profile,
+	max_tokens: z.int().nonnegative(),
+});
 export const countTokens = z.strictObject({ ...prompt, ...profile });
 export const createBatch = z.strictObject({
 	requests: z

@@ -4,7 +4,8 @@ import { ApiError } from 'corsair/http';
 export const API_ORIGIN = 'https://api.anthropic.com';
 const API_VERSION = '2026-10-21';
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
-const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
 	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|password|secret|credentials?|signature)$/i;
@@ -59,6 +60,10 @@ function echoValues(
 	field = '',
 	secret = false,
 ): void {
+	if (typeof value === 'number' && secret) {
+		result.push({ value: String(value), secret: true });
+		return;
+	}
 	if (typeof value === 'string') {
 		if (
 			secret
@@ -79,6 +84,7 @@ function echoValues(
 }
 
 export function scrubErrorText(text: string, values: readonly Echo[]): string {
+	if (text.length > MAX_ERROR_TEXT) return REDACTED;
 	const marks = new Uint8Array(text.length);
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
@@ -127,7 +133,9 @@ export function scrubOutput(
 	key: string,
 	unverified = false,
 	depth = 0,
+	preserveToolFields = false,
 ): unknown {
+	if (typeof value === 'number' && String(value) === key) return REDACTED;
 	if (typeof value === 'string') {
 		const redacted =
 			value === key || key.length >= 6
@@ -136,25 +144,38 @@ export function scrubOutput(
 		const clean = redacted
 			.replace(CLAUDE_KEY, REDACTED)
 			.replace(SIGNED_PARAM, `$1${REDACTED}`);
-		return unverified ? clean.replace(PRIVATE_TEXT, REDACTED) : clean;
+		if (!unverified) return clean;
+		return clean.length > MAX_ERROR_TEXT
+			? REDACTED
+			: clean.replace(PRIVATE_TEXT, REDACTED);
 	}
 	if (depth > 48) return REDACTED;
 	if (Array.isArray(value))
-		return value.map((entry) => scrubOutput(entry, key, unverified, depth + 1));
+		return value.map((entry) =>
+			scrubOutput(entry, key, unverified, depth + 1, preserveToolFields),
+		);
 	if (!value || typeof value !== 'object') return value;
+	const toolUse = !unverified && 'type' in value && value.type === 'tool_use';
 	const thinkingBlock =
 		'type' in value && value.type === 'thinking' && !unverified;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(
 				([name]) =>
-					(!SECRET_FIELD.test(name) ||
+					preserveToolFields ||
+					((!SECRET_FIELD.test(name) ||
 						(thinkingBlock && name === 'signature')) &&
-					name !== 'results_url',
+						name !== 'results_url'),
 			)
 			.map(([name, entry]) => [
 				name,
-				scrubOutput(entry, key, unverified, depth + 1),
+				scrubOutput(
+					entry,
+					key,
+					unverified,
+					depth + 1,
+					preserveToolFields || (toolUse && name === 'input'),
+				),
 			]),
 	);
 }
@@ -250,16 +271,22 @@ export async function send(
 			);
 		});
 		if (response.ok) return response;
+		const raw = await responseBytes(response)
+			.then((bytes) => Buffer.from(bytes).toString('utf8'))
+			.catch(() => '');
+		const outer = errorFields(parseJson(raw));
+		const error = errorFields(outer.error);
+		const details = errorFields(error.details);
 		const retry = retryAfter(response);
 		const wait = retry ?? 1000 * 2 ** attempt;
 		if (
 			attempt < 3 &&
+			details.error_code !== 'enforced_spend_limit_reached' &&
 			(response.status === 429 ||
 				(response.status === 529 && args.retrySafe)) &&
 			totalWait + wait <= MAX_RATE_LIMIT_WAIT_MS
 		) {
 			totalWait += wait;
-			await response.body?.cancel().catch(() => undefined);
 			await new Promise((resolve) => setTimeout(resolve, wait));
 			continue;
 		}
@@ -272,16 +299,10 @@ export async function send(
 			.split('/')
 			.filter((part) => /[-_]/.test(part)))
 			echoValues(segment, echoed);
-		const raw = await responseBytes(response)
-			.then((bytes) => Buffer.from(bytes).toString('utf8'))
-			.catch(() => '');
-		const outer = errorFields(parseJson(raw));
-		const error = errorFields(outer.error);
 		const code =
 			typeof error.type === 'string'
 				? scrubErrorText(error.type, echoed)
 				: undefined;
-		const details = errorFields(error.details);
 		const detailCode =
 			typeof details.error_code === 'string'
 				? scrubErrorText(details.error_code, echoed)
