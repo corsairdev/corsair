@@ -164,3 +164,15 @@ it('redacts an echoed API key, body input and properties without retrying a bill
 	expect(JSON.stringify(error)).not.toMatch(/workspace-only|mock-leewou-key/);
 	expect(wire).toHaveBeenCalledTimes(1);
 });
+
+it('rejects malformed header characters before constructing Bearer auth', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		api('mock-prefix\nmock-suffix').account.getCredits({}),
+	).rejects.toThrow(
+		'Leewou API key contains characters invalid in an Authorization header',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});

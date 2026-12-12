@@ -144,6 +144,10 @@ export async function makeLeewouRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('leewou', 'api_key');
 	}
+	if (!/^[\x21-\x7e]+$/.test(ctx.key))
+		throw new Error(
+			'Leewou API key contains characters invalid in an Authorization header',
+		);
 	const base = baseUrlOf(ctx);
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
