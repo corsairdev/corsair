@@ -405,6 +405,16 @@ it('distinguishes a masked signal webhook from a cleared setting', async () => {
 	});
 });
 
+it('rejects a malformed signal webhook instead of marking it cleared', async () => {
+	reply(200, {
+		ok: true,
+		webhook_url: { url: 'https://example.org/private-path' },
+	});
+	await expect(
+		getleadsioEndpointsNested.signals.getWebhook(ctx(), {}),
+	).rejects.toThrow(/^GetLeads.io returned an invalid webhook URL setting$/);
+});
+
 it('keeps an opaque follower download URL private and delivers the file on request', async () => {
 	const download = jest.mocked(downloadPublicFile).mockClear();
 	const signed = 'https://files.getleads.io/followers/mock-opaque-download';
@@ -435,6 +445,26 @@ it('keeps an opaque follower download URL private and delivers the file on reque
 	expect(calls[1]?.url).toBe(
 		`https://app.getleads.io/api/v1/followers/orders/${orderId}`,
 	);
+});
+
+it('keeps signed URLs out of follower download errors', async () => {
+	const signed = 'https://files.getleads.io/followers/mock-private-download';
+	const orderId = 'example-order';
+	jest
+		.mocked(downloadPublicFile)
+		.mockRejectedValueOnce(
+			Object.assign(new TypeError('Invalid redirect URL'), { base: signed }),
+		);
+	reply(200, { ok: true, order: { orderId, csvUrl: signed } });
+	const result = getleadsioEndpointsNested.followers.getOrder(ctx(), {
+		orderId,
+		includeCsv: true,
+	});
+	await expect(result).rejects.toThrow(
+		/^GetLeads.io could not download the requested CSV file$/,
+	);
+	await expect(result).rejects.not.toHaveProperty('base');
+	await expect(result).rejects.not.toHaveProperty('cause');
 });
 
 it('reads verification redirects without inheriting credentials on the signed URL', async () => {

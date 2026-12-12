@@ -192,6 +192,9 @@ async function downloadCsv(location: string) {
 	const file = await downloadPublicFile(url.href, {
 		maxBytes: MAX_CSV_BYTES,
 		timeoutMs: 60_000,
+	}).catch(() => {
+		// Downloader errors can retain URL inputs, including a signed URL.
+		throw new Error('GetLeads.io could not download the requested CSV file');
 	});
 	const type = file.contentType.toLowerCase();
 	if (type.includes('html') || type.includes('json')) {

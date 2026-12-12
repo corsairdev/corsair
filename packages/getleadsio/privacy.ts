@@ -21,13 +21,15 @@ export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([field]) => !SECRET_FIELD.test(field))
-			.map(([field, entry]) => [
-				field,
-				WEBHOOK_URL_FIELD.test(field)
-					? typeof entry === 'string' && entry.length > 0
-						? '[REDACTED]'
-						: null
-					: safeOutput(entry, key, depth + 1),
-			]),
+			.map(([field, entry]) => {
+				if (!WEBHOOK_URL_FIELD.test(field)) {
+					return [field, safeOutput(entry, key, depth + 1)];
+				}
+				if (entry === null) return [field, null];
+				if (typeof entry === 'string' && entry.trim()) {
+					return [field, '[REDACTED]'];
+				}
+				throw new Error('GetLeads.io returned an invalid webhook URL setting');
+			}),
 	);
 }
