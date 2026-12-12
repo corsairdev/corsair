@@ -654,6 +654,7 @@ export const BaseProviders = [
 	'ipinfo',
 	'iplocate',
 	'ironclad',
+	'itglue',
 	'jamf',
 	'jibble',
 	'jigsawstack',
@@ -2017,6 +2018,7 @@ export const ProviderDisplayNames = {
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
 	ironclad: 'Ironclad',
+	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
@@ -3387,6 +3389,7 @@ export type AllProviders =
 	| 'ipinfo'
 	| 'iplocate'
 	| 'ironclad'
+	| 'itglue'
 	| 'jamf'
 	| 'jibble'
 	| 'jigsawstack'
