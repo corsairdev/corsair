@@ -49,7 +49,7 @@ export async function requestLinkedPulse(
 	const nested = typeof details?.error === 'object' ? details.error : undefined;
 	const scrub = errorRedactor([key], { linkedin_url: linkedinUrl });
 	const text = (s?: string | null) =>
-		s ? scrub(s.slice(0, 4_096)) : undefined;
+		s ? scrub(s).slice(0, 4_096) : undefined;
 	const code = text(nested?.code ?? details?.code);
 	const message = text(
 		nested?.message ??
