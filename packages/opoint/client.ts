@@ -149,10 +149,11 @@ export async function makeOpointRequest(
 	ctx: OpointCallContext,
 	options: OpointRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
+	const key = ctx.key.trim();
+	if (!key) {
 		throw new AuthMissingError('opoint', 'api_key');
 	}
-	if (!/^[!-~]+$/.test(ctx.key)) {
+	if (!/^[!-~]+$/.test(key)) {
 		throw new Error(
 			'Opoint API key contains characters invalid in an HTTP header',
 		);
@@ -161,7 +162,7 @@ export async function makeOpointRequest(
 		ctx,
 		await tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 	);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -183,7 +184,7 @@ export async function makeOpointRequest(
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, key, base);
 		}
 		throw error;
 	}

@@ -129,7 +129,8 @@ export function opoint<const T extends OpointPluginOptions>(
 			if (source !== 'endpoint') return '';
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
 			const key =
-				stored || (ctx.tenantId === 'default' ? options.key : undefined);
+				stored?.trim() ||
+				(ctx.tenantId === 'default' ? options.key?.trim() : undefined);
 			if (!key) throw new AuthMissingError('opoint', 'api_key');
 			return key;
 		},
