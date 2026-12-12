@@ -59,4 +59,18 @@ describe('Matterport callbacks', () => {
 			).resolves.toMatchObject({ success: false, statusCode: 401 });
 		}
 	});
+	it('accepts trusted Hub deliveries and still enforces a configured registration', async () => {
+		const request = { headers: {}, payload: event, hubVerified: true };
+		const missingCredentials = { ...ctx, key: '' };
+		const handler = matterportWebhooks.models.processed.handler;
+		await expect(handler(missingCredentials, request)).resolves.toMatchObject({
+			success: true,
+		});
+		await expect(
+			handler(missingCredentials, {
+				...request,
+				payload: { ...event, webhookId: 'other-hook' },
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	});
 });

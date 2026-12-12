@@ -97,15 +97,19 @@ function handler(
 					? ctx.options.webhookId
 					: undefined);
 			const received = auth(request.headers);
-			const expected = Buffer.from(ctx.key, 'base64');
+			const expected = Buffer.from(ctx.key ?? '', 'base64');
 			const supplied = received ? Buffer.from(received, 'base64') : undefined;
-			if (
-				event.data.webhookId !== webhookId ||
-				!expected.length ||
-				!supplied ||
-				supplied.length !== expected.length ||
-				!timingSafeEqual(supplied, expected)
-			) {
+			const authorized =
+				request.hubVerified === true
+					? !webhookId || webhookId === event.data.webhookId
+					: webhookId === event.data.webhookId &&
+						Boolean(
+							expected.length &&
+								supplied &&
+								supplied.length === expected.length &&
+								timingSafeEqual(supplied, expected),
+						);
+			if (!authorized) {
 				return {
 					success: false,
 					statusCode: 401,

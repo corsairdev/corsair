@@ -11,6 +11,9 @@ const acknowledgement = z.object({
 });
 type Request = Parameters<typeof send>[1];
 type Risk = 'read' | 'write' | 'destructive';
+type EndpointResult<Level extends Risk, Output extends z.ZodType> =
+	| z.output<Output>
+	| (Level extends 'read' ? never : z.output<typeof acknowledgement>);
 
 function actionableIssues(
 	issues: readonly z.core.$ZodIssue[],
@@ -38,7 +41,8 @@ function issueSummary(error: z.ZodError) {
 			// Unknown input keys and keys in caller-defined JSON are arbitrary text.
 			const path = issue.path.filter(
 				(part) =>
-					typeof part === 'number' || /^[a-z_\[\]-]{1,64}$/.test(String(part)),
+					typeof part === 'number' ||
+					/^[A-Za-z_\[\]-]{1,64}$/.test(String(part)),
 			);
 			return `${path.join('.') || 'input'}: ${issue.code === 'unrecognized_keys' ? 'contains unknown fields' : issue.message}`;
 		})
@@ -56,9 +60,13 @@ const envelope = z.object({
 	errors: z.array(z.unknown()).optional(),
 });
 
-function operation<Input extends z.ZodType, Output extends z.ZodType>(
+function operation<
+	Level extends Risk,
+	Input extends z.ZodType,
+	Output extends z.ZodType,
+>(
 	id: string,
-	riskLevel: Risk,
+	riskLevel: Level,
 	description: string,
 	input: Input,
 	documented: Output,
@@ -73,7 +81,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 	const endpoint: CorsairEndpoint<
 		MatterportContext,
 		z.input<Input>,
-		z.output<Output> | z.output<typeof acknowledgement>
+		EndpointResult<Level, Output>
 	> = async (ctx, raw) => {
 		const valid = input.safeParse(raw ?? {});
 		if (!valid.success)
@@ -122,10 +130,10 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 				ok: true,
 				status: response.status,
 				responseVerified: false,
-				...(sanitized === undefined
+				...(sanitized === undefined || id.startsWith('callbacks.')
 					? {}
 					: { response: scrubOutput(sanitized, secrets, true) }),
-			};
+			} as EndpointResult<Level, Output>;
 		throw new Error(
 			`Matterport ${id} response did not match its documented shape`,
 		);
@@ -271,16 +279,20 @@ const eventType = z.enum([
 	'transferred_out',
 	'visibility_changed',
 ]);
+const callbackDestination = z.strictObject({
+	host: z.string().regex(/^[A-Za-z0-9.-]+$/),
+	path: text.optional(),
+	port: z.int().min(1).max(65535).optional(),
+	credKey: z.string().regex(/^[^:\r\n]+$/),
+	credSecret: text,
+});
 const callbackInput = z.strictObject({
 	eventTypes: z.array(eventType).min(1),
 	customKey: z.string().max(64).optional(),
-	callback: z.strictObject({
-		host: z.string().regex(/^[A-Za-z0-9.-]+$/),
-		path: text.optional(),
-		port: z.int().min(1).max(65535).optional(),
-		credKey: z.string().regex(/^[^:\r\n]+$/),
-		credSecret: text,
-	}),
+	callback: callbackDestination,
+});
+const callbackPatch = callbackInput.partial().extend({
+	callback: callbackDestination.partial().optional(),
 });
 
 const operations = {
@@ -545,10 +557,10 @@ const operations = {
 	'folders.listModels': operation(
 		'folders.listModels',
 		'read',
-		'Page through models in the selected folder, optionally including subfolders. This requires Enterprise folder access.',
+		'Page through models in the selected folder, optionally including subfolders. This requires Enterprise folder access. The maximum page size is 100.',
 		z.strictObject({
 			id,
-			pageSize: pageSize.optional(),
+			pageSize: pageSize.max(100).optional(),
 			offset: text.optional(),
 			recursive: z.boolean().optional(),
 		}),
@@ -591,7 +603,7 @@ const operations = {
 	'folders.moveItems': operation(
 		'folders.moveItems',
 		'destructive',
-		'Move existing models or folders into an Enterprise destination folder.',
+		'Move up to 25 models and folders combined into an Enterprise destination folder.',
 		z
 			.strictObject({
 				destinationFolderId: id,
@@ -601,6 +613,11 @@ const operations = {
 			.refine(
 				(value) => !!(value.modelIds || value.folderIds),
 				'Choose at least one model or folder',
+			)
+			.refine(
+				({ modelIds, folderIds }) =>
+					(modelIds?.length ?? 0) + (folderIds?.length ?? 0) <= 25,
+				'Choose at most 25 models and folders combined',
 			),
 		folder,
 		(input) => ({
@@ -662,7 +679,7 @@ const operations = {
 		'callbacks.update',
 		'destructive',
 		'Replace the event selection or HTTPS Basic credentials for a registered Enterprise callback.',
-		z.strictObject({ id, input: callbackInput.partial() }),
+		z.strictObject({ id, input: callbackPatch }),
 		callback,
 		(input) => ({
 			query:

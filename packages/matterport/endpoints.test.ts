@@ -130,6 +130,41 @@ describe('Matterport GraphQL', () => {
 			response: { id: 'mock-model' },
 		});
 	});
+	it('acknowledges a malformed callback response without returning provider fields', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				data: {
+					addModelEventWebhookCallback: { diagnostic: 'mock-callback-secret' },
+				},
+			}),
+		);
+		await expect(
+			api.callbacks.create({
+				input: {
+					eventTypes: ['processed'],
+					callback: {
+						host: 'example.com',
+						credKey: 'mock-user',
+						credSecret: 'mock-callback-secret',
+					},
+				},
+			}),
+		).resolves.toEqual({ ok: true, status: 200, responseVerified: false });
+	});
+	it('rejects folder requests exceeding the documented limits before fetching', async () => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.folders.listModels({ id: 'test', pageSize: 101 }),
+		).rejects.toThrow('pageSize');
+		await expect(
+			api.folders.moveItems({
+				destinationFolderId: 'test',
+				modelIds: Array.from({ length: 25 }, (_, i) => `model-${i}`),
+				folderIds: ['folder-1'],
+			}),
+		).rejects.toThrow('at most 25');
+		expect(fetcher).not.toHaveBeenCalled();
+	});
 	it('bounds provider text and masks credential strings without changing numeric results', () => {
 		expect(scrubErrorText('A'.repeat(80_000), [])).toBe('[REDACTED]');
 		expect(scrubErrorText('Ordinary GraphQL error', [])).toBe(

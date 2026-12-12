@@ -22,8 +22,8 @@ pnpm add @corsair-dev/matterport
 | `folders.get` | `matterport.api.folders.get` | `read` | Retrieve metadata for an Enterprise folder using its ID. |
 | `folders.getRoot` | `matterport.api.folders.getRoot` | `read` | Retrieve the root folder for an Enterprise organization. |
 | `folders.listChildren` | `matterport.api.folders.listChildren` | `read` | Page through subfolders of the selected folder. This requires Enterprise folder access. |
-| `folders.listModels` | `matterport.api.folders.listModels` | `read` | Page through models in the selected folder, optionally including subfolders. This requires Enterprise folder access. |
-| `folders.moveItems` | `matterport.api.folders.moveItems` | `destructive` | Move existing models or folders into an Enterprise destination folder. |
+| `folders.listModels` | `matterport.api.folders.listModels` | `read` | Page through models in the selected folder, optionally including subfolders. This requires Enterprise folder access. The maximum page size is 100. |
+| `folders.moveItems` | `matterport.api.folders.moveItems` | `destructive` | Move up to 25 models and folders combined into an Enterprise destination folder. |
 | `folders.update` | `matterport.api.folders.update` | `destructive` | Rename an Enterprise folder. |
 | `models.get` | `matterport.api.models.get` | `read` | Retrieve model metadata by its ID, internal ID or MLS ID. |
 | `models.getProcessing` | `matterport.api.models.getProcessing` | `read` | Read the current processing state and completion time for a model. |
