@@ -1,13 +1,16 @@
 const SECRET_FIELD =
 	/^(?:password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?secret|signing[-_]?secret|cookie|cookies|signature|export[_-]?url|download[_-]?url|webhook[_-]?url)$/i;
-const SECRET_LINK =
-	/https?:\/\/[^\s"'<>]*(?:hooks\.slack\.com\/services\/|[?&](?:x-goog-signature|x-amz-signature|token|access_key|signature)=)[^\s"'<>]*/gi;
+const URL_RUN = /https?:\/\/[^\s"'<>]+/gi;
+const SECRET_LINK_MARKER =
+	/(?:^https?:\/\/hooks\.slack\.com\/services\/|[?&](?:x-goog-signature|x-amz-signature|token|access_key|signature)=)/i;
 
 /** Mask credential fields and links without comparing parsed numeric data to the API key. */
 export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 	if (depth > 64) return '[REDACTED]';
 	if (typeof value === 'string') {
-		const result = value.replace(SECRET_LINK, '[REDACTED]');
+		const result = value.replace(URL_RUN, (url) =>
+			SECRET_LINK_MARKER.test(url) ? '[REDACTED]' : url,
+		);
 		if (!key || (key.length < 6 && result !== key)) return result;
 		return result.replaceAll(key, '[REDACTED]');
 	}

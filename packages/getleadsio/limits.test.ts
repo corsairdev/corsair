@@ -4,6 +4,7 @@ import {
 	withCappedRateLimitWaits,
 	withoutRequestData,
 } from './client';
+import { safeOutput } from './privacy';
 
 // Rate limits (X59) and contact details in errors (X64), the same in every plugin of this batch.
 const rateLimit = {
@@ -92,4 +93,11 @@ describe('contact details in errors', () => {
 		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 100);
 		expect(clean.status).toBe(400);
 	});
+});
+
+it('scans an 80,000-character adjacent URL run within 100ms', () => {
+	const input = 'https://example.org,'.repeat(4000);
+	const started = performance.now();
+	expect(safeOutput(input)).toBe(input);
+	expect(performance.now() - started).toBeLessThan(100);
 });

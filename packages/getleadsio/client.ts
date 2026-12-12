@@ -161,7 +161,8 @@ export async function makeGetleadsioRequest(
 					'GetLeads.io completed the export without a download URL',
 				);
 			const csv = await downloadCsv(link);
-			return safeOutput({ ...exportRecord, csv }, ctx.key);
+			const metadata = recordOf(safeOutput(exportRecord, ctx.key));
+			return { ...metadata, csv };
 		}
 		return safeOutput(result, ctx.key);
 	} catch (error) {
@@ -224,7 +225,12 @@ async function requestCsv(
 				return response;
 			const body = await response.json().catch(() => undefined);
 			const wait = response.headers.get('Retry-After') ?? '';
-			const retryAfter = /^\d+$/.test(wait) ? Number(wait) * 1000 : undefined;
+			const date = Date.parse(wait);
+			const retryAfter = /^\d+$/.test(wait)
+				? Number(wait) * 1000
+				: Number.isFinite(date)
+					? Math.max(0, date - Date.now())
+					: undefined;
 			throw new ApiError(
 				{ method: request.method, url: request.path, body: request.body },
 				{
@@ -247,15 +253,34 @@ async function requestCsv(
 async function fileFromResponse(response: Response, filename: string) {
 	const contentType = response.headers.get('Content-Type');
 	if (!contentType?.toLowerCase().startsWith('text/csv')) {
+		await response.body?.cancel().catch(() => undefined);
 		throw new Error('GetLeads.io did not return the requested CSV');
 	}
+	const tooLarge = 'GetLeads.io returned a CSV larger than 25 MiB';
 	if (Number(response.headers.get('Content-Length')) > MAX_CSV_BYTES) {
-		throw new Error('GetLeads.io returned a CSV larger than 25 MiB');
+		await response.body?.cancel().catch(() => undefined);
+		throw new Error(tooLarge);
 	}
-	const bytes = new Uint8Array(await response.arrayBuffer());
-	if (bytes.byteLength > MAX_CSV_BYTES) {
-		throw new Error('GetLeads.io returned a CSV larger than 25 MiB');
+	const reader = response.body?.getReader();
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	if (reader) {
+		try {
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				if (value.byteLength > MAX_CSV_BYTES - total) {
+					await reader.cancel().catch(() => undefined);
+					throw new Error(tooLarge);
+				}
+				total += value.byteLength;
+				chunks.push(value);
+			}
+		} finally {
+			reader.releaseLock();
+		}
 	}
+	const bytes = Buffer.concat(chunks, total);
 	return toFileOutput(bytes, contentType, {
 		filename,
 		maxBytes: MAX_CSV_BYTES,
@@ -271,6 +296,7 @@ export async function downloadVerificationCsv(
 	const url = `${GETLEADSIO_API_BASE}/api/v1/email/validate/bulk/${encodeGetleadsioPathValue(jobId)}/download`;
 	const response = await requestCsv(ctx, { method: 'GET', path }, url);
 	if (response.status === 302) {
+		await response.body?.cancel().catch(() => undefined);
 		const location = response.headers.get('Location');
 		if (!location)
 			throw new Error(
@@ -619,7 +645,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/^(?:password|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|idempotency[-_]?key|phone|email|address)$/i;
+	/^(?:password|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|idempotency[-_]?key|phone|email|address|(?:first|last|full)_?name)$/i;
 
 type SentString = { text: string; wholeWord: boolean; credential?: boolean };
 

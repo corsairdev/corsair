@@ -342,7 +342,8 @@ it('starts an export and fetches the signed URL internally when the CSV is reque
 	const download = jest.mocked(downloadPublicFile);
 	const signed =
 		'https://files.getleads.io/exports/contacts.csv?token=mock-signed-url';
-	const csv = 'company_name,company_domain\nHubSpot,hubspot.com\n';
+	const csv =
+		'company_url,company_name\nhttps://example.org/?token=campaign,Example Inc\n';
 	download.mockResolvedValueOnce({
 		url: signed,
 		bytes: Buffer.from(csv),
@@ -518,4 +519,43 @@ it('sends the documented multipart mapping and exposes CSV credit headers', asyn
 		'{"profileUrl":"LinkedIn URL"}',
 	);
 	expect((body as FormData).get('maxRows')).toBe('100');
+});
+
+it('stops reading a CSV stream as soon as it passes the file limit', async () => {
+	let cancelled = false;
+	const chunk = new Uint8Array(1024 * 1024);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(
+			new ReadableStream({
+				pull(controller) {
+					controller.enqueue(chunk);
+				},
+				cancel() {
+					cancelled = true;
+				},
+			}),
+			{ headers: { 'Content-Type': 'text/csv' } },
+		),
+	);
+	await expect(
+		getleadsioEndpointsNested.emailValidation.download(ctx(), {
+			jobId: exportId,
+		}),
+	).rejects.toThrow('larger than 25 MiB');
+	expect(cancelled).toBe(true);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('keeps metering diagnostics and scrubs names that are shorter than three letters', async () => {
+	reply(400, { message: 'No match for Jo Li.' });
+	await expect(
+		getleadsioEndpointsNested.contacts.enrichByName(ctx(), {
+			items: [
+				{ first_name: 'Jo', last_name: 'Li', email_domain: 'example.org' },
+			],
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('No match for [REDACTED] [REDACTED].'),
+	});
 });
