@@ -2,7 +2,10 @@ import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { jinkoEndpointMeta } from './endpoints/catalog';
 import { JinkoManifestSchema, jinkoManifest } from './endpoints/manifest';
-import { getJinkoOutputSchema } from './endpoints/openapi-schema';
+import {
+	getJinkoInputSchema,
+	getJinkoOutputSchema,
+} from './endpoints/openapi-schema';
 import type { JinkoContext, JinkoOperationId } from './index';
 import { createJinkoOperation, jinko } from './index';
 import type { Echo } from './privacy';
@@ -80,7 +83,7 @@ it('scrubs credential echoes and handles blank and punctuation-only values', () 
 	expect(scrubText('Bad input: --..', echoes)).toBe('Bad input: [REDACTED]');
 });
 
-it('uses the stored credential and uses the default option when storage is empty', async () => {
+it('requires a stored credential when account storage is configured', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'jinko', 'default');
@@ -91,9 +94,9 @@ it('uses the stored credential and uses the default option when storage is empty
 		});
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(response({ status: 'ok' }))
 			.mockResolvedValueOnce(response({ status: 'ok' }));
-		await corsair.jinko.api.account.health({});
+		await expect(corsair.jinko.api.account.health({})).rejects.toThrow();
+		expect(fetch).not.toHaveBeenCalled();
 		await corsair.jinko.keys.issue_new_dek();
 		await corsair.jinko.keys.set_api_key('stored-jinko-connection');
 		await corsair.jinko.api.account.health({});
@@ -101,10 +104,21 @@ it('uses the stored credential and uses the default option when storage is empty
 			fetch.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('X-API-Key'),
 			),
-		).toEqual([`${key}`, 'stored-jinko-connection']);
+		).toEqual(['stored-jinko-connection']);
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('uses the option credential in a standalone client', async () => {
+	const corsair = createCorsair({ plugins: [jinko({ key })] });
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ status: 'ok' }));
+	await corsair.jinko.api.account.health({});
+	expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get('X-API-Key')).toBe(
+		key,
+	);
 });
 
 it('masks numeric and punctuation-only credentials while retaining unrelated values', () => {
@@ -198,6 +212,57 @@ it('does not expose payment tokens in checkout diagnostics', async () => {
 	await expect(
 		createJinkoOperation('trips.checkout')(ctx, { trip_id: 'trip_101' }),
 	).rejects.toMatchObject({ status: 402, message: 'Jinko HTTP 402' });
+});
+
+it('returns only documented checkout recovery fields', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				code: 'MISSING_CUSTOMER_DETAILS',
+				missing_fields: ['email', 'passport_country', 'private@example.com'],
+				message: 'Payment detail mock-card-submission-credential',
+			},
+			422,
+		),
+	);
+	await expect(
+		createJinkoOperation('trips.checkout')(ctx, { trip_id: 'trip_101' }),
+	).rejects.toMatchObject({
+		status: 422,
+		body: {
+			code: 'MISSING_CUSTOMER_DETAILS',
+			missing_fields: ['email', 'passport_country'],
+		},
+		message:
+			'Jinko HTTP 422: MISSING_CUSTOMER_DETAILS: Required fields: email, passport_country',
+	});
+});
+
+it.each([
+	'bookings.commitFlightRefund',
+	'bookings.commitHotelCancellation',
+] as const)('%s accepts a refund amount copied from the preview', (id) => {
+	const acknowledged = {
+		value: 20500,
+		currency: 'USD',
+		decimal_places: 2,
+		display: 'USD 205.00',
+	};
+	expect(
+		getJinkoInputSchema(id).parse({ quote_id: 'svq_sample', acknowledged }),
+	).toEqual({
+		quote_id: 'svq_sample',
+		acknowledged,
+	});
+});
+
+it('redacts hotel search coordinates echoed in errors', () => {
+	const echoes: Echo[] = [];
+	collectEcho(48.8566, {}, 'latitude', echoes);
+	collectEcho(-2.3522, {}, 'longitude', echoes);
+	expect(scrubText('Coordinates 48.8566, -2.3522 are invalid', echoes)).toBe(
+		'Coordinates [REDACTED], [REDACTED] are invalid',
+	);
 });
 
 it('returns a safe quote drift recovery amount and handle', async () => {

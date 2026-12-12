@@ -31,7 +31,7 @@ import {
 } from './webhooks';
 export type JinkoPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Jinko API credential for the default tenant. */
+	/** Jinko API credential for standalone clients. Database-backed clients use stored account keys. */
 	key?: string;
 	environment?: 'production' | 'sandbox';
 	webhookAccountId?: string;
@@ -144,13 +144,15 @@ export function jinko<const T extends JinkoPluginOptions>(
 					local?.webhookSecret ??
 					''
 				);
+			// With account storage, the selected account must supply its own credential.
+			const standalone = ctx.keys ? undefined : local;
 			const token = (
-				(await storedKey(() => ctx.keys?.get_api_key())) ?? local?.key
+				(await storedKey(() => ctx.keys?.get_api_key())) ?? standalone?.key
 			)?.trim();
 			if (!token) throw new AuthMissingError('jinko', 'api_key');
 			const environment =
 				(await storedKey(() => ctx.keys?.get_environment())) ??
-				local?.environment ??
+				standalone?.environment ??
 				(token.startsWith('jnk_sandbox_t_') ? 'sandbox' : 'production');
 			if (environment !== 'production' && environment !== 'sandbox')
 				throw new Error('Invalid stored Jinko environment');

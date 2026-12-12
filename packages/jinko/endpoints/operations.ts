@@ -117,7 +117,7 @@ export function createJinkoOperation<Id extends JinkoOperationId>(
 				operation.method,
 				operation.path,
 				response,
-				id === 'trips.checkout' ? undefined : raw,
+				raw,
 				echoes,
 			);
 		const masked = maskOutput(raw, token);

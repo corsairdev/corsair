@@ -3631,6 +3631,7 @@ export type JinkoOperationInputs = {
 			currency: string;
 			/** Scale of the integer value/amount: display = integer / 10 ** decimal_places. Always sent alongside minor-unit amounts. Usually the ISO 4217 digits of the currency (2 for USD/EUR/GBP, 0 for JPY/KRW, 3 for BHD/JOD/KWD) but currency-converted prices can carry a different scale — ALWAYS use the… */
 			decimal_places: number;
+			display?: string;
 		};
 		/** Send `true` to submit a quote whose `support_level` is MANUAL_REQUIRED. The operation is then raised for a Jinko agent and answers `state: attention_required` with `reason: manual_required` — NOTHING is sent to the airline by this call, and the agent settles or fails it. Without the flag such a… */
 		manual_ok?: boolean;
@@ -3655,6 +3656,7 @@ export type JinkoOperationInputs = {
 			currency: string;
 			/** Scale of the integer value/amount: display = integer / 10 ** decimal_places. Always sent alongside minor-unit amounts. Usually the ISO 4217 digits of the currency (2 for USD/EUR/GBP, 0 for JPY/KRW, 3 for BHD/JOD/KWD) but currency-converted prices can carry a different scale — ALWAYS use the… */
 			decimal_places: number;
+			display?: string;
 		};
 	};
 	'bookings.get': {

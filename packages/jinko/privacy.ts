@@ -109,6 +109,7 @@ export function maskOutput(value: unknown, token: string): unknown {
 export type Echo = { text: string; exact: boolean };
 const STRUCTURAL_SUFFIX =
 	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;
+const COORDINATE = /^(?:latitude|longitude|lat|lng)$/i;
 const PERSON_NAME = /^(?:first|last|middle|preferred|priorlast)name$/i;
 
 export function collectEcho(
@@ -118,6 +119,7 @@ export function collectEcho(
 	echoes: Echo[],
 	secret = isCredentialField(name),
 ) {
+	const coordinate = COORDINATE.test(normalized(name));
 	if (typeof schema.$ref === 'string') {
 		schema = asRecord(jinkoDefinitions[schema.$ref]);
 	}
@@ -140,7 +142,7 @@ export function collectEcho(
 		}
 	} else if (
 		typeof value === 'string' ||
-		(typeof value === 'number' && (secret || /id$/i.test(name)))
+		(typeof value === 'number' && (secret || coordinate || /id$/i.test(name)))
 	) {
 		if (
 			!secret &&
@@ -154,6 +156,7 @@ export function collectEcho(
 		if (!text || (!secret && !hasText)) return;
 		if (
 			secret ||
+			coordinate ||
 			text.length >= 3 ||
 			PERSON_NAME.test(normalized(name)) ||
 			/ids?$/i.test(name)

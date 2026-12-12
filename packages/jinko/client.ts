@@ -123,6 +123,36 @@ const recoverySchema = z.object({
 		.optional(),
 });
 
+const checkoutField = z.enum([
+	'email',
+	'title',
+	'terms_accepted',
+	'phone',
+	'passport_number',
+	'passport_expiry',
+	'passport_country',
+	'nationality',
+	'driver_age',
+	'residence_country',
+]);
+
+function checkoutErrorDetails(status: number, body: unknown) {
+	if (status !== 422) return undefined;
+	const root = asRecord(body);
+	const error = { ...root, ...asRecord(root.error) };
+	if (error.code !== 'MISSING_CUSTOMER_DETAILS') return undefined;
+	const fields = Array.isArray(error.missing_fields)
+		? error.missing_fields.flatMap((field) => {
+				const result = checkoutField.safeParse(field);
+				return result.success ? [result.data] : [];
+			})
+		: [];
+	return {
+		code: 'MISSING_CUSTOMER_DETAILS',
+		missing_fields: [...new Set(fields)],
+	};
+}
+
 export function providerError(
 	method: ApiRequestOptions['method'],
 	route: string,
@@ -130,10 +160,24 @@ export function providerError(
 	body: unknown,
 	echoes: readonly Echo[],
 ) {
-	const reasons = diagnostics(body, echoes);
+	const isCheckout = route === '/v1/checkout';
+	const checkout = isCheckout
+		? checkoutErrorDetails(response.status, body)
+		: undefined;
+	const reasons = checkout
+		? [
+				checkout.missing_fields.length
+					? `${checkout.code}: Required fields: ${checkout.missing_fields.join(', ')}`
+					: checkout.code,
+			]
+		: isCheckout
+			? []
+			: diagnostics(body, echoes);
 	const detail = reasons.join(' | ').slice(0, 600);
 	const recovery =
-		response.status === 409 ? recoverySchema.safeParse(body) : undefined;
+		!isCheckout && response.status === 409
+			? recoverySchema.safeParse(body)
+			: undefined;
 	const followUp = recovery?.success ? recovery.data : undefined;
 	const quote = followUp?.retry_quote_id ?? followUp?.requote;
 	const safeQuote =
@@ -150,16 +194,18 @@ export function providerError(
 			ok: false,
 			status: response.status,
 			statusText: '',
-			body: followUp
-				? {
-						reasons,
-						code: followUp.code,
-						...(safeQuote ? { retry_quote_id: safeQuote } : {}),
-						...(followUp.current ? { current: followUp.current } : {}),
-					}
-				: reasons.length
-					? { reasons }
-					: undefined,
+			body:
+				checkout ??
+				(followUp
+					? {
+							reasons,
+							code: followUp.code,
+							...(safeQuote ? { retry_quote_id: safeQuote } : {}),
+							...(followUp.current ? { current: followUp.current } : {}),
+						}
+					: reasons.length
+						? { reasons }
+						: undefined),
 		},
 		`Jinko HTTP ${response.status}${detail ? `: ${detail}` : ''}`,
 		{ retryAfter: retryAfter(response) },
