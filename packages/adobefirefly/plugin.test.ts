@@ -1,0 +1,144 @@
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { adobefireflyEndpointMeta } from './endpoints/catalog';
+import { adobefireflyOperations } from './endpoints/manifest';
+import { errorHandlers } from './error-handlers';
+import { adobefirefly } from './index';
+
+// `unknown` because each case gives the key builder only the context fields it reads.
+type KeyBuilder = (
+	ctx: unknown,
+	source: 'endpoint' | 'webhook',
+) => Promise<string>;
+
+function keyBuilderOf(plugin: ReturnType<typeof adobefirefly>): KeyBuilder {
+	// `unknown` because the key builder's real context type is wider than what these cases build.
+	return plugin.keyBuilder as unknown as KeyBuilder;
+}
+
+function apiError(status: number, method = 'GET', url = '/x'): ApiError {
+	return new ApiError(
+		{ method: method as 'GET', url },
+		{
+			url: `https://firefly-api.adobe.io${url}`,
+			ok: false,
+			status,
+			statusText: 'x',
+			body: {},
+		},
+		`AdobeFirefly ${status}`,
+	);
+}
+
+describe('adobefirefly plugin', () => {
+	it('registers every operation with meta and schemas', () => {
+		const plugin = adobefirefly();
+		expect(plugin.id).toBe('adobefirefly');
+		const ids = adobefireflyOperations.map((o) => o.id).sort();
+		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
+		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
+		expect(plugin.options?.authType).toBe('api_key');
+		expect(plugin.authConfig?.api_key?.account).toContain('client_secret');
+	});
+
+	it('uses stored values first and falls back to default options for empty individual fields', async () => {
+		const token = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({ access_token: 'test-token', expires_in: 3600 }),
+					{ status: 200 },
+				),
+			);
+		try {
+			const options = {
+				clientId: 'fallback-client',
+				clientSecret: 'fallback-secret',
+				scope: 'firefly_api',
+			};
+			const keys = {
+				get_client_id: async () => 'stored-client',
+				get_client_secret: async () => '',
+				get_scope: async () => null,
+				get_user_token: async () => 'user-token',
+			};
+			await expect(
+				keyBuilderOf(adobefirefly(options))(
+					{ tenantId: 'default', options, keys },
+					'endpoint',
+				),
+			).resolves.toBe(
+				JSON.stringify({
+					clientId: 'stored-client',
+					token: 'test-token',
+					userToken: 'user-token',
+				}),
+			);
+			const body = token.mock.calls[0]?.[1]?.body as URLSearchParams;
+			expect(body.get('client_id')).toBe('stored-client');
+			expect(body.get('client_secret')).toBe('fallback-secret');
+			expect(body.get('scope')).toBe('firefly_api');
+		} finally {
+			token.mockRestore();
+		}
+	});
+
+	it('does not reuse default options for another tenant', async () => {
+		const options = {
+			clientId: 'fallback-client',
+			clientSecret: 'fallback-secret',
+		};
+		await expect(
+			keyBuilderOf(adobefirefly(options))(
+				{ tenantId: 'tenant-two', options },
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('keeps a caller DEFAULT handler last', () => {
+		const callerDefault = {
+			match: () => true,
+			handler: async () => ({ maxRetries: 5 }),
+		};
+		const plugin = adobefirefly({ errorHandlers: { DEFAULT: callerDefault } });
+		const keys = Object.keys(plugin.errorHandlers ?? {});
+		expect(keys[keys.length - 1]).toBe('DEFAULT');
+		expect(plugin.errorHandlers?.DEFAULT).toBe(callerDefault);
+	});
+});
+
+describe('error handlers', () => {
+	it('does not retry a 429 again (core already did)', async () => {
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(apiError(429))).toBe(true);
+		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
+	});
+
+	it('matches auth, not found and validation statuses', () => {
+		expect(errorHandlers.AUTH_ERROR.match(apiError(401))).toBe(true);
+		expect(errorHandlers.AUTH_ERROR.match(apiError(403))).toBe(true);
+		expect(errorHandlers.NOT_FOUND_ERROR.match(apiError(404))).toBe(true);
+		expect(errorHandlers.BAD_REQUEST_ERROR.match(apiError(422))).toBe(true);
+		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
+	});
+
+	it('retries a 5xx only for reads', async () => {
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
+		// A route that changes data, picked by its risk level, never by its method.
+		const write = adobefireflyOperations.find(
+			(o) =>
+				adobefireflyEndpointMeta[o.id as keyof typeof adobefireflyEndpointMeta]
+					?.riskLevel !== 'read',
+		);
+		if (!write) throw new Error('no write route');
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write.method, write.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
+	});
+});

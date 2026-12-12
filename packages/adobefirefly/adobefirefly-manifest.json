@@ -1,0 +1,1672 @@
+{
+  "source": "https://raw.githubusercontent.com/AdobeDocs/ffs-firefly-api/756f0aa144b240e95da40017f17a99d199004f94/static/firefly-api.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "images.adaptiveComposite",
+      "method": "POST",
+      "path": "/v3/images/adaptive-composite",
+      "tag": "Composite Operations",
+      "summary": "Generate adaptive composite",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "$ref": "BackgroundInput",
+            "description": "Background image and fill area mask."
+          },
+          "object": {
+            "$ref": "AdaptiveObjectInput",
+            "description": "Object image and optional mask."
+          },
+          "numVariations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 1,
+            "description": "Number of output variations to generate."
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified alongside numVariations, the number of seeds must equal numVariations. Defaults: 1 variation → [333], 2 → [333, 222], 3 → [333, 222, 111]."
+          },
+          "harmonization": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.6,
+            "description": "Controls how much the object's colors and lighting are adjusted to match the background scene."
+          },
+          "shadowIntensity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1,
+            "description": "Controls shadow intensity in the composited result. Lower values reduce shadow."
+          },
+          "preserveBackground": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, preserves original background details within the masked area during compositing."
+          },
+          "output": {
+            "$ref": "OutputSpec",
+            "description": "Output format specification."
+          }
+        },
+        "required": ["background", "object"]
+      },
+      "output": {
+        "$ref": "AsyncJobResponse"
+      }
+    },
+    {
+      "id": "images.expand",
+      "method": "POST",
+      "path": "/v3/images/expand-async",
+      "tag": "Common Operations",
+      "summary": "Expand image",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "$ref": "InputImageV3",
+            "description": "The image to expand. Use a URL or an <code>uploadID</code> as the source for the image. Firefly only allows these listed domains for input URLs in the request: <ul> <li><code>amazonaws.com</code></li> <li><code>windows.net</code></li> <li><code>dropboxusercontent.com</code></li> <li><code>storage.googleapis.com</code></li> </ul>."
+          },
+          "mask": {
+            "$ref": "InputMaskV3",
+            "description": "Mask image which will be used to expand the given image."
+          },
+          "numVariations": {
+            "description": "Generate this number of variations. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify seeds.",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "placement": {
+            "$ref": "Placement",
+            "description": "The position of the source image after Firefly resizes it. The value describes the horizontal and vertical placement and dimensions of the image in the output. Note you cannot use placement for source images when you also apply a mask image."
+          },
+          "prompt": {
+            "description": "An optional text prompt up to 1024 characters. The longer the prompt the better Firefly performs.",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "seeds": {
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, you can use the same seed to generate a similar image with different styles. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "allOf": [
+              {
+                "$ref": "Size"
+              }
+            ],
+            "description": "The desired width and height for the final expanded image in pixels. The maximum size for the output images is 3999px by 3999px."
+          }
+        },
+        "required": ["image"]
+      },
+      "output": {
+        "$ref": "AsyncAcceptResponseV3"
+      }
+    },
+    {
+      "id": "images.fill",
+      "method": "POST",
+      "path": "/v3/images/fill-async",
+      "tag": "Common Operations",
+      "summary": "Fill image",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "$ref": "InputImageV3",
+            "description": "The image to expand. Use a URL or an <code>uploadID</code> as the source for the image. Firefly only allows these listed domains for input URLs in the request: <ul> <li><code>amazonaws.com</code></li> <li><code>windows.net</code></li> <li><code>dropboxusercontent.com</code></li> <li><code>storage.googleapis.com</code></li> </ul>."
+          },
+          "mask": {
+            "$ref": "InputMaskV3",
+            "description": "Required. Selected areas of a background image that Firefly uses to fill the source image."
+          },
+          "negativePrompt": {
+            "description": "An optional text prompt up to 1024 characters. Avoid these characteristics in the generated image. Not supported for Firefly Custom Models on Image Model 3 or Firefly Custom Models on Image Model 4.",
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "numVariations": {
+            "description": "Generate this number of variations. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify seeds.",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "prompt": {
+            "description": "An optional text prompt up to 1024 characters. The longer the prompt the better Firefly performs.",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "promptBiasingLocaleCode": {
+            "description": "A hyphen-separated string combining the ISO 639-1 language code and the ISO 3166-1 region, such as en-US. When a locale is set, the prompt will be biased to generate more relevant content for that region. The locale will be auto-detected if not specified based on your profile and the accepted language header.",
+            "type": "string"
+          },
+          "seeds": {
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, you can use the same seed to generate a similar image with different styles. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "allOf": [
+              {
+                "$ref": "Size"
+              }
+            ],
+            "description": "The desired width and height for the final expanded image in pixels. The supported sizes for the output images are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul>."
+          }
+        },
+        "required": ["image", "mask"]
+      },
+      "output": {
+        "$ref": "AsyncAcceptResponseV3"
+      }
+    },
+    {
+      "id": "images.generate",
+      "method": "POST",
+      "path": "/v3/images/generate-async",
+      "tag": "Common Operations",
+      "summary": "Generate images",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "default": "image3",
+            "enum": [
+              "image3",
+              "image3_custom",
+              "image4_standard",
+              "image4_ultra",
+              "image4_custom"
+            ],
+            "description": "Specify the Firefly model version to use for the image generation. When a custom model is used, a `customModelId` must also be passed in the request body.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-model-version",
+            "x-corsair-name": "x-model-version"
+          },
+          "contentClass": {
+            "$ref": "ContentClassV3",
+            "description": "Directs the style of a generated image to be photographic or like fine art."
+          },
+          "customModelId": {
+            "type": "string",
+            "description": "Include the specific custom model ID when a custom model type is designated in the `x-model-version` header parameter."
+          },
+          "negativePrompt": {
+            "description": "A negative prompt of things Firefly will try to avoid generating in the image. Not supported for Firefly Custom Models on Image Model 3 or Firefly Custom Models on Image Model 4.",
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "numVariations": {
+            "description": "The number of variations to generate. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify `seeds`.",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "prompt": {
+            "description": "A text prompt to support the generation of an image. The longer the prompt the better Firefly performs.",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "promptBiasingLocaleCode": {
+            "description": "A hyphen-separated string combining the ISO 639-1 language code and the ISO 3166-1 region (like en-US). When a locale is set, the prompt will be biased to generate more relevant content for that region. If not specified, the locale will be auto-detected based on your profile and the accepted language header.",
+            "type": "string"
+          },
+          "seeds": {
+            "description": "An array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, use the same seed to generate a similar image in different styles. If specified along with <code>numVariations</code>, the number of seeds provided must equal <code>numVariations</code>.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "allOf": [
+              {
+                "$ref": "Size"
+              }
+            ],
+            "description": "The desired width and height for the final image, in pixels. Supported sizes for the output images with `image3` are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>Widescreen (16:9) - width 2688px, height 1512px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(7:4) - width 1344px, height 756px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul> Supported sizes for the output images with `image4` are: <ul> <li>(1:1) - width 2048px, height 2048px</li> <li>(4:3) - width 2304px, height 1792px</li> <li>(3:4) - width 1792px, height 2304px</li> <li>(16:9) - width 2688px, height 1536px</li> <li>(9:16) - width 1440px, height 2560px</li> </ul>."
+          },
+          "structure": {
+            "description": "An object with the reference image details for structure.",
+            "$ref": "StructureReferenceV3"
+          },
+          "style": {
+            "description": "An object with the reference image details for style.",
+            "$ref": "StylesV3"
+          },
+          "upsamplerType": {
+            "description": "Only supported with the model version `image4_custom`. The `default` setting upscales generated images to 2k. The `low_creativity` setting refines the image generation by removing distortions, smoothing textures, and sometimes adding details (like freckles to faces in close-up). This setting is recommended for generating images with human subjects.",
+            "enum": ["default", "low_creativity"],
+            "default": "default",
+            "type": "string"
+          },
+          "visualIntensity": {
+            "description": "Adjust the overall intensity of your photo's characteristics, such as contrast, shadow, and hue. This is not supported with the model version `image4_custom`.",
+            "maximum": 10,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": ["prompt"]
+      },
+      "output": {
+        "$ref": "AsyncAcceptResponseV3"
+      }
+    },
+    {
+      "id": "images.generateComposite",
+      "method": "POST",
+      "path": "/v3/images/generate-object-composite-async",
+      "tag": "Composite Operations",
+      "summary": "Generate object composite",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contentClass": {
+            "$ref": "ContentClassV3"
+          },
+          "image": {
+            "$ref": "InputImageV3",
+            "description": "The image to expand. Use a URL or an <code>uploadID</code> as the source for the image. Firefly only allows these listed domains for input URLs in the request: <ul> <li><code>amazonaws.com</code></li> <li><code>windows.net</code></li> <li><code>dropboxusercontent.com</code></li> <li><code>storage.googleapis.com</code></li> </ul>."
+          },
+          "mask": {
+            "$ref": "BaseInputMaskV3",
+            "description": "Selected areas of a background image that Firefly uses to fill the source image."
+          },
+          "numVariations": {
+            "description": "Generate this number of variations. Defaults to the number of seed images, or to 1 if you do not specify seeds.",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "placement": {
+            "$ref": "Placement",
+            "description": "The position of the source image after Firefly adjusts it. The value describes the horizontal and vertical placement and dimensions of the image in the output. Note you cannot use placement for source images when you also apply a mask image."
+          },
+          "prompt": {
+            "description": "A text prompt up to 1024 characters. The longer the prompt the better Firefly performs.",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "seeds": {
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "allOf": [
+              {
+                "$ref": "Size"
+              }
+            ],
+            "description": "The desired width and height for the final image in pixels. The supported sizes for the output images are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul>."
+          },
+          "style": {
+            "$ref": "StylesV3"
+          }
+        },
+        "required": ["image", "prompt"]
+      },
+      "output": {
+        "$ref": "AsyncAcceptResponseV3"
+      }
+    },
+    {
+      "id": "images.generateImage5",
+      "method": "POST",
+      "path": "/v4/images/generate-async",
+      "tag": "Common Operations",
+      "summary": "Generate images with Image5",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "enum": ["image5"],
+            "default": "image5",
+            "description": "The model version to use for image generation.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-model-version",
+            "x-corsair-name": "x-model-version"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The prompt used to generate the image. The longer the prompt, the better.",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          "aspectRatio": {
+            "$ref": "AspectRatio",
+            "description": "The aspect ratio of the requested generations. This controls the size of the generated image. When <code>referenceBlobs</code> is included in the request, this property should be omitted or set to <code>auto</code>."
+          },
+          "resolutionLevel": {
+            "type": "string",
+            "description": "The resolution level.",
+            "enum": ["1MP", "2.4MP", "4MP"],
+            "default": "2.4MP"
+          },
+          "modelId": {
+            "$ref": "FireflyModelId",
+            "description": "The specific model to use for image generation. Available options: 'firefly_image' for Firefly Image model."
+          },
+          "modelSpecificPayload": {
+            "$ref": "ModelSpecificPayloadV3",
+            "description": "Additional model-specific parameters for controlling the generation process."
+          },
+          "numVariations": {
+            "type": "integer",
+            "maximum": 1,
+            "description": "The number of image variations to generate. Greater than 1 is not supported. Only one image per variation is allowed. For multiple variations, send separate requests."
+          },
+          "referenceBlobs": {
+            "type": "array",
+            "items": {
+              "$ref": "ReferenceBlobV3"
+            },
+            "description": "List of reference blobs that will be used as additional input for the generation process. Only one reference image is supported. When this array is not empty, <code>aspectRatio</code> must be omitted or set to <code>auto</code>. [Pre-signed URLs can be used from supported domains](https://developer.adobe.com/firefly-services/docs/firefly-api/getting-started/usage-notes/#image-api-usage).",
+            "maxItems": 1
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1,
+            "description": "The seed value to vary the image generation. Only one seed per variation is allowed. If specified alongside with numVariations, the number of seeds must be equal to numVariations."
+          }
+        },
+        "required": ["prompt"]
+      },
+      "output": {
+        "$ref": "AsyncTaskResponse"
+      }
+    },
+    {
+      "id": "images.generateSimilar",
+      "method": "POST",
+      "path": "/v3/images/generate-similar-async",
+      "tag": "Common Operations",
+      "summary": "Generate similar images",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "default": "image3",
+            "enum": ["image3", "image4_standard", "image4_ultra"],
+            "description": "Specify the Firefly model version to use for the image generation.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-model-version",
+            "x-corsair-name": "x-model-version"
+          },
+          "image": {
+            "$ref": "BaseInputImageV3",
+            "description": "Firefly will create similar variations. Use a URL or an <code>uploadID</code> as the source for the image. Firefly only allows these listed domains: <ul> <li><code>amazonaws.com</code></li> <li><code>windows.net</code></li> <li><code>dropboxusercontent.com</code></li> <li><code>storage.googleapis.com</code></li> </ul>."
+          },
+          "numVariations": {
+            "description": "Generate this number of variations. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify `seeds`.",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "seeds": {
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "allOf": [
+              {
+                "$ref": "Size"
+              }
+            ],
+            "description": "The desired width and height for the final image in pixels. The supported sizes for the output images are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul>."
+          }
+        },
+        "required": ["image"]
+      },
+      "output": {
+        "$ref": "AsyncAcceptResponseV3"
+      }
+    },
+    {
+      "id": "images.preciseComposite",
+      "method": "POST",
+      "path": "/v3/images/precise-composite",
+      "tag": "Composite Operations",
+      "summary": "Generate precise composite",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "$ref": "BackgroundInput",
+            "description": "Background image and fill area mask specifying object placement."
+          },
+          "object": {
+            "$ref": "ObjectInput",
+            "description": "Object image to be placed on the background."
+          },
+          "numVariations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 1,
+            "description": "Number of output variations to generate."
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Random seeds for each variation. Count must match numVariations if both are provided. Defaults: 1 variation → [333], 2 → [333, 222], 3 → [333, 222, 111]."
+          },
+          "blend": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.5,
+            "description": "Controls blend between harmonized and original object appearance (0.0 = fully harmonized, 1.0 = original preserved)."
+          },
+          "output": {
+            "$ref": "OutputSpec",
+            "description": "Output format specification."
+          }
+        },
+        "required": ["background", "object"]
+      },
+      "output": {
+        "$ref": "AsyncJobResponse"
+      }
+    },
+    {
+      "id": "images.upscale",
+      "method": "POST",
+      "path": "/v3/images/upscale",
+      "tag": "Upscale",
+      "summary": "Upscale image",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "enum": ["precise_upsampler_v1"],
+            "default": "precise_upsampler_v1",
+            "description": "Model version for the upscale operation. Only `precise_upsampler_v1` is supported. Passing `creative_upsampler_v1` will return a 422 validation error.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-model-version",
+            "x-corsair-name": "x-model-version"
+          },
+          "image": {
+            "$ref": "BaseInputImageV3",
+            "description": "The input image for the upsampler (source uploadId or url)."
+          },
+          "seeds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "integer"
+            },
+            "description": "The seed for each variation. Provide one seed per output (1–4 seeds)."
+          },
+          "upscaleFactor": {
+            "default": 2,
+            "description": "The upscale factor (2, 3, 4, or 6). Output dimensions are input dimensions multiplied by this factor.",
+            "allOf": [
+              {
+                "$ref": "UpsampleFactor"
+              }
+            ]
+          }
+        },
+        "required": ["image", "seeds"]
+      },
+      "output": {
+        "$ref": "PreciseUpscaleAcceptResponseV3"
+      }
+    },
+    {
+      "id": "jobs.cancel",
+      "method": "PUT",
+      "path": "/v3/cancel/{jobId}",
+      "tag": "Manage jobs",
+      "summary": "Cancel job",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "The job ID or URN returned in async response links.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      }
+    },
+    {
+      "id": "jobs.get",
+      "method": "GET",
+      "path": "/v3/status/{jobId}",
+      "tag": "Manage jobs",
+      "summary": "Get job status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "The job ID or URN returned in async response links.",
+            "x-corsair-in": "path"
+          },
+          "download": {
+            "type": "boolean",
+            "description": "Return a generated file from the completed job. Used only in Corsair.",
+            "x-corsair-in": "query"
+          },
+          "output_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "Zero-based index of the generated asset to download. Used only in Corsair.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "$ref": "JobResponse"
+      }
+    },
+    {
+      "id": "models.list",
+      "method": "GET",
+      "path": "/v3/custom-models",
+      "tag": "Common Operations",
+      "summary": "Retrieve custom models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "A unique request identifier defined by you. This is used by Adobe Support to trace the request in logs. This header is automatically generated by the server if not explicitly set.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-request-id",
+            "x-corsair-name": "x-request-id"
+          },
+          "sortBy": {
+            "type": "string",
+            "default": "modifiedDate",
+            "enum": [
+              "assetName",
+              "createdDate",
+              "modifiedDate",
+              "-assetName",
+              "-createdDate",
+              "-modifiedDate"
+            ],
+            "description": "A sorting option for the response list. For a reverse sort, use `-` (e.g., `-modifiedDate`). Multi-vector sorting is not currently supported.",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "string",
+            "default": "0",
+            "description": "The first result to include in a paginated response. Required if a `limit` is specified.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "string",
+            "maximum": 50,
+            "minimum": 1,
+            "description": "The number of custom models to return in a paginated response.",
+            "x-corsair-in": "query"
+          },
+          "publishedState": {
+            "type": "string",
+            "default": "published",
+            "enum": [
+              "all",
+              "ready",
+              "published",
+              "unpublished",
+              "queued",
+              "training",
+              "failed",
+              "cancelled"
+            ],
+            "description": "This filters custom models by published state.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "CustomModelsFF3pInfo"
+      }
+    },
+    {
+      "id": "storage.uploadImage",
+      "method": "POST",
+      "path": "/v2/storage/image",
+      "tag": "Common Operations",
+      "summary": "Upload image",
+      "request": "binary",
+      "response": "json",
+      "bodyField": "file",
+      "bodyMediaType": "application/octet-stream",
+      "input": {
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/tiff",
+              "image/jxl"
+            ],
+            "description": "MIME type of the input image.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "content_type"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "x-corsair-in": "rawBody",
+            "description": "The PNG, JPEG, WEBP, TIFF, or JXL image to be stored (binary data). The maximum file size supported for uploading an image is 15MB."
+          }
+        },
+        "required": ["file"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "StorageImageResponse"
+      }
+    },
+    {
+      "id": "videos.generate",
+      "method": "POST",
+      "path": "/v3/videos/generate",
+      "tag": "Common Operations",
+      "summary": "Generate video",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "enum": ["video1_standard"],
+            "description": "Specify the Firefly model version to use for the video generation.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-model-version",
+            "x-corsair-name": "x-model-version"
+          },
+          "bitRateFactor": {
+            "description": "The constant rate factor for encoding video. 0 indicates a lossless generation, with the highest quality and largest file size. 63 indicates the worst quality generation with the smallest file size. The suggested value range is 17-23.",
+            "maximum": 63,
+            "minimum": 0,
+            "default": 18,
+            "type": "integer"
+          },
+          "image": {
+            "description": "The details of the image used as a keyframe for the generated video. Provided images are used as a first frame or final frame to guide the video generation.",
+            "$ref": "InputImageVideoV3"
+          },
+          "prompt": {
+            "description": "The prompt used to generate the video. The longer the prompt, the better.",
+            "type": "string"
+          },
+          "seeds": {
+            "description": "The seed reference value. Currently only 1 seed is supported.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sizes": {
+            "description": "The dimensions of the generated video. Consult the [supported aspect ratios in the usage notes](https://developer.adobe.com/firefly-services/docs/firefly-api/getting-started/usage-notes/#supported-aspect-ratios) for allowed values.",
+            "items": {
+              "$ref": "ClinetoSize"
+            },
+            "type": "array"
+          },
+          "videoSettings": {
+            "description": "The camera and shot control settings.",
+            "$ref": "VideoSettingsV3"
+          }
+        }
+      },
+      "output": {
+        "$ref": "AsyncAcceptResponseV3"
+      }
+    }
+  ],
+  "definitions": {
+    "AdaptiveObjectInput": {
+      "type": "object",
+      "required": ["image"],
+      "properties": {
+        "image": {
+          "$ref": "ImageRef",
+          "description": "Object image to be composited onto the background."
+        },
+        "mask": {
+          "$ref": "ImageRef",
+          "description": "Optional object mask."
+        }
+      }
+    },
+    "AlignmentHorizontal": {
+      "description": "An enumeration.",
+      "enum": ["center", "left", "right"]
+    },
+    "AlignmentVertical": {
+      "description": "An enumeration.",
+      "enum": ["center", "top", "bottom"]
+    },
+    "AspectRatio": {
+      "type": "string",
+      "enum": ["1:1", "4:3", "3:4", "16:9", "9:16", "auto"]
+    },
+    "AsyncAcceptResponseV3": {
+      "properties": {
+        "cancelUrl": {
+          "description": "The URL to cancel the job.",
+          "type": "string"
+        },
+        "jobId": {
+          "description": "The ID of the job.",
+          "type": "string"
+        },
+        "statusUrl": {
+          "description": "The URL to check the status of the job.",
+          "type": "string"
+        }
+      },
+      "required": ["jobId", "statusUrl", "cancelUrl"],
+      "type": "object"
+    },
+    "AsyncJobResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Current status of the job."
+        },
+        "jobId": {
+          "type": "string",
+          "description": "Job URN identifier."
+        },
+        "statusUrl": {
+          "type": "string",
+          "description": "URL to poll for job status."
+        },
+        "cancelUrl": {
+          "type": "string",
+          "description": "URL to cancel the job."
+        }
+      }
+    },
+    "AsyncTaskLink": {
+      "type": "object",
+      "required": ["href"],
+      "properties": {
+        "href": {
+          "type": "string"
+        }
+      }
+    },
+    "AsyncTaskResponse": {
+      "type": "object",
+      "description": "Response type for async requests.",
+      "required": ["links"],
+      "properties": {
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "AsyncTaskLink"
+          }
+        },
+        "progress": {
+          "type": "number"
+        }
+      }
+    },
+    "BackgroundInput": {
+      "type": "object",
+      "required": ["image", "fillAreaMask"],
+      "properties": {
+        "image": {
+          "$ref": "ImageRef",
+          "description": "Background image on which the object will be placed."
+        },
+        "fillAreaMask": {
+          "$ref": "ImageRef",
+          "description": "Mask defining where the object should be placed on the background."
+        }
+      }
+    },
+    "BaseInputImageV3": {
+      "properties": {
+        "source": {
+          "$ref": "PublicBinaryInputV3",
+          "description": "Source image that Firefly expands, fills, uses to generate similar images, or upscales."
+        }
+      },
+      "required": ["source"],
+      "type": "object"
+    },
+    "BaseInputMaskV3": {
+      "properties": {
+        "source": {
+          "$ref": "PublicBinaryInputV3",
+          "description": "Original mask image."
+        }
+      },
+      "type": "object"
+    },
+    "BaseModel": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the base model."
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of the base model."
+        }
+      }
+    },
+    "CameraMotion": {
+      "enum": [
+        "camera pan left",
+        "camera pan right",
+        "camera zoom in",
+        "camera zoom out",
+        "camera tilt up",
+        "camera tilt down",
+        "camera locked down",
+        "camera handheld"
+      ],
+      "type": "string"
+    },
+    "ClinetoSize": {
+      "properties": {
+        "height": {
+          "maximum": 8192,
+          "minimum": 1,
+          "description": "The height of the output video.",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 8192,
+          "minimum": 1,
+          "description": "The width of the output video.",
+          "type": "integer"
+        }
+      },
+      "required": ["width", "height"],
+      "type": "object"
+    },
+    "ContentClassV3": {
+      "description": "The content class of the image.",
+      "enum": ["photo", "art"],
+      "type": "string"
+    },
+    "CustomModelFF3pInfo": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "Custom Model version."
+        },
+        "assetName": {
+          "type": "string",
+          "description": "Custom Model name."
+        },
+        "size": {
+          "type": "integer",
+          "description": "The storage amount used."
+        },
+        "etag": {
+          "type": "string",
+          "description": "An identifier for the specific version of the asset."
+        },
+        "trainingMode": {
+          "type": "string",
+          "enum": ["subject", "style"],
+          "description": "The training mode of the model. When this is 'subject', the 'conceptId' must be mentioned in the prompt."
+        },
+        "assetId": {
+          "type": "string",
+          "description": "A unique identifier for the asset."
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "The media type specific to the asset."
+        },
+        "createdDate": {
+          "type": "string"
+        },
+        "modifiedDate": {
+          "type": "string"
+        },
+        "publishedState": {
+          "type": "string",
+          "enum": ["never", "published", "unpublished"],
+          "description": "Status for the asset. The 'unpublished' value applies when an asset is published and then subsequently revoked."
+        },
+        "baseModel": {
+          "$ref": "BaseModel",
+          "description": "The underlying GenAI model used to train the Custom Model."
+        },
+        "samplePrompt": {
+          "type": "string",
+          "description": "Example string provided by the custom model's trainer."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The asset name provided by the user, mapped from the name of the training set library."
+        },
+        "conceptId": {
+          "type": "string",
+          "description": "When 'trainingMode' is 'subject', this string specifies the subject for the prompt."
+        }
+      },
+      "description": "Custom Model info."
+    },
+    "CustomModelsFF3pInfo": {
+      "type": "object",
+      "properties": {
+        "custom_models": {
+          "type": "array",
+          "description": "List of custom models.",
+          "items": {
+            "$ref": "CustomModelFF3pInfo"
+          }
+        },
+        "_links": {
+          "$ref": "Links"
+        },
+        "total_count": {
+          "type": "integer",
+          "description": "Total number of results for the query."
+        }
+      }
+    },
+    "FireflyModelId": {
+      "type": "string",
+      "enum": ["firefly_image"]
+    },
+    "ImageConditionV3": {
+      "properties": {
+        "placement": {
+          "$ref": "PlacementStart",
+          "description": "Details about the timeline placement of the image."
+        },
+        "source": {
+          "$ref": "PublicBinaryInputV3",
+          "description": "The source details of the image."
+        }
+      },
+      "required": ["source", "placement"],
+      "type": "object"
+    },
+    "ImageRef": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "$ref": "ImageSource"
+        }
+      }
+    },
+    "ImageSource": {
+      "type": "object",
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "description": "If this object represents a file in our S3 temp storage system, the ID for that file."
+        },
+        "url": {
+          "type": "string",
+          "description": "Pre-signed URL of the image from a supported domain. [See Allowed storage domains](https://github.com/your-repo/your-project/blob/main/src/pages/getting-started/usage-notes/index.md#allowed-storage-domains) for the current list."
+        }
+      },
+      "description": "The image source. Exactly one of `url` or `uploadId` must be provided in the request."
+    },
+    "InputImageV3": {
+      "properties": {
+        "mask": {
+          "allOf": [
+            {
+              "$ref": "PublicBinaryInputV3"
+            }
+          ],
+          "deprecated": true,
+          "description": "This is a deprecated property. Use <code>mask</code> instead."
+        },
+        "source": {
+          "$ref": "PublicBinaryInputV3",
+          "description": "Source image that Firefly expands, fills, or uses to generate similar images."
+        }
+      },
+      "required": ["source"],
+      "type": "object"
+    },
+    "InputImageVideoV3": {
+      "properties": {
+        "conditions": {
+          "description": "The details about the keyframe images used for the video generation.",
+          "items": {
+            "$ref": "ImageConditionV3"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "InputMaskV3": {
+      "properties": {
+        "invert": {
+          "description": "Invert mask is an optional boolen property, use <code>true</code> if you want take an image mask, invert it and apply it.",
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "PublicBinaryInputV3"
+        }
+      },
+      "required": ["source"],
+      "type": "object"
+    },
+    "JobOutput": {
+      "type": "object",
+      "description": "A single output entry from the job.",
+      "required": ["seed", "image"],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "description": "Random seed used for generation."
+        },
+        "image": {
+          "$ref": "PublicBinary-Output",
+          "description": "The generated output image."
+        }
+      }
+    },
+    "JobPollPayload": {
+      "type": "object",
+      "description": "Returned when the job is pending, running, failed, cancelled, cancel_pending, or timeout.",
+      "required": ["status", "jobId"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "running",
+            "failed",
+            "cancelled",
+            "cancel_pending",
+            "timeout"
+          ],
+          "description": "Current non-succeeded job status."
+        },
+        "jobId": {
+          "type": "string",
+          "description": "The job ID."
+        },
+        "error_code": {
+          "type": "string",
+          "description": "Error code present when status is failed, cancelled, cancel_pending, or timeout."
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable string describing the error or status."
+        }
+      }
+    },
+    "JobResponse": {
+      "description": "Represents the job response, which may be either in progress or completed.",
+      "oneOf": [
+        {
+          "$ref": "JobSucceededPayload"
+        },
+        {
+          "$ref": "JobPollPayload"
+        }
+      ]
+    },
+    "JobResult": {
+      "type": "object",
+      "description": "Contains output data returned by a successfully completed job.",
+      "required": ["outputs"],
+      "properties": {
+        "outputs": {
+          "type": "array",
+          "description": "List of generated outputs.",
+          "items": {
+            "$ref": "JobOutput"
+          }
+        }
+      }
+    },
+    "JobSucceededPayload": {
+      "type": "object",
+      "description": "Returned when the job has completed successfully.",
+      "required": ["status", "jobId", "result"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["succeeded"],
+          "description": "Indicates that the job has succeeded."
+        },
+        "jobId": {
+          "type": "string",
+          "description": "The job ID."
+        },
+        "result": {
+          "description": "The result of the completed job. The schema depends on the async operation (for example generation, composite, or upscale).",
+          "oneOf": [
+            {
+              "$ref": "JobResult"
+            },
+            {
+              "$ref": "PreciseUpsamplerResponse"
+            }
+          ]
+        }
+      }
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "href": {
+          "type": "string",
+          "description": "Fully qualified URI or relative path for the link."
+        },
+        "rel": {
+          "type": "string",
+          "description": "Describes the relationship or function of the link (e.g. `next`, `page`, `self`)."
+        },
+        "templated": {
+          "type": "boolean",
+          "description": "Indicates whether or not the `href` supports URI template parameters."
+        }
+      },
+      "description": "Standard representation of a hypermedia link."
+    },
+    "Links": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "$ref": "Link"
+        },
+        "next": {
+          "$ref": "Link"
+        }
+      },
+      "description": "Collection of hypermedia links for pagination, navigation, etc."
+    },
+    "ModelSpecificPayloadV3": {
+      "type": "object",
+      "description": "Model-specific payload parameters for V3 generation workflows.",
+      "properties": {
+        "localeCode": {
+          "type": "string",
+          "description": "The locale code (following RFC 5646 format, e.g., 'en-US') will be used to generate content that is more relevant for user's country and language."
+        },
+        "prompt_reasoner": {
+          "type": "string",
+          "description": "Controls the prompt reasoning strategy used during image generation. When set to <code>quality</code>, the response includes a populated <code>altText</code> field with a generated description of the image. When set to <code>speed</code>, prompt reasoning is optimized for speed and the <code>altText</code> field is returned empty.",
+          "enum": ["quality", "speed"],
+          "default": "speed"
+        }
+      }
+    },
+    "ObjectInput": {
+      "type": "object",
+      "required": ["image"],
+      "properties": {
+        "image": {
+          "$ref": "ImageRef",
+          "description": "Object image to be composited onto the background."
+        }
+      }
+    },
+    "OutputSpec": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "type": "string",
+          "enum": ["image/png", "image/jpeg", "image/webp", "image/jxl"],
+          "description": "MIME type for the output image."
+        }
+      }
+    },
+    "Placement": {
+      "properties": {
+        "alignment": {
+          "allOf": [
+            {
+              "$ref": "PlacementAlignment"
+            }
+          ],
+          "description": "Specify horizontal and vertical alignment. Possible values for horizontal=(center|left|right) and for vertical=(center|top|bottom)."
+        },
+        "inset": {
+          "allOf": [
+            {
+              "$ref": "PlacementInset"
+            }
+          ],
+          "description": "Margin values in target size."
+        }
+      },
+      "type": "object"
+    },
+    "PlacementAlignment": {
+      "properties": {
+        "horizontal": {
+          "allOf": [
+            {
+              "$ref": "AlignmentHorizontal"
+            }
+          ],
+          "default": "center"
+        },
+        "vertical": {
+          "allOf": [
+            {
+              "$ref": "AlignmentVertical"
+            }
+          ],
+          "default": "center"
+        }
+      },
+      "type": "object"
+    },
+    "PlacementInset": {
+      "properties": {
+        "bottom": {
+          "description": "The space between bottom edge of the result image and bottom edge of the placed object image.",
+          "type": "integer"
+        },
+        "left": {
+          "description": "The space between left edge of the result image and left edge of the placed object image.",
+          "type": "integer"
+        },
+        "right": {
+          "description": "The space between right edge of the result image and right edge of the placed object image.",
+          "type": "integer"
+        },
+        "top": {
+          "description": "The space between top edge of the result image and top edge of the placed object image.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PlacementStart": {
+      "properties": {
+        "position": {
+          "description": "The position of the image on the timeline for the generated video, 0 being the first frame and 1 being the last frame.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": ["position"],
+      "type": "object"
+    },
+    "PreciseUpsamplerResponse": {
+      "type": "object",
+      "description": "Upscale result. Each item in outputs is a storage reference for an upscaled image.",
+      "required": ["outputs", "version"],
+      "properties": {
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "UpscaleBinaryOutput"
+          },
+          "description": "The list of upscaled images (storage items)."
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of the upscale feature."
+        }
+      }
+    },
+    "PreciseUpscaleAcceptResponseV3": {
+      "type": "object",
+      "description": "Response for async upscale requests. Use links.result.href to poll for status and links.cancel.href to cancel.",
+      "required": ["links"],
+      "properties": {
+        "links": {
+          "type": "object",
+          "description": "Links to cancel and to fetch the job status or result.",
+          "additionalProperties": {
+            "$ref": "PreciseUpscaleTaskLink"
+          }
+        },
+        "progress": {
+          "type": "number",
+          "description": "Progress percentage when available (for example when polling status)."
+        }
+      }
+    },
+    "PreciseUpscaleTaskLink": {
+      "type": "object",
+      "required": ["href"],
+      "properties": {
+        "href": {
+          "type": "string",
+          "description": "URL for the cancel or result endpoint."
+        }
+      }
+    },
+    "PublicBinary-Output": {
+      "type": "object",
+      "description": "Represents binary output (e.g., image, mesh, etc.) with pre-signed URL or storage ID.",
+      "required": ["url"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Temporary pre-signed URL to access the output file."
+        }
+      }
+    },
+    "PublicBinaryInputV3": {
+      "properties": {
+        "uploadId": {
+          "description": "The `uploadId` from the storage API response.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The pre-signed URL of an uploaded file. Use a URL or an `uploadID` as the source for the image. Firefly only allows these listed domains in the request: <ul> <li><code>amazonaws.com</code></li> <li><code>windows.net</code></li> <li><code>dropboxusercontent.com</code></li> <li><code>storage.googleapis.com</code></li> </ul>.",
+          "maxLength": 2083,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ReferenceBlobSourceV3": {
+      "type": "object",
+      "description": "Source specification for a reference blob input asset. Input images must meet these requirements: file size must be 10 MB or less; image area must be between 512×512 and 2048×2048 pixels (inclusive); aspect ratio must be between 1:5 and 5:1 (inclusive).",
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "description": "The ID of an asset previously uploaded to the Firefly Upload Image API."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the reference image."
+        }
+      }
+    },
+    "ReferenceBlobUsageV3": {
+      "type": "string",
+      "enum": ["general"]
+    },
+    "ReferenceBlobV3": {
+      "type": "object",
+      "description": "Reference blob for V3 API. Style Guide compliant: The <code>source</code> property specifies the input location, and other properties like <code>usage</code> are peers of <code>source</code>.",
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "$ref": "ReferenceBlobSourceV3",
+          "description": "The source location of the reference image."
+        },
+        "usage": {
+          "$ref": "ReferenceBlobUsageV3",
+          "description": "The usage of the reference blob. Available options: 'general' for general reference."
+        }
+      }
+    },
+    "ShotAngle": {
+      "enum": [
+        "aerial shot",
+        "eye_level shot",
+        "high angle shot",
+        "low angle shot",
+        "top-down shot"
+      ],
+      "type": "string"
+    },
+    "ShotSize": {
+      "enum": [
+        "close-up shot",
+        "extreme close-up",
+        "medium shot",
+        "long shot",
+        "extreme long shot"
+      ],
+      "type": "string"
+    },
+    "Size": {
+      "properties": {
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["width", "height"],
+      "type": "object"
+    },
+    "StorageImage": {
+      "type": "object",
+      "description": "Source image.",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID associated with the asset. The id will be valid for 7 days from the date of creation."
+        }
+      }
+    },
+    "StorageImageResponse": {
+      "description": "Storage response.",
+      "type": "object",
+      "properties": {
+        "images": {
+          "type": "array",
+          "description": "Array of objects containing asset ID.",
+          "items": {
+            "$ref": "StorageImage"
+          }
+        }
+      }
+    },
+    "StructureImageReferenceV3": {
+      "properties": {
+        "source": {
+          "$ref": "PublicBinaryInputV3"
+        }
+      },
+      "type": "object"
+    },
+    "StructureReferenceV3": {
+      "properties": {
+        "imageReference": {
+          "$ref": "StructureImageReferenceV3"
+        },
+        "strength": {
+          "description": "Control how strictly Firefly adheres to the reference image when it generates the image variations. 0 means no adherence. 100 means full adherence.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "StylesImageReferenceV3": {
+      "properties": {
+        "source": {
+          "$ref": "PublicBinaryInputV3"
+        }
+      },
+      "type": "object"
+    },
+    "StylesV3": {
+      "properties": {
+        "imageReference": {
+          "$ref": "StylesImageReferenceV3"
+        },
+        "presets": {
+          "description": "The style presets. Specify an ID for a style of image to generate.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "strength": {
+          "description": "How strictly Firefly should adhere to the style you provide. 0 means no adherence. 100 means full adherence.",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "UpsampleFactor": {
+      "type": "integer",
+      "enum": [2, 3, 4, 6],
+      "description": "Supported upscale factors. Output size equals input size multiplied by this factor."
+    },
+    "UpscaleBinaryOutput": {
+      "type": "object",
+      "description": "Reference to output binary (for example an upscaled image). Use id in subsequent API calls or the presigned URL to download.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The internal ID for a storage item."
+        },
+        "presignedUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "URL to download the file. Expires in one hour."
+        },
+        "creativeCloudFileId": {
+          "type": "string",
+          "description": "Optional ID of the file in ACP. Must be an ACP File asset ID."
+        },
+        "creativeCloudComponentId": {
+          "type": "string",
+          "description": "Optional ID of the component in ACP. Must be an ACP Component asset ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Optional name for the item (for example for lookup in multipart responses)."
+        }
+      }
+    },
+    "VideoPromptStyle": {
+      "enum": [
+        "anime",
+        "3d",
+        "fantasy",
+        "cinematic",
+        "claymation",
+        "line art",
+        "stop motion",
+        "2d",
+        "vector art",
+        "black and white"
+      ],
+      "type": "string"
+    },
+    "VideoSettingsV3": {
+      "properties": {
+        "cameraMotion": {
+          "$ref": "CameraMotion",
+          "description": "The camera motion control."
+        },
+        "promptStyle": {
+          "$ref": "VideoPromptStyle",
+          "description": "The style of the generated video."
+        },
+        "shotAngle": {
+          "$ref": "ShotAngle",
+          "description": "The shot angle control."
+        },
+        "shotSize": {
+          "$ref": "ShotSize",
+          "description": "The shot size control."
+        }
+      },
+      "type": "object"
+    }
+  }
+}
