@@ -423,6 +423,23 @@ it('preserves a vendor quota code and returns without replaying the request', as
 	expect(calls).toHaveLength(1);
 });
 
+it.each(['export_limit_daily', 'export_limit_monthly'])(
+	'stops after a quota rejection of an export submission (%s)',
+	async (code) => {
+		reply(429, {
+			success: false,
+			error: { code, message: 'Export quota exhausted.' },
+		});
+		await expect(
+			leadoceanEndpointsNested.exports.start(ctx(), {
+				filters: { title: ['Engineer'] },
+				limit: 1,
+			}),
+		).rejects.toMatchObject({ status: 429 });
+		expect(calls).toHaveLength(1);
+	},
+);
+
 it.each(['25', '?!-'])(
 	'masks the whole key in provider error text while keeping the reason',
 	async (key) => {

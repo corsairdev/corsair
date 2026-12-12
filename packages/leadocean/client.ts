@@ -108,7 +108,12 @@ export const LEADOCEAN_RATE_LIMIT_CONFIG: RateLimitConfig = {
 function isQuotaPaced(body: unknown): boolean {
 	const root = recordOf(body);
 	const code = recordOf(root?.error)?.code ?? root?.code;
-	return code === 'key_quota' || code === 'fair_use_paced';
+	return (
+		code === 'key_quota' ||
+		code === 'fair_use_paced' ||
+		code === 'export_limit_daily' ||
+		code === 'export_limit_monthly'
+	);
 }
 
 function mediaTypeFor(options: LeadoceanRequest): string | undefined {
