@@ -12,7 +12,7 @@ pnpm add @corsair-dev/bugbug
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `runs.create` | `bugbug.api.runs.create` | `write` | Start a BugBug test run |
+| `runs.create` | `bugbug.api.runs.create` | `destructive` | Start a BugBug cloud test run (runs the recorded steps on the live site) |
 | `runs.get` | `bugbug.api.runs.get` | `read` | Read a BugBug test run |
 | `suites.list` | `bugbug.api.suites.list` | `read` | List BugBug suites |
 | `tests.list` | `bugbug.api.tests.list` | `read` | List BugBug tests |
