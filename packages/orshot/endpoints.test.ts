@@ -324,3 +324,12 @@ it('redacts numeric and punctuation credentials without rewriting binary data', 
 		),
 	).toEqual({ content: 'data:image/png;base64,AA+1234567890=' });
 });
+
+it('preserves query credential redaction when a submitted field matches the parameter name', () => {
+	const ambiguous = errorRedactor([], { description: 'token' });
+	expect(ambiguous('See https://example.com/?token=secret-value')).toBe(
+		'See https://example.com/?[REDACTED]=[REDACTED]',
+	);
+	const encoded = errorRedactor(['!?%'], {});
+	expect(encoded('Reflected %21%3f%25')).toBe('Reflected [REDACTED]');
+});
