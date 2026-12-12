@@ -38,10 +38,11 @@ function retryDelay(response: Response, attempt: number): number {
 }
 
 export async function makeDropleadsRequest(
-	key: string,
+	configuredKey: string,
 	id: DropleadsOperationId,
 	request: DropleadsRequest,
 ): Promise<{ output: unknown }> {
+	const key = configuredKey.trim();
 	if (!key) throw new AuthMissingError('dropleads', 'api_key');
 	const enrichment =
 		id === 'emails.find' ||
@@ -49,7 +50,12 @@ export async function makeDropleadsRequest(
 		id === 'phones.findMobile';
 	const origin = enrichment ? ENRICH_ORIGIN : PRIME_ORIGIN;
 	const url = new URL(request.path, origin);
-	const headers = new Headers({ accept: 'application/json', 'x-api-key': key });
+	const headers = new Headers({ accept: 'application/json' });
+	try {
+		headers.set('x-api-key', key);
+	} catch {
+		throw new Error('DropLeads API key contains invalid header characters');
+	}
 	if (request.body !== undefined)
 		headers.set('content-type', 'application/json');
 	const timeout =

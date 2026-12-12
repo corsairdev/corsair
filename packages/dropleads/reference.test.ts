@@ -75,14 +75,17 @@ it.each(['', '---'])(
 it.each(['792101', '!!+-'])(
 	'masks an API key in success and error responses',
 	async (secret) => {
-		const corsair = createCorsair({ plugins: [dropleads({ key: secret })] });
-		jest
+		const corsair = createCorsair({
+			plugins: [dropleads({ key: ` ${secret}\t` })],
+		});
+		const fetcher = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				json({
 					success: true,
 					credits: {},
 					echo: /^\d+$/.test(secret) ? Number(secret) : secret,
+					id: 79210145,
 				}),
 			)
 			.mockResolvedValueOnce(
@@ -90,12 +93,37 @@ it.each(['792101', '!!+-'])(
 			);
 		await expect(
 			corsair.dropleads.api.credits.getBalance({}),
-		).resolves.toMatchObject({ echo: '[REDACTED]' });
+		).resolves.toMatchObject({ echo: '[REDACTED]', id: 79210145 });
 		await expect(corsair.dropleads.api.credits.getBalance({})).rejects.toThrow(
 			'Invalid key [REDACTED] for [REDACTED]',
 		);
+		expect(
+			new Headers(fetcher.mock.calls[0]?.[1]?.headers).get('x-api-key'),
+		).toBe(secret);
 	},
 );
+
+it('rejects a malformed API key with a fixed message before sending it', async () => {
+	const corsair = createCorsair({
+		plugins: [dropleads({ key: 'mock-secret\r\ninvalid' })],
+	});
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		corsair.dropleads.api.credits.getBalance({}),
+	).rejects.toMatchObject({
+		message: 'DropLeads API key contains invalid header characters',
+	});
+	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('masks short customer data in the provider error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ message: 'No matches for Li' }, 400));
+	await expect(
+		client.dropleads.api.people.search({ filters: { keywords: ['Li'] } }),
+	).rejects.toThrow('No matches for [REDACTED]');
+});
 
 it('retries credit-free reads and leaves paid rate limits to callers', async () => {
 	const fetcher = jest
