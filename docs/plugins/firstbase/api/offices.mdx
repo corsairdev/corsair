@@ -1,0 +1,189 @@
+---
+title: "Firstbase API: Offices"
+sidebarTitle: "Offices"
+description: "Firstbase API reference for Offices: 3 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`offices.get`
+
+Returns full details for a single office belonging to the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.offices.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this office |
+| `name` | `string \| null` | No | Display name of the office |
+| `contactName` | `string \| null` | No | Name of the contact person at this office, used for shipping and logistics |
+| `address` | `object \| null` | No | Office address |
+| `active` | `boolean \| null` | No | Whether this office is currently active. Inactive offices cannot receive new orders or returns |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street1?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  countryCode?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offices.list`
+
+Returns a paginated list of offices belonging to the caller's organization. Supports pagination. Active and inactive offices are both returned unless filtered.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.offices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to request (1 based) |
+| `size` | `number` | No | The number of results to return in a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contactName?: string | null,
+  address?: {
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    province?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`offices.update`
+
+Partially update an office. Modifiable fields: `name`, `contactName`, `address` (full-object replace when present), `active`. Setting `active=false` soft-deletes the office. Reactivation (`active=true`) is not supported and returns 400. Business-rule rejections (active inventory, active return orders, default-office-for-package) return HTTP 409 with `source="office"` envelope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.offices.update({ officeId: '9c3efafb-101b-4279-a080-74d9ca231598', contactName: 'Facilities' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `officeId` | `string` | Yes | — |
+| `name` | `string` | No | Office name |
+| `contactName` | `string` | No | Office contact name |
+| `address` | `object` | No | — |
+| `active` | `boolean` | No | Set to false to soft-delete the office. Must be a boolean if present; null is invalid. Reactivation (true) is not supported. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  countryCode?: string,
+  addressLine1?: string,
+  addressLine2?: string,
+  administrativeArea?: string,
+  dependentLocality?: string,
+  locality?: string,
+  postalCode?: string,
+  sortingCode?: string,
+  phoneNumber?: string,
+  integrations?: {
+    provider?: MERGE | WEBHOOK | JUMPCLOUD | JAMF | KANDJI | INTUNE | SAILPOINT,
+    integrationAddressId?: string,
+    mergeTenant?: US | EU
+  },
+  validate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this office |
+| `name` | `string \| null` | No | Display name of the office |
+| `contactName` | `string \| null` | No | Name of the contact person at this office, used for shipping and logistics |
+| `address` | `object \| null` | No | Office address |
+| `active` | `boolean \| null` | No | Whether this office is currently active. Inactive offices cannot receive new orders or returns |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street1?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  countryCode?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
