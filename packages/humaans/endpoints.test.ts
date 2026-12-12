@@ -321,3 +321,39 @@ it('reports failed response streams with a write-uncertainty hint', async () => 
 		'Could not read Humaans documents.update response (HTTP 200). The write may already have applied.',
 	);
 });
+
+it.each([
+	['<html>Error</html>', 'text/html', 'returned an invalid JSON response'],
+	[[], 'application/json', 'response did not match its documented schema'],
+])(
+	'rejects unconfirmed writes without replay',
+	async (body, contentType, reason) => {
+		reply(200, body, contentType);
+		await expect(
+			humaansEndpointsNested.documents.update(ctx(), {
+				id: 'synthetic',
+				name: 'Synthetic',
+			}),
+		).rejects.toThrow(
+			`Humaans documents.update ${reason} (HTTP 200). The write may already have applied.`,
+		);
+		expect(calls).toHaveLength(1);
+	},
+);
+
+it('redacts a clipped employee note in provider diagnostics', async () => {
+	const note = 'Synthetic private role note. '.repeat(100);
+	reply(400, { message: `Review note: ${note.slice(0, 200)}` });
+	await expect(
+		humaansEndpointsNested.jobRoles.update(ctx(), { id: 'synthetic', note }),
+	).rejects.toThrow('Review note: [REDACTED]');
+});
+
+it('redacts echoed credentials in nested response data', async () => {
+	reply(200, { data: [{ name: `Document ${KEY}` }] });
+	await expect(
+		humaansEndpointsNested.documents.list(ctx(), {}),
+	).resolves.toMatchObject({
+		data: [{ name: 'Document [REDACTED]' }],
+	});
+});

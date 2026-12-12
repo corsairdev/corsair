@@ -153,28 +153,18 @@ export function createHumaansOperation<Id extends HumaansOperationId>(
 		}
 
 		const reply = await makeHumaansRequest(ctx.key, id, request);
-		const bodyText =
-			typeof reply.body === 'string'
-				? reply.body.replaceAll(ctx.key, '[REDACTED]')
-				: reply.body;
-		const result = safeOutput(bodyText);
-		const parsed = getHumaansOutputSchema(id).safeParse(result);
-		const badBody = typeof result === 'string' && /^\s*</.test(result);
-		if (parsed.success && !badBody)
-			return parsed.data as HumaansOperationOutputs[Id];
-		if (operation.method === 'GET') {
-			if (result === undefined)
-				throw new Error(
-					`Humaans ${id} returned an empty response (HTTP ${reply.status}).`,
-				);
+		const result = safeOutput(reply.body, ctx.key);
+		const hint =
+			operation.method === 'GET' ? '' : ' The write may already have applied.';
+		if (result === undefined)
 			throw new Error(
-				`Humaans ${id} response did not match its documented schema.`,
+				`Humaans ${id} returned an empty response (HTTP ${reply.status}).${hint}`,
 			);
-		}
-		return {
-			ok: true,
-			status: reply.status,
-			...(result === undefined ? {} : { response: result }),
-		} as unknown as HumaansOperationOutputs[Id];
+		const parsed = getHumaansOutputSchema(id).safeParse(result);
+		if (!parsed.success)
+			throw new Error(
+				`Humaans ${id} response did not match its documented schema (HTTP ${reply.status}).${hint}`,
+			);
+		return parsed.data as HumaansOperationOutputs[Id];
 	};
 }

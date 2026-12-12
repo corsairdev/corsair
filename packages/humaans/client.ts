@@ -45,15 +45,6 @@ function numericHeader(response: Response, field: string) {
 	return value && /^\d+$/.test(value) ? Number(value) : undefined;
 }
 
-function decode(body: string) {
-	if (!body.trim()) return undefined;
-	try {
-		return JSON.parse(body) as unknown;
-	} catch {
-		return body;
-	}
-}
-
 export async function makeHumaansRequest(
 	key: string,
 	id: string,
@@ -83,6 +74,8 @@ export async function makeHumaansRequest(
 	};
 	for (const [field, value] of Object.entries(request.query))
 		append(field, value);
+	const writeHint =
+		request.method === 'GET' ? '' : ' The write may already have applied.';
 	let waited = 0;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -104,18 +97,26 @@ export async function makeHumaansRequest(
 		} catch {
 			throw new Error('Could not reach Humaans.');
 		}
-		let body: unknown;
+		let text: string | undefined;
 		try {
-			body = decode(await response.text());
+			text = await response.text();
 		} catch {
 			if (response.ok) {
-				const hint =
-					request.method === 'GET'
-						? ''
-						: ' The write may already have applied.';
 				throw new Error(
-					`Could not read Humaans ${id} response (HTTP ${response.status}).${hint}`,
+					`Could not read Humaans ${id} response (HTTP ${response.status}).${writeHint}`,
 				);
+			}
+		}
+		let body: unknown;
+		if (text?.trim()) {
+			try {
+				body = JSON.parse(text);
+			} catch {
+				if (response.ok)
+					throw new Error(
+						`Humaans ${id} returned an invalid JSON response (HTTP ${response.status}).${writeHint}`,
+					);
+				body = text;
 			}
 		}
 		if (response.ok) return { status: response.status, body };

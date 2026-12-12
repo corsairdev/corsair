@@ -152,15 +152,18 @@ it.each(['100', '---'])(
 	},
 );
 
-it('refuses a bodyless read and preserves the status of a successful write', async () => {
+it('refuses a bodyless read and returns the validated record from a successful write', async () => {
 	reply(
 		new Response(null, { status: 200 }),
-		Response.json([{ password: 'mock-credential' }], { status: 201 }),
+		Response.json(
+			{ id: 'synthetic', password: 'mock-credential' },
+			{ status: 201 },
+		),
 	);
 	await expect(api().companies.list({})).rejects.toThrow(
 		'returned an empty response (HTTP 200)',
 	);
 	await expect(
 		api().webhooks.create({ name: 'Payroll integration' }),
-	).resolves.toEqual({ ok: true, status: 201, response: [{}] });
+	).resolves.toEqual({ id: 'synthetic' });
 });
