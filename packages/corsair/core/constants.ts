@@ -740,6 +740,7 @@ export const BaseProviders = [
 	'loyverse',
 	'lucid',
 	'luma',
+	'lumos',
 	'lusha',
 	'magichour',
 	'magicpatterns',
@@ -2103,6 +2104,7 @@ export const ProviderDisplayNames = {
 	loyverse: 'Loyverse',
 	lucid: 'Lucid',
 	luma: 'Luma',
+	lumos: 'Lumos',
 	magichour: 'Magic Hour',
 	magicpatterns: 'Magic Patterns',
 	lusha: 'Lusha',
@@ -3473,6 +3475,7 @@ export type AllProviders =
 	| 'loyverse'
 	| 'lucid'
 	| 'luma'
+	| 'lumos'
 	| 'magichour'
 	| 'magicpatterns'
 	| 'lusha'

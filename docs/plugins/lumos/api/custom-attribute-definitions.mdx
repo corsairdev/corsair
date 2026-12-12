@@ -1,0 +1,146 @@
+---
+title: "Lumos API: Custom Attribute Definitions"
+sidebarTitle: "Custom Attribute Definitions"
+description: "Lumos API reference for Custom Attribute Definitions: 3 `lumos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCustomAttributeDefinition
+
+`customAttributeDefinitions.getCustomAttributeDefinition`
+
+Get one of your organization's custom-attribute definitions by its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.customAttributeDefinitions.getCustomAttributeDefinition({ definition_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of this definition. |
+| `label` | `string \| null` | No | Display name, unique among your organization's definitions of a config_type. |
+| `name` | `string \| null \| null` | No | Representative machine/synced attribute name. |
+| `attribute_type` | `string \| null` | No | The type of value the attribute holds. |
+| `config_type` | `string \| null` | No | Entity type this attribute attaches to. Always `user`. |
+| `source_type` | `string \| null` | No | Where the attribute comes from: `synced` from a connected app, `native` defined by your team in Lumos, or `ai-generated` inferred by Lumos. |
+
+
+
+---
+
+## listCustomAttributeDefinitionConfigs
+
+`customAttributeDefinitions.listCustomAttributeDefinitionConfigs`
+
+List the configs a custom-attribute definition coalesces: each app that syncs the attribute, and the native one your team defined, highest priority first. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.customAttributeDefinitions.listCustomAttributeDefinitionConfigs({ definition_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_id` | `string` | Yes | — |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `custom_attribute_configs` | `object[] \| null` | No | The definition's configs in this page, highest priority first. |
+
+<AccordionGroup>
+<Accordion title="custom_attribute_configs full type">
+
+```text
+{
+  name?: string | null,
+  app_id?: string | null | null,
+  priority?: number | null,
+  attribute_type?: string | null,
+  source_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomAttributeDefinitions
+
+`customAttributeDefinitions.listCustomAttributeDefinitions`
+
+List your organization's custom-attribute definitions, unified by label. Filter by label, config_type, source_type, attribute_type, and/or app. Multi-select attributes are not listed. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.customAttributeDefinitions.listCustomAttributeDefinitions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string \| null` | No | Return the single unified definition for this exact label. |
+| `config_type` | `user \| null` | No | Filter by the entity type the attribute attaches to. Only `user` definitions are listed. |
+| `source_type` | `synced \| native \| ai-generated \| null` | No | Filter by where the attribute comes from: `synced` from a connected app, `native` defined by your team in Lumos, or `ai-generated` inferred by Lumos. |
+| `attribute_type` | `string \| boolean \| integer \| datetime \| json \| user \| group \| single-select \| null` | No | Filter by the type of value the attribute holds. |
+| `app_id` | `string \| null` | No | UUID of an app. Returns only the definitions that app supplies. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `custom_attribute_definitions` | `object[] \| null` | No | Custom attribute definitions returned in this page. |
+
+<AccordionGroup>
+<Accordion title="custom_attribute_definitions full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  name?: string | null | null,
+  attribute_type?: string | null,
+  config_type?: string | null,
+  source_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
