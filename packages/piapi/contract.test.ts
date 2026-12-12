@@ -217,3 +217,12 @@ it('reports an unreadable accepted task response without replaying the submissio
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('handles malformed credential headers without echoing the key', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const malformedKey = 'synthetic-invalid-credential\nsecond-line';
+	await expect(
+		createPiapiOperation('account.get')({ ...ctx, key: malformedKey }, {}),
+	).rejects.toThrow('Invalid PiAPI API key format');
+	expect(fetch).not.toHaveBeenCalled();
+});

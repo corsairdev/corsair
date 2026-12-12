@@ -108,10 +108,12 @@ export function createPiapiOperation<Id extends PiapiOperationId>(
 			};
 			echoes.push({ text: secret, exact: false });
 		}
-		const headers = new Headers({
-			Accept: 'application/json',
-			'X-API-Key': `${token}`,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('X-API-Key', `${token}`);
+		} catch {
+			throw new Error('Invalid PiAPI API key format');
+		}
 		let payload: string | undefined;
 		if (operation.request === 'json') {
 			headers.set('Content-Type', 'application/json');
