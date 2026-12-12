@@ -732,6 +732,7 @@ export const BaseProviders = [
 	'mapbox',
 	'maritime',
 	'marketstack',
+	'mattermost',
 	'maximizer',
 	'maxio',
 	'meistertask',
@@ -2058,6 +2059,7 @@ export const ProviderDisplayNames = {
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
 	marketstack: 'Marketstack',
+	mattermost: 'Mattermost',
 	maximizer: 'Maximizer',
 	maxio: 'Maxio',
 	meistertask: 'MeisterTask',
@@ -3391,6 +3393,7 @@ export type AllProviders =
 	| 'mapbox'
 	| 'maritime'
 	| 'marketstack'
+	| 'mattermost'
 	| 'maximizer'
 	| 'maxio'
 	| 'meistertask'

@@ -1,0 +1,294 @@
+---
+title: "Mattermost API: Status"
+sidebarTitle: "Status"
+description: "Mattermost API reference for Status: 7 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUsersStatusesByIds
+
+`status.getUsersStatusesByIds`
+
+Get a list of user statuses by id from the server.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.status.getUsersStatusesByIds({
+	data: ['Get user statuses by id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  status?: string | null,
+  manual?: boolean | null,
+  last_activity_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserStatus
+
+`status.getUserStatus`
+
+Get user status by id from the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.status.getUserStatus({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  status?: string | null,
+  manual?: boolean | null,
+  last_activity_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postUserRecentCustomStatusDelete
+
+`status.postUserRecentCustomStatusDelete`
+
+Deletes a user's recent custom status by removing the specific status from the recentCustomStatuses in the user's props and updates the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.status.postUserRecentCustomStatusDelete({
+	emoji: 'volunteer',
+	text: 'volunteer',
+	duration: 'volunteer',
+	expires_at: '2026-09-14T11:00:00Z',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `emoji` | `string` | Yes | Any emoji |
+| `text` | `string` | Yes | Any custom status text |
+| `duration` | `string` | Yes | Duration of custom status, can be `thirty_minutes`, `one_hour`, `four_hours`, `today`, `this_week` or `date_and_time` |
+| `expires_at` | `string` | Yes | The time at which custom status should be expired. It should be in ISO format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## removeRecentCustomStatus
+
+`status.removeRecentCustomStatus`
+
+Deletes a user's recent custom status by removing the specific status from the recentCustomStatuses in the user's props and updates the user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.status.removeRecentCustomStatus({
+	emoji: 'volunteer',
+	text: 'volunteer',
+	duration: 'volunteer',
+	expires_at: '2026-09-14T11:00:00Z',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `emoji` | `string` | Yes | Any emoji |
+| `text` | `string` | Yes | Any custom status text |
+| `duration` | `string` | Yes | Duration of custom status, can be `thirty_minutes`, `one_hour`, `four_hours`, `today`, `this_week` or `date_and_time` |
+| `expires_at` | `string` | Yes | The time at which custom status should be expired. It should be in ISO format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## unsetUserCustomStatus
+
+`status.unsetUserCustomStatus`
+
+Unsets a user's custom status by updating the user's props and updates the user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.status.unsetUserCustomStatus({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateUserCustomStatus
+
+`status.updateUserCustomStatus`
+
+Updates a user's custom status by setting the value in the user's props and updates the user. Also save the given custom status to the recent custom statuses in the user's props.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.status.updateUserCustomStatus({ emoji: 'volunteer', text: 'volunteer', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `emoji` | `string` | Yes | Any emoji |
+| `text` | `string` | Yes | Any custom status text |
+| `duration` | `string` | No | Duration of custom status, can be `thirty_minutes`, `one_hour`, `four_hours`, `today`, `this_week` or `date_and_time` |
+| `expires_at` | `string` | No | The time at which custom status should be expired. It should be in ISO format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateUserStatus
+
+`status.updateUserStatus`
+
+Manually set a user's status. When setting a user's status, the status will remain that value until set "online" again, which will return the status to being automatically updated based on user activity.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.status.updateUserStatus({ status: 'volunteer', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `status` | `string` | Yes | User status, can be `online`, `away`, `offline` and `dnd` |
+| `dnd_end_time` | `number` | No | Time in epoch seconds at which a dnd status would be unset. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  status?: string | null,
+  manual?: boolean | null,
+  last_activity_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
