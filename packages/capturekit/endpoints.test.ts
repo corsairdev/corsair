@@ -193,3 +193,34 @@ it('retains the asynchronous capture handle for polling', async () => {
 		'https://api.capturekit.dev/v1/capture?url=https%3A%2F%2Fexample.com%2F&is_async=true',
 	);
 });
+
+it('retains the documented quota summary without the API key value', async () => {
+	const apiKeyInfo = {
+		alias: 'development',
+		active: true,
+		quotas: { total: null, daily: 10, weekly: 50, monthly: 100 },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				remaining: 100,
+				total_used: 0,
+				api_key: { ...apiKeyInfo, key, password: 'mock-private-value' },
+			}),
+		);
+	await expect(api().account.getUsage({})).resolves.toEqual({
+		remaining: 100,
+		total_used: 0,
+		api_key: apiKeyInfo,
+	});
+});
+
+it('fails a metered content read when the body is malformed', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('invalid JSON', { status: 200 }));
+	await expect(
+		api().pages.getContent({ url: 'https://example.com/' }),
+	).rejects.toThrow(/cannot|could not|schema/i);
+});

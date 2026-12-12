@@ -73,6 +73,33 @@ async function decode(response: Response, request: Request): Promise<unknown> {
 	return JSON.parse(text);
 }
 
+const quota = z.union([z.number(), z.literal('unlimited')]).nullish();
+const usageKeyInfo = z.object({
+	alias: z.string().optional(),
+	active: z.boolean().optional(),
+	category: z.string().nullish(),
+	expires: z.string().nullish(),
+	quotas: z
+		.object({ total: quota, daily: quota, weekly: quota, monthly: quota })
+		.nullish(),
+});
+
+// Usage metadata comes from untrusted JSON. Only its documented non-secret fields
+// are preserved, even if the provider adds credential fields to api_key.
+function retainUsageKeyInfo(
+	response: unknown,
+	sanitized: unknown,
+	key: string,
+) {
+	if (!response || typeof response !== 'object' || !('api_key' in response))
+		return sanitized;
+	if (!sanitized || typeof sanitized !== 'object') return sanitized;
+	const info = usageKeyInfo.safeParse(response.api_key);
+	return info.success
+		? { ...sanitized, api_key: scrubOutput(info.data, [key]) }
+		: sanitized;
+}
+
 function operation<Input extends z.ZodType, Output extends z.ZodType>(
 	id: string,
 	riskLevel: Risk,
@@ -103,6 +130,8 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 				request.responseMode === 'capture' &&
 				FileOutputSchema.safeParse(decoded).success;
 			data = nativeFile ? decoded : scrubOutput(decoded, secrets);
+			if (id === 'account.getUsage')
+				data = retainUsageKeyInfo(decoded, data, ctx.key);
 		} catch (error) {
 			if (riskLevel === 'read') {
 				const reason =
@@ -189,6 +218,7 @@ const captureOptions = z.strictObject({
 const usage = z.looseObject({
 	remaining: z.union([z.number(), z.literal('unlimited')]),
 	total_used: z.number(),
+	api_key: usageKeyInfo.nullish(),
 });
 const stats = z.looseObject({
 	engine: z.string(),
@@ -230,7 +260,7 @@ const operations = {
 	),
 	'pages.capture': operation(
 		'pages.capture',
-		'destructive',
+		'read',
 		'Capture an image or PDF of a webpage or start an asynchronous screenshot job. This call can consume one credit.',
 		captureOptions,
 		z.union([FileOutputSchema, acceptedJob]),
@@ -246,7 +276,7 @@ const operations = {
 	),
 	'pages.getContent': operation(
 		'pages.getContent',
-		'destructive',
+		'read',
 		'Extract links, metadata, and optional HTML, Markdown or sitemap. This call can consume one credit.',
 		z.strictObject({
 			...render,
@@ -288,7 +318,7 @@ const operations = {
 	),
 	'pages.fetch': operation(
 		'pages.fetch',
-		'destructive',
+		'read',
 		'Retrieve page source or the non-rendered crawler response. This call can consume one credit.',
 		z.strictObject({
 			query: url,
