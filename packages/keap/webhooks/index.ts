@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
+	PluginWebhookContract,
 	RawWebhookRequest,
 	WebhookRequest,
 } from 'corsair/core';
@@ -409,3 +410,32 @@ export function matchKeapWebhook(request: RawWebhookRequest): boolean {
 	const key = eventKeyOf(request.body);
 	return key !== undefined && KNOWN_EVENTS.has(key);
 }
+
+/** Keap's `event_key` to the tree path the handler for it sits at. */
+const PATH_BY_EVENT_KEY = new Map<string, string>(
+	Object.entries(KEAP_WEBHOOK_EVENTS).flatMap(([resource, actions]) =>
+		actions.map(
+			(action) =>
+				[
+					eventKey(resource as Resource, action),
+					`${resource}.${action}`,
+				] as const,
+		),
+	),
+);
+
+/** How Hub checks Keap's unsigned deliveries: the secret its URL carries, handshake included. */
+export const keapWebhookContract: PluginWebhookContract = {
+	verify: (request, secret) => verifyKeapHookSecret(request, secret),
+	handshake(request, secret) {
+		const hookSecret = header(request.headers, HOOK_SECRET_HEADER);
+		if (hookSecret === undefined || !isEmptyBody(request.rawBody)) return null;
+		return verifyKeapHookSecret(request, secret) && hookSecret
+			? { status: 200, headers: { 'X-Hook-Secret': hookSecret } }
+			: { status: 401 };
+	},
+	eventName(request) {
+		const key = eventKeyOf(request.rawBody);
+		return key ? (PATH_BY_EVENT_KEY.get(key) ?? null) : null;
+	},
+};

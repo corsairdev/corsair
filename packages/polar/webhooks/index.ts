@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
+	PluginWebhookContract,
 	RawWebhookRequest,
 	WebhookRequest,
 	WebhookTenantMatch,
@@ -512,3 +513,24 @@ export function protectPolarWebhookHooks(hooks: Hooks): Hooks {
 		]),
 	) as Hooks;
 }
+
+const PATH_BY_TYPE = new Map(
+	Object.entries(POLAR_WEBHOOK_EVENTS).map(([path, type]) => [type, path]),
+);
+
+/** How Hub checks Polar's Standard Webhooks deliveries against the secret it made for the connection. */
+export const polarWebhookContract: PluginWebhookContract = {
+	verify: (request, secret) =>
+		verifyPolarSignature(
+			{
+				headers: request.headers,
+				rawBody: request.rawBody,
+				payload: undefined,
+			},
+			secret,
+		),
+	eventName(request) {
+		const type = eventOf(parseBody(request.rawBody))?.[0];
+		return type ? (PATH_BY_TYPE.get(type) ?? null) : null;
+	},
+};

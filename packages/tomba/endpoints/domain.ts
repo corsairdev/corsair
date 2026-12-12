@@ -1,3 +1,4 @@
+import { asRecord } from 'corsair/core';
 import type { TombaEndpoints } from '..';
 import { call } from './call';
 import { TombaEndpointInputSchemas, TombaEndpointOutputSchemas } from './types';
@@ -153,6 +154,12 @@ export const similar: TombaEndpoints['domainSimilar'] = async (ctx, input) =>
 			query: { domain: parsed.domain, page: parsed.page, limit: parsed.limit },
 		}),
 		{
+			// A domain with no similar companies answers `data: null` (seen live
+			// 2026-12-12), which reads as an empty list, not a malformed reply.
+			shape: (raw) => {
+				const body = asRecord(raw);
+				return body && body.data === null ? { ...body, data: [] } : raw;
+			},
 			log: (parsed, result) => ({
 				domain: parsed.domain,
 				companies: result.data.length,

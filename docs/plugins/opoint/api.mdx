@@ -1,0 +1,1721 @@
+---
+title: "Opoint API reference"
+sidebarTitle: "API"
+description: "API reference for the Opoint plugin in Corsair: every `opoint.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getUsage
+
+`account.getUsage`
+
+Read usage totals and activity for the token’s account and selected date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.account.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `safefeed \| search \| storedsearch` | No | Default: search |
+| `from` | `string` | No | Start date (YYYY-MM-DD, inclusive), default 14 days ago |
+| `only_totals` | `boolean` | No | If true, omit per-entity breakdown and return totals only |
+| `to` | `string` | No | End date (YYYY-MM-DD, exclusive), default tomorrow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `deliveries` | `object[] \| null` | No | — |
+| `caps` | `object[] \| null` | No | Monthly search token caps (customers/self/usage/ only) |
+| `translation_quotas` | `object[] \| null` | No | Machine translation quotas; a user's own quota is used before the customer's |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  from_ts?: number | null,
+  to_ts?: number | null,
+  requests?: number | null,
+  articles?: number | null,
+  tokens?: number | null,
+  ratio?: number | null,
+  gaps?: number | null,
+  overlaps?: number | null,
+  anomaly_scores?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveries full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  username?: string | null | null,
+  data?: {
+    from_ts?: number | null,
+    to_ts?: number | null,
+    requests?: number | null,
+    articles?: number | null,
+    tokens?: number | null,
+    ratio?: number | null,
+    gaps?: number | null,
+    overlaps?: number | null,
+    anomaly_scores?: Record<string, number> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="caps full type">
+
+```text
+{
+  id_user?: number | null,
+  username?: string | null | null,
+  users?: number[] | null,
+  cap?: number | null,
+  tokens?: number | null,
+  from_ts?: number | null,
+  to_ts?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="translation_quotas full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  username?: string | null | null,
+  quota?: number | null,
+  used?: number | null,
+  left?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Safe Feeds
+
+### get
+
+`safeFeeds.get`
+
+Retrieve configuration and metadata for a SafeFeed that the account can access.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.safeFeeds.get({ id: 418 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `list` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user` | `number \| null` | No | — |
+| `playback` | `number \| null` | No | — |
+| `client_name` | `string \| null` | No | — |
+| `extra_searchd_options` | `string \| null \| null` | No | — |
+| `filters` | `string \| null \| null` | No | — |
+| `transform_file` | `string \| null` | No | — |
+| `postprocess_file` | `string \| null \| null` | No | — |
+| `sleep` | `number \| null \| null` | No | — |
+| `id_log` | `number \| null \| null` | No | — |
+| `expected_rate` | `number \| null \| null` | No | — |
+| `rate_limit` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null \| null` | No | — |
+
+
+
+---
+
+### getStats
+
+`safeFeeds.getStats`
+
+Get statistics for a specific safefeed with timestamp filtering. Required query parameters: - start_time: Unix timestamp (seconds since epoch) - end_time: Unix timestamp (seconds since epoch).
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.safeFeeds.getStats({ id: 418, start_time: 1767225600, end_time: 1767226800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `start_time` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `number \| null` | No | — |
+| `articles_requested` | `number \| null` | No | — |
+| `articles_returned` | `number \| null` | No | — |
+| `last_pulled` | `number \| null` | No | — |
+| `last_available` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`safeFeeds.list`
+
+List the SafeFeeds available to the current account. Use an ID to fetch its articles.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.safeFeeds.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  list?: number | null,
+  name?: string | null,
+  user?: number | null,
+  playback?: number | null,
+  client_name?: string | null,
+  extra_searchd_options?: string | null | null,
+  filters?: string | null | null,
+  transform_file?: string | null,
+  postprocess_file?: string | null | null,
+  sleep?: number | null | null,
+  id_log?: number | null | null,
+  expected_rate?: number | null | null,
+  rate_limit?: string | null | null,
+  active?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCheckpoints
+
+`safeFeeds.listCheckpoints`
+
+Get named last ids for a specific safefeed.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.safeFeeds.listCheckpoints({ id: 418 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  lastid?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listLogs
+
+`safeFeeds.listLogs`
+
+Get logs for a specific safefeed with timestamp filtering. Required query parameters: - start_time: Unix timestamp (seconds since epoch) - end_time: Unix timestamp (seconds since epoch) Optional query parameters: - limit: Maximum number of records to return (default: 100) - offset: Number of records to skip (default: 0).
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.safeFeeds.listLogs({ id: 418, start_time: 1767225600, end_time: 1767226800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `start_time` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  request_time?: number | null,
+  response_time?: number | null,
+  searchd_time?: number | null,
+  ip?: string | null | null,
+  articles_requested?: number | null,
+  articles_returned?: number | null,
+  doc_format?: string | null | null,
+  dry_run?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pull
+
+`safeFeeds.pull`
+
+Fetch SafeFeed articles. Set lastid to ? to obtain an initial checkpoint, then use the response searchresult.search_start value as the next lastid.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.safeFeeds.pull({
+	id: 418,
+	lastid: '7856550582',
+	num_art: 500,
+	doc_format: 'json',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_format` | `json` | No | — |
+| `format` | `json` | No | — |
+| `id` | `number` | Yes | — |
+| `lastid` | `string \| number` | Yes | A SafeFeed checkpoint, or ? for the initial checkpoint. |
+| `num_art` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchresult` | `object \| null` | No | The search result. Contains either a successful response with documents, or an error. |
+
+<AccordionGroup>
+<Accordion title="searchresult full type">
+
+```text
+{
+  documents?: number | null,
+  response_code?: number | null,
+  generated_timestamp?: number | null,
+  cache?: boolean | null,
+  error?: string | null,
+  nofreesearch?: boolean | null,
+  missing_fields?: string[] | null,
+  document?: {
+    id_site?: number | null,
+    id_article?: number | null,
+    position?: number | null,
+    unix_timestamp?: number | null,
+    publish_time?: number | null,
+    publish_time_trusted?: boolean | null,
+    stimestamp?: number | null,
+    stimestamp_index?: number | null,
+    header?: {
+      text?: string | null,
+      matches?: boolean | null,
+      compare?: number | null
+    } | null,
+    summary?: {
+      text?: string | null,
+      matches?: boolean | null,
+      compare?: number | null,
+      truncated?: boolean | null
+    } | null,
+    body?: {
+      text?: string | null,
+      matches?: boolean | null,
+      readmore?: boolean | null,
+      truncated?: boolean | null
+    } | null,
+    author?: string | null,
+    word_count?: number | null,
+    short_header?: {
+      text?: string | null,
+      matches?: boolean | null,
+      length?: number | null,
+      removed?: number | null
+    } | null,
+    short_summary?: {
+      text?: string | null,
+      matches?: boolean | null,
+      length?: number | null,
+      removed?: number | null
+    } | null,
+    short_body?: {
+      text?: string | null,
+      matches?: boolean | null,
+      length?: number | null,
+      removed?: number | null
+    } | null,
+    translated_header?: {
+      text?: string | null,
+      matches?: boolean | null,
+      language?: string | null
+    } | null,
+    manual_summary?: {
+      text?: string | null,
+      matches?: boolean | null,
+      language?: string | null
+    } | null,
+    extract?: boolean | null,
+    matches?: {
+      type?: string | null,
+      text?: string | null,
+      color?: number | null,
+      play_offset?: number | null
+    }[] | null,
+    quotes?: {
+      quote?: {
+        matches?: boolean | null,
+        text?: string | null
+      } | null
+    } | null,
+    matches_table?: {
+      rows?: number | null,
+      columns?: number | null,
+      row?: {
+        rowspan?: number | null,
+        colspan?: number | null,
+        type?: string | null,
+        color?: number | null,
+        active?: boolean | null,
+        length?: number | null,
+        removed?: number | null,
+        text?: string | null
+      }[][] | null
+    } | null,
+    first_source?: {
+      id?: number | null,
+      name?: string | null,
+      sitename?: string | null,
+      url?: string | null,
+      siteurl?: string | null
+    } | null,
+    sources?: {
+      source?: {
+        id?: number | null,
+        name?: string | null,
+        sitename?: string | null,
+        url?: string | null,
+        siteurl?: string | null,
+        linktype_max?: number | null,
+        linktype_now?: number | null
+      } | null
+    } | null,
+    topics?: {
+      id?: number | null,
+      text?: string | null,
+      linktype_max?: number | null,
+      linktype_now?: number | null,
+      metacat?: number | null,
+      metacat_level?: number | null
+    }[] | null,
+    topics_and_entities?: {
+      topics?: {
+        label?: string | null,
+        mediatopic_id?: string | null,
+        score?: number | null
+      }[] | null,
+      entities?: {
+        location?: {
+          entity?: string | null,
+          wikidata_id?: string | null,
+          crunchbase?: string | null,
+          permid?: string | null,
+          lei?: string | null,
+          figi?: string | null,
+          confidence_score?: number | null,
+          relevance_score?: number | null,
+          sentiment?: string | null
+        }[] | null,
+        organization?: {
+          entity?: string | null,
+          wikidata_id?: string | null,
+          crunchbase?: string | null,
+          permid?: string | null,
+          lei?: string | null,
+          figi?: string | null,
+          confidence_score?: number | null,
+          relevance_score?: number | null,
+          sentiment?: string | null
+        }[] | null,
+        person?: {
+          entity?: string | null,
+          wikidata_id?: string | null,
+          crunchbase?: string | null,
+          permid?: string | null,
+          lei?: string | null,
+          figi?: string | null,
+          confidence_score?: number | null,
+          relevance_score?: number | null,
+          sentiment?: string | null
+        }[] | null
+      } | null,
+      sentiment?: string | null,
+      sentiment_score?: number | null
+    } | null,
+    iptc_topics?: {
+      mediatopic_id?: string | null,
+      label?: string | null,
+      parent?: string | null,
+      level?: number | null,
+      score?: number | null,
+      main?: boolean | null
+    }[] | null,
+    genres?: {
+      genre?: string | null,
+      score?: number | null
+    }[] | null,
+    language?: {
+      encoding?: string | null,
+      text?: string | null
+    } | null,
+    countryname?: string | null,
+    countrycode?: string | null,
+    local_time?: {
+      text?: string | null,
+      GMT?: number | null
+    } | null,
+    local_rcf822_time?: {
+      text?: string | null
+    } | null,
+    timezone?: string | null,
+    orig_url?: string | null,
+    url_common?: string | null,
+    url?: string | null,
+    articleimages?: {
+      count?: number | null,
+      articleimage?: {
+        url?: string | null,
+        caption?: {
+          text?: string | null,
+          matches?: boolean | null
+        } | null
+      }[] | null
+    } | null,
+    caption?: {
+      text?: string | null,
+      matches?: boolean | null
+    } | null,
+    screenshots?: {
+      id_type?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    articlemedia?: {
+      url?: string | null,
+      localurl?: string | null,
+      thumbnail?: string | null,
+      text?: string | null
+    }[] | null,
+    playlength?: number | null,
+    pdf_file?: {
+      all?: string | null,
+      args?: string | null,
+      pdf_parts?: {
+        pages?: number | null,
+        args?: string | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    mediatype?: {
+      timemap?: boolean | null,
+      duration?: number | null,
+      clip?: boolean | null,
+      hastext?: boolean | null,
+      haslogo?: boolean | null,
+      paywall?: boolean | null,
+      fulltext?: boolean | null,
+      text?: string | null
+    } | null,
+    similarweb?: {
+      domain?: string | null,
+      readership?: {
+        P?: number | null,
+        value?: number | null
+      } | null,
+      article_readership?: {
+        value?: number | null,
+        DeltaPValue?: number | null,
+        ExpectedPValue?: number | null,
+        StdExpectedPValue?: number | null,
+        P?: number | null,
+        DeltaP?: number | null,
+        ExpectedP?: number | null,
+        StdExpectedP?: number | null
+      } | null
+    } | null,
+    site_rank?: {
+      rank_global?: number | null,
+      rank_country?: number | null
+    } | null,
+    identical_documents?: {
+      cnt?: number | null,
+      document?: Record<string, any>[] | null
+    } | null,
+    almost_identical?: {
+      id_site?: number | null,
+      id_article?: number | null,
+      sim?: number | null
+    } | null,
+    equalgroup?: number | null,
+    version_number?: number | null,
+    last_update?: {
+      unix_timestamp?: number | null,
+      tokens_added?: number | null,
+      tokens_removed?: number | null,
+      tokens_common?: number | null
+    } | null,
+    previous_versions?: {
+      cnt?: number | null,
+      version?: Record<string, any>[] | null
+    } | null,
+    sort_group_ref?: number | null,
+    list_states?: {
+      id_list?: number | null,
+      state?: number | null,
+      state_name?: string | null
+    }[] | null,
+    tags?: {
+      id?: number | null,
+      is_owner?: number | null,
+      sent?: number | null,
+      set?: number | null,
+      equal_sent?: number | null,
+      weight?: number | null
+    }[] | null,
+    linkobs?: {
+      cnt?: number | null,
+      source?: {
+        id?: number | null,
+        depth?: number | null,
+        name?: string | null,
+        obs?: {
+          level?: string | null,
+          images?: Record<string, any> | null
+        } | null
+      } | null
+    } | null,
+    internal_search_reply?: {
+      id_site?: number | null,
+      id_article?: number | null,
+      text?: string | null
+    } | null,
+    hidden?: boolean | null,
+    exist_in_basket?: string | null,
+    compare?: number | null,
+    distribute_conditions?: string | null,
+    circulation?: number | null,
+    adprice?: number | null,
+    reach?: number | null,
+    tracking?: {
+      partner_article_id?: string | null,
+      percent_of_match?: number | null,
+      percent_used?: number | null,
+      score?: number | null
+    } | null,
+    icon?: string | null,
+    active?: boolean | null,
+    monitor_start?: string | null,
+    monitor_end?: string | null,
+    stored_search_id?: number | null,
+    profile_id?: number | null,
+    profile_name?: string | null
+  }[] | null,
+  debug?: {
+    count?: number | null,
+    lines?: {
+      state?: number | null,
+      query?: string | null
+    }[] | null
+  } | null,
+  first_timestamp?: number | null,
+  last_timestamp?: number | null,
+  context?: string | null,
+  search_start?: number | null,
+  range_count?: number | null,
+  range_start?: number | null,
+  range_end?: number | null,
+  range_id?: string | null,
+  subquery_counts?: Record<string, number> | null,
+  count?: number | null,
+  cacheage?: number | null,
+  cputime?: number | null,
+  host?: string | null,
+  compiledate?: string | null,
+  branch?: string | null,
+  notimeout?: boolean | null,
+  wikinames?: Record<string, any> | null,
+  wikidescriptions?: Record<string, any> | null,
+  wikiwebsites?: Record<string, any> | null,
+  entityinfo?: Record<string, any> | null,
+  search_matches?: {
+    type?: string | null,
+    color?: number | null,
+    text?: string | null
+  }[] | null,
+  matches_table?: {
+    rows?: number | null,
+    columns?: number | null,
+    row?: {
+      rowspan?: number | null,
+      colspan?: number | null,
+      type?: string | null,
+      color?: number | null,
+      active?: boolean | null,
+      length?: number | null,
+      removed?: number | null,
+      text?: string | null
+    }[][] | null
+  } | null,
+  watch_changes?: {
+    id?: number | null,
+    cnt?: number | null
+  }[] | null,
+  watch_id?: number | null,
+  sort_groups?: {
+    group?: number | null,
+    weight?: number | null,
+    count?: number | null,
+    name?: string | null
+  } | null,
+  currency?: string | null,
+  netsprintindextimer?: number | null,
+  num_found?: number | null,
+  queue_empty?: boolean | null,
+  expected_rate?: number | null | null,
+  covered?: number | null,
+  next_from?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stored Searches
+
+### create
+
+`storedSearches.create`
+
+Register a search that matches newly crawled articles. Backfill can collect up to 25,000 past articles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opoint.api.storedSearches.create({ search: '"Novo Nordisk" AND lang:en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The search string, in the same syntax as the search API. |
+| `access_group` | `object` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[],
+  sites: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[],
+  sources: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The stored search's id, given as stored_search_id in the feed. |
+| `search` | `string \| null` | No | The search string, in the same syntax as the search API. |
+| `last_new_article` | `number \| null` | No | Unix timestamp of the last new article found for the search. |
+| `access_group` | `object \| null` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number \| null` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean \| null` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean \| null` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sites?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sources?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createMany
+
+`storedSearches.createMany`
+
+Register multiple StoredSearches in a single call. Each can include up to 25,000 past articles when backfill is enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opoint.api.storedSearches.createMany({
+	searches: [{ search: '"Novo Nordisk" AND lang:en' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="searches full type">
+
+```text
+{
+  search: string,
+  access_group?: {
+    access_groups: {
+      name: string,
+      enabled: boolean,
+      value: number
+    }[],
+    sites: {
+      name: string,
+      enabled: boolean,
+      value: number
+    }[],
+    sources: {
+      name: string,
+      enabled: boolean,
+      value: number
+    }[]
+  },
+  max_age?: number,
+  get_old_articles?: boolean,
+  use_syndicates?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  search?: string | null,
+  last_new_article?: number | null,
+  access_group?: {
+    access_groups?: {
+      name?: string | null,
+      enabled?: boolean | null,
+      value?: number | null
+    }[] | null,
+    sites?: {
+      name?: string | null,
+      enabled?: boolean | null,
+      value?: number | null
+    }[] | null,
+    sources?: {
+      name?: string | null,
+      enabled?: boolean | null,
+      value?: number | null
+    }[] | null
+  } | null,
+  max_age?: number | null,
+  get_old_articles?: boolean | null,
+  use_syndicates?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`storedSearches.delete`
+
+Delete an existing stored search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opoint.api.storedSearches.delete({ id: 418 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The stored search's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Opoint accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`storedSearches.get`
+
+Returns full details for a single stored search including access groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.storedSearches.get({ id: 418 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The stored search's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The stored search's id, given as stored_search_id in the feed. |
+| `search` | `string \| null` | No | The search string, in the same syntax as the search API. |
+| `last_new_article` | `number \| null` | No | Unix timestamp of the last new article found for the search. |
+| `access_group` | `object \| null` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number \| null` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean \| null` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean \| null` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sites?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sources?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`storedSearches.list`
+
+Returns a list of the user's stored searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.storedSearches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return |
+| `offset` | `number` | No | Number of items to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  search?: string | null,
+  last_new_article?: number | null,
+  max_age?: number | null,
+  get_old_articles?: boolean | null,
+  use_syndicates?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### pull
+
+`storedSearches.pull`
+
+Pull matching articles from stored searches within a time window. Use searchresult.next_from from the response to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.opoint.api.storedSearches.pull({ from: 1767225600, interval: 1200, format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `equalgroup` | `boolean` | No | Include equal group IDs |
+| `format` | `json` | No | Response format |
+| `from` | `number` | Yes | Start of the time window (Unix timestamp) |
+| `id` | `string` | No | Comma-separated list of stored search IDs to include. If omitted, all active stored searches are used. |
+| `ignore_use_id_site` | `boolean` | No | Retain the original source instead of the parent source. If omitted, uses the requesting user's IGNORE_USE_ID_SITE setting. |
+| `interval` | `0 \| number` | No | Time interval in seconds (30-1800). Set to 0 when using explicit 'to'. |
+| `matches` | `boolean` | No | Include highlighted match data |
+| `num_art` | `number` | No | Maximum number of articles to return |
+| `readership` | `boolean` | No | Include readership data |
+| `textrazor` | `number` | No | TextRazor enrichment level |
+| `to` | `number` | No | End of the time window (Unix timestamp). If omitted, calculated from 'from' + interval. |
+| `topics` | `boolean` | No | Include topic/subject data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchresult` | `object \| null` | No | The search result. Contains either a successful response with documents, or an error. |
+
+<AccordionGroup>
+<Accordion title="searchresult full type">
+
+```text
+{
+  documents?: number | null,
+  response_code?: number | null,
+  generated_timestamp?: number | null,
+  cache?: boolean | null,
+  error?: string | null,
+  nofreesearch?: boolean | null,
+  missing_fields?: string[] | null,
+  document?: {
+    id_site?: number | null,
+    id_article?: number | null,
+    position?: number | null,
+    unix_timestamp?: number | null,
+    publish_time?: number | null,
+    publish_time_trusted?: boolean | null,
+    stimestamp?: number | null,
+    stimestamp_index?: number | null,
+    header?: {
+      text?: string | null,
+      matches?: boolean | null,
+      compare?: number | null
+    } | null,
+    summary?: {
+      text?: string | null,
+      matches?: boolean | null,
+      compare?: number | null,
+      truncated?: boolean | null
+    } | null,
+    body?: {
+      text?: string | null,
+      matches?: boolean | null,
+      readmore?: boolean | null,
+      truncated?: boolean | null
+    } | null,
+    author?: string | null,
+    word_count?: number | null,
+    short_header?: {
+      text?: string | null,
+      matches?: boolean | null,
+      length?: number | null,
+      removed?: number | null
+    } | null,
+    short_summary?: {
+      text?: string | null,
+      matches?: boolean | null,
+      length?: number | null,
+      removed?: number | null
+    } | null,
+    short_body?: {
+      text?: string | null,
+      matches?: boolean | null,
+      length?: number | null,
+      removed?: number | null
+    } | null,
+    translated_header?: {
+      text?: string | null,
+      matches?: boolean | null,
+      language?: string | null
+    } | null,
+    manual_summary?: {
+      text?: string | null,
+      matches?: boolean | null,
+      language?: string | null
+    } | null,
+    extract?: boolean | null,
+    matches?: {
+      type?: string | null,
+      text?: string | null,
+      color?: number | null,
+      play_offset?: number | null
+    }[] | null,
+    quotes?: {
+      quote?: {
+        matches?: boolean | null,
+        text?: string | null
+      } | null
+    } | null,
+    matches_table?: {
+      rows?: number | null,
+      columns?: number | null,
+      row?: {
+        rowspan?: number | null,
+        colspan?: number | null,
+        type?: string | null,
+        color?: number | null,
+        active?: boolean | null,
+        length?: number | null,
+        removed?: number | null,
+        text?: string | null
+      }[][] | null
+    } | null,
+    first_source?: {
+      id?: number | null,
+      name?: string | null,
+      sitename?: string | null,
+      url?: string | null,
+      siteurl?: string | null
+    } | null,
+    sources?: {
+      source?: {
+        id?: number | null,
+        name?: string | null,
+        sitename?: string | null,
+        url?: string | null,
+        siteurl?: string | null,
+        linktype_max?: number | null,
+        linktype_now?: number | null
+      } | null
+    } | null,
+    topics?: {
+      id?: number | null,
+      text?: string | null,
+      linktype_max?: number | null,
+      linktype_now?: number | null,
+      metacat?: number | null,
+      metacat_level?: number | null
+    }[] | null,
+    topics_and_entities?: {
+      topics?: {
+        label?: string | null,
+        mediatopic_id?: string | null,
+        score?: number | null
+      }[] | null,
+      entities?: {
+        location?: {
+          entity?: string | null,
+          wikidata_id?: string | null,
+          crunchbase?: string | null,
+          permid?: string | null,
+          lei?: string | null,
+          figi?: string | null,
+          confidence_score?: number | null,
+          relevance_score?: number | null,
+          sentiment?: string | null
+        }[] | null,
+        organization?: {
+          entity?: string | null,
+          wikidata_id?: string | null,
+          crunchbase?: string | null,
+          permid?: string | null,
+          lei?: string | null,
+          figi?: string | null,
+          confidence_score?: number | null,
+          relevance_score?: number | null,
+          sentiment?: string | null
+        }[] | null,
+        person?: {
+          entity?: string | null,
+          wikidata_id?: string | null,
+          crunchbase?: string | null,
+          permid?: string | null,
+          lei?: string | null,
+          figi?: string | null,
+          confidence_score?: number | null,
+          relevance_score?: number | null,
+          sentiment?: string | null
+        }[] | null
+      } | null,
+      sentiment?: string | null,
+      sentiment_score?: number | null
+    } | null,
+    iptc_topics?: {
+      mediatopic_id?: string | null,
+      label?: string | null,
+      parent?: string | null,
+      level?: number | null,
+      score?: number | null,
+      main?: boolean | null
+    }[] | null,
+    genres?: {
+      genre?: string | null,
+      score?: number | null
+    }[] | null,
+    language?: {
+      encoding?: string | null,
+      text?: string | null
+    } | null,
+    countryname?: string | null,
+    countrycode?: string | null,
+    local_time?: {
+      text?: string | null,
+      GMT?: number | null
+    } | null,
+    local_rcf822_time?: {
+      text?: string | null
+    } | null,
+    timezone?: string | null,
+    orig_url?: string | null,
+    url_common?: string | null,
+    url?: string | null,
+    articleimages?: {
+      count?: number | null,
+      articleimage?: {
+        url?: string | null,
+        caption?: {
+          text?: string | null,
+          matches?: boolean | null
+        } | null
+      }[] | null
+    } | null,
+    caption?: {
+      text?: string | null,
+      matches?: boolean | null
+    } | null,
+    screenshots?: {
+      id_type?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    articlemedia?: {
+      url?: string | null,
+      localurl?: string | null,
+      thumbnail?: string | null,
+      text?: string | null
+    }[] | null,
+    playlength?: number | null,
+    pdf_file?: {
+      all?: string | null,
+      args?: string | null,
+      pdf_parts?: {
+        pages?: number | null,
+        args?: string | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    mediatype?: {
+      timemap?: boolean | null,
+      duration?: number | null,
+      clip?: boolean | null,
+      hastext?: boolean | null,
+      haslogo?: boolean | null,
+      paywall?: boolean | null,
+      fulltext?: boolean | null,
+      text?: string | null
+    } | null,
+    similarweb?: {
+      domain?: string | null,
+      readership?: {
+        P?: number | null,
+        value?: number | null
+      } | null,
+      article_readership?: {
+        value?: number | null,
+        DeltaPValue?: number | null,
+        ExpectedPValue?: number | null,
+        StdExpectedPValue?: number | null,
+        P?: number | null,
+        DeltaP?: number | null,
+        ExpectedP?: number | null,
+        StdExpectedP?: number | null
+      } | null
+    } | null,
+    site_rank?: {
+      rank_global?: number | null,
+      rank_country?: number | null
+    } | null,
+    identical_documents?: {
+      cnt?: number | null,
+      document?: Record<string, any>[] | null
+    } | null,
+    almost_identical?: {
+      id_site?: number | null,
+      id_article?: number | null,
+      sim?: number | null
+    } | null,
+    equalgroup?: number | null,
+    version_number?: number | null,
+    last_update?: {
+      unix_timestamp?: number | null,
+      tokens_added?: number | null,
+      tokens_removed?: number | null,
+      tokens_common?: number | null
+    } | null,
+    previous_versions?: {
+      cnt?: number | null,
+      version?: Record<string, any>[] | null
+    } | null,
+    sort_group_ref?: number | null,
+    list_states?: {
+      id_list?: number | null,
+      state?: number | null,
+      state_name?: string | null
+    }[] | null,
+    tags?: {
+      id?: number | null,
+      is_owner?: number | null,
+      sent?: number | null,
+      set?: number | null,
+      equal_sent?: number | null,
+      weight?: number | null
+    }[] | null,
+    linkobs?: {
+      cnt?: number | null,
+      source?: {
+        id?: number | null,
+        depth?: number | null,
+        name?: string | null,
+        obs?: {
+          level?: string | null,
+          images?: Record<string, any> | null
+        } | null
+      } | null
+    } | null,
+    internal_search_reply?: {
+      id_site?: number | null,
+      id_article?: number | null,
+      text?: string | null
+    } | null,
+    hidden?: boolean | null,
+    exist_in_basket?: string | null,
+    compare?: number | null,
+    distribute_conditions?: string | null,
+    circulation?: number | null,
+    adprice?: number | null,
+    reach?: number | null,
+    tracking?: {
+      partner_article_id?: string | null,
+      percent_of_match?: number | null,
+      percent_used?: number | null,
+      score?: number | null
+    } | null,
+    icon?: string | null,
+    active?: boolean | null,
+    monitor_start?: string | null,
+    monitor_end?: string | null,
+    stored_search_id?: number | null,
+    profile_id?: number | null,
+    profile_name?: string | null
+  }[] | null,
+  debug?: {
+    count?: number | null,
+    lines?: {
+      state?: number | null,
+      query?: string | null
+    }[] | null
+  } | null,
+  first_timestamp?: number | null,
+  last_timestamp?: number | null,
+  context?: string | null,
+  search_start?: number | null,
+  range_count?: number | null,
+  range_start?: number | null,
+  range_end?: number | null,
+  range_id?: string | null,
+  subquery_counts?: Record<string, number> | null,
+  count?: number | null,
+  cacheage?: number | null,
+  cputime?: number | null,
+  host?: string | null,
+  compiledate?: string | null,
+  branch?: string | null,
+  notimeout?: boolean | null,
+  wikinames?: Record<string, any> | null,
+  wikidescriptions?: Record<string, any> | null,
+  wikiwebsites?: Record<string, any> | null,
+  entityinfo?: Record<string, any> | null,
+  search_matches?: {
+    type?: string | null,
+    color?: number | null,
+    text?: string | null
+  }[] | null,
+  matches_table?: {
+    rows?: number | null,
+    columns?: number | null,
+    row?: {
+      rowspan?: number | null,
+      colspan?: number | null,
+      type?: string | null,
+      color?: number | null,
+      active?: boolean | null,
+      length?: number | null,
+      removed?: number | null,
+      text?: string | null
+    }[][] | null
+  } | null,
+  watch_changes?: {
+    id?: number | null,
+    cnt?: number | null
+  }[] | null,
+  watch_id?: number | null,
+  sort_groups?: {
+    group?: number | null,
+    weight?: number | null,
+    count?: number | null,
+    name?: string | null
+  } | null,
+  currency?: string | null,
+  netsprintindextimer?: number | null,
+  num_found?: number | null,
+  queue_empty?: boolean | null,
+  expected_rate?: number | null | null,
+  covered?: number | null,
+  next_from?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`storedSearches.replace`
+
+Replace the configuration of a running StoredSearch. The request can backfill up to 25,000 existing articles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opoint.api.storedSearches.replace({ id: 418, search: '"Novo Nordisk" AND lang:en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The stored search's id. |
+| `search` | `string` | Yes | The search string, in the same syntax as the search API. |
+| `access_group` | `object` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[],
+  sites: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[],
+  sources: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The stored search's id, given as stored_search_id in the feed. |
+| `search` | `string \| null` | No | The search string, in the same syntax as the search API. |
+| `last_new_article` | `number \| null` | No | Unix timestamp of the last new article found for the search. |
+| `access_group` | `object \| null` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number \| null` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean \| null` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean \| null` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sites?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sources?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`storedSearches.update`
+
+Update selected attributes of a running StoredSearch. The search determines which new articles enter the feed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opoint.api.storedSearches.update({ id: 418, search: '"Novo Nordisk" AND lang:en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The stored search's id. |
+| `search` | `string` | No | The search string, in the same syntax as the search API. |
+| `access_group` | `object` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[],
+  sites: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[],
+  sources: {
+    name: string,
+    enabled: boolean,
+    value: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The stored search's id, given as stored_search_id in the feed. |
+| `search` | `string \| null` | No | The search string, in the same syntax as the search API. |
+| `last_new_article` | `number \| null` | No | Unix timestamp of the last new article found for the search. |
+| `access_group` | `object \| null` | No | Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used. |
+| `max_age` | `number \| null` | No | Seconds back to search when get_old_articles is set. |
+| `get_old_articles` | `boolean \| null` | No | Also retrieve articles from the past, up to 25 000, going max_age seconds back. |
+| `use_syndicates` | `boolean \| null` | No | Whether to also return generated syndicate articles. |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  access_groups?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sites?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null,
+  sources?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    value?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

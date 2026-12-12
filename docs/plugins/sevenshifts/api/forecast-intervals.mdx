@@ -1,0 +1,141 @@
+---
+title: "7shifts API: Forecast Intervals"
+sidebarTitle: "Forecast Intervals"
+description: "7shifts API reference for Forecast Intervals: 3 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`forecastIntervals.createMany`
+
+Overrides many project sales intervals of 15 minutes or 1 hour. (In Development).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.forecastIntervals.createMany({
+	company_id: 1234,
+	location_id: 1234,
+	overrides: [{ start: '2020-12-30T20:00:00Z', end: '2020-12-30T20:15:00Z', value: 1200 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `overrides` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  department_id?: number | null,
+  start: string,
+  end: string,
+  value: number,
+  report_type?: sales
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`forecastIntervals.delete`
+
+Syncs the overridden project sales interval of 15 minutes or 1 hour.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.forecastIntervals.delete({
+	company_id: 1,
+	location_id: 1,
+	start: '2020-12-30T20:00:00Z',
+	end: '2020-12-30T20:15:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `start` | `string` | Yes | Starting date/time (UTC) of the interval for which you wish to update the sales projection. |
+| `end` | `string` | Yes | Ending date/time (UTC) of the interval for which you wish to update the sales projection. |
+| `report_type` | `sales` | No | Type of value to override. Default is sales |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## upsert
+
+`forecastIntervals.upsert`
+
+Overrides the project sales interval of 15 minutes or 1 hour.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.forecastIntervals.upsert({
+	company_id: 1,
+	location_id: 1,
+	start: '2020-12-30T20:00:00Z',
+	end: '2020-12-30T20:15:00Z',
+	value: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `department_id` | `number \| null` | No | Department ID |
+| `start` | `string` | Yes | Starting date/time (UTC) of the interval for which you wish to update the sales projection. |
+| `end` | `string` | Yes | Ending date/time (UTC) of the interval for which you wish to update the sales projection. |
+| `value` | `number` | Yes | Override value. Currency value in cents. Only whole dollars are accepted. |
+| `report_type` | `sales` | No | Type of value to override. Default is sales |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---

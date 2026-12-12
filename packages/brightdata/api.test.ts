@@ -87,6 +87,7 @@ function lastRequest(): {
 const TEST_KEY = 'test-key';
 const ctx = {
 	key: TEST_KEY,
+	options: { authType: 'api_key' },
 	$getAccountId: async () => 'test-account',
 } as never;
 
@@ -385,5 +386,21 @@ describe('official docs fixtures', () => {
 				status: 'queued',
 			}),
 		).toThrow();
+	});
+});
+
+describe('Bright Data zones on your own key', () => {
+	it('refuses webUnlocker without a zone before sending anything', async () => {
+		await expect(
+			webUnlocker(ctx, { url: 'https://example.com' }),
+		).rejects.toThrow(/`zone` is required with your own key/);
+		expect(mockFetch).not.toHaveBeenCalled();
+	});
+
+	it('refuses serpSearch without a zone before sending anything', async () => {
+		await expect(serpSearch(ctx, { q_keywords: 'corsair' })).rejects.toThrow(
+			/SERP API zone/,
+		);
+		expect(mockFetch).not.toHaveBeenCalled();
 	});
 });
