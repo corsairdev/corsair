@@ -208,6 +208,7 @@ export type ReapiOperationInputs = {
 				| 'z-image'
 				| 'z-image-pro';
 			prompt?: string;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'chat.complete': {
@@ -254,7 +255,7 @@ export type ReapiOperationInputs = {
 				| 'deepseek-v4-flash'
 				| 'deepseek-v4-pro'
 				| 'deepseek-v4.1-flash'
-				| ReapiJsonValue;
+				| string;
 			messages: Array<{
 				role: string;
 				content?: (string | Array<Record<string, ReapiJsonValue>>) | null;
@@ -268,6 +269,7 @@ export type ReapiOperationInputs = {
 				tools?: Array<Record<string, ReapiJsonValue>>;
 				/** For the native Claude models, preserve full assistant content returned by reAPI, including thinking signatures and tool blocks. */
 				anthropic_content?: Array<Record<string, ReapiJsonValue>>;
+				[field: string]: ReapiJsonValue | undefined;
 			}>;
 			stream?: false;
 			/** Optional model-specific output cap. Zero is forwarded for native Claude cache warmup. Kimi K3.1 Pro preserves both supplied cap fields for upstream precedence; other models use the smaller value. See the model documentation for observed cap behavior. */
@@ -326,6 +328,7 @@ export type ReapiOperationInputs = {
 			compaction?: Record<string, ReapiJsonValue> | null;
 			output_format?: Record<string, ReapiJsonValue> | null;
 			thread?: Record<string, ReapiJsonValue> | null;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'gemini.generateContent': {
@@ -335,7 +338,7 @@ export type ReapiOperationInputs = {
 			| 'gemini-4-carbon'
 			| 'gemini-4-hydrogen'
 			| 'gemini-4-neon'
-			| ReapiJsonValue;
+			| string;
 		request: {
 			/** Conversation contents with user/model roles and native parts. Preserve complete model parts, thought signatures and function calls across turns. Media inputs require public HTTP(S) fileData.fileUri URLs. */
 			contents: Array<Record<string, ReapiJsonValue>>;
@@ -403,6 +406,7 @@ export type ReapiOperationInputs = {
 				translationConfig?: Record<string, ReapiJsonValue>;
 				/** Generic Google API speech recognition configuration; availability is model-dependent. */
 				audioTranscriptionConfig?: Record<string, ReapiJsonValue>;
+				[field: string]: ReapiJsonValue | undefined;
 			};
 			/** Explicit cached-content resource. Google documents explicit caching as unsupported on Gemini 4 Argon; the field is still forwarded for the model to handle. */
 			cachedContent?: string;
@@ -410,6 +414,7 @@ export type ReapiOperationInputs = {
 			serviceTier?: string;
 			/** Optional request logging control in the Google API. No default is imposed by reAPI. */
 			store?: boolean;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'images.generate': {
@@ -589,6 +594,7 @@ export type ReapiOperationInputs = {
 				| 'z-image'
 				| 'z-image-pro';
 			prompt?: string;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'messages.create': {
@@ -613,11 +619,12 @@ export type ReapiOperationInputs = {
 				| 'glm-5.3'
 				| 'glm-5.2'
 				| 'MiniMax-M4'
-				| ReapiJsonValue;
+				| string;
 			/** Native content blocks, including tool results and signed thinking. Preserve full assistant content across turns. Media inputs require public HTTP(S) URLs; base64 and data URIs are not accepted. */
 			messages: Array<{
 				role: 'user' | 'assistant';
 				content: string | Array<Record<string, ReapiJsonValue>>;
+				[field: string]: ReapiJsonValue | undefined;
 			}>;
 			/** Required output ceiling, including thinking tokens. Zero is forwarded for cache warmup; availability and behavior are determined upstream. */
 			max_tokens: number;
@@ -650,6 +657,7 @@ export type ReapiOperationInputs = {
 			compaction?: Record<string, ReapiJsonValue> | null;
 			output_format?: Record<string, ReapiJsonValue> | null;
 			thread?: Record<string, ReapiJsonValue> | null;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'tasks.get': {
@@ -834,6 +842,7 @@ export type ReapiOperationInputs = {
 				| 'z-image'
 				| 'z-image-pro';
 			prompt?: string;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'text.generateEssay': {
@@ -1013,6 +1022,7 @@ export type ReapiOperationInputs = {
 				| 'z-image'
 				| 'z-image-pro';
 			prompt?: string;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'text.humanize': {
@@ -1192,6 +1202,7 @@ export type ReapiOperationInputs = {
 				| 'z-image'
 				| 'z-image-pro';
 			prompt?: string;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 	'text.moderate': {
@@ -1394,6 +1405,7 @@ export type ReapiOperationInputs = {
 			prompt?: string;
 			/** Seedance 2.0, Fast, Mini and 2.5 only, all channels. reAPI output processing: default or omission preserves original bytes without re-encoding; standard compresses for smaller files; high applies lighter compression to retain more detail than standard, not to enhance the source. If encoding… */
 			bitrate_mode?: 'default' | 'standard' | 'high' | boolean;
+			[field: string]: ReapiJsonValue | undefined;
 		};
 	};
 };

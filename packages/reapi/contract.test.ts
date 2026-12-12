@@ -216,3 +216,84 @@ it('prefers the connection key and falls back on the default tenant', async () =
 		db.cleanup();
 	}
 });
+
+it('accepts published model-group names and rejects unsupported selectors before sending', async () => {
+	const gemini = createReapiOperation('gemini.generateContent');
+	const request = {
+		contents: [{ role: 'user', parts: [{ text: 'Describe the document' }] }],
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ candidates: [] }));
+	await expect(gemini(ctx, { model: null, request } as never)).rejects.toThrow(
+		'model',
+	);
+	await expect(
+		gemini(ctx, { model: 'gemini-3.5-pro', request }),
+	).rejects.toThrow('model');
+	await expect(
+		gemini(ctx, { model: 'gemini-4-argon:sample-group', request }),
+	).resolves.toBeDefined();
+	expect(fetch).toHaveBeenCalledTimes(1);
+	expect(String(fetch.mock.calls[0]?.[0])).toContain(
+		'gemini-4-argon%3Asample-group',
+	);
+});
+
+it('preserves a documented continuation field without exposing a credential', async () => {
+	const response = {
+		candidates: [
+			{
+				finishReason: 'MAX_TOKENS',
+				continuationToken: 'mock-continuation',
+				api_key: 'mock-secret',
+			},
+		],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	const request = {
+		contents: [{ role: 'user', parts: [{ text: 'Describe the document' }] }],
+	};
+	await expect(
+		createReapiOperation('gemini.generateContent')(ctx, {
+			model: 'gemini-4-argon',
+			request,
+		}),
+	).resolves.toEqual({
+		candidates: [
+			{ finishReason: 'MAX_TOKENS', continuationToken: 'mock-continuation' },
+		],
+	});
+});
+
+it('keeps replayable thinking blocks and distinguishes acceptance from a pollable task', async () => {
+	const response = {
+		id: 'mock-msg',
+		content: [
+			{
+				type: 'thinking',
+				thinking: 'Reasoning',
+				signature: 'mock-thinking-signature',
+			},
+		],
+		signature: 'mock-credential',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	fetch.mockResolvedValueOnce(Response.json({}));
+	const request = {
+		model: 'claude-opus-4-7',
+		max_tokens: 100,
+		messages: [{ role: 'user' as const, content: 'Describe the document' }],
+	};
+	await expect(
+		createReapiOperation('messages.create')(ctx, { request }),
+	).resolves.toEqual({ id: 'mock-msg', content: response.content });
+	await expect(
+		createReapiOperation('images.generate')(ctx, { request: intention }),
+	).resolves.toEqual({ ok: true, status: 200, body: {} });
+	expect(fetch).toHaveBeenCalledTimes(2);
+});

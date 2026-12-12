@@ -108,13 +108,14 @@ export function createReapiOperation<Id extends ReapiOperationId>(
 			operation.timeoutMs,
 		);
 
-		const raw = response.ok
-			? await readBody(response).catch(() => {
-					throw new Error(
-						`Could not read reAPI ${id} response (HTTP ${response.status})`,
-					);
-				})
-			: await readBody(response).catch(() => undefined);
+		let unreadable = false;
+		const raw =
+			response.ok && operation.method === 'GET'
+				? await readBody(response)
+				: await readBody(response).catch(() => {
+						unreadable = true;
+						return undefined;
+					});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -125,14 +126,26 @@ export function createReapiOperation<Id extends ReapiOperationId>(
 			);
 
 		const masked =
-			typeof raw === 'string' ? scrubText(raw, echoes) : maskOutput(raw);
+			typeof raw === 'string' ? scrubText(raw, echoes) : maskOutput(raw, id);
 
 		const done = { ok: true as const, status: response.status };
 		const result = masked;
 		if (result === undefined) {
 			if (operation.method === 'GET')
 				throw new Error(`reAPI ${id} returned an empty response body`);
-			return done as ReapiOperationOutputs[Id];
+			return (
+				unreadable ? { ...done, body: { responseReadFailed: true } } : done
+			) as ReapiOperationOutputs[Id];
+		}
+		const asyncSubmission =
+			id === 'images.generate' ||
+			id === 'videos.generate' ||
+			id === 'audio.generate';
+		if (
+			asyncSubmission &&
+			(typeof asRecord(result).id !== 'string' || !asRecord(result).id)
+		) {
+			return { ...done, body: masked } as ReapiOperationOutputs[Id];
 		}
 		const output = getReapiOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as ReapiOperationOutputs[Id];

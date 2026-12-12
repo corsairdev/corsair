@@ -27,15 +27,42 @@ export function asRecord(value: unknown): Record<string, unknown> {
 		: {};
 }
 
-/** Remove credential fields and keyed links without changing scalar data values. */
-export function maskOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(maskOutput);
+/** Keep vendor continuation fields only in the documented direct outputs. */
+export function maskOutput(
+	value: unknown,
+	operation: string,
+	path: readonly string[] = [],
+): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => maskOutput(item, operation, [...path, '[]']));
 	if (typeof value === 'string') return value.replace(SIGNED_LINK, REDACTED);
 	if (value === null || typeof value !== 'object') return value;
+	const item = asRecord(value);
+	const location = path.join('.');
 	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key]) => !isCredentialField(key))
-			.map(([key, child]) => [key, maskOutput(child)]),
+		Object.entries(item)
+			.filter(([key]) => {
+				if (
+					operation === 'gemini.generateContent' &&
+					key === 'continuationToken' &&
+					location === 'candidates.[]'
+				)
+					return true;
+				if (key === 'signature' && item.type === 'thinking') {
+					if (operation === 'messages.create' && location === 'content.[]')
+						return true;
+					if (
+						operation === 'chat.complete' &&
+						location === 'choices.[].message.content.[]'
+					)
+						return true;
+				}
+				return !isCredentialField(key);
+			})
+			.map(([key, child]) => [
+				key,
+				maskOutput(child, operation, [...path, key]),
+			]),
 	);
 }
 
