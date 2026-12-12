@@ -835,7 +835,7 @@ export type BluebeamOperationInputs = {
 	'folderPermissions.update': {
 		projectId: string;
 		folderId: number;
-		Permission?: string;
+		Permission?: string | null;
 		UserId?: number;
 	};
 	'jobs.cancel': {
