@@ -1,0 +1,320 @@
+---
+title: "GetLeads.io API: Places"
+sidebarTitle: "Places"
+description: "GetLeads.io API reference for Places: 6 `getleadsio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`places.count`
+
+Same filters as search. 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.places.count({
+	states: ['FL'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[]` | No | — |
+| `exclude_categories` | `string[]` | No | — |
+| `category_contains` | `string[]` | No | — |
+| `exclude_category_contains` | `string[]` | No | — |
+| `states` | `string[]` | No | USPS 2-letter or full name |
+| `exclude_states` | `string[]` | No | — |
+| `cities` | `string[]` | No | — |
+| `exclude_cities` | `string[]` | No | — |
+| `zips` | `string[]` | No | — |
+| `exclude_zips` | `string[]` | No | — |
+| `rating_min` | `number` | No | — |
+| `rating_max` | `number` | No | — |
+| `review_count_min` | `number` | No | — |
+| `review_count_max` | `number` | No | — |
+| `has_email` | `boolean` | No | — |
+| `email_types` | `(Generic \| Named/Personal)[]` | No | — |
+| `has_phone` | `boolean` | No | — |
+| `has_website` | `boolean` | No | — |
+| `has_facebook` | `boolean` | No | — |
+| `has_instagram` | `boolean` | No | — |
+| `has_linkedin` | `boolean` | No | — |
+| `business_name` | `string` | No | — |
+| `sort` | `default \| rating_desc \| rating_asc \| review_count_desc` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `columns` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_matching` | `number \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+
+
+
+---
+
+## getExport
+
+`places.getExport`
+
+Poll a places export until completed or failed. When completed, set includeCsv to retrieve the CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.places.getExport({ export_id: '6a4082d5-5de3-4a26-bf30-5dac8cba42cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string` | Yes | — |
+| `includeCsv` | `boolean` | No | Download the CSV in the same call after the export completes. This option is handled by Corsair. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `rows_exported` | `number \| null` | No | — |
+| `rows_available` | `number \| null` | No | — |
+| `query_credits_used` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `csv` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="csv full type">
+
+```text
+{
+  contentType?: string | null,
+  byteLength?: number | null,
+  filename?: string | null,
+  text?: string | null,
+  contentBase64?: string | null,
+  fileId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`places.listCategories`
+
+Names only, sorted by number of businesses. Page 1 (default) is the first 1,000. `page=2` and later return the next 1,000. `q` searches all categories (no intro). 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.places.listCategories({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listCities
+
+`places.listCities`
+
+Required `state` (FL or Florida). Names only, sorted by number of businesses. Page 1 (default) is the first 1,000. `page=2` and later return the next 1,000. `q` searches every city in the state. Use the exact name in search `cities`. `cities: ["Miami"]` does not include Miami Beach. 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.places.listCities({ state: 'FL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | — |
+| `q` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cities` | `string[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+
+
+---
+
+## search
+
+`places.search`
+
+US Google Maps businesses (20.5M). No default filters (no implicit has_email). Empty body is 400. 1 credit per row returned. Restaurants in Florida: `category_contains: ["restaurant"]` and `states: ["FL"]`. Do not send only `categories: ["Restaurant"]` — that misses Chinese/Indian/etc. Roofer in the name, 4★+, 10+ reviews: `business_name: "roofer"`, `rating_min: 4`, `review_count_min: 10`. Optional `sort: "rating_desc"`. States: USPS 2-letter or full name (`TX`, `Texas`). Cities: exact stored name (resolve via GET /api/v1/places/cities). ZIPs: 5-digit or ZIP+4. Website is the URL only — no page-text search. Accepts up to 5,000 rows per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.places.search({
+	limit: 5,
+	cities: ['Miami'],
+	states: ['FL'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[]` | No | — |
+| `exclude_categories` | `string[]` | No | — |
+| `category_contains` | `string[]` | No | — |
+| `exclude_category_contains` | `string[]` | No | — |
+| `states` | `string[]` | No | USPS 2-letter or full name |
+| `exclude_states` | `string[]` | No | — |
+| `cities` | `string[]` | No | — |
+| `exclude_cities` | `string[]` | No | — |
+| `zips` | `string[]` | No | — |
+| `exclude_zips` | `string[]` | No | — |
+| `rating_min` | `number` | No | — |
+| `rating_max` | `number` | No | — |
+| `review_count_min` | `number` | No | — |
+| `review_count_max` | `number` | No | — |
+| `has_email` | `boolean` | No | — |
+| `email_types` | `(Generic \| Named/Personal)[]` | No | — |
+| `has_phone` | `boolean` | No | — |
+| `has_website` | `boolean` | No | — |
+| `has_facebook` | `boolean` | No | — |
+| `has_instagram` | `boolean` | No | — |
+| `has_linkedin` | `boolean` | No | — |
+| `business_name` | `string` | No | — |
+| `sort` | `default \| rating_desc \| rating_asc \| review_count_desc` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `columns` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_offset` | `number \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startExport
+
+`places.startExport`
+
+Async CSV. 1 credit per exported row. Caps at 25,000 rows per export. Poll GET …/export/&#123;export_id&#125;. Accepts up to 25,000 rows per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.places.startExport({
+	states: ['FL'],
+	max_rows: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[]` | No | — |
+| `exclude_categories` | `string[]` | No | — |
+| `category_contains` | `string[]` | No | — |
+| `exclude_category_contains` | `string[]` | No | — |
+| `states` | `string[]` | No | USPS 2-letter or full name |
+| `exclude_states` | `string[]` | No | — |
+| `cities` | `string[]` | No | — |
+| `exclude_cities` | `string[]` | No | — |
+| `zips` | `string[]` | No | — |
+| `exclude_zips` | `string[]` | No | — |
+| `rating_min` | `number` | No | — |
+| `rating_max` | `number` | No | — |
+| `review_count_min` | `number` | No | — |
+| `review_count_max` | `number` | No | — |
+| `has_email` | `boolean` | No | — |
+| `email_types` | `(Generic \| Named/Personal)[]` | No | — |
+| `has_phone` | `boolean` | No | — |
+| `has_website` | `boolean` | No | — |
+| `has_facebook` | `boolean` | No | — |
+| `has_instagram` | `boolean` | No | — |
+| `has_linkedin` | `boolean` | No | — |
+| `business_name` | `string` | No | — |
+| `sort` | `default \| rating_desc \| rating_asc \| review_count_desc` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `columns` | `string[]` | No | — |
+| `max_rows` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `rows_exported` | `number \| null` | No | — |
+| `rows_available` | `number \| null` | No | — |
+| `query_credits_used` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+
+
+
+---
