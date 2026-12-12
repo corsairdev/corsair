@@ -255,7 +255,7 @@ export const firstbaseEndpointMeta = {
 			"Returns a paginated list of bundles (product groups of type BUNDLE) for the caller's organization. Returns 403 when bundles are not enabled for your organization.",
 	},
 	'bundles.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Fully replaces bundle fields and members. Same validation rules as the admin UI. Returns 403 when bundles are not enabled for your organization.',
 	},
@@ -390,7 +390,7 @@ export const firstbaseEndpointMeta = {
 			"Returns a paginated list of offices belonging to the caller's organization. Supports pagination. Active and inactive offices are both returned unless filtered.",
 	},
 	'offices.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Partially update an office. Modifiable fields: `name`, `contactName`, `address` (full-object replace when present), `active`. Setting `active=false` soft-deletes the office. Reactivation (`active=true`) is not supported and returns 400. Business-rule rejections (active inventory, active return orders, default-office-for-package) return HTTP 409 with `source="office"` envelope.',
 	},
