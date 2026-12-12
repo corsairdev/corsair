@@ -83,7 +83,7 @@ describe('headout endpoints', () => {
 
 	it('lists subcategories for a city', async () => {
 		mockRequest.mockResolvedValue({
-			subcategories: [{ id: '9', name: 'Musicals' }],
+			subCategories: [{ id: '9', name: 'Musicals' }],
 		});
 		const result = await calls().subcategories.list(ctx(), {
 			city_code: 'NEW_YORK',
@@ -203,5 +203,12 @@ describe('headout endpoints', () => {
 		expect(api.url).toBe('');
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
+	});
+
+	it('rejects a key with control characters before sending it', async () => {
+		await expect(
+			calls().cities.list({ key: 'test-key\u0000', options: {} } as never, {}),
+		).rejects.toThrow('api_key');
+		expect(mockRequest).not.toHaveBeenCalled();
 	});
 });

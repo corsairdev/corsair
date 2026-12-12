@@ -34,7 +34,7 @@ export async function headoutRequest<T>(args: {
 	base: string;
 	query?: Record<string, string | undefined>;
 }): Promise<T> {
-	if (!args.key.trim() || /[\r\n]/.test(args.key)) {
+	if (!args.key.trim() || /[\u0000-\u001f\u007f]/.test(args.key)) {
 		throw new AuthMissingError('headout', 'api_key');
 	}
 	const query = clean(args.query);
@@ -156,7 +156,7 @@ export function projectNamed(body: unknown): {
 			'products',
 			'categories',
 			'collections',
-			'subcategories',
+			'subCategories',
 		]).map((item) => {
 			const row = record(item);
 			return {
