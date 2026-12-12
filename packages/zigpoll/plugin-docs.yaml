@@ -1,0 +1,95 @@
+displayName: "Zigpoll"
+description: "Manage surveys and questions, read responses and analytics, and send survey invitations."
+category: forms
+docsUrl: https://apidocs.zigpoll.com/reference
+recommendedAuth: api_key
+overviewNote: |
+  Set a dashboard API key from a Premium or higher account. Owner, Admin or Billing Admin credentials are required for webhook management. Pass the last record's _id as startCursor and stop when a page comes back short.
+
+  Zigpoll signs the raw webhook body with an account-level signing secret. Create the first webhook in the dashboard and store its Signing Secret separately from the API key. Self-hosted processing matches the signed accountId to a connected tenant. Deduplicate retries using the delivery ID.
+examples:
+  read:
+    path: responses.list
+    title: List survey responses
+    args: {"pollId": "6789abcdef012345", "limit": 25, "order": "oldest", "startCursor": "64b7f0c2a1d3e4f5a6b7c8db"}
+  write:
+    path: surveys.create
+    title: Create a draft survey
+    args: {"body": {"accountId": "64b7f0c2a1d3e4f5a6b7c8da", "title": "Post-Purchase Feedback", "pageRules": ["/thank-you"], "settings": {"showCounter": true, "allowResubmissions": false, "notifyOnComplete": true}}}
+exampleWebhook:
+  path: surveys.completed
+apiExamples:
+  users.getCurrent:
+    args: {}
+  accounts.list:
+    args: {}
+  accounts.get:
+    args: {"accountId": "64b7f0c2a1d3e4f5a6b7c8da"}
+  surveys.list:
+    args: {"accountId": "64b7f0c2a1d3e4f5a6b7c8da"}
+  surveys.get:
+    args: {"pollId": "6789abcdef012345"}
+  surveys.create:
+    args: {"body": {"accountId": "64b7f0c2a1d3e4f5a6b7c8da", "title": "Post-Purchase Feedback", "pageRules": ["/thank-you"], "settings": {"showCounter": true, "allowResubmissions": false, "notifyOnComplete": true}}}
+  questions.list:
+    args: {"pollId": "6789abcdef012345"}
+  questions.get:
+    args: {"slideId": "abcdef0123456789"}
+  questions.create:
+    args: {"body": {"pollId": "6789abcdef012345", "type": "question", "title": "What is your favorite color?", "answers": [{"title": "Red"}, {"title": "Blue"}, {"title": "Green"}]}}
+  responses.list:
+    args: {"pollId": "6789abcdef012345", "limit": 25, "order": "oldest", "startCursor": "64b7f0c2a1d3e4f5a6b7c8db"}
+  participants.list:
+    args: {"pollId": "6789abcdef012345"}
+  emails.list:
+    args: {"pollId": "6789abcdef012345"}
+  insights.list:
+    args: {"pollId": "6789abcdef012345"}
+  surveys.update:
+    args: {"body": {"pollId": "6789abcdef012345", "title": "Updated Poll Title", "isVisible": true, "settings": {"showCounter": false, "allowResubmissions": true}}}
+  questions.update:
+    args: {"body": {"slideId": "abcdef0123456789", "title": "What is your favorite color? (updated)", "answers": [{"title": "Red"}, {"title": "Blue"}, {"title": "Green"}, {"title": "Yellow"}]}}
+  surveys.commitDraft:
+    args: {"body": {"type": "poll", "data": {"accountId": "64b7f0c2a1d3e4f5a6b7c8da", "title": "Post-Purchase Feedback", "slides": [], "isArchived": false, "isVisible": false, "settings": {"showCounter": true, "allowResubmissions": false}}}}
+  research.cancel:
+    args: {"body": {"pollId": "6789abcdef012345"}}
+  research.duplicateSurvey:
+    args: {"body": {"pollId": "6789abcdef012345", "title": "Feedback survey, round 2"}}
+  research.start:
+    args: {"body": {"pollId": "6789abcdef012345", "completionCount": 50, "profiles": [{"name": "New customer", "percentage": 100, "attributes": {"purchaseFrequency": "first order"}}]}}
+  research.getStatus:
+    args: {"pollId": "6789abcdef012345"}
+  invitations.sendEmail:
+    args: {"body": {"pollId": "6789abcdef012345", "recipients": ["survey-recipient@example.com"]}}
+  invitations.sendSms:
+    args: {"body": {"pollId": "6789abcdef012345", "recipients": ["+12025550125"], "message": "Please tell us about your delivery."}}
+  invitations.createLink:
+    args: {"body": {"pollId": "6789abcdef012345", "metadata": {"channel": "receipt"}}}
+  translations.get:
+    args: {"pollId": "6789abcdef012345"}
+  translations.update:
+    args: {"body": {"pollId": "6789abcdef012345", "language": "de", "translations": {"slide1": {"title": "Wie hast du von uns erfahren?", "answers": {"google-search": "Google-Suche", "from-a-friend": "Von Freunden"}}, "submit": "Absenden", "next": "Weiter"}}}
+  automations.get:
+    args: {"pollId": "6789abcdef012345"}
+  automations.replace:
+    args: {"body": {"pollId": "6789abcdef012345", "actionLogic": [{"rules": [{"ruleSlideId": "survey", "rule": "partially-completed"}], "actions": [{"action": "trigger-webhook", "actionValue": "https://example.com/hooks/zigpoll"}]}]}}
+  questions.reorder:
+    args: {"body": {"pollId": "6789abcdef012345", "slideIds": ["slide1", "slide3", "slide2"]}}
+  webhookSubscriptions.list:
+    args: {"pollId": "6789abcdef012345"}
+  webhookSubscriptions.create:
+    args: {"body": {"pollId": "6789abcdef012345", "endpoint": "https://example.com/hooks/zigpoll", "notificationRules": "always"}}
+  webhookSubscriptions.delete:
+    args: {"body": {"pollId": "6789abcdef012345", "key": "59f76bf7-81ff-4774-a0e2-4730c544a91c"}}
+  analytics.getDevices:
+    args: {"pollId": "6789abcdef012345"}
+  analytics.getLocations:
+    args: {"pollId": "6789abcdef012345"}
+  analytics.getMetadata:
+    args: {"pollId": "6789abcdef012345"}
+  analytics.getTrends:
+    args: {"pollId": "6789abcdef012345"}
+  analytics.getAttribution:
+    args: {"accountId": "64b7f0c2a1d3e4f5a6b7c8da", "slideId": "abcdef0123456789"}
+  analytics.getPatterns:
+    args: {"pollId": "6789abcdef012345"}
