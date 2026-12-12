@@ -315,6 +315,18 @@ describe('IT Glue HTTP API', () => {
 		});
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+
+	it('marks a successful create with an unexpectedly empty body as unverified', async () => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 201 }));
+		await expect(
+			api().organizations.create({
+				data: { type: 'organizations', attributes: { name: 'Test company' } },
+			}),
+		).resolves.toEqual({ ok: true, status: 201, responseVerified: false });
+		expect(fetcher).toHaveBeenCalledTimes(1);
+	});
 });
 
 it('keeps documented contact details in a successful response and removes secrets', async () => {

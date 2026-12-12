@@ -108,7 +108,12 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 		let result: z.output<Output> | z.output<typeof acknowledgement>;
 		if (parsed.success) {
 			result = parsed.data;
-		} else if (data === undefined && readable && riskLevel !== 'read') {
+		} else if (
+			data === undefined &&
+			readable &&
+			response.status === 204 &&
+			Object.is(documented, acknowledgement)
+		) {
 			result = accepted;
 		} else if (riskLevel !== 'read') {
 			result = {
