@@ -8,7 +8,8 @@ import {
 import { z } from 'zod';
 import { requestFuse } from '../client';
 import type { FuseaiContext } from '../index';
-import { cleanVendorOutput } from '../privacy';
+import type { PreservedOutputField } from '../privacy';
+import { cleanVendorOutput, errorRedactor } from '../privacy';
 
 type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Options = {
@@ -21,6 +22,7 @@ type Options = {
 	read?: true;
 	long?: true;
 	emptyStatus?: number;
+	preserveOutputField?: PreservedOutputField;
 };
 
 export const ack = z.object({
@@ -29,6 +31,7 @@ export const ack = z.object({
 	body: z.json().optional(),
 	warning: z.string().optional(),
 });
+const mediaMaxBytes = 25 * 1024 * 1024;
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Verb,
@@ -135,7 +138,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			result.value === undefined
 		)
 			return { ok: true, status: result.status };
-		let value = cleanVendorOutput(result.value);
+		let value = cleanVendorOutput(result.value, options.preserveOutputField);
 		if (options.download) {
 			const media = z.record(z.string(), z.unknown()).safeParse(result.value);
 			const resource = media.success ? media.data[options.download] : undefined;
@@ -144,13 +147,20 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 				.safeParse(resource);
 			if (!parsed.success)
 				throw new Error('Fuse AI has not made this file available.');
-			const file = await downloadPublicFile(parsed.data.downloadUrl).catch(
-				() => {
-					throw new Error('Could not download the Fuse AI file.');
-				},
-			);
+			const { downloadUrl } = parsed.data;
+			const file = await downloadPublicFile(downloadUrl, {
+				maxBytes: mediaMaxBytes,
+			}).catch((error: unknown) => {
+				const scrub = errorRedactor([ctx.key, downloadUrl], {});
+				throw new Error(
+					error instanceof Error
+						? scrub(error.message)
+						: 'Could not download the Fuse AI file.',
+				);
+			});
 			value = toFileOutput(file.bytes, file.contentType, {
 				filename: file.filename,
+				maxBytes: mediaMaxBytes,
 			});
 		}
 		if (uploadFile) {

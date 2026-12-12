@@ -811,7 +811,7 @@ const outputSchema23 = z.looseObject({
 			jobId: z.string().nullish(),
 			status: z.string().nullish(),
 			rowCount: z.union([z.number(), z.null()]).nullish(),
-			downloadUrl: z.union([z.string(), z.null()]).nullish(),
+
 			error: z.union([z.string(), z.null()]).nullish(),
 		})
 		.nullish(),
@@ -1394,7 +1394,6 @@ const outputSchema46 = z.looseObject({
 			filename: z.union([z.string(), z.null()]).nullish(),
 			contentType: z.union([z.string(), z.null()]).nullish(),
 			byteSize: z.union([z.number(), z.null()]).nullish(),
-			downloadUrl: z.union([z.string(), z.null()]).nullish(),
 		})
 		.nullish(),
 });
@@ -2054,7 +2053,7 @@ const outputSchema77 = z.looseObject({
 				needsReauthAt: z.unknown().nullish(),
 				needsReauthReason: z.unknown().nullish(),
 				warmup: z.unknown().nullish(),
-				signature: z.unknown().nullish(),
+				signature: z.string().nullish(),
 			}),
 			z.looseObject({
 				id: z.string().nullish(),
@@ -2089,7 +2088,7 @@ const outputSchema77 = z.looseObject({
 						messages: z.unknown().nullish(),
 					})
 					.nullish(),
-				signature: z.unknown().nullish(),
+				signature: z.string().nullish(),
 			}),
 		])
 		.nullish(),
@@ -2255,7 +2254,7 @@ const outputSchema87 = z.looseObject({
 			type: z.union([z.string(), z.null()]).nullish(),
 			status: z.string().nullish(),
 			rowCount: z.union([z.number(), z.null()]).nullish(),
-			downloadUrl: z.union([z.string(), z.null()]).nullish(),
+
 			error: z.union([z.string(), z.null()]).nullish(),
 			listIds: z.array(z.string()).nullish(),
 			progress: z
@@ -5317,7 +5316,7 @@ const outputSchema117 = z.looseObject({
 	variables: z
 		.array(
 			z.looseObject({
-				token: z.unknown().nullish(),
+				token: z.string().nullish(),
 				name: z.unknown().nullish(),
 				type: z.unknown().nullish(),
 				listId: z.unknown().nullish(),
@@ -8474,14 +8473,19 @@ const operations = {
 		'/business/imports',
 		{ body: z.strictObject({ importId: z.string().min(8).max(800) }) },
 		outputSchema49,
-		{ body: true },
+		{ body: true, preserveOutputField: 'import.headers' },
 	),
 	'imports.parseFile': define(
 		'POST',
 		'/business/imports',
 		{ body: z.strictObject({ file: FileInputSchema }) },
 		outputSchema49,
-		{ body: true, multipart: true, long: true },
+		{
+			body: true,
+			preserveOutputField: 'import.headers',
+			multipart: true,
+			long: true,
+		},
 	),
 	'imports.commitImport': define(
 		'POST',
@@ -8798,7 +8802,7 @@ const operations = {
 			accountId: z.union([z.email().max(320), z.string().min(1).max(100)]),
 		},
 		outputSchema77,
-		{ read: true },
+		{ read: true, preserveOutputField: 'account.signature' },
 	),
 	'accounts.updateSendingAccount': define(
 		'PATCH',
@@ -8809,7 +8813,7 @@ const operations = {
 			body: inputSchema78,
 		},
 		outputSchema77,
-		{ body: true },
+		{ body: true, preserveOutputField: 'account.signature' },
 	),
 	'accounts.disconnectSendingAccount': define(
 		'DELETE',
@@ -8850,14 +8854,14 @@ const operations = {
 		'/business/accounts/email/{accountId}/pause',
 		{ accountId: z.email().max(320) },
 		outputSchema83,
-		{},
+		{ preserveOutputField: 'account.signature' },
 	),
 	'accounts.resumeMailbox': define(
 		'POST',
 		'/business/accounts/email/{accountId}/resume',
 		{ accountId: z.email().max(320) },
 		outputSchema83,
-		{},
+		{ preserveOutputField: 'account.signature' },
 	),
 	'accounts.startMailboxWarmup': define(
 		'POST',
@@ -8869,14 +8873,14 @@ const operations = {
 			}),
 		},
 		outputSchema83,
-		{ body: true },
+		{ body: true, preserveOutputField: 'account.signature' },
 	),
 	'accounts.pauseMailboxWarmup': define(
 		'POST',
 		'/business/accounts/email/{accountId}/warmup/pause',
 		{ accountId: z.email().max(320) },
 		outputSchema83,
-		{},
+		{ preserveOutputField: 'account.signature' },
 	),
 	'team.listTeamMembers': define(
 		'GET',
@@ -9132,7 +9136,7 @@ const operations = {
 		'/business/campaigns/{campaignId}/variables',
 		{ campaignId: z.string() },
 		outputSchema117,
-		{ read: true },
+		{ read: true, preserveOutputField: 'variables.token' },
 	),
 	'campaigns.getCampaignStats': define(
 		'GET',
@@ -11440,7 +11444,8 @@ export const meta = {
 	},
 	'exports.get': {
 		riskLevel: 'read',
-		description: 'Poll an export job (presigned download URL when completed).',
+		description:
+			'Poll an export job for completion. Use exports.download to fetch the finished file.',
 	},
 	'campaigns.create': {
 		riskLevel: 'write',
@@ -11565,7 +11570,7 @@ export const meta = {
 	'knowledgeHubs.getKnowledgeHubAttachment': {
 		riskLevel: 'read',
 		description:
-			"A download URL for a note's attachment. Returns a presigned download URL for the document attached to a note, together with the stored file name, MIME type and size. The URL is valid for one hour; request a fresh one when it expires. Readable by you and your teammates. A note that has no document answers 404 `ATTACHMENT_NOT_FOUND`, and a note id the hub does not have answers 404 `NOTE_NOT_FOUND`.",
+			'Get the stored file name, MIME type, and size of a note attachment. Use knowledgeHubs.downloadAttachment to fetch the document. Readable by you and your teammates. A note that has no document answers 404 `ATTACHMENT_NOT_FOUND`, and a note id the hub does not have answers 404 `NOTE_NOT_FOUND`.',
 	},
 	'knowledgeHubs.deleteKnowledgeHubAttachment': {
 		riskLevel: 'destructive',
@@ -11742,7 +11747,11 @@ export const meta = {
 		description:
 			"Which CRMs the team has connected. Which CRM the token owner's team has connected: `crm` is hubspot, salesforce, attio, zoho, pipedrive, gohighlevel or notion (the first one found in that order across the team's active members) or null when none is connected, and `connected` lists the connected CRM identifiers. Check it before POST /business/lists/{listId}/crm-push, which answers 422 CRM_NOT_CONNECTED for an unconnected CRM. Available to any valid key (no scope needed). Rate limit: 120 requests per minute, 10000 per day.",
 	},
-	'jobs.get': { riskLevel: 'read', description: 'Poll any async job.' },
+	'jobs.get': {
+		riskLevel: 'read',
+		description:
+			'Poll an async job. For completed exports, use exports.download with the job ID.',
+	},
 	'jobs.cancelJob': {
 		riskLevel: 'write',
 		description: 'Cancel a list or search enrichment job.',

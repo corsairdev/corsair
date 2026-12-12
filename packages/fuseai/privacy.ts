@@ -136,15 +136,36 @@ export function errorRedactor(
 }
 
 const outputSecretField =
-	/^(?:authorization|password|secret|token|api[_-]?token|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:key|token|secret|url)|signature|headers|uploadUrl|downloadUrl|download_link|download_url|configuration|join_link|join_url)$/i;
+	/^(?:authorization|password|app[_-]?password|secret|token|api[_-]?token|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:key|token|secret|url)|signature|headers|uploadUrl|downloadUrl|download_link|download_url|configuration|join_link|join_url)$/i;
 
-export function cleanVendorOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(cleanVendorOutput);
+export type PreservedOutputField =
+	| 'account.signature'
+	| 'variables.token'
+	| 'import.headers';
+
+// Only approved paths in authenticated success responses can carry these
+// documented template fields. Other tokens and signatures stay filtered.
+export function cleanVendorOutput(
+	value: unknown,
+	preserve?: PreservedOutputField,
+	parent = '',
+): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => cleanVendorOutput(item, preserve, parent));
 	if (value !== null && typeof value === 'object')
 		return Object.fromEntries(
-			Object.entries(value)
-				.filter(([key]) => !outputSecretField.test(key))
-				.map(([key, item]) => [key, cleanVendorOutput(item)]),
+			Object.entries(value).flatMap(([key, item]): [string, unknown][] => {
+				const field = parent ? `${parent}.${key}` : key;
+				const knownText =
+					field === preserve &&
+					(field === 'import.headers'
+						? item === null ||
+							(Array.isArray(item) &&
+								item.every((name) => typeof name === 'string'))
+						: typeof item === 'string' || item === null);
+				if (!knownText && outputSecretField.test(key)) return [];
+				return [[key, cleanVendorOutput(item, preserve, field)]];
+			}),
 		);
 	return typeof value === 'string' ? maskUrlSecrets(value) : value;
 }

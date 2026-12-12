@@ -3,7 +3,7 @@ import { createCorsair } from 'corsair/core';
 import { downloadPublicFile } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { fuseai } from './index';
-import { cleanVendorOutput, errorRedactor } from './privacy';
+import { errorRedactor } from './privacy';
 import fixtures from './wire-fixtures.json';
 
 jest.mock('corsair/http', () => ({
@@ -19,13 +19,15 @@ const api = (credential = key) =>
 const mockFetch = () => jest.mocked(fetch);
 
 it.each(fixtures)('uses the published route for $name', async (row) => {
-	const [group, name] = row.name.split('.');
-	const bound = api() as unknown as Record<
-		string,
-		Record<string, (args: unknown) => Promise<unknown>>
-	>;
-	const call = bound[group!]?.[name!];
-	expect(call).toBeDefined();
+	const [groupName, name] = row.name.split('.');
+	// Provider JSON fixtures select their route at runtime. Check the callable
+	// endpoint before passing fixture input to its Zod validation.
+	const group: unknown = Reflect.get(api(), groupName ?? '');
+	if (!group || typeof group !== 'object')
+		throw new Error(`Unknown Fuse AI fixture group: ${groupName}`);
+	const call: unknown = Reflect.get(group, name ?? '');
+	if (typeof call !== 'function')
+		throw new Error(`Unknown Fuse AI fixture operation: ${row.name}`);
 	mockFetch().mockResolvedValueOnce(
 		row.status === 204
 			? new Response(null, { status: 204 })
@@ -40,13 +42,13 @@ it.each(fixtures)('uses the published route for $name', async (row) => {
 	}
 	if ('upload' in row && row.upload)
 		mockFetch().mockResolvedValueOnce(new Response(null, { status: 200 }));
-	const result = await call!(row.args);
+	const result = await call(row.args);
 	if (row.status === 204) expect(result).toEqual({ ok: true, status: 204 });
 	else if ('download' in row)
 		expect(result).toMatchObject({ contentType: 'text/csv' });
 	else if ('upload' in row && row.upload)
 		expect(result).toEqual({ importId: 'a'.repeat(24), uploaded: true });
-	else expect(result).toEqual(cleanVendorOutput(row.response));
+	else expect(result).toEqual(row.response);
 
 	const [url, request] = mockFetch().mock.calls[0]!;
 	const sent = new URL(String(url));
@@ -233,7 +235,7 @@ it('fails an import when the presigned URL is unsafe or storage rejects the uplo
 });
 
 it('preserves the filename and decodes a CSV served as generic binary', async () => {
-	const csv = 'name\nExample\n';
+	const csv = 'name\n' + 'Example\n'.repeat(125_000);
 	mockFetch().mockResolvedValueOnce(
 		Response.json({
 			exportJob: { downloadUrl: 'https://files.example.com/demo' },
@@ -245,10 +247,87 @@ it('preserves the filename and decodes a CSV served as generic binary', async ()
 		filename: 'notes.csv',
 		contentType: 'application/octet-stream',
 	});
+	const file = await api().exports.download({ jobId: 'a'.repeat(24) });
+	expect(file.filename).toBe('notes.csv');
+	expect(file.text?.length).toBe(csv.length);
+});
+
+it('returns named template fields and omits unrelated credential fields', async () => {
+	const signature = 'Regards, the example team';
+	const token = '{{first_name}}';
+	mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({
+				channel: 'email',
+				account: {
+					id: 'example',
+					signature,
+					appPassword: 'unit-credential',
+					token: 'unit-credential',
+				},
+				signature: 'unit-secret',
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				variables: [
+					{ name: 'First name', token, access_token: 'unit-credential' },
+				],
+				token: 'unit-credential',
+			}),
+		);
+	const client = api();
 	await expect(
-		api().exports.download({ jobId: 'a'.repeat(24) }),
-	).resolves.toMatchObject({
-		filename: 'notes.csv',
-		text: csv,
+		client.accounts.getSendingAccount({
+			channel: 'email',
+			accountId: 'example',
+		}),
+	).resolves.toEqual({
+		channel: 'email',
+		account: { id: 'example', signature },
+	});
+	await expect(
+		client.campaigns.listCampaignVariables({ campaignId: 'a'.repeat(24) }),
+	).resolves.toEqual({
+		variables: [{ name: 'First name', token }],
+	});
+});
+
+it('omits signed URLs from export and attachment metadata reads', async () => {
+	const downloadUrl =
+		'https://files.example.com/artifact?signature=unit-credential';
+	const jobId = 'a'.repeat(24);
+	const filename = 'report.pdf';
+	mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({ exportJob: { jobId, status: 'completed', downloadUrl } }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ attachment: { filename, downloadUrl } }),
+		);
+	const client = api();
+	await expect(client.exports.get({ jobId })).resolves.toEqual({
+		exportJob: { jobId, status: 'completed' },
+	});
+	await expect(
+		client.knowledgeHubs.getKnowledgeHubAttachment({
+			hubId: 'example',
+			noteId: 'example',
+		}),
+	).resolves.toEqual({ attachment: { filename } });
+});
+
+it('keeps import column headers and removes unrelated HTTP headers', async () => {
+	const headers = ['Given name', 'Company'];
+	mockFetch().mockResolvedValueOnce(
+		Response.json({
+			import: { headers, suggestedMapping: { 'Given name': 'First Name' } },
+			headers: { Authorization: 'unit-credential' },
+		}),
+	);
+	await expect(
+		api().imports.create({ body: { importId: 'example-import' } }),
+	).resolves.toEqual({
+		import: { headers, suggestedMapping: { 'Given name': 'First Name' } },
 	});
 });
