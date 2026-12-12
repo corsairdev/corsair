@@ -28,7 +28,7 @@ export type BluebeamPluginOptions = {
 	authType?: 'oauth_2';
 	/** Bluebeam Studio OAuth access token. */
 	key?: string;
-	/** Studio region for the OAuth connection and default tenant. */
+	/** Choose before sign-in. Authorization and code exchange use one region per client. */
 	region?: BluebeamRegion;
 	/** OAuth application client ID for standalone subscription calls. */
 	clientId?: string;

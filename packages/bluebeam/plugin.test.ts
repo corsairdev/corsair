@@ -41,6 +41,22 @@ describe('bluebeam plugin', () => {
 		expect(plugin.authConfig).toEqual({ oauth_2: { account: ['region'] } });
 	});
 
+	it.each([
+		['us', 'https://api.bluebeam.com'],
+		['de', 'https://api.bluebeamstudio.de'],
+		['au', 'https://api.bluebeamstudio.com.au'],
+		['uk', 'https://api.bluebeamstudio.co.uk'],
+		['se', 'https://api.bluebeamstudio.se'],
+	] as const)(
+		'uses the configured %s region for both OAuth steps',
+		(region, origin) => {
+			expect(bluebeam({ region }).oauthConfig).toMatchObject({
+				authUrl: origin + '/oauth2/authorize',
+				tokenUrl: origin + '/oauth2/token',
+			});
+		},
+	);
+
 	it('uses the options token when the stored value is empty', async () => {
 		const plugin = bluebeam({ key: 'from-options' });
 		await expect(
