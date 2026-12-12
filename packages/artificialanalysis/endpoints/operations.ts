@@ -76,10 +76,12 @@ export function createArtificialanalysisOperation<
 		}
 		const url = new URL(path, API_ORIGIN);
 		url.search = query.toString();
-		const headers = new Headers({
-			Accept: 'application/json',
-			'x-api-key': token,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('x-api-key', token);
+		} catch {
+			throw new Error('Invalid Artificial Analysis API key format');
+		}
 		const response = await send(url, headers);
 		const raw = response.ok
 			? await readBody(response)

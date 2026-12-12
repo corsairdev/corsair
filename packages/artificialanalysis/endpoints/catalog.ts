@@ -166,7 +166,7 @@ export const artificialanalysisEndpointMeta = {
 	'imageEditing.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Image-Editing v2.1, the image editing benchmark. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/image-editing/models/free`](#getImageEditingArenaFree) instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
+			'Returns arena Elo rankings for AA-Image-Editing v2.1, the image editing benchmark. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use `imageEditing.listModelsFree` instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
 	},
 	'imageEditing.listModelsFree': {
 		riskLevel: 'read',
@@ -176,7 +176,7 @@ export const artificialanalysisEndpointMeta = {
 	'imageToVideo.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Video-I2V-Silent v2.1, the image-to-video benchmark without audio. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/image-to-video/models/free`](#getImageToVideoArenaFree) instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
+			'Returns arena Elo rankings for AA-Video-I2V-Silent v2.1, the image-to-video benchmark without audio. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use `imageToVideo.listModelsFree` instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
 	},
 	'imageToVideo.listModelsFree': {
 		riskLevel: 'read',
@@ -186,7 +186,7 @@ export const artificialanalysisEndpointMeta = {
 	'imageToVideoWithAudio.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Video-I2V v2.1, the image-to-video benchmark for models that generate video with audio output. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/image-to-video-audio/models/free`](#getImageToVideoAudioArenaFree) instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
+			'Returns arena Elo rankings for AA-Video-I2V v2.1, the image-to-video benchmark for models that generate video with audio output. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use `imageToVideoWithAudio.listModelsFree` instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
 	},
 	'imageToVideoWithAudio.listModelsFree': {
 		riskLevel: 'read',
@@ -196,7 +196,7 @@ export const artificialanalysisEndpointMeta = {
 	'instrumentalMusic.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Music-Instrumental v1.1, the instrumental music generation benchmark. Each model includes identity, Elo and CI, plus samples and optional genre breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/music/instrumental/models/free`](#getMusicInstrumentalArenaFree) instead.',
+			'Returns arena Elo rankings for AA-Music-Instrumental v1.1, the instrumental music generation benchmark. Each model includes identity, Elo and CI, plus samples and optional genre breakdowns. **Pro+ only.** Free integrations should use `instrumentalMusic.listModelsFree` instead.',
 	},
 	'instrumentalMusic.listModelsFree': {
 		riskLevel: 'read',
@@ -226,7 +226,7 @@ export const artificialanalysisEndpointMeta = {
 	'language.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns language model data including evaluations (headline indices, the six Capability Indexes, and per-benchmark scores), pricing, and performance metrics. Cyber Index scores come with `trusted_access`: `true` marks a security model that is not publicly available and has intentionally fewer safeguards. Detail-only fields (evaluation token counts, omniscience/personalitybench/openness breakdowns, providers) are available on `/api/v2/language/models/{id_or_slug}`. **Pro+ only.** Free integrations should use [`/api/v2/language/models/free`](#getLanguageModelsFree) instead.',
+			'Returns language model data including evaluations (headline indices, the six Capability Indexes, and per-benchmark scores), pricing, and performance metrics. Cyber Index scores come with `trusted_access`: `true` marks a security model that is not publicly available and has intentionally fewer safeguards. Detail-only fields (evaluation token counts, omniscience/personalitybench/openness breakdowns, providers) are available on `/api/v2/language/models/{id_or_slug}`. **Pro+ only.** Free integrations should use `language.listModelsFree` instead.',
 	},
 	'language.listModelsFree': {
 		riskLevel: 'read',
@@ -256,7 +256,7 @@ export const artificialanalysisEndpointMeta = {
 	'speechToSpeech.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns data for speech-to-speech models including quality metrics (BBA and FDB scores). It also includes per-provider pricing and performance data. **Pro+ only.** Free integrations should use [`/api/v2/media/speech-to-speech/models/free`](#getSpeechToSpeechFree) instead.',
+			'Returns data for speech-to-speech models including quality metrics (BBA and FDB scores). It also includes per-provider pricing and performance data. **Pro+ only.** Free integrations should use `speechToSpeech.listModelsFree` instead.',
 	},
 	'speechToSpeech.listModelsFree': {
 		riskLevel: 'read',
@@ -266,7 +266,7 @@ export const artificialanalysisEndpointMeta = {
 	'speechToText.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns speech-to-text model data including quality metrics (word error rates). Each model includes identity, the overall AA-WER Index, benchmark-specific WER breakdowns, open weights status, and per-provider data. **Pro+ only.** Free integrations should use [`/api/v2/media/speech-to-text/models/free`](#getSpeechToTextModelsFree) instead.',
+			'Returns speech-to-text model data including quality metrics (word error rates). Each model includes identity, the overall AA-WER Index, benchmark-specific WER breakdowns, open weights status, and per-provider data. **Pro+ only.** Free integrations should use `speechToText.listModelsFree` instead.',
 	},
 	'speechToText.listModelsFree': {
 		riskLevel: 'read',
@@ -276,7 +276,7 @@ export const artificialanalysisEndpointMeta = {
 	'textToImage.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Image-T2I v2.1, the text-to-image benchmark. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/text-to-image/models/free`](#getTextToImageArenaFree) instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
+			'Returns arena Elo rankings for AA-Image-T2I v2.1, the text-to-image benchmark. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use `textToImage.listModelsFree` instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
 	},
 	'textToImage.listModelsFree': {
 		riskLevel: 'read',
@@ -286,7 +286,7 @@ export const artificialanalysisEndpointMeta = {
 	'textToSpeech.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for text-to-speech models. Each model includes identity, Elo and CI, plus rank, samples, release date, and pricing. **Pro+ only.** Free integrations should use [`/api/v2/media/text-to-speech/models/free`](#getTextToSpeechArenaFree) instead.',
+			'Returns arena Elo rankings for text-to-speech models. Each model includes identity, Elo and CI, plus rank, samples, release date, and pricing. **Pro+ only.** Free integrations should use `textToSpeech.listModelsFree` instead.',
 	},
 	'textToSpeech.listModelsFree': {
 		riskLevel: 'read',
@@ -296,7 +296,7 @@ export const artificialanalysisEndpointMeta = {
 	'textToVideo.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Video-T2V-Silent v2.1, the text-to-video benchmark without audio. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/text-to-video/models/free`](#getTextToVideoArenaFree) instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
+			'Returns arena Elo rankings for AA-Video-T2V-Silent v2.1, the text-to-video benchmark without audio. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use `textToVideo.listModelsFree` instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
 	},
 	'textToVideo.listModelsFree': {
 		riskLevel: 'read',
@@ -306,7 +306,7 @@ export const artificialanalysisEndpointMeta = {
 	'textToVideoWithAudio.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Video-T2V v2.1, the text-to-video benchmark for models that generate video with audio output. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/text-to-video-audio/models/free`](#getTextToVideoAudioArenaFree) instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
+			'Returns arena Elo rankings for AA-Video-T2V v2.1, the text-to-video benchmark for models that generate video with audio output. Each model includes identity, Elo and CI, plus rank, samples, pricing, release date, open_weights_url, and optional category breakdowns. **Pro+ only.** Free integrations should use `textToVideoWithAudio.listModelsFree` instead. Only models that hold a leaderboard rank are returned: current models with at least 500 arena appearances. Models below the threshold and superseded versions are omitted rather than returned with a null rank.',
 	},
 	'textToVideoWithAudio.listModelsFree': {
 		riskLevel: 'read',
@@ -316,7 +316,7 @@ export const artificialanalysisEndpointMeta = {
 	'vocalMusic.listModels': {
 		riskLevel: 'read',
 		description:
-			'Returns arena Elo rankings for AA-Music-Vocal v1.1, the music generation with vocals benchmark. Each model includes identity, Elo and CI, plus samples and optional genre breakdowns. **Pro+ only.** Free integrations should use [`/api/v2/media/music/with-vocals/models/free`](#getMusicWithVocalsArenaFree) instead.',
+			'Returns arena Elo rankings for AA-Music-Vocal v1.1, the music generation with vocals benchmark. Each model includes identity, Elo and CI, plus samples and optional genre breakdowns. **Pro+ only.** Free integrations should use `vocalMusic.listModelsFree` instead.',
 	},
 	'vocalMusic.listModelsFree': {
 		riskLevel: 'read',

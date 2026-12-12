@@ -158,3 +158,32 @@ it('bounds diagnostic scanning on an 80K input', () => {
 	expect(scrubText('A'.repeat(80_000), [])).toBe('[REDACTED]');
 	expect(performance.now() - start).toBeLessThan(100);
 });
+
+it('keeps retry metadata when diagnostics contain a malformed location', async () => {
+	const bad = new Response(
+		JSON.stringify({
+			detail: [{ loc: ['page', { toString: null }], msg: 'Invalid page' }],
+		}),
+		{ status: 429, headers: { 'retry-after': '2' } },
+	);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(bad);
+	await expect(
+		createArtificialanalysisOperation('language.listModelsFree')(ctx, {}),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 2_000,
+		message: expect.stringContaining('Invalid page'),
+	});
+});
+
+it('redacts an invalid credential rejected during header construction', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const badKey = 'mock key first line\nmock key second line';
+	await expect(
+		createArtificialanalysisOperation('language.listModelsFree')(
+			{ ...ctx, key: badKey },
+			{},
+		),
+	).rejects.toThrow(/^Invalid Artificial Analysis API key format$/);
+	expect(fetch).not.toHaveBeenCalled();
+});
