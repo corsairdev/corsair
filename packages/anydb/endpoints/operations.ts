@@ -174,7 +174,7 @@ async function uploadFile(
 	};
 	const grant = await makeAnyDBRequest(ctx, { ...request, query: target });
 	const url = storageAddress(grant.body);
-	const storageHost = /(?:^|\.)s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$/i;
+	const storageHost = /(?:^|\.)s3(?:[.-][a-z0-9]+)*\.amazonaws\.com$/i;
 	if (
 		!storageHost.test(url.hostname) ||
 		!url.searchParams.has('X-Amz-Signature')
