@@ -1,0 +1,568 @@
+{
+  "id": "botpenguin",
+  "displayName": "BotPenguin",
+  "description": "Manage BotPenguin inbox contacts and chats, list segments and WhatsApp templates, and send WhatsApp messages.",
+  "npmPackageName": "@corsair-dev/botpenguin",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "bot_token",
+        "lead_token",
+        "whatsapp_api_key"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "botpenguin.api.chats.list",
+      "shortPath": "chats.list",
+      "description": "Retrieve one page of either leads or non-lead chats for a specific customer and bot.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "botId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "lead | non-lead"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string | null, uuid?: string | null, isOnline?: boolean | null, status?: string | null, websiteVisits?: number | null, _agentAssigned?: string | null, lastMessage?: { at?: string | null, by?: string | null, text?: string | null } | null, lastSeenAt?: string | null, profile?: { notes?: { _id?: string | null, title?: string | null, description?: string | null }[] | null, userDetails?: { name?: string | null, picture?: string | null, contact?: { email?: string | null, phone?: { number?: string | null, prefix?: string | null } | null } | null, city?: string | null, country?: string | null, gender?: string | null, tags?: string[] | null, attributes?: { key?: string | null, value?: string | null }[] | null } | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.chats.updateLead",
+      "shortPath": "chats.updateLead",
+      "description": "Create or update a lead profile for an existing bot session, using its UUID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "botId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dialCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "{ title: string, description: string }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "OPEN | INPROGRESS | REVIEW | ONHOLD | DEPENDANCY | CLOSED"
+          },
+          {
+            "key": "picture",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ key: string, value: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Mark one or more BotPenguin inbox user IDs as deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "DELETED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.contacts.importWhatsApp",
+      "shortPath": "contacts.importWhatsApp",
+      "description": "Create or update one or more WhatsApp contacts with profile details and tags.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ profile: { userDetails: { userProvidedName: string, contact: { email: string, phone: { number: string, prefix: string } }, tags: string[], attributes: { key: string, value: string }[] } } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "Retrieve a page of contacts and conversation metadata, optionally filtered by bot, agent, dates and tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchText",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "(OPEN | INPROGRESS | REVIEW | ONHOLD | DEPENDANCY | CLOSED)[]"
+          },
+          {
+            "key": "isOnline",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "_botWebsite",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "_botWhatsapp",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "_botTelegram",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "_botFacebook",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "_agentAssigned",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "applicableFilters",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "lastSeenAt",
+            "optional": false,
+            "type": "{ startAt: string, endsAt: string }"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "{ startAt: string, endsAt: string }"
+          },
+          {
+            "key": "userInteracted",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "lastMessageBy",
+            "optional": false,
+            "type": "(bot | user | agent)[]"
+          },
+          {
+            "key": "isLiveChatActive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "hasOrdered",
+            "optional": false,
+            "type": "{ status: boolean, lastAt: string }"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "isExport",
+            "optional": false,
+            "type": "none"
+          },
+          {
+            "key": "isContact",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string | null, _agency?: string | null, _customer?: string | null, uuid?: string | null, platform?: string[] | null, secondaryPlatform?: string[] | null, _aiAgent?: string | null, isSubscriber?: boolean | null, websiteVisits?: number | null, isOnline?: boolean | null, userInteracted?: boolean | null, profile?: { userDetails?: { name?: string | null, contact?: { email?: string | null, phone?: { number?: string | null, prefix?: string | null } | null } | null, city?: string | null, country?: string | null, gender?: string | null, tags?: any[] | null, attributes?: any[] | null } | null, notes?: any[] | null, marketing?: { urlsVisited?: any[] | null } | null } | null, status?: string | null, lastSeenAt?: string | null, lastMessage?: { at?: string | null, text?: string | null, by?: string | null } | null, isContact?: boolean | null, isImported?: boolean | null, isMigrated?: boolean | null, segments?: any[] | null, isLiveChatActive?: boolean | null, isPaid?: boolean | null, hasOrdered?: { status?: boolean | null } | null, unreadMessages?: number | null, integrations?: { zoho?: { isTemplateSent?: boolean | null } | null } | null, chatBotType?: string | null, emailNotificationSent?: boolean | null, unreadMessage?: { userId?: string | null, count?: number | null }[] | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "Retrieve the groups configured for this account and their saved inbox filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ _id?: string | null, _customer?: string | null, segmentName?: string | null, filters?: { applicableFilters?: string[] | null, _botWebsite?: any[] | null, _botWhatsapp?: any[] | null, _botTelegram?: any[] | null, _botFacebook?: any[] | null, _botAutomation?: any[] | null, _agentAssigned?: any[] | null, isOnline?: boolean | null, status?: any[] | null, lastSeenAt?: { startAt?: string | null, endsAt?: string | null } | null, createdAt?: { startAt?: string | null, endsAt?: string | null } | null, tags?: any[] | null, tagsV2?: any[] | null, userInteracted?: boolean | null, lastMessageBy?: any[] | null, isSubscriber?: boolean | null, segments?: any[] | null, isLiveChatActive?: boolean | null, ctwaNewUsers?: boolean | null, ctwaOldUsers?: boolean | null } | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null, totalContacts?: number | null } | { _id?: string | null, _customer?: string | null, segmentName?: string | null, filters?: { applicableFilters?: string[] | null, _botWebsite?: any[] | null, _botWhatsapp?: string[] | null, _botTelegram?: any[] | null, _botFacebook?: any[] | null, _botAutomation?: any[] | null, _agentAssigned?: any[] | null, isOnline?: boolean | null, status?: any[] | null, lastSeenAt?: { startAt?: string | null, endsAt?: string | null } | null, createdAt?: { startAt?: string | null, endsAt?: string | null } | null, tags?: any[] | null, tagsV2?: { filters?: { operator?: string | null, tags?: string[] | null }[] | null }[] | null, userInteracted?: boolean | null, lastMessageBy?: any[] | null, isSubscriber?: boolean | null, segments?: any[] | null, isLiveChatActive?: boolean | null, ctwaNewUsers?: boolean | null, ctwaOldUsers?: boolean | null } | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null, totalContacts?: number | null })[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.whatsapp.listTemplates",
+      "shortPath": "whatsapp.listTemplates",
+      "description": "Retrieve the WhatsApp templates for the bot associated with the supplied WhatsApp API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ _id?: string | null, _user?: string | null, _bot?: string | null, templateId?: string | null, configuration?: { name?: string | null, category?: string | null, language?: string | null, parameterFormat?: string | null, components?: ({ type?: string | null, format?: string | null, text?: string | null } | { type?: string | null, text?: string | null, example?: { body_text?: string[][] | null } | null } | { type?: string | null, text?: string | null })[] | null } | null, status?: string | null, headerMediaUrl?: string | null, triggerConfig?: any[] | null, carousalHeaderUrls?: any[] | null, templateType?: string | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null } | { _id?: string | null, _user?: string | null, _bot?: string | null, templateId?: string | null, configuration?: { name?: string | null, category?: string | null, language?: string | null, parameterFormat?: string | null, components?: ({ type?: string | null, text?: string | null, example?: { body_text?: string[][] | null } | null } | { type?: string | null, cards?: { components?: ({ type?: string | null, format?: string | null, example?: { header_handle?: string[] | null } | null } | { type?: string | null, text?: string | null } | { type?: string | null, buttons?: { type?: string | null, text?: string | null, url?: string | null, example?: string[] | null }[] | null })[] | null }[] | null })[] | null } | null, status?: string | null, headerMediaUrl?: string | null, triggerConfig?: any[] | null, carousalHeaderUrls?: string[] | null, templateType?: string | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null } | { _id?: string | null, _user?: string | null, _bot?: string | null, templateId?: string | null, configuration?: { name?: string | null, category?: string | null, language?: string | null, parameterFormat?: string | null, components?: { type?: string | null, text?: string | null, example?: { body_text?: string[][] | null } | null }[] | null } | null, status?: string | null, headerMediaUrl?: string | null, triggerConfig?: any[] | null, carousalHeaderUrls?: any[] | null, templateType?: string | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null } | { _id?: string | null, _user?: string | null, _bot?: string | null, templateId?: string | null, configuration?: { name?: string | null, category?: string | null, language?: string | null, parameterFormat?: string | null, components?: ({ type?: string | null, text?: string | null, add_security_recommendation?: boolean | null, example?: { body_text?: string[][] | null } | null } | { type?: string | null, text?: string | null, code_expiration_minutes?: number | null } | { type?: string | null, buttons?: { type?: string | null, text?: string | null, url?: string | null, example?: string[] | null }[] | null })[] | null } | null, status?: string | null, headerMediaUrl?: string | null, triggerConfig?: any[] | null, carousalHeaderUrls?: any[] | null, templateType?: string | null, createdAt?: string | null, updatedAt?: string | null, __v?: number | null })[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.whatsapp.sendMessage",
+      "shortPath": "whatsapp.sendMessage",
+      "description": "Send a plain text or image message to a WhatsApp number with a country code.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "wa_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "text | image"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ text: string } | { source: string, label?: string }"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string | null, _user?: string | null, _bot?: string | null, _subscriber?: string | null, type?: string | null, trigger?: string | null, text?: string | null, status?: string | null, sentBy?: string | null, isTemplateSentFromInbox?: boolean | null, deliveryStatus?: any[] | null, isPaid?: boolean | null, forwarded?: boolean | null, starredBy?: any[] | null, links?: any[] | null, questionType?: string | null, mappedAttributeKeys?: any[] | null, senderInfo?: { userType?: string | null } | null, isErrorMessage?: boolean | null, singleChoiceOptions?: any[] | null, medias?: any[] | null, translatedMessages?: any[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "botpenguin.api.whatsapp.sendTemplate",
+      "shortPath": "whatsapp.sendTemplate",
+      "description": "Send a Meta-approved WhatsApp template, with optional variables for its components.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "wa_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "params",
+            "optional": false,
+            "type": "{ type: string, parameters: {}[] }[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "assignTo",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

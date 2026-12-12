@@ -1,0 +1,190 @@
+{
+  "id": "shortenrest",
+  "displayName": "Shorten.REST",
+  "description": "Manage branded short links and read click analytics.",
+  "npmPackageName": "@corsair-dev/shortenrest",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docs.shorten.rest/",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "shortenrest.api.aliases.create",
+      "shortPath": "aliases.create",
+      "description": "Create and publish a short link. Omit the alias to generate one and omit the domain to use short.fyi.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aliasName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destinations?: { country?: string, os?: string, url: string }[], metatags?: { name: string, content: string }[], snippets?: { id: string, parameters?: Record<string, string> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ aliasName?: string | null, domainName?: string | null, shortUrl?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "shortenrest.api.aliases.delete",
+      "shortPath": "aliases.delete",
+      "description": "Delete a short link. Omitting the domain selects short.fyi.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "shortenrest.api.aliases.get",
+      "shortPath": "aliases.get",
+      "description": "Get a short link by alias and domain. Returns null if the alias is absent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, domainName?: string | null, createdAt?: number | null, updatedAt?: number | null, destinations?: { country?: string | null, os?: string | null, url?: string | null }[] | null, metatags?: { name?: string | null, content?: string | null }[] | null, snippets?: { id?: string | null, parameters?: Record<string, string> | null }[] | null } | null | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "shortenrest.api.aliases.list",
+      "shortPath": "aliases.list",
+      "description": "List alias names for a domain, newest first. Pass lastId as continueFrom to fetch the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "continueFrom",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ aliases?: string[] | null, lastId?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "shortenrest.api.aliases.update",
+      "shortPath": "aliases.update",
+      "description": "Change a live short link. Each supplied destinations, metatags or snippets array replaces that array in full.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destinations?: { country?: string, os?: string, url: string }[], metatags?: { name: string, content: string }[], snippets?: { id: string, parameters?: Record<string, string> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "shortenrest.api.clicks.list",
+      "shortPath": "clicks.list",
+      "description": "List click records, newest first. Pass lastId as continueFrom to fetch the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continueFrom",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ clicks?: { country?: string | null, os?: string | null, createdAt?: number | null, domain?: string | null, aliasId?: string | null, alias?: string | null, destination?: string | null, userAgent?: string | null, browser?: string | null, referrer?: string | null }[] | null, lastId?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

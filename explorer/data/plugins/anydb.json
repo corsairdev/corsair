@@ -1,0 +1,737 @@
+{
+  "id": "anydb",
+  "displayName": "AnyDB",
+  "description": "Manage AnyDB teams, workspaces, records, files and webhook subscriptions.",
+  "npmPackageName": "@corsair-dev/anydb",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "email",
+        "api_origin",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "anydb.api.account.validate",
+      "shortPath": "account.validate",
+      "description": "Check whether the currently configured API key and account email are accepted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { success?: boolean | null, email?: string | null, reason?: string | null }"
+      }
+    },
+    {
+      "path": "anydb.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a file from a record cell. Corsair retrieves and uses the private storage URL internally.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adoid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cellpos",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anydb.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file to an existing record cell. Corsair gets the private upload grant, streams the file to storage, then completes the upload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adoid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cellpos",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file to upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: success } | { ok: true, status: number, completionUnconfirmed?: true }"
+      }
+    },
+    {
+      "path": "anydb.api.records.copy",
+      "shortPath": "records.copy",
+      "description": "Duplicate a record into a selected parent or workspace, using the documented copy options.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adoid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dstadbid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachto",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachmentsmode",
+            "optional": true,
+            "type": "noattachments | link | duplicate"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create a record in the selected workspace. Provide any parent references or template values the record needs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attach",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "templatename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "Record<string, { pos: string, value: boolean | number | string | any[] | {} | null, key?: string, type?: string, format?: string, colspan?: number, rowspan?: number, props?: {}, expr?: string, msg?: string | null, display?: string, comments?: {} }> | { key?: string }[]",
+            "description": "Record cell values by position."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.records.get",
+      "shortPath": "records.get",
+      "description": "Retrieve one record and its cells using its team, workspace, and record IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adoid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.records.list",
+      "shortPath": "records.list",
+      "description": "Browse records with optional parent, template, grouping, cell preview and cursor settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "groupby",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "templateid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "templatename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastmarker",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "JSON string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "JSON string"
+          },
+          {
+            "key": "previewcells",
+            "optional": true,
+            "type": "string",
+            "description": "JSON string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.records.removeFromParents",
+      "shortPath": "records.removeFromParents",
+      "description": "Remove a record from the specified parents. Depending on the workspace and links, this can permanently remove a record that has no parents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adoid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "removefromids",
+            "optional": false,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.records.search",
+      "shortPath": "records.search",
+      "description": "Find records matching a text search in the selected workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.records.update",
+      "shortPath": "records.update",
+      "description": "Update the supplied record metadata or cell values in its workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ adoid: string, adbid: string, teamid: string, icon?: string, name?: string, description?: string, followup?: number, locked?: boolean, attach?: string, status?: string, assignees?: {} }"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "Record<string, { pos: string, value: boolean | number | string | any[] | {} | null, key?: string, type?: string, format?: string, colspan?: number, rowspan?: number, props?: {}, expr?: string, msg?: string | null, display?: string, comments?: {} }> | { key?: string }[]",
+            "description": "Record cell values by position."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.shares.create",
+      "shortPath": "shares.create",
+      "description": "Share a record with the recipient or group and access role selected by the caller.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "adoid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "viewer | editor"
+          },
+          {
+            "key": "withattachments",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shared_userids",
+            "optional": true,
+            "type": "string",
+            "description": "CSV user IDs"
+          },
+          {
+            "key": "shared_emails",
+            "optional": true,
+            "type": "string",
+            "description": "CSV emails"
+          },
+          {
+            "key": "shared_groupids",
+            "optional": true,
+            "type": "string",
+            "description": "CSV group IDs"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "share_expiry_enable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "share_expiry_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.shares.remove",
+      "shortPath": "shares.remove",
+      "description": "Remove a share and revoke the share-based access to the record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sharetype",
+            "optional": false,
+            "type": "form | item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List the teams accessible to the authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Permanently remove the webhook and stop sending its subscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.webhooks.subscribe",
+      "shortPath": "webhooks.subscribe",
+      "description": "Subscribe the registered webhook to a record creation, update, or deletion event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "RECORD_CREATE | RECORD_UPDATE | RECORD_DELETE | RECORD_CRAETE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.webhooks.unsubscribe",
+      "shortPath": "webhooks.unsubscribe",
+      "description": "Unsubscribe a registered webhook from a single record event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "RECORD_CREATE | RECORD_UPDATE | RECORD_DELETE | RECORD_CRAETE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the callback metadata, endpoint, or delivery settings for a registered webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "customHeaders",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "anydb.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List the databases and workspaces available in the selected team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "anydb.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "An authenticated AnyDB record or workflow notification.",
+      "payload": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      },
+      "usageExample": "anydb({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,861 @@
+{
+  "id": "jiradatacenter",
+  "displayName": "Jira Data Center",
+  "description": "Manage issues, comments, worklogs, and project metadata on your Jira Data Center instance.",
+  "npmPackageName": "@corsair-dev/jiradatacenter",
+  "authTypes": [],
+  "counts": {
+    "api": 33,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [],
+  "api": [
+    {
+      "path": "jiradatacenter.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Add a plain-text or Jira wiki markup comment. Jira can notify watchers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "{ type: group | role, value: string }"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, body: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "Permanently delete an issue comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.comments.get",
+      "shortPath": "comments.get",
+      "description": "Get a comment by issue and comment IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, body: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List issue comments along with the current page and total count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "created | -created | +created"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startAt: number, maxResults: number, total: number, comments: { id: string, body: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "Replace a comment’s text and optionally set its role or group visibility.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "{ type: group | role, value: string }"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, body: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.instance.getCurrentUser",
+      "shortPath": "instance.getCurrentUser",
+      "description": "Get the PAT owner’s Jira username and profile metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, active: boolean } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.instance.getServerInfo",
+      "shortPath": "instance.getServerInfo",
+      "description": "Read the Jira version and instance information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ version: string, baseUrl: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.assign",
+      "shortPath": "issues.assign",
+      "description": "Assign an issue by Jira username. Use null to unassign it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.create",
+      "shortPath": "issues.create",
+      "description": "Create an issue with project, issue type, summary, and any required instance-specific fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ project: { key: string } | { id: string }, issuetype: { id: string } | { name: string }, summary: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, key: string, fields?: Record<string, any> } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.delete",
+      "shortPath": "issues.delete",
+      "description": "Permanently delete an issue. Optionally delete its subtasks too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleteSubtasks",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.get",
+      "shortPath": "issues.get",
+      "description": "Get an issue’s visible fields by issue key or ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, key: string, fields?: Record<string, any> } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.getEditMetadata",
+      "shortPath": "issues.getEditMetadata",
+      "description": "Get fields and allowed values for the current issue and user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fields: Record<string, any> } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.listTransitions",
+      "shortPath": "issues.listTransitions",
+      "description": "List applicable workflow transitions for the issue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transitionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transitions: { id: string | number, name: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.search",
+      "shortPath": "issues.search",
+      "description": "Search Jira issues with JQL and return the page counters and issue list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jql",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "validateQuery",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "startAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startAt: number, maxResults: number, total: number, issues: { id: string, key: string, fields?: Record<string, any> }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.transition",
+      "shortPath": "issues.transition",
+      "description": "Apply a workflow transition and supply any required fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transitionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "update",
+            "optional": true,
+            "type": "Record<string, Record<string, any>[]>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.issues.update",
+      "shortPath": "issues.update",
+      "description": "Update issue fields or apply Jira field operations. Jira can send notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ fields?: Record<string, any>, update?: Record<string, Record<string, any>[]> }"
+          },
+          {
+            "key": "notifyUsers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.links.create",
+      "shortPath": "links.create",
+      "description": "Link two issues with a configured Jira relationship type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inwardKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "outwardKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.links.delete",
+      "shortPath": "links.delete",
+      "description": "Remove an issue relationship by link ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.links.get",
+      "shortPath": "links.get",
+      "description": "Get a relationship between Jira issues by link ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type: { name: string } } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.metadata.listFields",
+      "shortPath": "metadata.listFields",
+      "description": "List Jira fields visible to the authenticated app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.metadata.listIssueTypes",
+      "shortPath": "metadata.listIssueTypes",
+      "description": "List Jira issuetypes visible to the authenticated app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.metadata.listLinkTypes",
+      "shortPath": "metadata.listLinkTypes",
+      "description": "List Jira linktypes visible to the authenticated app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ issueLinkTypes: { id: string | number, name: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.metadata.listPriorities",
+      "shortPath": "metadata.listPriorities",
+      "description": "List Jira priorities visible to the authenticated app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.metadata.listStatuses",
+      "shortPath": "metadata.listStatuses",
+      "description": "List Jira statuses visible to the authenticated app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get one project by key or numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, key: string, name: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects visible to the current Jira account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeArchived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "recent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, key: string, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.projects.listComponents",
+      "shortPath": "projects.listComponents",
+      "description": "List a project’s components.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.projects.listStatuses",
+      "shortPath": "projects.listStatuses",
+      "description": "List a project’s statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, statuses: { id: string | number, name: string }[] }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.projects.listVersions",
+      "shortPath": "projects.listVersions",
+      "description": "List a project’s versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.worklogs.create",
+      "shortPath": "worklogs.create",
+      "description": "Record time spent and apply the selected Jira estimate adjustment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timeSpentSeconds",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "started",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "{ type: group | role, value: string }"
+          },
+          {
+            "key": "adjustEstimate",
+            "optional": true,
+            "type": "auto | leave | new | manual"
+          },
+          {
+            "key": "newEstimate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reduceBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, timeSpentSeconds: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.worklogs.delete",
+      "shortPath": "worklogs.delete",
+      "description": "Permanently delete a worklog and leave the issue estimate unchanged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "worklogId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.worklogs.get",
+      "shortPath": "worklogs.get",
+      "description": "Get a single worklog by issue and worklog IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "worklogId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, timeSpentSeconds: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "jiradatacenter.api.worklogs.list",
+      "shortPath": "worklogs.list",
+      "description": "Get worklogs associated with an issue and its returned page counters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startAt: number, maxResults: number, total: number, worklogs: { id: string, timeSpentSeconds: number }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

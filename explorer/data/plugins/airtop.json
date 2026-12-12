@@ -1,0 +1,498 @@
+{
+  "id": "airtop",
+  "displayName": "Airtop",
+  "description": "Manage Airtop browser sessions, windows, and page extraction.",
+  "npmPackageName": "@corsair-dev/airtop",
+  "authTypes": [],
+  "counts": {
+    "api": 14,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [],
+  "api": [
+    {
+      "path": "airtop.api.extraction.paginate",
+      "shortPath": "extraction.paginate",
+      "description": "Collect information across pages with optional output schema and processing limits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientRequestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "costThresholdCredits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timeThresholdSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "{ outputSchema?: string, paginationMode?: auto | paginated | infinite-scroll }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { modelResponse: string }, meta: { requestId?: string, status: success | partial | failure, usage: { credits: number, id: string }, screenshots?: { dataUrl?: string, fileId?: string }[] }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.extraction.query",
+      "shortPath": "extraction.query",
+      "description": "Ask Airtop to extract fields from the current page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientRequestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "costThresholdCredits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timeThresholdSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "{ outputSchema?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { modelResponse: string }, meta: { requestId?: string, status: success | partial | failure, usage: { credits: number, id: string }, screenshots?: { dataUrl?: string, fileId?: string }[] }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.extraction.scrape",
+      "shortPath": "extraction.scrape",
+      "description": "Extract the title and text content from the current page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientRequestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "costThresholdCredits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timeThresholdSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { modelResponse: { title: string, scrapedContent: { contentType: string, text: string }, selectedText?: string } }, meta: { requestId?: string, status: success | partial | failure, usage: { credits: number, id: string }, screenshots?: { dataUrl?: string, fileId?: string }[] }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.extraction.screenshot",
+      "shortPath": "extraction.screenshot",
+      "description": "Capture a browser viewport screenshot with inline image data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientRequestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "costThresholdCredits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timeThresholdSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "{ screenshot: { format?: base64, maxWidth?: number, maxHeight?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { modelResponse: string }, meta: { requestId?: string, status: success | partial | failure, usage: { credits: number, id: string }, screenshots?: { dataUrl?: string, fileId?: string }[] }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.extraction.summarize",
+      "shortPath": "extraction.summarize",
+      "description": "Summarize the currently displayed page with a billed Airtop AI request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientRequestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "costThresholdCredits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timeThresholdSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "{ outputSchema?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { modelResponse: string }, meta: { requestId?: string, status: success | partial | failure, usage: { credits: number, id: string }, screenshots?: { dataUrl?: string, fileId?: string }[] }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.sessions.create",
+      "shortPath": "sessions.create",
+      "description": "Start a billed browser session with a configurable inactivity timeout.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "{ timeoutMinutes?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, status: string, configuration: {} }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Get a browser session’s state and usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, status: string, configuration: {} }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "List browser sessions and return nextOffset, hasMore and the total count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "awaitingCapacity | initializing | running | ended | completed | cancelled | all"
+          },
+          {
+            "key": "sessionIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { sessions?: { id: string, status: string, configuration: {} }[], pagination: { nextOffset: number, hasMore: boolean, totalItems: number } }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.sessions.terminate",
+      "shortPath": "sessions.terminate",
+      "description": "End a browser session and close its windows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.windows.close",
+      "shortPath": "windows.close",
+      "description": "Close an open browser window.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.windows.create",
+      "shortPath": "windows.create",
+      "description": "Open a new window in a browser session, optionally preloaded with a webpage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "screenResolution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "waitUntil",
+            "optional": true,
+            "type": "load | domContentLoaded | domcontentloaded | complete | noWait"
+          },
+          {
+            "key": "waitUntilTimeoutSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { windowId: string }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.windows.get",
+      "shortPath": "windows.get",
+      "description": "Get one window’s identifier and target metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { windowId: string }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.windows.list",
+      "shortPath": "windows.list",
+      "description": "List the IDs of windows open in a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { windows?: { windowId: string }[] }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "airtop.api.windows.navigate",
+      "shortPath": "windows.navigate",
+      "description": "Load a webpage in a browser window with an optional wait condition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "windowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "waitUntil",
+            "optional": true,
+            "type": "load | domContentLoaded | domcontentloaded | complete | noWait"
+          },
+          {
+            "key": "waitUntilTimeoutSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { success: boolean }, meta: { requestId?: string }, errors?: { message: string, code?: string }[], warnings?: { message: string, code?: string }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

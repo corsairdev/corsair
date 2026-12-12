@@ -1,0 +1,222 @@
+{
+  "id": "faceup",
+  "displayName": "FaceUp",
+  "description": "Read reporting statistics and synchronize the FaceUp employee directory.",
+  "npmPackageName": "@corsair-dev/faceup",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "api": [
+    {
+      "path": "faceup.api.employees.sync",
+      "shortPath": "employees.sync",
+      "description": "Create or update employee directory records by email in an all-or-nothing batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employees",
+            "optional": false,
+            "type": "{ name: string, email: string, status: Active | Inactive, location?: string | null, department?: string | null, jobTitle?: string | null, supervisor?: string | null }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "faceup.api.statistics.get",
+      "shortPath": "statistics.get",
+      "description": "Read aggregate case counts and trends for the chosen criteria.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dateFrom",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "dateTo",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(Archived | Closed | Open)[]"
+          },
+          {
+            "key": "creationOrigins",
+            "optional": true,
+            "type": "(Member | Redaction | Reporter)[]"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "Later | Overdue | Soon | Today"
+          },
+          {
+            "key": "justifications",
+            "optional": true,
+            "type": "(Justified | Unjustified | Unknown)[]"
+          },
+          {
+            "key": "priorities",
+            "optional": true,
+            "type": "(Low | Medium | High | Urgent)[]"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "(Email | Hotline | InPerson | Other | Phone | ReportingSystem)[]"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "closingReasons",
+            "optional": true,
+            "type": "(Resolved | Rejected | Spam | Other)[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(openReportsCount | archivedReportsCount | closedReportsCount | overdueReportsCount | reportsCount | averageViewTimePercentageChange | averageResolutionTimeChange | reportsCountChange | averageResolutionTime | averageViewTimeHours | reportCountByMonth | reportsBullyingTypeByMonth | reportsByAssignee | reportsByChannel | reportsByCompany | reportsByLabel | reportsByProblems | reportsBySource | reportsByStatus)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "openReportsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "archivedReportsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "closedReportsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "overdueReportsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reportsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "averageViewTimePercentageChange",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "averageResolutionTimeChange",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reportsCountChange",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "averageResolutionTime",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "averageViewTimeHours",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reportCountByMonth",
+            "optional": true,
+            "type": "{ month: string, reportCount: number }[]"
+          },
+          {
+            "key": "reportsBullyingTypeByMonth",
+            "optional": true,
+            "type": "Record<string, Record<string, number>>"
+          },
+          {
+            "key": "reportsByAssignee",
+            "optional": true,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "reportsByChannel",
+            "optional": true,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "reportsByCompany",
+            "optional": true,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "reportsByLabel",
+            "optional": true,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "reportsByProblems",
+            "optional": true,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "reportsBySource",
+            "optional": true,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "reportsByStatus",
+            "optional": true,
+            "type": "Record<string, number>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

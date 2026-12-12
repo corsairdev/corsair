@@ -1,0 +1,1283 @@
+{
+  "id": "detrack",
+  "displayName": "Detrack",
+  "description": "Manage delivery jobs, contacts, depots, route plans, and vehicle checks.",
+  "npmPackageName": "@corsair-dev/detrack",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 31,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_account_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "detrack.api.contactImports.downloadSample",
+      "shortPath": "contactImports.downloadSample",
+      "description": "Returns an empty import file with one header row: the contact columns your account uses, named the way your account names them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csv | xlsx",
+            "description": "File format."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contactImports.get",
+      "shortPath": "contactImports.get",
+      "description": "Returns a contact import your API key's user started, with its status, the number of contacts added, and the rows that failed. Poll it after [Import contacts](/api-reference/contacts/import) until status is completed or failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The `id` returned by [Import contacts](/api-reference/contacts/import)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, import_count?: number | null, invalid_count?: number | null, invalid_contacts?: {}[] | null, errors?: string[] | null, imported_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contactImports.getLast",
+      "shortPath": "contactImports.getLast",
+      "description": "Returns the most recent contact import started by your API key's user, from the API or the dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, import_count?: number | null, invalid_count?: number | null, invalid_contacts?: {}[] | null, errors?: string[] | null, imported_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deliver_to_collect_from?: string, company_name?: string, last_name?: string, address?: string, address_1?: string, address_2?: string, address_3?: string, postal_code?: string, city?: string, state?: string, country?: string, address_lat?: number, address_lng?: number, phone_number?: string, fax_number?: string, notify_email?: string, job_time?: string, customer?: string, zone?: string, instructions?: string, boxes?: string, cubic_meters?: number, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, remarks?: string, account_number?: string, sales_person?: string, sender_phone_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, pick_up_lat?: number, pick_up_lng?: number, groups?: { id: string }[], items?: { id?: string, _destroy?: boolean, sku?: string, description?: string, quantity?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number }[] }",
+            "description": "Contact fields you can send. On update, send only the fields you want to change. A contact needs `deliver_to_collect_from` or `company_name`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, job_time?: string | null | null, customer?: string | null | null, company_name?: string | null | null, address?: string | null | null, postal_code?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, phone_number?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, zone?: string | null | null, instructions?: string | null | null, boxes?: string | null | null, cubic_meters?: number | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, remarks?: string | null | null, account_number?: string | null | null, sales_person?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, sender_phone_number?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, items?: { id?: string | null, sku?: string | null | null, description?: string | null | null, quantity?: number | null | null, unit_price?: number | null | null, fixed_price?: number | null | null, minimum_quantity?: number | null | null, position?: number | null }[] | null } | null",
+            "description": "A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contacts.createMany",
+      "shortPath": "contacts.createMany",
+      "description": "Creates up to 100 contacts. Each is checked and saved as [Create a contact](/api-reference/contacts/create) does, so one invalid contact doesn't stop the rest.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deliver_to_collect_from?: string, company_name?: string, last_name?: string, address?: string, address_1?: string, address_2?: string, address_3?: string, postal_code?: string, city?: string, state?: string, country?: string, address_lat?: number, address_lng?: number, phone_number?: string, fax_number?: string, notify_email?: string, job_time?: string, customer?: string, zone?: string, instructions?: string, boxes?: string, cubic_meters?: number, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, remarks?: string, account_number?: string, sales_person?: string, sender_phone_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, pick_up_lat?: number, pick_up_lng?: number, groups?: { id: string }[], items?: { id?: string, _destroy?: boolean, sku?: string, description?: string, quantity?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number }[] }[]",
+            "description": "1 to 100 contacts. Send more than 100 and nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, job_time?: string | null | null, customer?: string | null | null, company_name?: string | null | null, address?: string | null | null, postal_code?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, phone_number?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, zone?: string | null | null, instructions?: string | null | null, boxes?: string | null | null, cubic_meters?: number | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, remarks?: string | null | null, account_number?: string | null | null, sales_person?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, sender_phone_number?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, items?: { id?: string | null, sku?: string | null | null, description?: string | null | null, quantity?: number | null | null, unit_price?: number | null | null, fixed_price?: number | null | null, minimum_quantity?: number | null | null, position?: number | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Retrieve a contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, job_time?: string | null | null, customer?: string | null | null, company_name?: string | null | null, address?: string | null | null, postal_code?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, phone_number?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, zone?: string | null | null, instructions?: string | null | null, boxes?: string | null | null, cubic_meters?: number | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, remarks?: string | null | null, account_number?: string | null | null, sales_person?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, sender_phone_number?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, items?: { id?: string | null, sku?: string | null | null, description?: string | null | null, quantity?: number | null | null, unit_price?: number | null | null, fixed_price?: number | null | null, minimum_quantity?: number | null | null, position?: number | null }[] | null } | null",
+            "description": "A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "Returns a paginated list of the contacts your API key's user can see. Without sort, contacts are sorted by company_name and then deliver_to_collect_from if your account uses the company name field, or by deliver_to_collect_from if it doesn't.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Values above 100 are clamped to 100."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search text. Matches `deliver_to_collect_from`, `last_name`, or `company_name` (partial, case-insensitive)."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to sort by, using the field names in the response. Prefix a field with `-` for descending, for example `-company_name`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, job_time?: string | null | null, customer?: string | null | null, company_name?: string | null | null, address?: string | null | null, postal_code?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, phone_number?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, zone?: string | null | null, instructions?: string | null | null, boxes?: string | null | null, cubic_meters?: number | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, remarks?: string | null | null, account_number?: string | null | null, sales_person?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, sender_phone_number?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, items?: { id?: string | null, sku?: string | null | null, description?: string | null | null, quantity?: number | null | null, unit_price?: number | null | null, fixed_price?: number | null | null, minimum_quantity?: number | null | null, position?: number | null }[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Updates one contact. Send only the fields you want to change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create)."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deliver_to_collect_from?: string, company_name?: string, last_name?: string, address?: string, address_1?: string, address_2?: string, address_3?: string, postal_code?: string, city?: string, state?: string, country?: string, address_lat?: number, address_lng?: number, phone_number?: string, fax_number?: string, notify_email?: string, job_time?: string, customer?: string, zone?: string, instructions?: string, boxes?: string, cubic_meters?: number, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, remarks?: string, account_number?: string, sales_person?: string, sender_phone_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, pick_up_lat?: number, pick_up_lng?: number, groups?: { id: string }[], items?: { id?: string, _destroy?: boolean, sku?: string, description?: string, quantity?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number }[] }",
+            "description": "Contact fields you can send. On update, send only the fields you want to change. A contact needs `deliver_to_collect_from` or `company_name`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, job_time?: string | null | null, customer?: string | null | null, company_name?: string | null | null, address?: string | null | null, postal_code?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, phone_number?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, zone?: string | null | null, instructions?: string | null | null, boxes?: string | null | null, cubic_meters?: number | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, remarks?: string | null | null, account_number?: string | null | null, sales_person?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, sender_phone_number?: string | null | null, groups?: { id?: string | null, name?: string | null }[] | null, items?: { id?: string | null, sku?: string | null | null, description?: string | null | null, quantity?: number | null | null, unit_price?: number | null | null, fixed_price?: number | null | null, minimum_quantity?: number | null | null, position?: number | null }[] | null } | null",
+            "description": "A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.depots.create",
+      "shortPath": "depots.create",
+      "description": "Creates a depot, or updates the existing depot with the same name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, address: string, addr_1?: string, addr_2?: string, addr_3?: string, zip_code?: string, city?: string, state?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.depots.createMany",
+      "shortPath": "depots.createMany",
+      "description": "Creates up to 100 depots. An existing depot with the same name is updated instead.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, address: string, addr_1?: string, addr_2?: string, addr_3?: string, zip_code?: string, city?: string, state?: string }[]",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.depots.deleteMany",
+      "shortPath": "depots.deleteMany",
+      "description": "Deletes up to 100 depots, matched by name.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string }[]",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, deleted?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.depots.get",
+      "shortPath": "depots.get",
+      "description": "Retrieve a depot",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The exact name as it appears in Detrack. The client URL-encodes it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.depots.list",
+      "shortPath": "depots.list",
+      "description": "Returns a paginated list of depots, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.depots.updateMany",
+      "shortPath": "depots.updateMany",
+      "description": "Updates up to 100 depots, matched by name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, data: { name?: string, address?: string, addr_1?: string, addr_2?: string, addr_3?: string, zip_code?: string, city?: string, state?: string } }[]",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, ok?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Create a job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: Delivery | Collection, do_number: string, date: string, address?: string, address_1?: string, address_2?: string, address_3?: string, deliver_to_collect_from?: string, phone_number?: string, fax_number?: string, notify_email?: string, tracking_number?: string, order_number?: string, job_sequence?: number, assign_to?: string, primary_job_status?: string, start_date?: string, completion_date?: string, time_window_from?: string, time_window_to?: string, job_release_time?: string, job_time?: string, time_window?: string, job_received_date?: string, job_type?: string, job_fee?: string, address_lat?: number, address_lng?: number, company_name?: string, postal_code?: string, city?: string, state?: string, country?: string, billing_address?: string, last_name?: string, sender_phone_number?: string, other_phone_numbers?: string, instructions?: string, zone?: string, customer?: string, account_number?: string, job_owner?: string, invoice_number?: string, invoice_amount?: number, payment_mode?: string, payment_amount?: number, group_id?: string, group_name?: string, group_code?: string, source?: string, weight?: number, parcel_width?: number, parcel_length?: number, parcel_height?: number, cubic_meters?: number, boxes?: string, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, bins?: number, trays?: number, bundles?: number, rolls?: number, number_of_shipping_labels?: number, attachment_url?: string, status?: string, reason?: string, note?: string, carrier?: string, pod_time?: string, actual_weight?: number, auto_reschedule?: boolean, eta_time?: string, depot?: string, depot_contact?: string, depot_contact_no?: string, depot_address?: string, department?: string, sales_person?: string, identification_number?: string, bank_prefix?: string, run_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_lat?: number, pick_up_lng?: number, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, job_price?: number, insurance_price?: number, insurance_coverage?: boolean, total_price?: number, payer_type?: string, remarks?: string, service_type?: string, warehouse_address?: string, destination_time_window?: string, door?: string, time_zone?: string, on_demand?: boolean, vehicle_type?: string, priority?: number, service_time?: number, start_time?: string, end_time?: string, cubic_meter?: number, contractor_groups?: { id?: string }[], pick_up_contractor_group?: { id?: string } | null, delivery_contractor_group?: { id?: string } | null, items?: { sku?: string, description?: string, quantity?: number, unit_of_measure?: string, purchase_order_number?: string, batch_number?: string, expiry_date?: string, comments?: string, serial_numbers?: string[], weight?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number, checked?: boolean, actual_quantity?: number, inbound_quantity?: number, follow_up_quantity?: number, follow_up_reason?: string, rework_quantity?: number, rework_reason?: string, reject_quantity?: number, reject_reason?: string, unload_time_estimate?: string, unload_time_actual?: string }[] }",
+            "description": "Fields for creating a job. `do_number` and `date` are required. `address` is required unless you send `address_1`, `address_2`, or `address_3`. Your account settings can make other fields mandatory."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null } | null",
+            "description": "A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked \"Pick-up jobs only\" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.createMany",
+      "shortPath": "jobs.createMany",
+      "description": "Creates up to 100 jobs. Any beyond the first 100 are ignored. Each job is validated on its own, so one bad row doesn't block the rest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: Delivery | Collection, do_number: string, date: string, address?: string, address_1?: string, address_2?: string, address_3?: string, deliver_to_collect_from?: string, phone_number?: string, fax_number?: string, notify_email?: string, tracking_number?: string, order_number?: string, job_sequence?: number, assign_to?: string, primary_job_status?: string, start_date?: string, completion_date?: string, time_window_from?: string, time_window_to?: string, job_release_time?: string, job_time?: string, time_window?: string, job_received_date?: string, job_type?: string, job_fee?: string, address_lat?: number, address_lng?: number, company_name?: string, postal_code?: string, city?: string, state?: string, country?: string, billing_address?: string, last_name?: string, sender_phone_number?: string, other_phone_numbers?: string, instructions?: string, zone?: string, customer?: string, account_number?: string, job_owner?: string, invoice_number?: string, invoice_amount?: number, payment_mode?: string, payment_amount?: number, group_id?: string, group_name?: string, group_code?: string, source?: string, weight?: number, parcel_width?: number, parcel_length?: number, parcel_height?: number, cubic_meters?: number, boxes?: string, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, bins?: number, trays?: number, bundles?: number, rolls?: number, number_of_shipping_labels?: number, attachment_url?: string, status?: string, reason?: string, note?: string, carrier?: string, pod_time?: string, actual_weight?: number, auto_reschedule?: boolean, eta_time?: string, depot?: string, depot_contact?: string, depot_contact_no?: string, depot_address?: string, department?: string, sales_person?: string, identification_number?: string, bank_prefix?: string, run_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_lat?: number, pick_up_lng?: number, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, job_price?: number, insurance_price?: number, insurance_coverage?: boolean, total_price?: number, payer_type?: string, remarks?: string, service_type?: string, warehouse_address?: string, destination_time_window?: string, door?: string, time_zone?: string, on_demand?: boolean, vehicle_type?: string, priority?: number, service_time?: number, start_time?: string, end_time?: string, cubic_meter?: number, contractor_groups?: { id?: string }[], pick_up_contractor_group?: { id?: string } | null, delivery_contractor_group?: { id?: string } | null, items?: { sku?: string, description?: string, quantity?: number, unit_of_measure?: string, purchase_order_number?: string, batch_number?: string, expiry_date?: string, comments?: string, serial_numbers?: string[], weight?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number, checked?: boolean, actual_quantity?: number, inbound_quantity?: number, follow_up_quantity?: number, follow_up_reason?: string, rework_quantity?: number, rework_reason?: string, reject_quantity?: number, reject_reason?: string, unload_time_estimate?: string, unload_time_actual?: string }[] }[]",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.delete",
+      "shortPath": "jobs.delete",
+      "description": "Delete a job",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "do_number",
+            "optional": false,
+            "type": "string",
+            "description": "DO number of the job."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Delivery | Collection",
+            "description": "Job type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.deleteMany",
+      "shortPath": "jobs.deleteMany",
+      "description": "Deletes up to 100 jobs.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ do_number: string, date?: string | null, type?: Delivery | Collection | null }[]",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ do_number?: string | null, date?: string | null | null, type?: string | null | null, ok?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.downloadDocument",
+      "shortPath": "jobs.downloadDocument",
+      "description": "Downloads one job's POD or shipping label as a file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "do_number",
+            "optional": false,
+            "type": "string",
+            "description": "DO number of the job."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Delivery | Collection",
+            "description": "Job type."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "pdf | tiff",
+            "description": "File format. Always send it, so the downloaded file gets the right extension."
+          },
+          {
+            "key": "document",
+            "optional": true,
+            "type": "pod | shipping-label",
+            "description": "Document type. `shipping-label` is singular here; bulk export uses `shipping-labels`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Returns one job, including its items and milestones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "do_number",
+            "optional": false,
+            "type": "string",
+            "description": "DO number of the job."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Delivery | Collection",
+            "description": "Job type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null } | null",
+            "description": "A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked \"Pick-up jobs only\" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Returns a paginated list of jobs, newest date first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to sort by. Prefix a field with `-` for descending, for example `-created_at`. Allowed: `do_number`, `start_date`, `date`, `created_at`, `assign_to`, `status`, `job_sequence`, `job_time`, `customer`. Other fields are ignored."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by job date (`YYYY-MM-DD`)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Delivery | Collection",
+            "description": "Filter by job type."
+          },
+          {
+            "key": "assign_to",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by assigned driver name. Send it empty to list unassigned jobs."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by status. Separate several with commas, for example `dispatched,completed`."
+          },
+          {
+            "key": "do_number",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by exact DO number."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search. With `date`, it matches DO number, recipient name, address, assignee, zone, and item description (partial, case-insensitive) or the exact tracking number; email isn't searched, and `status` must be a single exact value (or `unassigned`). When `query` is set, `do_number`, `assign_to`, and `sort` are ignored, and `type` and `status` only apply with `date`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.reattempt",
+      "shortPath": "jobs.reattempt",
+      "description": "Schedules a new attempt for a job that failed or was partially completed. Returns the new attempt: a new job with attempt one higher and date set to new_date. Point-to-point jobs are updated in place instead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ do_number: string, date?: string | null, type?: Delivery | Collection | null, new_date?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null } | null",
+            "description": "A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked \"Pick-up jobs only\" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.search",
+      "shortPath": "jobs.search",
+      "description": "Searches jobs using the filters in data. Pagination and sorting aren't part of data: send page, limit, and sort as query parameters. Filters on job and item fields only apply if they're enabled in your account's job search settings; other filters are ignored without an error. data is optional: without it, all jobs are returned, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to sort by. Prefix a field with `-` for descending, for example `-created_at`. Allowed: `do_number`, `start_date`, `date`, `created_at`, `assign_to`, `status`, `job_sequence`, `job_time`, `customer`. Other fields are ignored."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ type?: Delivery | Collection, do_number?: string, do_numbers?: string[], dates?: { from?: string, to?: string }, start_dates?: { from?: string, to?: string }, statuses?: string[], reasons?: string[], groups?: { name?: string }[], vehicles?: { name?: string }[], customer?: string, department?: string, invoice_number?: string, address?: string, deliver_to_collect_from?: string, order_number?: string, tracking_number?: string, zone?: string, run_number?: string, account_number?: string, contractor_groups?: { name?: string }[], customer_eq?: string, sku?: string, item_description?: string, item_batch_number?: string, item_purchase_order_number?: string, item_serial_numbers?: string, item_reasons?: string[], source?: string, job_type?: string, job_time?: string, time_window?: string, serial_number?: string, open_to_marketplace?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.update",
+      "shortPath": "jobs.update",
+      "description": "Updates one job. The items you send replace the job's existing items. Dispatchers can only change assign_to.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "do_number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Delivery | Collection | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: Delivery | Collection, do_number?: string, date?: string, address?: string, address_1?: string, address_2?: string, address_3?: string, deliver_to_collect_from?: string, phone_number?: string, fax_number?: string, notify_email?: string, tracking_number?: string, order_number?: string, job_sequence?: number, assign_to?: string, primary_job_status?: string, start_date?: string, completion_date?: string, time_window_from?: string, time_window_to?: string, job_release_time?: string, job_time?: string, time_window?: string, job_received_date?: string, job_type?: string, job_fee?: string, address_lat?: number, address_lng?: number, company_name?: string, postal_code?: string, city?: string, state?: string, country?: string, billing_address?: string, last_name?: string, sender_phone_number?: string, other_phone_numbers?: string, instructions?: string, zone?: string, customer?: string, account_number?: string, job_owner?: string, invoice_number?: string, invoice_amount?: number, payment_mode?: string, payment_amount?: number, group_id?: string, group_name?: string, group_code?: string, source?: string, weight?: number, parcel_width?: number, parcel_length?: number, parcel_height?: number, cubic_meters?: number, boxes?: string, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, bins?: number, trays?: number, bundles?: number, rolls?: number, number_of_shipping_labels?: number, attachment_url?: string, status?: string, reason?: string, note?: string, carrier?: string, pod_time?: string, actual_weight?: number, auto_reschedule?: boolean, eta_time?: string, depot?: string, depot_contact?: string, depot_contact_no?: string, depot_address?: string, department?: string, sales_person?: string, identification_number?: string, bank_prefix?: string, run_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_lat?: number, pick_up_lng?: number, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, job_price?: number, insurance_price?: number, insurance_coverage?: boolean, total_price?: number, payer_type?: string, remarks?: string, service_type?: string, warehouse_address?: string, destination_time_window?: string, door?: string, time_zone?: string, on_demand?: boolean, vehicle_type?: string, priority?: number, service_time?: number, start_time?: string, end_time?: string, cubic_meter?: number, contractor_groups?: { id?: string }[], pick_up_contractor_group?: { id?: string } | null, delivery_contractor_group?: { id?: string } | null, items?: { sku?: string, description?: string, quantity?: number, unit_of_measure?: string, purchase_order_number?: string, batch_number?: string, expiry_date?: string, comments?: string, serial_numbers?: string[], weight?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number, checked?: boolean, actual_quantity?: number, inbound_quantity?: number, follow_up_quantity?: number, follow_up_reason?: string, rework_quantity?: number, rework_reason?: string, reject_quantity?: number, reject_reason?: string, unload_time_estimate?: string, unload_time_actual?: string }[] }",
+            "description": "Job fields you can send. On update, send only the fields you want to change. Fields marked `Pick-up jobs only` apply to jobs on accounts with pick-up and delivery (courier) mode on. Unknown fields are ignored."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, do_number?: string | null, date?: string | null, status?: string | null, primary_job_status?: string | null, tracking_status?: string | null, tracking_status_code?: string | null, attempt?: number | null, reattempted?: boolean | null | null, can_reattempt?: boolean | null, detrack_number?: string | null, tracking_number?: string | null | null, order_number?: string | null | null, job_type?: string | null | null, job_sequence?: number | null | null, job_order?: number | null | null, tracking_link?: string | null | null, contactless_signature_link?: string | null | null, booking_link?: string | null | null, verification_code?: number | null, start_date?: string | null | null, completion_date?: string | null | null, job_received_date?: string | null | null, job_age?: number | null | null, job_time?: string | null | null, time_window?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, destination_time_window?: string | null | null, job_release_time?: string | null | null, start_time?: string | null | null, end_time?: string | null | null, service_time?: number | null | null, eta_time?: string | null | null, live_eta?: string | null | null, time_zone?: string | null | null, created_at?: string | null, updated_at?: string | null, address?: string | null, company_name?: string | null | null, address_1?: string | null | null, address_2?: string | null | null, address_3?: string | null | null, postal_code?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, address_lat?: number | null | null, address_lng?: number | null | null, zone?: string | null | null, billing_address?: string | null | null, warehouse_address?: string | null | null, deliver_to_collect_from?: string | null | null, last_name?: string | null | null, phone_number?: string | null | null, sender_phone_number?: string | null | null, other_phone_numbers?: string | null | null, fax_number?: string | null | null, notify_email?: string | null | null, instructions?: string | null | null, remarks?: string | null | null, note?: string | null | null, customer?: string | null | null, account_number?: string | null | null, job_owner?: string | null | null, department?: string | null | null, sales_person?: string | null | null, identification_number?: string | null | null, bank_prefix?: string | null | null, invoice_number?: string | null | null, invoice_amount?: number | null | null, payment_mode?: string | null | null, payment_amount?: number | null | null, payment_collected?: number | null | null, job_fee?: string | null | null, job_price?: number | null | null, insurance_price?: number | null | null, insurance_coverage?: boolean | null | null, total_price?: number | null | null, payer_type?: string | null | null, xero_invoice?: { sendable?: boolean | null, invoice_id?: string | null | null, invoice_number?: string | null | null, state?: string | null | null, error?: string | null | null, url?: string | null | null } | null | null, assign_to?: string | null | null, driver_mobile_number?: string | null | null, group_id?: string | null | null, group_name?: string | null | null, group_code?: string | null | null, contractor_group_name?: string | null | null, contractor_group_ids?: { $oid?: string | null }[] | null, contractor_groups?: { id?: string | null, name?: string | null }[] | null, depot?: string | null | null, depot_contact?: string | null | null, depot_contact_no?: string | null | null, depot_address?: string | null | null, run_number?: string | null | null, vehicle_type?: string | null | null, priority?: number | null | null, service_type?: string | null | null, on_demand?: boolean | null | null, auto_reschedule?: boolean | null | null, source?: string | null | null, carrier?: string | null | null, door?: string | null | null, items_count?: number | null, weight?: number | null | null, actual_weight?: number | null | null, parcel_width?: number | null | null, parcel_length?: number | null | null, parcel_height?: number | null | null, cubic_meters?: number | null | null, cubic_meter?: number | null | null, boxes?: string | null | null, cartons?: number | null | null, pieces?: number | null | null, envelopes?: number | null | null, pallets?: number | null | null, bins?: number | null | null, trays?: number | null | null, bundles?: number | null | null, rolls?: number | null | null, number_of_shipping_labels?: number | null | null, actual_crates?: number | null | null, actual_pallets?: number | null | null, actual_utilization?: number | null | null, temperature?: number | null | null, hold_time?: number | null | null, serial_number?: string | null | null, attachment_url?: string | null | null, reason?: string | null | null, received_by_sent_by?: string | null | null, pod_at?: string | null | null, pod_time?: string | null | null, pod_lat?: number | string | null, pod_lng?: number | string | null, pod_address?: string | null | null, signed_at?: string | null | null, signature_file_url?: string | null | null, recipient_sender_device_signature_file_url?: string | null | null, recipient_sender_device_signed_by?: string | null | null, recipient_sender_device_pod_at?: string | null | null, photo_1_file_url?: string | null | null, photo_1_at?: string | null | null, photo_preview_ack_at?: string | null | null, photo_preview_ack_lat?: number | null | null, photo_preview_ack_lng?: number | null | null, mass_pod?: boolean | null | null, pod_gps_status?: boolean | null | null, pod_gps_permission?: boolean | null | null, geofence_ack_at?: string | null | null, geofence_ack_lat?: number | null | null, geofence_ack_lng?: number | null | null, arrived_at?: string | null | null, arrived_lat?: number | null | null, arrived_lng?: number | null | null, arrived_address?: string | null | null, address_tracked_at?: string | null | null, texted_at?: string | null | null, called_at?: string | null | null, head_to_delivery_at?: string | null | null, goods_service_rating?: number | null | null, driver_rating?: number | null | null, customer_feedback?: string | null | null, pick_up_from?: string | null | null, pick_up_time?: string | null | null, pick_up_address?: string | null | null, pick_up_address_1?: string | null | null, pick_up_address_2?: string | null | null, pick_up_address_3?: string | null | null, pick_up_city?: string | null | null, pick_up_state?: string | null | null, pick_up_country?: string | null | null, pick_up_postal_code?: string | null | null, pick_up_zone?: string | null | null, pick_up_lat?: number | null | null, pick_up_lng?: number | null | null, pick_up_assign_to?: string | null | null, pick_up_reason?: string | null | null, last_reason?: string | null | null, pick_up_failed_count?: number | null | null, deliver_failed_count?: number | null | null, info_received_at?: string | null | null, scheduled_at?: string | null | null, head_to_pick_up_at?: string | null | null, pick_up_at?: string | null | null, at_warehouse_at?: string | null | null, out_for_delivery_at?: string | null | null, canceled_at?: string | null | null, pick_up_pod_lat?: number | null | null, pick_up_pod_lng?: number | null | null, pick_up_pod_address?: string | null | null, pick_up_signature_file_url?: string | null | null, pick_up_photo_1_file_url?: string | null | null, pick_up_mass_pod?: boolean | null | null, pick_up_pod_gps_status?: boolean | null | null, pick_up_pod_gps_permission?: boolean | null | null, pick_up_geofence_ack_at?: string | null | null, pick_up_geofence_ack_lat?: number | null | null, pick_up_geofence_ack_lng?: number | null | null, pick_up_photo_preview_ack_at?: string | null | null, pick_up_photo_preview_ack_lat?: number | null | null, pick_up_photo_preview_ack_lng?: number | null | null, pick_up_contractor_group?: { id?: string | null, name?: string | null } | null | null, delivery_contractor_group?: { id?: string | null, name?: string | null } | null | null, pick_up_contractor_group_name?: string | null | null, delivery_contractor_group_name?: string | null | null, items?: { id?: string | null, sku?: string | null, description?: string | null | null, quantity?: number | null, checked?: boolean | null }[] | null, milestones?: { status?: string | null, assign_to?: string | null | null, reason?: string | null | null, pod_at?: string | null, created_at?: string | null, user_name?: string | null }[] | null } | null",
+            "description": "A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked \"Pick-up jobs only\" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out."
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.jobs.updateMany",
+      "shortPath": "jobs.updateMany",
+      "description": "Updates up to 100 jobs. The items you send replace each job's existing items. Jobs that are no longer editable, such as completed ones, are only updated when overwrite is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ do_number: string, date?: string | null, type?: Delivery | Collection | null, overwrite?: boolean, data: { type?: Delivery | Collection, do_number?: string, date?: string, address?: string, address_1?: string, address_2?: string, address_3?: string, deliver_to_collect_from?: string, phone_number?: string, fax_number?: string, notify_email?: string, tracking_number?: string, order_number?: string, job_sequence?: number, assign_to?: string, primary_job_status?: string, start_date?: string, completion_date?: string, time_window_from?: string, time_window_to?: string, job_release_time?: string, job_time?: string, time_window?: string, job_received_date?: string, job_type?: string, job_fee?: string, address_lat?: number, address_lng?: number, company_name?: string, postal_code?: string, city?: string, state?: string, country?: string, billing_address?: string, last_name?: string, sender_phone_number?: string, other_phone_numbers?: string, instructions?: string, zone?: string, customer?: string, account_number?: string, job_owner?: string, invoice_number?: string, invoice_amount?: number, payment_mode?: string, payment_amount?: number, group_id?: string, group_name?: string, group_code?: string, source?: string, weight?: number, parcel_width?: number, parcel_length?: number, parcel_height?: number, cubic_meters?: number, boxes?: string, cartons?: number, pieces?: number, envelopes?: number, pallets?: number, bins?: number, trays?: number, bundles?: number, rolls?: number, number_of_shipping_labels?: number, attachment_url?: string, status?: string, reason?: string, note?: string, carrier?: string, pod_time?: string, actual_weight?: number, auto_reschedule?: boolean, eta_time?: string, depot?: string, depot_contact?: string, depot_contact_no?: string, depot_address?: string, department?: string, sales_person?: string, identification_number?: string, bank_prefix?: string, run_number?: string, pick_up_from?: string, pick_up_time?: string, pick_up_lat?: number, pick_up_lng?: number, pick_up_address?: string, pick_up_address_1?: string, pick_up_address_2?: string, pick_up_address_3?: string, pick_up_city?: string, pick_up_state?: string, pick_up_country?: string, pick_up_postal_code?: string, pick_up_zone?: string, job_price?: number, insurance_price?: number, insurance_coverage?: boolean, total_price?: number, payer_type?: string, remarks?: string, service_type?: string, warehouse_address?: string, destination_time_window?: string, door?: string, time_zone?: string, on_demand?: boolean, vehicle_type?: string, priority?: number, service_time?: number, start_time?: string, end_time?: string, cubic_meter?: number, contractor_groups?: { id?: string }[], pick_up_contractor_group?: { id?: string } | null, delivery_contractor_group?: { id?: string } | null, items?: { sku?: string, description?: string, quantity?: number, unit_of_measure?: string, purchase_order_number?: string, batch_number?: string, expiry_date?: string, comments?: string, serial_numbers?: string[], weight?: number, unit_price?: number, fixed_price?: number, minimum_quantity?: number, position?: number, checked?: boolean, actual_quantity?: number, inbound_quantity?: number, follow_up_quantity?: number, follow_up_reason?: string, rework_quantity?: number, rework_reason?: string, reject_quantity?: number, reject_reason?: string, unload_time_estimate?: string, unload_time_actual?: string }[] } }[]",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ do_number?: string | null, date?: string | null | null, type?: string | null | null, ok?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.routes.get",
+      "shortPath": "routes.get",
+      "description": "Returns route plans with this name across all dates, newest first. This endpoint doesn't filter by date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The exact name as it appears in Detrack. The client URL-encodes it."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, date?: string | null, mode?: string | null, status?: string | null, message?: string | null | null, vehicle?: {} | null, job_ids?: string[] | null, depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null, end_depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, type?: string | null, jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, planned_routes?: { id?: string | null, vrp_id?: string | null, name?: string | null, date?: string | null, status?: string | null, vehicle?: {} | null, time_window_from?: string | null, time_window_to?: string | null, start_time?: string | null, completion_time?: string | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, planned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.routes.list",
+      "shortPath": "routes.list",
+      "description": "Returns the route plans for a date, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Route date (`YYYY-MM-DD`)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, date?: string | null, mode?: string | null, status?: string | null, message?: string | null | null, vehicle?: {} | null, job_ids?: string[] | null, depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null, end_depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, type?: string | null, jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, planned_routes?: { id?: string | null, vrp_id?: string | null, name?: string | null, date?: string | null, status?: string | null, vehicle?: {} | null, time_window_from?: string | null, time_window_to?: string | null, start_time?: string | null, completion_time?: string | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, planned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.routes.plan",
+      "shortPath": "routes.plan",
+      "description": "Create or replace a named route plan for a date. For manual time windows supply both time boundaries. For a manual depot supply a saved depot ID or a name and address. An existing plan can be removed before vendor validation finishes. A 202 result is still optimizing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, date: string, vehicles: string[], job_ids: string[], depot_location?: { id: string } | { name: string, address: string, addr_1?: string, addr_2?: string, addr_3?: string, zip_code?: string, city?: string, state?: string }, end_depot_location?: { id: string } | { name: string, address: string, addr_1?: string, addr_2?: string, addr_3?: string, zip_code?: string, city?: string, state?: string }, mode?: drive | light_truck | medium_truck | truck | heavy_truck, manual_time_windows?: boolean, time_window_from?: string, time_window_to?: string, traffic?: string, max_speed?: number, service_time?: number, manual_service_time?: boolean, avoid_toll?: boolean, manual_depot?: boolean, manual_end_depot?: boolean, retain_assignments?: boolean, assign_route?: boolean, vrp_exclude_send_driver?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | null, name?: string | null, date?: string | null, mode?: string | null, status?: string | null, message?: string | null | null, vehicle?: {} | null, job_ids?: string[] | null, depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null, end_depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, type?: string | null, jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, planned_routes?: { id?: string | null, vrp_id?: string | null, name?: string | null, date?: string | null, status?: string | null, vehicle?: {} | null, time_window_from?: string | null, time_window_to?: string | null, start_time?: string | null, completion_time?: string | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, planned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null } } | { id?: string | null, name?: string | null, date?: string | null, mode?: string | null, status?: string | null, message?: string | null | null, vehicle?: {} | null, job_ids?: string[] | null, depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null, end_depot_location?: { id?: string | null, name?: string | null, address?: string | null, addr_1?: string | null | null, addr_2?: string | null | null, addr_3?: string | null | null, zip_code?: string | null | null, country?: string | null | null, city?: string | null | null, state?: string | null | null, country_id?: string | null | null, location?: number[] | null, address_lat?: number | null, address_lng?: number | null } | null | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, type?: string | null, jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, planned_routes?: { id?: string | null, vrp_id?: string | null, name?: string | null, date?: string | null, status?: string | null, vehicle?: {} | null, time_window_from?: string | null, time_window_to?: string | null, start_time?: string | null, completion_time?: string | null, total_distance?: number | null, total_time?: number | null, total_planned?: number | null, total_unplanned?: number | null, planned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }[] | null, unplanned_jobs?: { id?: string | null, type?: string | null, status?: string | null, do_number?: string | null, address?: string | null, deliver_to_collect_from?: string | null | null, phone_number?: string | null | null, time_window_from?: string | null | null, time_window_to?: string | null | null, job_sequence?: number | null, eta_time?: string | null, run_number?: string | null, service_time?: number | null | null, geocoded_lat?: number | null, geocoded_lng?: number | null, has_latlng?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "detrack.api.vehicleChecks.get",
+      "shortPath": "vehicleChecks.get",
+      "description": "Retrieve a vehicle check submission",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The submission's `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, organisation_id?: string | null, vehicle_checklist_id?: string | null, vehicle_checklist_name?: string | null, trackable_id?: string | null, trackable_name?: string | null, detrack_id?: string | null | null, started_at?: string | null | null, created_at?: string | null, updated_at?: string | null, passed_item_count?: number | null, failed_item_count?: number | null, signature_name?: string | null | null, signature_url?: string | null | null, vehicle_checklist_is_approval?: boolean | null, approval_status?: string | null | null, approval_user_id?: string | null, approval_user_name?: string | null | null, approval_user_email?: string | null | null, approval_date?: string | null | null, items?: { id?: string | null, vehicle_checklist_item_id?: string | null, vehicle_checklist_item_name?: string | null | null, value?: string | null | null, notes?: string | null | null, photo_1_url?: string | null | null, photo_2_url?: string | null | null, photo_3_url?: string | null | null, photo_4_url?: string | null | null, created_at?: string | null, updated_at?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "detrack.api.vehicleChecks.list",
+      "shortPath": "vehicleChecks.list",
+      "description": "Returns a paginated list of the vehicle checks your drivers submitted, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Earliest submission date (`YYYY-MM-DD`) in your organisation's time zone, inclusive."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Latest submission date (`YYYY-MM-DD`) in your organisation's time zone, inclusive."
+          },
+          {
+            "key": "assign_to",
+            "optional": true,
+            "type": "string",
+            "description": "Vehicle IDs (`trackable_id`), comma-separated. Currently has no effect for a manager whose access is limited to groups."
+          },
+          {
+            "key": "checklist_id",
+            "optional": true,
+            "type": "string",
+            "description": "Checklist IDs (`vehicle_checklist_id`), comma-separated."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pass | fail",
+            "description": "`fail` returns submissions with at least one failed pass/fail question. `pass` returns submissions with no failed question, which includes submissions that have no pass/fail questions at all."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive text to match in the vehicle name (`trackable_name`) or the checklist name."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Submission IDs, comma-separated."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Values above 100 are clamped to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, organisation_id?: string | null, vehicle_checklist_id?: string | null, vehicle_checklist_name?: string | null, trackable_id?: string | null, trackable_name?: string | null, detrack_id?: string | null | null, started_at?: string | null | null, created_at?: string | null, updated_at?: string | null, passed_item_count?: number | null, failed_item_count?: number | null, signature_name?: string | null | null, signature_url?: string | null | null, vehicle_checklist_is_approval?: boolean | null, approval_status?: string | null | null, approval_user_id?: string | null, approval_user_name?: string | null | null, approval_user_email?: string | null | null, approval_date?: string | null | null, items?: { id?: string | null, vehicle_checklist_item_id?: string | null, vehicle_checklist_item_name?: string | null | null, value?: string | null | null, notes?: string | null | null, photo_1_url?: string | null | null, photo_2_url?: string | null | null, photo_3_url?: string | null | null, photo_4_url?: string | null | null, created_at?: string | null, updated_at?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null | null, last?: string | null | null, next?: string | null | null, prev?: string | null | null } | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "detrack.webhooks.jobs.updated",
+      "shortPath": "jobs.updated",
+      "description": "Receive a Detrack job status or driver assignment update using authenticated custom headers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Delivery | Collection"
+          },
+          {
+            "key": "do_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "primary_job_status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "detrack({\n    webhookHooks: {\n        jobs: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

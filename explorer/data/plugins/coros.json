@@ -1,0 +1,542 @@
+{
+  "id": "coros",
+  "displayName": "COROS",
+  "description": "Read COROS training data, sync structured workouts, and upload routes or activities.",
+  "npmPackageName": "@corsair-dev/coros",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 11,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "other",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "open_id",
+        "environment",
+        "grant_renewal",
+        "workout_webhook_client_id",
+        "workout_webhook_secret",
+        "daily_webhook_client_id",
+        "daily_webhook_secret",
+        "webhook_signing_token"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "coros.api.account.getBinding",
+      "shortPath": "account.getBinding",
+      "description": "Read the binding status for the linked COROS user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ bindState?: number | null }"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.account.getProfile",
+      "shortPath": "account.getProfile",
+      "description": "Read the user profile and total running statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ nick?: string | null, openId?: string | null, profilePhoto?: string | null, runCalorie?: string | null, runDistance?: string | null, runTotalTime?: string | null, isGray?: boolean | null }"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.daily.list",
+      "shortPath": "daily.list",
+      "description": "List daily measurements by date. Sleep detail availability depends on COROS permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dailyList?: { happenDay?: number | null, sleepStartTime?: string | null, sleepEndTime?: string | null, calorie?: number | null, step?: number | null, rhr?: number | null, hrvList?: { hrv?: number | null, hr?: number | null, timestamp?: number | null }[] | null, ppgHrv?: number | null, sleepAvgHr?: number | null, sleepDuration?: number | null, mainSleep?: { startTime?: string | null, endTime?: string | null, sleepDuration?: number | null, awakeTime?: number | null, deepTime?: number | null, lightTime?: number | null, remTime?: number | null, awakeRatio?: number | null, deepRatio?: number | null, lightRatio?: number | null, remRatio?: number | null, stages?: { startTimestamp?: number | null, duration?: number | null, type?: number | null }[] | null } | null, napList?: { startTime?: string | null, endTime?: string | null, sleepDuration?: number | null, awakeTime?: number | null, deepTime?: number | null, lightTime?: number | null, remTime?: number | null, awakeRatio?: number | null, deepRatio?: number | null, lightRatio?: number | null, remRatio?: number | null, stages?: { startTimestamp?: number | null, duration?: number | null, type?: number | null }[] | null }[] | null }[] | null }"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.routes.upload",
+      "shortPath": "routes.upload",
+      "description": "Upload a GPX or KML route of up to 50 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "openUserId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "routeId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "routeFile",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom"
+          },
+          {
+            "key": "routeFileType",
+            "optional": false,
+            "type": "0 | 1"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "1 | 2"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "distance",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "elevationGain",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "imageUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.training.deleteScheduleWorkouts",
+      "shortPath": "training.deleteScheduleWorkouts",
+      "description": "Delete unexecuted workouts in today’s or a future schedule.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workoutIds",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ failIdList?: (string | number)[] | null, successIdList?: (string | number)[] | null }"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.training.pushSchedule",
+      "shortPath": "training.pushSchedule",
+      "description": "Sync a schedule of up to 30 workouts over one year. The provider can delete workouts removed from the schedule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ AthleteId: string | number, StartDate: string, EndDate: string, Workouts: { Description?: string, LastModifiedDate: string, Title: string, TotalTime?: number | string, Id: string | number, WorkoutType: string, Structure: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: (recursive)[], Repetition?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: (recursive)[], Repetition?: (recursive)[] }[] }[], Repetition?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: (recursive)[], Repetition?: (recursive)[] }[], Repetition?: (recursive)[] }[] }[], WorkoutDay: string, StartTime?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ startDate?: number | null, endDate?: number | null, deletedIds?: (string | number)[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.training.pushWorkout",
+      "shortPath": "training.pushWorkout",
+      "description": "Push one structured workout to the athlete’s COROS account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ Description?: string, LastModifiedDate: string, Title: string, TotalTime?: number | string, Id: string | number, WorkoutType: string, Structure: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: (recursive)[], Repetition?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: (recursive)[], Repetition?: (recursive)[] }[] }[], Repetition?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: { IntensityClass?: string, Name?: string, Description?: string, Ftp?: number, ThresholdHr?: number, ThresholdSpeed?: number, Length?: { Unit: string, Value: number }, Rest?: { Unit: EndManually, Value?: number } | { Unit: string, Value: number }, Type?: string, IntensityTarget?: { Unit: string, Value?: number, MinValue?: number, MaxValue?: number } | { Unit: string, Value?: number, MinValue?: number, MaxValue?: number }[], ExerciseId?: string | number, ExerciseName?: string, Side?: string, MuscleGroups?: string[], Weight?: number, Steps?: (recursive)[], Repetition?: (recursive)[] }[], Repetition?: (recursive)[] }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.workouts.getUpload",
+      "shortPath": "workouts.getUpload",
+      "description": "Read the processing status of a queued FIT upload.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: number | null, uploadId?: string | number | null }"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.workouts.list",
+      "shortPath": "workouts.list",
+      "description": "List workout summaries within one date range. Query at most 30 days from the last three months.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ mode?: number | null, avgFrequency?: number | null, avgSpeed?: number | null, calorie?: number | null, deviceName?: string | null, distance?: number | null, duration?: number | null, endTime?: number | null, labelId?: string | null, subMode?: number | null, startTime?: number | null, step?: number | null, startTimezone?: number | null, endTimezone?: number | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.workouts.startUpload",
+      "shortPath": "workouts.startUpload",
+      "description": "Queue one FIT upload and return an upload ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileType",
+            "optional": false,
+            "type": "4"
+          },
+          {
+            "key": "sportFile",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uploadId?: string | number | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coros.api.workouts.upload",
+      "shortPath": "workouts.upload",
+      "description": "Upload one FIT activity and return its COROS workout ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileType",
+            "optional": false,
+            "type": "4"
+          },
+          {
+            "key": "sportFile",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ labelId?: string | number | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "coros.webhooks.daily.received",
+      "shortPath": "daily.received",
+      "description": "Receive a verified application batch of COROS user dates.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batchDailyList",
+            "optional": false,
+            "type": "{ openId: string, dailyList: { happenDay: number }[] }[]"
+          }
+        ]
+      },
+      "usageExample": "coros({\n    webhookHooks: {\n        daily: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "coros.webhooks.workouts.received",
+      "shortPath": "workouts.received",
+      "description": "Receive a verified application batch of COROS workout identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sportDataList",
+            "optional": false,
+            "type": "{ openId: string, labelId: string | number, mode?: number, subMode?: number }[]"
+          }
+        ]
+      },
+      "usageExample": "coros({\n    webhookHooks: {\n        workouts: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
