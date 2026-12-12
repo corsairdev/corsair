@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { getleadsioEndpointMeta } from './endpoints/catalog';
 import { getleadsioOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { getleadsio } from './index';
@@ -122,13 +121,11 @@ describe('error handlers', () => {
 				apiError(503, 'GET', '/api/v1/usage/fair-use'),
 			),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		// A route that changes data, picked by its risk level, never by its method.
 		const write = getleadsioOperations.find(
-			(o) =>
-				getleadsioEndpointMeta[o.id as keyof typeof getleadsioEndpointMeta]
-					?.riskLevel !== 'read',
+			(o) => o.id === 'followers.placeOrder',
 		);
-		if (!write) throw new Error('no write route');
+		if (!write) throw new Error('missing followers.placeOrder');
+		expect(write.method).toBe('POST');
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(
 				apiError(503, write.method, write.path),

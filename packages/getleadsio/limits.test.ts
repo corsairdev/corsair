@@ -106,3 +106,18 @@ it('scrubs a webhook URL after another URL in the same text run', () => {
 	const callback = 'https://hooks.slack.com/services/example-fixture';
 	expect(safeOutput(`https://example.org,${callback}`)).toBe('[REDACTED]');
 });
+
+it.each(['25', '?!-', 'a.b'])(
+	'masks short literal keys only at token boundaries',
+	(key) => {
+		expect(
+			safeOutput(
+				{ message: `Key ${key} was used. x${key}z`, balance: 25 },
+				key,
+			),
+		).toEqual({
+			message: `Key [REDACTED] was used. x${key}z`,
+			balance: 25,
+		});
+	},
+);

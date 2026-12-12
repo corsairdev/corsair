@@ -665,3 +665,94 @@ it('normalizes permitted surrounding key whitespace without exposing it', async 
 	});
 	expect(calls).toHaveLength(1);
 });
+
+it('uses the same trimmed credential for CSV authorization and error scrubbing', async () => {
+	reply(400, { detail: `Check the filter. Key ${KEY}.` });
+	await expect(
+		getleadsioEndpointsNested.emailValidation.download(
+			{ ...ctx(), key: ` ${KEY} \t` },
+			{ jobId: exportId },
+		),
+	).rejects.toMatchObject({
+		message: 'GetLeads.io 400: Check the filter. Key [REDACTED].',
+		body: expect.objectContaining({
+			message: 'Check the filter. Key [REDACTED].',
+		}),
+	});
+	expect(calls[0]?.headers.authorization).toBe(`Bearer ${KEY}`);
+});
+
+it('rejects invalid CSV credentials before fetching', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		getleadsioEndpointsNested.emailValidation.download(
+			{ ...ctx(), key: 'bad\nkey' },
+			{ jobId: exportId },
+		),
+	).rejects.toThrow('invalid header characters');
+	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it.each([null, ''])('rejects missing and empty CSV data (%p)', async (body) => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(body, {
+			status: body === null ? 204 : 200,
+			headers: { 'Content-Type': 'text/csv' },
+		}),
+	);
+	await expect(
+		getleadsioEndpointsNested.emailValidation.download(ctx(), {
+			jobId: exportId,
+		}),
+	).rejects.toThrow('empty CSV');
+});
+
+it('resolves a relative CSV location beside the verification request and accepts a header row', async () => {
+	const url = `https://app.getleads.io/api/v1/email/validate/bulk/${exportId}/verified.csv`;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { Location: 'verified.csv' },
+		}),
+	);
+	const download = jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url,
+		bytes: Buffer.from('email,status\n'),
+		contentType: 'text/csv',
+	});
+	await expect(
+		getleadsioEndpointsNested.emailValidation.download(ctx(), {
+			jobId: exportId,
+		}),
+	).resolves.toMatchObject({ text: 'email,status\n' });
+	expect(download).toHaveBeenLastCalledWith(url, {
+		maxBytes: 25 * 1024 * 1024,
+		timeoutMs: 60_000,
+	});
+});
+
+it('removes the full callback before preserving vendor contacts in diagnostics', async () => {
+	const webhook_url = 'https://example.org/getleads.io/private-path';
+	reply(400, {
+		message: `Invalid ${webhook_url}. Contact support@getleads.io`,
+	});
+	await expect(
+		getleadsioEndpointsNested.signals.setWebhook(ctx(), { webhook_url }),
+	).rejects.toMatchObject({
+		message: 'GetLeads.io 400: Invalid [REDACTED]. Contact support@getleads.io',
+	});
+});
+
+it.each([
+	'not a URL',
+	'http://example.org/private',
+	'https://user:pass@example.org/private',
+])(
+	'rejects a malformed webhook setting without echoing it',
+	async (webhook_url) => {
+		reply(200, { ok: true, webhook_url });
+		await expect(
+			getleadsioEndpointsNested.signals.getWebhook(ctx(), {}),
+		).rejects.toThrow(/^GetLeads.io returned an invalid webhook URL setting$/);
+	},
+);

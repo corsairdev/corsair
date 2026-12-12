@@ -120,6 +120,17 @@ function mediaTypeFor(options: GetleadsioRequest): string | undefined {
 	return 'application/json';
 }
 
+function normalizedKey(ctx: GetleadsioCallContext): string {
+	if (!ctx.key) {
+		throw new AuthMissingError('getleadsio', 'api_key');
+	}
+	const key = ctx.key.replace(/^[ \t]+|[ \t]+$/g, '');
+	if (!key || /[^!-~]/.test(key)) {
+		throw new Error('API key contains invalid header characters');
+	}
+	return key;
+}
+
 /**
  * Sends one Getleadsio call through core's transport (a 429 is retried by
  * withCappedRateLimitWaits) and raises `ApiError` with the status.
@@ -128,13 +139,7 @@ export async function makeGetleadsioRequest(
 	ctx: GetleadsioCallContext,
 	options: GetleadsioRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('getleadsio', 'api_key');
-	}
-	const key = ctx.key.replace(/^[ \t]+|[ \t]+$/g, '');
-	if (!key || /[^!-~]/.test(key)) {
-		throw new Error('API key contains invalid header characters');
-	}
+	const key = normalizedKey(ctx);
 	const base = GETLEADSIO_API_BASE;
 	const config = configFor(base, key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
@@ -184,8 +189,8 @@ export async function makeGetleadsioRequest(
 
 const MAX_CSV_BYTES = 25 * 1024 * 1024;
 
-async function downloadCsv(location: string) {
-	const url = URL.parse(location, GETLEADSIO_API_BASE);
+async function downloadCsv(location: string, base = GETLEADSIO_API_BASE) {
+	const url = URL.parse(location, base);
 	if (!url || url.protocol !== 'https:' || url.username || url.password) {
 		throw new Error('GetLeads.io returned an invalid CSV download URL');
 	}
@@ -197,7 +202,11 @@ async function downloadCsv(location: string) {
 		throw new Error('GetLeads.io could not download the requested CSV file');
 	});
 	const type = file.contentType.toLowerCase();
-	if (type.includes('html') || type.includes('json')) {
+	if (
+		file.bytes.byteLength === 0 ||
+		type.includes('html') ||
+		type.includes('json')
+	) {
 		throw new Error('GetLeads.io did not return the requested CSV file');
 	}
 	return toFileOutput(file.bytes, file.contentType, {
@@ -219,12 +228,12 @@ async function requestCsv(
 	request: GetleadsioRequest,
 	url: string,
 ) {
-	if (!ctx.key) throw new AuthMissingError('getleadsio', 'api_key');
+	const key = normalizedKey(ctx);
 	try {
 		return await withCappedRateLimitWaits(async () => {
 			const response = await fetch(url, {
 				method: request.method,
-				headers: { authorization: `Bearer ${ctx.key}`, accept: 'text/csv' },
+				headers: { authorization: `Bearer ${key}`, accept: 'text/csv' },
 				body: request.body instanceof FormData ? request.body : undefined,
 				signal: AbortSignal.timeout(
 					request.timeoutMs ?? GETLEADSIO_DEFAULT_TIMEOUT_MS,
@@ -257,7 +266,7 @@ async function requestCsv(
 			);
 		}, GETLEADSIO_RATE_LIMIT_CONFIG);
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutRequestData(error, ctx.key);
+		if (error instanceof ApiError) throw withoutRequestData(error, key);
 		throw error;
 	}
 }
@@ -292,6 +301,7 @@ async function fileFromResponse(response: Response, filename: string) {
 			reader.releaseLock();
 		}
 	}
+	if (total === 0) throw new Error('GetLeads.io returned an empty CSV');
 	const bytes = Buffer.concat(chunks, total);
 	return toFileOutput(bytes, contentType, {
 		filename,
@@ -314,7 +324,7 @@ export async function downloadVerificationCsv(
 			throw new Error(
 				'GetLeads.io did not provide a verification CSV location',
 			);
-		return downloadCsv(location);
+		return downloadCsv(location, url);
 	}
 	return fileFromResponse(response, 'getleads-validation.csv');
 }
@@ -497,23 +507,19 @@ function diagnosticText(
 ): string | undefined {
 	if (typeof value !== 'string' || value.length > 16_384 || /^\s*</.test(value))
 		return;
-	const vendor = [...value.matchAll(VENDOR)];
-	const privateText = (part: string) =>
-		String(
-			scrubContacts(
-				scrubSent(
-					part,
-					sent.filter((item) => !item.credential),
-				),
-			),
-		);
+	// A sent URL can itself contain a vendor domain. Remove it as a unit.
+	const scrubbed = scrubSent(
+		value,
+		sent.filter((item) => !item.credential),
+	);
+	const vendor = scrubbed.matchAll(VENDOR);
 	let start = 0;
 	let text = '';
 	for (const match of vendor) {
-		text += privateText(value.slice(start, match.index)) + match[0];
+		text += scrubContacts(scrubbed.slice(start, match.index)) + match[0];
 		start = match.index + match[0].length;
 	}
-	text += privateText(value.slice(start));
+	text += scrubContacts(scrubbed.slice(start));
 	return scrubSent(
 		text.replace(SECRET_LINK, REDACTED),
 		sent.filter((item) => item.credential),
@@ -555,6 +561,7 @@ function scrubErrorEnvelope(body: unknown, sent: readonly SentString[]) {
 		message: diagnosticText(
 			error?.message ??
 				(typeof root?.error === 'string' ? root.error : undefined) ??
+				(typeof error?.detail === 'string' ? error.detail : undefined) ??
 				(typeof body === 'string' ? body : undefined),
 			sent,
 		),

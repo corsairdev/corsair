@@ -12,7 +12,14 @@ export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 		const result = value.replace(URL_RUN, (url) =>
 			SECRET_LINK_MARKER.test(url) ? '[REDACTED]' : url,
 		);
-		if (!key || (key.length < 6 && result !== key)) return result;
+		if (!key) return result;
+		if (key.length < 6) {
+			const literal = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			return result.replace(
+				new RegExp(`(?<![A-Za-z0-9])${literal}(?![A-Za-z0-9])`, 'g'),
+				'[REDACTED]',
+			);
+		}
 		return result.replaceAll(key, '[REDACTED]');
 	}
 	if (Array.isArray(value))
@@ -26,7 +33,8 @@ export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 					return [field, safeOutput(entry, key, depth + 1)];
 				}
 				if (entry === null) return [field, null];
-				if (typeof entry === 'string' && entry.trim()) {
+				const url = typeof entry === 'string' ? URL.parse(entry) : null;
+				if (url?.protocol === 'https:' && !url.username && !url.password) {
 					return [field, '[REDACTED]'];
 				}
 				throw new Error('GetLeads.io returned an invalid webhook URL setting');

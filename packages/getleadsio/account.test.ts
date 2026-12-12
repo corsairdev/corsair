@@ -7,7 +7,7 @@ test('an explicitly selected account never borrows the factory token', async () 
 	try {
 		await createIntegrationAndAccount(db, 'getleadsio');
 		const provider = getleadsio({ key: 'factory-token' });
-		const build = jest.spyOn(provider, 'keyBuilder');
+
 		const corsair = createCorsair({
 			database: db,
 			kek: Buffer.alloc(32, 7).toString('base64'),
@@ -29,24 +29,15 @@ test('an explicitly selected account never borrows the factory token', async () 
 			AuthMissingError,
 		);
 		expect(fetcher).not.toHaveBeenCalled();
-		const context = build.mock.calls[0]?.[0];
-		if (!context) throw new Error('Missing account context');
-
 		const unscoped = corsair.withTenant('default', {
 			connectLinks: false,
 		}).getleadsio;
-		if (Object.hasOwn(context, 'hasExplicitAccount')) {
-			await unscoped.api.usage.getFairUse({});
-			expect(
-				new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
-			).toBe('Bearer factory-token');
-			fetcher.mockClear();
-		} else {
-			await expect(unscoped.api.usage.getFairUse({})).rejects.toBeInstanceOf(
-				AuthMissingError,
-			);
-			expect(fetcher).not.toHaveBeenCalled();
-		}
+
+		await unscoped.api.usage.getFairUse({});
+		expect(
+			new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer factory-token');
+		fetcher.mockClear();
 		await selected.keys.set_api_key('stored-token');
 		await selected.api.usage.getFairUse({});
 		expect(
@@ -59,7 +50,7 @@ test('an explicitly selected account never borrows the factory token', async () 
 
 test('selection without a database never sends the factory token', async () => {
 	const provider = getleadsio({ key: 'factory-token' });
-	const build = jest.spyOn(provider, 'keyBuilder');
+
 	const client = createCorsair({
 		plugins: [provider],
 		multiTenancy: true,
@@ -80,18 +71,9 @@ test('selection without a database never sends the factory token', async () => {
 	expect(fetcher).not.toHaveBeenCalled();
 
 	const standalone = createCorsair({ plugins: [provider] }).getleadsio;
-	const context = build.mock.calls[0]?.[0];
-	if (!context) throw new Error('Missing account context');
-	if (Object.hasOwn(context, 'hasExplicitAccount')) {
-		await standalone.api.usage.getFairUse({});
-		expect(fetcher).toHaveBeenCalledTimes(1);
-		expect(
-			new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
-		).toBe('Bearer factory-token');
-	} else {
-		await expect(standalone.api.usage.getFairUse({})).rejects.toBeInstanceOf(
-			AuthMissingError,
-		);
-		expect(fetcher).not.toHaveBeenCalled();
-	}
+	await standalone.api.usage.getFairUse({});
+	expect(fetcher).toHaveBeenCalledTimes(1);
+	expect(
+		new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
+	).toBe('Bearer factory-token');
 });

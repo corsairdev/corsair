@@ -165,7 +165,7 @@ describe('risk levels (R8)', () => {
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts: string[] = [
+		const readPosts: (keyof typeof getleadsioEndpointMeta)[] = [
 			'companies.count',
 			'contacts.count',
 			'emailValidation.quote',
@@ -173,8 +173,12 @@ describe('risk levels (R8)', () => {
 			'followers.quote',
 			'places.count',
 		];
+		for (const id of readPosts) {
+			expect(getleadsioEndpointMeta[id].riskLevel).toBe('read');
+		}
+		const free = new Set<string>(readPosts);
 		const wrong = getleadsioOperations
-			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
+			.filter((o) => o.method !== 'GET' && !free.has(o.id))
 			.filter(
 				(o) =>
 					getleadsioEndpointMeta[o.id as keyof typeof getleadsioEndpointMeta]
