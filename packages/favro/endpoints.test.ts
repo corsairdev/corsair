@@ -195,3 +195,19 @@ describe('Favro API', () => {
 		);
 	});
 });
+
+test('masks customer-supplied map keys in schema errors', async () => {
+	const result = await api.cards
+		.update({
+			cardId: 'mock-card',
+			customFields: [
+				{
+					customFieldId: 'custom-field',
+					timeline: { private_customer_field: undefined },
+				},
+			],
+		} as never)
+		.catch((error: unknown) => error);
+	expect(String(result)).toContain('Invalid Favro input');
+	expect(String(result)).not.toContain('private_customer_field');
+});

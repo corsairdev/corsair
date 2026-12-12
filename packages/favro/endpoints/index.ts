@@ -36,10 +36,13 @@ function issueSummary(error: z.ZodError) {
 		.slice(0, 5)
 		.map((issue) => {
 			// Unknown input keys and keys in caller-defined JSON are arbitrary text.
-			const path = issue.path.filter(
-				(part) =>
-					typeof part === 'number' || /^[a-z_\[\]-]{1,64}$/.test(String(part)),
-			);
+			const path = issue.path
+				.slice(0, 1)
+				.filter(
+					(part) =>
+						typeof part === 'number' ||
+						/^[a-z_\[\]-]{1,64}$/.test(String(part)),
+				);
 			return `${path.join('.') || 'input'}: ${issue.code === 'unrecognized_keys' ? 'contains unknown fields' : issue.message}`;
 		})
 		.join(', ');
@@ -59,9 +62,17 @@ function isProviderFailure(value: unknown): boolean {
 	);
 }
 
-function operation<Input extends z.ZodType, Output extends z.ZodType>(
+type EndpointResult<Level extends Risk, Output> = Level extends 'read'
+	? Output
+	: Output | z.output<typeof acknowledgement>;
+
+function operation<
+	Input extends z.ZodType,
+	Output extends z.ZodType,
+	Level extends Risk,
+>(
 	id: string,
-	riskLevel: Risk,
+	riskLevel: Level,
 	description: string,
 	input: Input,
 	documented: Output,
@@ -152,7 +163,17 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 
 		return result;
 	};
-	return { endpoint, input, output, riskLevel, description };
+	return {
+		endpoint: endpoint as CorsairEndpoint<
+			FavroContext,
+			z.input<Input>,
+			EndpointResult<Level, z.output<Output>>
+		>,
+		input,
+		output,
+		riskLevel,
+		description,
+	};
 }
 
 const id = z.string().regex(/^[A-Za-z0-9_-]+$/);
@@ -1389,7 +1410,7 @@ const operations = {
 	'tags.create': operation(
 		'tags.create',
 		'destructive',
-		'This endpoint creates a new tag on a card.',
+		'Create an organization tag that can be assigned to cards.',
 		z.strictObject({ name: text, color: text.optional() }),
 		z.looseObject({
 			tagId: z.string().nullish(),

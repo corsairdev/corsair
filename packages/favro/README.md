@@ -50,7 +50,7 @@ pnpm add @corsair-dev/favro
 | `organizations.get` | `favro.api.organizations.get` | `read` | This endpoint retrieves a specific organization. |
 | `organizations.list` | `favro.api.organizations.list` | `read` | This endpoint retrieves a paginated list of all organizations shared to the user making the request. Use the returned requestId and backendIdentifier with page to continue. |
 | `organizations.update` | `favro.api.organizations.update` | `destructive` | This endpoint updates an existing organization. |
-| `tags.create` | `favro.api.tags.create` | `destructive` | This endpoint creates a new tag on a card. |
+| `tags.create` | `favro.api.tags.create` | `destructive` | Create an organization tag that can be assigned to cards. |
 | `tags.delete` | `favro.api.tags.delete` | `destructive` | This endpoint deletes a specific tag. |
 | `tags.get` | `favro.api.tags.get` | `read` | This endpoint retrieves a specific tag. |
 | `tags.list` | `favro.api.tags.list` | `read` | This endpoint retrieves a paginated list of all tags that match the specified parameters. Use the returned requestId and backendIdentifier with page to continue. |
