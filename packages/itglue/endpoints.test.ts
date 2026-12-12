@@ -316,3 +316,52 @@ describe('IT Glue HTTP API', () => {
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
 });
+
+it('keeps documented contact details in a successful response and removes secrets', async () => {
+	const detail = {
+		value: 'jackie@happyfrog.itglue.com',
+		'label-name': 'Work',
+		primary: true,
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: {
+				id: '72',
+				type: 'contacts',
+				attributes: {
+					'contact-emails': [detail],
+					password: 'mock-hidden-password',
+				},
+			},
+		}),
+	);
+	await expect(api().contacts.get({ id: 72 })).resolves.toEqual({
+		data: {
+			id: '72',
+			type: 'contacts',
+			attributes: { 'contact-emails': [detail] },
+		},
+	});
+});
+
+it('scans large successful write fallbacks quickly and still masks personal data', async () => {
+	const large = Array<string>(8).fill('a'.repeat(8_192));
+	const response = {
+		unexpected: large,
+		note: 'Contact jackie@happyfrog.itglue.com for changes.',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	const start = performance.now();
+	await expect(
+		api().organizations.create({
+			data: { type: 'organizations', attributes: { name: 'Happy Frog' } },
+		}),
+	).resolves.toMatchObject({
+		ok: true,
+		responseVerified: false,
+		response: { unexpected: large, note: 'Contact [REDACTED] for changes.' },
+	});
+	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10_000 : 100);
+});

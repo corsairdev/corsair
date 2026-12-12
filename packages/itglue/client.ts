@@ -19,9 +19,41 @@ const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
 const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
-	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|secret[-_]?key|access[-_]?key|private[-_]?key|token|pin|webhook[-_]?url|otp|recovery[-_]?code|passwords|contact[-_]emails|contact[-_]phones|(?:primary[-_]?)?email(?:[-_]?address)?|(?:primary[-_]?)?phone|fax)$/i;
-const PRIVATE_TEXT =
-	/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![\w-])(?:\+?\d[ .()-]?){9,15}\d(?![\w-])/g;
+	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|secret[-_]?key|access[-_]?key|private[-_]?key|token|pin|webhook[-_]?url|otp|recovery[-_]?code|passwords)$/i;
+const EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
+const EMAIL_DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+const PHONE = /(?<![\w-])(?:\+?\d[ .()-]?){9,15}\d(?![\w-])/g;
+const CONTACT_FIELD =
+	/^(?:contact[-_]emails|contact[-_]phones|(?:primary[-_]?)?email(?:[-_]?address)?|(?:primary[-_]?)?phone|fax)$/i;
+
+/** Look for email candidates only around @ and cap each side to its RFC length. */
+function* emailSpans(text: string): Iterable<[number, number]> {
+	let end = 0;
+	for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
+		let start = at;
+		while (
+			start > end &&
+			at - start < 64 &&
+			EMAIL_LOCAL.test(text.charAt(start - 1))
+		)
+			start--;
+		const domain =
+			start < at ? EMAIL_DOMAIN.exec(text.slice(at + 1, at + 256)) : null;
+		if (!domain) continue;
+		end = at + 1 + domain[0].length;
+		yield [start, end - start];
+	}
+}
+
+function redactContacts(text: string): string {
+	let result = '';
+	let previous = 0;
+	for (const [start, length] of emailSpans(text)) {
+		result += text.slice(previous, start) + REDACTED;
+		previous = start + length;
+	}
+	return (result + text.slice(previous)).replace(PHONE, REDACTED);
+}
 const SIGNED_PARAM =
 	/([?&](?:token|key|api_key|access_key|signature|x-amz-[\w-]+)=)[^&#\s"'<>]+/gi;
 const SIGNED_RESULT_PARAM =
@@ -82,7 +114,12 @@ function echoValues(
 		for (const entry of value) echoValues(entry, result, field, secret);
 	} else if (value && typeof value === 'object') {
 		for (const [name, entry] of Object.entries(value)) {
-			echoValues(entry, result, name, secret || SECRET_FIELD.test(name));
+			echoValues(
+				entry,
+				result,
+				name,
+				secret || SECRET_FIELD.test(name) || CONTACT_FIELD.test(name),
+			);
 		}
 	}
 }
@@ -93,7 +130,8 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
 	}
-	for (const match of text.matchAll(PRIVATE_TEXT))
+	for (const [start, length] of emailSpans(text)) mark(start, length, 1);
+	for (const match of text.matchAll(PHONE))
 		mark(match.index, match[0].length, 1);
 	for (const match of text.matchAll(SUPPORT))
 		mark(match.index, match[0].length, 0);
@@ -150,7 +188,7 @@ export function scrubOutput(
 		return unverified
 			? clean.length > MAX_ERROR_TEXT
 				? REDACTED
-				: clean.replace(PRIVATE_TEXT, REDACTED)
+				: redactContacts(clean)
 			: clean;
 	}
 	if (depth > 48) return REDACTED;
@@ -161,7 +199,10 @@ export function scrubOutput(
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => !SECRET_FIELD.test(name))
+			.filter(
+				([name]) =>
+					!SECRET_FIELD.test(name) && !(unverified && CONTACT_FIELD.test(name)),
+			)
 			.map(([name, entry]) => [
 				name,
 				scrubOutput(entry, keys, unverified, depth + 1),
