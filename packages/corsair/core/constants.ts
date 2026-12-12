@@ -735,6 +735,7 @@ export const BaseProviders = [
 	'listclean',
 	'listennotes',
 	'litescrape',
+	'litmos',
 	'livechat',
 	'livesession',
 	'livestorm',
@@ -2114,6 +2115,7 @@ export const ProviderDisplayNames = {
 	listclean: 'Listclean',
 	listennotes: 'Listen Notes',
 	litescrape: 'LiteScrape',
+	litmos: 'Litmos',
 	livechat: 'LiveChat',
 	livesession: 'LiveSession',
 	livestorm: 'Livestorm',
@@ -3500,6 +3502,7 @@ export type AllProviders =
 	| 'listclean'
 	| 'listennotes'
 	| 'litescrape'
+	| 'litmos'
 	| 'livechat'
 	| 'livesession'
 	| 'livestorm'
