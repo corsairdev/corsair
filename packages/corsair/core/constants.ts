@@ -1152,6 +1152,7 @@ export const BaseProviders = [
 	'statsig',
 	'statuscake',
 	'steel',
+	'stepfun',
 	'storeganise',
 	'storerocket',
 	'stormboard',
@@ -2515,6 +2516,7 @@ export const ProviderDisplayNames = {
 	statsig: 'Statsig',
 	statuscake: 'StatusCake',
 	steel: 'Steel',
+	stepfun: 'StepFun',
 	storeganise: 'Storeganise',
 	storerocket: 'Storerocket',
 	stormboard: 'Stormboard',
@@ -3885,6 +3887,7 @@ export type AllProviders =
 	| 'statsig'
 	| 'statuscake'
 	| 'steel'
+	| 'stepfun'
 	| 'storeganise'
 	| 'storerocket'
 	| 'stormboard'
