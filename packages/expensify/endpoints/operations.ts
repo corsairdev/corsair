@@ -100,6 +100,24 @@ export function createExpensifyOperation<Id extends ExpensifyOperationId>(
 				throw new Error('Specify categories, tags or reportFields to update.');
 		}
 
+		if (id === 'employees.update') {
+			const employees = valid.data as Array<{
+				approvalLimit?: number;
+				overLimitApprover?: string;
+				limitApprover?: string;
+			}>;
+			if (
+				employees.some(
+					(entry) =>
+						entry.approvalLimit !== undefined &&
+						!entry.overLimitApprover &&
+						!entry.limitApprover,
+				)
+			)
+				throw new Error(
+					'Provide an over-limit approver for each employee with an approval limit.',
+				);
+		}
 		const request: ExpensifyRequest = {
 			method: 'POST',
 			path: '/Integration-Server/ExpensifyIntegrations',

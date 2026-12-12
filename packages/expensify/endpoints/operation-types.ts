@@ -32,6 +32,16 @@ export const EXPENSIFY_OPERATION_IDS = [
 
 export type ExpensifyOperationId = (typeof EXPENSIFY_OPERATION_IDS)[number];
 
+type ExpensifyEmployeeRole =
+	| 'user'
+	| 'auditor'
+	| 'admin'
+	| 'cardAdmin'
+	| 'paymentsAdmin'
+	| 'peopleAdmin'
+	| 'approveOnly'
+	| 'guest';
+
 export type ExpensifyOperationInputs = {
 	'cards.listDomain': {
 		inputSettings: {
@@ -41,17 +51,26 @@ export type ExpensifyOperationInputs = {
 	'employees.update': {
 		data: Array<{
 			employeeEmail: string;
-			employeeID?: string;
-			managerEmail?: string;
+			employeeID: string;
+			managerEmail: string;
 			approvesTo?: string;
 			policyID: string;
-			role?: string;
+			role?: ExpensifyEmployeeRole;
 			additionalPolicyIDs?: Array<string>;
-			additionalPolicyIDsRole?: string;
-			crossPolicyApproversRole?: string;
-			terminated?: boolean;
+			additionalPolicyIDsRole?: ExpensifyEmployeeRole;
+			crossPolicyApproversRole?: ExpensifyEmployeeRole;
 			isTerminated?: boolean;
-			customFields?: Record<string, ExpensifyJsonValue>;
+			firstName?: string;
+			lastName?: string;
+			customField1?: string;
+			customField2?: string;
+			approvalLimit?: number;
+			overLimitApprover?: string;
+			limitApprover?: string;
+			workerStatus?: string;
+			domainGroupID?: string;
+			shouldRemoveFromUnassignedPolicies?: boolean;
+			defaultTags?: string[];
 		}>;
 		'dry-run': boolean;
 		isPartialData?: boolean;
@@ -59,8 +78,8 @@ export type ExpensifyOperationInputs = {
 		shouldFixApprovalChains?: boolean;
 		shouldSkipNotificationEmail?: boolean;
 		fixFirstLevelManagersOnly?: boolean;
-		defaultAdditionalPolicyIDRole?: string;
-		defaultCrossPolicyApproverRole?: string;
+		defaultAdditionalPolicyIDRole?: ExpensifyEmployeeRole;
+		defaultCrossPolicyApproverRole?: ExpensifyEmployeeRole;
 		onFinish?: Array<{
 			actionName: 'email' | 'markAsExported';
 			recipients?: string;

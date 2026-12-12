@@ -76,7 +76,13 @@ Apply an employee feed directly from the request. Use dry-run to preview updates
 
 ```ts
 await corsair.expensify.api.employees.update({
-	data: [{ employeeEmail: 'employee@example.test', policyID: 'ABCD1234ABCD1234', role: 'user' }],
+	data: [{
+		employeeEmail: 'employee@example.test',
+		managerEmail: 'manager@example.test',
+		employeeID: 'test-employee-1',
+		policyID: 'ABCD1234ABCD1234',
+		role: 'user',
+	}],
 	'dry-run': true,
 });
 ```
@@ -92,8 +98,8 @@ await corsair.expensify.api.employees.update({
 | `shouldFixApprovalChains` | `boolean` | No | — |
 | `shouldSkipNotificationEmail` | `boolean` | No | — |
 | `fixFirstLevelManagersOnly` | `boolean` | No | — |
-| `defaultAdditionalPolicyIDRole` | `string` | No | — |
-| `defaultCrossPolicyApproverRole` | `string` | No | — |
+| `defaultAdditionalPolicyIDRole` | `user \| auditor \| admin \| cardAdmin \| paymentsAdmin \| peopleAdmin \| approveOnly \| guest` | No | — |
+| `defaultCrossPolicyApproverRole` | `user \| auditor \| admin \| cardAdmin \| paymentsAdmin \| peopleAdmin \| approveOnly \| guest` | No | — |
 | `onFinish` | `object[]` | No | — |
 
 <AccordionGroup>
@@ -102,18 +108,26 @@ await corsair.expensify.api.employees.update({
 ```text
 {
   employeeEmail: string,
-  employeeID?: string,
-  managerEmail?: string,
+  employeeID: string,
+  managerEmail: string,
   approvesTo?: string,
   policyID: string,
-  role?: string,
+  role?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest,
   additionalPolicyIDs?: string[],
-  additionalPolicyIDsRole?: string,
-  crossPolicyApproversRole?: string,
-  terminated?: boolean,
+  additionalPolicyIDsRole?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest,
+  crossPolicyApproversRole?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest,
   isTerminated?: boolean,
-  customFields?: {
-  }
+  firstName?: string,
+  lastName?: string,
+  customField1?: string,
+  customField2?: string,
+  workerStatus?: string,
+  domainGroupID?: string,
+  approvalLimit?: number,
+  overLimitApprover?: string,
+  limitApprover?: string,
+  shouldRemoveFromUnassignedPolicies?: boolean,
+  defaultTags?: string[]
 }[]
 ```
 </Accordion>

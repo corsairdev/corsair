@@ -151,8 +151,10 @@ it('sends employee data as a separate encoded parameter for an explicit dry-run'
 	const data = [
 		{
 			employeeEmail: 'fixture@example.test',
+			managerEmail: 'manager@example.test',
+			employeeID: 'test-employee-1',
 			policyID: 'ABCD1234ABCD1234',
-			role: 'user',
+			role: 'user' as const,
 		},
 	];
 	await expensifyEndpointsNested.employees.update(ctx(), {
@@ -165,7 +167,7 @@ it('sends employee data as a separate encoded parameter for an explicit dry-run'
 		dataSource: 'request',
 		inputSettings: { type: 'employees', entity: 'generic' },
 	});
-	expect(form(mock).get('data')).toBe(JSON.stringify(data));
+	expect(JSON.parse(form(mock).get('data') ?? 'null')).toEqual(data);
 	expect(job(mock)).not.toHaveProperty('data');
 });
 
@@ -209,4 +211,20 @@ it('preserves validation reasons with empty sensitive and ordinary fields', asyn
 	).rejects.toMatchObject({
 		message: 'Expensify 410: The receipt values are invalid.',
 	});
+});
+
+it('requires the manager and stable employee ID before sending a provisioning job', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		operation('employees.update')(ctx(), {
+			data: [
+				{
+					employeeEmail: 'employee@example.test',
+					policyID: 'ABCD1234ABCD1234',
+				},
+			],
+			'dry-run': true,
+		}),
+	).rejects.toThrow(/Invalid input/);
+	expect(mock).not.toHaveBeenCalled();
 });
