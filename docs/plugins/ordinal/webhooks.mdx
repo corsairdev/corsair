@@ -1,0 +1,1888 @@
+---
+title: "Ordinal webhooks"
+sidebarTitle: "Webhooks"
+description: "Ordinal incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Ordinal plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/ordinal/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `campaign`
+  - `approvalApproved` (`campaign.approvalApproved`)
+  - `approvalRequested` (`campaign.approvalRequested`)
+- `invite`
+  - `accepted` (`invite.accepted`)
+  - `created` (`invite.created`)
+- `linkedin`
+  - `monitoringCommentCreated` (`linkedin.monitoringCommentCreated`)
+  - `monitoringCommentDeleted` (`linkedin.monitoringCommentDeleted`)
+  - `monitoringCommentEdited` (`linkedin.monitoringCommentEdited`)
+  - `monitoringMentionCreated` (`linkedin.monitoringMentionCreated`)
+- `post`
+  - `approvalApproved` (`post.approvalApproved`)
+  - `approvalRequested` (`post.approvalRequested`)
+  - `archived` (`post.archived`)
+  - `commentCreated` (`post.commentCreated`)
+  - `contentEdited` (`post.contentEdited`)
+  - `created` (`post.created`)
+  - `inlineCommentCreated` (`post.inlineCommentCreated`)
+  - `permanentlyDeleted` (`post.permanentlyDeleted`)
+  - `published` (`post.published`)
+  - `publishFailed` (`post.publishFailed`)
+  - `rescheduled` (`post.rescheduled`)
+  - `scheduled` (`post.scheduled`)
+  - `unscheduled` (`post.unscheduled`)
+- `socialProfile`
+  - `connected` (`socialProfile.connected`)
+  - `disconnected` (`socialProfile.disconnected`)
+  - `reconnectNeeded` (`socialProfile.reconnectNeeded`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Campaign
+
+### Approval Approved
+
+`campaign.approvalApproved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.approval.approved,
+  data: {
+    approval: {
+      id?: string | null,
+      isBlocking?: boolean | null,
+      message?: string | null,
+      dueDate?: string | null,
+      createdAt?: string | null,
+      status?: string | null,
+      approvedAt?: string | null,
+      approvedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      requestedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        campaign: {
+            approvalApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Requested
+
+`campaign.approvalRequested`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.approval.requested,
+  data: {
+    approval: {
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      createdApprovals?: {
+        createdAt?: string | null,
+        dueDate?: string | null,
+        id?: string | null,
+        isBlocking?: boolean | null,
+        message?: string | null,
+        requestedBy?: {
+          firstName?: any | null,
+          id?: any | null,
+          lastName?: any | null
+        } | null,
+        status?: string | null,
+        user?: {
+          firstName?: any | null,
+          id?: any | null,
+          lastName?: any | null
+        } | null
+      }[] | null,
+      existingApprovals?: any[] | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        campaign: {
+            approvalRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invite
+
+### Accepted
+
+`invite.accepted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: invite.accepted,
+  data: {
+    invite: {
+      id?: string | null,
+      createdAt?: string | null,
+      acceptedAt?: string | null,
+      invitedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      acceptedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        invite: {
+            accepted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`invite.created`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: invite.created,
+  data: {
+    invite: {
+      id?: string | null,
+      createdAt?: string | null,
+      invitedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      sentEmail?: boolean | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        invite: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Linkedin
+
+### Monitoring Comment Created
+
+`linkedin.monitoringCommentCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: linkedin.monitoring.comment.created,
+  data: {
+    comment: {
+      id?: string | null,
+      urn?: string | null,
+      commentary?: string | null,
+      imageUrl?: any | null,
+      commentUrl?: string | null,
+      publishedAt?: string | null,
+      lastModifiedAt?: string | null,
+      parentCommentId?: any | null,
+      isCompanyAuthor?: boolean | null,
+      author?: {
+        urn?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      post?: {
+        id?: string | null,
+        commentary?: string | null,
+        url?: string | null,
+        postUrl?: string | null,
+        publishedAt?: string | null
+      } | null,
+      companyPage?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null
+      } | null,
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        linkedin: {
+            monitoringCommentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Monitoring Comment Deleted
+
+`linkedin.monitoringCommentDeleted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: linkedin.monitoring.comment.deleted,
+  data: {
+    comment: {
+      id?: string | null,
+      urn?: string | null,
+      commentary?: string | null,
+      imageUrl?: any | null,
+      commentUrl?: string | null,
+      publishedAt?: string | null,
+      lastModifiedAt?: string | null,
+      parentCommentId?: any | null,
+      isCompanyAuthor?: boolean | null,
+      author?: {
+        urn?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      post?: {
+        id?: string | null,
+        commentary?: string | null,
+        url?: string | null,
+        postUrl?: string | null,
+        publishedAt?: string | null
+      } | null,
+      companyPage?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null
+      } | null,
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        linkedin: {
+            monitoringCommentDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Monitoring Comment Edited
+
+`linkedin.monitoringCommentEdited`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: linkedin.monitoring.comment.edited,
+  data: {
+    comment: {
+      id?: string | null,
+      urn?: string | null,
+      commentary?: string | null,
+      imageUrl?: any | null,
+      commentUrl?: string | null,
+      publishedAt?: string | null,
+      lastModifiedAt?: string | null,
+      parentCommentId?: any | null,
+      isCompanyAuthor?: boolean | null,
+      author?: {
+        urn?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      post?: {
+        id?: string | null,
+        commentary?: string | null,
+        url?: string | null,
+        postUrl?: string | null,
+        publishedAt?: string | null
+      } | null,
+      companyPage?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null
+      } | null,
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        linkedin: {
+            monitoringCommentEdited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Monitoring Mention Created
+
+`linkedin.monitoringMentionCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: linkedin.monitoring.mention.created,
+  data: {
+    mention: {
+      id?: string | null,
+      activityUrn?: string | null,
+      commentary?: string | null,
+      postUrl?: string | null,
+      publishedAt?: string | null,
+      lastModifiedAt?: string | null,
+      isCompanyAuthor?: boolean | null,
+      author?: {
+        urn?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null,
+        type?: string | null
+      } | null,
+      companyPage?: {
+        id?: string | null,
+        name?: string | null,
+        profileImageUrl?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        linkedin: {
+            monitoringMentionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Post
+
+### Approval Approved
+
+`post.approvalApproved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.approval.approved,
+  data: {
+    approval: {
+      id?: string | null,
+      isBlocking?: boolean | null,
+      message?: string | null,
+      dueDate?: string | null,
+      createdAt?: string | null,
+      status?: string | null,
+      approvedAt?: string | null,
+      approvedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      requestedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      post?: {
+        id?: string | null,
+        title?: string | null,
+        url?: string | null
+      } | null,
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            approvalApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Requested
+
+`post.approvalRequested`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.approval.requested,
+  data: {
+    approval: {
+      post?: {
+        id?: string | null,
+        title?: string | null,
+        url?: string | null
+      } | null,
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      createdApprovals?: {
+        createdAt?: string | null,
+        dueDate?: string | null,
+        id?: string | null,
+        isBlocking?: boolean | null,
+        message?: string | null,
+        requestedBy?: {
+          firstName?: any | null,
+          id?: any | null,
+          lastName?: any | null
+        } | null,
+        status?: string | null,
+        user?: {
+          firstName?: any | null,
+          id?: any | null,
+          lastName?: any | null
+        } | null
+      }[] | null,
+      existingApprovals?: any[] | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            approvalRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Archived
+
+`post.archived`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.archived,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      status?: string | null,
+      channels?: string[] | null,
+      campaign?: any | null,
+      url?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      archivedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      archivedAt?: string | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        tweets?: {
+          assets?: any | null,
+          copy?: any | null
+        }[] | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Created
+
+`post.commentCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.comment.created,
+  data: {
+    comment: {
+      id?: string | null,
+      message?: string | null,
+      post?: {
+        id?: string | null,
+        title?: string | null,
+        url?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      createdBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      createdAt?: string | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            commentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Content Edited
+
+`post.contentEdited`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.content.edited,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      channels?: string[] | null,
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      url?: string | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      editedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      editedAt?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        tweets?: {
+          assets?: any | null,
+          copy?: any | null
+        }[] | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            contentEdited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`post.created`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.created,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      status?: string | null,
+      channels?: string[] | null,
+      campaign?: any | null,
+      url?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      createdBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      createdAt?: string | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: any | null,
+      instagram?: any | null,
+      tikTok?: any | null,
+      youTubeShorts?: any | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Inline Comment Created
+
+`post.inlineCommentCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.inline_comment.created,
+  data: {
+    comment: {
+      thread?: {
+        id?: string | null,
+        channel?: string | null,
+        highlightedText?: string | null,
+        resolved?: boolean | null,
+        createdAt?: string | null,
+        updatedAt?: any | null
+      } | null,
+      id?: string | null,
+      message?: string | null,
+      post?: {
+        id?: string | null,
+        title?: string | null,
+        url?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      createdBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      createdAt?: string | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            inlineCommentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Permanently Deleted
+
+`post.permanentlyDeleted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.permanently_deleted,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      status?: string | null,
+      channels?: string[] | null,
+      campaign?: any | null,
+      url?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      deletedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      deletedAt?: string | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: any | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            permanentlyDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`post.published`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.published,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      channel?: string | null,
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      url?: string | null,
+      postUrl?: string | null,
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        detail?: string | null
+      } | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      publishedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      publishedAt?: string | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Publish Failed
+
+`post.publishFailed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.publish_failed,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      channel?: string | null,
+      error?: string | null,
+      campaign?: any | null,
+      url?: string | null,
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        detail?: string | null
+      } | null,
+      scheduledPublishAt?: string | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      createdBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      failedAt?: string | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            publishFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rescheduled
+
+`post.rescheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.rescheduled,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      channels?: string[] | null,
+      campaign?: any | null,
+      url?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      previousPublishAt?: string | null,
+      newPublishAt?: string | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      rescheduledBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      rescheduledAt?: string | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: any | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            rescheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled
+
+`post.scheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.scheduled,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      channels?: string[] | null,
+      campaign?: {
+        id?: string | null,
+        name?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      url?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      publishAt?: string | null,
+      postedImmediately?: boolean | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      scheduledBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      scheduledAt?: string | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        tweets?: {
+          assets?: any | null,
+          copy?: any | null
+        }[] | null
+      } | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unscheduled
+
+`post.unscheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: post.unscheduled,
+  data: {
+    post: {
+      id?: string | null,
+      title?: string | null,
+      channels?: string[] | null,
+      campaign?: any | null,
+      url?: string | null,
+      labels?: {
+        backgroundColor?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      unscheduledBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      unscheduledAt?: string | null,
+      linkedIn?: {
+        profile?: {
+          id?: string | null,
+          name?: string | null,
+          detail?: string | null
+        } | null,
+        copy?: string | null,
+        assets?: {
+          duration?: any | null,
+          height?: any | null,
+          id?: any | null,
+          mimetype?: any | null,
+          name?: any | null,
+          size?: any | null,
+          url?: any | null,
+          width?: any | null
+        }[] | null
+      } | null,
+      x?: any | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        post: {
+            unscheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Social Profile
+
+### Connected
+
+`socialProfile.connected`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: social_profile.connected,
+  data: {
+    profile: {
+      id?: string | null,
+      name?: string | null,
+      detail?: string | null,
+      channel?: string | null,
+      profileImageUrl?: string | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      connectedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      connectedAt?: string | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        socialProfile: {
+            connected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Disconnected
+
+`socialProfile.disconnected`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: social_profile.disconnected,
+  data: {
+    profile: {
+      id?: string | null,
+      name?: string | null,
+      detail?: string | null,
+      channel?: string | null,
+      profileImageUrl?: any | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      disconnectedBy?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      disconnectedAt?: string | null,
+      unscheduledPosts?: {
+        id?: string | null,
+        title?: string | null,
+        url?: string | null
+      }[] | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        socialProfile: {
+            disconnected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reconnect Needed
+
+`socialProfile.reconnectNeeded`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: social_profile.reconnect_needed,
+  data: {
+    profile: {
+      id?: string | null,
+      name?: string | null,
+      detail?: string | null,
+      channel?: string | null,
+      profileImageUrl?: string | null,
+      workspace?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      detectedAt?: string | null
+    }
+  },
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ordinal({
+    webhookHooks: {
+        socialProfile: {
+            reconnectNeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

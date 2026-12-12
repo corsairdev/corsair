@@ -1,0 +1,343 @@
+---
+title: "Spendesk API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Spendesk API reference for Webhook Subscriptions: 7 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Allowed Scopes: `experimental:webhooks-v2:write`, plus the read scope of each subscribed resource. Creates a webhook subscription for the organisation, or for one company when `companyId` is set. A company-level token always creates a subscription for its own company. When `secret` is omitted, a signing secret is generated and returned once, in this response only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.create({
+	callbackUrl: 'https://example.com/spendesk-webhooks',
+	eventTypes: ['payables.created', 'payables.prepared', 'settlements.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callbackUrl` | `string` | Yes | HTTPS URL that receives the signed deliveries. It must not contain credentials or resolve to a private address. |
+| `companyId` | `string` | No | Restricts the subscription to one company of the organisation. |
+| `eventTypes` | `(payables.created \| payables.prepared \| settlements.created)[]` | Yes | Event types the subscription receives. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    callbackUrl?: string | null,
+    companyId?: string | null | null,
+    createdAt?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    organisationId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Allowed Scopes: `experimental:webhooks-v2:write` Deletes a subscription and cancels its pending deliveries. A request already in flight still completes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.delete({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## disable
+
+`webhookSubscriptions.disable`
+
+Allowed Scopes: `experimental:webhooks-v2:write` Stops deliveries immediately and cancels pending ones. No backlog is kept, so re-enabling only sends new events. A request already in flight still completes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.disable({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    callbackUrl?: string | null,
+    companyId?: string | null | null,
+    createdAt?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    organisationId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enable
+
+`webhookSubscriptions.enable`
+
+Allowed Scopes: `experimental:webhooks-v2:write` Re-enables a paused or disabled subscription. A paused subscription replays the deliveries that failed when it paused and then sends its held backlog, oldest first. A disabled subscription only receives events that occur after it is re-enabled. A paused subscription whose grace period has ended is re-enabled like a disabled one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.enable({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    callbackUrl?: string | null,
+    companyId?: string | null | null,
+    createdAt?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    organisationId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Allowed Scopes: `experimental:webhooks-v2:read` Returns one webhook subscription the credential manages. The signing secret is never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.get({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    callbackUrl?: string | null,
+    companyId?: string | null | null,
+    createdAt?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    organisationId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Allowed Scopes: `experimental:webhooks-v2:read` Lists the webhook subscriptions the credential manages. API keys see the organisation's API-key subscriptions, OAuth2 apps see only their own, and company-level tokens see only their company's. Returns them all, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    callbackUrl?: string | null,
+    companyId?: string | null | null,
+    createdAt?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    organisationId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    updatedAt?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Allowed Scopes: `experimental:webhooks-v2:write`, plus the read scope of each subscribed resource. Changes the callback URL or the event types of a subscription. Deliveries already created keep their payload and are sent to the callback URL current at the time of each attempt. Removing an event type cancels its deliveries that have not been sent yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookSubscriptions.update({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID. |
+| `callbackUrl` | `string` | No | HTTPS URL that receives the signed deliveries. It must not contain credentials or resolve to a private address. |
+| `eventTypes` | `(payables.created \| payables.prepared \| settlements.created)[]` | No | Event types the subscription receives. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    callbackUrl?: string | null,
+    companyId?: string | null | null,
+    createdAt?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    organisationId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

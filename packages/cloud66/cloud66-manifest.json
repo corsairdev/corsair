@@ -1,0 +1,2876 @@
+{
+  "source": "https://developers.cloud66.com/",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/accounts/{id}",
+      "tag": "Other",
+      "summary": "Get Account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "include_servers": {
+            "type": "boolean",
+            "description": "Include unmanaged servers in the response (only available for your primary account)",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "owner": {
+                "type": "string"
+              },
+              "created_at_iso": {
+                "type": "string"
+              },
+              "updated_at_iso": {
+                "type": "string"
+              },
+              "stack_count": {
+                "type": "integer"
+              },
+              "used_clouds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "current_account": {
+                "type": "boolean"
+              },
+              "friendly_name": {
+                "type": "string"
+              },
+              "unmanaged_servers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "vendor": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "server_registration_script": {
+                "type": "string"
+              },
+              "configstore_namespace": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "account.list",
+      "method": "GET",
+      "path": "/accounts",
+      "tag": "Other",
+      "summary": "List Accounts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                },
+                "stack_count": {
+                  "type": "integer"
+                },
+                "used_clouds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "current_account": {
+                  "type": "boolean"
+                },
+                "friendly_name": {
+                  "type": "string"
+                },
+                "unmanaged_servers": {
+                  "nullable": true
+                },
+                "server_registration_script": {
+                  "type": "string"
+                },
+                "configstore_namespace": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "account.verify",
+      "method": "GET",
+      "path": "/ping/auth",
+      "tag": "Other",
+      "summary": "Authenticated Ping",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "account_id": {
+            "type": "integer"
+          },
+          "user_name": {
+            "type": "string"
+          },
+          "account_name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "backups.create",
+      "method": "POST",
+      "path": "/stacks/{stack_id}/backups",
+      "tag": "Other",
+      "summary": "Create Backup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "db_type": {
+            "type": "string",
+            "description": "Comma separated list of Database types which need backup tasks (valid options: all, mysql, postgresql, redis, mongodb)"
+          },
+          "frequency": {
+            "type": "string",
+            "description": "Frequency of backup task in cron schedule format"
+          },
+          "keep_count": {
+            "type": "integer",
+            "description": "Number of previous backups to keep"
+          },
+          "gzip": {
+            "type": "boolean",
+            "description": "Compress your backups with gzip"
+          },
+          "excluded_tables": {
+            "type": "string",
+            "description": "Tables that must be excluded from the backup"
+          },
+          "run_on_replica_server": {
+            "type": "boolean",
+            "description": "Run backup task on replica server if available"
+          },
+          "logical_backup": {
+            "type": "boolean",
+            "description": "Create a logical database backup."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backups.get",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/backups/{id}",
+      "tag": "Other",
+      "summary": "Get Backup",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Backup ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "server_uid": {
+                "type": "string"
+              },
+              "db_type": {
+                "type": "string"
+              },
+              "database_name": {
+                "type": "string"
+              },
+              "file_base": {
+                "type": "string"
+              },
+              "backup_date_iso": {
+                "type": "string"
+              },
+              "backup_status": {
+                "type": "integer"
+              },
+              "backup_result": {
+                "type": "string"
+              },
+              "restore_status": {
+                "type": "integer"
+              },
+              "restore_result": {
+                "nullable": true
+              },
+              "created_at_iso": {
+                "type": "string"
+              },
+              "updated_at_iso": {
+                "type": "string"
+              },
+              "verify_status": {
+                "type": "integer"
+              },
+              "verify_result": {
+                "nullable": true
+              },
+              "storage_path": {
+                "type": "string"
+              },
+              "skip_tables": {
+                "type": "string"
+              },
+              "backup_size": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backups.list",
+      "method": "GET",
+      "path": "/stacks/{id}/backups",
+      "tag": "Other",
+      "summary": "List Backups",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "group": {
+            "type": "integer",
+            "description": "Backup group ID",
+            "x-corsair-in": "query"
+          },
+          "db_type": {
+            "type": "string",
+            "enum": ["mysql", "postgresql", "redis", "mongodb"],
+            "description": "Backup database type (valid options are: mysql, postgresql, redis, mongodb)",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "server_uid": {
+                  "type": "string"
+                },
+                "db_type": {
+                  "type": "string"
+                },
+                "database_name": {
+                  "type": "string"
+                },
+                "file_base": {
+                  "type": "string"
+                },
+                "backup_date_iso": {
+                  "type": "string"
+                },
+                "backup_status": {
+                  "type": "integer"
+                },
+                "backup_result": {
+                  "type": "string"
+                },
+                "restore_status": {
+                  "type": "integer"
+                },
+                "restore_result": {
+                  "nullable": true
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                },
+                "verify_status": {
+                  "type": "integer"
+                },
+                "verify_result": {
+                  "nullable": true
+                },
+                "storage_path": {
+                  "type": "string"
+                },
+                "skip_tables": {
+                  "type": "string"
+                },
+                "backup_size": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "certificates.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/ssl_certificates",
+      "tag": "Other",
+      "summary": "SSL Certificates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique identifier of the stack",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "server_group_id": {
+                  "nullable": true
+                },
+                "server_names": {
+                  "type": "string"
+                },
+                "sha256_fingerprint": {
+                  "type": "string"
+                },
+                "ca_name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "wildcard": {
+                  "type": "boolean"
+                },
+                "dns_provider_uuid": {
+                  "nullable": true
+                },
+                "ssl_termination": {
+                  "type": "boolean"
+                },
+                "has_intermediate_cert": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "expires_at": {
+                  "type": "string"
+                },
+                "certificate": {
+                  "nullable": true
+                },
+                "intermediate_certificate": {
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "clouds.get",
+      "method": "GET",
+      "path": "/clouds/{cloud_id}",
+      "tag": "Other",
+      "summary": "Get Cloud",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cloud_id": {
+            "type": "string",
+            "description": "The cloud ID (name)",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["cloud_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "old_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "server_sizes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "clouds.list",
+      "method": "GET",
+      "path": "/clouds",
+      "tag": "Other",
+      "summary": "List Clouds",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "display_name": {
+                  "type": "string"
+                },
+                "regions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "server_sizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "clusters.get",
+      "method": "GET",
+      "path": "/clusters/{id}",
+      "tag": "Other",
+      "summary": "Get Cluster",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Cluster UID",
+            "x-corsair-in": "path"
+          },
+          "show_log": {
+            "type": "string",
+            "description": "Whether to show log in the response",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "uid": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "environment": {
+                "type": "string"
+              },
+              "cloud": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "health": {
+                "type": "integer"
+              },
+              "kubernetes_version": {
+                "type": "string"
+              },
+              "node_count": {
+                "type": "integer"
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "instance_type": {
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "type": "object",
+                      "properties": {
+                        "cpu": {
+                          "type": "string"
+                        },
+                        "memory": {
+                          "type": "string"
+                        },
+                        "pods": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "created_at_iso": {
+                "type": "string"
+              },
+              "updated_at_iso": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "clusters.list",
+      "method": "GET",
+      "path": "/clusters",
+      "tag": "Other",
+      "summary": "List Clusters",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "uid": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "environment": {
+                  "type": "string"
+                },
+                "cloud": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "integer"
+                },
+                "health": {
+                  "type": "integer"
+                },
+                "kubernetes_version": {
+                  "type": "string"
+                },
+                "node_count": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "deployments.cancel",
+      "method": "DELETE",
+      "path": "/stacks/{stack_id}/deployments/{deployment_id}",
+      "tag": "Other",
+      "summary": "Cancel Deployment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "deployment_id": {
+            "type": "integer",
+            "description": "The deployment ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "deployment_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "deployments.get",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/deployments/{deployment_id}",
+      "tag": "Other",
+      "summary": "Get Deployment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "deployment_id": {
+            "type": "integer",
+            "description": "The deployment ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "deployment_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "triggered_via": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "integer"
+                  },
+                  "meaning": {
+                    "type": "string"
+                  }
+                }
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "finished_at": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "integer"
+                  },
+                  "meaning": {
+                    "type": "string"
+                  }
+                }
+              },
+              "git_hash": {
+                "type": "string"
+              },
+              "deploy_session": {
+                "type": "string"
+              },
+              "deploy_type": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "integer"
+                  },
+                  "meaning": {
+                    "type": "string"
+                  }
+                }
+              },
+              "is_head": {
+                "type": "boolean"
+              },
+              "is_live": {
+                "type": "boolean"
+              },
+              "reverted": {
+                "nullable": true
+              },
+              "reverted_by": {
+                "nullable": true
+              },
+              "reverted_at": {
+                "nullable": true
+              },
+              "is_deploying": {
+                "type": "boolean"
+              },
+              "commit_url": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "deployments.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/deployments",
+      "tag": "Other",
+      "summary": "List Deployments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "triggered_via": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "meaning": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "started_at": {
+                  "type": "string"
+                },
+                "finished_at": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "meaning": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "git_hash": {
+                  "type": "string"
+                },
+                "deploy_session": {
+                  "type": "string"
+                },
+                "deploy_type": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "meaning": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "is_head": {
+                  "type": "boolean"
+                },
+                "is_live": {
+                  "type": "boolean"
+                },
+                "reverted": {
+                  "nullable": true
+                },
+                "reverted_by": {
+                  "nullable": true
+                },
+                "reverted_at": {
+                  "nullable": true
+                },
+                "is_deploying": {
+                  "type": "boolean"
+                },
+                "commit_url": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "deployments.start",
+      "method": "POST",
+      "path": "/stacks/{stack_id}/deployments",
+      "tag": "Other",
+      "summary": "Redeploy Stack",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "git_ref": {
+            "type": "string",
+            "description": "Git reference (branch, tag or hash). Non-docker only."
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Docker services or service and image combinations."
+          },
+          "deployment_profile": {
+            "type": "string",
+            "description": "Deploy using a deployment profile"
+          },
+          "user_reference": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Adds a value to the metadata field of the Stack Action (to allow you to match actions against your own identifiers). Max 255 chars."
+          },
+          "deploy_strategy": {
+            "type": "string"
+          },
+          "rollout_strategy": {
+            "type": "string",
+            "enum": ["blue_green", "canary"]
+          },
+          "canary_percentage": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false,
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              },
+              "queued": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/jobs",
+      "tag": "Other",
+      "summary": "List Jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "run_on": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "serverGroups.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/server_groups",
+      "tag": "Other",
+      "summary": "List Server Groups",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "servers.get",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/servers/{server_id}",
+      "tag": "Other",
+      "summary": "Get Server",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "server_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The server UID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "server_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "uid": {
+                "type": "string"
+              },
+              "vendor_uid": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "distro": {
+                "type": "string"
+              },
+              "distro_version": {
+                "type": "string"
+              },
+              "dns_record": {
+                "type": "string"
+              },
+              "user_name": {
+                "type": "string"
+              },
+              "server_type": {
+                "type": "string"
+              },
+              "server_roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "server_group_id": {
+                "type": "integer"
+              },
+              "stack_uid": {
+                "type": "string"
+              },
+              "has_agent": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "availability_zone": {
+                "type": "string"
+              },
+              "health_state": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "servers.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/servers",
+      "tag": "Other",
+      "summary": "List Servers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uid": {
+                  "type": "string"
+                },
+                "vendor_uid": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "distro": {
+                  "type": "string"
+                },
+                "distro_version": {
+                  "type": "string"
+                },
+                "dns_record": {
+                  "type": "string"
+                },
+                "user_name": {
+                  "type": "string"
+                },
+                "server_type": {
+                  "type": "string"
+                },
+                "server_roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "server_group_id": {
+                  "type": "integer"
+                },
+                "stack_uid": {
+                  "type": "string"
+                },
+                "has_agent": {
+                  "type": "boolean"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "region": {
+                  "type": "string"
+                },
+                "availability_zone": {
+                  "type": "string"
+                },
+                "health_state": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "servers.reboot",
+      "method": "POST",
+      "path": "/stacks/{stack_id}/servers/{server_id}/reboot",
+      "tag": "Other",
+      "summary": "Reboot Server",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "server_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The server UID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "server_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "services.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/services",
+      "tag": "Other",
+      "summary": "List Services",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stack UID",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "service_name": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "build_command": {
+                  "nullable": true
+                },
+                "build_root": {
+                  "nullable": true
+                },
+                "git_url": {
+                  "type": "string"
+                },
+                "git_branch": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stackActions.get",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/actions/{id}",
+      "tag": "Other",
+      "summary": "Get Stack Action",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique identifier of the stack",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Identifier of the asynchronous action",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "user": {
+                "type": "string"
+              },
+              "resource_type": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "resource_id": {
+                "type": "string"
+              },
+              "started_via": {
+                "type": "string"
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "finished_at": {
+                "type": "string"
+              },
+              "finished_success": {
+                "type": "boolean"
+              },
+              "finished_message": {
+                "type": "string"
+              },
+              "metadata": {
+                "type": "object",
+                "properties": {
+                  "user_reference": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stackActions.list",
+      "method": "GET",
+      "path": "/stacks/{id}/actions",
+      "tag": "Other",
+      "summary": "Stack Actions List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the stack",
+            "x-corsair-in": "path"
+          },
+          "user_reference": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Returns actions where the metadata matches the query (up to 255 chars)",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "user": {
+                  "type": "string"
+                },
+                "resource_type": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "resource_id": {
+                  "type": "string"
+                },
+                "started_via": {
+                  "type": "string"
+                },
+                "started_at": {
+                  "type": "string"
+                },
+                "finished_at": {
+                  "type": "string"
+                },
+                "finished_success": {
+                  "type": "boolean"
+                },
+                "finished_message": {
+                  "type": "string"
+                },
+                "metadata": {
+                  "type": "object",
+                  "properties": {
+                    "user_reference": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stacks.get",
+      "method": "GET",
+      "path": "/stacks/{id}",
+      "tag": "Other",
+      "summary": "Get Stack",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the stack",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "uid": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "git": {
+                "type": "string"
+              },
+              "git_branch": {
+                "type": "string"
+              },
+              "environment": {
+                "type": "string"
+              },
+              "cloud": {
+                "type": "string"
+              },
+              "fqdn": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "framework": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "health": {
+                "type": "integer"
+              },
+              "last_activity": {
+                "type": "string"
+              },
+              "last_activity_iso": {
+                "type": "string"
+              },
+              "maintenance_mode": {
+                "type": "boolean"
+              },
+              "has_loadbalancer": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "deploy_directory": {
+                "type": "string"
+              },
+              "cloud_status": {
+                "type": "string"
+              },
+              "created_at_iso": {
+                "type": "string"
+              },
+              "updated_at_iso": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stacks.list",
+      "method": "GET",
+      "path": "/stacks",
+      "tag": "Other",
+      "summary": "List Stacks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uid": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "git": {
+                  "type": "string"
+                },
+                "git_branch": {
+                  "type": "string"
+                },
+                "environment": {
+                  "type": "string"
+                },
+                "cloud": {
+                  "type": "string"
+                },
+                "fqdn": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "framework": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "integer"
+                },
+                "health": {
+                  "type": "integer"
+                },
+                "last_activity": {
+                  "type": "string"
+                },
+                "last_activity_iso": {
+                  "type": "string"
+                },
+                "maintenance_mode": {
+                  "type": "boolean"
+                },
+                "has_loadbalancer": {
+                  "type": "boolean"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "deploy_directory": {
+                  "type": "string"
+                },
+                "cloud_status": {
+                  "type": "string"
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stacks.reboot",
+      "method": "POST",
+      "path": "/stacks/{stack_id}/reboot_servers",
+      "tag": "Other",
+      "summary": "Reboot Stack Servers",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique identifier of the stack",
+            "x-corsair-in": "path"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": ["parallel", "serial"],
+            "description": "parallel or serial"
+          },
+          "group": {
+            "type": "string",
+            "description": "all or web/db/redis etc (default is web)"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["stack_id", "strategy"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "user": {
+                "type": "string"
+              },
+              "resource_type": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "resource_id": {
+                "type": "string"
+              },
+              "started_via": {
+                "type": "string"
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "finished_at": {
+                "nullable": true
+              },
+              "finished_success": {
+                "nullable": true
+              },
+              "finished_message": {
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.deleteAll",
+      "method": "DELETE",
+      "path": "/tags/{entity_type}/{entity_id}",
+      "tag": "Other",
+      "summary": "Delete Tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["server", "loadbalancer"],
+            "description": "Type of the entity",
+            "x-corsair-in": "path"
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the entity",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["entity_type", "entity_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_type": {
+                  "type": "string"
+                },
+                "entity_id": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {}
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.list",
+      "method": "GET",
+      "path": "/tags/{entity_type}/{entity_id}",
+      "tag": "Other",
+      "summary": "List Tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["server", "loadbalancer"],
+            "description": "Type of the entity",
+            "x-corsair-in": "path"
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the entity",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number starting at 1",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results per page",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["entity_type", "entity_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_type": {
+                  "type": "string"
+                },
+                "entity_id": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "reserved": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.replace",
+      "method": "POST",
+      "path": "/tags/{entity_type}/{entity_id}",
+      "tag": "Other",
+      "summary": "Add Tags",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["server", "loadbalancer"],
+            "description": "Type of the entity",
+            "x-corsair-in": "path"
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the entity",
+            "x-corsair-in": "path"
+          },
+          "tags": {
+            "type": "array",
+            "description": "Array of tag values to be POSTed",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_type", "entity_id", "tags"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_type": {
+                  "type": "string"
+                },
+                "entity_id": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "reserved": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.update",
+      "method": "PATCH",
+      "path": "/tags/{entity_type}/{entity_id}",
+      "tag": "Other",
+      "summary": "Update Tags",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["server", "loadbalancer"],
+            "description": "Type of the entity",
+            "x-corsair-in": "path"
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the entity",
+            "x-corsair-in": "path"
+          },
+          "operations": {
+            "type": "array",
+            "description": "An array of operation objects with \"op\" (add or delete) and \"tags\" array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": ["add", "delete"]
+                },
+                "tags": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": ["op", "tags"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_type", "entity_id", "operations"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_type": {
+                  "type": "string"
+                },
+                "entity_id": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "reserved": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "created_at_iso": {
+                  "type": "string"
+                },
+                "updated_at_iso": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "previous": {
+                "type": "integer",
+                "nullable": true
+              },
+              "next": {
+                "type": "integer",
+                "nullable": true
+              },
+              "current": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "variants.delete",
+      "method": "DELETE",
+      "path": "/stacks/{stack_id}/application_variants/{id}",
+      "tag": "Other",
+      "summary": "Delete Preview Variant",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stack UID",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "description": "Preview variant UID to delete",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "variants.list",
+      "method": "GET",
+      "path": "/stacks/{stack_id}/application_variants",
+      "tag": "Other",
+      "summary": "List Application Variants",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stack_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stack UID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["stack_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "uid": {
+                  "type": "string"
+                },
+                "variant_type": {
+                  "type": "string"
+                },
+                "git_hash": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "percentage": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

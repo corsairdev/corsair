@@ -1,0 +1,258 @@
+---
+title: "SHOPLINE API: Abandoned Checkouts"
+sidebarTitle: "Abandoned Checkouts"
+description: "SHOPLINE API reference for Abandoned Checkouts: 3 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveAndUnarchiveAbandonedCheckouts
+
+`abandonedCheckouts.archiveAndUnarchiveAbandonedCheckouts`
+
+Archive or unarchive abandoned checkouts in the store. Required access scope * `write_orders`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.abandonedCheckouts.archiveAndUnarchiveAbandonedCheckouts({
+	hide_mark: 'example',
+	checkout_tokens: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hide_mark` | `string` | Yes | Identifies the type of archiving operation： - `0`: unarchive - `1`: archive |
+| `checkout_tokens` | `string[]` | Yes | A list of checkout identifiers. Maximum size: 100 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAbandonedCheckouts
+
+`abandonedCheckouts.getAbandonedCheckouts`
+
+Get a list of abandoned checkouts for the store. You can use this interface to query generated abandoned checkouts and archived abandoned checkouts. Required access scope * `read_orders`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.abandonedCheckouts.getAbandonedCheckouts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_id` | `string` | No | The ID of a specific abandoned checkout. Start querying abandoned checkouts from this specified ID. |
+| `sorts` | `string` | No | Sorting method for abandoned checkouts. Pass a URL-encoded JSON array that includes the following fields: - `key`: sorting field - `sort_type`: sorting type ( ascending asc , descending tec ) |
+| `checkout_tokens` | `string` | No | The unique credential of the abandoned checkout, with multiple ones separated by commas. A maximum of 100 credentials can be passed. |
+| `created_at_max` | `string` | No | Specify the latest creation date and time for abandoned checkouts to query. Abandoned checkouts created on and before this time are returned. Format:[ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) . |
+| `updated_at_max` | `string` | No | Specify the earliest update date and time for abandoned checkouts to query. Abandoned checkouts updated on and before this time are returned. Format:[ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) . |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `query_page_link_param` | `string` | No | :::danger **DEPRECATED**: This field is deprecated from API version 20240601. ::: |
+| `updated_at_min` | `string` | No | Specify the earliest update date and time for abandoned checkouts to query. Abandoned checkouts updated on and after this time are returned. Format:[ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) . |
+| `limit` | `string` | No | The maximum number of quried abandoned checkouts. Default value: `20` Value range: 0-100 |
+| `status` | `string` | No | The status of the abandoned checkout. Valid values are: - `draft`: The customer's contact email or mobile phone number is not filled in on the checkout page. - `open`: The customer's contact email or mobile phone number is filled in on the checkout page, but no order is generated at this time. - `recovered`: The customer's contact email or mobile phone number is filled in on the checkout page, the recall email is sent, and the order is generated. |
+| `created_at_min` | `string` | No | Specify the earliest creation date and time for abandoned checkouts to query. Abandoned checkouts created on and after this time are returned. Format:[ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) . |
+| `ids` | `string` | No | The unique identifier of the abandoned checkout, with multiple ones separated by commas. A maximum of 100 IDs can be passed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  abandoned_orders?: {
+    line_items?: {
+      quantity?: number | null,
+      sku?: string | null,
+      title?: string | null,
+      image?: string | null,
+      price?: string | null,
+      product_id?: string | null
+    }[] | null,
+    note?: string | null,
+    shipping_lines?: {
+      code?: string | null,
+      phone?: string | null,
+      title?: string | null
+    }[] | null,
+    abandoned_checkout_url?: string | null,
+    customer?: {
+      last_name?: string | null,
+      phone?: string | null,
+      addresses?: {
+        address1?: string | null,
+        city?: string | null,
+        country?: string | null,
+        name?: string | null,
+        phone?: string | null,
+        province?: string | null,
+        province_code?: string | null,
+        address2?: string | null,
+        country_code?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        zip?: string | null
+      } | null,
+      currency?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    presentment_currency?: string | null,
+    recovery_status?: string | null,
+    shipping_address?: {
+      address1?: string | null,
+      company?: string | null,
+      country?: string | null,
+      country_code?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      province?: string | null,
+      province_code?: string | null,
+      standard_province_code?: string | null,
+      zip?: string | null
+    } | null,
+    subtotal_price?: string | null,
+    total_duties?: string | null,
+    note_attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    checkout_token?: string | null,
+    status?: string | null,
+    total_discounts?: string | null,
+    total_tax?: string | null,
+    updated_at?: string | null,
+    user_id?: string | null,
+    close_at?: string | null,
+    currency?: string | null,
+    phone?: string | null,
+    total_line_items_price?: string | null,
+    total_price?: string | null,
+    billing_address?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      company?: string | null,
+      province?: string | null,
+      province_code?: string | null,
+      standard_province_code?: string | null,
+      country?: string | null,
+      country_code?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      zip?: string | null
+    } | null,
+    completed_at?: string | null,
+    created_at?: string | null,
+    discount_codes?: {
+      amount?: string | null,
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrievesACountOfCheckouts
+
+`abandonedCheckouts.retrievesACountOfCheckouts`
+
+retrieves-a-count-of-checkouts. SHOPLINE applies this operation to the authenticated store. Required access scope * `read_orders`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.abandonedCheckouts.retrievesACountOfCheckouts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at_max` | `string` | No | Abandoned order create time: end (see IOS8601 for the format) |
+| `created_at_min` | `string` | No | Abandoned order create time: start (see IOS8601 for the format) |
+| `status` | `string` | No | Status of abandoned orders (Valid input includes: draft, open, recovered) |
+| `updated_at_max` | `string` | No | Abandoned order update time: end (see IOS8601 for the format) |
+| `updated_at_min` | `string` | No | Abandoned order update time: start (see IOS8601 for the format) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

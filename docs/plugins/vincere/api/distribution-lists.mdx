@@ -1,0 +1,311 @@
+---
+title: "Vincere API: Distribution Lists"
+sidebarTitle: "Distribution Lists"
+description: "Vincere API reference for Distribution Lists: 5 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contact.getUser
+
+`distributionLists.contact.getUser`
+
+Get distribution lists of a contact based on user's permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.distributionLists.contact.getUser({ contact_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | Contact ID |
+| `user_id` | `number` | Yes | User ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  last_updated_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contact.updateUser
+
+`distributionLists.contact.updateUser`
+
+Update list of distribution list of a contact based on user's permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.distributionLists.contact.updateUser({
+	contact_id: 1,
+	user_id: 1,
+	body: [385, 388],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | Contact ID |
+| `user_id` | `number` | Yes | User ID |
+| `body` | `(number \| null)[]` | Yes | Array of distribution list ids contain the contact.&lt;br&gt; If it's an empty array, the contact is removed from the distribution lists which are visible to the user described by user_id parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Contact id |
+
+
+
+---
+
+## getContacts.create
+
+`distributionLists.getContacts.create`
+
+Get list of contacts by a distribution list.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.distributionLists.getContacts.create({
+	id: 321,
+	distributionlist_id: 1,
+	returnField: {
+		fieldList: ['id'],
+	},
+	page: 0,
+	pageSize: 10,
+	responseType: 'VALUE',
+	totalRequired: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distributionlist_id` | `number` | Yes | ID of distribution list |
+| `returnField` | `object` | No | — |
+| `page` | `number` | No | The page number, start at 0. Optional, default is 0. |
+| `pageSize` | `number` | No | The number of records per page. Optional, default is 25. |
+| `responseType` | `VALUE \| KEY_VALUE` | No | The type of response to be returned in the response. VALUE - return the value of the field, KEY_VALUE - return the key and value of the field Optional, default is KEY_VALUE. |
+| `totalRequired` | `true \| false` | No | If true, the total number of records will be returned in the response. Optional, default is false. |
+| `id` | `number` | Yes | Distribution list ID. |
+
+<AccordionGroup>
+<Accordion title="returnField full type">
+
+```text
+{
+  fieldList?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `any[] \| null` | No | Object list. |
+| `pageable` | `object \| null` | No | Pageable object |
+| `totalPages` | `number \| null` | No | Total number of pages |
+| `totalElements` | `number \| null` | No | Total number of elements |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `first` | `boolean \| null` | No | If true, this is the first page |
+| `sort` | `object \| null` | No | Sort object |
+| `numberOfElements` | `number \| null` | No | Number of elements |
+| `size` | `number \| null` | No | Size of the page |
+| `number` | `number \| null` | No | Number of the page |
+| `empty` | `boolean \| null` | No | If true, the page is empty |
+
+<AccordionGroup>
+<Accordion title="pageable full type">
+
+```text
+{
+  sort?: {
+    sorted?: boolean | null,
+    unsorted?: boolean | null,
+    empty?: boolean | null
+  } | null,
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  sorted?: boolean | null,
+  unsorted?: boolean | null,
+  empty?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## user.get
+
+`distributionLists.user.get`
+
+Get distribution lists a user can use to add contacts to.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.distributionLists.user.get({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | User ID |
+| `updated_date_from` | `string \| null` | No | Example: &lt;code&gt;updated_date_from&lt;/code&gt;=2018-04-05T00:00:00.000Z&lt;br&gt; The date that the distribution lists have last_updated_date after or equal to. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". |
+| `updated_date_to` | `string \| null` | No | Example: &lt;code&gt;updated_date_to&lt;/code&gt;=2019-04-05T00:00:00.000Z&lt;br&gt; The date that the distribution lists have last_updated_date before or equal to. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  last_updated_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## user.listContacts
+
+`distributionLists.user.listContacts`
+
+Get list of contact details by a distribution list and user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.distributionLists.user.listContacts({ distributionlist_id: 1, user_id: 1, index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distributionlist_id` | `number` | Yes | ID of distribution list |
+| `user_id` | `number` | Yes | ID of user |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  admin_time_temp?: boolean | null | null,
+  contact_source_id?: number | null | null,
+  company_id?: number | null | null,
+  contact_owners?: (number | null)[] | null,
+  creator_id?: number | null | null,
+  customer_probability?: number | null | null,
+  date_of_birth?: string | null | null,
+  department?: string | null | null,
+  email?: string | null | null,
+  external_id?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | any | null | null,
+  gender_title?: string | null | null,
+  home_phone?: string | null | null,
+  is_assistant?: boolean | null | null,
+  job_level?: string | null | null,
+  job_level_hierarchy?: number | null | null,
+  job_title?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linkedin?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  preferred_name?: string | null | null,
+  note?: string | null | null,
+  mobile_phone?: string | null | null,
+  phone?: string | null | null,
+  preferred_contact_method?: string | null | null,
+  preferred_time_from?: string | null | null,
+  preferred_time_to?: string | null | null,
+  personal_email?: string | null | null,
+  registration_date?: string | null | null,
+  report_to_contact_id?: number | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  start_date?: string | null | null,
+  switchboard_phone?: string | null | null,
+  switchboard_phone_ext?: string | null | null,
+  twitter?: string | null | null,
+  xing?: string | null | null,
+  linked_candidate_id?: number | null | null,
+  last_activity_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

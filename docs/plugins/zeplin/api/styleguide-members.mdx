@@ -1,0 +1,127 @@
+---
+title: "Zeplin API: Styleguide Members"
+sidebarTitle: "Styleguide Members"
+description: "Zeplin API reference for Styleguide Members: 3 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`styleguideMembers.delete`
+
+Remove a member from the styleguide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.styleguideMembers.delete({ styleguide_id: '5db981be9df2b3e1bfa19ef2', member_id: '5d9caaecb4a3fa9bc9718686' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `member_id` | `string` | Yes | Member id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## invite
+
+`styleguideMembers.invite`
+
+Invite a member to the styleguide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.styleguideMembers.invite({ styleguide_id: '5db981be9df2b3e1bfa19ef2', handle: '5db81e73e1e36ee19f138c1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `handle` | `string` | Yes | Email, username or unique identifier of the user Can also be `"me"` for joining the styleguide as the current user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`styleguideMembers.list`
+
+Returns members of a styleguide that user has access. See Styleguide docs for more details about how `linked_project` and `linked_styleguide` parameters can be used to retrieve resources from styleguides that user is eligible to access.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguideMembers.list({ styleguide_id: '5db981be9df2b3e1bfa19ef2', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `linked_project` | `string` | No | Reference project id |
+| `linked_styleguide` | `string` | No | Reference styleguide id |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  role?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

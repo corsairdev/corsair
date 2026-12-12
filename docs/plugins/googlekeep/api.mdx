@@ -1,0 +1,514 @@
+---
+title: "Google Keep API reference"
+sidebarTitle: "API"
+description: "API reference for the Google Keep plugin in Corsair: every `googlekeep.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attachments
+
+### download
+
+`attachments.download`
+
+Download the attachment in one of its available MIME types.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlekeep.api.attachments.download({ name: 'notes/1rF1MivA5l0/attachments/59Y6n', mimeType: 'image/png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `mimeType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`attachments.get`
+
+Get the MIME types Google Keep provides for an attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlekeep.api.attachments.get({ name: 'notes/1rF1MivA5l0/attachments/59Y6n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  body?: any
+} | {
+  name?: string | null,
+  mimeType?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create a new text or checklist note. Checklist items support one level of nesting.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlekeep.api.notes.create({
+	title: 'Project handoff',
+	body: {
+		text: { text: 'Review the design before the next meeting.' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: {
+    text: string
+  }
+} | {
+  list: {
+    listItems: {
+      text: {
+        text: string
+      },
+      checked?: boolean,
+      childListItems?: {
+        text: {
+          text: string
+        },
+        checked?: boolean
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  body?: any
+} | {
+  name?: string | null,
+  title?: string | null,
+  body?: {
+    text?: {
+      text?: string | null
+    } | null,
+    list?: {
+      listItems?: {
+        text?: {
+          text?: string | null
+        } | null,
+        checked?: boolean | null,
+        childListItems?: {
+          text?: {
+            text?: string | null
+          } | null,
+          checked?: boolean | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  attachments?: {
+    name?: string | null,
+    mimeType?: string[] | null
+  }[] | null,
+  permissions?: {
+    name?: string | null,
+    role?: string | null,
+    deleted?: boolean | null,
+    user?: {
+    } | null,
+    group?: {
+    } | null,
+    family?: {
+    } | null
+  }[] | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  trashTime?: string | null,
+  trashed?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Permanently delete a note by its resource name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlekeep.api.notes.delete({ name: 'notes/1rF1MivA5l0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Get a note with its text or list, attachments, and permission IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlekeep.api.notes.get({ name: 'notes/1rF1MivA5l0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  body?: any
+} | {
+  name?: string | null,
+  title?: string | null,
+  body?: {
+    text?: {
+      text?: string | null
+    } | null,
+    list?: {
+      listItems?: {
+        text?: {
+          text?: string | null
+        } | null,
+        checked?: boolean | null,
+        childListItems?: {
+          text?: {
+            text?: string | null
+          } | null,
+          checked?: boolean | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  attachments?: {
+    name?: string | null,
+    mimeType?: string[] | null
+  }[] | null,
+  permissions?: {
+    name?: string | null,
+    role?: string | null,
+    deleted?: boolean | null,
+    user?: {
+    } | null,
+    group?: {
+    } | null,
+    family?: {
+    } | null
+  }[] | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  trashTime?: string | null,
+  trashed?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`notes.list`
+
+List a page of notes. Pass the returned nextPageToken as pageToken to continue. The filter supports create_time, update_time, trash_time, and trashed.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlekeep.api.notes.list({ pageSize: 10, filter: 'trashed = false' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notes?: {
+    name?: string | null,
+    title?: string | null,
+    body?: {
+      text?: {
+        text?: string | null
+      } | null,
+      list?: {
+        listItems?: {
+          text?: {
+            text?: string | null
+          } | null,
+          checked?: boolean | null,
+          childListItems?: {
+            text?: {
+              text?: string | null
+            } | null,
+            checked?: boolean | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null,
+    attachments?: {
+      name?: string | null,
+      mimeType?: string[] | null
+    }[] | null,
+    permissions?: {
+      name?: string | null,
+      role?: string | null,
+      deleted?: boolean | null,
+      user?: {
+      } | null,
+      group?: {
+      } | null,
+      family?: {
+      } | null
+    }[] | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    trashTime?: string | null,
+    trashed?: boolean | null
+  }[] | null,
+  nextPageToken?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Permissions
+
+### createMany
+
+`permissions.createMany`
+
+Grant the WRITER role to one or more members. Writers can read, edit, and share the note. If one grant fails, Google applies none of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlekeep.api.permissions.createMany({
+	parent: 'notes/1rF1MivA5l0',
+	requests: [{
+		permission: { email: 'writer@example.com', role: 'WRITER' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  parent?: string,
+  permission: {
+    role: WRITER,
+    email?: string,
+    user?: {
+      email: string
+    },
+    group?: {
+      email: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  body?: any
+} | {
+  permissions?: {
+    name?: string | null,
+    role?: string | null,
+    deleted?: boolean | null,
+    user?: {
+    } | null,
+    group?: {
+    } | null,
+    family?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteMany
+
+`permissions.deleteMany`
+
+Remove one or more permissions from a note. Google applies the changes together and refuses to remove the owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlekeep.api.permissions.deleteMany({
+	parent: 'notes/1rF1MivA5l0',
+	names: ['notes/1rF1MivA5l0/permissions/8bD1G'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `names` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

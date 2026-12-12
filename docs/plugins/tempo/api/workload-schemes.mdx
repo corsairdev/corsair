@@ -1,0 +1,520 @@
+---
+title: "Tempo Timesheets API: Workload Schemes"
+sidebarTitle: "Workload Schemes"
+description: "Tempo Timesheets API reference for Workload Schemes: 10 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignMembers
+
+`workloadSchemes.assignMembers`
+
+Adds a list of Users to the given Workload Scheme using the provided input.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.workloadSchemes.assignMembers({
+	id: '1',
+	accountIds: ['111aaaa2222bbbb3333cccc', '555dddd2222bbbb5656cccc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the workload scheme |
+| `accountIds` | `string[]` | Yes | The list of account ids in the workload scheme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`workloadSchemes.create`
+
+Creates a new Workload Scheme using the provided input and returns the newly created Workload Scheme.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.workloadSchemes.create({ name: 'Part-time Workload Scheme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `object[]` | No | The list of days and their required hours in the workload scheme. This list must be unique and contains all weekdays [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] |
+| `description` | `string` | No | The description of the workload scheme |
+| `name` | `string` | Yes | The name of the workload scheme |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  day: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+  requiredSeconds: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  days?: {
+    day?: string | null,
+    requiredSeconds?: number | null
+  }[] | null,
+  defaultScheme?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  memberCount?: number | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workloadSchemes.delete`
+
+Deletes a Workload Scheme for the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.workloadSchemes.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the workload scheme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`workloadSchemes.get`
+
+Retrieves an existing Workload Scheme for the given User.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.workloadSchemes.get({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | A unique identifier of the user in Jira |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  days?: {
+    day?: string | null,
+    requiredSeconds?: number | null
+  }[] | null,
+  defaultScheme?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  memberCount?: number | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workloadSchemes.list`
+
+Retrieves a list of all Workload Schemes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.workloadSchemes.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    days?: {
+      day?: string | null,
+      requiredSeconds?: number | null
+    }[] | null,
+    defaultScheme?: boolean | null,
+    description?: string | null,
+    id?: number | null,
+    memberCount?: number | null,
+    name?: string | null,
+    self?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`workloadSchemes.listMembers`
+
+Retrieves a list of all the Members for the given Workload Scheme. To retrieve members for multiple schemes in a single request, use POST /workload-schemes/members/search instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.workloadSchemes.listMembers({ id: '1', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `id` | `string` | Yes | ID of the workload scheme |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    accountId?: string | null,
+    self?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchMembers
+
+`workloadSchemes.searchMembers`
+
+Retrieves members for multiple Workload Schemes in a single request. This is more efficient than making individual calls for each scheme.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.workloadSchemes.searchMembers({
+	schemeIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results on each page. |
+| `offset` | `number` | No | Number of skipped results. |
+| `schemeIds` | `number[]` | Yes | List of Workload Scheme IDs to search for members |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    offset?: number | null
+  } | null,
+  results?: {
+    member?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    schemeId?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDefault
+
+`workloadSchemes.setDefault`
+
+Sets the given Workload Scheme as default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.workloadSchemes.setDefault({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the workload scheme |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  days?: {
+    day?: string | null,
+    requiredSeconds?: number | null
+  }[] | null,
+  defaultScheme?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  memberCount?: number | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workloadSchemes.update`
+
+Updates an existing Workload Scheme for the given id using the provided input and returns the updated Workload Scheme.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.workloadSchemes.update({ id: '1', name: 'Part-time Workload Scheme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the workload scheme |
+| `days` | `object[]` | No | The list of days and their required hours in the workload scheme. This list must be unique and contains all weekdays [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] |
+| `description` | `string` | No | The description of the workload scheme |
+| `name` | `string` | Yes | The name of the workload scheme |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  day: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+  requiredSeconds: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  days?: {
+    day?: string | null,
+    requiredSeconds?: number | null
+  }[] | null,
+  defaultScheme?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  memberCount?: number | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## workloadSchemeById
+
+`workloadSchemes.workloadSchemeById`
+
+Retrieves an existing Workload Scheme for the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.workloadSchemes.workloadSchemeById({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the workload scheme |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  days?: {
+    day?: string | null,
+    requiredSeconds?: number | null
+  }[] | null,
+  defaultScheme?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  memberCount?: number | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
