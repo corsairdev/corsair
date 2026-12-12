@@ -3,13 +3,25 @@ import { makeTypeformRequest } from '../client';
 import type { TypeformEndpoints } from '../index';
 import type { TypeformEndpointOutputs } from './types';
 
+/**
+ * Build the webhook path with each dynamic segment encoded.
+ *
+ * The request layer only encodes `{placeholder}` path params, so values already
+ * interpolated into the URL keep any `/`, `#`, `?` or `%` they contain. Typeform
+ * accepts arbitrary webhook tags, so build the path here instead.
+ */
+const webhookPath = (formId: string, tag?: string): string => {
+	const path = `/forms/${encodeURIComponent(formId)}/webhooks`;
+	return tag === undefined ? path : `${path}/${encodeURIComponent(tag)}`;
+};
+
 export const list: TypeformEndpoints['webhooksConfigList'] = async (
 	ctx,
 	input,
 ) => {
 	const response = await makeTypeformRequest<
 		TypeformEndpointOutputs['webhooksConfigList']
-	>(`/forms/${input.form_id}/webhooks`, ctx.key);
+	>(webhookPath(input.form_id), ctx.key);
 
 	if (response.webhooks && ctx.db.webhookConfigs) {
 		for (const webhook of response.webhooks) {
@@ -41,7 +53,7 @@ export const get: TypeformEndpoints['webhooksConfigGet'] = async (
 ) => {
 	const response = await makeTypeformRequest<
 		TypeformEndpointOutputs['webhooksConfigGet']
-	>(`/forms/${input.form_id}/webhooks/${input.tag}`, ctx.key);
+	>(webhookPath(input.form_id, input.tag), ctx.key);
 
 	const id = response.id;
 	if (id && ctx.db.webhookConfigs) {
@@ -68,7 +80,7 @@ export const createOrUpdate: TypeformEndpoints['webhooksConfigCreateOrUpdate'] =
 		const { form_id, tag, ...body } = input;
 		const response = await makeTypeformRequest<
 			TypeformEndpointOutputs['webhooksConfigCreateOrUpdate']
-		>(`/forms/${form_id}/webhooks/${tag}`, ctx.key, {
+		>(webhookPath(form_id, tag), ctx.key, {
 			method: 'PUT',
 			body: body,
 		});
@@ -95,34 +107,47 @@ export const createOrUpdate: TypeformEndpoints['webhooksConfigCreateOrUpdate'] =
 
 export const deleteWebhookConfig: TypeformEndpoints['webhooksConfigDelete'] =
 	async (ctx, input) => {
-		// Look up DB entity ID before deletion so we can remove it from the local store
-		let webhookEntityId: string | undefined;
+		// A form can hold several local rows for the same tag: a webhook deleted
+		// while the pre-#1845 key bug was live left its row behind, and one
+		// deleted from the Typeform dashboard then recreated under the same tag
+		// is stored under a new webhook id. `search` returns rows in no
+		// guaranteed order, so collect every match and remove them all once the
+		// remote delete succeeds.
+		const webhookEntityIds = new Set<string>();
 		if (ctx.db.webhookConfigs) {
 			try {
 				const existing = await ctx.db.webhookConfigs.search({
 					data: { tag: input.tag, form_id: input.form_id },
 				});
-				// `search` returns `CorsairEntity` rows, where `id` is the internal
-				// row UUID and `entity_id` is the key the upserts stored. The
-				// delete below matches on `entity_id`, so reading `id` here made
-				// the delete a silent no-op against a value it can never match.
-				webhookEntityId = existing[0]?.entity_id;
-			} catch {
-				// ignore — best-effort pre-fetch
+				for (const row of existing) {
+					if (row.entity_id) {
+						webhookEntityIds.add(row.entity_id);
+					}
+				}
+			} catch (error) {
+				console.warn('Failed to look up webhook config in database:', error);
 			}
 		}
 
 		const response = await makeTypeformRequest<
 			TypeformEndpointOutputs['webhooksConfigDelete']
-		>(`/forms/${input.form_id}/webhooks/${input.tag}`, ctx.key, {
+		>(webhookPath(input.form_id, input.tag), ctx.key, {
 			method: 'DELETE',
 		});
 
-		if (webhookEntityId && ctx.db.webhookConfigs) {
-			try {
-				await ctx.db.webhookConfigs.deleteByEntityId(webhookEntityId);
-			} catch (error) {
-				console.warn('Failed to delete webhook config from database:', error);
+		if (ctx.db.webhookConfigs) {
+			for (const entityId of webhookEntityIds) {
+				try {
+					const deleted =
+						await ctx.db.webhookConfigs.deleteByEntityId(entityId);
+					if (!deleted) {
+						console.warn(
+							`Typeform webhook config ${entityId} was not found in the local store; nothing to delete.`,
+						);
+					}
+				} catch (error) {
+					console.warn('Failed to delete webhook config from database:', error);
+				}
 			}
 		}
 

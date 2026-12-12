@@ -1,22 +1,25 @@
 /**
- * `webhooksConfigDelete` must remove the local `webhookConfigs` row.
+ * `webhooksConfig` endpoint tests.
  *
- * The delete pre-fetched the row with `search()` and then passed the result's
- * `id` to `deleteByEntityId()`. `search()` returns `CorsairEntity` rows, where
- * `id` is the internal row UUID and `entity_id` is the entity key that the
- * upserts stored (`list`/`get`/`createOrUpdate` all key by the webhook's own
- * id). `deleteByEntityId` matches on `entity_id`, so the UUID matched nothing
- * and the delete was a silent no-op: deleted webhooks stayed in the local store
- * forever. Passing `entity_id` is the field the store is keyed by, and matches
- * what `packages/zoom/endpoints/recordings.ts` does for the same pattern.
+ * The delete handler must remove every local `webhookConfigs` row that matches
+ * the tag and form, not just the first one. Rows are keyed by `entity_id` (the
+ * webhook's own id), while `search()` returns rows in no guaranteed order, so a
+ * stale duplicate can sort ahead of the live row. The handler must also encode
+ * the tag in the request path: the shared request layer only encodes
+ * `{placeholder}` params, and Typeform does not restrict tag characters.
  *
  * Network access is mocked, so this runs in CI.
  */
 import { logEventFromContext } from 'corsair/core';
-import { deleteWebhookConfig } from './endpoints/webhooks-config';
+import {
+	createOrUpdate,
+	deleteWebhookConfig,
+	get,
+	list,
+} from './endpoints/webhooks-config';
 
 /**
- * Bare mock (no `requireActual`): the test only needs `logEventFromContext`,
+ * Bare mock (no `requireActual`): the tests only need `logEventFromContext`,
  * and stubbing the module outright keeps the suite independent of how much of
  * `corsair/core` loads at test time.
  */
@@ -30,40 +33,51 @@ const mockLogEvent = logEventFromContext as jest.MockedFunction<
 
 type Ctx = Parameters<typeof deleteWebhookConfig>[0];
 
-/**
- * A store whose `search` returns a real `CorsairEntity` row: the internal UUID
- * and the entity key are different values, which is what the bug turned on.
- */
-function makeCtx() {
-	const ROW_UUID = '8f3d1c2a-0000-4000-8000-000000000001';
-	const ENTITY_ID = 'wh_abc123';
+type StoredWebhookRow = {
+	id: string;
+	entity_id: string;
+	entity_type: string;
+	account_id: string;
+	version: string;
+	created_at: Date;
+	updated_at: Date;
+	data: { id: string; tag: string; form_id: string };
+};
 
+const makeRow = (
+	entityId = 'wh_abc123',
+	rowId = '8f3d1c2a-0000-4000-8000-000000000001',
+): StoredWebhookRow => ({
+	id: rowId,
+	entity_id: entityId,
+	entity_type: 'webhookConfigs',
+	account_id: 'acct_1',
+	version: '1',
+	created_at: new Date(0),
+	updated_at: new Date(0),
+	data: { id: entityId, tag: 'orders', form_id: 'frm1' },
+});
+
+/**
+ * A store whose `search` returns real `CorsairEntity` rows: the internal UUID
+ * and the entity key are different values, which is what the delete bug turned
+ * on.
+ */
+function makeCtx(rows: StoredWebhookRow[] = [makeRow()]) {
 	const webhookConfigs = {
-		search: jest.fn(async () => [
-			{
-				id: ROW_UUID,
-				entity_id: ENTITY_ID,
-				entity_type: 'webhookConfigs',
-				account_id: 'acct_1',
-				version: '1',
-				created_at: new Date(0),
-				updated_at: new Date(0),
-				data: { id: ENTITY_ID, tag: 'orders', form_id: 'frm1' },
-			},
-		]),
+		search: jest.fn(async () => rows),
 		deleteByEntityId: jest.fn(async () => true),
 	};
 
-	// Partial ctx is intentional: deleteWebhookConfig only touches key,
-	// options.accountId and db.webhookConfigs, so a full CorsairContext is
-	// unnecessary for the unit test.
+	// Partial ctx is intentional: these handlers only touch key, options and
+	// db.webhookConfigs, so a full CorsairContext is unnecessary here.
 	const ctx = {
 		key: 'test-typeform-token',
 		options: { accountId: 'acct_1' },
 		db: { webhookConfigs },
 	} as unknown as Ctx;
 
-	return { ctx, webhookConfigs, ROW_UUID, ENTITY_ID };
+	return { ctx, webhookConfigs };
 }
 
 let lastUrl = '';
@@ -90,18 +104,24 @@ beforeEach(() => {
 	}) as unknown as typeof global.fetch;
 });
 
+afterEach(() => {
+	jest.restoreAllMocks();
+});
+
 it('deletes the local row by the entity key, not the internal UUID', async () => {
-	const { ctx, webhookConfigs, ROW_UUID, ENTITY_ID } = makeCtx();
+	const { ctx, webhookConfigs } = makeCtx();
 
 	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' });
 
 	expect(lastMethod).toBe('DELETE');
 	expect(lastUrl).toContain('/forms/frm1/webhooks/orders');
 	expect(webhookConfigs.deleteByEntityId).toHaveBeenCalledTimes(1);
-	expect(webhookConfigs.deleteByEntityId).toHaveBeenCalledWith(ENTITY_ID);
+	expect(webhookConfigs.deleteByEntityId).toHaveBeenCalledWith('wh_abc123');
 	// The UUID is the value the store cannot match on; keep it out of the call
 	// so a regression that reintroduces `existing[0]?.id` fails here.
-	expect(webhookConfigs.deleteByEntityId).not.toHaveBeenCalledWith(ROW_UUID);
+	expect(webhookConfigs.deleteByEntityId).not.toHaveBeenCalledWith(
+		'8f3d1c2a-0000-4000-8000-000000000001',
+	);
 });
 
 it('still deletes when the pre-fetch finds the row by tag and form', async () => {
@@ -118,4 +138,123 @@ it('still deletes when the pre-fetch finds the row by tag and form', async () =>
 		{ form_id: 'frm1', tag: 'orders' },
 		'completed',
 	);
+});
+
+it('deletes every matching local row, not just the first', async () => {
+	const staleRow = makeRow('wh_stale', 'uuid-stale');
+	const liveRow = makeRow('wh_live', 'uuid-live');
+	const { ctx, webhookConfigs } = makeCtx([staleRow, liveRow]);
+
+	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' });
+
+	expect(webhookConfigs.deleteByEntityId).toHaveBeenCalledTimes(2);
+	expect(webhookConfigs.deleteByEntityId).toHaveBeenNthCalledWith(
+		1,
+		'wh_stale',
+	);
+	expect(webhookConfigs.deleteByEntityId).toHaveBeenNthCalledWith(2, 'wh_live');
+});
+
+it('warns when a matching local row is already gone', async () => {
+	const { ctx, webhookConfigs } = makeCtx();
+	webhookConfigs.deleteByEntityId.mockResolvedValueOnce(false);
+	const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' });
+
+	expect(warn).toHaveBeenCalledWith(
+		expect.stringContaining('wh_abc123 was not found'),
+	);
+});
+
+it('keeps every local row when the remote delete fails', async () => {
+	const { ctx, webhookConfigs } = makeCtx([
+		makeRow('wh_stale'),
+		makeRow('wh_live'),
+	]);
+	global.fetch = (async () => ({
+		ok: false,
+		status: 403,
+		statusText: 'Forbidden',
+		url: 'https://api.typeform.com/forms/frm1/webhooks/orders',
+		headers: new Headers({ 'Content-Type': 'application/json' }),
+		json: async () => ({
+			code: 'AUTHENTICATION_FAILED',
+			description: 'Authentication failed',
+		}),
+		text: async () => '{}',
+	})) as unknown as typeof global.fetch;
+
+	await expect(
+		deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' }),
+	).rejects.toThrow('Forbidden');
+
+	// The local rows mirror the remote webhook, so they may only be removed
+	// after Typeform confirms the DELETE. A failed call must leave them intact.
+	expect(webhookConfigs.deleteByEntityId).not.toHaveBeenCalled();
+	expect(mockLogEvent).not.toHaveBeenCalledWith(
+		ctx,
+		'typeform.webhooksConfig.delete',
+		expect.anything(),
+		'completed',
+	);
+});
+
+it('warns when the local lookup fails but still deletes remotely', async () => {
+	const { ctx, webhookConfigs } = makeCtx();
+	const lookupError = new Error('db unavailable');
+	webhookConfigs.search.mockRejectedValueOnce(lookupError);
+	const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' });
+
+	expect(lastMethod).toBe('DELETE');
+	expect(webhookConfigs.deleteByEntityId).not.toHaveBeenCalled();
+	expect(warn).toHaveBeenCalledWith(
+		'Failed to look up webhook config in database:',
+		lookupError,
+	);
+});
+
+it('encodes the form id in the list path', async () => {
+	const { ctx } = makeCtx();
+
+	await list(ctx, { form_id: 'frm/1' });
+
+	expect(lastMethod).toBe('GET');
+	expect(lastUrl).toContain('/forms/frm%2F1/webhooks');
+});
+
+it('encodes the tag in the get path', async () => {
+	const { ctx } = makeCtx();
+
+	await get(ctx, { form_id: 'frm1', tag: 'orders/eu #1' });
+
+	expect(lastMethod).toBe('GET');
+	expect(lastUrl).toContain('/forms/frm1/webhooks/orders%2Feu%20%231');
+});
+
+it('encodes the tag in the createOrUpdate path', async () => {
+	const { ctx } = makeCtx();
+
+	await createOrUpdate(ctx, {
+		form_id: 'frm1',
+		tag: 'orders/eu #1',
+		url: 'https://example.com/hook',
+	});
+
+	expect(lastMethod).toBe('PUT');
+	expect(lastUrl).toContain('/forms/frm1/webhooks/orders%2Feu%20%231');
+});
+
+it('encodes the delete path while searching by the raw tag', async () => {
+	const { ctx, webhookConfigs } = makeCtx();
+
+	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders/eu #1' });
+
+	expect(lastMethod).toBe('DELETE');
+	expect(lastUrl).toContain('/forms/frm1/webhooks/orders%2Feu%20%231');
+	expect(webhookConfigs.search).toHaveBeenCalledWith({
+		data: { tag: 'orders/eu #1', form_id: 'frm1' },
+	});
 });
