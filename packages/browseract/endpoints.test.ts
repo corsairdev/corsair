@@ -158,4 +158,40 @@ describe('BrowserAct HTTP API', () => {
 			status: 204,
 		});
 	});
+
+	it('returns public file links and download metadata without bearer URLs', async () => {
+		const publicLink = 'https://files.example.test/public.csv?format=csv';
+		const download = {
+			guid: 'file-1',
+			fileName: 'report.csv',
+			status: 'uploaded',
+		};
+		const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				id: 'task-1',
+				status: 'finished',
+				output: {
+					files: [
+						publicLink,
+						'https://files.example.test/private.csv?X-Amz-Signature=mock-signature',
+						'https://files.example.test/hidden.csv?%74oken=mock-token',
+						'https://account:mock-password@files.example.test/private.csv',
+					],
+				},
+				downloadFiles: [
+					{
+						...download,
+						downloadUrl: 'https://files.example.test/private.csv',
+					},
+				],
+			}),
+		);
+		await expect(invoke('tasks.get', { task_id: 'task-1' })).resolves.toEqual({
+			id: 'task-1',
+			status: 'finished',
+			output: { files: [publicLink] },
+			downloadFiles: [download],
+		});
+		expect(fetcher).toHaveBeenCalledTimes(1);
+	});
 });

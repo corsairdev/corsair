@@ -7,11 +7,13 @@ const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
 const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
-	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|secret[-_]?key|access[-_]?key|private[-_]?key|token|pin|live_url(?:_info)?|email(?:[-_]?address)?)$/i;
+	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|secret[-_]?key|access[-_]?key|private[-_]?key|token|pin|live_url(?:_info)?|downloadUrl|email(?:[-_]?address)?)$/i;
 const PRIVATE_TEXT =
 	/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![\w-])(?:\+?\d[ .()-]?){9,15}\d(?![\w-])/g;
 const SIGNED_PARAM =
 	/([?&](?:token|key|api_key|access_key|signature|x-amz-[\w-]+)=)[^&#\s"'<>]+/gi;
+const SIGNED_LINK_KEY =
+	/^(?:access[-_]?token|token|key|api[-_]?key|access[-_]?key|sig(?:nature)?|x-(?:amz|goog)-[\w-]+|key-pair-id)$/i;
 const SUPPORT =
 	/(?<![\w.@-])(?:support@browseract\.com|(?:[\w-]+\.)*browseract\.com)(?![\w.-])/gi;
 const CONTROL_VALUES = new Set(['order', 'ordering']);
@@ -117,6 +119,20 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 	return safe.replace(SIGNED_PARAM, `$1${REDACTED}`);
 }
 
+function isPublicFileLink(value: string) {
+	const url = URL.parse(value);
+	return Boolean(
+		url &&
+			(url.protocol === 'https:' || url.protocol === 'http:') &&
+			!url.username &&
+			!url.password &&
+			!value.includes(REDACTED) &&
+			!Array.from(url.searchParams.keys()).some((name) =>
+				SIGNED_LINK_KEY.test(name),
+			),
+	);
+}
+
 export function scrubOutput(
 	value: unknown,
 	keys: readonly string[],
@@ -151,10 +167,19 @@ export function scrubOutput(
 					!SECRET_FIELD.test(name) &&
 					!(name === 'input_parameters' && typeof entry === 'string'),
 			)
-			.map(([name, entry]) => [
-				name,
-				scrubOutput(entry, keys, unverified, depth + 1),
-			]),
+			.map(([name, entry]) => {
+				const safe = scrubOutput(entry, keys, unverified, depth + 1);
+				if (name === 'files' && Array.isArray(safe)) {
+					// Signed file links are bearer credentials. Omit them instead of returning broken URLs.
+					return [
+						name,
+						safe.filter(
+							(link) => typeof link !== 'string' || isPublicFileLink(link),
+						),
+					];
+				}
+				return [name, safe];
+			}),
 	);
 }
 
