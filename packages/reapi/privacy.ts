@@ -27,7 +27,7 @@ export function asRecord(value: unknown): Record<string, unknown> {
 		: {};
 }
 
-/** Keep vendor continuation fields only in the documented direct outputs. */
+/** Preserve documented continuation fields and tool arguments in model responses. */
 export function maskOutput(
 	value: unknown,
 	operation: string,
@@ -39,6 +39,16 @@ export function maskOutput(
 	if (value === null || typeof value !== 'object') return value;
 	const item = asRecord(value);
 	const location = path.join('.');
+	const claudeBlock =
+		(operation === 'messages.create' && location === 'content.[]') ||
+		(operation === 'chat.complete' &&
+			location === 'choices.[].message.content.[]');
+	const chatFunction =
+		operation === 'chat.complete' &&
+		location === 'choices.[].message.tool_calls.[].function';
+	const geminiFunction =
+		operation === 'gemini.generateContent' &&
+		location === 'candidates.[].content.parts.[].functionCall';
 	return Object.fromEntries(
 		Object.entries(item)
 			.filter(([key]) => {
@@ -48,21 +58,20 @@ export function maskOutput(
 					location === 'candidates.[]'
 				)
 					return true;
-				if (key === 'signature' && item.type === 'thinking') {
-					if (operation === 'messages.create' && location === 'content.[]')
-						return true;
-					if (
-						operation === 'chat.complete' &&
-						location === 'choices.[].message.content.[]'
-					)
-						return true;
-				}
+				if (claudeBlock && key === 'signature' && item.type === 'thinking')
+					return true;
 				return !isCredentialField(key);
 			})
-			.map(([key, child]) => [
-				key,
-				maskOutput(child, operation, [...path, key]),
-			]),
+			.map(([key, child]) => {
+				const toolArguments =
+					(claudeBlock && item.type === 'tool_use' && key === 'input') ||
+					(chatFunction && key === 'arguments') ||
+					(geminiFunction && key === 'args');
+				return [
+					key,
+					toolArguments ? child : maskOutput(child, operation, [...path, key]),
+				];
+			}),
 	);
 }
 

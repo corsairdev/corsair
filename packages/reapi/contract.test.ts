@@ -268,7 +268,7 @@ it('preserves a documented continuation field without exposing a credential', as
 	});
 });
 
-it('keeps replayable thinking blocks and distinguishes acceptance from a pollable task', async () => {
+it('retains model tool and thinking blocks alongside separate task receipts', async () => {
 	const response = {
 		id: 'mock-msg',
 		content: [
@@ -276,6 +276,12 @@ it('keeps replayable thinking blocks and distinguishes acceptance from a pollabl
 				type: 'thinking',
 				thinking: 'Reasoning',
 				signature: 'mock-thinking-signature',
+			},
+			{
+				type: 'tool_use',
+				id: 'mock-tool-use',
+				name: 'test_password_strength',
+				input: { password: 'synthetic-tool-argument' },
 			},
 		],
 		signature: 'mock-credential',
