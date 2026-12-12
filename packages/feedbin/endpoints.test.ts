@@ -8,7 +8,21 @@ const email = 'reader@example.com';
 const token = Buffer.from(`${email}:${key}`).toString('base64');
 const origin = 'https://api.feedbin.com';
 const plugin = feedbin({ key, email });
-const api = createCorsair({ plugins: [plugin] }).feedbin.api;
+const { db, cleanup } = createTestDatabase();
+const { feedbin: account } = createCorsair({
+	plugins: [feedbin()],
+	database: db,
+	kek: Buffer.alloc(32, 7).toString('base64'),
+});
+const api = account.api;
+beforeAll(async () => {
+	await createIntegrationAndAccount(db, 'feedbin');
+	await account.keys.issue_new_dek();
+	await account.keys.set_api_email(email);
+	await account.keys.set_api_key(key);
+});
+afterAll(cleanup);
+
 type Fixture = {
 	id: string;
 	args: Record<string, unknown>;
@@ -157,6 +171,7 @@ describe('Feedbin API v2', () => {
 			// Only the two getters used by the key builder are needed in this fixture.
 			const ctx = {
 				tenantId: 'default',
+				hasExplicitAccount: false,
 				keys: {
 					get_api_email: async () => savedEmail,
 					get_api_key: async () => savedPassword,
@@ -167,65 +182,71 @@ describe('Feedbin API v2', () => {
 			);
 		},
 	);
-	it('uses the configured pair only for an unscoped database client on a selection-aware SDK', async () => {
-		const db = createTestDatabase();
-		try {
-			await createIntegrationAndAccount(db.db, 'feedbin');
-			const provider = feedbin({ email, key });
-			const build = jest.spyOn(provider, 'keyBuilder');
-			const client = createCorsair({
-				plugins: [provider],
-				database: db.db,
-				multiTenancy: true,
-				multiAccount: true,
-				kek: Buffer.alloc(32, 7).toString('base64'),
-			});
-			const wire = jest
-				.spyOn(globalThis, 'fetch')
-				.mockResolvedValue(new Response(null));
-			const selected = client.withTenant('default', {
-				accounts: { feedbin: 'feedbin-account' },
-				connectLinks: false,
-			}).feedbin;
-			await selected.keys.issue_new_dek();
-			await expect(selected.api.account.verify({})).rejects.toBeInstanceOf(
-				AuthMissingError,
-			);
-			expect(wire).not.toHaveBeenCalled();
-
-			// Detect support on the selected call, without injecting a flag into either client.
-			const selectedCtx = build.mock.calls[0]?.[0];
-			if (!selectedCtx) throw new Error('Expected a bound key builder call');
-			const unscoped = client.withTenant('default', {
-				connectLinks: false,
-			}).feedbin;
-			if (!Object.hasOwn(selectedCtx, 'hasExplicitAccount')) {
-				// Legacy SDKs cannot safely distinguish the two empty accounts.
-				await expect(unscoped.api.account.verify({})).rejects.toBeInstanceOf(
+	it.each([true, false])(
+		'requires confirmed default scope for configured credentials (database: %s)',
+		async (useDatabase) => {
+			const db = useDatabase ? createTestDatabase() : undefined;
+			try {
+				if (db) await createIntegrationAndAccount(db.db, 'feedbin');
+				const provider = feedbin({ email, key });
+				const build = jest.spyOn(provider, 'keyBuilder');
+				const client = createCorsair({
+					plugins: [provider],
+					multiTenancy: true,
+					multiAccount: true,
+					...(db
+						? { database: db.db, kek: Buffer.alloc(32, 7).toString('base64') }
+						: {}),
+				});
+				const wire = jest
+					.spyOn(globalThis, 'fetch')
+					.mockResolvedValue(new Response(null));
+				const selected = client.withTenant('default', {
+					accounts: { feedbin: 'feedbin-account' },
+					connectLinks: false,
+				}).feedbin;
+				if (db) await selected.keys.issue_new_dek();
+				await expect(selected.api.account.verify({})).rejects.toBeInstanceOf(
 					AuthMissingError,
 				);
 				expect(wire).not.toHaveBeenCalled();
-				return;
+
+				// Detect support on the selected call, without injecting a flag into either client.
+				const selectedCtx = build.mock.calls[0]?.[0];
+				if (!selectedCtx) throw new Error('Expected a bound key builder call');
+				const unscoped = db
+					? client.withTenant('default', {
+							connectLinks: false,
+						}).feedbin
+					: createCorsair({ plugins: [provider] }).feedbin;
+				if (!Object.hasOwn(selectedCtx, 'hasExplicitAccount')) {
+					// Legacy SDKs cannot safely distinguish the two empty accounts.
+					await expect(unscoped.api.account.verify({})).rejects.toBeInstanceOf(
+						AuthMissingError,
+					);
+					expect(wire).not.toHaveBeenCalled();
+					return;
+				}
+				expect(selectedCtx).toMatchObject({ hasExplicitAccount: true });
+				await expect(unscoped.api.account.verify({})).resolves.toMatchObject({
+					ok: true,
+				});
+				expect(build.mock.calls[1]?.[0]).toMatchObject({
+					hasExplicitAccount: false,
+				});
+				expect(wire).toHaveBeenCalledTimes(1);
+				expect(
+					new Headers(wire.mock.calls[0]?.[1]?.headers).get('Authorization'),
+				).toBe('Basic ' + token);
+				await expect(selected.api.account.verify({})).rejects.toBeInstanceOf(
+					AuthMissingError,
+				);
+				expect(wire).toHaveBeenCalledTimes(1);
+			} finally {
+				db?.cleanup();
 			}
-			expect(selectedCtx).toMatchObject({ hasExplicitAccount: true });
-			await expect(unscoped.api.account.verify({})).resolves.toMatchObject({
-				ok: true,
-			});
-			expect(build.mock.calls[1]?.[0]).toMatchObject({
-				hasExplicitAccount: false,
-			});
-			expect(wire).toHaveBeenCalledTimes(1);
-			expect(
-				new Headers(wire.mock.calls[0]?.[1]?.headers).get('Authorization'),
-			).toBe('Basic ' + token);
-			await expect(selected.api.account.verify({})).rejects.toBeInstanceOf(
-				AuthMissingError,
-			);
-			expect(wire).toHaveBeenCalledTimes(1);
-		} finally {
-			db.cleanup();
-		}
-	});
+		},
+	);
 	it('prefers stored paired credentials and never shares default credentials with a named tenant', async () => {
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
