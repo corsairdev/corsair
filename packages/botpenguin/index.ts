@@ -135,16 +135,20 @@ export function botpenguin<const T extends BotpenguinPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: BotpenguinKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			const fallback =
-				(ctx.tenantId ?? 'default') === 'default' && !ctx.keys
-					? options
-					: undefined;
 			const [key, botToken, leadToken, whatsappKey] = await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 				tryGetStoredKey(() => ctx.keys?.get_bot_token?.()),
 				tryGetStoredKey(() => ctx.keys?.get_lead_token?.()),
 				tryGetStoredKey(() => ctx.keys?.get_whatsapp_api_key?.()),
 			]);
+			// Core builds ctx.keys whenever a database is configured, so the
+			// options must still apply when the default tenant has nothing
+			// stored. A partly stored account never borrows option keys.
+			const hasStored = [key, botToken, leadToken, whatsappKey].some(Boolean);
+			const fallback =
+				(ctx.tenantId ?? 'default') === 'default' && !hasStored
+					? options
+					: undefined;
 			return JSON.stringify({
 				key: key ?? fallback?.key,
 				botToken: botToken ?? fallback?.botToken,

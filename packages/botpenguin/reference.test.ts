@@ -260,6 +260,27 @@ it.each(['792101', '!+*?'])(
 	},
 );
 
+it('uses option credentials for the default tenant when a database is configured but nothing is stored', async () => {
+	const build = botpenguin(credentials).keyBuilder as (
+		ctx: unknown,
+		source: 'endpoint',
+	) => Promise<string>;
+	const emptyKeys = {
+		get_api_key: async () => undefined,
+		get_bot_token: async () => null,
+		get_lead_token: async () => undefined,
+		get_whatsapp_api_key: async () => undefined,
+	};
+	expect(
+		JSON.parse(
+			await build({ tenantId: 'default', keys: emptyKeys }, 'endpoint'),
+		),
+	).toEqual(credentials);
+	expect(
+		JSON.parse(await build({ tenantId: 'other', keys: emptyKeys }, 'endpoint')),
+	).toEqual({});
+});
+
 it('does not send a default option credential through a partially configured stored account', async () => {
 	const build = botpenguin(credentials).keyBuilder as (
 		ctx: unknown,
