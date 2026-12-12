@@ -1081,6 +1081,7 @@ export const BaseProviders = [
 	'square',
 	'squarespace',
 	'stackai',
+	'stackby',
 	'stackexchange',
 	'stannp',
 	'starton',
@@ -2374,6 +2375,7 @@ export const ProviderDisplayNames = {
 	square: 'Square',
 	squarespace: 'Squarespace',
 	stackai: 'StackAI',
+	stackby: 'Stackby',
 	stackexchange: 'Stack Exchange',
 	stannp: 'Stannp',
 	starton: 'Starton',
@@ -3674,6 +3676,7 @@ export type AllProviders =
 	| 'square'
 	| 'squarespace'
 	| 'stackai'
+	| 'stackby'
 	| 'stackexchange'
 	| 'stannp'
 	| 'starton'
