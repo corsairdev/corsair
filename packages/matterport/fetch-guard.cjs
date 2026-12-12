@@ -6,7 +6,8 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.MATTERPORT_API_KEY
+		process.env.MATTERPORT_API_KEY &&
+		process.env.MATTERPORT_API_SECRET
 	)
 		return;
 	globalThis.fetch = async () => {
