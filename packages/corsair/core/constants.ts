@@ -921,6 +921,7 @@ export const BaseProviders = [
 	'pumble',
 	'pushbullet',
 	'pushover',
+	'pushpaychms',
 	'pylon',
 	'qdrant',
 	'quaderno',
@@ -2214,6 +2215,7 @@ export const ProviderDisplayNames = {
 	pumble: 'Pumble',
 	pushbullet: 'Pushbullet',
 	pushover: 'Pushover',
+	pushpaychms: 'Pushpay ChMS',
 	pylon: 'Pylon',
 	qdrant: 'Qdrant',
 	quaderno: 'Quaderno',
@@ -3514,6 +3516,7 @@ export type AllProviders =
 	| 'pumble'
 	| 'pushbullet'
 	| 'pushover'
+	| 'pushpaychms'
 	| 'pylon'
 	| 'qdrant'
 	| 'quaderno'
