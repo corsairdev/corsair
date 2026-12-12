@@ -1,0 +1,2817 @@
+{
+  "id": "pendo",
+  "displayName": "Pendo",
+  "description": "Query Pendo product analytics and manage guides, segments, feedback and visitor metadata.",
+  "npmPackageName": "@corsair-dev/pendo",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 62,
+    "webhooks": 11,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "subscription_id",
+        "api_origin",
+        "track_event_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "pendo.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Gets an account object using an Account ID. Set base64Encoded for an already URL-safe base64 identifier prefixed with b64_.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64Encoded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send true when the path identifier is already encoded as b64_ followed by a URL-safe base64 value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, metadata?: { agent?: { boolean?: boolean | null, date?: number | null, language?: string | null, list?: string[] | null, number?: number | null, text?: string | null } | null, auto?: { firstvisit?: number | null, id?: string | null, idhash?: number | null, lastupdated?: number | null, lastvisit?: number | null } | null, auto_5739946637131776?: { firstvisit?: number | null, lastvisit?: number | null } | null, auto__323232?: { firstvisit?: number | null, lastupdated?: number | null, lastvisit?: number | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.aggregation.run",
+      "shortPath": "aggregation.run",
+      "description": "Run a Pendo aggregation query over documented data sources, including metadata, events, engagement and Listen. Pass the Pendo pipeline in request.pipeline. Pendo limits each query to five minutes and four GB of output; query smaller time windows to recover from limit errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ mimeType?: application/json }"
+          },
+          {
+            "key": "request",
+            "optional": false,
+            "type": "{ pipeline: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: {}[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.events.conversation",
+      "shortPath": "events.conversation",
+      "description": "The Conversations API allows you to capture AI agent interactions beyond traditional web applications, including mobile apps, browser extensions, and other non-web environments. This uses the same Track Event Shared Secret to send event data as outlined in the Track folder above. Note: YourPendo_trackEventSecret_Keyis different from your x-pendo-integration-key or your Pendo Subscription API Key (which is embedded in your install snippet). To find your Pendo_trackEventSecret_Key, navigate to your Subscription Settings and choose your app. Under the \"App Details,\" click on \"Show\" next to \"Track Event Shared Secret.\" The event records the supplied conversation content and metadata. Requires the connected app’s separate Track Event Shared Secret.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "prompt | agent_response | user_reaction"
+          },
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "props",
+            "optional": false,
+            "type": "{ agentId: string, conversationId: string, messageId: string, content: string, suggestedPrompt?: boolean, toolsUsed?: string[], agentModelUsed?: string[], modelUsed?: string, agentFilesUploaded?: { name: string, type: string }[], agentUserReactionComments?: string[], agentSubagentsUsed?: string[], agentInputTokenCount?: number, agentOutputTokenCount?: number }"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ ip?: string, userAgent?: string, url?: string, title?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.events.track",
+      "shortPath": "events.track",
+      "description": "The track endpoint allows you record any actions your users perform, along with any properties that describe the action. Each action is known as an event. Each event has a name and properties. Note: YourPendo_trackEventSecret_Keyis different from your x-pendo-integration-key or your Pendo Subscription API Key (which is embedded in your install snippet). To find your Pendo_trackEventSecret_Key, navigate to your Subscription Settings and choose your app. Under the \"App Details,\" click on \"Show\" next to \"Track Event Shared Secret.\" Requires the connected app’s separate Track Event Shared Secret.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "track"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ ip?: string, userAgent?: string, url?: string, title?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.exclusions.list",
+      "shortPath": "exclusions.list",
+      "description": "Returns all items on the exclude list. Note: If you have converted the Server Host/Domain list in the Pendo platform to an Include List, any server returned by this endpoint will have its events included in analytics and all others will not.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.exclusions.listByType",
+      "shortPath": "exclusions.listByType",
+      "description": "Return all excluded items of a specific type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "serverGlob | ip | accountId | accountIdGlob | visitorId | visitorIdGlob"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ hasMore?: boolean | null, results?: { id?: string | null, name?: string | null, type?: string | null }[] | null } | { id?: string | null, name?: string | null, type?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.features.list",
+      "shortPath": "features.list",
+      "description": "Details Method GET URI /api/v1/feature Optional Parameters for Multi-App Subscriptions ?expand=* to return all features from all applications within the subscription ?appId=xxxxx to return all features from a single application within the subscription. This ID can be found at the end of the URL when viewing app details in subscription settings Status Codes 200: Response is sent as body Supply id to return one or more of the specified resources, appId for one app, or expand=* for all apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]",
+            "description": "One or more resource IDs, sent as comma-separated values."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "*",
+            "description": "List resources across all applications in the subscription."
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "number",
+            "description": "List resources from a single application ID."
+          },
+          {
+            "key": "applicationApiKey",
+            "optional": true,
+            "type": "string",
+            "description": "Public Pendo application ID key used to select the app. If appId is also supplied, both must select the same app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, id?: string | null, appId?: number | null, name?: string | null, color?: string | null, group?: { id?: string | null, name?: string | null, description?: string | null, color?: string | null, length?: number | null, items?: any | null | null, type?: string | null } | null, isCoreEvent?: boolean | null, validThrough?: number | null, dirty?: boolean | null, dailyMergeFirst?: number | null, dailyRollupFirst?: number | null, pageId?: string | null, eventPropertyConfigurations?: ({ name?: string | null, rule?: string | null, isActive?: boolean | null, path?: string | null, selector?: string | null, type?: string | null, pattern?: string | null } | any)[] | null, elementPathRules?: string[] | null, elementSelectionType?: string | null, suggestedMatch?: string | null, appWide?: boolean | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.feedback.create",
+      "shortPath": "feedback.create",
+      "description": "This endpoint allows you to create new feedback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "importance",
+            "optional": false,
+            "type": "-1 | 1 | 2"
+          },
+          {
+            "key": "appIds",
+            "optional": false,
+            "type": "number[]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productAreas",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ name: string, category?: string, categoryName?: string }[]"
+          },
+          {
+            "key": "linksData",
+            "optional": true,
+            "type": "{ title?: string, linkUrl: string }[]"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdById",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, accountId?: string | null, visitorId?: string | null, title?: string | null, description?: string | null, appIds?: number[] | null, labels?: { id?: string | null, name?: string | null, category?: string | null }[] | null, importance?: number | null, status?: { id?: string | null, name?: string | null } | null, productAreas?: string[] | null, linksData?: { title?: string | null, linkUrl?: string | null }[] | null, createdById?: string | null, createdAt?: number | null, lastUpdatedById?: string | null, lastUpdatedAt?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.feedback.delete",
+      "shortPath": "feedback.delete",
+      "description": "This endpoint deletes up to 10 feedback items by their IDs. ID values can be pulled from the URL when viewing the feedback item in the UI or in bulk using the vocitems aggregation source documented below.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.feedback.getOptions",
+      "shortPath": "feedback.getOptions",
+      "description": "This endpoint returns a list of options required for submitting feedback.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ labels?: { id?: string | null, name?: string | null, category?: string | null }[] | null, apps?: { id?: number | null, name?: string | null }[] | null, productAreas?: { id?: string | null, name?: string | null }[] | null, importance?: { value?: number | null, name?: string | null }[] | null, ideaStatuses?: { id?: string | null, name?: string | null }[] | null, feedbackStatuses?: { id?: string | null, name?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.feedback.update",
+      "shortPath": "feedback.update",
+      "description": "This endpoint allows you to update an existing feedback request. Supplying labels, product areas, or links replaces that entire list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "importance",
+            "optional": true,
+            "type": "-1 | 1 | 2"
+          },
+          {
+            "key": "appIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productAreas",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ name: string, category?: string, categoryName?: string }[]"
+          },
+          {
+            "key": "linksData",
+            "optional": true,
+            "type": "{ title?: string, linkUrl: string }[]"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdById",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, accountId?: string | null, visitorId?: string | null, title?: string | null, description?: string | null, appIds?: number[] | null, labels?: { id?: string | null, name?: string | null, category?: string | null }[] | null, importance?: number | null, status?: { id?: string | null, name?: string | null } | null, productAreas?: string[] | null, linksData?: { title?: string | null, linkUrl?: string | null }[] | null, createdById?: string | null, createdAt?: number | null, lastUpdatedById?: string | null, lastUpdatedAt?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.guides.downloadExperimentResults",
+      "shortPath": "guides.downloadExperimentResults",
+      "description": "Export all experiment results for a single guide. The response will be returned as a .csv.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guides.getHistory",
+      "shortPath": "guides.getHistory",
+      "description": "Returns a JSON list of all versions of a guide, from current to oldest. Changes to guides through the Pendo user interface often result in multiple individual updates, each of which will be independently reflected in the history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, appId?: number | null, appIds?: number[] | null, id?: string | null, name?: string | null, description?: string | null, state?: string | null, emailState?: string | null, launchMethod?: string | null, isMultiStep?: boolean | null, isTraining?: boolean | null, steps?: { id?: string | null, guideId?: string | null, templateId?: string | null, type?: string | null, elementPathRule?: string | null, triggerElementPathRule?: string | null, confirmationElementPathRule?: string | null, contentType?: string | null, buildingBlocksUrl?: string | null, domUrl?: string | null, domJsonpUrl?: string | null, rank?: number | null, advanceMethod?: string | null, attributes?: {} | null, lastUpdatedAt?: number | null, resetAt?: number | null, launchUrl?: string | null }[] | null, attributes?: { dates?: { es?: string | null, nl?: string | null } | null, device?: { type?: string | null } | null, priority?: number | null, sharedServiceVersion?: string | null, type?: string | null } | null, audience?: { source?: {} | null, eval?: {} | null, unwind?: {} | null, segment?: {} | null, select?: {} | null, identified?: string | null }[] | null, audienceUiHint?: { filters?: ({} | any)[] | null } | null, authoredLanguage?: string | null, recurrence?: number | null, recurrenceEligibilityWindow?: number | null, resetAt?: number | null, publishedAt?: number | null, publishedEver?: boolean | null, currentFirstEligibleToBeSeenAt?: number | null, expiresAfter?: number | null, isTopLevel?: boolean | null, isModule?: boolean | null, editorType?: string | null, dependentMetadata?: any[] | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.guides.getOrder",
+      "shortPath": "guides.getOrder",
+      "description": "Returns the list of guides as set on the Ordering tab of the Guides overview page in the platform.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "applicationApiKey",
+            "optional": true,
+            "type": "string",
+            "description": "Public Pendo application ID key used to select the app. If appId is also supplied, both must select the same app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, appId?: number | null, guideIds?: string[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.guides.list",
+      "shortPath": "guides.list",
+      "description": "Returns a JSON list of all guides for a subscription. For multi-app subscriptions, specify the application in the query parameters. Supply id to return one or more of the specified resources, appId for one app, or expand=* for all apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]",
+            "description": "One or more resource IDs, sent as comma-separated values."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "*",
+            "description": "List resources across all applications in the subscription."
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "number",
+            "description": "List resources from a single application ID."
+          },
+          {
+            "key": "summarizeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the guide summary fields."
+          },
+          {
+            "key": "applicationApiKey",
+            "optional": true,
+            "type": "string",
+            "description": "Public Pendo application ID key used to select the app. If appId is also supplied, both must select the same app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, appId?: number | null, appIds?: number[] | null, id?: string | null, name?: string | null, description?: string | null, state?: string | null, emailState?: string | null, launchMethod?: string | null, isMultiStep?: boolean | null, isTraining?: boolean | null, steps?: { id?: string | null, guideId?: string | null, templateId?: string | null, type?: string | null, elementPathRule?: string | null, triggerElementPathRule?: string | null, confirmationElementPathRule?: string | null, contentType?: string | null, buildingBlocksUrl?: string | null, domUrl?: string | null, domJsonpUrl?: string | null, rank?: number | null, advanceMethod?: string | null, attributes?: {} | null, lastUpdatedAt?: number | null, resetAt?: number | null, launchUrl?: string | null, pageId?: string | null, regexUrlRule?: string | null, pollIds?: any[] | null }[] | null, attributes?: { dates?: { es?: string | null, nl?: string | null } | null, device?: { type?: string | null } | null, priority?: number | null, sharedServiceVersion?: string | null, type?: string | null, activation?: { event?: any[] | null, inheritStepOne?: boolean | null, selector?: string | null } | null, capping?: { maxImpressions?: number | null, maxSessionImpressions?: number | null } | null, dom?: { isOnlyShowOnce?: boolean | null, showGuideOnlyOnElementClick?: boolean | null } | null, elementSelectionType?: string | null } | null, audience?: { source?: {} | null, eval?: {} | null, unwind?: {} | null, segment?: {} | null, select?: {} | null, identified?: string | null, filter?: string | null }[] | null, audienceUiHint?: { filters?: {}[] | null } | null, authoredLanguage?: string | null, recurrence?: number | null, recurrenceEligibilityWindow?: number | null, resetAt?: number | null, publishedAt?: number | null, publishedEver?: boolean | null, currentFirstEligibleToBeSeenAt?: number | null, expiresAfter?: number | null, isTopLevel?: boolean | null, isModule?: boolean | null, editorType?: string | null, dependentMetadata?: (any | string)[] | null, showsAfter?: number | null, polls?: { id?: string | null, question?: string | null, numericResponses?: any[] | null, idResponses?: {} | null, attributes?: {} | null, resetAt?: number | null }[] | null, translationStates?: {} | null, guideId?: string | null, guideName?: string | null, guideDescription?: string | null, guideContent?: { XMLName?: { Space?: string | null, Local?: string | null } | null, Version?: string | null, Xmlns?: string | null, Files?: {}[] | null } | null, guidePermalink?: string | null, status?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.guides.resetAllForVisitor",
+      "shortPath": "guides.resetAllForVisitor",
+      "description": "Reset the guide seen records for a particular visitor with ID {visitorId}. All seen data will be removed across all guides for that visitor.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guides.resetAllStaged",
+      "shortPath": "guides.resetAllStaged",
+      "description": "Reset ALL staged guides. All visitors that have seen guides previously will be eligible to them again as if they were newly created guides. All previous guide data will be deleted, including any poll response data, though this may take some time to be reflected in the UI.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ guidesReset?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.guides.resetForVisitor",
+      "shortPath": "guides.resetForVisitor",
+      "description": "Reset the guide seen records for a guide with ID guideId for a particular visitor with ID visitorId. The guide can be in any state. Note: The visitor should immediately be able to see the guide again. However, the previous records may not be reflected in the UI for some time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guides.resetStaged",
+      "shortPath": "guides.resetStaged",
+      "description": "Reset an individual staged guide with ID guideId. All visitors that have seen the guide previously will be eligible to see it again as if it were a newly created guide. All previous guide data will be deleted for this guide, including any poll response data, though this may take some time to be reflected in the UI.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guides.updateSegment",
+      "shortPath": "guides.updateSegment",
+      "description": "Use to change the segment assigned to a guide. The ID submitted must be an existing shared segment. Supply an empty string (\"\") to set the segment to everyone. An empty segment ID targets all visitors.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guides.updateState",
+      "shortPath": "guides.updateState",
+      "description": "Use to change the status of the guide. Allowed state values are public, staged, disabled, and draft. Set a guide to public, staged, disabled or draft.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "public | staged | disabled | draft"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guideTranslations.exportXliff",
+      "shortPath": "guideTranslations.exportXliff",
+      "description": "Export XLIFF XML for up to 15 guides per request. Guides are selected by guideId. Response contains XML with each guide XLIFF contained in a file tag. The Resource Center and P1/Classic guides are not supported Any incorrect guideIds will cause the request to fail The subscription must have localization enabled in Settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guideIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Guide IDs sent as a comma-separated list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.guideTranslations.importXliff",
+      "shortPath": "guideTranslations.importXliff",
+      "description": "Import up to 15 XLIFF 1.2 files per request. Each file is one guideId/target language combination, delineated by ... contained in the parent .... Import validates each file and will continue to the next file if an import fails. XLIFF files must be formatted correctly with all target elements complete Only P2/Visual Design Studio guides are supported The subscription must have localization and target language enabled in Settings Integration key requires Read/Write access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xliff",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.integrationKeys.verify",
+      "shortPath": "integrationKeys.verify",
+      "description": "The verify endpoint allows you to check the validity of an integration key and whether that key has write access. No body is required as the system evaluates the key used in the x-pendo-integration-key header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ valid?: boolean | null, writeAccess?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.metadata.createFields",
+      "shortPath": "metadata.createFields",
+      "description": "Creates or undeletes up to 24 agent or custom metadata fields. When undeleting, any data for that field that was in Pendo prior to its deletion will be restored within a few hours. However, any values associated with a data scrub or received for the field(s) while it was deleted will not appear.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "agent | custom"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ name: string, displayname: string, type: string | number | time | boolean | list }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: { schema?: { name?: string | null, displayName?: string | null, type?: string | null } | null, status?: string | null, error?: { message?: string | null } | null }[] | null, summary?: { created?: number | null, failed?: number | null, total?: number | null, undeleted?: number | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.metadata.deleteField",
+      "shortPath": "metadata.deleteField",
+      "description": "Deletes an exisiting metadata field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "agent | custom"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.metadata.getDependencies",
+      "shortPath": "metadata.getDependencies",
+      "description": "Returns objects that a metadata field is tied to. This includes: lists of all guides and reports using a draft/custom segment referencing the field lists of all shared segments and reports referencing the field a boolean true/false if the field is used in a report or segment set to \"Only Me\" visibility.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "agent | auto | custom | salesforce | hubspot | segmentio | pendo"
+          },
+          {
+            "key": "fieldName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ guides?: { name?: string | null, id?: string | null }[] | null, reports?: { name?: string | null, id?: string | null, type?: string | null }[] | null, segments?: { name?: string | null, id?: string | null }[] | null, usedByUnsharedReports?: boolean | null, usedByUnsharedSegments?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.metadata.getSchema",
+      "shortPath": "metadata.getSchema",
+      "description": "Gets the metadata schema for a single kind of metadata (visitor or account).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ agent?: { contractDate?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, sample?: string | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, email?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, sample?: string | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null, auto?: { accountid?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, accountids?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, firstvisit?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, id?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, lastbrowsername?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, lastbrowserversion?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, lastoperatingsystem?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, lastservername?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, lastvisit?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null, custom?: { epochdate?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, sample?: string | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null, pendo?: { blacklistguides?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, designerenabled?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null, donotprocess?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null, segmentio?: { admin?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, sample?: boolean | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null, salesforce?: { userid?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, sample?: number | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null, hubspot?: { list?: { Type?: string | null, DisplayName?: string | null, ElementType?: string | null, ElementFormat?: string | null, Dirty?: boolean | null, sample?: string[] | null, isHidden?: boolean | null, isDeleted?: boolean | null, isCalculated?: boolean | null, isPerApp?: boolean | null, neverIndex?: boolean | null, isPromoted?: boolean | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.metadata.getValue",
+      "shortPath": "metadata.getValue",
+      "description": "Gets the value of metadata field for an individual account or visitor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "agent | auto | custom | salesforce | hubspot | segmentio | pendo"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fieldName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.metadata.listDependencies",
+      "shortPath": "metadata.listDependencies",
+      "description": "Returns objects that all metadata fields are tied to. This includes: lists of all guides and reports using a draft/custom segment referencing the field lists of all shared segments and reports referencing the field a boolean true/false if the field is used in a report or segment set to \"Only Me\" visibility.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.metadata.setDoNotProcess",
+      "shortPath": "metadata.setDoNotProcess",
+      "description": "Use this flag to opt-out a visitors from all Pendo analytics and Guides. This flag is typically used to help companies align to GDPR requirements where a user can invoke their data right(s). Learn more about GDPR at Pendo. How does Pendo use this flag? If you select \"do not process\" for a visitor, the agent will recognize that it's a \"do not process\" visitor on the first hit of a visitor and immediately discard the data. For subsequent visits, Pendo already knows the visitor is DNP and does not even collect any data. For agent versions lower than 2.15.6, Pendo will immediately discard the data. Note: Data for \"Do Not Process\" Visitors is unrecoverable, regardless of agent version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.metadata.setGuideOptOut",
+      "shortPath": "metadata.setGuideOptOut",
+      "description": "This provides an opt-out capability for visitors and accounts to prevent them from receiving guides. To use this feature, contact support to enable the setting \"Enable guide exclude list per visitor and account\". Without this setting, attempts to set blacklistguides metadata will fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.metadata.setValue",
+      "shortPath": "metadata.setValue",
+      "description": "Sets the value of an agent or custom metadata field on a single account or visitor. When setting custom metadata fields, a new field will be created if the provided name does not match an existing custom field. When creating fields in this manner, please go to the Data Mappings page to set the data type. Set base64Encoded for an already URL-safe base64 identifier prefixed with b64_.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "agent | custom"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fieldName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64Encoded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send true when the path identifier is already encoded as b64_ followed by a URL-safe base64 value."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number | boolean | {} | any[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.metadata.setValues",
+      "shortPath": "metadata.setValues",
+      "description": "Sets the value of multiple metadata fields on set of accounts or visitors. When setting custom metadata fields, a new field will be created if the provided name does not match an existing custom field. When creating fields in this manner, please go to the Data Mappings page to set the data type. Any number of records may be submitted for update, but the call is limited to five (5) minutes. Any calls that takes longer will timeout with a 408 Request Timeout.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "visitor | account"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "agent | custom"
+          },
+          {
+            "key": "create",
+            "optional": true,
+            "type": "boolean",
+            "description": "Create missing visitors or accounts before setting the fields."
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "({ visitorId: string, values: {} } | { accountId: string, values: {} })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ total?: number | null, updated?: number | null, failed?: number | null, missing?: string[] | null, kind?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "Returns full list of pages Supply id to return one or more of the specified resources, appId for one app, or expand=* for all apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]",
+            "description": "One or more resource IDs, sent as comma-separated values."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "*",
+            "description": "List resources across all applications in the subscription."
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "number",
+            "description": "List resources from a single application ID."
+          },
+          {
+            "key": "applicationApiKey",
+            "optional": true,
+            "type": "string",
+            "description": "Public Pendo application ID key used to select the app. If appId is also supplied, both must select the same app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, id?: string | null, appId?: number | null, name?: string | null, color?: string | null, group?: { id?: string | null, name?: string | null, description?: string | null, color?: string | null, length?: number | null, items?: any[] | any | null | null, type?: string | null, createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, deletedAt?: number | null, hasLoggedIn?: boolean | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: any[] | null } | null, lastUpdatedAt?: number | null } | null, isCoreEvent?: boolean | null, validThrough?: number | null, dirty?: boolean | null, dailyMergeFirst?: number | null, dailyRollupFirst?: number | null, rules?: { rule?: string | null, designerHint?: string | null, parsedRule?: string | null }[] | null, rulesjson?: string | null, isAutoTagged?: boolean | null, suggestedName?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.privacy.deleteAccounts",
+      "shortPath": "privacy.deleteAccounts",
+      "description": "Details Method POST URI api/v1/bulkdelete/account Status Codes 200: Response is sent as body 400: No IDs in payload Starts permanent removal of the supplied IDs for a privacy request. Use the returned deletion request ID to track progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, ids?: string[] | null, kind?: string | null, createdTime?: string | null, completionTime?: string | null, startedTime?: string | null, stepsComplete?: number | null, stepsRemaining?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.privacy.deleteVisitors",
+      "shortPath": "privacy.deleteVisitors",
+      "description": "Details Method POST URI api/v1/bulkdelete/visitor Status Codes 200: Response is sent as body 400: No IDs in payload Starts permanent removal of the supplied IDs for a privacy request. Use the returned deletion request ID to track progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visitors",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, ids?: string[] | null, kind?: string | null, createdTime?: string | null, completionTime?: string | null, startedTime?: string | null, stepsComplete?: number | null, stepsRemaining?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.privacy.getDeletionRequest",
+      "shortPath": "privacy.getDeletionRequest",
+      "description": "Returns information on a specific bulk deletion request. These are available even after a deletion is complete.Every bulk delete request and its completion status is preserved for all time and serves as a receipt of the request and a record of its completion.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, ids?: string[] | null, kind?: string | null, createdTime?: string | null, completionTime?: string | null, startedTime?: string | null, stepsComplete?: number | null, stepsRemaining?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.privacy.listDeletionRequests",
+      "shortPath": "privacy.listDeletionRequests",
+      "description": "Returns a list of all bulk deletion requests not yet completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, ids?: string[] | null, kind?: string | null, createdTime?: string | null, completionTime?: string | null, startedTime?: string | null, stepsComplete?: number | null, stepsRemaining?: number | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.reports.downloadCsv",
+      "shortPath": "reports.downloadCsv",
+      "description": "Returns a .csv of the report contents. Paths, Funnels, Retention, and Data Explorer reports cannot be returned with this endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reportId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.reports.getResults",
+      "shortPath": "reports.getResults",
+      "description": "Returns a list of JSON objects. Paths, Funnels, Retention, and Data Explorer reports cannot be returned with this endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reportId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ visitorId?: string | null, visitor_agent_name?: string | any | null | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "Returns an array of JSON objects representing all public reports for a subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null, lastLogin?: number | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, ownedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, hasLoggedIn?: boolean | null } | null, share?: string | null, target?: string | null, scope?: string | null, level?: string | null, id?: string | null, type?: string | null, name?: string | null, shared?: boolean | null, definition?: { config?: { maxDuration?: number | null, maxInterval?: number | null, items?: any[] | null, appId?: any[] | string | number | null, segmentId?: string | null, selectedAccount?: {} | null, columns?: any[] | null, filters?: any[] | null, segments?: any[] | null, predecessors?: boolean | null, omitPages?: boolean | null, features?: boolean | null, trackEvents?: boolean | null, collapseDups?: boolean | null, maxLength?: number | null, pageId?: string | null, uniqueVisitors?: boolean | null } | null, timeSeries?: { type?: string | null, start?: string | number | null, end?: string | number | null } | null, type?: string | null, history?: (number | any)[] | null, version?: number | null, generator?: string | null, kind?: string | null, targetGroups?: {}[] | null, globals?: { dateConfigs?: any[] | null, segments?: any[] | null, groupings?: any[] | null, filters?: any[] | null, formulas?: any[] | null } | null, chartSelections?: { globals?: {} | null } | null, rowSelections?: {} | null, minimum?: number | null } | null, aggregation?: { pipeline?: {}[] | null, fields?: {}[] | null } | null, lastRunAt?: number | null, lastSuccessRunAt?: number | null, lastSuccessRunObj?: string | null, aggregationList?: { pipeline?: any[] | null }[] | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segmentExports.download",
+      "shortPath": "segmentExports.download",
+      "description": "Get the segment export results in CSV format once it has completed processing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "csv"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.segmentExports.getStatus",
+      "shortPath": "segmentExports.getStatus",
+      "description": "Retrieve the status of a segment export. The jobId is returned in the response of the \"Start export of segment visitors\" request above.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.segmentExports.start",
+      "shortPath": "segmentExports.start",
+      "description": "Start an asynchronous export of the visitors in a Segment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobId?: string | null, statusUrl?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segments.createAccountSegment",
+      "shortPath": "segments.createAccountSegment",
+      "description": "Create a segment from a list of accounts. This action supports up to 10 million account IDs. Segments are created instantly but adding accounts to the segment is done via an asynchronous job. Segments process one at a time (per subscription).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ segmentId?: string | null, statusUrl?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segments.createVisitorSegment",
+      "shortPath": "segments.createVisitorSegment",
+      "description": "Create a segment from a list of visitors. This action supports up to 10 million visitor IDs. Segments are created instantly but adding visitors to the segment is done via an asynchronous job. Segments process one at a time (per subscription).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visitors",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ segmentId?: string | null, statusUrl?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segments.delete",
+      "shortPath": "segments.delete",
+      "description": "Delete an existing segment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pendo accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pendo.api.segments.get",
+      "shortPath": "segments.get",
+      "description": "You may also retrieve a single segment's details by including its segmentId. This can be found at the end of the URL when viewing details for a specific segment within the Pendo UI.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { username?: string | null, hasLoggedIn?: boolean | null, id?: string | null, first?: string | null, last?: string | null, lastLogin?: number | null, role?: number | null, userType?: string | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { username?: string | null, hasLoggedIn?: boolean | null, id?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, visitorIds?: string[] | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, id?: string | null, name?: string | null, isTraining?: boolean | null, targetAccount?: string | null, flagName?: string | null, shared?: boolean | null, createdByApi?: boolean | null, definition?: { filters?: { key?: string | null, group?: string | null, kind?: string | null, field?: string | null, id?: string | null, type?: string | null, name?: string | null, schema?: string | null, elementType?: string | null, value?: boolean | string | null, operator?: string | null }[] | null, advancedOptions?: { selectedVisitorType?: string | null, showGuidesToAnon?: any | null | null } | null } | null, pipeline?: { source?: { visitors?: any | null | null } | null, eval?: { accountId?: string | null } | null, unwind?: { field?: string | null, keepEmpty?: boolean | null } | null, bulkExpand?: { account?: {} | null } | null, filter?: string | null, select?: { visitorId?: string | null, accountId?: string | null } | null, identified?: string | null }[] | null, dependentMetadata?: string[] | null, isFocusGroup?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segments.getStatus",
+      "shortPath": "segments.getStatus",
+      "description": "Get the status of a segment. The segment status will be available for up to 4 hours after processing completes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ checkFound?: number | null, checkTotal?: number | null, command?: string | null, entityTagId?: string | null, entityTagName?: string | null, lastUpdatedAt?: number | null, requestId?: string | null, status?: number | null, totalTagged?: number | null, updatePending?: boolean | null, warnings?: { type?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "Details Method GET URI /api/v1/segment Optional Parameters ?createdByApi=true to return only segments created via the API Status Codes 200: Response is sent as body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdByApi",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { username?: string | null, hasLoggedIn?: boolean | null, id?: string | null, first?: string | null, last?: string | null, lastLogin?: number | null, role?: number | null, userType?: string | null, visitorIds?: string[] | null } | null, createdAt?: number | null, lastUpdatedByUser?: { username?: string | null, hasLoggedIn?: boolean | null, id?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, visitorIds?: string[] | null, lastLogin?: number | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, id?: string | null, name?: string | null, isTraining?: boolean | null, targetAccount?: string | null, flagName?: string | null, shared?: boolean | null, createdByApi?: boolean | null, definition?: { filters?: {}[] | null, advancedOptions?: { selectedVisitorType?: string | any | null | null, showGuidesToAnon?: any | null | null } | null } | null, pipeline?: { source?: {} | null, eval?: {} | null, unwind?: {} | null, bulkExpand?: {} | null, filter?: string | null, select?: {} | null, identified?: string | null, spawn?: any[] | null, join?: {} | null }[] | null, dependentMetadata?: (string | any)[] | null, isFocusGroup?: boolean | null, compound?: string | null, pipelines?: { inline1?: {}[] | null } | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segments.update",
+      "shortPath": "segments.update",
+      "description": "Update the name or visitor list for an existing segment. This can only be done for segments created via the API. At least one value is required. Any value provided will overwrite the previous value. Segments are created instantly but adding visitors to the segment is done via an asynchronous job. Segments process one at a time (per subscription). A supplied visitor list replaces the current membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visitors",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ segmentId?: string | null, statusUrl?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segmentVisitors.add",
+      "shortPath": "segmentVisitors.add",
+      "description": "Add a single visitor to a segment. This can only be done for segments created via the API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segmentVisitors.patch",
+      "shortPath": "segmentVisitors.patch",
+      "description": "Add or remove a small batch of visitors in a segment. This can only be done for segments created via the API. Limits for this endpoint are: 10 operations max per patch call 1000 visitors max per patch call.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "patch",
+            "optional": false,
+            "type": "{ op: add | remove, path: /visitors, value: string[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ multistatus?: { status?: number | null, message?: string | null, operation?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.segmentVisitors.remove",
+      "shortPath": "segmentVisitors.remove",
+      "description": "Delete a single visitor from a segment. This can only be done for segments created via the API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.servers.get",
+      "shortPath": "servers.get",
+      "description": "Returns a single server by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, flags?: { blacklisted?: boolean | null, staging?: boolean | null } | null, lastUpdatedAt?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.servers.list",
+      "shortPath": "servers.list",
+      "description": "Gets all server names recorded by Pendo over the life of the subscription. A note on server exclusion: two mechanisms, two endpoints When a server is added to the exclude list, it's recorded in one of two ways depending on how it was entered in the UI: Selected from the known server list: The exact server name is recorded and tracked against that server's record. These exclusions are reflected in the /servername endpoint, which returns all known servers along with their exclusion and staging status. Typed in manually: Text entered manually is saved as a pattern (type: serverGlob) rather than a match to an exact server. This is most commonly used for wildcard entries like \\*.server.com. If the value entered is an exact domain name (e.g.app.server.com), it is still stored as a pattern. This /servername endpoint does not return serverGlob entries even when a pattern exactly matches a known server name. This means a server can appear as \"blacklisted\": false in this /servername response while still being effectively excluded from analytics via a matching pattern. To get a complete picture of all excluded servers, you must query both: GET /servername:returns known servers with their exclusion status GET /blacklist/type/serverGlob: returns all pattern-based exclusions Example: app.server.com showing \"blacklisted\": false in the /servername response does not mean it is active — a matching serverGlob entry may be excluding it. Always cross-reference both endpoints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, flags?: { blacklisted?: boolean | null, staging?: boolean | null } | null, lastUpdatedAt?: number | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.servers.listByFlag",
+      "shortPath": "servers.listByFlag",
+      "description": "Returns a list of all excluded (blacklisted) or staging servers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flagName",
+            "optional": false,
+            "type": "blacklisted | staging"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, flags?: { blacklisted?: boolean | null, staging?: boolean | null } | null, lastUpdatedAt?: number | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.surveys.listResponses",
+      "shortPath": "surveys.listResponses",
+      "description": "Returns the individual responses for a Sentiment survey by surveyId over a date range, along with a survey-level summary. The surveyId can be retrieved from the URL in the Pendo UI.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surveyId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "First day of the survey response window in the subscription time zone."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of the survey response window in the subscription time zone."
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string",
+            "description": "Return responses from one account."
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string",
+            "description": "Return responses from one visitor."
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string",
+            "description": "Return responses from one segment."
+          },
+          {
+            "key": "sentiment",
+            "optional": true,
+            "type": "positive | neutral | negative",
+            "description": "Return responses of the selected sentiment."
+          },
+          {
+            "key": "includeAnonymous",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include anonymous responses when enabled for the subscription."
+          },
+          {
+            "key": "excludeResponses",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return only the survey summary."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum responses per page."
+          },
+          {
+            "key": "afterKey",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from the previous response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ survey?: { id?: string | null, name?: string | null, type?: string | null, scalePoints?: number | null, overallScore?: number | null, responseCount?: number | null, sentimentCounts?: { positive?: number | null, neutral?: number | null, negative?: number | null } | null } | null, responses?: any[] | null, hasMore?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.trackTypes.list",
+      "shortPath": "trackTypes.list",
+      "description": "Returns full list of track events Supply id to return one or more of the specified resources, appId for one app, or expand=* for all apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]",
+            "description": "One or more resource IDs, sent as comma-separated values."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "*",
+            "description": "List resources across all applications in the subscription."
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "number",
+            "description": "List resources from a single application ID."
+          },
+          {
+            "key": "applicationApiKey",
+            "optional": true,
+            "type": "string",
+            "description": "Public Pendo application ID key used to select the app. If appId is also supplied, both must select the same app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, deletedAt?: number | null, hasLoggedIn?: boolean | null } | null, createdAt?: number | null, lastUpdatedByUser?: { id?: string | null, username?: string | null, first?: string | null, last?: string | null, role?: number | null, userType?: string | null, deletedAt?: number | null, hasLoggedIn?: boolean | null } | null, lastUpdatedAt?: number | null, kind?: string | null, rootVersionId?: string | null, stableVersionId?: string | null, id?: string | null, appId?: number | null, name?: string | null, color?: string | null, group?: { id?: string | null, name?: string | null, description?: string | null, color?: string | null, length?: number | null, items?: any | null | null, type?: string | null } | null, isCoreEvent?: boolean | null, validThrough?: number | null, dirty?: boolean | null, dailyMergeFirst?: number | null, dailyRollupFirst?: number | null, trackTypeName?: string | null, trackTypeRules?: string[] | null, eventPropertyNameList?: string[] | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.visitors.get",
+      "shortPath": "visitors.get",
+      "description": "Gets a visitor object using a Visitor ID. Set base64Encoded for an already URL-safe base64 identifier prefixed with b64_.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64Encoded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send true when the path identifier is already encoded as b64_ followed by a URL-safe base64 value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, accountIds?: string[] | null, lastStartTime?: number | null, metadata?: { agent?: { boolean?: boolean | null, date?: number | null, language?: string | null, list?: string[] | null, number?: number | null, text?: string | null } | null, auto?: { accountid?: string | null, accountids?: string[] | null, firstvisit?: number | null, id?: string | null, idhash?: number | null, lastbrowsername?: string | null, lastbrowserversion?: string | null, lastoperatingsystem?: string | null, lastservername?: string | null, lastupdated?: number | null, lastuseragent?: string | null, lastvisit?: number | null } | null, auto_5739946637131776?: { firstvisit?: number | null, lastbrowsername?: string | null, lastbrowserversion?: string | null, lastmetadataupdate_agent?: number | null, lastoperatingsystem?: string | null, lastservername?: string | null, lastuseragent?: string | null, lastvisit?: number | null } | null, auto__323232?: { firstvisit?: number | null, lastbrowsername?: string | null, lastbrowserversion?: string | null, lastmetadataupdate_agent?: number | null, lastoperatingsystem?: string | null, lastservername?: string | null, lastuseragent?: string | null, lastvisit?: number | null } | null, custom?: { epochdate?: number | null, favoriteColor?: string | null } | null } | null, account?: { id?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "pendo.api.visitors.getHistory",
+      "shortPath": "visitors.getHistory",
+      "description": "Returns a summary of visitor activity for a 24 hour time period. For specific event counts, use the aggregation endpoint and queries below. Set base64Encoded for an already URL-safe base64 identifier prefixed with b64_.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visitorId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startTime",
+            "optional": false,
+            "type": "number",
+            "description": "Start of the 24-hour activity window, in Unix milliseconds."
+          },
+          {
+            "key": "base64Encoded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send true when the path identifier is already encoded as b64_ followed by a URL-safe base64 value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, uri?: string | null, parsedUserAgent?: { name?: string | null, version?: string | null, os?: string | null } | null, appId?: number | null, pageId?: string | null, ts?: number | null, lastTs?: number | null, duration?: number | null, guideId?: string | null, guideStepId?: string | null, featureId?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "pendo.webhooks.accounts.created",
+      "shortPath": "accounts.created",
+      "description": "An account was observed in the application for the first time.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "accountCreated"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        accounts: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.features.clicked",
+      "shortPath": "features.clicked",
+      "description": "A visitor clicked a tagged Pendo feature.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "featureClicked"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        features: {\n            clicked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.guides.displayed",
+      "shortPath": "guides.displayed",
+      "description": "Pendo displayed a guide to a visitor.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "guideDisplayed"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        guides: {\n            displayed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.nps.displayed",
+      "shortPath": "nps.displayed",
+      "description": "A visitor was shown an NPS survey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "npsDisplayed"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        nps: {\n            displayed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.nps.submitted",
+      "shortPath": "nps.submitted",
+      "description": "A visitor submitted an NPS survey response.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "npsSubmitted"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        nps: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.pages.loaded",
+      "shortPath": "pages.loaded",
+      "description": "A visitor loaded a tracked Pendo page.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "pageLoaded"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        pages: {\n            loaded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.polls.displayed",
+      "shortPath": "polls.displayed",
+      "description": "Pendo displayed a guide poll.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "pollDisplayed"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        polls: {\n            displayed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.polls.submitted",
+      "shortPath": "polls.submitted",
+      "description": "A visitor submitted responses to a guide poll.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "pollSubmitted"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        polls: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.trackEvents.received",
+      "shortPath": "trackEvents.received",
+      "description": "Pendo received a Track Event from an instrumented application.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "trackEventReceived"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        trackEvents: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.visitors.created",
+      "shortPath": "visitors.created",
+      "description": "A visitor was observed in the application for the first time.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "visitorCreated"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        visitors: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pendo.webhooks.visitors.unsubscribed",
+      "shortPath": "visitors.unsubscribed",
+      "description": "A visitor unsubscribed from Orchestrate emails.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id: string | number, name?: string, platform?: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uniqueId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "unsubscribe"
+          }
+        ]
+      },
+      "usageExample": "pendo({\n    webhookHooks: {\n        visitors: {\n            unsubscribed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

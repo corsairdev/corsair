@@ -1,0 +1,342 @@
+{
+  "currencies.list": {
+    "query": "query { currencies { code symbol name plural exponent } }",
+    "result": ["currencies"],
+    "mutation": false
+  },
+  "currencies.get": {
+    "query": "query($code: CurrencyCode!) { currency(code: $code) { code symbol name plural exponent } }",
+    "result": ["currency"],
+    "mutation": false
+  },
+  "countries.list": {
+    "query": "query { countries { code name nameWithArticle } }",
+    "result": ["countries"],
+    "mutation": false
+  },
+  "countries.get": {
+    "query": "query($code: CountryCode!) { country(code: $code) { code name nameWithArticle } }",
+    "result": ["country"],
+    "mutation": false
+  },
+  "provinces.get": {
+    "query": "query($code: String!) { province(code: $code) { code name } }",
+    "result": ["province"],
+    "mutation": false
+  },
+  "businesses.list": {
+    "query": "query($page: Int, $pageSize: Int, $isArchived: Boolean) { businesses(page: $page, pageSize: $pageSize, isArchived: $isArchived) { edges { node { id name isPersonal organizationalType currency { code symbol name plural exponent } timezone tollFree website isArchived createdAt modifiedAt } } pageInfo { currentPage totalPages totalCount } } }",
+    "result": ["businesses"],
+    "mutation": false
+  },
+  "businesses.get": {
+    "query": "query($id: ID) { business(id: $id) { id name isPersonal organizationalType currency { code symbol name plural exponent } timezone tollFree website isArchived createdAt modifiedAt } }",
+    "result": ["business"],
+    "mutation": false
+  },
+  "users.getCurrent": {
+    "query": "query { user { id firstName lastName createdAt modifiedAt } }",
+    "result": ["user"],
+    "mutation": false
+  },
+  "applications.getCurrent": {
+    "query": "query { oAuthApplication { id name description clientId logoUrl createdAt modifiedAt } }",
+    "result": ["oAuthApplication"],
+    "mutation": false
+  },
+  "accounts.listTypes": {
+    "query": "query { accountTypes { name normalBalanceType value } }",
+    "result": ["accountTypes"],
+    "mutation": false
+  },
+  "accounts.listSubtypes": {
+    "query": "query { accountSubtypes { name value type { name normalBalanceType value } archivable systemCreated description } }",
+    "result": ["accountSubtypes"],
+    "mutation": false
+  },
+  "customers.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { customer(id: $id) { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } } }",
+    "result": ["business", "customer"],
+    "mutation": false
+  },
+  "customers.list": {
+    "query": "query($businessId: ID!, $page: Int, $pageSize: Int, $sort: [CustomerSort!]!, $email: String, $isArchived: Boolean, $modifiedAtAfter: DateTime, $modifiedAtBefore: DateTime) { business(id: $businessId) { customers(page: $page, pageSize: $pageSize, sort: $sort, email: $email, isArchived: $isArchived, modifiedAtAfter: $modifiedAtAfter, modifiedAtBefore: $modifiedAtBefore) { edges { node { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "customers"],
+    "mutation": false
+  },
+  "accounts.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { account(id: $id) { id classicId name description displayId currency { code symbol name plural exponent } type { name normalBalanceType value } subtype { name value type { name normalBalanceType value } archivable systemCreated description } normalBalanceType isArchived sequence balance balanceInBusinessCurrency } } }",
+    "result": ["business", "account"],
+    "mutation": false
+  },
+  "accounts.list": {
+    "query": "query($businessId: ID!, $page: Int, $pageSize: Int, $subtypes: [AccountSubtypeValue!], $excludedSubtypes: [AccountSubtypeValue!], $types: [AccountTypeValue!], $isArchived: Boolean) { business(id: $businessId) { accounts(page: $page, pageSize: $pageSize, subtypes: $subtypes, excludedSubtypes: $excludedSubtypes, types: $types, isArchived: $isArchived) { edges { node { id classicId name description displayId currency { code symbol name plural exponent } type { name normalBalanceType value } subtype { name value type { name normalBalanceType value } archivable systemCreated description } normalBalanceType isArchived sequence balance balanceInBusinessCurrency } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "accounts"],
+    "mutation": false
+  },
+  "salesTaxes.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { salesTax(id: $id) { id name abbreviation description taxNumber showTaxNumberOnInvoices isCompound isRecoverable isArchived createdAt modifiedAt } } }",
+    "result": ["business", "salesTax"],
+    "mutation": false
+  },
+  "salesTaxes.list": {
+    "query": "query($businessId: ID!, $isArchived: Boolean, $modifiedAtAfter: DateTime, $modifiedAtBefore: DateTime, $page: Int, $pageSize: Int) { business(id: $businessId) { salesTaxes(isArchived: $isArchived, modifiedAtAfter: $modifiedAtAfter, modifiedAtBefore: $modifiedAtBefore, page: $page, pageSize: $pageSize) { edges { node { id name abbreviation description taxNumber showTaxNumberOnInvoices isCompound isRecoverable isArchived createdAt modifiedAt } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "salesTaxes"],
+    "mutation": false
+  },
+  "invoicePayments.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { invoicePayment(id: $id) { id paymentDate createdAt modifiedAt memo amount exchangeRate paymentMethod displayExchangeRate origin state transactionType paymentProvider paymentMethodId active transactionId confirmationCode institutionName authorizerName accountNumberLast3 accountingTransactionId } } }",
+    "result": ["business", "invoicePayment"],
+    "mutation": false
+  },
+  "invoices.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { invoice(id: $id) { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } } }",
+    "result": ["business", "invoice"],
+    "mutation": false
+  },
+  "invoices.list": {
+    "query": "query($businessId: ID!, $page: Int, $pageSize: Int, $sort: [InvoiceSort!]!, $status: InvoiceStatus, $customerId: ID, $currency: CurrencyCode, $sourceId: ID, $invoiceDateStart: Date, $invoiceDateEnd: Date, $modifiedAtAfter: DateTime, $modifiedAtBefore: DateTime, $invoiceNumber: String, $amountDue: Decimal) { business(id: $businessId) { invoices(page: $page, pageSize: $pageSize, sort: $sort, status: $status, customerId: $customerId, currency: $currency, sourceId: $sourceId, invoiceDateStart: $invoiceDateStart, invoiceDateEnd: $invoiceDateEnd, modifiedAtAfter: $modifiedAtAfter, modifiedAtBefore: $modifiedAtBefore, invoiceNumber: $invoiceNumber, amountDue: $amountDue) { edges { node { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "invoices"],
+    "mutation": false
+  },
+  "vendors.list": {
+    "query": "query($businessId: ID!, $page: Int, $pageSize: Int, $email: String, $modifiedAtAfter: DateTime, $modifiedAtBefore: DateTime) { business(id: $businessId) { vendors(page: $page, pageSize: $pageSize, email: $email, modifiedAtAfter: $modifiedAtAfter, modifiedAtBefore: $modifiedAtBefore) { edges { node { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "vendors"],
+    "mutation": false
+  },
+  "vendors.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { vendor(id: $id) { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived } } }",
+    "result": ["business", "vendor"],
+    "mutation": false
+  },
+  "invoiceEstimateSettings.get": {
+    "query": "query($businessId: ID!) { business(id: $businessId) { invoiceEstimateSettings { generalSettings { logoUrl } } } }",
+    "result": ["business", "invoiceEstimateSettings"],
+    "mutation": false
+  },
+  "products.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { product(id: $id) { id name description unitPrice isSold isBought isArchived createdAt modifiedAt } } }",
+    "result": ["business", "product"],
+    "mutation": false
+  },
+  "products.list": {
+    "query": "query($businessId: ID!, $page: Int, $pageSize: Int, $sort: [ProductSort!]!, $isSold: Boolean, $isBought: Boolean, $isArchived: Boolean, $modifiedAtAfter: DateTime, $modifiedAtBefore: DateTime) { business(id: $businessId) { products(page: $page, pageSize: $pageSize, sort: $sort, isSold: $isSold, isBought: $isBought, isArchived: $isArchived, modifiedAtAfter: $modifiedAtAfter, modifiedAtBefore: $modifiedAtBefore) { edges { node { id name description unitPrice isSold isBought isArchived createdAt modifiedAt } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "products"],
+    "mutation": false
+  },
+  "estimates.get": {
+    "query": "query($businessId: ID!, $id: ID!, $embedAttachments: Boolean, $embedHistory: Boolean, $embedDepositPayments: Boolean) { business(id: $businessId) { estimate(id: $id, embedAttachments: $embedAttachments, embedHistory: $embedHistory, embedDepositPayments: $embedDepositPayments) { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } } }",
+    "result": ["business", "estimate"],
+    "mutation": false
+  },
+  "estimates.list": {
+    "query": "query($businessId: ID!, $page: Int, $pageSize: Int, $sort: EstimateSort!, $status: EstimateListStatusFilter, $customerId: ID, $currency: CurrencyCode, $estimateDateStart: Date, $estimateDateEnd: Date, $modifiedAtAfter: DateTime, $modifiedAtBefore: DateTime, $estimateNumber: String, $amountDue: Decimal) { business(id: $businessId) { estimates(page: $page, pageSize: $pageSize, sort: $sort, status: $status, customerId: $customerId, currency: $currency, estimateDateStart: $estimateDateStart, estimateDateEnd: $estimateDateEnd, modifiedAtAfter: $modifiedAtAfter, modifiedAtBefore: $modifiedAtBefore, estimateNumber: $estimateNumber, amountDue: $amountDue) { edges { node { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } } pageInfo { currentPage totalPages totalCount } } } }",
+    "result": ["business", "estimates"],
+    "mutation": false
+  },
+  "estimatePayments.get": {
+    "query": "query($businessId: ID!, $id: ID!) { business(id: $businessId) { estimatePayment(id: $id) { id paymentDate createdAt modifiedAt memo amount paymentAccountId paymentMethod origin state transactionType paymentProvider paymentMethodId active transactionId confirmationCode originPaymentId } } }",
+    "result": ["business", "estimatePayment"],
+    "mutation": false
+  },
+  "accounts.archive": {
+    "query": "mutation($input: AccountArchiveInput!) { accountArchive(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["accountArchive"],
+    "mutation": true
+  },
+  "accounts.create": {
+    "query": "mutation($input: AccountCreateInput!) { accountCreate(input: $input) { account { id classicId name description displayId currency { code symbol name plural exponent } type { name normalBalanceType value } subtype { name value type { name normalBalanceType value } archivable systemCreated description } normalBalanceType isArchived sequence balance balanceInBusinessCurrency } didSucceed inputErrors { path message code } } }",
+    "result": ["accountCreate"],
+    "mutation": true
+  },
+  "accounts.update": {
+    "query": "mutation($input: AccountPatchInput!) { accountPatch(input: $input) { account { id classicId name description displayId currency { code symbol name plural exponent } type { name normalBalanceType value } subtype { name value type { name normalBalanceType value } archivable systemCreated description } normalBalanceType isArchived sequence balance balanceInBusinessCurrency } didSucceed inputErrors { path message code } } }",
+    "result": ["accountPatch"],
+    "mutation": true
+  },
+  "estimates.convertToInvoice": {
+    "query": "mutation($input: ConvertEstimateToInvoiceInput!) { convertEstimateToInvoice(input: $input) { invoiceId didSucceed inputErrors { path message code } } }",
+    "result": ["convertEstimateToInvoice"],
+    "mutation": true
+  },
+  "customers.create": {
+    "query": "mutation($input: CustomerCreateInput!) { customerCreate(input: $input) { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } didSucceed inputErrors { path message code } } }",
+    "result": ["customerCreate"],
+    "mutation": true
+  },
+  "customers.delete": {
+    "query": "mutation($input: CustomerDeleteInput!) { customerDelete(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["customerDelete"],
+    "mutation": true
+  },
+  "customers.update": {
+    "query": "mutation($input: CustomerPatchInput!) { customerPatch(input: $input) { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } didSucceed inputErrors { path message code } } }",
+    "result": ["customerPatch"],
+    "mutation": true
+  },
+  "estimates.approve": {
+    "query": "mutation($input: EstimateApproveInput!) { estimateApprove(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateApprove"],
+    "mutation": true
+  },
+  "estimates.clone": {
+    "query": "mutation($input: EstimateCloneInput!) { estimateClone(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateClone"],
+    "mutation": true
+  },
+  "estimates.create": {
+    "query": "mutation($input: EstimateCreateInput!) { estimateCreate(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateCreate"],
+    "mutation": true
+  },
+  "estimates.delete": {
+    "query": "mutation($input: EstimateDeleteInput!) { estimateDelete(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["estimateDelete"],
+    "mutation": true
+  },
+  "estimatePayments.record": {
+    "query": "mutation($input: EstimateDepositPaymentCreateManualInput!) { estimateDepositPaymentCreateManual(input: $input) { estimatePayment { id paymentDate createdAt modifiedAt memo amount paymentAccountId paymentMethod origin state transactionType paymentProvider paymentMethodId active transactionId confirmationCode originPaymentId } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateDepositPaymentCreateManual"],
+    "mutation": true
+  },
+  "estimatePayments.sendReceipt": {
+    "query": "mutation($input: EstimateDepositPaymentReceiptSendInput!) { estimateDepositPaymentReceiptSend(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["estimateDepositPaymentReceiptSend"],
+    "mutation": true
+  },
+  "estimatePayments.update": {
+    "query": "mutation($input: EstimateDepositPaymentUpdateManualInput!) { estimateDepositPaymentUpdateManual(input: $input) { estimatePayment { id paymentDate createdAt modifiedAt memo amount paymentAccountId paymentMethod origin state transactionType paymentProvider paymentMethodId active transactionId confirmationCode originPaymentId } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateDepositPaymentUpdateManual"],
+    "mutation": true
+  },
+  "estimates.markAccepted": {
+    "query": "mutation($input: EstimateMarkAcceptedInput!) { estimateMarkAccepted(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateMarkAccepted"],
+    "mutation": true
+  },
+  "estimates.markSent": {
+    "query": "mutation($input: EstimateMarkSentInput!) { estimateMarkSent(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateMarkSent"],
+    "mutation": true
+  },
+  "estimates.update": {
+    "query": "mutation($input: EstimatePatchInput!) { estimatePatch(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimatePatch"],
+    "mutation": true
+  },
+  "estimatePayments.delete": {
+    "query": "mutation($input: EstimatePaymentDeleteInput!) { estimatePaymentDelete(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["estimatePaymentDelete"],
+    "mutation": true
+  },
+  "estimates.resetAcceptance": {
+    "query": "mutation($input: EstimateResetAcceptanceInput!) { estimateResetAcceptance(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateResetAcceptance"],
+    "mutation": true
+  },
+  "estimates.send": {
+    "query": "mutation($input: EstimateSendInput!) { estimateSend(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateSend"],
+    "mutation": true
+  },
+  "estimates.notifyAcceptance": {
+    "query": "mutation($input: EstimateSendAcceptanceCustomerEmailInput!) { estimateSendAcceptanceCustomerEmail(input: $input) { estimate { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead estimateNumber poNumber estimateDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } depositStatus depositUnit depositValue depositPaymentStatus currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo dontCarryOverNotesToInvoice footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["estimateSendAcceptanceCustomerEmail"],
+    "mutation": true
+  },
+  "invoices.approve": {
+    "query": "mutation($input: InvoiceApproveInput!) { invoiceApprove(input: $input) { invoice { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["invoiceApprove"],
+    "mutation": true
+  },
+  "invoices.clone": {
+    "query": "mutation($input: InvoiceCloneInput!) { invoiceClone(input: $input) { invoice { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["invoiceClone"],
+    "mutation": true
+  },
+  "invoices.create": {
+    "query": "mutation($input: InvoiceCreateInput!) { invoiceCreate(input: $input) { invoice { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["invoiceCreate"],
+    "mutation": true
+  },
+  "invoices.delete": {
+    "query": "mutation($input: InvoiceDeleteInput!) { invoiceDelete(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["invoiceDelete"],
+    "mutation": true
+  },
+  "invoices.markSent": {
+    "query": "mutation($input: InvoiceMarkSentInput!) { invoiceMarkSent(input: $input) { invoice { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["invoiceMarkSent"],
+    "mutation": true
+  },
+  "invoices.update": {
+    "query": "mutation($input: InvoicePatchInput!) { invoicePatch(input: $input) { invoice { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["invoicePatch"],
+    "mutation": true
+  },
+  "invoicePayments.record": {
+    "query": "mutation($input: InvoicePaymentCreateManualInput!) { invoicePaymentCreateManual(input: $input) { invoicePayment { id paymentDate createdAt modifiedAt memo amount exchangeRate paymentMethod displayExchangeRate origin state transactionType paymentProvider paymentMethodId active transactionId confirmationCode institutionName authorizerName accountNumberLast3 accountingTransactionId } didSucceed inputErrors { path message code } } }",
+    "result": ["invoicePaymentCreateManual"],
+    "mutation": true
+  },
+  "invoicePayments.delete": {
+    "query": "mutation($input: InvoicePaymentDeleteInput!) { invoicePaymentDelete(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["invoicePaymentDelete"],
+    "mutation": true
+  },
+  "invoicePayments.update": {
+    "query": "mutation($input: InvoicePaymentPatchInput!) { invoicePaymentPatch(input: $input) { invoicePayment { id paymentDate createdAt modifiedAt memo amount exchangeRate paymentMethod displayExchangeRate origin state transactionType paymentProvider paymentMethodId active transactionId confirmationCode institutionName authorizerName accountNumberLast3 accountingTransactionId } didSucceed inputErrors { path message code } } }",
+    "result": ["invoicePaymentPatch"],
+    "mutation": true
+  },
+  "invoicePayments.sendReceipt": {
+    "query": "mutation($input: InvoicePaymentReceiptSendInput!) { invoicePaymentReceiptSend(input: $input) { didSucceed inputErrors { path message code } } }",
+    "result": ["invoicePaymentReceiptSend"],
+    "mutation": true
+  },
+  "invoices.send": {
+    "query": "mutation($input: InvoiceSendInput!) { invoiceSend(input: $input) { invoice { customer { id name firstName lastName displayId tollFree website internalNotes createdAt modifiedAt isArchived isActive } id createdAt modifiedAt status title subhead invoiceNumber poNumber invoiceDate dueDate amountDue { minorUnitValue value currency { code symbol name plural exponent } } amountPaid { minorUnitValue value currency { code symbol name plural exponent } } taxTotal { minorUnitValue value currency { code symbol name plural exponent } } total { minorUnitValue value currency { code symbol name plural exponent } } discountTotal { minorUnitValue value currency { code symbol name plural exponent } } currency { code symbol name plural exponent } exchangeRate items { id description quantity unitPrice } memo footer disableCreditCardPayments disableBankPayments disableAmexPayments itemTitle unitTitle priceTitle amountTitle hideName hideDescription hideUnit hidePrice hideAmount lastSentAt lastSentVia lastViewedAt requireTermsOfServiceAgreement subtotal { minorUnitValue value currency { code symbol name plural exponent } } } didSucceed inputErrors { path message code } } }",
+    "result": ["invoiceSend"],
+    "mutation": true
+  },
+  "moneyTransactions.create": {
+    "query": "mutation($input: MoneyTransactionCreateInput!) { moneyTransactionCreate(input: $input) { transaction { id } didSucceed inputErrors { path message code } } }",
+    "result": ["moneyTransactionCreate"],
+    "mutation": true
+  },
+  "moneyTransactions.createMany": {
+    "query": "mutation($input: MoneyTransactionsCreateInput!) { moneyTransactionsCreate(input: $input) { transactions { id } didSucceed inputErrors { path message code } } }",
+    "result": ["moneyTransactionsCreate"],
+    "mutation": true
+  },
+  "products.archive": {
+    "query": "mutation($input: ProductArchiveInput!) { productArchive(input: $input) { product { id name description unitPrice isSold isBought isArchived createdAt modifiedAt } didSucceed inputErrors { path message code } } }",
+    "result": ["productArchive"],
+    "mutation": true
+  },
+  "products.create": {
+    "query": "mutation($input: ProductCreateInput!) { productCreate(input: $input) { product { id name description unitPrice isSold isBought isArchived createdAt modifiedAt } didSucceed inputErrors { path message code } } }",
+    "result": ["productCreate"],
+    "mutation": true
+  },
+  "products.update": {
+    "query": "mutation($input: ProductPatchInput!) { productPatch(input: $input) { product { id name description unitPrice isSold isBought isArchived createdAt modifiedAt } didSucceed inputErrors { path message code } } }",
+    "result": ["productPatch"],
+    "mutation": true
+  },
+  "salesTaxes.archive": {
+    "query": "mutation($input: SalesTaxArchiveInput!) { salesTaxArchive(input: $input) { salesTax { id name abbreviation description taxNumber showTaxNumberOnInvoices isCompound isRecoverable isArchived createdAt modifiedAt } didSucceed inputErrors { path message code } } }",
+    "result": ["salesTaxArchive"],
+    "mutation": true
+  },
+  "salesTaxes.create": {
+    "query": "mutation($input: SalesTaxCreateInput!) { salesTaxCreate(input: $input) { salesTax { id name abbreviation description taxNumber showTaxNumberOnInvoices isCompound isRecoverable isArchived createdAt modifiedAt } didSucceed inputErrors { path message code } } }",
+    "result": ["salesTaxCreate"],
+    "mutation": true
+  },
+  "salesTaxes.update": {
+    "query": "mutation($input: SalesTaxPatchInput!) { salesTaxPatch(input: $input) { salesTax { id name abbreviation description taxNumber showTaxNumberOnInvoices isCompound isRecoverable isArchived createdAt modifiedAt } didSucceed inputErrors { path message code } } }",
+    "result": ["salesTaxPatch"],
+    "mutation": true
+  }
+}

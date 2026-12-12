@@ -1,0 +1,392 @@
+{
+  "id": "helixdb",
+  "displayName": "HelixDB",
+  "description": "Query HelixDB with the native API, Cypher, and SQL on your own gateway.",
+  "npmPackageName": "@corsair-dev/helixdb",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "helixdb.api.cypher.explain",
+      "shortPath": "cypher.explain",
+      "description": "Plan a Cypher statement without running it",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "query_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Warm"
+          },
+          {
+            "key": "require_writer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Require-Writer"
+          },
+          {
+            "key": "await_durable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Await-Durable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "helixdb.api.cypher.run",
+      "shortPath": "cypher.run",
+      "description": "Run one Cypher statement",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "query_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Warm"
+          },
+          {
+            "key": "require_writer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Require-Writer"
+          },
+          {
+            "key": "await_durable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Await-Durable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "any[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helixdb.api.diagnostics.get",
+      "shortPath": "diagnostics.get",
+      "description": "Read server setup checks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit",
+            "optional": true,
+            "type": "labels"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "helixdb.api.health.gateway",
+      "shortPath": "health.gateway",
+      "description": "Helix Cloud gateway liveness",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helixdb.api.health.live",
+      "shortPath": "health.live",
+      "description": "Local server liveness",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helixdb.api.health.ready",
+      "shortPath": "health.ready",
+      "description": "Server readiness",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helixdb.api.query.run",
+      "shortPath": "query.run",
+      "description": "Run a native HelixDB query",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_type",
+            "optional": false,
+            "type": "read | write"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "query_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "parameter_types",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "search_consistency",
+            "optional": true,
+            "type": "strong | eventual"
+          },
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Warm"
+          },
+          {
+            "key": "require_writer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Require-Writer"
+          },
+          {
+            "key": "await_durable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Await-Durable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "helixdb.api.sql.explain",
+      "shortPath": "sql.explain",
+      "description": "Plan a SQL statement without running it",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, any> | any[]"
+          },
+          {
+            "key": "query_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Warm"
+          },
+          {
+            "key": "require_writer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Require-Writer"
+          },
+          {
+            "key": "await_durable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Await-Durable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "helixdb.api.sql.run",
+      "shortPath": "sql.run",
+      "description": "Run one SQL statement",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, any> | any[]"
+          },
+          {
+            "key": "query_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Warm"
+          },
+          {
+            "key": "require_writer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Require-Writer"
+          },
+          {
+            "key": "await_durable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send X-Helix-Await-Durable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "any[][]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

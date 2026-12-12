@@ -1,0 +1,867 @@
+---
+title: "Fleetio API: Parts"
+sidebarTitle: "Parts"
+description: "Fleetio API reference for Parts: 8 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`parts.archive`
+
+Archive a Part.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.parts.archive({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`parts.create`
+
+Creates a new Part.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.parts.create({ number: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `manufacturer_part_number` | `string` | No | The part number from this Part's manufacturer. |
+| `measurement_unit_id` | `number` | No | — |
+| `measurement_unit_name` | `string` | No | The name of the measurement unit. If the measurement unit does not exist, it will be ignored. |
+| `number` | `string` | Yes | The part number to be used for this Part within Fleetio. Must be unique. Does not have to be the same as the manufacturer's part number. |
+| `part_category_id` | `number` | No | — |
+| `part_category_name` | `string` | No | The name of the part category. If the part category does not exist, it will be created. |
+| `part_manufacturer_id` | `number` | No | — |
+| `part_manufacturer_name` | `string` | No | The name of the part manufacturer. If the part manufacturer does not exist, it will be created. |
+| `unit_cost` | `number` | No | The cost per unit of this Part, which will be interpreted as dollars, or dollars and cents. May be sent as a string, integer, or float. Value may be up to two decimal places. |
+| `upc` | `string` | No | The Universal Product Code for this Part. Must be unique. |
+| `tire_config_attributes` | `object` | No | :::info `tire_config_attributes` are available to accounts on [Premium](https://www.fleetio.com/pricing/plan-comparison) plans ::: Parts that have a Part Category where `tire_category` is `true` can have a TireConfg which are tire-specific Part attributes. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+
+<AccordionGroup>
+<Accordion title="tire_config_attributes full type">
+
+```text
+{
+  id?: number,
+  aspect_ratio?: number,
+  rim_diameter?: number,
+  load_index?: number,
+  metric_type?: EU | P | HL | T | LT | C | ST,
+  width?: number,
+  construction?: B | R | D,
+  speed_rating?: A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | B | C | D | E | F | G | H | J | K | L | M | N | P | Q | R | S | T | U | V | W | Y,
+  factory_tread_depth?: number,
+  minimum_tread_depth?: number,
+  life_expectancy?: number
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  description?: string | null | null,
+  manufacturer_part_number?: string | null | null,
+  measurement_unit_id?: number | null | null,
+  number?: string | null,
+  part_category_id?: number | null | null,
+  part_manufacturer_id?: number | null | null,
+  upc?: string | null | null,
+  custom_fields?: {
+  } | null | null,
+  unit_cost_cents?: number | null | null,
+  average_unit_cost_cents?: number | null | null,
+  images_count?: number | null,
+  documents_count?: number | null,
+  comments_count?: number | null,
+  archived_at?: string | null | null,
+  measurement_unit?: {
+    id?: number | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    symbol?: string | null | null
+  } | null | null,
+  has_active_inventory_sets?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`parts.delete`
+
+Delete a Part.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.parts.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`parts.get`
+
+Retrieve the details of an existing Part.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.parts.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `with_cross_reference_member_locations` | `boolean` | No | Whether each entry in `cross_reference_members` carries its per-Part-Location stock in `part_location_details`, and whether the list is narrowed to the members holding stock. Omitting this parameter returns the same body as passing `false`. |
+| `part_location_id[]` | `number[]` | No | Which Part Locations to read, when `with_cross_reference_member_locations` is `true`. A member is returned only if it holds stock at one of these Part Locations, and it carries those Part Locations alone in `part_location_details`. Omit to read every Part Location the current API credentials can see. Repeat the parameter for more than one - `part_location_id[]=1&part_location_id[]=2` - or pass a single id without the brackets. Values that are not positive integers are ignored, so a comma-separated list reads as no filter at all rather than as several Part Locations. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null | null,
+  manufacturer_part_number?: string | null | null,
+  measurement_unit_id?: number | null | null,
+  number?: string | null,
+  part_category_id?: number | null | null,
+  part_manufacturer_id?: number | null | null,
+  upc?: string | null | null,
+  total_quantity?: number | null,
+  custom_fields?: {
+  } | null | null,
+  inventory_item?: boolean | null,
+  part_category?: {
+    id?: number | null,
+    tire_category?: boolean | null
+  } | null | null,
+  part_category_name?: string | null | null,
+  part_manufacturer_name?: string | null | null,
+  measurement_unit_name?: string | null | null,
+  unit_cost?: number | null | null,
+  average_unit_cost?: number | null | null,
+  part_locations?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    active?: boolean | null,
+    aisle?: string | null | null,
+    available_quantity?: number | null,
+    bin?: string | null | null,
+    inventory_sets_count?: number | null,
+    has_been_used_in_work_orders?: boolean | null | null,
+    name?: string | null,
+    part_location_name?: string | null,
+    part_location_id?: number | null,
+    quantity_allocated_to_work_orders?: number | null | null,
+    quantity_on_order?: number | null | null,
+    reorder_point?: number | null,
+    reorder_point_enabled?: boolean | null,
+    row?: string | null | null,
+    track_inventory?: boolean | null,
+    available_quantity_updated_at?: string | null | null,
+    part_location_archived_at?: string | null | null
+  }[] | null,
+  default_image_url?: string | null | null,
+  default_image_url_medium?: string | null | null,
+  default_image_url_small?: string | null | null,
+  default_image_url_large?: string | null | null,
+  archived_at?: string | null | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  has_active_inventory_sets?: boolean | null,
+  tire_config?: {
+    id?: number | null,
+    aspect_ratio?: number | null,
+    rim_diameter?: number | null,
+    load_index?: number | null,
+    metric_type?: string | null,
+    width?: number | null,
+    construction?: string | null,
+    speed_rating?: string | null,
+    factory_tread_depth?: number | null,
+    minimum_tread_depth?: number | null,
+    life_expectancy?: number | null
+  } | null,
+  cross_reference_members?: {
+    id?: number | null | null,
+    number?: string | null,
+    description?: string | null | null,
+    part_category_name?: string | null | null,
+    part_manufacturer_name?: string | null | null,
+    manufacturer_part_number?: string | null | null,
+    total_quantity?: number | null,
+    unit_cost?: number | null | null,
+    unit_cost_unit?: string | null | null,
+    available_quantity?: number | null,
+    default_image_small_square_url?: string | null | null,
+    position?: number | null,
+    part_location_details?: {
+      id?: number | null,
+      part_id?: number | null,
+      part_location_id?: number | null,
+      part_location_name?: string | null,
+      available_quantity?: number | null | null,
+      reorder_point?: number | null | null,
+      average_unit_cost?: number | null | null,
+      active?: boolean | null,
+      track_inventory?: boolean | null | null
+    }[] | null
+  }[] | null,
+  cross_reference_group_id?: number | null | null,
+  comments?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    commentable_type?: string | null,
+    commentable_id?: number | null,
+    user_id?: number | null,
+    title?: string | null,
+    comment?: string | null,
+    user_full_name?: string | null,
+    user_image_url?: string | null | null,
+    rich_content?: {
+    } | null | null,
+    html_content?: string | null | null,
+    with_mentions?: boolean | null
+  }[] | null,
+  comments_count?: number | null,
+  documents?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    description?: string | null,
+    documentable_id?: number | null,
+    documentable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_file_url?: string | null
+  }[] | null,
+  documents_count?: number | null,
+  images?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    imageable_id?: number | null,
+    imageable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_url?: string | null
+  }[] | null,
+  images_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`parts.list`
+
+Returns a list of Parts belonging to your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.parts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  manufacturer_part_number?: {
+    like: string
+  } | {
+    eq: string
+  },
+  number?: {
+    like: string
+  } | {
+    eq: string
+  },
+  upc?: {
+    eq: string
+  },
+  part_category_id?: {
+    eq: string
+  },
+  part_manufacturer_id?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      manufacturer_part_number?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      number?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      upc?: {
+        eq?: string | null
+      } | null
+    } | {
+      part_category_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      part_manufacturer_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    created_at?: string | null,
+    images_count?: number | null,
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    description?: string | null | null,
+    manufacturer_part_number?: string | null | null,
+    measurement_unit_id?: number | null | null,
+    number?: string | null,
+    part_category_id?: number | null | null,
+    part_manufacturer_id?: number | null | null,
+    upc?: string | null | null,
+    unit_cost_cents?: number | null | null,
+    average_unit_cost_cents?: string | null | null,
+    default_image_url?: string | null | null,
+    archived_at?: string | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    custom_fields?: {
+    } | null | null,
+    part_manufacturer?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null
+    } | null | null,
+    part_category?: {
+      id?: number | null,
+      tire_category?: boolean | null
+    } | null | null,
+    cross_reference_group_id?: number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listArchived
+
+`parts.listArchived`
+
+List archived Parts. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.parts.listArchived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  manufacturer_part_number?: {
+    like: string
+  } | {
+    eq: string
+  },
+  number?: {
+    like: string
+  } | {
+    eq: string
+  },
+  upc?: {
+    eq: string
+  },
+  part_category_id?: {
+    eq: string
+  },
+  part_manufacturer_id?: {
+    eq: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      manufacturer_part_number?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      number?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      upc?: {
+        eq?: string | null
+      } | null
+    } | {
+      part_category_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      part_manufacturer_id?: {
+        eq?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      archived_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    created_at?: string | null,
+    images_count?: number | null,
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    description?: string | null | null,
+    manufacturer_part_number?: string | null | null,
+    measurement_unit_id?: number | null | null,
+    number?: string | null,
+    part_category_id?: number | null | null,
+    part_manufacturer_id?: number | null | null,
+    upc?: string | null | null,
+    unit_cost_cents?: number | null | null,
+    average_unit_cost_cents?: string | null | null,
+    default_image_url?: string | null | null,
+    archived_at?: string | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    custom_fields?: {
+    } | null | null,
+    part_manufacturer?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null
+    } | null | null,
+    part_category?: {
+      id?: number | null,
+      tire_category?: boolean | null
+    } | null | null,
+    cross_reference_group_id?: number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`parts.restore`
+
+Restore a Part.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.parts.restore({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`parts.update`
+
+Update a Part.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.parts.update({ id: '42', description: 'Scheduled maintenance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `description` | `string` | No | — |
+| `manufacturer_part_number` | `string` | No | The part number from this Part's manufacturer. |
+| `measurement_unit_id` | `number` | No | — |
+| `measurement_unit_name` | `string` | No | The name of the measurement unit. If the measurement unit does not exist, it will be ignored. |
+| `number` | `string` | No | The part number to be used for this Part within Fleetio. Must be unique. Does not have to be the same as the manufacturer's part number. |
+| `part_category_id` | `number` | No | — |
+| `part_category_name` | `string` | No | The name of the part category. If the part category does not exist, it will be created. |
+| `part_manufacturer_id` | `number` | No | — |
+| `part_manufacturer_name` | `string` | No | The name of the part manufacturer. If the part manufacturer does not exist, it will be created. |
+| `unit_cost` | `number` | No | The cost per unit of this Part, which will be interpreted as dollars, or dollars and cents. May be sent as a string, integer, or float. Value may be up to two decimal places. |
+| `upc` | `string` | No | The Universal Product Code for this Part. Must be unique. |
+| `tire_config_attributes` | `object` | No | :::info `tire_config_attributes` are available to accounts on [Premium](https://www.fleetio.com/pricing/plan-comparison) plans ::: Parts that have a Part Category where `tire_category` is `true` can have a TireConfg which are tire-specific Part attributes. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+
+<AccordionGroup>
+<Accordion title="tire_config_attributes full type">
+
+```text
+{
+  id?: number,
+  aspect_ratio?: number,
+  rim_diameter?: number,
+  load_index?: number,
+  metric_type?: EU | P | HL | T | LT | C | ST,
+  width?: number,
+  construction?: B | R | D,
+  speed_rating?: A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | B | C | D | E | F | G | H | J | K | L | M | N | P | Q | R | S | T | U | V | W | Y,
+  factory_tread_depth?: number,
+  minimum_tread_depth?: number,
+  life_expectancy?: number
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

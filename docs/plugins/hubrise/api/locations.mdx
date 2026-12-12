@@ -1,0 +1,262 @@
+---
+title: "HubRise API: Locations"
+sidebarTitle: "Locations"
+description: "HubRise API reference for Locations: 4 `hubrise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HubRise API reference](/plugins/hubrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## current
+
+`locations.current`
+
+Read the location attached to the connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.locations.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  ref?: string | null,
+  account?: {
+    id?: string,
+    name?: string | null,
+    ref?: string | null,
+    currency?: string
+  },
+  preparation_time?: number | null,
+  order_acceptance?: {
+    mode: string
+  }
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`locations.get`
+
+Read a location by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.locations.get({ location_id: '3r4s3-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  ref?: string | null,
+  account?: {
+    id?: string,
+    name?: string | null,
+    ref?: string | null,
+    currency?: string
+  },
+  preparation_time?: number | null,
+  order_acceptance?: {
+    mode: string
+  }
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`locations.list`
+
+List locations visible to the account connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.locations.list({ count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items: {
+    id?: string,
+    name?: string | null,
+    ref?: string | null,
+    account?: {
+      id?: string,
+      name?: string | null,
+      ref?: string | null,
+      currency?: string
+    },
+    preparation_time?: number | null,
+    order_acceptance?: {
+      mode: string
+    }
+  }[],
+  nextCursor?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`locations.update`
+
+Change location hours, preparation time, or order acceptance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubrise.api.locations.update({
+	location_id: '3r4s3-1',
+	body: {
+		order_acceptance: { mode: 'busy', extra_preparation_time: 15 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cutoff_time?: string,
+  opening_hours?: Record<monday | tuesday | wednesday | thursday | friday | saturday | sunday, {
+    from: string,
+    to: string
+  }[]>,
+  preparation_time?: number,
+  order_acceptance?: {
+    mode: normal
+  } | {
+    mode: busy,
+    resume_at?: string | null,
+    extra_preparation_time: number
+  } | {
+    mode: paused,
+    resume_at?: string | null,
+    reason?: string
+  },
+  custom_fields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  ref?: string | null,
+  account?: {
+    id?: string,
+    name?: string | null,
+    ref?: string | null,
+    currency?: string
+  },
+  preparation_time?: number | null,
+  order_acceptance?: {
+    mode: string
+  }
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,602 @@
+---
+title: "Checkr API: Candidates"
+sidebarTitle: "Candidates"
+description: "Checkr API reference for Candidates: 8 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`candidates.create`
+
+Create a new Candidate. Creates a new Candidate resource. Required attributes The Candidate resource’s required attributes vary depending on its intended use. If this resource is to be used in conjunction with the Invitations API (in which the invitation apply form collects the Candidate's personal information), the only strictly required Candidate attribute is `email`. If this resource is to be used to generate any other report type, other personal information is also required.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.candidates.create({ email: 'john.smith@gmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | Candidate’s first name. |
+| `middle_name` | `string` | No | Candidate’s middle name. This field is required if `no_middle_name` is `false`. |
+| `no_middle_name` | `boolean` | No | Required if no `middle_name` is provided. `true` if the candidate has no middle name. |
+| `last_name` | `string` | No | Candidate’s last name. |
+| `mother_maiden_name` | `string` | No | Candidate’s mother’s maiden name. |
+| `email` | `string` | Yes | Candidate’s email address. |
+| `phone` | `string \| null` | No | Candidate’s phone number. |
+| `zipcode` | `string` | No | Candidate’s 5-digit zip code. |
+| `dob` | `string` | No | Candidate’s date of birth. |
+| `ssn` | `string` | No | Candidate’s Social Security Number. This value will be redacted in all return calls, except for the last four digits. |
+| `driver_license_number` | `string` | No | Candidate’s driver license number. |
+| `driver_license_state` | `string` | No | Candidate’s driver license state of issue. Format: `ISO 3166-2:US`. |
+| `previous_driver_license_number` | `string` | No | Candidate’s previous driver license number. |
+| `previous_driver_license_state` | `string` | No | State that issued the candidate’s previous driver license. Format: `ISO 3166-2:US`. |
+| `copy_requested` | `boolean` | No | If `true`, the candidate has asked to receive a copy of their report. |
+| `postal_address` | `object` | No | The candidate postal address is the address Checkr will use to send postal mail to the candidate. Each candidate can be associated with only one postal address. |
+| `custom_id` | `string` | No | Client-assigned unique ID for the Candidate. Can be used to map Checkr Candidate IDs to your internal tracking system, and to search for Candidates through both the Dashboard and the API. |
+| `geo_ids` | `string[]` | No | Array of Geo IDs. |
+| `metadata` | `object` | No | Up to 50 customer-defined key-value pairs. Use this parameter to store additional information on your candidate. For example: Use the key to map candidates to `job_req_id`, `application_id`, or `branch_id`. Keys must be 40 characters or less. Values must be 500 characters or less. For example: &#123; "job_req_id": "12345" &#125; |
+| `work_locations` | `object[]` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for non-US candidates. Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `first_name` | `string \| number \| null` | No | Candidate’s first name. |
+| `middle_name` | `string \| number \| null` | No | Candidate’s middle name. This field is required if `no_middle_name` is `false`. |
+| `no_middle_name` | `boolean \| null` | No | Required if no `middle_name` is provided. `true` if the candidate has no middle name. |
+| `last_name` | `string \| number \| null` | No | Candidate’s last name. |
+| `mother_maiden_name` | `string \| number \| null` | No | Candidate’s mother’s maiden name. |
+| `email` | `string \| number \| null` | No | Candidate’s email address. |
+| `phone` | `string \| number \| null \| null` | No | Candidate’s phone number. |
+| `zipcode` | `string \| number \| null` | No | Candidate’s 5-digit zip code. |
+| `dob` | `string \| number \| null` | No | Candidate’s date of birth. |
+| `ssn` | `string \| number \| null` | No | Candidate’s Social Security Number. This value will be redacted in all return calls, except for the last four digits. |
+| `driver_license_number` | `string \| number \| null` | No | Candidate’s driver license number. |
+| `driver_license_state` | `string \| number \| null` | No | Candidate’s driver license state of issue. Format: `ISO 3166-2:US`. |
+| `previous_driver_license_number` | `string \| number \| null` | No | Candidate’s previous driver license number. |
+| `previous_driver_license_state` | `string \| number \| null` | No | State that issued the candidate’s previous driver license. Format: `ISO 3166-2:US`. |
+| `copy_requested` | `boolean \| null` | No | If `true`, the candidate has asked to receive a copy of their report. |
+| `custom_id` | `string \| number \| null` | No | Client-assigned unique ID for the Candidate. Can be used to map Checkr Candidate IDs to your internal tracking system, and to search for Candidates through both the Dashboard and the API. |
+| `report_ids` | `(string \| number)[] \| null` | No | Array of Report IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `adjudication` | `string \| null` | No | The adjudication for the Candidate’s most recently created Report. |
+| `postal_address` | `object \| null` | No | Candidate's postal address. |
+| `metadata` | `object \| null` | No | Up to 50 customer-defined key-value pairs. Use this parameter to store additional information on your candidate. For example: Use the key to map candidates to `job_req_id`, `application_id`, or `branch_id`. Keys must be 40 characters or less. Values must be 500 characters or less. For example: &#123; "job_req_id": "12345" &#125; |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPostalAddress
+
+`candidates.createPostalAddress`
+
+Create a new Postal Address. Creates a new Postal Address for a given candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.candidates.createPostalAddress({
+	candidate_id: '831374',
+	name: 'John Smith',
+	street: '123 Main St',
+	city: 'Santa Monica',
+	state: 'CA',
+	zipcode: '90401',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The candidate's ID. |
+| `name` | `string` | Yes | Name of the Candidate. |
+| `street` | `string` | Yes | Street address of the Candidate. |
+| `street2` | `string \| null` | No | Additional street address of the Candidate. |
+| `city` | `string` | Yes | City of the Candidate. |
+| `state` | `string` | Yes | State of the Candidate. |
+| `zipcode` | `string` | Yes | 5-digit zip code of the Candidate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `candidate_id` | `string \| number \| null` | No | ID of the resource. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `name` | `string \| number \| null` | No | Name of the Candidate. |
+| `street` | `string \| number \| null` | No | Street address of the Candidate. |
+| `street2` | `string \| number \| null \| null` | No | Additional street address of the Candidate. |
+| `city` | `string \| number \| null` | No | City of the Candidate. |
+| `state` | `string \| number \| null` | No | State of the Candidate. |
+| `zipcode` | `string \| number \| null` | No | 5-digit zip code of the Candidate. |
+
+
+
+---
+
+## get
+
+`candidates.get`
+
+Retrieve an existing Candidate. Retrieves an existing Candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.candidates.get({ id: '758815' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Candidate's ID. |
+| `include` | `reports \| geos` | No | Comma delimited string specifying the resources to be embedded in the returned Candidate object. See [Embedding Resources](https://docs.checkr.com/apis/reference#embedding-resources). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `first_name` | `string \| number \| null` | No | Candidate’s first name. |
+| `middle_name` | `string \| number \| null` | No | Candidate’s middle name. This field is required if `no_middle_name` is `false`. |
+| `no_middle_name` | `boolean \| null` | No | Required if no `middle_name` is provided. `true` if the candidate has no middle name. |
+| `last_name` | `string \| number \| null` | No | Candidate’s last name. |
+| `mother_maiden_name` | `string \| number \| null` | No | Candidate’s mother’s maiden name. |
+| `email` | `string \| number \| null` | No | Candidate’s email address. |
+| `phone` | `string \| number \| null \| null` | No | Candidate’s phone number. |
+| `zipcode` | `string \| number \| null` | No | Candidate’s 5-digit zip code. |
+| `dob` | `string \| number \| null` | No | Candidate’s date of birth. |
+| `ssn` | `string \| number \| null` | No | Candidate’s Social Security Number. This value will be redacted in all return calls, except for the last four digits. |
+| `driver_license_number` | `string \| number \| null` | No | Candidate’s driver license number. |
+| `driver_license_state` | `string \| number \| null` | No | Candidate’s driver license state of issue. Format: `ISO 3166-2:US`. |
+| `previous_driver_license_number` | `string \| number \| null` | No | Candidate’s previous driver license number. |
+| `previous_driver_license_state` | `string \| number \| null` | No | State that issued the candidate’s previous driver license. Format: `ISO 3166-2:US`. |
+| `copy_requested` | `boolean \| null` | No | If `true`, the candidate has asked to receive a copy of their report. |
+| `custom_id` | `string \| number \| null` | No | Client-assigned unique ID for the Candidate. Can be used to map Checkr Candidate IDs to your internal tracking system, and to search for Candidates through both the Dashboard and the API. |
+| `report_ids` | `(string \| number)[] \| null` | No | Array of Report IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `adjudication` | `string \| null` | No | The adjudication for the Candidate’s most recently created Report. |
+| `postal_address` | `object \| null` | No | Candidate's postal address. |
+| `metadata` | `object \| null` | No | Up to 50 customer-defined key-value pairs. Use this parameter to store additional information on your candidate. For example: Use the key to map candidates to `job_req_id`, `application_id`, or `branch_id`. Keys must be 40 characters or less. Values must be 500 characters or less. For example: &#123; "job_req_id": "12345" &#125; |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSsn
+
+`candidates.getSsn`
+
+Get a candidate's encrypted SSN. Returns an encrypted SSN for the input `candidate_id`. Needs approval: its answer carries the candidate's Social Security Number (encrypted).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.candidates.getSsn({ candidate_id: '831374' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The candidate's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_ssn` | `string \| number \| null` | No | The candidate's SSN: encrypted, then encoded using Base64. `Null` if no SSN exists for the candidate. |
+
+
+
+---
+
+## list
+
+`candidates.list`
+
+List existing Candidates. Lists existing Candidates with the input parameters. Note: This call will not return candidates with non-US `work_locations`. Use GET /candidates/&#123;id&#125; (docs.checkr.com/apis/openapi/candidates/getcandidate) to retrieve candidates outside the US.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.candidates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Returns candidates with the input email address. |
+| `full_name` | `string` | No | Returns candidates with the input `full_name`. |
+| `adjudication` | `string` | No | Returns candidates with the input adjudication. `Null` if no adjudication has been made. |
+| `custom_id` | `string` | No | Returns candidates with the input `custom_id`. |
+| `created_after` | `string` | No | Returns candidates created after the input date. |
+| `created_before` | `string` | No | Returns candidates created before the input date. |
+| `report_adjudicated_after` | `string` | No | Returns candidates adjudicated after the input date. |
+| `report_adjudicated_before` | `string` | No | Returns candidates adjudicated before the input date. |
+| `report_adjudicator_email` | `string` | No | Returns candidates with a report adjudicated by someone with input `adjudicator_email`. |
+| `report_revised_after` | `string` | No | Returns candidates with a report revised after the input date. |
+| `report_revised_before` | `string` | No | Returns candidates with a report revised before the input date. |
+| `driver_license_number` | `string` | No | Returns candidates with the input `driver_license_number`. |
+| `geo_id` | `string` | No | Returns candidates with the input `geo_id`. |
+| `program_id` | `string` | No | Returns candidates with the input `program_id`. |
+| `metadata` | `object` | No | Returns candidates matching the input key-values. Input keys will be matched exactly. Input values will be pre- and post-pended with wildcards. (For example: A query for 1234 will return results for \\*1234\\*.) |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | A list |
+| `next_href` | `string \| number \| null` | No | — |
+| `previous_href` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  uri?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  no_middle_name?: boolean | null,
+  last_name?: string | number | null,
+  mother_maiden_name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null | null,
+  zipcode?: string | number | null,
+  dob?: string | number | null,
+  ssn?: string | number | null,
+  driver_license_number?: string | number | null,
+  driver_license_state?: string | number | null,
+  previous_driver_license_number?: string | number | null,
+  previous_driver_license_state?: string | number | null,
+  copy_requested?: boolean | null,
+  custom_id?: string | number | null,
+  report_ids?: (string | number)[] | null,
+  geo_ids?: (string | number)[] | null,
+  adjudication?: string | null,
+  postal_address?: {
+  } | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostalAddresses
+
+`candidates.listPostalAddresses`
+
+Get the Candidate's Postal Addresses. Returns the Postal Address of a given candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.candidates.listPostalAddresses({ candidate_id: '831374' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The candidate's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `candidate_id` | `string \| number \| null` | No | ID of the resource. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `name` | `string \| number \| null` | No | Name of the Candidate. |
+| `street` | `string \| number \| null` | No | Street address of the Candidate. |
+| `street2` | `string \| number \| null \| null` | No | Additional street address of the Candidate. |
+| `city` | `string \| number \| null` | No | City of the Candidate. |
+| `state` | `string \| number \| null` | No | State of the Candidate. |
+| `zipcode` | `string \| number \| null` | No | 5-digit zip code of the Candidate. |
+
+
+
+---
+
+## requestPiiRemoval
+
+`candidates.requestPiiRemoval`
+
+Request PII removal for a Candidate. Requests the removal of PII from an existing Candidate Requesting the removal of PII from a candidate who has already had PII removed will result in an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.candidates.requestPiiRemoval({ id: '758815', deletion_contact_email_address: 'john.smith@gmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Candidate's ID. |
+| `deletion_contact_email_address` | `string` | Yes | Email address of person requesting candidate's PII removal. |
+| `deletion_contact_first_name` | `string` | No | First name of person requesting candidate's PII removal. |
+| `deletion_contact_last_name` | `string` | No | Last name of person requesting candidate's PII removal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `first_name` | `string \| number \| null` | No | Candidate’s first name. |
+| `middle_name` | `string \| number \| null` | No | Candidate’s middle name. This field is required if `no_middle_name` is `false`. |
+| `no_middle_name` | `boolean \| null` | No | Required if no `middle_name` is provided. `true` if the candidate has no middle name. |
+| `last_name` | `string \| number \| null` | No | Candidate’s last name. |
+| `mother_maiden_name` | `string \| number \| null` | No | Candidate’s mother’s maiden name. |
+| `email` | `string \| number \| null` | No | Candidate’s email address. |
+| `phone` | `string \| number \| null \| null` | No | Candidate’s phone number. |
+| `zipcode` | `string \| number \| null` | No | Candidate’s 5-digit zip code. |
+| `dob` | `string \| number \| null` | No | Candidate’s date of birth. |
+| `ssn` | `string \| number \| null` | No | Candidate’s Social Security Number. This value will be redacted in all return calls, except for the last four digits. |
+| `driver_license_number` | `string \| number \| null` | No | Candidate’s driver license number. |
+| `driver_license_state` | `string \| number \| null` | No | Candidate’s driver license state of issue. Format: `ISO 3166-2:US`. |
+| `previous_driver_license_number` | `string \| number \| null` | No | Candidate’s previous driver license number. |
+| `previous_driver_license_state` | `string \| number \| null` | No | State that issued the candidate’s previous driver license. Format: `ISO 3166-2:US`. |
+| `copy_requested` | `boolean \| null` | No | If `true`, the candidate has asked to receive a copy of their report. |
+| `custom_id` | `string \| number \| null` | No | Client-assigned unique ID for the Candidate. Can be used to map Checkr Candidate IDs to your internal tracking system, and to search for Candidates through both the Dashboard and the API. |
+| `report_ids` | `(string \| number)[] \| null` | No | Array of Report IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `adjudication` | `string \| null` | No | The adjudication for the Candidate’s most recently created Report. |
+| `postal_address` | `object \| null` | No | Candidate's postal address. |
+| `metadata` | `object \| null` | No | Up to 50 customer-defined key-value pairs. Use this parameter to store additional information on your candidate. For example: Use the key to map candidates to `job_req_id`, `application_id`, or `branch_id`. Keys must be 40 characters or less. Values must be 500 characters or less. For example: &#123; "job_req_id": "12345" &#125; |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`candidates.update`
+
+Update an existing Candidate. Updates an existing Candidate. Attempts to update a field that cannot be updated will return a 400 error stating "... cannot be updated”. For example, attempting to update an SSN will return 400 stating "Candidate SSN can not be updated because it has reports”. Updating `geo_ids` will replace all existing Geos. To keep existing geos, include their IDs in the update request. `geo_ids` cannot be updated if the candidate's work location is outside the US. Only fields with `null` values can be updated after a Report has been ordered for a Candidate with the exception of the following fields: - email - phone - previous_driver_license_number - previous_driver_license_state - copy_requested - custom_id - geo_ids Updating metadata with an empty value (null or empty object) will delete existing metadata. Individual keys may also be set and unset.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.candidates.update({ id: '758815', uri: '/v1/candidates/e44aa283528e6fde7d542194' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Candidate's ID. |
+| `uri` | `string` | No | URI of the resource. |
+| `first_name` | `string` | No | Candidate’s first name. |
+| `middle_name` | `string` | No | Candidate’s middle name. This field is required if `no_middle_name` is `false`. |
+| `no_middle_name` | `boolean` | No | Required if no `middle_name` is provided. `true` if the candidate has no middle name. |
+| `last_name` | `string` | No | Candidate’s last name. |
+| `mother_maiden_name` | `string` | No | Candidate’s mother’s maiden name. |
+| `email` | `string` | No | Candidate’s email address. |
+| `phone` | `string \| null` | No | Candidate’s phone number. |
+| `zipcode` | `string` | No | Candidate’s 5-digit zip code. |
+| `dob` | `string` | No | Candidate’s date of birth. |
+| `ssn` | `string` | No | Candidate’s Social Security Number. This value will be redacted in all return calls, except for the last four digits. |
+| `driver_license_number` | `string` | No | Candidate’s driver license number. |
+| `driver_license_state` | `string` | No | Candidate’s driver license state of issue. Format: `ISO 3166-2:US`. |
+| `previous_driver_license_number` | `string` | No | Candidate’s previous driver license number. |
+| `previous_driver_license_state` | `string` | No | State that issued the candidate’s previous driver license. Format: `ISO 3166-2:US`. |
+| `copy_requested` | `boolean` | No | If `true`, the candidate has asked to receive a copy of their report. |
+| `custom_id` | `string` | No | Client-assigned unique ID for the Candidate. Can be used to map Checkr Candidate IDs to your internal tracking system, and to search for Candidates through both the Dashboard and the API. |
+| `geo_ids` | `string[]` | No | Array of Geo IDs. |
+| `adjudication` | `engaged \| pre_adverse_action \| post_adverse_action` | No | The adjudication for the Candidate’s most recently created Report. |
+| `postal_address` | `object` | No | Candidate's postal address. |
+| `metadata` | `object` | No | Up to 50 customer-defined key-value pairs. Use this parameter to store additional information on your candidate. For example: Use the key to map candidates to `job_req_id`, `application_id`, or `branch_id`. Keys must be 40 characters or less. Values must be 500 characters or less. For example: &#123; "job_req_id": "12345" &#125; |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `first_name` | `string \| number \| null` | No | Candidate’s first name. |
+| `middle_name` | `string \| number \| null` | No | Candidate’s middle name. This field is required if `no_middle_name` is `false`. |
+| `no_middle_name` | `boolean \| null` | No | Required if no `middle_name` is provided. `true` if the candidate has no middle name. |
+| `last_name` | `string \| number \| null` | No | Candidate’s last name. |
+| `mother_maiden_name` | `string \| number \| null` | No | Candidate’s mother’s maiden name. |
+| `email` | `string \| number \| null` | No | Candidate’s email address. |
+| `phone` | `string \| number \| null \| null` | No | Candidate’s phone number. |
+| `zipcode` | `string \| number \| null` | No | Candidate’s 5-digit zip code. |
+| `dob` | `string \| number \| null` | No | Candidate’s date of birth. |
+| `ssn` | `string \| number \| null` | No | Candidate’s Social Security Number. This value will be redacted in all return calls, except for the last four digits. |
+| `driver_license_number` | `string \| number \| null` | No | Candidate’s driver license number. |
+| `driver_license_state` | `string \| number \| null` | No | Candidate’s driver license state of issue. Format: `ISO 3166-2:US`. |
+| `previous_driver_license_number` | `string \| number \| null` | No | Candidate’s previous driver license number. |
+| `previous_driver_license_state` | `string \| number \| null` | No | State that issued the candidate’s previous driver license. Format: `ISO 3166-2:US`. |
+| `copy_requested` | `boolean \| null` | No | If `true`, the candidate has asked to receive a copy of their report. |
+| `custom_id` | `string \| number \| null` | No | Client-assigned unique ID for the Candidate. Can be used to map Checkr Candidate IDs to your internal tracking system, and to search for Candidates through both the Dashboard and the API. |
+| `report_ids` | `(string \| number)[] \| null` | No | Array of Report IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `adjudication` | `string \| null` | No | The adjudication for the Candidate’s most recently created Report. |
+| `postal_address` | `object \| null` | No | Candidate's postal address. |
+| `metadata` | `object \| null` | No | Up to 50 customer-defined key-value pairs. Use this parameter to store additional information on your candidate. For example: Use the key to map candidates to `job_req_id`, `application_id`, or `branch_id`. Keys must be 40 characters or less. Values must be 500 characters or less. For example: &#123; "job_req_id": "12345" &#125; |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

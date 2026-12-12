@@ -1,0 +1,162 @@
+---
+title: "Adobe PDF Services API: Create Pdf"
+sidebarTitle: "Create Pdf"
+description: "Adobe PDF Services API reference for Create Pdf: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`createPdf.getStatus`
+
+Read the create PDF job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.createPdf.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`createPdf.submit`
+
+Create PDF document from non PDF document. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.createPdf.submit({
+	job: {
+		assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		documentLanguage: 'en-US',
+		pageRange: { start: 1, end: 4 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  documentLanguage?: ca-ES | cs-CZ | da-DK | de-DE | en-AE | en-GB | en-IL | en-US | es-ES | es-MX | eu-ES | fi-FI | fr-CA | fr-FR | fr-MA | hr-HR | ht-HU | it-IT | ja-JP | ko-KR | nb-NO | nl-NL | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sl-SI | sv-SE | tr-TR | uk-UA | zh-CN | zh-TW | lt-LT | el-GR | zh-HK | hu-HU | et-EE | lv-LV | bg-BG | mt-MT | sr-SR | ca-CA | mk-MK | de-CH | no-NO | iw-IL,
+  isActiveSheetConversion?: boolean,
+  pageRange?: {
+    start?: number,
+    end?: number
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params?: {
+    documentLanguage?: ca-ES | cs-CZ | da-DK | de-DE | en-AE | en-GB | en-IL | en-US | es-ES | es-MX | eu-ES | fi-FI | fr-CA | fr-FR | fr-MA | hr-HR | ht-HU | it-IT | ja-JP | ko-KR | nb-NO | nl-NL | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sl-SI | sv-SE | tr-TR | uk-UA | zh-CN | zh-TW | lt-LT | el-GR | zh-HK | hu-HU | et-EE | lv-LV | bg-BG | mt-MT | sr-SR | ca-CA | mk-MK | de-CH | no-NO | iw-IL
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobID: string,
+  status: number
+} | {
+  status: number,
+  responseUnrecognized: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

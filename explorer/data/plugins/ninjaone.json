@@ -1,0 +1,726 @@
+{
+  "id": "ninjaone",
+  "displayName": "NinjaOne",
+  "description": "Inspect NinjaOne organizations, endpoints, software, patch status and activity. Maintain device and organization display metadata.",
+  "npmPackageName": "@corsair-dev/ninjaone",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret",
+        "region",
+        "webhook_account",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "ninjaone.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "List activity metadata, ordered newest first, with time and activity ID filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Return activities recorded prior to specified date"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Return activities recorded after to specified date"
+          },
+          {
+            "key": "olderThan",
+            "optional": true,
+            "type": "number",
+            "description": "Return activities recorded that are newer than specified activity ID"
+          },
+          {
+            "key": "newerThan",
+            "optional": true,
+            "type": "number",
+            "description": "Return activities recorded that are older than specified activity ID"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Return activities of type"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Return activities with status(es)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limit number of activities to return"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string",
+            "description": "Start timestamp (ISO-8601)"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string",
+            "description": "End timestamp (ISO-8601)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { lastActivityId?: number | null, activities?: { id?: number | null, activityTime?: number | null, deviceId?: number | null, severity?: string | null, priority?: string | null, seriesUid?: string | null, activityType?: string | null, statusCode?: string | null, activityResult?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "ninjaone.api.activities.listForDevice",
+      "shortPath": "activities.listForDevice",
+      "description": "List activity metadata for one device with time or activity ID filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          },
+          {
+            "key": "olderThan",
+            "optional": true,
+            "type": "number",
+            "description": "Return activities recorded that are newer than specified activity ID"
+          },
+          {
+            "key": "newerThan",
+            "optional": true,
+            "type": "number",
+            "description": "Return activities recorded that are older than specified activity ID"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Return activities with status(es)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limit number of activities to return"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string",
+            "description": "Start time for filtering activities (ISO-8601 format)"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string",
+            "description": "End time for filtering activities (ISO-8601 format)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { lastActivityId?: number | null, activities?: { id?: number | null, activityTime?: number | null, deviceId?: number | null, severity?: string | null, priority?: string | null, seriesUid?: string | null, activityType?: string | null, statusCode?: string | null, activityResult?: string | null }[] | null, lastNodeActivityId?: number | null }"
+      }
+    },
+    {
+      "path": "ninjaone.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List active alert metadata for the current NinjaOne account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string",
+            "description": "Alert Source filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { uid?: string | null, deviceId?: number | null, createTime?: number | null, updateTime?: number | null, sourceType?: string | null, priority?: string | null, severity?: string | null, conditionHealthStatus?: string | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.alerts.listForDevice",
+      "shortPath": "alerts.listForDevice",
+      "description": "List active alert classifications and times for a specified device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { uid?: string | null, deviceId?: number | null, createTime?: number | null, updateTime?: number | null, sourceType?: string | null, priority?: string | null, severity?: string | null, conditionHealthStatus?: string | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Read the inventory and policy identifiers of one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, uid?: string | null, organizationId?: number | null, locationId?: number | null, nodeClass?: string | null, nodeRoleId?: number | null, policyId?: number | null, approvalStatus?: string | null, offline?: boolean | null, displayName?: string | null, systemName?: string | null, created?: number | null, lastContact?: number | null, lastUpdate?: number | null, tags?: string[] | null, deviceType?: string | null }"
+      }
+    },
+    {
+      "path": "ninjaone.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List managed device metadata, with after and pageSize for cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limit number of devices to return"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Last Node ID from previous page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, uid?: string | null, organizationId?: number | null, locationId?: number | null, nodeClass?: string | null, nodeRoleId?: number | null, policyId?: number | null, approvalStatus?: string | null, offline?: boolean | null, displayName?: string | null, systemName?: string | null, created?: number | null, lastContact?: number | null, lastUpdate?: number | null, tags?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.devices.listForOrganization",
+      "shortPath": "devices.listForOrganization",
+      "description": "List device inventory for one organization, with optional page size and cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Organization identifier"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limit number of devices to return"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Last Node ID from previous page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, uid?: string | null, organizationId?: number | null, locationId?: number | null, nodeClass?: string | null, nodeRoleId?: number | null, policyId?: number | null, approvalStatus?: string | null, offline?: boolean | null, displayName?: string | null, systemName?: string | null, created?: number | null, lastContact?: number | null, lastUpdate?: number | null, tags?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.devices.rename",
+      "shortPath": "devices.rename",
+      "description": "Change a managed device display name through the inventory record.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          },
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string",
+            "description": "Display name (User assigned)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaone.api.inventory.listDisks",
+      "shortPath": "inventory.listDisks",
+      "description": "Read physical disk models, capacity and health for one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { bytesPerSector?: number | null, description?: string | null, interfaceType?: string | null, manufacturer?: string | null, mediaType?: string | null, model?: string | null, name?: string | null, partitionCount?: number | null, size?: number | null, smartCapable?: boolean | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.inventory.listProcessors",
+      "shortPath": "inventory.listProcessors",
+      "description": "Read model, architecture, clock speed and core counts for one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { architecture?: string | null, maxClockSpeed?: number | null, clockSpeed?: number | null, name?: string | null, numCores?: number | null, numLogicalCores?: number | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.inventory.listSoftware",
+      "shortPath": "inventory.listSoftware",
+      "description": "List installed software versions, publishers and installation dates for one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { installDate?: string | null, name?: string | null, publisher?: string | null, size?: number | null, version?: string | null, productCode?: string | null, isSystemComponent?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.inventory.listVolumes",
+      "shortPath": "inventory.listVolumes",
+      "description": "Read volume labels, capacity, filesystem and encryption status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "bl",
+            "description": "Include BitLocker status for supported volumes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, driveLetter?: string | null, label?: string | null, deviceType?: string | null, fileSystem?: string | null, autoMount?: boolean | null, compressed?: boolean | null, capacity?: number | null, freeSpace?: number | null, bitLockerStatus?: { conversionStatus?: string | null, encryptionMethod?: string | null, protectionStatus?: string | null, lockStatus?: string | null, initializedForProtection?: boolean | null } | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.locations.create",
+      "shortPath": "locations.create",
+      "description": "Add a named location to one organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Location name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, description?: string | null, id?: number | null }"
+      }
+    },
+    {
+      "path": "ninjaone.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List location names and organization IDs across this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limit number of locations to return"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Last Location Identifier from previous page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, description?: string | null, id?: number | null, organizationId?: number | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.locations.listForOrganization",
+      "shortPath": "locations.listForOrganization",
+      "description": "List location display metadata within one organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Organization identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, description?: string | null, id?: number | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Read an organization record with location and policy identifiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Organization identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, description?: string | null, nodeApprovalMode?: string | null, id?: number | null, locations?: { name?: string | null, description?: string | null, id?: number | null }[] | null, policies?: { nodeRoleId?: number | null, policyId?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "ninjaone.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List managed organizations. Use the last ID as after for the next batch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limit number of organizations to return"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Last Organization Identifier from previous page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, description?: string | null, nodeApprovalMode?: string | null, id?: number | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.organizations.update",
+      "shortPath": "organizations.update",
+      "description": "Update an organization name and optional description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Organization identifier"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Organization full name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Organization Description"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaone.api.patches.listOperatingSystem",
+      "shortPath": "patches.listOperatingSystem",
+      "description": "List operating-system patch severity, status and version details for one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Patch Status filter"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Patch Type filter"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string",
+            "description": "Patch Severity filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, severity?: string | null, status?: string | null, type?: string | null, installedAt?: number | null, releaseDate?: number | null, version?: string | null, os?: string | null, rebootRequired?: string | null, kbNumber?: string | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.patches.listSoftware",
+      "shortPath": "patches.listSoftware",
+      "description": "List software patch status and release metadata for one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Device identifier"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Patch Status filter"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Patch Type filter"
+          },
+          {
+            "key": "impact",
+            "optional": true,
+            "type": "string",
+            "description": "Patch Impact filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, productIdentifier?: string | null, title?: string | null, impact?: string | null, status?: string | null, type?: string | null, installedAt?: number | null, releaseDate?: number | null | null, version?: string | null | null, architecture?: string | null | null, os?: string | null | null, vendor?: string | null | null, rebootRequired?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "ninjaone.api.policies.list",
+      "shortPath": "policies.list",
+      "description": "List the names and policy IDs associated with each device class.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, parentPolicyId?: number | null, name?: string | null, description?: string | null, nodeClass?: string | null, updated?: number | null, nodeClassDefault?: boolean | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "ninjaone.webhooks.activities.received",
+      "shortPath": "activities.received",
+      "description": "NinjaOne recorded a managed device or system activity.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "activityTime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deviceId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "activityType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "activityResult",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "ninjaone({\n    webhookHooks: {\n        activities: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

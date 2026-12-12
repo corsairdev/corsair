@@ -7,6 +7,7 @@ import { ClaimForm } from '@/components/site/claim-form';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
+import { HomeQol } from '@/components/site/home-qol';
 import { StatusScreen } from '@/components/site/hub-visuals';
 import { PosterBlocks } from '@/components/site/patterns';
 import { Pricing } from '@/components/site/pricing';
@@ -143,6 +144,16 @@ export default async function Home() {
 					</div>
 				</section>
 
+				<section className="block" id="what-else">
+					<div className="wrap">
+						<div className="center-head">
+							<h2>What else you get</h2>
+							<p>Things a plain MCP server can’t do for you.</p>
+						</div>
+						<HomeQol />
+					</div>
+				</section>
+
 				<section className="block" id="engineering">
 					<div className="wrap">
 						<div className="center-head">
@@ -195,7 +206,8 @@ export default async function Home() {
 							<p>
 								A skill is a job your agent does with your apps, once or every
 								morning. Pick one, connect the apps it needs, and paste one
-								prompt. Every agent on your URL can run it after that.
+								prompt. With a Corsair repo, every agent on your URL can run it
+								after that.
 							</p>
 						</div>
 						<ul className="igrid home-skills">

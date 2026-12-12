@@ -1,0 +1,436 @@
+---
+title: "Holded API: Payslips"
+sidebarTitle: "Payslips"
+description: "Holded API reference for Payslips: 9 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`payslips.approve`
+
+Required permission: `accounting:payrolls.write` Approves a draft payslip: it stops being a draft and is posted to the ledger. Payroll is what the Human Resources gem sells, so this endpoint requires it to be active on the account and answers 402 when it is not. The operation is not idempotent: approving a payslip that is already approved answers 409 rather than reporting a success that did not happen. It also answers 409 when the accounting period of the payslip date is closed, or when the payslip is a retroactive receipt (`gratificacion_no_cuantificable` or `atrasos`) whose accumulated contribution bases have changed since it was calculated — that one has to be regenerated before it can be approved. A payslip is not a salary record: asking this endpoint for a salary-record id answers 404 naming the resource that serves it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payslips.approve({ payslipId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslipId` | `string` | Yes | Payslip ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`payslips.create`
+
+Required permission: `accounting:payrolls.write` Creates payslips (nóminas) in bulk for a collection of employees in a given liquidation period. This creates PAYSLIPS, NOT salary records (registros salariales) — use /api/v2/salary-records for those. Never call this endpoint when the user asks for a salary record, and never call the salary-record endpoint when the user asks for a payslip. Creation is asynchronous and the response body is empty: there is no job id and no endpoint to poll for status or results. An employee id that cannot be resolved for the account, whose liquidation period is locked, or who already has an approved payslip of any kind overlapping the liquidation month (the calendar month of liquidation_period_start_date), is silently skipped for that employee only — the rest of the batch still succeeds. The same happens for every employee in the batch when the account has no payroll scheme or its default accounting account cannot be resolved. If every employee id in the batch is skipped, the response is still 202 and there is no way to confirm what was actually created. Generating over an approved payslip is not supported: the approved payslip must be deleted first, explicitly, by the user. This endpoint is not idempotent: calling it twice with the same employees and period creates duplicate draft payslips. Do not retry a call whose outcome is unknown.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payslips.create({
+	employee_ids: ['507f1f77bcf86cd799439011'],
+	liquidation_period_start_date: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_ids` | `string[]` | Yes | Internal ids (24-char hex ObjectId) of the employees to create a payslip for (must be active in the same account). Resolve a name or code to an id first via GET /api/v2/employees — never invent an id. One request creates one payslip per employee. Duplicate ids are collapsed to a single payslip. |
+| `liquidation_period_start_date` | `string` | Yes | Any date within the liquidation period to create payslips for (ISO 8601, YYYY-MM-DD). The whole calendar month is used — day-of-month is ignored. Periods before 2025 are not supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## createPayslipPayment
+
+`payslips.createPayslipPayment`
+
+Required permission: `accounting:payrolls.write` Records a payment against a payslip that already exists, deducting the amount from its pending balance. Partial payments are allowed (an `amount` below the outstanding total). All three body fields are optional: an omitted `amount` defaults to the full pending balance, and an omitted `date` defaults to the payslip's own payment date (the start of the month after the liquidation period ends, or the contract end date when it falls inside that period). `bank_account_id` ties the movement to a treasury account, and must belong to this account. Payroll is what the Human Resources gem sells, so this endpoint requires it to be active on the account and answers 402 when it is not. A payslip is not a salary record: asking this endpoint for a salary-record id answers 404 naming the resource that serves it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payslips.createPayslipPayment({ payslipId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslipId` | `string` | Yes | Payslip ID (24-character hexadecimal ObjectId) |
+| `amount` | `string \| null` | No | Payment amount. Defaults to the payslip pending balance. |
+| `date` | `string \| null` | No | Payment date in ISO 8601 format. Defaults to the payslip's own payment date. |
+| `bank_account_id` | `string \| null` | No | Identifier of the treasury account the payment is tied to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_status?: string | null | null,
+  payment_pending?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStrike
+
+`payslips.createStrike`
+
+Required permission: `accounting:payrolls.write` Registers a strike (huelga) day or range of days for the employee as a payroll modification. The strike days are deducted from the days the employee contributes to Social Security (días cotizados) in the payslip of that month. A strike is NOT a time off (ausencia): never use /api/v2/employees/&#123;employeeId&#125;/time-offs to record a strike, and never use this endpoint for holidays, vacations, sick leaves or other absences. The strike is created pending, waiting for HR to approve it, unless initial_status is "approved". Only send "approved" when the user explicitly asks to register it as already approved. Errors are application/problem+json (RFC 7807) and their type, https://api.holded.com/problems/&lt;name&gt;, says why. Returns 409 when the dates overlap another strike, a leave (baja) or a partial-time modification of the employee: team-strike-overlap-with-strike, team-strike-overlap-with-temporary-leave or team-strike-overlap-with-partial-time. Returns 422 when the request body is invalid (for example end_date before start_date), with the field errors in errors, and 422 when the employee cannot have a strike on those dates: team-modification-requires-full-time-contract (the dates are not covered by a full-time contract), team-modification-contract-out-of-period (no approved contract covers the dates), team-modification-without-approved-contract (the employee has no approved contract), team-modification-paid-internship-contract (paid internship contract) or team-modification-excluded-from-general-regime-contract (contract excluded from the General Regime). Returns 402 when the Human Resources gem is not active for the account. Once a call has answered, repeating it with the same dates does not create a duplicate: it answers 409 with team-strike-overlap-with-strike.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payslips.createStrike({ employeeId: '507f1f77bcf86cd799439011', start_date: 'example', end_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `start_date` | `string` | Yes | First day of the strike (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | Last day of the strike (YYYY-MM-DD), on or after start_date. Equal to start_date for a single-day strike. |
+| `description` | `string \| null` | No | Optional note about the strike |
+| `initial_status` | `pending \| approved \| null` | No | Status the strike is created with. Defaults to "pending". Use "approved" only when the user explicitly asks for it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`payslips.delete`
+
+Required permission: `accounting:payrolls.write` Deletes a payslip (nómina). Draft payslips are deleted permanently; posted payslips reverse their ledger entries. This deletes a PAYSLIP, NOT a salary record (registro salarial) — use DELETE /api/v2/salary-records/&#123;id&#125; for those. Never call this endpoint when the user asks to delete a salary record, and never call the salary-record endpoint when the user asks to delete a payslip.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payslips.delete({ payslipId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslipId` | `string` | Yes | Payslip ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deletePayslipPayment
+
+`payslips.deletePayslipPayment`
+
+Required permission: `accounting:payrolls.write` Removes a payment already registered against a payslip, returning its amount to the payslip's pending balance and moving `payment_status` back accordingly. `paymentId` comes from the `payments` array of `GET /api/v2/payslips/{payslipId}`; nothing else exposes it. When a payslip carries several payments, read that array and confirm which one to remove before calling this endpoint — the amounts and dates are what tell them apart. Payroll is what the Human Resources gem sells, so this endpoint requires it to be active on the account and answers 402 when it is not. A payslip is not a salary record: asking this endpoint for a salary-record id answers 404 naming the resource that serves it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payslips.deletePayslipPayment({ payslipId: '507f1f77bcf86cd799439011', paymentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslipId` | `string` | Yes | Payslip ID (24-character hexadecimal ObjectId) |
+| `paymentId` | `string` | Yes | Payment ID (24-character hexadecimal ObjectId), as returned in the `payments` array of GET /api/v2/payslips/&#123;payslipId&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`payslips.get`
+
+Required permission: `accounting:payrolls.read` Returns a single payslip with the breakdown the payroll engine computed for it: earning lines, deductions, employer contributions, the contribution bases and the net the employee receives. A payslip (Spanish *nómina*) is NOT a salary record (*registro salarial*), which is served by `/api/v2/salary-records`. Ids of both look identical, so asking this endpoint for a salary-record id returns 404 naming the resource that does serve it. Money and rates are decimal strings. Percentages are expressed as the number, so "12.50" means 12.5%.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.payslips.get({ payslipId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslipId` | `string` | Yes | Payslip ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  employee_id?: string | null | null,
+  employee_name?: string | null,
+  payslip_kind?: string | null,
+  date?: string | null,
+  period_start?: string | null | null,
+  period_end?: string | null | null,
+  total_days?: number | null,
+  description?: string | null,
+  tags?: string[] | null,
+  accounting_account_id?: string | null | null,
+  is_draft?: boolean | null,
+  net_salary?: string | null,
+  total_company_cost?: string | null,
+  payment_total?: string | null,
+  payment_pending?: string | null,
+  payment_status?: string | null,
+  is_ex_employee?: boolean | null,
+  irpf_rate?: string | null,
+  extra_payments_prorata?: string | null,
+  bases?: {
+    concept?: string | null,
+    amount?: string | null
+  }[] | null,
+  earnings?: {
+    name?: string | null,
+    payroll_item_id?: string | null | null,
+    units?: string | null | null,
+    price?: string | null | null,
+    amount?: string | null,
+    bases?: string[] | null,
+    is_remuneration?: boolean | null,
+    is_paid_by_company?: boolean | null
+  }[] | null,
+  deductions?: {
+    type?: string | null,
+    concept?: string | null | null,
+    payroll_item_id?: string | null | null,
+    name?: string | null | null,
+    units?: string | null | null,
+    price?: string | null | null,
+    percentage?: string | null | null,
+    amount?: string | null
+  }[] | null,
+  company_contributions?: {
+    concept?: string | null,
+    name?: string | null | null,
+    base?: string | null | null,
+    percentage?: string | null | null,
+    amount?: string | null
+  }[] | null,
+  payments?: {
+    id?: string | null,
+    amount?: string | null,
+    date?: string | null,
+    bank_account_id?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPayslipPdf
+
+`payslips.getPayslipPdf`
+
+Required permission: `accounting:payrolls.read` Generates and returns the PDF Holded's payroll engine produces for a payslip. A payslip (Spanish *nómina*) is NOT a salary record (*registro salarial*), which is served by `/api/v2/salary-records`. Ids of both look identical, so asking this endpoint for a salary-record id returns 404 naming the resource that does serve it.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.payslips.getPayslipPdf({ payslipId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslipId` | `string` | Yes | Payslip ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`payslips.list`
+
+Required permission: `accounting:payrolls.read` Returns payslips ordered by creation (newest first). Results are cursor-paginated: the response carries a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page. A payslip (Spanish *nómina*) is the calculated payroll document produced by Holded's payroll engine for a liquidation period, with its own social-security and IRPF breakdown. It is NOT the same document as a salary record (*registro salarial*), which is the manually entered accounting record served by `/api/v2/salary-records`. This endpoint never returns salary records, and `/api/v2/salary-records` never returns payslips: pick the endpoint that matches the document the user actually named. Payslips only exist in accounts that create payroll through the Human Resources gem; an account without that gem cannot create new ones, but this endpoint keeps returning the payslips it already has. An empty list therefore means either no payslips in range or an account that never used payroll. The `start_date` / `end_date` filter applies to the accrual date, not the creation date and not the liquidation period.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.payslips.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of payslips to return per page. Defaults to 50, maximum 200. |
+| `employee_id` | `string` | No | Filter by employee. Accepts the employee name, resolved server-side to its identifier. |
+| `start_date` | `string` | No | Accrual date lower bound (ISO 8601). |
+| `end_date` | `string` | No | Accrual date upper bound (ISO 8601). |
+| `kind` | `nomina_ordinaria \| gratificacion_no_cuantificable \| finiquito \| atrasos` | No | Filter by payslip kind. |
+| `is_draft` | `boolean` | No | Filter by draft state: `true` returns only unapproved payslips, `false` only approved ones. Omit to return both. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    employee_id?: string | null | null,
+    employee_name?: string | null,
+    payslip_kind?: string | null,
+    date?: string | null,
+    period_start?: string | null | null,
+    period_end?: string | null | null,
+    total_days?: number | null,
+    description?: string | null,
+    tags?: string[] | null,
+    accounting_account_id?: string | null | null,
+    is_draft?: boolean | null,
+    net_salary?: string | null,
+    total_company_cost?: string | null,
+    payment_total?: string | null,
+    payment_pending?: string | null,
+    payment_status?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

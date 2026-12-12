@@ -1,0 +1,138 @@
+---
+title: "Ironclad API: Record Group Grants"
+sidebarTitle: "Record Group Grants"
+description: "Ironclad API reference for Record Group Grants: 3 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`recordGroupGrants.add`
+
+Gives groups access to a record, or changes the access they already have. If any group in the request can't be given access, nothing is changed. This changes only the group's access to this record, not the group's own permissions. Records that belong to a workflow that is still in progress (active or paused) can't be updated here, because the workflow overwrites changes made to the record. These requests get a `400` with code `INVALID_STATE`. Update the workflow instead, or update the record after the workflow completes. See Workflows and Records (https://developer.ironcladapp.com/docs/workflows-and-records). Requests must act as a user: use a user's OAuth token, or a company token with the `x-as-user-id` or `x-as-user-email` header. OAuth Scope required: `public.records.updateRecordPermissions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.recordGroupGrants.add({
+	id: 'IC-1',
+	entries: [{ id: '6a1f4d9b3c2e5f0013b4c5d6', accessLevel: 'view' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `entries` | `object[]` | Yes | The groups to give access to. Up to 50 per request. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id: string,
+  accessLevel: view | edit
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`recordGroupGrants.list`
+
+Lists the groups that have been given access to a record, with their access level. Requires the company to have record permissions via the API turned on. Requests must act as a user: use a user's OAuth token, or a company token with the `x-as-user-id` or `x-as-user-email` header. OAuth Scope required: `public.records.readRecords`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.recordGroupGrants.list({ id: 'IC-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | The number of grants to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | The page number returned. |
+| `pageSize` | `number \| null` | No | The page size used. |
+| `count` | `number \| null` | No | The total number of grants across all pages. |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  accessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`recordGroupGrants.remove`
+
+Removes a group's access to a record. This changes only the group's access to this record, not the group's own permissions. Use this to remove access left behind for deleted groups. Records that belong to a workflow that is still in progress (active or paused) can't be updated here, because the workflow overwrites changes made to the record. These requests get a `400` with code `INVALID_STATE`. Update the workflow instead, or update the record after the workflow completes. See Workflows and Records (https://developer.ironcladapp.com/docs/workflows-and-records). Requests must act as a user: use a user's OAuth token, or a company token with the `x-as-user-id` or `x-as-user-email` header. OAuth Scope required: `public.records.updateRecordPermissions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.recordGroupGrants.remove({ id: 'IC-1', groupId: '5f0e3c8a2b1d4e0012a3b4c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `groupId` | `string` | Yes | The Ironclad ID of the group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

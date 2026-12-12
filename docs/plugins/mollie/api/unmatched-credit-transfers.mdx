@@ -1,0 +1,336 @@
+---
+title: "Mollie API: Unmatched Credit Transfers"
+sidebarTitle: "Unmatched Credit Transfers"
+description: "Mollie API reference for Unmatched Credit Transfers: 4 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`unmatchedCreditTransfers.get`
+
+Beta: the specification may still change. Retrieves a single unmatched credit transfer by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.unmatchedCreditTransfers.get({ unmatchedCreditTransferId: 'uct_abcDEFghij123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unmatchedCreditTransferId` | `string` | Yes | Provide the ID of the related unmatched credit transfer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains an unmatched credit transfer object. Will always contain the string `unmatched-credit-transfer` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this unmatched credit transfer. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `source` | `object \| null` | No | Details about the sender of the credit transfer. |
+| `remittanceInformation` | `object \| null` | No | Remittance information provided with the unmatched credit transfer. |
+| `status` | `string \| null` | No | The status of the unmatched credit transfer. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiresAt` | `string \| null` | No | The date and time at which the unmatched credit transfer expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paymentIds` | `string[] \| null` | No | The IDs of the payments this credit transfer was matched to. Only present when the status is `matched`. |
+| `_links` | `object \| null` | No | Links to related resources. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  format?: string | null,
+  accountHolderName?: string | null,
+  iban?: string | null,
+  bic?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="remittanceInformation full type">
+
+```text
+{
+  unstructured?: string | null,
+  references?: {
+    creditorReference?: string | null | null,
+    endToEndId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`unmatchedCreditTransfers.list`
+
+Beta: the specification may still change. Retrieves a list of unmatched credit transfers for the profile. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.unmatchedCreditTransfers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  unmatched-credit-transfers?: {
+    resource?: string | null,
+    id?: string | null,
+    profileId?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    source?: {
+      format?: string | null,
+      accountHolderName?: string | null,
+      iban?: string | null,
+      bic?: string | null
+    } | null,
+    remittanceInformation?: {
+      unstructured?: string | null,
+      references?: {
+        creditorReference?: string | null | null,
+        endToEndId?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    createdAt?: string | null,
+    expiresAt?: string | null,
+    paymentIds?: string[] | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## match
+
+`unmatchedCreditTransfers.match`
+
+To get access to this functionality, a virtual IBAN must be assigned to your webshop. We are currently rolling out virtual IBANs to our merchant base. Contact our support team or your account/sales manager to request access today. Matches an unmatched credit transfer to one or more payments, settling the funds accordingly. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.unmatchedCreditTransfers.match({
+	unmatchedCreditTransferId: 'uct_abcDEFghij123456789',
+	paymentIds: ['tr_newPaYMentTOKENHere'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unmatchedCreditTransferId` | `string` | Yes | Provide the ID of the related unmatched credit transfer. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `paymentIds` | `string[]` | Yes | The IDs of the payments to match against the unmatched credit transfer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type of the object. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this unmatched credit transfer action. |
+| `unmatchedCreditTransferId` | `string \| null` | No | The identifier of the unmatched credit transfer this action belongs to. |
+| `action` | `string \| null` | No | The action performed on the unmatched credit transfer. |
+| `status` | `string \| null` | No | The current status of the action. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `details` | `object \| null` | No | Additional details about the action. |
+| `_links` | `object \| null` | No | Links to related resources. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  paymentIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## return
+
+`unmatchedCreditTransfers.return`
+
+Beta: the specification may still change. Returns an unmatched credit transfer, sending the funds back to the original sender. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mollie.api.unmatchedCreditTransfers.return({ unmatchedCreditTransferId: 'uct_abcDEFghij123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unmatchedCreditTransferId` | `string` | Yes | Provide the ID of the related unmatched credit transfer. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type of the object. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this unmatched credit transfer action. |
+| `unmatchedCreditTransferId` | `string \| null` | No | The identifier of the unmatched credit transfer this action belongs to. |
+| `action` | `string \| null` | No | The action performed on the unmatched credit transfer. |
+| `status` | `string \| null` | No | The current status of the action. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `details` | `object \| null` | No | Additional details about the action. |
+| `_links` | `object \| null` | No | Links to related resources. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  paymentIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

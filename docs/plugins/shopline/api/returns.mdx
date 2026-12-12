@@ -1,0 +1,696 @@
+---
+title: "SHOPLINE API: Returns"
+sidebarTitle: "Returns"
+description: "SHOPLINE API reference for Returns: 7 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## closeReturn
+
+`returns.closeReturn`
+
+close-return. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_return`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.returns.closeReturn({ id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return id |
+| `notify` | `boolean` | No | Send message notifications |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAReturn
+
+`returns.createAReturn`
+
+Open API to create return orders Required access scope * `write_return`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.returns.createAReturn({
+	notify_customer: true,
+	order_seq: '5703943240925324252',
+	return_line_items: [{ fulfillment_id: '5703943240925324252', line_item_id: 'example', quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_line_items` | `object[]` | Yes | Return Product line information |
+| `return_reason` | `string` | No | Return reason |
+| `notify_customer` | `boolean` | Yes | Message the return to the consumer true ( notification ) or not \\false ( not notification ) |
+| `order_seq` | `string` | Yes | Order number |
+| `processed_at` | `string` | No | Actual time of return occurrence, format: 2023-04-12T22:59:52+08:00 |
+
+<AccordionGroup>
+<Accordion title="return_line_items full type">
+
+```text
+{
+  return_reason?: string,
+  return_reason_note?: string,
+  fulfillment_id: string,
+  line_item_id: string,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  return?: {
+    status?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    order_id?: string | null,
+    return_line_items?: {
+      fulfillment_id?: string | null,
+      fulfillment_line_item?: {
+        line_item?: {
+          title?: string | null,
+          properties?: {
+            value?: string | null,
+            name?: string | null,
+            type?: string | null,
+            urls?: string[] | null
+          }[] | null,
+          id?: string | null,
+          tags?: string | null,
+          variant_id?: string | null,
+          tax_lines?: {
+            title?: string | null,
+            price?: string | null,
+            price_set?: {
+              presentment_money?: {
+                amount?: string | null,
+                currency_code?: string | null
+              } | null,
+              shop_money?: {
+                currency_code?: string | null,
+                amount?: string | null
+              } | null
+            } | null,
+            rate?: number | null
+          }[] | null,
+          taxable?: boolean | null,
+          fulfillment_service?: string | null,
+          variant_title?: string | null,
+          product_id?: string | null,
+          sku?: string | null,
+          fulfillment_status?: string | null,
+          grams?: number | null,
+          image_url?: string | null,
+          quantity?: string | null,
+          fulfillable_quantity?: number | null,
+          gift_card?: boolean | null,
+          attribute?: string | null,
+          name?: string | null,
+          price?: string | null,
+          location_id?: string | null,
+          vendor?: string | null,
+          requires_shipping?: string | null
+        } | null,
+        quantity?: number | null
+      } | null,
+      id?: string | null,
+      quantity?: number | null
+    }[] | null,
+    return_reason?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAReturnFulfillment
+
+`returns.createAReturnFulfillment`
+
+create-a-return-fulfillment. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_return`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.returns.createAReturnFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reverse_fulfillment_order_id` | `string` | No | Return item order id |
+| `tracking_info` | `object` | No | Logistics tracking information |
+| `notify_customer` | `boolean` | No | Inform consumer true if the false is not notified or not |
+| `reverse_delivery_line_items` | `object[]` | No | Return invoice Product line information |
+
+<AccordionGroup>
+<Accordion title="tracking_info full type">
+
+```text
+{
+  tracking_url?: string,
+  tracking_company?: string,
+  tracking_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="reverse_delivery_line_items full type">
+
+```text
+{
+  id?: string,
+  total_quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  return_package?: {
+    reverse_delivery_line_items?: {
+      id?: string | null,
+      quantity?: number | null,
+      reverse_fulfillment_order_line_item?: {
+        quantity?: number | null,
+        id?: string | null,
+        line_item?: {
+          grams?: number | null,
+          requires_shipping?: boolean | null,
+          price?: string | null,
+          quantity?: number | null,
+          fulfillable_quantity?: number | null,
+          taxable?: boolean | null,
+          name?: string | null,
+          title?: string | null,
+          variant_title?: string | null,
+          id?: string | null,
+          sku?: string | null,
+          tax_lines?: {
+            rate?: number | null,
+            title?: string | null,
+            price?: string | null,
+            price_set?: {
+              presentment_money?: {
+                amount?: string | null,
+                currency_code?: string | null
+              } | null,
+              shop_money?: {
+                amount?: string | null,
+                currency_code?: string | null
+              } | null
+            } | null
+          }[] | null,
+          product_id?: string | null,
+          variant_id?: string | null,
+          tags?: string | null,
+          fulfillment_status?: string | null,
+          image_url?: string | null,
+          attribute?: string | null,
+          fulfillment_service?: string | null,
+          gift_card?: boolean | null,
+          properties?: {
+            type?: string | null,
+            urls?: string[] | null,
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          location_id?: string | null,
+          vendor?: string | null
+        } | null
+      } | null
+    }[] | null,
+    reverse_fulfillment_order_id?: string | null,
+    tracking_information?: {
+      tracking_url?: string | null,
+      tracking_company?: string | null,
+      tracking_number?: string | null
+    } | null,
+    id?: string | null,
+    return_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryReturnFulfillment
+
+`returns.queryReturnFulfillment`
+
+Query return shipment order Required access scope * `read_returns`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.returns.queryReturnFulfillment({ return_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Return invoice id |
+| `return_id` | `string` | Yes | Return id |
+| `reverse_fulfillment_seq` | `string` | No | Return item order id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  return_packages?: {
+    tracking_information?: {
+      tracking_company?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null
+    } | null,
+    id?: string | null,
+    return_id?: string | null,
+    reverse_delivery_line_items?: {
+      id?: string | null,
+      quantity?: number | null,
+      return_reason?: string | null,
+      return_reason_note?: string | null,
+      reverse_fulfillment_order_line_item?: {
+        line_item?: {
+          variant_title?: string | null,
+          taxable?: boolean | null,
+          fulfillable_quantity?: number | null,
+          grams?: number | null,
+          quantity?: number | null,
+          product_id?: string | null,
+          price?: string | null,
+          attribute?: string | null,
+          title?: string | null,
+          requires_shipping?: boolean | null,
+          variant_id?: string | null,
+          name?: string | null,
+          image_url?: string | null,
+          gift_card?: boolean | null,
+          fulfillment_service?: string | null,
+          vendor?: string | null,
+          properties?: {
+            type?: string | null,
+            urls?: string[] | null,
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          fulfillment_status?: string | null,
+          tags?: string | null,
+          id?: string | null,
+          sku?: string | null
+        } | null,
+        quantity?: number | null
+      } | null
+    }[] | null,
+    reverse_fulfillment_seq?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryReturnFulfillmentOrder
+
+`returns.queryReturnFulfillmentOrder`
+
+Query return fulfillment order Required access scope * `read_returns`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.returns.queryReturnFulfillmentOrder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_id` | `string` | No | Return id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order_return_fulfillment_list?: {
+    reverse_fulfillment_order_line_items?: {
+      fulfillment_line_item?: {
+        quantity?: number | null,
+        line_item?: {
+          gift_card?: boolean | null,
+          title?: string | null,
+          fulfillment_service?: string | null,
+          properties?: {
+            value?: string | null,
+            name?: string | null,
+            type?: string | null,
+            urls?: string[] | null
+          }[] | null,
+          id?: string | null,
+          product_id?: string | null,
+          quantity?: number | null,
+          tags?: string | null,
+          fulfillment_status?: string | null,
+          fulfillable_quantity?: number | null,
+          attribute?: string | null,
+          sku?: string | null,
+          variant_title?: string | null,
+          price?: string | null,
+          vendor?: string | null,
+          grams?: number | null,
+          requires_shipping?: boolean | null,
+          taxable?: boolean | null,
+          image_url?: string | null,
+          variant_id?: string | null,
+          name?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      return_reason?: string | null,
+      return_reason_note?: string | null,
+      total_quantity?: number | null,
+      fulfillable_quantity?: number | null
+    }[] | null,
+    status?: string | null,
+    third_party_confirmation?: string | null,
+    id?: string | null,
+    order_id?: string | null,
+    return_id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryReturns
+
+`returns.queryReturns`
+
+Query the corresponding return order details based on the provided return order ID or order ID. Required access scope * `read_returns`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.returns.queryReturns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Return order ID. You must provide the return order ID, the order ID, or both. |
+| `order_id` | `string` | No | Order ID. You must provide the return order ID, the order ID, or both. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  returns?: {
+    order_id?: string | null,
+    return_line_items?: {
+      id?: string | null,
+      quantity?: number | null,
+      return_reason?: string | null,
+      return_reason_note?: string | null,
+      fulfillment_id?: string | null,
+      fulfillment_line_item?: {
+        line_item?: {
+          tags?: string | null,
+          image_url?: string | null,
+          price?: string | null,
+          grams?: number | null,
+          vendor?: string | null,
+          requires_shipping?: boolean | null,
+          product_id?: string | null,
+          sku?: string | null,
+          location_id?: string | null,
+          fulfillable_quantity?: number | null,
+          fulfillment_status?: string | null,
+          variant_id?: string | null,
+          attribute?: string | null,
+          quantity?: number | null,
+          taxable?: boolean | null,
+          title?: string | null,
+          id?: string | null,
+          tax_lines?: {
+            price?: string | null,
+            price_set?: {
+              presentment_money?: {
+                currency_code?: string | null,
+                amount?: string | null
+              } | null,
+              shop_money?: {
+                currency_code?: string | null,
+                amount?: string | null
+              } | null
+            } | null,
+            rate?: number | null,
+            title?: string | null
+          }[] | null,
+          variant_title?: string | null,
+          gift_card?: boolean | null,
+          name?: string | null,
+          fulfillment_service?: string | null,
+          properties?: {
+            name?: string | null,
+            type?: string | null,
+            urls?: string[] | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        quantity?: number | null
+      } | null
+    }[] | null,
+    return_reason?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLogisticsInformationForAReturnFulfillment
+
+`returns.updateLogisticsInformationForAReturnFulfillment`
+
+update-logistics-information-for-a-return-fulfillment. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_return`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.returns.updateLogisticsInformationForAReturnFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Return invoice id |
+| `reunrn_id` | `string` | No | Return shipping idy |
+| `tracking_info` | `object` | No | Logistics information |
+
+<AccordionGroup>
+<Accordion title="tracking_info full type">
+
+```text
+{
+  tracking_url?: string,
+  tracking_company?: string,
+  tracking_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  return_packages?: {
+    id?: string | null,
+    return_id?: string | null,
+    reverse_delivery_line_items?: {
+      quantity?: number | null,
+      reverse_fulfillment_order_line_item?: {
+        line_item?: {
+          name?: string | null,
+          vendor?: string | null,
+          grams?: number | null,
+          tags?: string | null,
+          taxable?: boolean | null,
+          variant_title?: string | null,
+          image_url?: string | null,
+          sku?: string | null,
+          id?: string | null,
+          price?: string | null,
+          variant_id?: string | null,
+          requires_shipping?: boolean | null,
+          properties?: {
+            type?: string | null,
+            urls?: string[] | null,
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          fulfillable_quantity?: number | null,
+          fulfillment_service?: string | null,
+          gift_card?: boolean | null,
+          title?: string | null,
+          fulfillment_status?: string | null,
+          product_id?: string | null,
+          attribute?: string | null,
+          quantity?: number | null
+        } | null,
+        quantity?: number | null
+      } | null,
+      id?: string | null
+    }[] | null,
+    reverse_fulfillment_seq?: string | null,
+    tracking_information?: {
+      tracking_company?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

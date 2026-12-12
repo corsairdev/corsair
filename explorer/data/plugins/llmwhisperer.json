@@ -1,0 +1,452 @@
+{
+  "id": "llmwhisperer",
+  "displayName": "LLMWhisperer",
+  "description": "Extract text from PDFs, scans, and Office files with the LLMWhisperer API.",
+  "npmPackageName": "@corsair-dev/llmwhisperer",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "llmwhisperer.api.highlights.get",
+      "shortPath": "highlights.get",
+      "description": "Read line highlight boxes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "whisper_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "{ line: string, page?: number, base_y?: number, height?: number, page_height?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.usage.get",
+      "shortPath": "usage.get",
+      "description": "Read account page usage",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_plan",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "monthly_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "daily_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "today_page_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "overage_page_count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.usage.stats",
+      "shortPath": "usage.stats",
+      "description": "Read page usage for one tag",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "{ pages_processed?: number, service_type?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a conversion webhook",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Read a webhook URL",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.webhooks.register",
+      "shortPath": "webhooks.register",
+      "description": "Register a conversion webhook",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "auth_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update a conversion webhook",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "auth_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.whisper.detail",
+      "shortPath": "whisper.detail",
+      "description": "Read extraction page counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "whisper_hash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "whisper_hash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processed_pages",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requested_pages",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "processing_time_in_seconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.whisper.start",
+      "shortPath": "whisper.start",
+      "description": "Start text extraction for a document URL; billed per converted page",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "output_mode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhook_name",
+            "optional": true,
+            "type": "string",
+            "description": "Registered webhook to call when extraction finishes"
+          },
+          {
+            "key": "add_line_nos",
+            "optional": true,
+            "type": "boolean",
+            "description": "Save line metadata so highlights.get works for this document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "whisper_hash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.whisper.status",
+      "shortPath": "whisper.status",
+      "description": "Read extraction status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "whisper_hash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llmwhisperer.api.whisper.text",
+      "shortPath": "whisper.text",
+      "description": "Read extracted text; the cloud API returns it only once, then it is gone",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "whisper_hash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

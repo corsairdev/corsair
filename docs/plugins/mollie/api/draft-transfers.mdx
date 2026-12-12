@@ -1,0 +1,473 @@
+---
+title: "Mollie API: Draft Transfers"
+sidebarTitle: "Draft Transfers"
+description: "Mollie API reference for Draft Transfers: 4 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`draftTransfers.cancel`
+
+Beta: the specification may still change. Cancels a draft transfer created via this API. Transitions the draft transfer to `declined` with `statusReason.code` set to `deleted-by-creator`. Only draft transfers created via this API, and still in `pending-review`, can be cancelled this way. A `422` is returned if the initiator has already started approving it. In test mode, this always returns a synthetic `declined` draft. See Create draft transfer for how to simulate `approved` and `declined` outcomes. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.draftTransfers.cancel({ draftTransferId: 'badrt_87GByBuj4UCcUTEbs6aGJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftTransferId` | `string` | Yes | Provide the ID of the related draft transfer. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a draft transfer object. Will always contain the string `business-account-draft-transfer` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this draft transfer. Mollie assigns this identifier at draft transfer creation time. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `debtorIban` | `string \| null` | No | The IBAN of the debtor's (sender) Mollie Business Account. |
+| `debtor` | `object \| null` | No | The debtor (sender) of the draft transfer, resolved from `debtorIban` at creation time. |
+| `creditor` | `object \| null` | No | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object \| null` | No | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
+| `description` | `string \| null \| null` | No | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
+| `scheduledExecutionDate` | `string \| null \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
+| `status` | `string \| null` | No | The status of the draft transfer. |
+| `statusReason` | `object \| null` | No | The reason for the draft transfer's current status. `null` unless `status` is `declined`. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `approvedAt` | `string \| null \| null` | No | The date and time the draft transfer was approved, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `status` is `approved`. |
+| `declinedAt` | `string \| null \| null` | No | The date and time the draft transfer was declined by the initiator, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `declined-by-initiator`. |
+| `deletedAt` | `string \| null \| null` | No | The date and time the draft transfer was deleted via the [Cancel draft transfer](https://docs.mollie.com/reference/cancel-draft-transfer) endpoint, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `deleted-by-creator`. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | Links to related resources. |
+
+<AccordionGroup>
+<Accordion title="debtor full type">
+
+```text
+{
+  fullName?: string | null,
+  account?: {
+    iban?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creditor full type">
+
+```text
+{
+  fullName?: string | null,
+  account?: {
+    iban?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`draftTransfers.create`
+
+Beta: the specification may still change. Creates a draft transfer. The draft transfer immediately enters `pending-review` and appears in the initiator's queue in Mollie Apps. It carries no legal weight and moves no funds until a human initiator approves it there. Test mode Creating a draft transfer always returns a synthetic draft in `pending-review` status, using synthetic data, same as in live mode. No real funds move and nothing is sent to Mollie Apps. Editing a draft transfer after creation is not supported via the API. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.draftTransfers.create({
+	debtorIban: 'NL55MLLE0123456789',
+	creditor: {
+		fullName: 'Jan Jansen',
+		account: { iban: 'NL02ABNA0123456789' },
+	},
+	amount: { currency: 'EUR', value: '100.00' },
+	description: 'Invoice 12345',
+	scheduledExecutionDate: '2025-03-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `debtorIban` | `string` | Yes | The IBAN of the debtor's (sender) Mollie Business Account. |
+| `creditor` | `object` | Yes | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object` | Yes | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
+| `description` | `string \| null` | Yes | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
+| `scheduledExecutionDate` | `string \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="creditor full type">
+
+```text
+{
+  fullName: string,
+  account: {
+    iban: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a draft transfer object. Will always contain the string `business-account-draft-transfer` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this draft transfer. Mollie assigns this identifier at draft transfer creation time. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `debtorIban` | `string \| null` | No | The IBAN of the debtor's (sender) Mollie Business Account. |
+| `debtor` | `object \| null` | No | The debtor (sender) of the draft transfer, resolved from `debtorIban` at creation time. |
+| `creditor` | `object \| null` | No | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object \| null` | No | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
+| `description` | `string \| null \| null` | No | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
+| `scheduledExecutionDate` | `string \| null \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
+| `status` | `string \| null` | No | The status of the draft transfer. |
+| `statusReason` | `object \| null` | No | The reason for the draft transfer's current status. `null` unless `status` is `declined`. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `approvedAt` | `string \| null \| null` | No | The date and time the draft transfer was approved, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `status` is `approved`. |
+| `declinedAt` | `string \| null \| null` | No | The date and time the draft transfer was declined by the initiator, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `declined-by-initiator`. |
+| `deletedAt` | `string \| null \| null` | No | The date and time the draft transfer was deleted via the [Cancel draft transfer](https://docs.mollie.com/reference/cancel-draft-transfer) endpoint, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `deleted-by-creator`. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | Links to related resources. |
+
+<AccordionGroup>
+<Accordion title="debtor full type">
+
+```text
+{
+  fullName?: string | null,
+  account?: {
+    iban?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creditor full type">
+
+```text
+{
+  fullName?: string | null,
+  account?: {
+    iban?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`draftTransfers.get`
+
+Beta: the specification may still change. Retrieves a single draft transfer by its identifier. Only draft transfers created via this API are visible via this endpoint. Draft transfers created in Mollie Apps return a `404`, even though they appear in the list endpoint. In test mode, this returns synthetic data only, not your real draft transfer. See Create draft transfer for how to simulate `approved` and `declined` outcomes. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.draftTransfers.get({ draftTransferId: 'badrt_87GByBuj4UCcUTEbs6aGJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftTransferId` | `string` | Yes | Provide the ID of the related draft transfer. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a draft transfer object. Will always contain the string `business-account-draft-transfer` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this draft transfer. Mollie assigns this identifier at draft transfer creation time. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `debtorIban` | `string \| null` | No | The IBAN of the debtor's (sender) Mollie Business Account. |
+| `debtor` | `object \| null` | No | The debtor (sender) of the draft transfer, resolved from `debtorIban` at creation time. |
+| `creditor` | `object \| null` | No | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object \| null` | No | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
+| `description` | `string \| null \| null` | No | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
+| `scheduledExecutionDate` | `string \| null \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
+| `status` | `string \| null` | No | The status of the draft transfer. |
+| `statusReason` | `object \| null` | No | The reason for the draft transfer's current status. `null` unless `status` is `declined`. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `approvedAt` | `string \| null \| null` | No | The date and time the draft transfer was approved, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `status` is `approved`. |
+| `declinedAt` | `string \| null \| null` | No | The date and time the draft transfer was declined by the initiator, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `declined-by-initiator`. |
+| `deletedAt` | `string \| null \| null` | No | The date and time the draft transfer was deleted via the [Cancel draft transfer](https://docs.mollie.com/reference/cancel-draft-transfer) endpoint, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `deleted-by-creator`. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | Links to related resources. |
+
+<AccordionGroup>
+<Accordion title="debtor full type">
+
+```text
+{
+  fullName?: string | null,
+  account?: {
+    iban?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creditor full type">
+
+```text
+{
+  fullName?: string | null,
+  account?: {
+    iban?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`draftTransfers.list`
+
+Beta: the specification may still change. Retrieves a list of draft transfers created via this API for the organization. The results are paginated. In test mode, this returns synthetic draft transfers only, not your real data. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.draftTransfers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `status` | `pending-review \| approved \| declined` | No | Filter the list by draft transfer status. Omit to return draft transfers in any status. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  draft_transfers?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    debtorIban?: string | null,
+    debtor?: {
+      fullName?: string | null,
+      account?: {
+        iban?: string | null
+      } | null
+    } | null,
+    creditor?: {
+      fullName?: string | null,
+      account?: {
+        iban?: string | null
+      } | null
+    } | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    description?: string | null | null,
+    scheduledExecutionDate?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string | null,
+      message?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    approvedAt?: string | null | null,
+    declinedAt?: string | null | null,
+    deletedAt?: string | null | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

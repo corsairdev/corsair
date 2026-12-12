@@ -1,0 +1,1299 @@
+---
+title: "SAP Emarsys API: Email Campaigns"
+sidebarTitle: "Email Campaigns"
+description: "SAP Emarsys API reference for Email Campaigns: 25 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## blocklistEntries
+
+`emailCampaigns.blocklistEntries`
+
+Adds emails and domains to the internal blocklist. Blocklisted entries are not participating in any campaign. Note: The maximum batch size is 1000 emails and 1000 domains per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.blocklistEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | No | List of emails to be put on the blocklist. |
+| `domains` | `string[]` | No | List of domains to be put on the blocklist. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    emails?: string[] | null,
+    domains?: string[] | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## copyEmailCampaign
+
+`emailCampaigns.copyEmailCampaign`
+
+Makes a copy of an email campaign, optionally with a new name.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.copyEmailCampaign({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `name` | `string` | No | The name of the new email campaign. **Note:** If a new name is not specified, a unique name is automatically generated. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    campaignId?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`emailCampaigns.create`
+
+Creates an email campaign with the specified parameters. Note: For further information about creating emails with transaction-specific content, see Using the API to Create Triggered Messages and Capturing Transactional Content. For the list of possible campaign related placeholders, see Email personalization placeholders. To disable the automatic link-tracking temporarily when creating an email campaign use `keep_raw_html` and `keep_raw_text` with the value of `1` in the call: ``` "keep_raw_html": 1, "keep_raw_text": 1 ```.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.create({
+	name: 'example',
+	language: 'example',
+	fromemail: 'ada@example.com',
+	fromname: 'example',
+	subject: 'example',
+	email_category: '0',
+	html_source: 'example',
+	text_source: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The title of the email. |
+| `language` | `string` | Yes | The language of the email campaign. See [Language codes](docs/appendix/language-codes.md) for details. |
+| `fromemail` | `string` | Yes | The email address of the sender. Email addresses here are **case-sensitive**! Provide the address with the right casing, or the allow-list will not recognize it. |
+| `fromname` | `string` | Yes | The name of the sender. |
+| `subject` | `string` | Yes | The subject of the email. |
+| `email_category` | `string` | Yes | The category identifier that the email is assigned to. Provide the value *0* if the email campaign does not have a category. For details, see [Get Email Campaign Categories](https://dev.emarsys.com/docs/core-api-reference/bu4dpp9za0832-get-email-campaign-categories). |
+| `html_source` | `string` | No | The HTML body of the email. **Note:** Not available for template-based campaigns. |
+| `text_source` | `string` | No | The plain text source of the email. **Note:** Not available for template-based campaigns. |
+| `external_event_id` | `number` | No | The identifier of the external event for the email. If provided, creates an email campaign with an *External Event* as the recipient source. |
+| `filter` | `number` | No | The segment identifier for the email. If provided, creates an email campaign with a *Segment* as the recipient source. |
+| `combined_segment_id` | `number` | No | The identifier of the combined segment for the email. If provided, creates an email campaign with a *Combined Segment* as the recipient source. |
+| `contactlist` | `number` | No | The identifier of the contact list for the email. If provided, creates an email campaign with a *Contact list* as the recipient source. |
+| `template` | `number` | No | The identifier of the template for creating a template-based campaign. |
+| `unsubscribe` | `0 \| 1` | No | If provided, the email contains an unsubscribe link. |
+| `browse` | `0 \| 1` | No | If provided, the email contains a link to an online version. |
+| `text_only` | `0 \| 1` | No | If provided, the email is sent in plain text only. Only works if both the HTML and plain text sources are available. |
+| `cc_list` | `string` | No | The identifier of the contact list to receive a copy of the email. **Note:** Only works if the BCC List feature is enabled for the customer. |
+| `additional_linktracking_parameters` | `string` | No | Creates additional URL parameters that are added to the tracked links URL on redirect. **Note:** Only works if this feature is enabled for the customer. |
+| `exclude_filter` | `number` | No | Excludes the specified segment from the recipient list. |
+| `exclude_contact_list_id` | `number` | No | Excludes the specified contact list from the recipient list. |
+| `link_domain_id` | `number` | No | The identifier of the link domain for the email. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    event_id?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEmailCampaign
+
+`emailCampaigns.deleteEmailCampaign`
+
+Deletes an email campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.deleteEmailCampaign({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## finalizeMultilanguageEmailCampaign
+
+`emailCampaigns.finalizeMultilanguageEmailCampaign`
+
+During A/B testing of multi-language campaigns, two versions are sent to contacts with the same mother tongue living in the same country. Once the A/B testing is completed, finalize the email campaign using this endpoint. Contacts in the specified countries will then receive the successful version in their own languages. Note: This endpoint is only available if the *Multi-language Email Campaigns* feature is enabled for your account. Contact Emarsys Support for details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.finalizeMultilanguageEmailCampaign({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: any | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`emailCampaigns.get`
+
+Returns the details of an email campaign, such as content and attributes, including personalized text and HTML source.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.get({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the campaign. |
+| `raw_html` | `0 \| 1` | No | — |
+| `raw_text` | `0 \| 1` | No | Returns the actual links of the email content with the original URLs instead of the tracking URLs. **Note:** Using this parameter also affects the `html_source` and `text_source` fields in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: string | null,
+    language?: string | null,
+    created?: string | null,
+    deleted?: string | null,
+    fromemail_host?: string | null,
+    name?: string | null,
+    status?: string | null,
+    api_status?: string | null,
+    api_error?: string | null,
+    fromemail?: string | null,
+    fromname?: string | null,
+    subject?: string | null,
+    email_category?: string | null,
+    filter?: string | null,
+    contactlist?: string | null,
+    template?: string | null,
+    cc_list?: number | null,
+    source?: string | null,
+    html_source?: string | null,
+    text_source?: string | null,
+    content_type?: string | null,
+    root_campaign_id?: string | null,
+    version_name?: string | null,
+    exclude_filter?: number | null,
+    exclude_contactlist?: number | null,
+    additional_linktracking_parameters?: string | null,
+    unsubscribe?: string | number | null,
+    browse?: string | number | null,
+    external_event_id?: number | null | null,
+    text_only?: string | number | null,
+    features?: string[] | null,
+    campaign_types?: number | null,
+    force_attachment?: boolean | null,
+    rti_trigger?: boolean | null,
+    tags?: {
+      id?: number | null,
+      category?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmailCampaignCategories
+
+`emailCampaigns.getEmailCampaignCategories`
+
+Returns the alphabetized list of email campaign categories available for creating email campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.getEmailCampaignCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: string | null,
+    category?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmailCampaignLanguages
+
+`emailCampaigns.getEmailCampaignLanguages`
+
+Returns a list of languages available for creating emails. For a list of supported languages, see Language codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.getEmailCampaignLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: string | null,
+    language?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmailResponseMetricsAndDeliverabilityResults
+
+`emailCampaigns.getEmailResponseMetricsAndDeliverabilityResults`
+
+Returns a list of contacts requested on the Query email response metrics and deliverability endpoint. For more information about response metrics and deliverability, see Email Response Metrics Explained. Note: You must start polling this endpoint within two minutes from the initial request on the Query email response metrics and deliverability endpoint. The results are available for two hours after the initial query.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.getEmailResponseMetricsAndDeliverabilityResults({ queryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | The query identifier initated on the [Query email response metrics and deliverability](reference/openapi.json/paths/~1v3~1email~1responses/post) endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUrlLaunchedEmailCampaignContent
+
+`emailCampaigns.getUrlLaunchedEmailCampaignContent`
+
+Returns the URL of a launched email campaign’s content for the specified contact. This endpoint does not work for deleted campaigns, it returns the http error `400 6003`. However, deactivated campaigns can still be queried. &gt; Please note that the endpoint does not return campaigns with the status `TESTED`, for example A/B testing campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.getUrlLaunchedEmailCampaignContent({ emailId: 1, key_id: 'example', key_value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `key_id` | `string` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. |
+| `key_value` | `string` | Yes | The value of the key identifier (`key_id`). |
+| `launchListId` | `number` | No | Identifies different lauches of the very same campaign. Using this you can differentiate and retrieve the specific online version URL of the same event campaign but for a different launch. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    url?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## launchEmailCampaign
+
+`emailCampaigns.launchEmailCampaign`
+
+Initiates the launch of an existing email campaign. The actual launch takes place once the request is processed. This endpoint launches a campaign to receipients already in the Emarsys contact database. If the contacts are not imported yet (virtual contacts), use the Launch an Email Campaign to Virtual Contacts (Broadcast) endpoint instead. Important: This is an asynchronous operation, and may take a couple of minutes to complete. The request initiates a background job and returns an identifier. Poll the Get Email Campaign Data endpoint to track the launch progress. Check the `api_status` and `api_error` parameters for the current status. Tip: Configure the recipient segment or contact list using the Create an Email Campaign endpoint. Note: A successful launch request may result in a failed launch, if the campaign is not properly configured. For example, a missing email subject or unspecified recipient list prevents a launch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.launchEmailCampaign({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `schedule` | `string` | No | If specified, the launch is scheduled for the provided date and time of the custumer's default timezone. **Accepted format:** YYYY-MM-DD HH-SS |
+| `timezone` | `string` | No | Applies the specified timezone to the launch time in the `schedule` parameter. For the list of supported timezones, see [Timezones](docs/appendix/timezones.md). |
+| `features` | `sto[]` | No | Specifies additional features for the email campaign. Accepted values: - `sto`: [Send Time Optimization](https://help.emarsys.com/hc/en-us/articles/115004470785-Send-Time-Optimization-Overview) If any of the listed features are not available, contact Emarsys support. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## launchEmailCampaignVirtualContacts
+
+`emailCampaigns.launchEmailCampaignVirtualContacts`
+
+Launches an email campaign to contacts who are not in the Emarsys contact database (virtual contacts). Important: Because no personalization data is available for virtual contacts, the email address and all personalization data must be provided in the payload of the request. Note: You can launch a campaign to a single contact on this endpoint at a time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.launchEmailCampaignVirtualContacts({ emailId: 1, email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the campaign. |
+| `email` | `string` | Yes | The email address of the contact not in the Emarsys database. |
+| `data` | `object` | No | The personalization data for the campaign. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  global?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emailCampaigns.list`
+
+Returns a list of existing email campaigns. Filter the results by specifying a campaign by its identifier, set a date range, or use other query parameters. Note: It is recommended to list campaigns in shorter date ranges when requesting a large amount of data.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_rti` | `boolean` | No | Specifies whether the campaign supports Interactions. **Accepted values:** `true`, `false` |
+| `email_category` | `number \| string` | No | The identifier of the campaign. **Note:** Multiple values are allowed, separated by a comma without whitespace. |
+| `behavior_channel` | `batch_email \| transactional_email` | No | The channel type. |
+| `parent_campaign_id` | `number` | No | The identifier of the parent campaign. Set to *0* if the email campaign is not a recurring child campaign. |
+| `campaign_type` | `adhoc \| recurring \| newsletter \| onevent \| testmail \| multilanguage \| broadcast \| string` | No | The type of the campaign. **Note:** Multiple values are allowed, separated by a comma without whitespace. |
+| `content_type` | `html \| template \| block \| string` | No | The type of the content. **Note:** Multiple values are allowed, separated by a comma without whitespace. |
+| `template` | `number` | No | The identifier of the template. Set to *0* if there is no template. |
+| `root_campaign_id` | `number` | No | The identifier of the root campaign ID. Set to *0* if the campaign is not versioned. |
+| `todate` | `string` | No | Lists campaigns created before the specified date. Date format: YYYY-MM-DD. |
+| `fromdate` | `string` | No | Lists campaigns created after the specified date. Date format: YYYY-MM-DD. |
+| `showdeleted` | `0 \| 1` | No | Filters deleted campaigns. Supported values: - *0*: Deleted campaigns are ignored - *1*: Lists deleted campaigns as well |
+| `contactlist` | `number` | No | The identifier of the contact list. Set to *0* if no contact list is defined. |
+| `launched` | `0 \| 1` | No | Filters campaigns by their launch status. Supported values: - *0*: Not launched - *1*: Launched |
+| `status` | `number` | No | The status of the campaign. See [Email status and error codes]([Email status and error codes](docs/personalization/email-status-and-error-codes.md)) for details. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: string | null,
+    language?: string | null,
+    created?: string | null,
+    deleted?: string | null,
+    name?: string | null,
+    fromemail_host?: string | null,
+    status?: string | null,
+    api_status?: string | null,
+    api_error?: string | null,
+    fromemail?: string | null,
+    fromname?: string | null,
+    subject?: string | null,
+    email_category?: string | null,
+    filter?: string | null,
+    browse?: string | null,
+    contactlist?: string | null,
+    template?: string | null,
+    cc_list?: number | null,
+    source?: string | null,
+    content_type?: string | null,
+    version_name?: string | null,
+    root_campaign_id?: string | null,
+    features?: string[] | null,
+    tags?: {
+      id?: number | null,
+      category?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmailCampaignLaunches
+
+`emailCampaigns.listEmailCampaignLaunches`
+
+Lists all launches of an email campaign, including the launch identifier, date, and status of each individual launch.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.listEmailCampaignLaunches({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: string | null,
+    done?: string | null,
+    launch_date?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPersonalizationAlternateTexts
+
+`emailCampaigns.listPersonalizationAlternateTexts`
+
+Returns the list of email personalization fields with alternative values, and shows if personalization is omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.listPersonalizationAlternateTexts({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    element?: number | null,
+    omitUser?: string | null,
+    defaultValue?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProgramsUsingEmailCampaign
+
+`emailCampaigns.listProgramsUsingEmailCampaign`
+
+Returns a list of AC programs that use the specified email campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.listProgramsUsingEmailCampaign({ campaign_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The id of the campaign used by the AC programs you want to get. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewEmailCampaignContents
+
+`emailCampaigns.previewEmailCampaignContents`
+
+Returns the HTML, plain text or mobile version of the email.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.previewEmailCampaignContents({ emailId: 1, version: 'html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `version` | `html \| text \| mobile` | Yes | The content type of the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryDeliveryStatus
+
+`emailCampaigns.queryDeliveryStatus`
+
+Returns the delivery status of an email campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.queryDeliveryStatus({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `launchId` | `number` | No | The identifier of the launch. **Note:** This parameter is mandatory if the campaign has multiple launches. |
+| `lastId` | `number` | No | `lastid` helps you with the pagination of the results. You get next page of data that comes *after* `lastid` in the resultset. The piece of data `lastid` refers to is *not* included. |
+| `allowNotFinished` | `boolean` | No | It can be used to get the delivery status for active on-event campaigns (unfinished launches). **Note:** When used with unfinished campaigns, this parameter should be set to `true`, otherwise the call results in a `400` error . |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    resultSet?: {
+      id?: number | null,
+      user_id?: number | null,
+      bounce_reason?: string | null,
+      status?: string | null,
+      mail_type?: string | null
+    }[] | null,
+    lastId?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryEmailResponseMetricsAndDeliverability
+
+`emailCampaigns.queryEmailResponseMetricsAndDeliverability`
+
+Returns a list of contacts based on the requested response metrics or deliverability status. For example, it queries all contacts in the specified campaign who opened emails in the specified timeframe. For more information about response metrics and deliverability, see Email Response Metrics Explained. Important: This is an asynchronous operation, and may take a couple of minutes to complete. The request initiates a background job and returns an identifier. Start polling the Get email response metric and deliverability results endpoint within two minutes using the returned query identifier for metrics and deliverability data. Note: This endpoint is rate limited and accepts only one request per minute. Note: The start and end date values added to the query respect the accounts' timezone. This means that account timezone is taken into account in the response data. &gt; Important: When specifying a date range, only the `date` part is used for filtering — the time component (HH:MM) is ignored. To specify a single calendar day, set `start_date` to that day and `end_date` to the next day: &gt; &gt; `"start_date": "2026-06-19" "end_date": "2026-06-20"`.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.queryEmailResponseMetricsAndDeliverability({ type: 'opened', start_date: '2026-06-19', end_date: '2026-06-20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `opened \| not_opened \| received \| clicked \| not_clicked \| bounced \| hard_bounced \| soft_bounced \| block_bounced` | Yes | The response metric type. For details, see [Email Response Metrics Explained](https://help.emarsys.com/hc/en-us/articles/115005132729). |
+| `start_date` | `string` | No | Returns metrics from the specified date. **Accepted format:** YYYY-MM-DD |
+| `end_date` | `string` | No | Returns metrics until the specified date. **Accepted format:** YYYY-MM-DD |
+| `campaign_id` | `number` | No | If provided, queries a specific campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTestEmail
+
+`emailCampaigns.sendTestEmail`
+
+Sends a test email to the specified recipient list, segment, or contact list. Recipient list types cannot be combined. Note: The number of recipients must be less than 50. Additional recipients are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.sendTestEmail({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `subject` | `string` | No | — |
+| `recipientlist` | `string` | No | The list of recipient email addresses. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine. |
+| `filter_id` | `number \| string` | No | The identifier of the recipient segment. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine. |
+| `contactlist_id` | `number \| string` | No | The identifier of the recipient contact list. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stopEmailCampaign
+
+`emailCampaigns.stopEmailCampaign`
+
+Stops an exiting email campaign, depending on its type. - Deactivates triggered email campaigns. Until the campaign is reactivated, any associated events are ignored and the campaign is not launched. For details and on-event mail stream statuses, see Triggered Email User Guide. - Aborts or unschedules transactional campaigns. Aborted campaigns cannot be rescheduled, while unscheduled ones revert to *In Design* status. Note: Already launched campaigns used in an Automation Center program cannot be stopped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.stopEmailCampaign({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsubscribeContactFromEmailCampaign
+
+`emailCampaigns.unsubscribeContactFromEmailCampaign`
+
+This endpoint is for reporting purposes only. No real changes are carried out for any contacts. Opt-in and other values remain the same. The contacts technically remain eligible to receive marketing content. Registers an unsubscribe event to remove the specified contact from an email campaign. Think of this as merely registering a request, no other acion is taken, the removal is not done yet. Use the Update contacts endpoint to perform the actual unsubscribe.'.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.unsubscribeContactFromEmailCampaign({ launch_list_id: 1, email_id: 1, contact_uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `launch_list_id` | `number` | Yes | The identifier of contacts who clicked the unsubscribe link. \| Email Type \| Data Availability \| \| --- \| --- \| \| Batch email \| Two months \| \| On-event email \| No time limit \| |
+| `email_id` | `number` | Yes | The identifier of the email campaign. |
+| `contact_uid` | `string` | Yes | The contact identifier (`uid`). For details about contact identifiers, [concepts](docs/before-you-start/concepts.md). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmailCampaign
+
+`emailCampaigns.updateEmailCampaign`
+
+Updates an email campaign with the specified parameters. Email campaigns are locked during updates to prevent overlapping concurrent updates that may cause problems. A new update process can be started only after the one in progress has finished. You cannot make an update request while there is an on-going update. Note: Already launched campaigns cannot be modified. Important: This endpoint does not work with VCE campaigns. Updating VCE campaigns must be done through the UI.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.updateEmailCampaign({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the campaign. |
+| `name` | `string` | No | The name of the campaign. |
+| `additional_linktracking_parameters` | `string` | No | Additional URL parameters that are added to the tracked links URL when redirected. **Note:** Only available if the feature is enabled. |
+| `language` | `string` | No | The language of the email campaign. For details, see [Language codes](docs/appendix/language-codes.md). |
+| `subject` | `string` | No | The subject of the campaign. **Note:** Cannot be empty. |
+| `text_source` | `string` | No | The plain text source of the email. **Note:** Not available for template-based campaigns. |
+| `html_source` | `string` | No | The HTML body of the email. **Note:** Not available for template-based campaigns. |
+| `fromname` | `string` | No | The name of the sender. |
+| `fromemail` | `string` | No | The email address of the sender. |
+| `unsubscribe` | `0 \| 1 \| y \| n` | No | If provided, the email contains an unsubscribe link. |
+| `browse` | `0 \| 1 \| y \| n` | No | If provided, the email contains a link to an online version. |
+| `contactlist` | `number` | No | The identifier of the contact list for the email. If provided, updates the email campaign with the given *Contact list* as the recipient source. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    root_email?: string | null,
+    language?: string | null,
+    name?: string | null,
+    created?: string | null,
+    deleted?: string | null,
+    fromemail?: string | null,
+    fromname?: string | null,
+    subject?: string | null,
+    email_category?: string | null,
+    filter?: string | null,
+    contactlist?: string | null,
+    additional_linktracking_parameters?: string | null,
+    cc_list?: number | null,
+    html_source?: string | null,
+    text_source?: string | null,
+    unsubscribe?: string | number | null,
+    browse?: string | number | null,
+    status?: string | null,
+    api_status?: string | null,
+    api_error?: number | null,
+    text_only?: string | number | null,
+    source?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmailCampaignRecipientSource
+
+`emailCampaigns.updateEmailCampaignRecipientSource`
+
+The recipient source is filtered by the specified segment or contact list. To narrow the recipient list further, provide exclusion filters. Important: If you do not explicitly set any exclusion filters, all existing exclusions are removed from the campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.updateEmailCampaignRecipientSource({ emailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `filterId` | `number` | No | The identifier of the recipient source segment. **Important:** At least the `filterId` or the `contactlistId` must be specified, and must not be *0*. The property with the value *0* is ignored. |
+| `contactlistId` | `number` | No | The identifier of the recipient source contact list. **Important:** At least the `filterId` or the `contactlistId` must be specified, and must not be *0*. The property with the value *0* is ignored. |
+| `excludeFilterId` | `number` | No | Excludes the specified segment from the receipient source. If *0*, all existing exclusion segments are removed from the recipient source. **Note:** If either `excludeFilterId` and `excludeContactlistId`is not specified, existing exclusions are removed from the campaign. If both are specified, `excludeFilterId` is ignored. |
+| `excludeContactlistId` | `number` | No | Excludes the specified contact list from the receipient source. If *0*, all existing exclusion contact lists are removed from the recipient source. **Note:** If either `excludeFilterId` or `excludeContactlistId` is not specified, existing exclusions are removed from the campaign. If both are specified, `excludeFilterId` is ignored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versionEmailCampaign
+
+`emailCampaigns.versionEmailCampaign`
+
+Creates a new child version of the specified email campaign. Versioned campaigns are optimal for A/B testing, and can be manipulated as a separate email campaign through the API. Tip: List all versions of an email campaign with `root_campaign_id` filter on the List email campaigns endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.emailCampaigns.versionEmailCampaign({ emailId: 1, new_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number` | Yes | The identifier of the email campaign. |
+| `original_name` | `string` | No | The name of the original campaign to create a new version of. **Important:** Only needed if the campaign has not been versioned yet. |
+| `new_name` | `string` | Yes | The name of the new version of the campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: number | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

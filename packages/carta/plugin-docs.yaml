@@ -1,0 +1,217 @@
+# Display copy for the generated docs and the catalog, plus one call example
+# per operation. Generated with the plugin from Carta's API reference
+# (docs.carta.com/api-platform/reference), whose pages carry each operation's
+# OpenAPI; each example is Carta's own where the reference gives one.
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Carta
+domain: carta.com
+category: finance
+description: "Work with Carta through its API Platform: issuer cap tables, securities, stakeholders, valuations and secondary transactions; investor firms, funds, partners, capital calls, management fees, carried interest and waterfalls; portfolio holdings and fund documents; draft issuers, files and Open Cap Table packages (89 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  The plugin covers Carta's API Platform (`https://api.carta.com/v1alpha1`) as Carta documents it at docs.carta.com/api-platform/reference: the Issuer API (cap tables, certificates, options, RSUs, RSAs, warrants, convertible notes, SARs, PIUs, phantoms, share classes, stakeholders, transactions, valuations, option exercises, draft option grants, secondary transactions), the Investor API (firms, funds, partners, investments and their cap tables, cash balances, metrics, waterfalls, capital calls, management fees, carried interest), the Portfolio API (a holder's portfolios, issuers, securities and fund documents), draft issuers, file uploads, Open Cap Table packages, compensation benchmarks and the signed-in user. Operations are grouped by API: `issuers.listStakeholders`, `investors.createCapitalCall`, `portfolios.listPortfolioIssuers`.
+
+  Sign-in uses OAuth 2.0 with an app Carta registers for you (Carta's API is in beta: ask your Carta representative for access).
+
+  - **Client credentials** (`api_key`, the default): an app for your own firm or company. Store its client secret as `api_key`, its `client_id`, and the `scopes` it was granted (separated by spaces or commas). Without `scopes` the plugin asks for every scope, which Carta refuses when the app wasn't granted one. Tokens last an hour; the plugin keeps one per account and asks for a new one five minutes before it expires.
+  - **Authorization code** (`oauth_2`): a Carta user signs in and picks the firms the token may reach; a request for any other firm answers 403 `ACCESS_TO_RESOURCE_RESTRICTED`.
+
+  Reading: list operations return a page (`pageSize`, at most 50 for most lists) and a `nextPageToken`; pass it back as `pageToken` for the next page. Investor lists take `-` as the fund id to read across all funds of a firm.
+
+  Files: `files.uploadFile` and `openCapTables.uploadOpenCapTable` take the file's bytes base64-encoded, as Carta's reference describes them. `portfolios.downloadFundInvestmentDocument` returns the document itself: the plugin fetches it through Carta's short-lived download link and never returns the link.
+
+  Answers never carry a fund's bank account number (`cashBalances[].accountNumber`); the account id and bank name stay.
+
+  Approval: capital calls (booking and adjusting), management fees, carried interest allocations, option exercise money movement and tax withholding, secondary transactions (creating one soft-locks its securities and starts the issuer's review; finalizing confirms the money moved) and Open Cap Table uploads need approval. A released capital call, a posted management fee and a finalized secondary transaction can't be undone through the API. Draft issuers, draft option grants and file uploads are writes.
+
+  Rate limits: 10 requests a second and 300 a minute. Carta answers 429 past them and names the wait in `RateLimit-Reset`; the plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep Carta's reason codes (`INSUFFICIENT_SCOPE`, `ACCESS_TO_RESOURCE_RESTRICTED`, `MISSING_INTERNAL_PERMISSION`) and field violations.
+
+  Webhooks: Carta's API Platform has none.
+examples:
+  read:
+    path: issuers.listStakeholders
+    title: List the stakeholders of an issuer
+    args: {"issuerId": "611", "pageSize": 50}
+  write:
+    path: investors.createCapitalCall
+    title: Book a draft capital call into a fund
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "externalReferenceId": "CALL-2026-Q1-0001", "sourceSystem": "fund-admin", "dueDate": {"value": "2026-03-31"}, "amount": {"value": "1000000.00"}, "purpose": "Follow-on investment", "postAsDraft": true}
+apiExamples:
+  compensation.getCompensationBenchmarkAttributes:
+    args: {"corporationId": "611"}
+  compensation.getCompensationBenchmarks:
+    args: {"corporationId": "611", "geoAdjustmentLocation": "San Francisco-Oakland-Hayward, CA", "jobArea": "Engineering", "postMoneyValuationBucket": "10M to 25M"}
+  corporations.listCorporations:
+    args: {}
+  draftIssuers.createDraftIssuer:
+    args: {"draftIssuer": {"clientSource": "MY_SOURCE", "details": {"name": "XYZ Widget Company", "countryOfIncorporation": {"value": "US"}, "currency": {"value": "USD"}, "website": "http://www.example.com/XYZwidget", "llc": false, "employerIdentificationNumber": "123456789", "doingBusinessAs": "XYZ Widget", "industry": "INFORMATION_TECHNOLOGY", "stateOfIncorporation": {"value": "US-NY"}, "dateOfIncorporation": {"value": "2018-10-31"}, "address": {"line1": "123 Main Street", "city": "New York", "countrySubdivision": {"value": "US-NY"}, "country": {"value": "US"}, "postalCode": "10010"}, "primaryContact": {"name": "Jane Doe", "title": "CEO", "email": "jane.doe@example.com"}, "certificateOfIncorporation": {"fileId": "cfa1313f-3607-4a52-9f9b-908dc94af6ee", "effectiveDate": {"value": "2018-10-31"}}}, "shareClass": {"prefix": "CS", "name": "CommonShares", "type": "COMMON", "parValue": {"value": "0.001"}, "seniority": 1, "authorizedShares": 1000, "authorizedDate": {"value": "2019-01-10"}, "certificates": [{"quantity": 100, "issueDate": {"value": "2019-06-16"}, "rule144Date": {"value": "2019-06-16"}, "vestingSchedule": {"name": "2019 Vesting Schedule", "length": 48, "vesting": {"frequency": "MONTHLY", "onDay": "SAME"}, "cliff": {"cliffPercentage": {"value": "0.25"}, "cliffValue": {"value": "1"}, "cliffDuration": "YEARS"}}, "legend": "Default", "pricePerShare": {"value": "1.00"}, "cashPaid": {"value": "100"}, "stakeholder": {"name": "John Smith", "email": "john.smith@example.com", "relationship": "EXECUTIVE", "type": "INDIVIDUAL"}, "stockPurchaseAgreementFileId": "945a53ed-c628-46d2-85d2-19bdc3633020"}]}}}
+  draftIssuers.getDraftIssuer:
+    args: {"id": "1"}
+  files.uploadFile:
+    args: {"file": {"filePayload": "string", "uploadDetails": {"name": "my_file.pdf", "description": "This is an example file description.", "tags": ["production", "2023", "pdf"]}}}
+  investors.adjustCapitalCall:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "capitalCallId": "5d2f6b1a-3c4e-4f5a-8b6c-7d8e9f0a1b2c", "externalReferenceId": "CALL-2031-Q1-0001-ADJ-1", "sourceSystem": "external-capital-call-engine", "amount": {"value": "1200000.00"}, "note": "Increased to cover follow-on investment"}
+  investors.createCapitalCall:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "externalReferenceId": "CALL-2031-Q1-0001", "sourceSystem": "external-capital-call-engine", "dueDate": {"value": "2031-03-31"}, "amount": {"value": "1000000.00"}, "purpose": "Investment in portfolio company", "interestIds": ["2f1c8a8e-9a4b-4d7e-8f2a-1b3c4d5e6f70", "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d"], "postAsDraft": true}
+  investors.createCarriedInterestAllocation:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "externalReferenceId": "CARRY-2031-Q1-0001", "sourceSystem": "external-carry-engine", "effectiveDate": {"value": "2031-03-31"}, "deltas": [{"interestId": "2f1c8a8e-9a4b-4d7e-8f2a-1b3c4d5e6f70", "amount": {"value": "-500.00"}}, {"interestId": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d", "amount": {"value": "500.00"}}], "notes": "Q1 carry true-up"}
+  investors.createManagementFee:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "externalReferenceId": "FEE-2031-Q1-0001", "sourceSystem": "external-fee-engine", "periodStart": {"value": "2031-01-01"}, "periodEnd": {"value": "2031-03-31"}, "effectiveDate": {"value": "2031-03-31"}, "amount": {"currencyCode": {"value": "USD"}, "amount": {"value": "2500.00"}}, "interestAmounts": [{"interestId": "2f1c8a8e-9a4b-4d7e-8f2a-1b3c4d5e6f70", "amount": {"value": "1250.00"}}, {"interestId": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d", "amount": {"value": "1250.00"}}]}
+  investors.getCapitalCall:
+    args: {"capitalCallId": "5d2f6b1a-3c4e-4f5a-8b6c-7d8e9f0a1b2c", "firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.getCapitalizationTable:
+    args: {"capitalizationTableId": "2024-01-31", "companyId": "611", "firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.getManagementFee:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "managementFeeId": "8a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"}
+  investors.getStakeholderCapitalizationTable:
+    args: {"capitalizationTableId": "2024-01-31", "companyId": "611", "firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.getWaterfallResult:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "waterfallResultId": "31"}
+  investors.listCashBalances:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.listCertificates:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "investmentId": "611"}
+  investors.listConvertibleNotes:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "investmentId": "611"}
+  investors.listFirmPerformanceMetrics:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41"}
+  investors.listFirms:
+    args: {}
+  investors.listFundInterests:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.listFundPerformanceMetrics:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.listFunds:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41"}
+  investors.listInvestments:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.listPartnerContacts:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41"}
+  investors.listPartners:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41"}
+  investors.listWarrants:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07", "investmentId": "611"}
+  investors.listWaterfallHoldings:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41", "fundId": "4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07"}
+  investors.listWaterfallResults:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41"}
+  investors.listWaterfallTargets:
+    args: {"firmId": "186fb573-a22d-4c82-8ad3-3186f9095a41"}
+  issuers.createDraftOptionGrant:
+    args: {"issuerId": "611", "draftOptionGrantSetId": "2", "draftOptionGrant": {"stockOptionType": "STOCK_OPTION_TYPE_ISO", "grantReason": "GRANT_REASON_NEW_HIRE", "quantity": {"value": "1000.0"}, "earlyExercise": false, "exercisePrice": {"currency_code": "USD", "amount": {"value": "100.0"}}, "stakeholder": {"name": "Jane Doe", "email": "jane.doe@example.com", "employeeId": "adsfc123", "type": "STAKEHOLDER_TYPE_INDIVIDUAL", "relationship": "STAKEHOLDER_RELATIONSHIP_EMPLOYEE"}, "compliance": {"countryOfResidency": {"value": "USA"}, "stateOfResidency": {"value": "US-CA"}}, "notes": "Additional note about drafting", "createTime": {"value": "2024-02-29T18:18:00Z"}, "updateTime": {"value": "2024-02-29T18:18:00Z"}, "vesting": {"templateId": "6eeb0b6f-84c4-4071-8d94-9f0cefd59230", "startDate": {"year": 2024, "month": 2, "day": 29}}}}
+  issuers.createSecondaryTransaction:
+    args: {"issuerId": "611", "externalReferenceId": "ABC-2026-0041", "rightOfFirstRefusal": {"outcome": "WAIVED", "decidedAt": "2026-10-20T15:00:00Z", "decidedByName": "Jane Doe, General Counsel"}, "buyerInformation": {"firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.com"}, "pricePerShare": {"currencyCode": "USD", "amount": {"value": "10.00"}}, "securities": [{"securityType": "option_grant", "securityId": "482913", "stockOptionType": "NSO", "quantity": {"value": "5000"}}, {"securityType": "option_grant", "securityId": "482914", "stockOptionType": "ISO", "quantity": {"value": "2000"}}]}
+  issuers.finalizeSecondaryTransaction:
+    args: {"body": {}, "issuerId": "611", "secondaryTransactionId": "7"}
+  issuers.getCapitalizationTable:
+    args: {"issuerId": "611"}
+  issuers.getCertificate:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getConvertibleNote:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getDraftOptionGrant:
+    args: {"draftOptionGrantId": "3", "draftOptionGrantSetId": "2", "issuerId": "611"}
+  issuers.getIssuer:
+    args: {"id": "1"}
+  issuers.getOptionGrant:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getPhantom:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getPiu:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getRestrictedStockAward:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getRestrictedStockUnit:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getSecondaryTransaction:
+    args: {"issuerId": "611", "secondaryTransactionId": "7"}
+  issuers.getStakeholder:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.getStakeholderCapitalizationTable:
+    args: {"issuerId": "611"}
+  issuers.getStakeholderEquitySummary:
+    args: {"issuerId": "611", "stakeholderId": "12"}
+  issuers.getStockSplitAssetChanges:
+    args: {"issuerId": "611", "securities": [{"securityType": "string", "securityId": "string"}], "since": {"value": "2021-01-01T18:18:00Z"}}
+  issuers.getWarrant:
+    args: {"id": "1", "issuerId": "611"}
+  issuers.listCertificates:
+    args: {"issuerId": "611"}
+  issuers.listConvertibleNotes:
+    args: {"issuerId": "611"}
+  issuers.listFairMarketValues:
+    args: {"issuerId": "611"}
+  issuers.listInterests:
+    args: {"issuerId": "611"}
+  issuers.listIssuers:
+    args: {}
+  issuers.listOptionExercises:
+    args: {"issuerId": "611"}
+  issuers.listOptionGrants:
+    args: {"issuerId": "611"}
+  issuers.listPhantoms:
+    args: {"issuerId": "611"}
+  issuers.listPius:
+    args: {"issuerId": "611"}
+  issuers.listPointsOfContact:
+    args: {"issuerId": "611"}
+  issuers.listRestrictedStockAwards:
+    args: {"issuerId": "611"}
+  issuers.listRestrictedStockUnits:
+    args: {"issuerId": "611"}
+  issuers.listSars:
+    args: {"issuerId": "611"}
+  issuers.listShareClasses:
+    args: {"issuerId": "611"}
+  issuers.listStakeholders:
+    args: {"issuerId": "611"}
+  issuers.listTransactions:
+    args: {"issuerId": "611", "type": "option"}
+  issuers.listVestingScheduleTemplates:
+    args: {"issuerId": "611"}
+  issuers.listWarrants:
+    args: {"issuerId": "611"}
+  issuers.updateMoneyMovement:
+    args: {"issuerId": "611", "exerciseId": "21", "moneyMovement": {"completionDate": {"value": "2021-01-01T18:18:00Z"}}}
+  issuers.updateTaxWithholding:
+    args: {"issuerId": "611", "exerciseId": "21", "taxWithholdings": [{"name": "string", "rate": {"value": "100.57"}, "taxes": {"currencyCode": "USD", "amount": {"value": "1000.77"}}, "jurisdiction": {"city": "San Francisco", "countrySubdivision": {"value": "US-CA"}, "country": {"value": "USA"}}}]}
+  openCapTables.getOpenCapTable:
+    args: {"id": "1"}
+  openCapTables.uploadOpenCapTable:
+    args: {"contentType": "string", "data": "string", "extensions": [{"@type": "string"}]}
+  portfolios.downloadFundInvestmentDocument:
+    args: {"documentId": "4", "portfolioId": "9"}
+  portfolios.getCertificate:
+    args: {"certificateId": "1", "issuerId": "611", "portfolioId": "9"}
+  portfolios.getConvertibleNote:
+    args: {"id": "1", "issuerId": "611", "portfolioId": "9"}
+  portfolios.getFairMarketValue:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  portfolios.getOptionGrant:
+    args: {"issuerId": "611", "optionGrantId": "1", "portfolioId": "9"}
+  portfolios.getPortfolio:
+    args: {"portfolioId": "9"}
+  portfolios.getRestrictedStockAward:
+    args: {"issuerId": "611", "portfolioId": "9", "restrictedStockAwardId": "1"}
+  portfolios.getRestrictedStockUnit:
+    args: {"issuerId": "611", "portfolioId": "9", "restrictedStockUnitId": "1"}
+  portfolios.listCertificates:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  portfolios.listConvertibleNotes:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  portfolios.listFundInvestmentDocuments:
+    args: {"portfolioId": "9"}
+  portfolios.listOptionGrants:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  portfolios.listPortfolioIssuers:
+    args: {"portfolioId": "9"}
+  portfolios.listPortfolios:
+    args: {}
+  portfolios.listRestrictedStockAwards:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  portfolios.listRestrictedStockUnits:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  portfolios.listSecurityTransactions:
+    args: {"issuerId": "611", "portfolioId": "9"}
+  user.getCurrentUser:
+    args: {}

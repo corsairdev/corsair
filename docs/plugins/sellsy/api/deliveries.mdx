@@ -1,0 +1,3274 @@
+---
+title: "Sellsy API: Deliveries"
+sidebarTitle: "Deliveries"
+description: "Sellsy API reference for Deliveries: 4 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deliveries.create`
+
+Search deliveries This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.deliveries.create({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `embed` | `(share \| acl \| related \| contact \| individual \| company \| opportunities \| fiscal_year \| currency \| smart_tags \| owner \| invoicing_address \| delivery_address \| issuer_address \| settings \| assigned_staff \| rate_category \| proposals \| proposals_ids \| string)[]` | No | Additional object included in the result |
+| `order` | `id \| number \| created \| date \| amount \| delivery_status` | No | Order field |
+| `filters` | `object` | Yes | Delivery filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: (draft | sent | read | partialinvoiced | invoiced)[],
+  related_objects?: {
+    type?: company | individual | opportunity,
+    id?: number
+  }[],
+  updated?: {
+    start?: string,
+    end?: string
+  },
+  delivery_status?: (none | wait | sent)[],
+  favourite_filter?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pagination?: {
+    limit?: number | null,
+    total?: number | null,
+    count?: number | null,
+    offset?: number | string | null
+  } | null,
+  data?: {
+    id?: number | null,
+    number?: string | null,
+    status?: string | null,
+    delivery_status?: string | null,
+    date?: string | null,
+    created?: string | null,
+    subject?: string | null,
+    amounts?: {
+      total_raw_excl_tax?: string | null,
+      total_after_discount_excl_tax?: string | null,
+      total_packaging?: string | null,
+      total_shipping?: string | null,
+      total_excl_tax?: string | null,
+      total_incl_tax?: string | null
+    } | null,
+    currency?: string | null,
+    taxes?: {
+      label?: string | null,
+      id?: number | null,
+      rate?: string | null,
+      amount?: string | null
+    }[] | null,
+    discount?: {
+      percent?: string | null,
+      amount?: string | null,
+      type?: string | null
+    } | null | null,
+    is_taxes_inc?: boolean | null,
+    related?: {
+      id?: number | null,
+      type?: string | null
+    }[] | null,
+    file_id?: number | null,
+    public_link?: {
+      enabled?: boolean | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    fiscal_year_id?: number | null | null,
+    pdf_link?: string | null | null,
+    decimal_number?: {
+      unit_price?: number | null | null,
+      quantity?: number | null | null,
+      main?: number | null
+    } | null,
+    assigned_staff_id?: number | null,
+    invoicing_address_id?: number | null,
+    delivery_address_id?: number | null,
+    issuer_address_id?: number | null,
+    contact_id?: number | null | null,
+    rate_category_id?: number | null,
+    service_dates?: {
+      start?: string | null,
+      end?: string | null
+    } | null | null,
+    note?: string | null,
+    company_reference?: string | null,
+    company_name?: string | null,
+    analytic_code?: string | null | null,
+    sale_type?: string | null,
+    bank_account_id?: number | null | null,
+    eco_tax_id?: number | null | null,
+    check_label_id?: number | null | null,
+    layout_id?: number | null,
+    lang_id?: number | null | null,
+    vat_mode?: string | null,
+    vat_mention?: string | null | null,
+    shipping_weight?: {
+      unit?: string | null,
+      value?: string | null
+    } | null | null,
+    shipping_volume?: string | null,
+    _embed?: {
+      share?: {
+        staff_ids?: number[] | null,
+        group_ids?: number[] | null
+      } | null,
+      related?: (
+        {
+          id?: number | null,
+          type?: string | null,
+          name?: string | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          legal_france?: {
+            siret?: string | null | null,
+            siren?: string | null | null,
+            vat?: string | null | null,
+            ape_naf_code?: string | null | null,
+            company_type?: string | null | null,
+            rcs_immatriculation?: string | null | null,
+            force_vat_exempt?: boolean | null
+          } | null,
+          capital?: string | null | null,
+          reference?: string | null | null,
+          note?: string | null,
+          auxiliary_code?: string | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          rate_category_id?: number | null | null,
+          main_contact_id?: number | null | null,
+          dunning_contact_id?: number | null | null,
+          invoicing_contact_id?: number | null | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          accounting_code_id?: number | null | null,
+          accounting_purchase_code_id?: number | null | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated_at?: string | null,
+          is_archived?: boolean | null,
+          business_segment?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          number_of_employees?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          main_activity_description?: string | null | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          einvoicing_electronic_address?: string | null | null
+        } | {
+          id?: number | null,
+          type?: string | null,
+          last_name?: string | null,
+          first_name?: string | null | null,
+          civility?: string | null | null,
+          position?: string | null | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          reference?: string | null | null,
+          note?: string | null,
+          auxiliary_code?: string | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          rate_category_id?: number | null | null,
+          main_contact_id?: number | null | null,
+          dunning_contact_id?: number | null | null,
+          invoicing_contact_id?: number | null | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          accounting_code_id?: number | null | null,
+          accounting_purchase_code_id?: number | null | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated_at?: string | null,
+          is_archived?: boolean | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          sync?: {
+            mailchimp?: boolean | null,
+            mailjet?: boolean | null,
+            simplemail?: boolean | null
+          } | null
+        } | {
+          id?: number | null,
+          civility?: string | null | null,
+          first_name?: string | null | null,
+          last_name?: string | null | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          position?: string | null | null,
+          birth_date?: string | null | null,
+          avatar?: string | null | null,
+          note?: string | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          sync?: {
+            mailchimp?: boolean | null,
+            mailjet?: boolean | null,
+            simplemail?: boolean | null
+          } | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated?: string | null,
+          is_archived?: boolean | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          email_tracking_optin?: boolean | null
+        }
+      )[] | null,
+      contact?: {
+        id?: number | null,
+        civility?: string | null | null,
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        position?: string | null | null,
+        birth_date?: string | null | null,
+        avatar?: string | null | null,
+        note?: string | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        email_tracking_optin?: boolean | null
+      } | null | null,
+      individual?: {
+        id?: number | null,
+        type?: string | null,
+        last_name?: string | null,
+        first_name?: string | null | null,
+        civility?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null
+      } | null | null,
+      company?: {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        legal_france?: {
+          siret?: string | null | null,
+          siren?: string | null | null,
+          vat?: string | null | null,
+          ape_naf_code?: string | null | null,
+          company_type?: string | null | null,
+          rcs_immatriculation?: string | null | null,
+          force_vat_exempt?: boolean | null
+        } | null,
+        capital?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        business_segment?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        number_of_employees?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        main_activity_description?: string | null | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        einvoicing_electronic_address?: string | null | null
+      } | null | null,
+      opportunities?: {
+        id?: number | null,
+        number?: string | null,
+        name?: string | null,
+        source?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        due_date?: string | null | null,
+        created?: string | null,
+        updated_status?: string | null | null,
+        status?: string | null,
+        amount?: {
+          value?: string | null,
+          currency?: string | null
+        } | null,
+        pipeline?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        step?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        probability?: number | null,
+        note?: string | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        assigned_staff_ids?: number[] | null | null,
+        contact_ids?: number[] | null | null,
+        company_id?: number | null | null,
+        individual_id?: number | null | null,
+        main_doc_id?: number | null | null,
+        related?: {
+          id?: number | null,
+          type?: string | null
+        }[] | null,
+        _embed?: {
+          share?: {
+            staff_ids?: number[] | null,
+            group_ids?: number[] | null
+          } | null,
+          assigned_staffs?: {
+            id?: number | null,
+            lastname?: string | null | null,
+            firstname?: string | null | null,
+            email?: string | null,
+            avatar?: string | null | null,
+            status?: string | null,
+            position?: string | null | null,
+            phone_number?: string | null | null,
+            mobile_number?: string | null | null,
+            fax_number?: string | null | null,
+            groups?: {
+              id?: number | null,
+              name?: string | null
+            }[] | null | null,
+            civility?: string | null | null,
+            created?: string | null,
+            profile?: number | null,
+            team?: {
+              id?: number | null,
+              name?: string | null
+            } | null | null,
+            job?: {
+              id?: number | null,
+              name?: string | null
+            } | null | null,
+            timezone?: string | null,
+            language?: string | null
+          }[] | null,
+          company?: {
+            id?: number | null,
+            type?: string | null,
+            name?: string | null,
+            email?: string | null | null,
+            website?: string | null | null,
+            phone_number?: string | null | null,
+            mobile_number?: string | null | null,
+            fax_number?: string | null | null,
+            legal_france?: {
+              siret?: string | null | null,
+              siren?: string | null | null,
+              vat?: string | null | null,
+              ape_naf_code?: string | null | null,
+              company_type?: string | null | null,
+              rcs_immatriculation?: string | null | null,
+              force_vat_exempt?: boolean | null
+            } | null,
+            capital?: string | null | null,
+            reference?: string | null | null,
+            note?: string | null,
+            auxiliary_code?: string | null | null,
+            social?: {
+              twitter?: string | null | null,
+              facebook?: string | null | null,
+              linkedin?: string | null | null,
+              instagram?: string | null | null
+            } | null,
+            rate_category_id?: number | null | null,
+            main_contact_id?: number | null | null,
+            dunning_contact_id?: number | null | null,
+            invoicing_contact_id?: number | null | null,
+            invoicing_address_id?: number | null | null,
+            delivery_address_id?: number | null | null,
+            accounting_code_id?: number | null | null,
+            accounting_purchase_code_id?: number | null | null,
+            owner?: {
+              id?: number | null,
+              type?: string | null
+            } | null,
+            created?: string | null,
+            updated_at?: string | null,
+            is_archived?: boolean | null,
+            business_segment?: {
+              id?: number | null,
+              label?: string | null
+            } | null | null,
+            number_of_employees?: {
+              id?: number | null,
+              label?: string | null
+            } | null | null,
+            main_activity_description?: string | null | null,
+            marketing_campaigns_subscriptions?: string[] | null,
+            einvoicing_electronic_address?: string | null | null
+          } | null | null,
+          contacts?: {
+            id?: number | null,
+            civility?: string | null | null,
+            first_name?: string | null | null,
+            last_name?: string | null | null,
+            email?: string | null | null,
+            website?: string | null | null,
+            phone_number?: string | null | null,
+            mobile_number?: string | null | null,
+            fax_number?: string | null | null,
+            position?: string | null | null,
+            birth_date?: string | null | null,
+            avatar?: string | null | null,
+            note?: string | null,
+            invoicing_address_id?: number | null | null,
+            delivery_address_id?: number | null | null,
+            social?: {
+              twitter?: string | null | null,
+              facebook?: string | null | null,
+              linkedin?: string | null | null,
+              instagram?: string | null | null
+            } | null,
+            sync?: {
+              mailchimp?: boolean | null,
+              mailjet?: boolean | null,
+              simplemail?: boolean | null
+            } | null,
+            owner?: {
+              id?: number | null,
+              type?: string | null
+            } | null,
+            created?: string | null,
+            updated?: string | null,
+            is_archived?: boolean | null,
+            marketing_campaigns_subscriptions?: string[] | null,
+            email_tracking_optin?: boolean | null,
+            _embed?: {
+              invoicing_address?: {
+                id?: number | null,
+                name?: string | null,
+                address_line_1?: string | null | null,
+                address_line_2?: string | null | null,
+                address_line_3?: string | null | null,
+                address_line_4?: string | null | null,
+                postal_code?: string | null | null,
+                city?: string | null,
+                country?: string | null | null,
+                country_code?: string | null,
+                is_invoicing_address?: boolean | null,
+                is_delivery_address?: boolean | null,
+                geocode?: {
+                  lat?: number | null | null,
+                  lng?: number | null | null
+                } | null
+              } | null | null,
+              delivery_address?: {
+                id?: number | null,
+                name?: string | null,
+                address_line_1?: string | null | null,
+                address_line_2?: string | null | null,
+                address_line_3?: string | null | null,
+                address_line_4?: string | null | null,
+                postal_code?: string | null | null,
+                city?: string | null,
+                country?: string | null | null,
+                country_code?: string | null,
+                is_invoicing_address?: boolean | null,
+                is_delivery_address?: boolean | null,
+                geocode?: {
+                  lat?: number | null | null,
+                  lng?: number | null | null
+                } | null
+              } | null | null,
+              opportunities?: number | null | null,
+              estimates?: number | null | null,
+              invoices?: number | null | null,
+              orders?: number | null | null,
+              deliveries?: number | null | null,
+              proposals?: number | null | null,
+              proposals_ids?: number[] | null | null,
+              smart_tags?: {
+                value?: string | null,
+                id?: number | null
+              }[] | null | null,
+              owner?: {
+                id?: number | null,
+                lastname?: string | null | null,
+                firstname?: string | null | null,
+                email?: string | null,
+                avatar?: string | null | null,
+                status?: string | null,
+                position?: string | null | null,
+                phone_number?: string | null | null,
+                mobile_number?: string | null | null,
+                fax_number?: string | null | null,
+                groups?: {
+                  id?: number | null,
+                  name?: string | null
+                }[] | null | null,
+                civility?: string | null | null,
+                created?: string | null,
+                profile?: number | null,
+                team?: {
+                  id?: number | null,
+                  name?: string | null
+                } | null | null,
+                job?: {
+                  id?: number | null,
+                  name?: string | null
+                } | null | null,
+                timezone?: string | null,
+                language?: string | null
+              } | null | null,
+              company?: {
+                id?: number | null,
+                type?: string | null,
+                name?: string | null,
+                email?: string | null | null,
+                website?: string | null | null,
+                phone_number?: string | null | null,
+                mobile_number?: string | null | null,
+                fax_number?: string | null | null,
+                legal_france?: {
+                  siret?: string | null | null,
+                  siren?: string | null | null,
+                  vat?: string | null | null,
+                  ape_naf_code?: string | null | null,
+                  company_type?: string | null | null,
+                  rcs_immatriculation?: string | null | null,
+                  force_vat_exempt?: boolean | null
+                } | null,
+                capital?: string | null | null,
+                reference?: string | null | null,
+                note?: string | null,
+                auxiliary_code?: string | null | null,
+                social?: {
+                  twitter?: string | null | null,
+                  facebook?: string | null | null,
+                  linkedin?: string | null | null,
+                  instagram?: string | null | null
+                } | null,
+                rate_category_id?: number | null | null,
+                main_contact_id?: number | null | null,
+                dunning_contact_id?: number | null | null,
+                invoicing_contact_id?: number | null | null,
+                invoicing_address_id?: number | null | null,
+                delivery_address_id?: number | null | null,
+                accounting_code_id?: number | null | null,
+                accounting_purchase_code_id?: number | null | null,
+                owner?: {
+                  id?: number | null,
+                  type?: string | null
+                } | null,
+                created?: string | null,
+                updated_at?: string | null,
+                is_archived?: boolean | null,
+                business_segment?: {
+                  id?: number | null,
+                  label?: string | null
+                } | null | null,
+                number_of_employees?: {
+                  id?: number | null,
+                  label?: string | null
+                } | null | null,
+                main_activity_description?: string | null | null,
+                marketing_campaigns_subscriptions?: string[] | null,
+                einvoicing_electronic_address?: string | null | null,
+                _embed?: {
+                  share?: {
+                    staff_ids?: number[] | null,
+                    group_ids?: number[] | null
+                  } | null,
+                  invoicing_address?: {
+                    id?: number | null,
+                    name?: string | null,
+                    address_line_1?: string | null | null,
+                    address_line_2?: string | null | null,
+                    address_line_3?: string | null | null,
+                    address_line_4?: string | null | null,
+                    postal_code?: string | null | null,
+                    city?: string | null,
+                    country?: string | null | null,
+                    country_code?: string | null,
+                    is_invoicing_address?: boolean | null,
+                    is_delivery_address?: boolean | null,
+                    geocode?: {
+                      lat?: number | null | null,
+                      lng?: number | null | null
+                    } | null
+                  } | null | null,
+                  delivery_address?: {
+                    id?: number | null,
+                    name?: string | null,
+                    address_line_1?: string | null | null,
+                    address_line_2?: string | null | null,
+                    address_line_3?: string | null | null,
+                    address_line_4?: string | null | null,
+                    postal_code?: string | null | null,
+                    city?: string | null,
+                    country?: string | null | null,
+                    country_code?: string | null,
+                    is_invoicing_address?: boolean | null,
+                    is_delivery_address?: boolean | null,
+                    geocode?: {
+                      lat?: number | null | null,
+                      lng?: number | null | null
+                    } | null
+                  } | null | null,
+                  e_invoicing?: {
+                    einvoicing_status?: string | null | null,
+                    einvoicing_electronic_addresses?: {
+                      id?: string | null,
+                      is_active?: boolean | null
+                    }[] | null | null
+                  } | null | null,
+                  main_contact?: {
+                    id?: number | null,
+                    civility?: string | null | null,
+                    first_name?: string | null | null,
+                    last_name?: string | null | null,
+                    email?: string | null | null,
+                    website?: string | null | null,
+                    phone_number?: string | null | null,
+                    mobile_number?: string | null | null,
+                    fax_number?: string | null | null,
+                    position?: string | null | null,
+                    birth_date?: string | null | null,
+                    avatar?: string | null | null,
+                    note?: string | null,
+                    invoicing_address_id?: number | null | null,
+                    delivery_address_id?: number | null | null,
+                    social?: {
+                      twitter?: string | null | null,
+                      facebook?: string | null | null,
+                      linkedin?: string | null | null,
+                      instagram?: string | null | null
+                    } | null,
+                    sync?: {
+                      mailchimp?: boolean | null,
+                      mailjet?: boolean | null,
+                      simplemail?: boolean | null
+                    } | null,
+                    owner?: {
+                      id?: number | null,
+                      type?: string | null
+                    } | null,
+                    created?: string | null,
+                    updated?: string | null,
+                    is_archived?: boolean | null,
+                    marketing_campaigns_subscriptions?: string[] | null,
+                    email_tracking_optin?: boolean | null,
+                    _embed?: {
+                      invoicing_address?: {
+                        id?: number | null,
+                        name?: string | null,
+                        address_line_1?: string | null | null,
+                        address_line_2?: string | null | null,
+                        address_line_3?: string | null | null,
+                        address_line_4?: string | null | null,
+                        postal_code?: string | null | null,
+                        city?: string | null,
+                        country?: string | null | null,
+                        country_code?: string | null,
+                        is_invoicing_address?: boolean | null,
+                        is_delivery_address?: boolean | null,
+                        geocode?: {
+                          lat?: number | null | null,
+                          lng?: number | null | null
+                        } | null
+                      } | null | null,
+                      delivery_address?: {
+                        id?: number | null,
+                        name?: string | null,
+                        address_line_1?: string | null | null,
+                        address_line_2?: string | null | null,
+                        address_line_3?: string | null | null,
+… 20,420 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`deliveries.get`
+
+Get delivery in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.deliveries.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Delivery ID |
+| `embed` | `(share \| acl \| related \| contact \| individual \| company \| opportunities \| fiscal_year \| currency \| smart_tags \| owner \| invoicing_address \| delivery_address \| issuer_address \| settings \| assigned_staff \| file \| rate_category \| proposals \| proposals_ids \| string)[]` | No | Additional object included in the result |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  status?: string | null,
+  delivery_status?: string | null,
+  date?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    label?: string | null,
+    id?: number | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  related?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null,
+  file_id?: number | null,
+  public_link?: {
+    enabled?: boolean | null,
+    url?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  fiscal_year_id?: number | null | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  assigned_staff_id?: number | null,
+  invoicing_address_id?: number | null,
+  delivery_address_id?: number | null,
+  issuer_address_id?: number | null,
+  contact_id?: number | null | null,
+  rate_category_id?: number | null,
+  service_dates?: {
+    start?: string | null,
+    end?: string | null
+  } | null | null,
+  note?: string | null,
+  company_reference?: string | null,
+  company_name?: string | null,
+  analytic_code?: string | null | null,
+  sale_type?: string | null,
+  bank_account_id?: number | null | null,
+  eco_tax_id?: number | null | null,
+  check_label_id?: number | null | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  vat_mode?: string | null,
+  vat_mention?: string | null | null,
+  shipping_weight?: {
+    unit?: string | null,
+    value?: string | null
+  } | null | null,
+  shipping_volume?: string | null,
+  _embed?: {
+    share?: {
+      staff_ids?: number[]& number[] | null,
+      group_ids?: number[]& number[] | null
+    } | null,
+    related?: (
+      {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        legal_france?: {
+          siret?: string | null | null,
+          siren?: string | null | null,
+          vat?: string | null | null,
+          ape_naf_code?: string | null | null,
+          company_type?: string | null | null,
+          rcs_immatriculation?: string | null | null,
+          force_vat_exempt?: boolean | null
+        } | null,
+        capital?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        business_segment?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        number_of_employees?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        main_activity_description?: string | null | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        einvoicing_electronic_address?: string | null | null
+      } | {
+        id?: number | null,
+        type?: string | null,
+        last_name?: string | null,
+        first_name?: string | null | null,
+        civility?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null
+      } | {
+        id?: number | null,
+        civility?: string | null | null,
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        position?: string | null | null,
+        birth_date?: string | null | null,
+        avatar?: string | null | null,
+        note?: string | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        email_tracking_optin?: boolean | null
+      }
+    )[]& (
+      {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        legal_france?: {
+          siret?: string | null | null,
+          siren?: string | null | null,
+          vat?: string | null | null,
+          ape_naf_code?: string | null | null,
+          company_type?: string | null | null,
+          rcs_immatriculation?: string | null | null,
+          force_vat_exempt?: boolean | null
+        } | null,
+        capital?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        business_segment?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        number_of_employees?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        main_activity_description?: string | null | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        einvoicing_electronic_address?: string | null | null
+      } | {
+        id?: number | null,
+        type?: string | null,
+        last_name?: string | null,
+        first_name?: string | null | null,
+        civility?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null
+      } | {
+        id?: number | null,
+        civility?: string | null | null,
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        position?: string | null | null,
+        birth_date?: string | null | null,
+        avatar?: string | null | null,
+        note?: string | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        email_tracking_optin?: boolean | null
+      }
+    )[] | null,
+    contact?: {
+      id?: number & number | null,
+      civility?: (string | null)& (string | null) | null,
+      first_name?: (string | null)& (string | null) | null,
+      last_name?: (string | null)& (string | null) | null,
+      email?: (string | null)& (string | null) | null,
+      website?: (string | null)& (string | null) | null,
+      phone_number?: (string | null)& (string | null) | null,
+      mobile_number?: (string | null)& (string | null) | null,
+      fax_number?: (string | null)& (string | null) | null,
+      position?: (string | null)& (string | null) | null,
+      birth_date?: (string | null)& (string | null) | null,
+      avatar?: (string | null)& (string | null) | null,
+      note?: string & string | null,
+      invoicing_address_id?: (number | null)& (number | null) | null,
+      delivery_address_id?: (number | null)& (number | null) | null,
+      social?: {
+        twitter?: (string | null)& (string | null) | null,
+        facebook?: (string | null)& (string | null) | null,
+        linkedin?: (string | null)& (string | null) | null,
+        instagram?: (string | null)& (string | null) | null
+      } | null,
+      sync?: {
+        mailchimp?: boolean & boolean | null,
+        mailjet?: boolean & boolean | null,
+        simplemail?: boolean & boolean | null
+      } | null,
+      owner?: {
+        id?: number & number | null,
+        type?: string & string | null
+      } | null,
+      created?: string & string | null,
+      updated?: string & string | null,
+      is_archived?: boolean & boolean | null,
+      marketing_campaigns_subscriptions?: string[]& string[] | null,
+      email_tracking_optin?: boolean & boolean | null
+    } | null,
+    individual?: {
+      id?: number & number | null,
+      type?: string & string | null,
+      last_name?: string & string | null,
+      first_name?: (string | null)& (string | null) | null,
+      civility?: (string | null)& (string | null) | null,
+      position?: (string | null)& (string | null) | null,
+      email?: (string | null)& (string | null) | null,
+      website?: (string | null)& (string | null) | null,
+      phone_number?: (string | null)& (string | null) | null,
+      mobile_number?: (string | null)& (string | null) | null,
+      fax_number?: (string | null)& (string | null) | null,
+      reference?: (string | null)& (string | null) | null,
+      note?: string & string | null,
+      auxiliary_code?: (string | null)& (string | null) | null,
+      social?: {
+        twitter?: (string | null)& (string | null) | null,
+        facebook?: (string | null)& (string | null) | null,
+        linkedin?: (string | null)& (string | null) | null,
+        instagram?: (string | null)& (string | null) | null
+      } | null,
+      rate_category_id?: (number | null)& (number | null) | null,
+      main_contact_id?: (number | null)& (number | null) | null,
+      dunning_contact_id?: (number | null)& (number | null) | null,
+      invoicing_contact_id?: (number | null)& (number | null) | null,
+      invoicing_address_id?: (number | null)& (number | null) | null,
+      delivery_address_id?: (number | null)& (number | null) | null,
+      accounting_code_id?: (number | null)& (number | null) | null,
+      accounting_purchase_code_id?: (number | null)& (number | null) | null,
+      owner?: {
+        id?: number & number | null,
+        type?: string & string | null
+      } | null,
+      created?: string & string | null,
+      updated_at?: string & string | null,
+      is_archived?: boolean & boolean | null,
+      marketing_campaigns_subscriptions?: string[]& string[] | null,
+      sync?: {
+        mailchimp?: boolean & boolean | null,
+        mailjet?: boolean & boolean | null,
+        simplemail?: boolean & boolean | null
+      } | null
+    } | null,
+    company?: {
+      id?: number & number | null,
+      type?: string & string | null,
+      name?: string & string | null,
+      email?: (string | null)& (string | null) | null,
+      website?: (string | null)& (string | null) | null,
+      phone_number?: (string | null)& (string | null) | null,
+      mobile_number?: (string | null)& (string | null) | null,
+      fax_number?: (string | null)& (string | null) | null,
+      legal_france?: {
+        siret?: (string | null)& (string | null) | null,
+        siren?: (string | null)& (string | null) | null,
+        vat?: (string | null)& (string | null) | null,
+        ape_naf_code?: (string | null)& (string | null) | null,
+        company_type?: (string | null)& (string | null) | null,
+        rcs_immatriculation?: (string | null)& (string | null) | null,
+        force_vat_exempt?: boolean & boolean | null
+      } | null,
+      capital?: (string | null)& (string | null) | null,
+      reference?: (string | null)& (string | null) | null,
+      note?: string & string | null,
+      auxiliary_code?: (string | null)& (string | null) | null,
+      social?: {
+        twitter?: (string | null)& (string | null) | null,
+        facebook?: (string | null)& (string | null) | null,
+        linkedin?: (string | null)& (string | null) | null,
+        instagram?: (string | null)& (string | null) | null
+      } | null,
+      rate_category_id?: (number | null)& (number | null) | null,
+      main_contact_id?: (number | null)& (number | null) | null,
+      dunning_contact_id?: (number | null)& (number | null) | null,
+      invoicing_contact_id?: (number | null)& (number | null) | null,
+      invoicing_address_id?: (number | null)& (number | null) | null,
+      delivery_address_id?: (number | null)& (number | null) | null,
+      accounting_code_id?: (number | null)& (number | null) | null,
+      accounting_purchase_code_id?: (number | null)& (number | null) | null,
+      owner?: {
+        id?: number & number | null,
+        type?: string & string | null
+      } | null,
+      created?: string & string | null,
+      updated_at?: string & string | null,
+      is_archived?: boolean & boolean | null,
+      business_segment?: {
+        id?: number & number | null,
+        label?: string & string | null
+      } | null,
+      number_of_employees?: {
+        id?: number & number | null,
+        label?: string & string | null
+      } | null,
+      main_activity_description?: (string | null)& (string | null) | null,
+      marketing_campaigns_subscriptions?: string[]& string[] | null,
+      einvoicing_electronic_address?: (string | null)& (string | null) | null
+    } | null,
+    opportunities?: {
+      id?: number | null,
+      number?: string | null,
+      name?: string | null,
+      source?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      due_date?: string | null | null,
+      created?: string | null,
+      updated_status?: string | null | null,
+      status?: string | null,
+      amount?: {
+        value?: string | null,
+        currency?: string | null
+      } | null,
+      pipeline?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      step?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      probability?: number | null,
+      note?: string | null,
+      owner?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      assigned_staff_ids?: number[] | null | null,
+      contact_ids?: number[] | null | null,
+      company_id?: number | null | null,
+      individual_id?: number | null | null,
+      main_doc_id?: number | null | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      }[] | null,
+      _embed?: {
+        share?: {
+          staff_ids?: number[] | null,
+          group_ids?: number[] | null
+        } | null,
+        assigned_staffs?: {
+          id?: number | null,
+          lastname?: string | null | null,
+          firstname?: string | null | null,
+          email?: string | null,
+          avatar?: string | null | null,
+          status?: string | null,
+          position?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          groups?: {
+            id?: number | null,
+            name?: string | null
+          }[] | null | null,
+          civility?: string | null | null,
+          created?: string | null,
+          profile?: number | null,
+          team?: {
+            id?: number | null,
+            name?: string | null
+          } | null | null,
+          job?: {
+            id?: number | null,
+            name?: string | null
+          } | null | null,
+          timezone?: string | null,
+          language?: string | null
+        }[] | null,
+        company?: {
+          id?: number | null,
+          type?: string | null,
+          name?: string | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          legal_france?: {
+            siret?: string | null | null,
+            siren?: string | null | null,
+            vat?: string | null | null,
+            ape_naf_code?: string | null | null,
+            company_type?: string | null | null,
+            rcs_immatriculation?: string | null | null,
+            force_vat_exempt?: boolean | null
+          } | null,
+          capital?: string | null | null,
+          reference?: string | null | null,
+          note?: string | null,
+          auxiliary_code?: string | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          rate_category_id?: number | null | null,
+          main_contact_id?: number | null | null,
+          dunning_contact_id?: number | null | null,
+          invoicing_contact_id?: number | null | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          accounting_code_id?: number | null | null,
+          accounting_purchase_code_id?: number | null | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated_at?: string | null,
+          is_archived?: boolean | null,
+          business_segment?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          number_of_employees?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          main_activity_description?: string | null | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          einvoicing_electronic_address?: string | null | null
+        } | null | null,
+        contacts?: {
+          id?: number | null,
+          civility?: string | null | null,
+          first_name?: string | null | null,
+          last_name?: string | null | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          position?: string | null | null,
+          birth_date?: string | null | null,
+          avatar?: string | null | null,
+          note?: string | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          sync?: {
+            mailchimp?: boolean | null,
+            mailjet?: boolean | null,
+            simplemail?: boolean | null
+          } | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated?: string | null,
+          is_archived?: boolean | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          email_tracking_optin?: boolean | null,
+          _embed?: {
+            invoicing_address?: {
+              id?: number | null,
+              name?: string | null,
+              address_line_1?: string | null | null,
+              address_line_2?: string | null | null,
+              address_line_3?: string | null | null,
+              address_line_4?: string | null | null,
+              postal_code?: string | null | null,
+              city?: string | null,
+              country?: string | null | null,
+              country_code?: string | null,
+              is_invoicing_address?: boolean | null,
+              is_delivery_address?: boolean | null,
+              geocode?: {
+                lat?: number | null | null,
+                lng?: number | null | null
+              } | null
+            } | null | null,
+            delivery_address?: {
+              id?: number | null,
+              name?: string | null,
+              address_line_1?: string | null | null,
+              address_line_2?: string | null | null,
+              address_line_3?: string | null | null,
+              address_line_4?: string | null | null,
+              postal_code?: string | null | null,
+              city?: string | null,
+              country?: string | null | null,
+              country_code?: string | null,
+              is_invoicing_address?: boolean | null,
+              is_delivery_address?: boolean | null,
+              geocode?: {
+                lat?: number | null | null,
+                lng?: number | null | null
+              } | null
+            } | null | null,
+            opportunities?: number | null | null,
+            estimates?: number | null | null,
+            invoices?: number | null | null,
+            orders?: number | null | null,
+            deliveries?: number | null | null,
+            proposals?: number | null | null,
+            proposals_ids?: number[] | null | null,
+            smart_tags?: {
+              value?: string | null,
+              id?: number | null
+            }[] | null | null,
+            owner?: {
+              id?: number | null,
+              lastname?: string | null | null,
+              firstname?: string | null | null,
+              email?: string | null,
+              avatar?: string | null | null,
+              status?: string | null,
+              position?: string | null | null,
+              phone_number?: string | null | null,
+              mobile_number?: string | null | null,
+              fax_number?: string | null | null,
+              groups?: {
+                id?: number | null,
+                name?: string | null
+              }[] | null | null,
+              civility?: string | null | null,
+              created?: string | null,
+              profile?: number | null,
+              team?: {
+                id?: number | null,
+                name?: string | null
+              } | null | null,
+              job?: {
+                id?: number | null,
+                name?: string | null
+              } | null | null,
+              timezone?: string | null,
+              language?: string | null
+            } | null | null,
+            company?: {
+              id?: number | null,
+              type?: string | null,
+              name?: string | null,
+              email?: string | null | null,
+              website?: string | null | null,
+              phone_number?: string | null | null,
+              mobile_number?: string | null | null,
+              fax_number?: string | null | null,
+              legal_france?: {
+                siret?: string | null | null,
+                siren?: string | null | null,
+                vat?: string | null | null,
+                ape_naf_code?: string | null | null,
+                company_type?: string | null | null,
+                rcs_immatriculation?: string | null | null,
+                force_vat_exempt?: boolean | null
+              } | null,
+              capital?: string | null | null,
+              reference?: string | null | null,
+              note?: string | null,
+              auxiliary_code?: string | null | null,
+              social?: {
+                twitter?: string | null | null,
+                facebook?: string | null | null,
+                linkedin?: string | null | null,
+                instagram?: string | null | null
+              } | null,
+              rate_category_id?: number | null | null,
+              main_contact_id?: number | null | null,
+              dunning_contact_id?: number | null | null,
+              invoicing_contact_id?: number | null | null,
+              invoicing_address_id?: number | null | null,
+              delivery_address_id?: number | null | null,
+              accounting_code_id?: number | null | null,
+              accounting_purchase_code_id?: number | null | null,
+              owner?: {
+                id?: number | null,
+                type?: string | null
+              } | null,
+              created?: string | null,
+              updated_at?: string | null,
+              is_archived?: boolean | null,
+              business_segment?: {
+                id?: number | null,
+                label?: string | null
+              } | null | null,
+              number_of_employees?: {
+                id?: number | null,
+                label?: string | null
+              } | null | null,
+              main_activity_description?: string | null | null,
+              marketing_campaigns_subscriptions?: string[] | null,
+              einvoicing_electronic_address?: string | null | null,
+              _embed?: {
+                share?: {
+                  staff_ids?: number[] | null,
+                  group_ids?: number[] | null
+… 41,333 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`deliveries.list`
+
+Get all deliveries in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.deliveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `embed` | `(share \| acl \| related \| contact \| individual \| company \| opportunities \| fiscal_year \| currency \| smart_tags \| owner \| invoicing_address \| delivery_address \| issuer_address \| settings \| assigned_staff \| rate_category \| proposals \| proposals_ids \| string)[]` | No | Additional object included in the result |
+| `order` | `id \| number \| created \| date \| amount \| delivery_status` | No | Order field |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pagination?: {
+    limit?: number | null,
+    total?: number | null,
+    count?: number | null,
+    offset?: number | string | null
+  } | null,
+  data?: {
+    id?: number | null,
+    number?: string | null,
+    status?: string | null,
+    delivery_status?: string | null,
+    date?: string | null,
+    created?: string | null,
+    subject?: string | null,
+    amounts?: {
+      total_raw_excl_tax?: string | null,
+      total_after_discount_excl_tax?: string | null,
+      total_packaging?: string | null,
+      total_shipping?: string | null,
+      total_excl_tax?: string | null,
+      total_incl_tax?: string | null
+    } | null,
+    currency?: string | null,
+    taxes?: {
+      label?: string | null,
+      id?: number | null,
+      rate?: string | null,
+      amount?: string | null
+    }[] | null,
+    discount?: {
+      percent?: string | null,
+      amount?: string | null,
+      type?: string | null
+    } | null | null,
+    is_taxes_inc?: boolean | null,
+    related?: {
+      id?: number | null,
+      type?: string | null
+    }[] | null,
+    file_id?: number | null,
+    public_link?: {
+      enabled?: boolean | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    fiscal_year_id?: number | null | null,
+    pdf_link?: string | null | null,
+    decimal_number?: {
+      unit_price?: number | null | null,
+      quantity?: number | null | null,
+      main?: number | null
+    } | null,
+    assigned_staff_id?: number | null,
+    invoicing_address_id?: number | null,
+    delivery_address_id?: number | null,
+    issuer_address_id?: number | null,
+    contact_id?: number | null | null,
+    rate_category_id?: number | null,
+    service_dates?: {
+      start?: string | null,
+      end?: string | null
+    } | null | null,
+    note?: string | null,
+    company_reference?: string | null,
+    company_name?: string | null,
+    analytic_code?: string | null | null,
+    sale_type?: string | null,
+    bank_account_id?: number | null | null,
+    eco_tax_id?: number | null | null,
+    check_label_id?: number | null | null,
+    layout_id?: number | null,
+    lang_id?: number | null | null,
+    vat_mode?: string | null,
+    vat_mention?: string | null | null,
+    shipping_weight?: {
+      unit?: string | null,
+      value?: string | null
+    } | null | null,
+    shipping_volume?: string | null,
+    _embed?: {
+      share?: {
+        staff_ids?: number[] | null,
+        group_ids?: number[] | null
+      } | null,
+      related?: (
+        {
+          id?: number | null,
+          type?: string | null,
+          name?: string | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          legal_france?: {
+            siret?: string | null | null,
+            siren?: string | null | null,
+            vat?: string | null | null,
+            ape_naf_code?: string | null | null,
+            company_type?: string | null | null,
+            rcs_immatriculation?: string | null | null,
+            force_vat_exempt?: boolean | null
+          } | null,
+          capital?: string | null | null,
+          reference?: string | null | null,
+          note?: string | null,
+          auxiliary_code?: string | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          rate_category_id?: number | null | null,
+          main_contact_id?: number | null | null,
+          dunning_contact_id?: number | null | null,
+          invoicing_contact_id?: number | null | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          accounting_code_id?: number | null | null,
+          accounting_purchase_code_id?: number | null | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated_at?: string | null,
+          is_archived?: boolean | null,
+          business_segment?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          number_of_employees?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          main_activity_description?: string | null | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          einvoicing_electronic_address?: string | null | null
+        } | {
+          id?: number | null,
+          type?: string | null,
+          last_name?: string | null,
+          first_name?: string | null | null,
+          civility?: string | null | null,
+          position?: string | null | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          reference?: string | null | null,
+          note?: string | null,
+          auxiliary_code?: string | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          rate_category_id?: number | null | null,
+          main_contact_id?: number | null | null,
+          dunning_contact_id?: number | null | null,
+          invoicing_contact_id?: number | null | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          accounting_code_id?: number | null | null,
+          accounting_purchase_code_id?: number | null | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated_at?: string | null,
+          is_archived?: boolean | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          sync?: {
+            mailchimp?: boolean | null,
+            mailjet?: boolean | null,
+            simplemail?: boolean | null
+          } | null
+        } | {
+          id?: number | null,
+          civility?: string | null | null,
+          first_name?: string | null | null,
+          last_name?: string | null | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          position?: string | null | null,
+          birth_date?: string | null | null,
+          avatar?: string | null | null,
+          note?: string | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          sync?: {
+            mailchimp?: boolean | null,
+            mailjet?: boolean | null,
+            simplemail?: boolean | null
+          } | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated?: string | null,
+          is_archived?: boolean | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          email_tracking_optin?: boolean | null
+        }
+      )[] | null,
+      contact?: {
+        id?: number | null,
+        civility?: string | null | null,
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        position?: string | null | null,
+        birth_date?: string | null | null,
+        avatar?: string | null | null,
+        note?: string | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        email_tracking_optin?: boolean | null
+      } | null | null,
+      individual?: {
+        id?: number | null,
+        type?: string | null,
+        last_name?: string | null,
+        first_name?: string | null | null,
+        civility?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null
+      } | null | null,
+      company?: {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        legal_france?: {
+          siret?: string | null | null,
+          siren?: string | null | null,
+          vat?: string | null | null,
+          ape_naf_code?: string | null | null,
+          company_type?: string | null | null,
+          rcs_immatriculation?: string | null | null,
+          force_vat_exempt?: boolean | null
+        } | null,
+        capital?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        business_segment?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        number_of_employees?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        main_activity_description?: string | null | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        einvoicing_electronic_address?: string | null | null
+      } | null | null,
+      opportunities?: {
+        id?: number | null,
+        number?: string | null,
+        name?: string | null,
+        source?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        due_date?: string | null | null,
+        created?: string | null,
+        updated_status?: string | null | null,
+        status?: string | null,
+        amount?: {
+          value?: string | null,
+          currency?: string | null
+        } | null,
+        pipeline?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        step?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        probability?: number | null,
+        note?: string | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        assigned_staff_ids?: number[] | null | null,
+        contact_ids?: number[] | null | null,
+        company_id?: number | null | null,
+        individual_id?: number | null | null,
+        main_doc_id?: number | null | null,
+        related?: {
+          id?: number | null,
+          type?: string | null
+        }[] | null,
+        _embed?: {
+          share?: {
+            staff_ids?: number[] | null,
+            group_ids?: number[] | null
+          } | null,
+          assigned_staffs?: {
+            id?: number | null,
+            lastname?: string | null | null,
+            firstname?: string | null | null,
+            email?: string | null,
+            avatar?: string | null | null,
+            status?: string | null,
+            position?: string | null | null,
+            phone_number?: string | null | null,
+            mobile_number?: string | null | null,
+            fax_number?: string | null | null,
+            groups?: {
+              id?: number | null,
+              name?: string | null
+            }[] | null | null,
+            civility?: string | null | null,
+            created?: string | null,
+            profile?: number | null,
+            team?: {
+              id?: number | null,
+              name?: string | null
+            } | null | null,
+            job?: {
+              id?: number | null,
+              name?: string | null
+            } | null | null,
+            timezone?: string | null,
+            language?: string | null
+          }[] | null,
+          company?: {
+            id?: number | null,
+            type?: string | null,
+            name?: string | null,
+            email?: string | null | null,
+            website?: string | null | null,
+            phone_number?: string | null | null,
+            mobile_number?: string | null | null,
+            fax_number?: string | null | null,
+            legal_france?: {
+              siret?: string | null | null,
+              siren?: string | null | null,
+              vat?: string | null | null,
+              ape_naf_code?: string | null | null,
+              company_type?: string | null | null,
+              rcs_immatriculation?: string | null | null,
+              force_vat_exempt?: boolean | null
+            } | null,
+            capital?: string | null | null,
+            reference?: string | null | null,
+            note?: string | null,
+            auxiliary_code?: string | null | null,
+            social?: {
+              twitter?: string | null | null,
+              facebook?: string | null | null,
+              linkedin?: string | null | null,
+              instagram?: string | null | null
+            } | null,
+            rate_category_id?: number | null | null,
+            main_contact_id?: number | null | null,
+            dunning_contact_id?: number | null | null,
+            invoicing_contact_id?: number | null | null,
+            invoicing_address_id?: number | null | null,
+            delivery_address_id?: number | null | null,
+            accounting_code_id?: number | null | null,
+            accounting_purchase_code_id?: number | null | null,
+            owner?: {
+              id?: number | null,
+              type?: string | null
+            } | null,
+            created?: string | null,
+            updated_at?: string | null,
+            is_archived?: boolean | null,
+            business_segment?: {
+              id?: number | null,
+              label?: string | null
+            } | null | null,
+            number_of_employees?: {
+              id?: number | null,
+              label?: string | null
+            } | null | null,
+            main_activity_description?: string | null | null,
+            marketing_campaigns_subscriptions?: string[] | null,
+            einvoicing_electronic_address?: string | null | null
+          } | null | null,
+          contacts?: {
+            id?: number | null,
+            civility?: string | null | null,
+            first_name?: string | null | null,
+            last_name?: string | null | null,
+            email?: string | null | null,
+            website?: string | null | null,
+            phone_number?: string | null | null,
+            mobile_number?: string | null | null,
+            fax_number?: string | null | null,
+            position?: string | null | null,
+            birth_date?: string | null | null,
+            avatar?: string | null | null,
+            note?: string | null,
+            invoicing_address_id?: number | null | null,
+            delivery_address_id?: number | null | null,
+            social?: {
+              twitter?: string | null | null,
+              facebook?: string | null | null,
+              linkedin?: string | null | null,
+              instagram?: string | null | null
+            } | null,
+            sync?: {
+              mailchimp?: boolean | null,
+              mailjet?: boolean | null,
+              simplemail?: boolean | null
+            } | null,
+            owner?: {
+              id?: number | null,
+              type?: string | null
+            } | null,
+            created?: string | null,
+            updated?: string | null,
+            is_archived?: boolean | null,
+            marketing_campaigns_subscriptions?: string[] | null,
+            email_tracking_optin?: boolean | null,
+            _embed?: {
+              invoicing_address?: {
+                id?: number | null,
+                name?: string | null,
+                address_line_1?: string | null | null,
+                address_line_2?: string | null | null,
+                address_line_3?: string | null | null,
+                address_line_4?: string | null | null,
+                postal_code?: string | null | null,
+                city?: string | null,
+                country?: string | null | null,
+                country_code?: string | null,
+                is_invoicing_address?: boolean | null,
+                is_delivery_address?: boolean | null,
+                geocode?: {
+                  lat?: number | null | null,
+                  lng?: number | null | null
+                } | null
+              } | null | null,
+              delivery_address?: {
+                id?: number | null,
+                name?: string | null,
+                address_line_1?: string | null | null,
+                address_line_2?: string | null | null,
+                address_line_3?: string | null | null,
+                address_line_4?: string | null | null,
+                postal_code?: string | null | null,
+                city?: string | null,
+                country?: string | null | null,
+                country_code?: string | null,
+                is_invoicing_address?: boolean | null,
+                is_delivery_address?: boolean | null,
+                geocode?: {
+                  lat?: number | null | null,
+                  lng?: number | null | null
+                } | null
+              } | null | null,
+              opportunities?: number | null | null,
+              estimates?: number | null | null,
+              invoices?: number | null | null,
+              orders?: number | null | null,
+              deliveries?: number | null | null,
+              proposals?: number | null | null,
+              proposals_ids?: number[] | null | null,
+              smart_tags?: {
+                value?: string | null,
+                id?: number | null
+              }[] | null | null,
+              owner?: {
+                id?: number | null,
+                lastname?: string | null | null,
+                firstname?: string | null | null,
+                email?: string | null,
+                avatar?: string | null | null,
+                status?: string | null,
+                position?: string | null | null,
+                phone_number?: string | null | null,
+                mobile_number?: string | null | null,
+                fax_number?: string | null | null,
+                groups?: {
+                  id?: number | null,
+                  name?: string | null
+                }[] | null | null,
+                civility?: string | null | null,
+                created?: string | null,
+                profile?: number | null,
+                team?: {
+                  id?: number | null,
+                  name?: string | null
+                } | null | null,
+                job?: {
+                  id?: number | null,
+                  name?: string | null
+                } | null | null,
+                timezone?: string | null,
+                language?: string | null
+              } | null | null,
+              company?: {
+                id?: number | null,
+                type?: string | null,
+                name?: string | null,
+                email?: string | null | null,
+                website?: string | null | null,
+                phone_number?: string | null | null,
+                mobile_number?: string | null | null,
+                fax_number?: string | null | null,
+                legal_france?: {
+                  siret?: string | null | null,
+                  siren?: string | null | null,
+                  vat?: string | null | null,
+                  ape_naf_code?: string | null | null,
+                  company_type?: string | null | null,
+                  rcs_immatriculation?: string | null | null,
+                  force_vat_exempt?: boolean | null
+                } | null,
+                capital?: string | null | null,
+                reference?: string | null | null,
+                note?: string | null,
+                auxiliary_code?: string | null | null,
+                social?: {
+                  twitter?: string | null | null,
+                  facebook?: string | null | null,
+                  linkedin?: string | null | null,
+                  instagram?: string | null | null
+                } | null,
+                rate_category_id?: number | null | null,
+                main_contact_id?: number | null | null,
+                dunning_contact_id?: number | null | null,
+                invoicing_contact_id?: number | null | null,
+                invoicing_address_id?: number | null | null,
+                delivery_address_id?: number | null | null,
+                accounting_code_id?: number | null | null,
+                accounting_purchase_code_id?: number | null | null,
+                owner?: {
+                  id?: number | null,
+                  type?: string | null
+                } | null,
+                created?: string | null,
+                updated_at?: string | null,
+                is_archived?: boolean | null,
+                business_segment?: {
+                  id?: number | null,
+                  label?: string | null
+                } | null | null,
+                number_of_employees?: {
+                  id?: number | null,
+                  label?: string | null
+                } | null | null,
+                main_activity_description?: string | null | null,
+                marketing_campaigns_subscriptions?: string[] | null,
+                einvoicing_electronic_address?: string | null | null,
+                _embed?: {
+                  share?: {
+                    staff_ids?: number[] | null,
+                    group_ids?: number[] | null
+                  } | null,
+                  invoicing_address?: {
+                    id?: number | null,
+                    name?: string | null,
+                    address_line_1?: string | null | null,
+                    address_line_2?: string | null | null,
+                    address_line_3?: string | null | null,
+                    address_line_4?: string | null | null,
+                    postal_code?: string | null | null,
+                    city?: string | null,
+                    country?: string | null | null,
+                    country_code?: string | null,
+                    is_invoicing_address?: boolean | null,
+                    is_delivery_address?: boolean | null,
+                    geocode?: {
+                      lat?: number | null | null,
+                      lng?: number | null | null
+                    } | null
+                  } | null | null,
+                  delivery_address?: {
+                    id?: number | null,
+                    name?: string | null,
+                    address_line_1?: string | null | null,
+                    address_line_2?: string | null | null,
+                    address_line_3?: string | null | null,
+                    address_line_4?: string | null | null,
+                    postal_code?: string | null | null,
+                    city?: string | null,
+                    country?: string | null | null,
+                    country_code?: string | null,
+                    is_invoicing_address?: boolean | null,
+                    is_delivery_address?: boolean | null,
+                    geocode?: {
+                      lat?: number | null | null,
+                      lng?: number | null | null
+                    } | null
+                  } | null | null,
+                  e_invoicing?: {
+                    einvoicing_status?: string | null | null,
+                    einvoicing_electronic_addresses?: {
+                      id?: string | null,
+                      is_active?: boolean | null
+                    }[] | null | null
+                  } | null | null,
+                  main_contact?: {
+                    id?: number | null,
+                    civility?: string | null | null,
+                    first_name?: string | null | null,
+                    last_name?: string | null | null,
+                    email?: string | null | null,
+                    website?: string | null | null,
+                    phone_number?: string | null | null,
+                    mobile_number?: string | null | null,
+                    fax_number?: string | null | null,
+                    position?: string | null | null,
+                    birth_date?: string | null | null,
+                    avatar?: string | null | null,
+                    note?: string | null,
+                    invoicing_address_id?: number | null | null,
+                    delivery_address_id?: number | null | null,
+                    social?: {
+                      twitter?: string | null | null,
+                      facebook?: string | null | null,
+                      linkedin?: string | null | null,
+                      instagram?: string | null | null
+                    } | null,
+                    sync?: {
+                      mailchimp?: boolean | null,
+                      mailjet?: boolean | null,
+                      simplemail?: boolean | null
+                    } | null,
+                    owner?: {
+                      id?: number | null,
+                      type?: string | null
+                    } | null,
+                    created?: string | null,
+                    updated?: string | null,
+                    is_archived?: boolean | null,
+                    marketing_campaigns_subscriptions?: string[] | null,
+                    email_tracking_optin?: boolean | null,
+                    _embed?: {
+                      invoicing_address?: {
+                        id?: number | null,
+                        name?: string | null,
+                        address_line_1?: string | null | null,
+                        address_line_2?: string | null | null,
+                        address_line_3?: string | null | null,
+                        address_line_4?: string | null | null,
+                        postal_code?: string | null | null,
+                        city?: string | null,
+                        country?: string | null | null,
+                        country_code?: string | null,
+                        is_invoicing_address?: boolean | null,
+                        is_delivery_address?: boolean | null,
+                        geocode?: {
+                          lat?: number | null | null,
+                          lng?: number | null | null
+                        } | null
+                      } | null | null,
+                      delivery_address?: {
+                        id?: number | null,
+                        name?: string | null,
+                        address_line_1?: string | null | null,
+                        address_line_2?: string | null | null,
+                        address_line_3?: string | null | null,
+… 20,419 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setSharing
+
+`deliveries.setSharing`
+
+Update delivery sharing in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.deliveries.setSharing({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Delivery id |
+| `staff_ids` | `number[]` | No | Staff IDs to share with. Replaces current staff shares; an empty array removes them all. Omit to leave them unchanged. |
+| `group_ids` | `number[]` | No | Group IDs to share with. Replaces current group shares; an empty array removes them all. Omit to leave them unchanged. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  status?: string | null,
+  delivery_status?: string | null,
+  date?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    label?: string | null,
+    id?: number | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  related?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null,
+  file_id?: number | null,
+  public_link?: {
+    enabled?: boolean | null,
+    url?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  fiscal_year_id?: number | null | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  assigned_staff_id?: number | null,
+  invoicing_address_id?: number | null,
+  delivery_address_id?: number | null,
+  issuer_address_id?: number | null,
+  contact_id?: number | null | null,
+  rate_category_id?: number | null,
+  service_dates?: {
+    start?: string | null,
+    end?: string | null
+  } | null | null,
+  note?: string | null,
+  company_reference?: string | null,
+  company_name?: string | null,
+  analytic_code?: string | null | null,
+  sale_type?: string | null,
+  bank_account_id?: number | null | null,
+  eco_tax_id?: number | null | null,
+  check_label_id?: number | null | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  vat_mode?: string | null,
+  vat_mention?: string | null | null,
+  shipping_weight?: {
+    unit?: string | null,
+    value?: string | null
+  } | null | null,
+  shipping_volume?: string | null,
+  _embed?: {
+    share?: {
+      staff_ids?: number[]& number[] | null,
+      group_ids?: number[]& number[] | null
+    } | null,
+    related?: (
+      {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        legal_france?: {
+          siret?: string | null | null,
+          siren?: string | null | null,
+          vat?: string | null | null,
+          ape_naf_code?: string | null | null,
+          company_type?: string | null | null,
+          rcs_immatriculation?: string | null | null,
+          force_vat_exempt?: boolean | null
+        } | null,
+        capital?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        business_segment?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        number_of_employees?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        main_activity_description?: string | null | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        einvoicing_electronic_address?: string | null | null
+      } | {
+        id?: number | null,
+        type?: string | null,
+        last_name?: string | null,
+        first_name?: string | null | null,
+        civility?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null
+      } | {
+        id?: number | null,
+        civility?: string | null | null,
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        position?: string | null | null,
+        birth_date?: string | null | null,
+        avatar?: string | null | null,
+        note?: string | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        email_tracking_optin?: boolean | null
+      }
+    )[]& (
+      {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        legal_france?: {
+          siret?: string | null | null,
+          siren?: string | null | null,
+          vat?: string | null | null,
+          ape_naf_code?: string | null | null,
+          company_type?: string | null | null,
+          rcs_immatriculation?: string | null | null,
+          force_vat_exempt?: boolean | null
+        } | null,
+        capital?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        business_segment?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        number_of_employees?: {
+          id?: number | null,
+          label?: string | null
+        } | null | null,
+        main_activity_description?: string | null | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        einvoicing_electronic_address?: string | null | null
+      } | {
+        id?: number | null,
+        type?: string | null,
+        last_name?: string | null,
+        first_name?: string | null | null,
+        civility?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        reference?: string | null | null,
+        note?: string | null,
+        auxiliary_code?: string | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        rate_category_id?: number | null | null,
+        main_contact_id?: number | null | null,
+        dunning_contact_id?: number | null | null,
+        invoicing_contact_id?: number | null | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        accounting_code_id?: number | null | null,
+        accounting_purchase_code_id?: number | null | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated_at?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null
+      } | {
+        id?: number | null,
+        civility?: string | null | null,
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        email?: string | null | null,
+        website?: string | null | null,
+        phone_number?: string | null | null,
+        mobile_number?: string | null | null,
+        fax_number?: string | null | null,
+        position?: string | null | null,
+        birth_date?: string | null | null,
+        avatar?: string | null | null,
+        note?: string | null,
+        invoicing_address_id?: number | null | null,
+        delivery_address_id?: number | null | null,
+        social?: {
+          twitter?: string | null | null,
+          facebook?: string | null | null,
+          linkedin?: string | null | null,
+          instagram?: string | null | null
+        } | null,
+        sync?: {
+          mailchimp?: boolean | null,
+          mailjet?: boolean | null,
+          simplemail?: boolean | null
+        } | null,
+        owner?: {
+          id?: number | null,
+          type?: string | null
+        } | null,
+        created?: string | null,
+        updated?: string | null,
+        is_archived?: boolean | null,
+        marketing_campaigns_subscriptions?: string[] | null,
+        email_tracking_optin?: boolean | null
+      }
+    )[] | null,
+    contact?: {
+      id?: number & number | null,
+      civility?: (string | null)& (string | null) | null,
+      first_name?: (string | null)& (string | null) | null,
+      last_name?: (string | null)& (string | null) | null,
+      email?: (string | null)& (string | null) | null,
+      website?: (string | null)& (string | null) | null,
+      phone_number?: (string | null)& (string | null) | null,
+      mobile_number?: (string | null)& (string | null) | null,
+      fax_number?: (string | null)& (string | null) | null,
+      position?: (string | null)& (string | null) | null,
+      birth_date?: (string | null)& (string | null) | null,
+      avatar?: (string | null)& (string | null) | null,
+      note?: string & string | null,
+      invoicing_address_id?: (number | null)& (number | null) | null,
+      delivery_address_id?: (number | null)& (number | null) | null,
+      social?: {
+        twitter?: (string | null)& (string | null) | null,
+        facebook?: (string | null)& (string | null) | null,
+        linkedin?: (string | null)& (string | null) | null,
+        instagram?: (string | null)& (string | null) | null
+      } | null,
+      sync?: {
+        mailchimp?: boolean & boolean | null,
+        mailjet?: boolean & boolean | null,
+        simplemail?: boolean & boolean | null
+      } | null,
+      owner?: {
+        id?: number & number | null,
+        type?: string & string | null
+      } | null,
+      created?: string & string | null,
+      updated?: string & string | null,
+      is_archived?: boolean & boolean | null,
+      marketing_campaigns_subscriptions?: string[]& string[] | null,
+      email_tracking_optin?: boolean & boolean | null
+    } | null,
+    individual?: {
+      id?: number & number | null,
+      type?: string & string | null,
+      last_name?: string & string | null,
+      first_name?: (string | null)& (string | null) | null,
+      civility?: (string | null)& (string | null) | null,
+      position?: (string | null)& (string | null) | null,
+      email?: (string | null)& (string | null) | null,
+      website?: (string | null)& (string | null) | null,
+      phone_number?: (string | null)& (string | null) | null,
+      mobile_number?: (string | null)& (string | null) | null,
+      fax_number?: (string | null)& (string | null) | null,
+      reference?: (string | null)& (string | null) | null,
+      note?: string & string | null,
+      auxiliary_code?: (string | null)& (string | null) | null,
+      social?: {
+        twitter?: (string | null)& (string | null) | null,
+        facebook?: (string | null)& (string | null) | null,
+        linkedin?: (string | null)& (string | null) | null,
+        instagram?: (string | null)& (string | null) | null
+      } | null,
+      rate_category_id?: (number | null)& (number | null) | null,
+      main_contact_id?: (number | null)& (number | null) | null,
+      dunning_contact_id?: (number | null)& (number | null) | null,
+      invoicing_contact_id?: (number | null)& (number | null) | null,
+      invoicing_address_id?: (number | null)& (number | null) | null,
+      delivery_address_id?: (number | null)& (number | null) | null,
+      accounting_code_id?: (number | null)& (number | null) | null,
+      accounting_purchase_code_id?: (number | null)& (number | null) | null,
+      owner?: {
+        id?: number & number | null,
+        type?: string & string | null
+      } | null,
+      created?: string & string | null,
+      updated_at?: string & string | null,
+      is_archived?: boolean & boolean | null,
+      marketing_campaigns_subscriptions?: string[]& string[] | null,
+      sync?: {
+        mailchimp?: boolean & boolean | null,
+        mailjet?: boolean & boolean | null,
+        simplemail?: boolean & boolean | null
+      } | null
+    } | null,
+    company?: {
+      id?: number & number | null,
+      type?: string & string | null,
+      name?: string & string | null,
+      email?: (string | null)& (string | null) | null,
+      website?: (string | null)& (string | null) | null,
+      phone_number?: (string | null)& (string | null) | null,
+      mobile_number?: (string | null)& (string | null) | null,
+      fax_number?: (string | null)& (string | null) | null,
+      legal_france?: {
+        siret?: (string | null)& (string | null) | null,
+        siren?: (string | null)& (string | null) | null,
+        vat?: (string | null)& (string | null) | null,
+        ape_naf_code?: (string | null)& (string | null) | null,
+        company_type?: (string | null)& (string | null) | null,
+        rcs_immatriculation?: (string | null)& (string | null) | null,
+        force_vat_exempt?: boolean & boolean | null
+      } | null,
+      capital?: (string | null)& (string | null) | null,
+      reference?: (string | null)& (string | null) | null,
+      note?: string & string | null,
+      auxiliary_code?: (string | null)& (string | null) | null,
+      social?: {
+        twitter?: (string | null)& (string | null) | null,
+        facebook?: (string | null)& (string | null) | null,
+        linkedin?: (string | null)& (string | null) | null,
+        instagram?: (string | null)& (string | null) | null
+      } | null,
+      rate_category_id?: (number | null)& (number | null) | null,
+      main_contact_id?: (number | null)& (number | null) | null,
+      dunning_contact_id?: (number | null)& (number | null) | null,
+      invoicing_contact_id?: (number | null)& (number | null) | null,
+      invoicing_address_id?: (number | null)& (number | null) | null,
+      delivery_address_id?: (number | null)& (number | null) | null,
+      accounting_code_id?: (number | null)& (number | null) | null,
+      accounting_purchase_code_id?: (number | null)& (number | null) | null,
+      owner?: {
+        id?: number & number | null,
+        type?: string & string | null
+      } | null,
+      created?: string & string | null,
+      updated_at?: string & string | null,
+      is_archived?: boolean & boolean | null,
+      business_segment?: {
+        id?: number & number | null,
+        label?: string & string | null
+      } | null,
+      number_of_employees?: {
+        id?: number & number | null,
+        label?: string & string | null
+      } | null,
+      main_activity_description?: (string | null)& (string | null) | null,
+      marketing_campaigns_subscriptions?: string[]& string[] | null,
+      einvoicing_electronic_address?: (string | null)& (string | null) | null
+    } | null,
+    opportunities?: {
+      id?: number | null,
+      number?: string | null,
+      name?: string | null,
+      source?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      due_date?: string | null | null,
+      created?: string | null,
+      updated_status?: string | null | null,
+      status?: string | null,
+      amount?: {
+        value?: string | null,
+        currency?: string | null
+      } | null,
+      pipeline?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      step?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      probability?: number | null,
+      note?: string | null,
+      owner?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      assigned_staff_ids?: number[] | null | null,
+      contact_ids?: number[] | null | null,
+      company_id?: number | null | null,
+      individual_id?: number | null | null,
+      main_doc_id?: number | null | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      }[] | null,
+      _embed?: {
+        share?: {
+          staff_ids?: number[] | null,
+          group_ids?: number[] | null
+        } | null,
+        assigned_staffs?: {
+          id?: number | null,
+          lastname?: string | null | null,
+          firstname?: string | null | null,
+          email?: string | null,
+          avatar?: string | null | null,
+          status?: string | null,
+          position?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          groups?: {
+            id?: number | null,
+            name?: string | null
+          }[] | null | null,
+          civility?: string | null | null,
+          created?: string | null,
+          profile?: number | null,
+          team?: {
+            id?: number | null,
+            name?: string | null
+          } | null | null,
+          job?: {
+            id?: number | null,
+            name?: string | null
+          } | null | null,
+          timezone?: string | null,
+          language?: string | null
+        }[] | null,
+        company?: {
+          id?: number | null,
+          type?: string | null,
+          name?: string | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          legal_france?: {
+            siret?: string | null | null,
+            siren?: string | null | null,
+            vat?: string | null | null,
+            ape_naf_code?: string | null | null,
+            company_type?: string | null | null,
+            rcs_immatriculation?: string | null | null,
+            force_vat_exempt?: boolean | null
+          } | null,
+          capital?: string | null | null,
+          reference?: string | null | null,
+          note?: string | null,
+          auxiliary_code?: string | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          rate_category_id?: number | null | null,
+          main_contact_id?: number | null | null,
+          dunning_contact_id?: number | null | null,
+          invoicing_contact_id?: number | null | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          accounting_code_id?: number | null | null,
+          accounting_purchase_code_id?: number | null | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated_at?: string | null,
+          is_archived?: boolean | null,
+          business_segment?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          number_of_employees?: {
+            id?: number | null,
+            label?: string | null
+          } | null | null,
+          main_activity_description?: string | null | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          einvoicing_electronic_address?: string | null | null
+        } | null | null,
+        contacts?: {
+          id?: number | null,
+          civility?: string | null | null,
+          first_name?: string | null | null,
+          last_name?: string | null | null,
+          email?: string | null | null,
+          website?: string | null | null,
+          phone_number?: string | null | null,
+          mobile_number?: string | null | null,
+          fax_number?: string | null | null,
+          position?: string | null | null,
+          birth_date?: string | null | null,
+          avatar?: string | null | null,
+          note?: string | null,
+          invoicing_address_id?: number | null | null,
+          delivery_address_id?: number | null | null,
+          social?: {
+            twitter?: string | null | null,
+            facebook?: string | null | null,
+            linkedin?: string | null | null,
+            instagram?: string | null | null
+          } | null,
+          sync?: {
+            mailchimp?: boolean | null,
+            mailjet?: boolean | null,
+            simplemail?: boolean | null
+          } | null,
+          owner?: {
+            id?: number | null,
+            type?: string | null
+          } | null,
+          created?: string | null,
+          updated?: string | null,
+          is_archived?: boolean | null,
+          marketing_campaigns_subscriptions?: string[] | null,
+          email_tracking_optin?: boolean | null,
+          _embed?: {
+            invoicing_address?: {
+              id?: number | null,
+              name?: string | null,
+              address_line_1?: string | null | null,
+              address_line_2?: string | null | null,
+              address_line_3?: string | null | null,
+              address_line_4?: string | null | null,
+              postal_code?: string | null | null,
+              city?: string | null,
+              country?: string | null | null,
+              country_code?: string | null,
+              is_invoicing_address?: boolean | null,
+              is_delivery_address?: boolean | null,
+              geocode?: {
+                lat?: number | null | null,
+                lng?: number | null | null
+              } | null
+            } | null | null,
+            delivery_address?: {
+              id?: number | null,
+              name?: string | null,
+              address_line_1?: string | null | null,
+              address_line_2?: string | null | null,
+              address_line_3?: string | null | null,
+              address_line_4?: string | null | null,
+              postal_code?: string | null | null,
+              city?: string | null,
+              country?: string | null | null,
+              country_code?: string | null,
+              is_invoicing_address?: boolean | null,
+              is_delivery_address?: boolean | null,
+              geocode?: {
+                lat?: number | null | null,
+                lng?: number | null | null
+              } | null
+            } | null | null,
+            opportunities?: number | null | null,
+            estimates?: number | null | null,
+            invoices?: number | null | null,
+            orders?: number | null | null,
+            deliveries?: number | null | null,
+            proposals?: number | null | null,
+            proposals_ids?: number[] | null | null,
+            smart_tags?: {
+              value?: string | null,
+              id?: number | null
+            }[] | null | null,
+            owner?: {
+              id?: number | null,
+              lastname?: string | null | null,
+              firstname?: string | null | null,
+              email?: string | null,
+              avatar?: string | null | null,
+              status?: string | null,
+              position?: string | null | null,
+              phone_number?: string | null | null,
+              mobile_number?: string | null | null,
+              fax_number?: string | null | null,
+              groups?: {
+                id?: number | null,
+                name?: string | null
+              }[] | null | null,
+              civility?: string | null | null,
+              created?: string | null,
+              profile?: number | null,
+              team?: {
+                id?: number | null,
+                name?: string | null
+              } | null | null,
+              job?: {
+                id?: number | null,
+                name?: string | null
+              } | null | null,
+              timezone?: string | null,
+              language?: string | null
+            } | null | null,
+            company?: {
+              id?: number | null,
+              type?: string | null,
+              name?: string | null,
+              email?: string | null | null,
+              website?: string | null | null,
+              phone_number?: string | null | null,
+              mobile_number?: string | null | null,
+              fax_number?: string | null | null,
+              legal_france?: {
+                siret?: string | null | null,
+                siren?: string | null | null,
+                vat?: string | null | null,
+                ape_naf_code?: string | null | null,
+                company_type?: string | null | null,
+                rcs_immatriculation?: string | null | null,
+                force_vat_exempt?: boolean | null
+              } | null,
+              capital?: string | null | null,
+              reference?: string | null | null,
+              note?: string | null,
+              auxiliary_code?: string | null | null,
+              social?: {
+                twitter?: string | null | null,
+                facebook?: string | null | null,
+                linkedin?: string | null | null,
+                instagram?: string | null | null
+              } | null,
+              rate_category_id?: number | null | null,
+              main_contact_id?: number | null | null,
+              dunning_contact_id?: number | null | null,
+              invoicing_contact_id?: number | null | null,
+              invoicing_address_id?: number | null | null,
+              delivery_address_id?: number | null | null,
+              accounting_code_id?: number | null | null,
+              accounting_purchase_code_id?: number | null | null,
+              owner?: {
+                id?: number | null,
+                type?: string | null
+              } | null,
+              created?: string | null,
+              updated_at?: string | null,
+              is_archived?: boolean | null,
+              business_segment?: {
+                id?: number | null,
+                label?: string | null
+              } | null | null,
+              number_of_employees?: {
+                id?: number | null,
+                label?: string | null
+              } | null | null,
+              main_activity_description?: string | null | null,
+              marketing_campaigns_subscriptions?: string[] | null,
+              einvoicing_electronic_address?: string | null | null,
+              _embed?: {
+                share?: {
+                  staff_ids?: number[] | null,
+                  group_ids?: number[] | null
+… 41,334 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

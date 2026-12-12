@@ -1,0 +1,442 @@
+---
+title: "Mollie API: Clients"
+sidebarTitle: "Clients"
+description: "Mollie API reference for Clients: 4 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`clients.get`
+
+Retrieve a single client by its ID. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.clients.get({ organizationId: 'org_12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a client object. Will always contain the string `client` for this resource type. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this client. Example: `org_12345678`. |
+| `commission` | `object \| null` | No | The commission object. |
+| `organizationCreatedAt` | `string \| null` | No | The date and time the client organization was created, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+| `_embedded` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commission full type">
+
+```text
+{
+  count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  organization?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  onboarding?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  organization?: {
+    resource?: string | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    locale?: string | null | null,
+    address?: {
+      streetAndNumber?: string | null,
+      postalCode?: string | null,
+      city?: string | null,
+      country?: string | null
+    } | null,
+    registrationNumber?: string | null | null,
+    vatNumber?: string | null | null,
+    vatRegulation?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  onboarding?: {
+    resource?: string | null,
+    name?: string | null,
+    status?: string | null,
+    canReceivePayments?: boolean | null,
+    canReceiveSettlements?: boolean | null,
+    signedUpAt?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      organization?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  capabilities?: {
+    resource?: string | null,
+    name?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    requirements?: {
+      id?: string | null,
+      status?: string | null,
+      dueDate?: string | null | null,
+      _links?: {
+        dashboard?: {
+          href?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillingConfiguration
+
+`clients.getBillingConfiguration`
+
+Beta: the specification may still change. Retrieve the billing configuration for a single client. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.clients.getBillingConfiguration({ organizationId: 'org_7049691' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
+| `_embed` | `(tax-scheme \| invoice-template)[]` | No | This endpoint allows embedding related API items by appending the following values via the `_embed` query string parameter. Multiple values can be requested together. * `tax-scheme`: Include the tax scheme attached to this client, if any. * `invoice-template`: Include the invoice template attached to this client, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxSchemeId` | `string \| null \| null` | No | The identifier of the tax scheme attached to this client, or `null` if none is attached. |
+| `invoiceTemplateId` | `string \| null \| null` | No | The identifier of the invoice template attached to this client, or `null` if none is attached. |
+| `_embedded` | `object \| null` | No | Objects embedded via the `_embed` query string parameter, if requested and present. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  taxScheme?: {
+    resource?: string | null,
+    id?: string | null,
+    transactionFees?: {
+      description?: string | null | null,
+      vat?: {
+        treatment?: string | null,
+        rate?: string | null
+      } | null
+    } | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceTemplate?: {
+    resource?: string | null,
+    id?: string | null,
+    name?: string | null,
+    locale?: string | null,
+    memo?: string | null | null,
+    deliveryMethods?: string[] | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clients.list`
+
+Retrieve a list of all clients linked to your account. The results are paginated. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  clients?: {
+    resource?: string | null,
+    id?: string | null,
+    commission?: {
+      count?: number | null
+    } | null | null,
+    organizationCreatedAt?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      organization?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      onboarding?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    _embedded?: {
+      organization?: {
+        resource?: string | null,
+        id?: string | null,
+        name?: string | null,
+        email?: string | null,
+        locale?: string | null | null,
+        address?: {
+          streetAndNumber?: string | null,
+          postalCode?: string | null,
+          city?: string | null,
+          country?: string | null
+        } | null,
+        registrationNumber?: string | null | null,
+        vatNumber?: string | null | null,
+        vatRegulation?: string | null | null,
+        _links?: {
+          self?: {
+            href?: string | null,
+            type?: string | null
+          } | null,
+          dashboard?: {
+            href?: string | null,
+            type?: string | null
+          } | null,
+          documentation?: {
+            href?: string | null,
+            type?: string | null
+          } | null
+        } | null
+      } | null,
+      onboarding?: {
+        resource?: string | null,
+        name?: string | null,
+        status?: string | null,
+        canReceivePayments?: boolean | null,
+        canReceiveSettlements?: boolean | null,
+        signedUpAt?: string | null,
+        _links?: {
+          self?: {
+            href?: string | null,
+            type?: string | null
+          } | null,
+          dashboard?: {
+            href?: string | null,
+            type?: string | null
+          } | null,
+          organization?: {
+            href?: string | null,
+            type?: string | null
+          } | null,
+          documentation?: {
+            href?: string | null,
+            type?: string | null
+          } | null
+        } | null
+      } | null,
+      capabilities?: {
+        resource?: string | null,
+        name?: string | null,
+        status?: string | null,
+        statusReason?: string | null | null,
+        requirements?: {
+          id?: string | null,
+          status?: string | null,
+          dueDate?: string | null | null,
+          _links?: {
+            dashboard?: {
+              href?: string | null,
+              type?: string | null
+            } | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBillingConfiguration
+
+`clients.updateBillingConfiguration`
+
+Beta: the specification may still change. Update a client's billing configuration by attaching or detaching a tax scheme and/or an invoice template. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.clients.updateBillingConfiguration({ organizationId: 'org_7049691', invoiceTemplateId: 'invt_y27tcqhafthxeHYn5g9BJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `taxSchemeId` | `string \| null` | No | The identifier of the tax scheme to attach to this client's billing configuration. Pass `null` to detach the client's current tax scheme. |
+| `invoiceTemplateId` | `string \| null` | No | The identifier of the invoice template to attach to this client's billing configuration. Pass `null` to detach the client's current invoice template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+

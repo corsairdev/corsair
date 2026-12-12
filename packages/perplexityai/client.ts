@@ -36,6 +36,7 @@ export async function makePerplexityAiRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			Authorization: `Bearer ${apiKey}`,
+			'X-Pplx-Integration': 'corsair',
 		},
 	};
 

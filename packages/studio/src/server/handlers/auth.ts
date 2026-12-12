@@ -139,9 +139,10 @@ function exchangeCodeForTokens(
 
 	return new Promise((resolve, reject) => {
 		const params: Record<string, string> = {
+			grant_type:
+				oauthConfig.codeExchangeParams?.grant_type ?? 'authorization_code',
 			code: code.trim(),
 			redirect_uri: redirectUri,
-			grant_type: 'authorization_code',
 		};
 		if (codeVerifier) params.code_verifier = codeVerifier;
 		if (!useBasicAuth) {

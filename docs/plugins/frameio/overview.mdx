@@ -1,0 +1,193 @@
+---
+title: "Frame.io plugin"
+sidebarTitle: "Overview"
+description: "Manage Frame.io V4 workspaces, projects, media, review shares and comments."
+---
+
+Use **Frame.io** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect a Frame.io V4 account using your Adobe Developer Console OAuth application or an access token issued by Adobe IMS. List accounts to find the account ID required by most operations. For lists with continuation links, use the opaque after or before cursor with the same API operation and keep the original filters.
+
+**What you get:**
+
+- 103 typed API operations
+- 30 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/frameio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/frameio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/frameio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/frameio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { frameio } from '@corsair-dev/frameio';
+
+export const corsair = createCorsair({
+	plugins: [
+		frameio({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Frame.io OAuth app.
+
+```ts
+frameio({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Frame.io API key before the first call: `pnpm corsair setup --plugin=frameio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+frameio()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'frameio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Frame.io accounts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.frameio.api.accounts.list({});
+```
+
+
+**Create a comment on a video**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.frameio.api.comments.create({
+	data: {
+		anchor: { x: 0.5, y: 0.5 },
+		annotation: '[{"tool":"rect","color":"#F22237","size":8,"x":0.277726001863933,"y":0.12909555568499534,"w":0.3153168321877913,"h":0.5308131407269339,"ix":0.277726001863933,"iy":0.12909555568499534,"radius":8}]',
+		attachments: [{ file_size: 1024000, media_type: 'image/png', name: 'screenshot.png' }],
+		completed: false,
+		duration: 10,
+		links: [{ end_index: 13, start_index: 5, url: 'https://www.example.com' }],
+		page: 4,
+		text: 'This is great!',
+		text_review_annotation: {
+			bounds: [{
+				height: 42,
+				width: 130,
+				x: 12.5,
+				y: 24,
+			}],
+			selection_text: 'existing copy',
+			suggested_text: 'updated copy',
+			text_review_annotation_type: 'replace',
+		},
+		timestamp: '00:00:02:12',
+	},
+	account_id: '2d24a8ef-1b0e-4dec-82f7-f3d56d8d326c',
+	file_id: 'f70e8ae5-e314-401d-86af-68810cfc954f',
+});
+```
+
+
+See the full list on the [API](/plugins/frameio/api) page.
+
+## Webhooks
+
+Create a workspace webhook in Frame.io, then save its account ID, workspace ID and one-time signing secret in the connected account vault. Use a single subscription per workspace and route tenant deliveries using the workspace ID.
+
+```ts
+frameio({
+    webhookHooks: {
+        files: {
+            ready: {
+                after: async (ctx, result) => {
+                    // handle files.ready
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/frameio/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/frameio/api">
+    Every `frameio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/frameio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

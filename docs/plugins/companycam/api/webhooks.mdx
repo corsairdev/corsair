@@ -1,0 +1,293 @@
+---
+title: "CompanyCam API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "CompanyCam API reference for Webhooks: 5 `companycam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyCam API reference](/plugins/companycam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create webhooks in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.webhooks.create({
+	webhook: {
+		url: 'https://example.com/companycam',
+		scopes: ['project.created'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  scopes: (project.created | project.updated | project.label_added | project.label_removed | project.stage_changed | project.contact_created | project.contact_updated | project.merged | project.archived | project.deleted | photo.created | photo.updated | photo.tag_added | photo.tag_removed | photo.description_updated | comment.created | custom_field.updated | custom_field.definition_created | custom_field.definition_updated | custom_field.definition_deleted | document.created | document.updated | document.signed | company.admin_removed | video.created | video.updated | todo_list.created | todo_list.completed | todo_list.deleted | task.completed | project_task.created | project_task.completed | user.created | user.updated | user.deactivated | user.reactivated | user_group.created | user_group.updated | user_group.deleted | user_group.member_added | user_group.member_removed | walkthrough.completed | checklist.assigned | checklist.created | checklist.completed | checklist.reopened | checklist.deleted | time_entry.created | time_entry.updated | time_entry.clocked_out | time_entry.deleted | customer.created | customer.updated | customer.deleted | customer.contact_created | customer.contact_updated | customer.contact_removed | proposal.accepted | proposal.declined | invoice.paid | appointment.created | appointment.updated | appointment.booked | appointment.cancelled | appointment.rescheduled | service_request.created | service_request.updated | service_request.submitted | service_request.resolved | * | appointment.* | checklist.* | comment.* | company.* | custom_field.* | customer.* | document.* | invoice.* | photo.* | project.* | project_task.* | proposal.* | service_request.* | task.* | time_entry.* | todo_list.* | user.* | user_group.* | video.* | walkthrough.*)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    url?: string | null,
+    scopes?: string[] | null,
+    token?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    authorization_header_set?: boolean | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Remove webhooks selected by the supplied identifiers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.webhooks.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve webhooks by the documented scope or identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.webhooks.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    url?: string | null,
+    scopes?: string[] | null,
+    token?: any | null | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    authorization_header_set?: boolean | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks available to the connected CompanyCam account.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.webhooks.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records per page. Defaults to 50; values above 100 are clamped to 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    url?: string | null,
+    scopes?: string[] | null,
+    token?: any | null | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    authorization_header_set?: boolean | null
+  }[] | null,
+  errors?: any[] | null,
+  meta?: {
+    next_cursor?: string | null | null,
+    prev_cursor?: any | null | null,
+    has_next?: boolean | null,
+    has_prev?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update webhooks in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.webhooks.update({
+	id: 123,
+	webhook: {
+		scopes: ['project.created'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  enabled?: string,
+  scopes?: (project.created | project.updated | project.label_added | project.label_removed | project.stage_changed | project.contact_created | project.contact_updated | project.merged | project.archived | project.deleted | photo.created | photo.updated | photo.tag_added | photo.tag_removed | photo.description_updated | comment.created | custom_field.updated | custom_field.definition_created | custom_field.definition_updated | custom_field.definition_deleted | document.created | document.updated | document.signed | company.admin_removed | video.created | video.updated | todo_list.created | todo_list.completed | todo_list.deleted | task.completed | project_task.created | project_task.completed | user.created | user.updated | user.deactivated | user.reactivated | user_group.created | user_group.updated | user_group.deleted | user_group.member_added | user_group.member_removed | walkthrough.completed | checklist.assigned | checklist.created | checklist.completed | checklist.reopened | checklist.deleted | time_entry.created | time_entry.updated | time_entry.clocked_out | time_entry.deleted | customer.created | customer.updated | customer.deleted | customer.contact_created | customer.contact_updated | customer.contact_removed | proposal.accepted | proposal.declined | invoice.paid | appointment.created | appointment.updated | appointment.booked | appointment.cancelled | appointment.rescheduled | service_request.created | service_request.updated | service_request.submitted | service_request.resolved | * | appointment.* | checklist.* | comment.* | company.* | custom_field.* | customer.* | document.* | invoice.* | photo.* | project.* | project_task.* | proposal.* | service_request.* | task.* | time_entry.* | todo_list.* | user.* | user_group.* | video.* | walkthrough.*)[],
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    url?: string | null,
+    scopes?: string[] | null,
+    token?: any | null | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    authorization_header_set?: boolean | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

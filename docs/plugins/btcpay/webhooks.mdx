@@ -1,0 +1,3587 @@
+---
+title: "BTCPay Server webhooks"
+sidebarTitle: "Webhooks"
+description: "BTCPay Server incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The BTCPay Server plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/btcpay/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `invoices`
+  - `created` (`invoices.created`)
+  - `expired` (`invoices.expired`)
+  - `invalid` (`invoices.invalid`)
+  - `paymentSettled` (`invoices.paymentSettled`)
+  - `processing` (`invoices.processing`)
+  - `receivedPayment` (`invoices.receivedPayment`)
+  - `settled` (`invoices.settled`)
+- `paymentRequests`
+  - `archived` (`paymentRequests.archived`)
+  - `created` (`paymentRequests.created`)
+  - `statusChanged` (`paymentRequests.statusChanged`)
+  - `updated` (`paymentRequests.updated`)
+- `payouts`
+  - `approved` (`payouts.approved`)
+  - `created` (`payouts.created`)
+  - `updated` (`payouts.updated`)
+- `subscribers`
+  - `activated` (`subscribers.activated`)
+  - `charged` (`subscribers.charged`)
+  - `created` (`subscribers.created`)
+  - `credited` (`subscribers.credited`)
+  - `disabled` (`subscribers.disabled`)
+  - `needUpgrade` (`subscribers.needUpgrade`)
+  - `paymentReminder` (`subscribers.paymentReminder`)
+  - `phaseChanged` (`subscribers.phaseChanged`)
+  - `planStarted` (`subscribers.planStarted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Invoices
+
+### Created
+
+`invoices.created`
+
+A new invoice has been created. BTCPay Server sends `InvoiceCreated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`invoices.expired`
+
+An invoice expired. BTCPay Server sends `InvoiceExpired` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+| `partiallyPaid` | `boolean \| null` | No | Whether the invoice received some payments before being expired. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null,
+  partiallyPaid?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invalid
+
+`invoices.invalid`
+
+An invoice became invalid. BTCPay Server sends `InvoiceInvalid` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+| `manuallyMarked` | `boolean \| null` | No | Whether the invoice has been manually marked as confirmed. If false, this invoice has received payments which could not confirm in time. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null,
+  manuallyMarked?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            invalid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Settled
+
+`invoices.paymentSettled`
+
+A payment relating to an invoice has settled. BTCPay Server sends `InvoicePaymentSettled` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+| `afterExpiration` | `boolean \| null` | No | Whether this payment has been sent after expiration of the invoice |
+| `paymentMethodId` | `string \| null` | No | What payment method was used for this payment |
+| `payment` | `object \| null` | No | Details about the payment |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  receivedDate?: number | null,
+  value?: string | null,
+  fee?: string | null,
+  status?: string | null,
+  destination?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null,
+  afterExpiration?: boolean | null,
+  paymentMethodId?: string | null,
+  payment?: {
+    id?: string | null,
+    receivedDate?: number | null,
+    value?: string | null,
+    fee?: string | null,
+    status?: string | null,
+    destination?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            paymentSettled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processing
+
+`invoices.processing`
+
+An invoice is fully paid but doesn't have the required number of blockchain confirmations yet, according to the store's settings. BTCPay Server sends `InvoiceProcessing` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+| `overPaid` | `boolean \| null` | No | Whether this invoice has received more money than expected |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null,
+  overPaid?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            processing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received Payment
+
+`invoices.receivedPayment`
+
+An invoice received a payment. BTCPay Server sends `InvoiceReceivedPayment` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+| `afterExpiration` | `boolean \| null` | No | Whether this payment has been sent after expiration of the invoice |
+| `paymentMethodId` | `string \| null` | No | What payment method was used for this payment |
+| `payment` | `object \| null` | No | Details about the payment |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  receivedDate?: number | null,
+  value?: string | null,
+  fee?: string | null,
+  status?: string | null,
+  destination?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null,
+  afterExpiration?: boolean | null,
+  paymentMethodId?: string | null,
+  payment?: {
+    id?: string | null,
+    receivedDate?: number | null,
+    value?: string | null,
+    fee?: string | null,
+    status?: string | null,
+    destination?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            receivedPayment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Settled
+
+`invoices.settled`
+
+An invoice is settled: the merchant can proceed with the order's delivery. If paid on-chain, it has enough confirmations for the store's configuration. BTCPay Server sends `InvoiceSettled` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the invoice's event |
+| `invoiceId` | `string \| null` | No | The invoice id of the invoice's event |
+| `metadata` | `object \| null` | No | User-supplied metadata added to the invoice at the time of its creation |
+| `manuallyMarked` | `boolean \| null` | No | Whether the invoice has been manually marked as confirmed |
+| `overPaid` | `boolean \| null` | No | Whether this invoice has received more money than expected |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  invoiceId?: string | null,
+  metadata?: {
+  } | null,
+  manuallyMarked?: boolean | null,
+  overPaid?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        invoices: {
+            settled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Requests
+
+### Archived
+
+`paymentRequests.archived`
+
+A payment request has been archived. BTCPay Server sends `PaymentRequestArchived` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `paymentRequestId` | `string \| null` | No | The id of the payment request |
+| `status` | `string \| null` | No | The status of the payment request |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  paymentRequestId?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        paymentRequests: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`paymentRequests.created`
+
+A new payment request has been created. BTCPay Server sends `PaymentRequestCreated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `paymentRequestId` | `string \| null` | No | The id of the payment request |
+| `status` | `string \| null` | No | The status of the payment request |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  paymentRequestId?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        paymentRequests: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`paymentRequests.statusChanged`
+
+A payment request has had its status changed. BTCPay Server sends `PaymentRequestStatusChanged` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `paymentRequestId` | `string \| null` | No | The id of the payment request |
+| `status` | `string \| null` | No | The status of the payment request |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  paymentRequestId?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        paymentRequests: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`paymentRequests.updated`
+
+A payment request has been updated. BTCPay Server sends `PaymentRequestUpdated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `paymentRequestId` | `string \| null` | No | The id of the payment request |
+| `status` | `string \| null` | No | The status of the payment request |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  paymentRequestId?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        paymentRequests: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payouts
+
+### Approved
+
+`payouts.approved`
+
+A payout has been approved. BTCPay Server sends `PayoutApproved` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `payoutId` | `string \| null` | No | The id of the payout |
+| `pullPaymentId` | `string \| null \| null` | No | The id of the pull payment this payout belongs to |
+| `payoutState` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  payoutId?: string | null,
+  pullPaymentId?: string | null | null,
+  payoutState?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        payouts: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`payouts.created`
+
+A payout has been created. BTCPay Server sends `PayoutCreated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `payoutId` | `string \| null` | No | The id of the payout |
+| `pullPaymentId` | `string \| null \| null` | No | The id of the pull payment this payout belongs to |
+| `payoutState` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  payoutId?: string | null,
+  pullPaymentId?: string | null | null,
+  payoutState?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        payouts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`payouts.updated`
+
+A payout has been updated. BTCPay Server sends `PayoutUpdated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the event |
+| `payoutId` | `string \| null` | No | The id of the payout |
+| `pullPaymentId` | `string \| null \| null` | No | The id of the pull payment this payout belongs to |
+| `payoutState` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  payoutId?: string | null,
+  pullPaymentId?: string | null | null,
+  payoutState?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        payouts: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscribers
+
+### Activated
+
+`subscribers.activated`
+
+A subscriber has been activated. BTCPay Server sends `SubscriberActivated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            activated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Charged
+
+`subscribers.charged`
+
+A subscriber has been charged. BTCPay Server sends `SubscriberCharged` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `total` | `string \| null` | No | Subscriber's total credit after the charge. |
+| `amount` | `string \| null` | No | Amount charged from the subscriber. |
+| `currency` | `string \| null` | No | Currency of the charge. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null,
+  total?: string | null,
+  amount?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            charged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscribers.created`
+
+A new subscriber has been created. BTCPay Server sends `SubscriberCreated` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Credited
+
+`subscribers.credited`
+
+A subscriber has been credited. BTCPay Server sends `SubscriberCredited` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `total` | `string \| null` | No | Subscriber's total credit after the adjustment. |
+| `amount` | `string \| null` | No | Amount credited to the subscriber. |
+| `currency` | `string \| null` | No | Currency of the credit adjustment. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null,
+  total?: string | null,
+  amount?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            credited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Disabled
+
+`subscribers.disabled`
+
+A subscriber has been disabled. BTCPay Server sends `SubscriberDisabled` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `reason` | `string \| null` | No | Reason why the subscriber was disabled. |
+| `suspensionReason` | `string \| null \| null` | No | Suspension reason provided by the merchant when `reason` is `Suspension`. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null,
+  reason?: string | null,
+  suspensionReason?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            disabled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Need Upgrade
+
+`subscribers.needUpgrade`
+
+A subscriber needs to upgrade their plan. BTCPay Server sends `SubscriberNeedUpgrade` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            needUpgrade: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Reminder
+
+`subscribers.paymentReminder`
+
+A subscriber payment reminder has been sent. BTCPay Server sends `PaymentReminder` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            paymentReminder: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Phase Changed
+
+`subscribers.phaseChanged`
+
+A subscriber's phase has changed. BTCPay Server sends `SubscriberPhaseChanged` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `previousPhase` | `string \| null` | No | Previous subscription phase. |
+| `currentPhase` | `string \| null` | No | Current subscription phase. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null,
+  previousPhase?: string | null,
+  currentPhase?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            phaseChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Plan Started
+
+`subscribers.planStarted`
+
+A subscriber's plan has started. BTCPay Server sends `PlanStarted` to the store's webhooks that subscribe to it, signed with `BTCPay-Sig`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The delivery id of the webhook |
+| `webhookId` | `string \| null` | No | The id of the webhook |
+| `originalDeliveryId` | `string \| null` | No | If this delivery is a redelivery, the is the delivery id of the original delivery. |
+| `isRedelivery` | `boolean \| null` | No | True if this delivery is a redelivery |
+| `type` | `string \| null` | No | The type of this event, current available are `InvoiceCreated`, `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceExpired`, `InvoiceSettled`, `InvoiceInvalid`, `InvoicePaymentSettled`, `PaymentRequestCreated`, `PaymentRequestUpdated`, `PaymentRequestArchived`, `PaymentRequestStatusChanged`, `PayoutCreated`, `PayoutApproved`, `PayoutUpdated`, `SubscriberCreated`, `SubscriberCredited`, `SubscriberCharged`, `SubscriberActivated`, `SubscriberPhaseChanged`, `SubscriberDisabled`, `PaymentReminder`, `PlanStarted`, and `SubscriberNeedUpgrade`. |
+| `timestamp` | `number \| null` | No | The timestamp when this delivery has been created |
+| `storeId` | `string \| null` | No | The store id of the subscription's event |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `autoRenew` | `boolean \| null` | No | Whether the plan got renewed automatically. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  deliveryId?: string | null,
+  webhookId?: string | null,
+  originalDeliveryId?: string | null,
+  isRedelivery?: boolean | null,
+  type?: string | null,
+  timestamp?: number | null,
+  storeId?: string | null,
+  subscriber?: {
+    created?: number | null,
+    customer?: {
+      storeId?: string | null,
+      id?: string | null,
+      externalId?: string | null,
+      identities?: {
+      } | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    offering?: {
+      appName?: string | null | null,
+      successRedirectUrl?: string | null | null,
+      metadata?: {
+      } | null | null,
+      features?: {
+        id?: string | null,
+        description?: string | null
+      }[] | null | null,
+      id?: string | null,
+      storeId?: string | null,
+      appId?: string | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        status?: string | null,
+        price?: string | null,
+        currency?: string | null,
+        recurringType?: string | null,
+        gracePeriodDays?: number | null,
+        trialDays?: number | null,
+        description?: string | null,
+        memberCount?: number | null,
+        optimisticActivation?: boolean | null,
+        features?: string[] | null,
+        renewable?: boolean | null,
+        metadata?: {
+        } | null | null
+      }[] | null | null
+    } | null,
+    plan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null,
+    periodEnd?: number | null | null,
+    trialEnd?: number | null | null,
+    gracePeriodEnd?: number | null | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    suspensionReason?: string | null | null,
+    autoRenew?: boolean | null,
+    metadata?: {
+    } | null | null,
+    processingInvoiceId?: string | null | null,
+    nextPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlan?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    } | null | null,
+    scheduledPlanActivatesAt?: number | null | null,
+    phase?: string | null
+  } | null,
+  autoRenew?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+btcpay({
+    webhookHooks: {
+        subscribers: {
+            planStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

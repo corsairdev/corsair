@@ -1,0 +1,241 @@
+---
+title: "Holded API: Payments"
+sidebarTitle: "Payments"
+description: "Holded API reference for Payments: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Required permission: `accounting:payments.write` Creates a new payment movement in your account. Use `type: "payment"` for outgoing money (money you send out, e.g. paying a supplier) and `type: "collection"` for incoming money (money you receive, e.g. collecting from a customer). The response returns the new payment movement `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payments.create({ amount: '10.00', date: 'example', type: 'payment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `payment \| collection` | Yes | Movement direction: "payment" for outgoing money, "collection" for incoming money |
+| `amount` | `string` | Yes | Absolute payment amount as decimal string (must be greater than zero) |
+| `date` | `string` | Yes | Payment date in ISO 8601 format (YYYY-MM-DD) |
+| `bank_account_id` | `string \| null` | No | Treasury account identifier |
+| `contact_id` | `string \| null` | No | Contact identifier |
+| `description` | `string \| null` | No | Payment description |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Required permission: `accounting:payments.write` Permanently deletes a payment method. You cannot delete a payment method that is currently set as default on contacts or documents. Consider archiving the payment method instead if you want to stop using it but preserve existing references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payments.delete({ paymentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | Payment ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Required permission: `accounting:payments.read` Retrieves the full details of a single payment record by its unique identifier. The response includes amount, date, status, reconciliation status, and the linked contact and source document.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.payments.get({ paymentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | Payment ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  bank_account_id?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  amount?: string | null,
+  description?: string | null | null,
+  date?: string | null,
+  status?: string | null,
+  reconciliation_status?: string | null,
+  total_documents?: string | null,
+  total_transactions?: string | null,
+  total_advance?: string | null,
+  document_type?: string | null | null,
+  document_id?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayments
+
+`payments.listPayments`
+
+Required permission: `accounting:payments.read` Lists the money received (cobros) and paid out (pagos) recorded in the account, newest first, with its date, amount, banking account and the document it settles. Use it when the user asks about a collection or a payment, e.g. "show me the last collection" (último cobro) or "payments made this month" (pagos de este mes): pass `type` collection or payment, and narrow by dates, banking account or document. Not the payment methods configured in the account (métodos de pago: transfer, card, cash), which have their own list. It lists recorded movements, not what is still owed: for supplier bills or invoices pending payment, list purchases or invoices with `status=outstanding` and their due dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.payments.listPayments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Filter payments from this date onward. Accepts ISO 8601 datetime (e.g. 2024-01-01T00:00:00+00:00) or date only (e.g. 2024-01-01). A value with a time is applied exactly as sent. |
+| `end_date` | `string` | No | Filter payments up to this date. Accepts ISO 8601 datetime (e.g. 2024-12-31T23:59:59+00:00) or date only (e.g. 2024-12-31). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `document_id` | `string` | No | Filter payments linked to this document. Combine with document_type to match a specific document |
+| `document_type` | `string` | No | Filter payments by document type. Can be used alone, or combined with document_id to match a specific document |
+| `type` | `collection \| payment` | No | Filter by direction: "collection" for money received (cobro), "payment" for money paid out (pago) |
+| `banking_account_id` | `string` | No | Filter payments linked to this banking account |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of payments to return per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    bank_account_id?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    amount?: string | null,
+    description?: string | null | null,
+    date?: string | null,
+    status?: string | null,
+    reconciliation_status?: string | null,
+    total_documents?: string | null,
+    total_transactions?: string | null,
+    total_advance?: string | null,
+    document_type?: string | null | null,
+    document_id?: string | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`payments.update`
+
+Required permission: `accounting:payments.write` Updates an existing payment movement. All fields are optional; only provided fields are updated. If `type` is provided it changes the movement direction and flips the stored sign accordingly. If `amount` is provided it must be a positive absolute value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.payments.update({ paymentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | Payment ID (24-char hex ObjectId) |
+| `type` | `payment \| collection` | No | Movement direction: "payment" for outgoing money, "collection" for incoming money |
+| `amount` | `string` | No | Absolute payment amount as decimal string (must be greater than zero) |
+| `date` | `string` | No | Payment date in ISO 8601 format (YYYY-MM-DD) |
+| `bank_account_id` | `string \| null` | No | Treasury account identifier |
+| `contact_id` | `string \| null` | No | Contact identifier |
+| `description` | `string \| null` | No | Payment description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

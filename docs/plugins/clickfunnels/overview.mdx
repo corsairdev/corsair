@@ -1,0 +1,178 @@
+---
+title: "ClickFunnels plugin"
+sidebarTitle: "Overview"
+description: "Manage funnels, contacts, courses, orders, products, and automations."
+---
+
+Use **ClickFunnels** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a Platform Application in the team Developer Portal and obtain an API access token, or connect with the REST OAuth integration. Team-level operations use the accounts host. Set your workspace subdomain for workspace operations. The OAuth callback can store the subdomain returned by ClickFunnels. After CLI OAuth sign-in, set the connected account's subdomain before using workspace operations. Paginated responses provide a `nextCursor` when the API sends one. Use it as `after` to fetch the next page. A single API token can access the workspaces permitted under its team and scopes.
+
+For signed webhook deliveries, configure the ClickFunnels workspace ID and keep the signing secret from Workspace Settings in Corsair's encrypted account keys. Use the workspace ID as the webhook link. Signed events return event and resource identifiers without the raw customer payload.
+
+**What you get:**
+
+- 492 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/clickfunnels better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/clickfunnels better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/clickfunnels better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/clickfunnels better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { clickfunnels } from '@corsair-dev/clickfunnels';
+
+export const corsair = createCorsair({
+	plugins: [
+		clickfunnels({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the ClickFunnels API key before the first call: `pnpm corsair setup --plugin=clickfunnels --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+clickfunnels({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your ClickFunnels OAuth app.
+
+```ts
+clickfunnels({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'clickfunnels',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List teams**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clickfunnels.api.team.list({ after: '42', per_page: 1 });
+```
+
+
+**Create a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clickfunnels.api.contact.create({
+	workspace_id: '42',
+	expand: ['email_engagement'],
+	body: {
+		contact: { email_address: 'sample@example.com' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/clickfunnels/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Example: `events.received`.
+
+```ts
+clickfunnels({
+    webhookHooks: {
+        events: {
+            received: {
+                after: async (ctx, result) => {
+                    // handle events.received
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/clickfunnels/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/clickfunnels/api">
+    Every `clickfunnels.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/clickfunnels/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

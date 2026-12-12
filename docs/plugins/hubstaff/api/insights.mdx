@@ -1,0 +1,292 @@
+---
+title: "Hubstaff API: Insights"
+sidebarTitle: "Insights"
+description: "Hubstaff API reference for Insights: 5 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listActivity
+
+`insights.listActivity`
+
+Returns active and input-tracked seconds per date, user, and project. Requires the Insights add-on and organization owner or manager access. Rate limited to 120 requests per hour, separately from the global API limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.insights.listActivity({ organization_id: 13, 'date[start]': '2024-01-01', 'date[stop]': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `date[start]` | `string` | Yes | Start date (ISO 8601) |
+| `date[stop]` | `string` | Yes | Stop date (ISO 8601, Inclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `team_ids` | `number[]` | No | List of team IDs |
+| `remote_vs_office` | `boolean` | No | Add a per-row location field (remote \| on_site \| unknown) |
+| `time_zone` | `string` | No | Timezone for date bucketing (defaults to org timezone) |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response |
+| `page_limit` | `number` | No | Page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hubstaff_public_v2_entities_insights_activities?: {
+    location?: string | null,
+    date?: string | null,
+    user_id?: number | null,
+    project_id?: number | null,
+    overall?: number | null,
+    input_tracked?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFocusTime
+
+`insights.listFocusTime`
+
+Returns focus session totals and tracked seconds per date, user, and project. Requires the Insights add-on and organization owner or manager access. Rate limited to 120 requests per hour, separately from the global API limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.insights.listFocusTime({ organization_id: 13, 'date[start]': '2024-01-01', 'date[stop]': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `date[start]` | `string` | Yes | Start date (ISO 8601) |
+| `date[stop]` | `string` | Yes | Stop date (ISO 8601, Inclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `team_ids` | `number[]` | No | List of team IDs |
+| `remote_vs_office` | `boolean` | No | Add a per-row location field (remote \| on_site \| unknown) |
+| `time_zone` | `string` | No | Timezone for date bucketing (defaults to org timezone) |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response |
+| `page_limit` | `number` | No | Page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hubstaff_public_v2_entities_insights_focus_times?: {
+    location?: string | null,
+    date?: string | null,
+    user_id?: number | null,
+    project_id?: number | null,
+    focus_seconds?: number | null,
+    focus_sessions_count?: number | null,
+    tracked?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIdleTime
+
+`insights.listIdleTime`
+
+Returns idle and worked seconds per date, user, and project. Requires the Insights add-on and organization owner or manager access. Rate limited to 120 requests per hour, separately from the global API limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.insights.listIdleTime({ organization_id: 13, 'date[start]': '2024-01-01', 'date[stop]': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `date[start]` | `string` | Yes | Start date (ISO 8601) |
+| `date[stop]` | `string` | Yes | Stop date (ISO 8601, Inclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `team_ids` | `number[]` | No | List of team IDs |
+| `remote_vs_office` | `boolean` | No | Add a per-row location field (remote \| on_site \| unknown) |
+| `time_zone` | `string` | No | Timezone for date bucketing (defaults to org timezone) |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response |
+| `page_limit` | `number` | No | Page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hubstaff_public_v2_entities_insights_idle_times?: {
+    location?: string | null,
+    date?: string | null,
+    user_id?: number | null,
+    project_id?: number | null,
+    idle_seconds?: number | null,
+    worked_seconds?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMeetings
+
+`insights.listMeetings`
+
+Returns meeting time, meeting count, and cost per date and user. Empty when no calendar integration has synced. Requires the Insights add-on and organization owner or manager access. Rate limited to 120 requests per hour, separately from the global API limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.insights.listMeetings({ organization_id: 13, 'date[start]': '2024-01-01', 'date[stop]': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `date[start]` | `string` | Yes | Start date (ISO 8601) |
+| `date[stop]` | `string` | Yes | Stop date (ISO 8601, Inclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `team_ids` | `number[]` | No | List of team IDs |
+| `remote_vs_office` | `boolean` | No | Add a per-row location field (remote \| on_site \| unknown) |
+| `time_zone` | `string` | No | Timezone for date bucketing (defaults to org timezone) |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response |
+| `page_limit` | `number` | No | Page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hubstaff_public_v2_entities_insights_meetings?: {
+    location?: string | null,
+    date?: string | null,
+    user_id?: number | null,
+    meetings_seconds?: number | null,
+    meetings_count?: number | null,
+    cost?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWorkTimeClassification
+
+`insights.listWorkTimeClassification`
+
+Returns tracked seconds split by productivity (core, non-core, unproductive) per date, user, and project. Requires the Insights add-on and organization owner or manager access. Rate limited to 120 requests per hour, separately from the global API limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.insights.listWorkTimeClassification({ organization_id: 13, 'date[start]': '2024-01-01', 'date[stop]': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `date[start]` | `string` | Yes | Start date (ISO 8601) |
+| `date[stop]` | `string` | Yes | Stop date (ISO 8601, Inclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `team_ids` | `number[]` | No | List of team IDs |
+| `remote_vs_office` | `boolean` | No | Add a per-row location field (remote \| on_site \| unknown) |
+| `time_zone` | `string` | No | Timezone for date bucketing (defaults to org timezone) |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response |
+| `page_limit` | `number` | No | Page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hubstaff_public_v2_entities_insights_work_time_classifications?: {
+    location?: string | null,
+    date?: string | null,
+    user_id?: number | null,
+    project_id?: number | null,
+    tracked?: number | null,
+    core?: number | null,
+    non_core?: number | null,
+    unproductive?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

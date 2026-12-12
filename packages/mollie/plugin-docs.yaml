@@ -1,0 +1,314 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Mollie's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Mollie
+domain: mollie.com
+category: commerce
+description: "Create payments, refunds, payment links and subscriptions, manage customers and mandates, and read settlements, balances and payouts through the Mollie API (145 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Connect with a Mollie **API key** (`live_...` or `test_...`, under **Developers** > **API keys** in the Mollie dashboard) or an **organization access token** (`access_...`, created there by an organization Admin with the permissions the routes need). An API key covers one website profile and picks live or test mode by itself; an organization access token reaches organization-level data (balances, settlements, invoices, clients, webhooks) and takes `testmode: true` for test data and a `profileId` on profile routes. Each operation says which credential it takes; Mollie refuses a call made with the other kind. Accounts that turned on request signing can't use this plugin.
+
+  Lists take `limit` (Mollie's default 50) and `from` (the id to start at; pass the id in `_links.next` of the previous page). Amounts are strings with two decimals (`{ "currency": "EUR", "value": "10.00" }`). IBANs, bank account numbers and VAT numbers in answers are masked to their last 4 characters. Writes send an `Idempotency-Key` (yours as `idempotencyKey`, or one Corsair makes) and return it, so a retry after a timeout, with the same key and within an hour, is not done twice. Mollie keeps a key for one hour, per credential; `disputes.createDefense` and `disputes.createResolution` keep theirs for 24 hours, per organization. After that, check whether the first call went through before retrying. Payments, payment links, checkout sessions, refunds, captures, payouts, transfers, mandates, subscriptions, issued sales invoices, dispute answers and webhook changes need approval.
+
+  Webhooks: this plugin takes Mollie's **next-gen webhooks** (Webhooks API, signed with `X-Mollie-Signature: sha256=<hex HMAC-SHA256 of the body>`). `webhooks.create` stores the subscription's signing secret on the account (`webhook_signature`) and `webhooks.delete` removes it; for a webhook made in the dashboard, store its secret there yourself (the whole value is one secret). Mollie's events don't name the account, so each account gets its own webhook URL (`?tenantId=`). Classic payment webhooks (a payment's `webhookUrl`) carry only an id and no signature; read the payment with `payments.get` instead.
+examples:
+  read:
+    path: payments.list
+    title: List payments
+    args: {"limit": 5}
+  write:
+    path: customers.create
+    title: Create a customer
+    args: {"name": "John Doe", "email": "customer@harborcoffee.co"}
+apiExamples:
+  balanceTransfers.create:
+    args: {"amount": {"currency": "EUR", "value": "10.00"}, "description": "Invoice #12345", "source": {"type": "organization", "id": "org_123", "description": "Invoice fee #12345"}, "destination": {"type": "organization", "id": "org_456", "description": "Invoice fee retrieval #12345"}, "metadata": {"order_id": "12345", "customer_id": "9876"}}
+  balanceTransfers.get:
+    args: {"balanceTransferId": "cbtr_j8NvRAM2WNZtsykpLEX8J"}
+  balanceTransfers.list:
+    args: {"limit": 5}
+  balances.get:
+    args: {"balanceId": "bal_gVMhHKqSSRYJyPsuoPNFH"}
+  balances.getPrimary:
+    args: {}
+  balances.getReport:
+    args: {"balanceId": "bal_gVMhHKqSSRYJyPsuoPNFH", "from": "2024-01-01", "until": "2024-02-01", "grouping": "transaction-categories"}
+  balances.list:
+    args: {}
+  balances.listTransactions:
+    args: {"balanceId": "bal_gVMhHKqSSRYJyPsuoPNFH"}
+  businessAccounts.verifyPayee:
+    args: {"creditorBankAccount": {"accountHolderName": "Jan Jansen", "format": "iban", "accountNumber": "NL02ABNA0123456789"}}
+  capabilities.list:
+    args: {}
+  captures.create:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "description": "Capture for cart #12345", "amount": {"currency": "EUR", "value": "35.95"}}
+  captures.get:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "captureId": "cpt_vytxeTZskVKR7C7WgdSP3d"}
+  captures.list:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo"}
+  chargebacks.get:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "chargebackId": "chb_xFzwUN4ci8HAmSGUACS4J"}
+  chargebacks.list:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "limit": 5}
+  chargebacks.listAll:
+    args: {"limit": 5}
+  checkoutSessions.create:
+    args: {"amount": {"currency": "EUR", "value": "10.00"}, "description": "Order #12345", "lines": [{"description": "T-shirt", "quantity": 1, "unitPrice": {"currency": "EUR", "value": "10.00"}, "totalAmount": {"currency": "EUR", "value": "10.00"}}], "redirectUrl": "https://shop.harborcoffee.co/order/12345/"}
+  checkoutSessions.get:
+    args: {"sessionId": "sess_CQBQJqxubaq4w6oresxMJ"}
+  clientLinks.create:
+    args: {"owner": {"email": "info@harborcoffee.co", "givenName": "Chuck", "familyName": "Norris"}, "address": {"country": "NL"}, "name": "Mollie B.V.", "registrationNumber": "30204462", "vatNumber": "NL815839091B01"}
+  clients.get:
+    args: {"organizationId": "org_12345678"}
+  clients.getBillingConfiguration:
+    args: {"organizationId": "org_7049691"}
+  clients.list:
+    args: {}
+  clients.updateBillingConfiguration:
+    args: {"organizationId": "org_7049691", "invoiceTemplateId": "invt_y27tcqhafthxeHYn5g9BJ"}
+  customers.create:
+    args: {"name": "John Doe", "email": "customer@harborcoffee.co"}
+  customers.createPayment:
+    args: {"customerId": "cst_8wmqcHMN4U", "amount": {"currency": "EUR", "value": "10.00"}, "description": "Order #12345", "redirectUrl": "https://shop.harborcoffee.co/order/12345/", "webhookUrl": "https://shop.harborcoffee.co/payments/webhook/", "metadata": {"order_id": "12345"}}
+  customers.delete:
+    args: {"customerId": "cst_8wmqcHMN4U"}
+  customers.get:
+    args: {"customerId": "cst_8wmqcHMN4U"}
+  customers.list:
+    args: {}
+  customers.listPayments:
+    args: {"customerId": "cst_8wmqcHMN4U"}
+  customers.update:
+    args: {"customerId": "cst_8wmqcHMN4U", "name": "Jane Doe", "email": "jane@harborcoffee.co"}
+  disputes.createDefense:
+    args: {"disputeId": "dsp_5B8cwPMGnU6qLbRvo7qEZo", "description": "Customer received and used the product before disputing", "evidence": [{"fileId": "file_1A2B3C4D5E", "description": "Shipping confirmation", "type": "shipping-proof"}]}
+  disputes.createResolution:
+    args: {"disputeId": "dsp_5B8cwPMGnU6qLbRvo7qEZo", "type": "loss-accepted"}
+  disputes.get:
+    args: {"disputeId": "dsp_5B8cwPMGnU6qLbRvo7qEZo"}
+  disputes.getDefense:
+    args: {"disputeId": "dsp_5B8cwPMGnU6qLbRvo7qEZo", "defenseId": "dspd_5B8cwPMGnU6qLbRvo7qEZo"}
+  disputes.list:
+    args: {"updatedSince": "2026-01-15T10:30:00Z"}
+  disputes.listDefenses:
+    args: {"disputeId": "dsp_5B8cwPMGnU6qLbRvo7qEZo"}
+  disputes.listForPayment:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "limit": 10}
+  draftTransfers.cancel:
+    args: {"draftTransferId": "badrt_87GByBuj4UCcUTEbs6aGJ"}
+  draftTransfers.create:
+    args: {"debtorIban": "NL55MLLE0123456789", "creditor": {"fullName": "Jan Jansen", "account": {"iban": "NL02ABNA0123456789"}}, "amount": {"currency": "EUR", "value": "100.00"}, "description": "Invoice 12345", "scheduledExecutionDate": "2025-03-01"}
+  draftTransfers.get:
+    args: {"draftTransferId": "badrt_87GByBuj4UCcUTEbs6aGJ"}
+  draftTransfers.list:
+    args: {}
+  files.get:
+    args: {"fileId": "file_1A2B3C4D5E"}
+  files.list:
+    args: {}
+  files.upload:
+    args: {"purpose": "dispute-evidence", "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "delivery-receipt.pdf", "contentType": "application/pdf"}}
+  invoiceTemplates.create:
+    args: {"name": "Default Dutch Invoice", "locale": "nl_NL", "memo": "Thank you for your business.", "deliveryMethods": ["email"]}
+  invoiceTemplates.delete:
+    args: {"invoiceTemplateId": "invt_y27tcqhafthxeHYn5g9BJ"}
+  invoiceTemplates.get:
+    args: {"invoiceTemplateId": "invt_y27tcqhafthxeHYn5g9BJ"}
+  invoiceTemplates.list:
+    args: {"limit": 5}
+  invoiceTemplates.update:
+    args: {"invoiceTemplateId": "invt_y27tcqhafthxeHYn5g9BJ", "memo": "Thank you for your continued business."}
+  invoices.get:
+    args: {"invoiceId": "inv_xBEbP9rvAq"}
+  invoices.list:
+    args: {}
+  mandates.create:
+    args: {"customerId": "cst_4qqhO89gsT", "method": "directdebit", "consumerName": "John Doe", "consumerAccount": "NL55INGB0000000000", "consumerBic": "INGBNL2A", "signatureDate": "2023-05-07", "mandateReference": "EXAMPLE-CORP-MD13804"}
+  mandates.get:
+    args: {"customerId": "cst_4qqhO89gsT", "mandateId": "mdt_h3gAaD5zP"}
+  mandates.list:
+    args: {"customerId": "cst_8wmqcHMN4U"}
+  mandates.revoke:
+    args: {"customerId": "cst_4qqhO89gsT", "mandateId": "mdt_h3gAaD5zP"}
+  methods.disable:
+    args: {"profileId": "pfl_QkEhN94Ba", "methodId": "ideal"}
+  methods.disableIssuer:
+    args: {"profileId": "pfl_QkEhN94Ba", "methodId": "giftcard", "issuerId": "festivalcadeau"}
+  methods.enable:
+    args: {"profileId": "pfl_QkEhN94Ba", "methodId": "ideal"}
+  methods.enableIssuer:
+    args: {"profileId": "pfl_QkEhN94Ba", "methodId": "giftcard", "issuerId": "festivalcadeau"}
+  methods.get:
+    args: {"methodId": "ideal"}
+  methods.list:
+    args: {}
+  methods.listAll:
+    args: {}
+  onboarding.getStatus:
+    args: {}
+  onboarding.submit:
+    args: {"organization": {"name": "Mollie B.V.", "address": {"streetAndNumber": "Keizersgracht 126", "postalCode": "1015 CW", "city": "Amsterdam", "country": "NL"}, "registrationNumber": "30204462", "vatNumber": "NL815839091B01"}, "profile": {"name": "Mollie", "url": "https://www.mollie.com", "email": "info@mollie.com", "phone": "+31208202070", "businessCategory": "MONEY_SERVICES"}}
+  organizations.get:
+    args: {"organizationId": "org_12345678"}
+  organizations.getCurrent:
+    args: {}
+  organizations.getPartnerStatus:
+    args: {}
+  paymentLinks.create:
+    args: {"description": "Bicycle tires", "amount": {"currency": "EUR", "value": "24.95"}, "redirectUrl": "https://shop.harborcoffee.co/thanks", "webhookUrl": "https://shop.harborcoffee.co/payment-links/webhook", "expiresAt": "2023-06-06T11:00:00+00:00", "reusable": false, "allowedMethods": ["ideal"], "sequenceType": "first", "customerId": "cst_vsKJpSsabw"}
+  paymentLinks.delete:
+    args: {"paymentLinkId": "pl_4Y0eZitmBnQ6IDoMqZQKh"}
+  paymentLinks.get:
+    args: {"paymentLinkId": "pl_4Y0eZitmBnQ6IDoMqZQKh"}
+  paymentLinks.list:
+    args: {}
+  paymentLinks.listPayments:
+    args: {"paymentLinkId": "pl_4Y0eZitmBnQ6IDoMqZQKh"}
+  paymentLinks.update:
+    args: {"paymentLinkId": "pl_4Y0eZitmBnQ6IDoMqZQKh", "description": "Bicycle tires", "minimumAmount": {"currency": "EUR", "value": "24.95"}, "archived": true, "allowedMethods": ["creditcard"]}
+  payments.cancel:
+    args: {"paymentId": "tr_WDqYK6vllg"}
+  payments.create:
+    args: {"amount": {"currency": "EUR", "value": "10.00"}, "description": "Order #12345", "redirectUrl": "https://shop.harborcoffee.co/order/12345/", "webhookUrl": "https://shop.harborcoffee.co/payments/webhook/", "metadata": {"order_id": "12345"}}
+  payments.get:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo"}
+  payments.list:
+    args: {"limit": 5}
+  payments.releaseAuthorization:
+    args: {"paymentId": "tr_WDqYK6vllg"}
+  payments.update:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "description": "Order #98765", "redirectUrl": "https://harborcoffee.co/webshop/order/98765/", "webhookUrl": "https://harborcoffee.co/webshop/payments/webhook/", "metadata": {"order_id": "98765"}}
+  payouts.cancel:
+    args: {"payoutId": "payout_j8NvRAM2WNZtsykpLEX8J"}
+  payouts.create:
+    args: {"balanceId": "bal_gVMhHKqSSRYJyPsuoPNFH", "amount": {"currency": "EUR", "value": "10.00"}, "description": "My payout description"}
+  payouts.get:
+    args: {"payoutId": "payout_j8NvRAM2WNZtsykpLEX8J"}
+  payouts.list:
+    args: {}
+  permissions.get:
+    args: {"permissionId": "payments.read"}
+  permissions.list:
+    args: {}
+  profiles.create:
+    args: {"name": "My website name", "website": "https://shop.harborcoffee.co", "email": "info@harborcoffee.co", "phone": "+31208202070", "businessCategory": "OTHER_MERCHANDISE"}
+  profiles.delete:
+    args: {"profileId": "pfl_QkEhN94Ba"}
+  profiles.get:
+    args: {"profileId": "pfl_QkEhN94Ba"}
+  profiles.getCurrent:
+    args: {}
+  profiles.list:
+    args: {}
+  profiles.update:
+    args: {"profileId": "pfl_QkEhN94Ba", "name": "My updated website name", "website": "https://shop.harborcoffee.co"}
+  refunds.cancel:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "refundId": "re_4qqhO89gsT"}
+  refunds.create:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "amount": {"currency": "EUR", "value": "5.95"}, "metadata": {"bookkeeping_id": 12345}}
+  refunds.get:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "refundId": "re_4qqhO89gsT"}
+  refunds.list:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "limit": 5}
+  refunds.listAll:
+    args: {"limit": 5}
+  reports.create:
+    args: {"reportType": "transaction-margin", "fromDate": "2026-08-01", "untilDate": "2026-08-31"}
+  reports.get:
+    args: {"reportId": "rpt_9fKq2pLxAqYTBz9WQvhc4"}
+  routes.create:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "amount": {"currency": "EUR", "value": "5.95"}, "description": "Order #12345", "destination": {"type": "organization", "organizationId": "org_123"}}
+  routes.get:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo", "routeId": "crt_dyARQ3JzCgtPDhU2Pbq3J"}
+  routes.list:
+    args: {"paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo"}
+  salesInvoices.create:
+    args: {"profileId": "pfl_QkEhN94Ba", "paymentTerm": "30 days", "status": "draft", "recipientIdentifier": "customer-12354123", "recipient": {"type": "consumer", "givenName": "Given", "familyName": "Family", "email": "given.family@mollie.com", "postalCode": "1000 AA", "streetAndNumber": "Street 1", "city": "Amsterdam", "country": "nl", "locale": "nl_NL"}, "lines": [{"description": "Product number 1", "quantity": 1, "vatRate": "21.00", "unitPrice": {"currency": "EUR", "value": "12.50"}}], "isEInvoice": false}
+  salesInvoices.delete:
+    args: {"salesInvoiceId": "invoice_4Y0eZitmBnQ6IDoMqZQKh"}
+  salesInvoices.get:
+    args: {"salesInvoiceId": "invoice_4Y0eZitmBnQ6IDoMqZQKh"}
+  salesInvoices.list:
+    args: {}
+  salesInvoices.update:
+    args: {"salesInvoiceId": "invoice_4Y0eZitmBnQ6IDoMqZQKh", "paymentTerm": "14 days"}
+  settlements.get:
+    args: {"settlementId": "stl_jDk30akdN"}
+  settlements.getNext:
+    args: {}
+  settlements.getOpen:
+    args: {}
+  settlements.list:
+    args: {}
+  settlements.listCaptures:
+    args: {"settlementId": "stl_jDk30akdN"}
+  settlements.listChargebacks:
+    args: {"settlementId": "stl_jDk30akdN"}
+  settlements.listPayments:
+    args: {"settlementId": "stl_jDk30akdN"}
+  settlements.listRefunds:
+    args: {"settlementId": "stl_jDk30akdN"}
+  subscriptions.cancel:
+    args: {"customerId": "cst_stTC2WHAuS", "subscriptionId": "sub_rVKGtNd6s3"}
+  subscriptions.create:
+    args: {"customerId": "cst_stTC2WHAuS", "amount": {"currency": "EUR", "value": "25.00"}, "times": 4, "interval": "3 months", "startDate": "2023-06-01", "description": "Quarterly payment", "webhookUrl": "https://shop.harborcoffee.co/subscriptions/webhook/"}
+  subscriptions.get:
+    args: {"customerId": "cst_stTC2WHAuS", "subscriptionId": "sub_rVKGtNd6s3"}
+  subscriptions.list:
+    args: {"customerId": "cst_stTC2WHAuS"}
+  subscriptions.listAll:
+    args: {}
+  subscriptions.listPayments:
+    args: {"customerId": "cst_stTC2WHAuS", "subscriptionId": "sub_8JfGzs6v3K"}
+  subscriptions.update:
+    args: {"customerId": "cst_stTC2WHAuS", "subscriptionId": "sub_rVKGtNd6s3", "amount": {"currency": "EUR", "value": "10.00"}, "times": 10}
+  taxSchemes.create:
+    args: {"transactionFees": {"description": "Exempt due to reverse charge.", "vat": {"rate": "21"}}}
+  taxSchemes.delete:
+    args: {"taxSchemeId": "taxs_y27tcqhafthxeHYn5g9BJ"}
+  taxSchemes.get:
+    args: {"taxSchemeId": "taxs_y27tcqhafthxeHYn5g9BJ"}
+  taxSchemes.list:
+    args: {"limit": 5}
+  taxSchemes.update:
+    args: {"taxSchemeId": "taxs_y27tcqhafthxeHYn5g9BJ", "transactionFees": {"vat": {"rate": "9"}}}
+  terminals.get:
+    args: {"terminalId": "term_7MgL4wea46qkRcoTZjWEH"}
+  terminals.getPairingCode:
+    args: {"pairingCodeId": "termpc_R7gX5Ea9bC4DkFj3G", "include": "details.qrCode"}
+  terminals.list:
+    args: {}
+  terminals.listPairingCodes:
+    args: {}
+  terminals.requestPairingCode:
+    args: {"include": "details.qrCode", "profileId": "pfl_jA9bC4DkFj3G"}
+  terminals.revokePairingCode:
+    args: {"pairingCodeId": "termpc_R7gX5Ea9bC4DkFj3G"}
+  transfers.get:
+    args: {"businessAccountsTransferId": "batrf_87GByBuj4UCcUTEbs6aGJ"}
+  unmatchedCreditTransfers.get:
+    args: {"unmatchedCreditTransferId": "uct_abcDEFghij123456789"}
+  unmatchedCreditTransfers.list:
+    args: {}
+  unmatchedCreditTransfers.match:
+    args: {"unmatchedCreditTransferId": "uct_abcDEFghij123456789", "paymentIds": ["tr_newPaYMentTOKENHere"]}
+  unmatchedCreditTransfers.return:
+    args: {"unmatchedCreditTransferId": "uct_abcDEFghij123456789"}
+  wallets.requestApplePaySession:
+    args: {"domain": "pay.mywebshop.com", "validationUrl": "https://apple-pay-gateway-cert.apple.com/paymentservices/paymentSession"}
+  webhookEvents.get:
+    args: {"webhookEventId": "event_GvJ8WHrp5isUdRub9CJyH"}
+  webhooks.create:
+    args: {"name": "Payment notification", "url": "https://hooks.harborcoffee.co/mollie", "eventTypes": ["payment-link.paid"]}
+  webhooks.delete:
+    args: {"webhookId": "hook_B2EyhTH5N4KWUnoYPcgiH"}
+  webhooks.get:
+    args: {"webhookId": "hook_B2EyhTH5N4KWUnoYPcgiH"}
+  webhooks.list:
+    args: {}
+  webhooks.test:
+    args: {"webhookId": "hook_B2EyhTH5N4KWUnoYPcgiH"}
+  webhooks.update:
+    args: {"webhookId": "hook_B2EyhTH5N4KWUnoYPcgiH", "name": "Payment notification", "url": "https://hooks.harborcoffee.co/mollie", "eventTypes": ["payment-link.paid", "sales-invoice.paid"]}

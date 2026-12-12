@@ -1,0 +1,199 @@
+---
+title: "Factorial API: Payroll Results"
+sidebarTitle: "Payroll Results"
+description: "Factorial API reference for Payroll Results: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`payrollResults.bulkCreate`
+
+Imports payroll result amounts for employees of an existing payroll run, for example the figures returned by an external payroll provider. Only Factorial ids are accepted. The import is atomic: the whole request is validated before anything is written, and any error rejects it entirely. A 4xx or 5xx response means nothing was written, so a failed request can be retried as is. The request is rejected when: - it has no results, an employee entry has no items, it carries more than 1,000 amounts, or it repeats an employee or a concept for the same employee - the payroll run, an employee or a payroll concept does not exist in the company - an employee is not part of the payroll run, that is, is not one of the employees Factorial lists in that run. On regular runs the employee's contract must cover the run period, they must not have been terminated more than 60 days before the run starts and, when the run's cycle is limited to a people group, they must belong to it. Off-cycle runs only apply the people group and a 365-day termination window. The error lists these employees in `errors.employee_ids`, so they can be removed and the rest resent. - a concept is a base salary concept or is disabled - an employee entry does not include the company's net_pay concept (find its id with compensations/concepts) - an amount is outside the signed 32-bit integer range Re-posting an (employee, concept) pair replaces its amount and keeps the row id. Pairs not included in the request are left untouched; there is no delete. Split larger payrolls into requests of up to 1,000 amounts, keeping all of an employee's items in the same request. Requires the "Import payroll results" permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.payrollResults.bulkCreate({
+	payroll_run_id: '1',
+	results: [{
+		employee_id: 'REG',
+		items: [{ payroll_concept_id: 'REG', amount: 1 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_run_id` | `string` | Yes | Parent payroll run id, refers to compensations/payroll_runs endpoint. The run must already exist; find it through compensations/cycles and compensations/payroll_runs. |
+| `results` | `object[]` | Yes | One entry per employee (maximum 1000 amounts in total per request) |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employee_id: string,
+  items: {
+    payroll_concept_id: string,
+    amount: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  payroll_run_id?: string | null,
+  payroll_run_employee_id?: string | null,
+  payroll_concept_id?: string | null,
+  amount_strategy_type?: string | null,
+  amount?: number | null,
+  amount_is_overwritten?: boolean | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`payrollResults.get`
+
+Retrieves payroll result rows (result_type=payroll_result).
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.payrollResults.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Payroll result ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  payroll_run_id?: string | null,
+  payroll_run_employee_id?: string | null,
+  payroll_concept_id?: string | null,
+  amount_strategy_type?: string | null,
+  amount?: number | null,
+  amount_is_overwritten?: boolean | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`payrollResults.list`
+
+Retrieves payroll result rows (result_type=payroll_result). Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.payrollResults.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Payroll result ids |
+| `payroll_run_ids` | `string[]` | No | Filter by payroll run ids, refers to compensations/payroll_runs endpoint. |
+| `cycle_ids` | `string[]` | No | Filter by parent cycle ids, refers to compensations/cycles endpoint. |
+| `payroll_run_employee_ids` | `string[]` | No | Filter by employee ids (participants of the payroll run) |
+| `payroll_concept_ids` | `string[]` | No | Filter by payroll concept ids, refers to compensations/concepts endpoint. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    payroll_run_id?: string | null,
+    payroll_run_employee_id?: string | null,
+    payroll_concept_id?: string | null,
+    amount_strategy_type?: string | null,
+    amount?: number | null,
+    amount_is_overwritten?: boolean | null,
+    source_type?: string | null,
+    source_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,73 @@
+---
+title: "Adobe Acrobat Sign API: Transient Documents"
+sidebarTitle: "Transient Documents"
+description: "Adobe Acrobat Sign API reference for Transient Documents: 1 `adobesign.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## upload
+
+`transientDocuments.upload`
+
+The document uploaded through this call is referred to as transient since it is available only for 7 days after the upload. The returned transient document ID can be used in the API calls where the uploaded file needs to be referred. The transient document request is a multipart request consisting of three parts - filename, mime type and the file stream. You can only upload one file at a time in this request. OAuth scope options include agreement_write, agreement_sign, widget_write, library_write. Acrobat Sign retains the transient file ID for seven days.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.transientDocuments.upload({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'agreement.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `mimeType` | `string` | No | The mime type of the document being uploaded. If not specified here then mime type is picked up from the file object. If mime type is not present there either then mime type is inferred from file name extension. |
+| `fileName` | `string` | No | A name for the document being uploaded. Maximum number of characters in the name is restricted to 255. |
+| `groupId` | `string` | No | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups. |
+| `file` | `string \| object \| custom` | Yes | The file part of the multipart request for document upload. You can upload only one file at a time. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transientDocumentId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

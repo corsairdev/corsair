@@ -1,0 +1,324 @@
+---
+title: "Checkr API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Checkr API reference for Subscriptions: 5 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel an existing Subscription. Cancels an existing Subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.subscriptions.cancel({ id: '395201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the Subscription. |
+| `status` | `string \| null` | No | Status of the Subscription. |
+| `created_at` | `string \| number \| null` | No | Time at which the Subscription was created. |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Subscription was canceled. |
+| `package` | `string \| number \| null` | No | Package to run for the Subscription. |
+| `interval_count` | `number \| string \| null` | No | The number of intervals between each recurrent background check. |
+| `interval_unit` | `string \| null` | No | Interval at which the Subscription will repeat. |
+| `start_date` | `string \| number \| null` | No | Start date for the Subscription. This is the date on which the Subscription will begin, and the first time the report will be run. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate screened. |
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Create a new Subscription. Creates a new Subscription. Notes for International Customers: Subscriptions are generally not available for packages which include international screenings since they require specific consent forms before they are run. If your candidate is located outside the US, you may not create a Subscription for them. The exceptions are Global MVR screenings, Global MVRs are the only international screening capable of handling standalone consent collection. Needs approval: it orders recurring background checks on the candidate, billed each time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.subscriptions.create({ package: 'slug', candidate_id: '831374', start_date: '2026-04-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | `slug` of the associated package. |
+| `candidate_id` | `string` | Yes | ID of the candidate being screened. |
+| `start_date` | `string` | Yes | Start date for the subscription. This is the date on which the subscription will begin, and the first time the report will be run. |
+| `interval_count` | `number` | No | The number of intervals between each recurrent background check. |
+| `interval_unit` | `day \| week \| month \| year` | No | Interval at which the subscription will repeat. |
+| `node` | `string` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. `custom_id` of the associated node. |
+| `work_locations` | `object[]` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the Subscription. |
+| `status` | `string \| null` | No | Status of the Subscription. |
+| `created_at` | `string \| number \| null` | No | Time at which the Subscription was created. |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Subscription was canceled. |
+| `package` | `string \| number \| null` | No | Package to run for the Subscription. |
+| `interval_count` | `number \| string \| null` | No | The number of intervals between each recurrent background check. |
+| `interval_unit` | `string \| null` | No | Interval at which the Subscription will repeat. |
+| `start_date` | `string \| number \| null` | No | Start date for the Subscription. This is the date on which the Subscription will begin, and the first time the report will be run. |
+| `next_occurrence_date` | `string \| number \| null` | No | The next date on which the Subscription will be run. This date is determined based on the `start_date`, `interval_unit`, `interval_count`, and the last date the subscription was run. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate screened. |
+| `node` | `string \| number \| null` | No | Node to be used when generating a report for this Subscription. |
+| `work_locations` | `object[] \| null` | No | Array of work locations to be used when generating a report for this Subscription. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Retrieve an existing Subscription. Retrieves an existing Subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.subscriptions.get({ id: '395201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the Subscription. |
+| `status` | `string \| null` | No | Status of the Subscription. |
+| `created_at` | `string \| number \| null` | No | Time at which the Subscription was created. |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Subscription was canceled. |
+| `package` | `string \| number \| null` | No | Package to run for the Subscription. |
+| `interval_count` | `number \| string \| null` | No | The number of intervals between each recurrent background check. |
+| `interval_unit` | `string \| null` | No | Interval at which the Subscription will repeat. |
+| `start_date` | `string \| number \| null` | No | Start date for the Subscription. This is the date on which the Subscription will begin, and the first time the report will be run. |
+| `next_occurrence_date` | `string \| number \| null` | No | The next date on which the Subscription will be run. This date is determined based on the `start_date`, `interval_unit`, `interval_count`, and the last date the subscription was run. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate screened. |
+| `node` | `string \| number \| null` | No | Node to be used when generating a report for this Subscription. |
+| `work_locations` | `object[] \| null` | No | Array of work locations to be used when generating a report for this Subscription. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List existing Subscriptions. Lists existing Subscriptions with the input parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | No | ID of the candidate to search for subscriptions. |
+| `created_after` | `string` | No | Returns subscriptions created after the input date. |
+| `created_before` | `string` | No | Returns subscriptions created before the input date. |
+| `status` | `active \| inactive` | No | Returns subscriptions with the input status. |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | A list |
+| `next_href` | `string \| number \| null` | No | — |
+| `previous_href` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  uri?: string | number | null,
+  status?: string | null,
+  created_at?: string | number | null,
+  canceled_at?: string | number | null | null,
+  package?: string | number | null,
+  interval_count?: number | string | null,
+  interval_unit?: string | null,
+  start_date?: string | number | null,
+  next_occurrence_date?: string | number | null,
+  candidate_id?: string | number | null,
+  node?: string | number | null,
+  work_locations?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update a Subscription. Updates a Subscription. Specify only those parameters you wish to change. Needs approval: it changes when recurring background checks run and are billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.subscriptions.update({ id: '395201', package: 'Subscription package' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Subscription. |
+| `package` | `string` | No | Package to run for the Report. |
+| `candidate_id` | `string` | No | ID of the candidate being screened. |
+| `start_date` | `string` | No | Start date for the subscription. This is the date on which the subscription will begin, and the first time the report will be run. |
+| `interval_count` | `number` | No | The number of intervals between each recurrent background check. |
+| `interval_unit` | `day \| week \| month \| year` | No | Interval at which the subscription will repeat. |
+| `node` | `string` | No | `custom_id` of the associated node. |
+| `work_locations` | `object[]` | No | Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the Subscription. |
+| `status` | `string \| null` | No | Status of the Subscription. |
+| `created_at` | `string \| number \| null` | No | Time at which the Subscription was created. |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Subscription was canceled. |
+| `package` | `string \| number \| null` | No | Package to run for the Subscription. |
+| `interval_count` | `number \| string \| null` | No | The number of intervals between each recurrent background check. |
+| `interval_unit` | `string \| null` | No | Interval at which the Subscription will repeat. |
+| `start_date` | `string \| number \| null` | No | Start date for the Subscription. This is the date on which the Subscription will begin, and the first time the report will be run. |
+| `next_occurrence_date` | `string \| number \| null` | No | The next date on which the Subscription will be run. This date is determined based on the `start_date`, `interval_unit`, `interval_count`, and the last date the subscription was run. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate screened. |
+| `node` | `string \| number \| null` | No | Node to be used when generating a report for this Subscription. |
+| `work_locations` | `object[] \| null` | No | Array of work locations to be used when generating a report for this Subscription. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

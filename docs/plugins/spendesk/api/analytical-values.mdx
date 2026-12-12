@@ -1,0 +1,249 @@
+---
+title: "Spendesk API: Analytical Values"
+sidebarTitle: "Analytical Values"
+description: "Spendesk API reference for Analytical Values: 5 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`analyticalValues.create`
+
+Allowed Scopes: `experimental:analytical-field-v2:write` Creates a value for an analytical field. Returns 404 if the field does not exist. Returns 409 if a value with the same name already exists on the field. Do not use on a yes/no field (`type` `boolean`): its values are fixed to `1` (yes) and `0` (no), and exports print Yes only for the value labelled `1`, so an added value exports as No. The call is not refused yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.spendesk.api.analyticalValues.create({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', value: 'AP-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `value` | `string` | Yes | The value label. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isDefault?: boolean | null,
+    updatedAt?: string | null | null,
+    value?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`analyticalValues.delete`
+
+Allowed Scopes: `experimental:analytical-field-v2:write` Archives a value of an analytical field by ID: it stays listed with archivedAt set, and later writes or deletes on it return 404. Returns 404 if the field or the value does not exist. Do not use on a yes/no field (`type` `boolean`): its values are fixed to `1` (yes) and `0` (no) and must not be archived. The call is not refused yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.analyticalValues.delete({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', valueId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `valueId` | `string` | Yes | Analytical field value ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`analyticalValues.get`
+
+Allowed Scopes: `experimental:analytical-field-v2:read` Returns a single analytical field value by ID. Returns 404 if the field does not exist, or if the value does not exist or does not belong to the given field. Value data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. Archived values are included.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.analyticalValues.get({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', valueId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `valueId` | `string` | Yes | Analytical field value ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isDefault?: boolean | null,
+    updatedAt?: string | null | null,
+    value?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`analyticalValues.list`
+
+Allowed Scopes: `experimental:analytical-field-v2:read` Returns values for an analytical field, using forward-only cursor pagination. Returns 404 if the field does not exist or if the ID belongs to the expense categories field. Values are cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. Archived values are included by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.analyticalValues.list({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of values to return. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as `meta.pagination.nextCursor` by a previous call. Omit to fetch the first page. |
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isDefault?: boolean | null,
+    updatedAt?: string | null | null,
+    value?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      hasNextPage?: boolean | null,
+      limit?: number | null,
+      nextCursor?: string | null | null,
+      nextUrl?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`analyticalValues.update`
+
+Allowed Scopes: `experimental:analytical-field-v2:write` Partially updates a value of an analytical field. Returns 404 if the field or the value does not exist. Returns 409 if a value with the same name already exists on the field. Do not use on a yes/no field (`type` `boolean`): its values are fixed to `1` (yes) and `0` (no), and exports print Yes only for the value labelled `1`, so renaming it exports every yes as No. The call is not refused yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.spendesk.api.analyticalValues.update({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', valueId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `valueId` | `string` | Yes | Analytical field value ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `value` | `string` | No | The value label. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isDefault?: boolean | null,
+    updatedAt?: string | null | null,
+    value?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

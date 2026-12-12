@@ -1,0 +1,143 @@
+---
+title: "Ironclad API: Record User Grants"
+sidebarTitle: "Record User Grants"
+description: "Ironclad API reference for Record User Grants: 3 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`recordUserGrants.add`
+
+Gives people access to a record, or changes the access they already have. Identify each person by user ID or email. If anyone in the request can't be given access, nothing is changed. Records that belong to a workflow that is still in progress (active or paused) can't be updated here, because the workflow overwrites changes made to the record. These requests get a `400` with code `INVALID_STATE`. Update the workflow instead, or update the record after the workflow completes. See Workflows and Records (https://developer.ironcladapp.com/docs/workflows-and-records). Requests must act as a user: use a user's OAuth token, or a company token with the `x-as-user-id` or `x-as-user-email` header. OAuth Scope required: `public.records.updateRecordPermissions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.recordUserGrants.add({
+	id: 'IC-1',
+	entries: [{ email: 'jane@example.com', accessLevel: 'edit' }, { id: '5f0e3c8a2b1d4e0012a3b4c5', accessLevel: 'view' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `entries` | `object[]` | Yes | The users to give access to. Up to 50 per request. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+(
+  {
+    id: string,
+    accessLevel: view | edit
+  } | {
+    email: string,
+    accessLevel: view | edit
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`recordUserGrants.list`
+
+Lists the people who have been given direct access to a record, with their access level. Doesn't include access people get from their group membership, role, or from a parent record. Removing someone from your company doesn't remove their direct access. It stays listed here with `email` set to `null`, and applies again if they're added back to your company. Remove it with `DELETE /records/{id}/user-grants/{userId}`. Requires the company to have record permissions via the API turned on. Requests must act as a user: use a user's OAuth token, or a company token with the `x-as-user-id` or `x-as-user-email` header. OAuth Scope required: `public.records.readRecords`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.recordUserGrants.list({ id: 'IC-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | The number of grants to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | The page number returned. |
+| `pageSize` | `number \| null` | No | The page size used. |
+| `count` | `number \| null` | No | The total number of grants across all pages. |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  accessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`recordUserGrants.remove`
+
+Removes a person's direct access to a record. Access they get through a group or their role doesn't change. Use this to remove access left behind for people who have left your company. Records that belong to a workflow that is still in progress (active or paused) can't be updated here, because the workflow overwrites changes made to the record. These requests get a `400` with code `INVALID_STATE`. Update the workflow instead, or update the record after the workflow completes. See Workflows and Records (https://developer.ironcladapp.com/docs/workflows-and-records). Requests must act as a user: use a user's OAuth token, or a company token with the `x-as-user-id` or `x-as-user-email` header. OAuth Scope required: `public.records.updateRecordPermissions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.recordUserGrants.remove({ id: 'IC-1', userId: '5f0e3c8a2b1d4e0012a3b4c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `userId` | `string` | Yes | The Ironclad ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

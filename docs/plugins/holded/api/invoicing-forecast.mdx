@@ -1,0 +1,196 @@
+---
+title: "Holded API: Invoicing Forecast"
+sidebarTitle: "Invoicing Forecast"
+description: "Holded API reference for Invoicing Forecast: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoicingForecast.create`
+
+Required permission: `accounting:cashflow.write` Creates a new invoicing forecast linked to an existing estimate or purchase order. A forecast represents a scheduled payment milestone with an expected date and amount. Use when the user wants to add a cashflow forecast entry for an open document. Distinct from creating a payment: a forecast is a future projection, not a recorded transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoicingForecast.create({
+	relatedDocumentId: 'example',
+	relatedDocumentType: 'estimate',
+	issueDate: 'example',
+	dueDate: 'example',
+	amount: '10.00',
+	percentage: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relatedDocumentId` | `string` | Yes | Identifier of the related estimate or purchase order (24-character hex ObjectId) |
+| `relatedDocumentType` | `estimate \| order` | Yes | Type of the related document |
+| `issueDate` | `string` | Yes | Expected issue date in ISO 8601 format (YYYY-MM-DD) |
+| `dueDate` | `string` | Yes | Payment due date in ISO 8601 format (YYYY-MM-DD) |
+| `description` | `string` | No | Optional description of the forecast entry |
+| `amount` | `string` | Yes | Forecast amount as decimal string. Provide a positive value; forecasts linked to a purchase order are stored and returned as negative (cash outflow). |
+| `percentage` | `number` | Yes | Percentage of the total document amount this forecast covers (0–100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## delete
+
+`invoicingForecast.delete`
+
+Required permission: `accounting:cashflow.write` Permanently deletes an invoicing forecast. This action cannot be undone. Use when the user wants to remove a cashflow forecast entry that is no longer needed. Distinct from the Edit endpoint: this removes the forecast entirely rather than updating it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoicingForecast.delete({ forecastId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forecastId` | `string` | Yes | Invoicing forecast identifier (24-character hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## edit
+
+`invoicingForecast.edit`
+
+Required permission: `accounting:cashflow.write` Replaces all editable fields of an existing invoicing forecast. This is a full resource replacement. Use when the user wants to update the dates, amount, percentage or description of an existing cashflow forecast. Distinct from the Create endpoint: the forecast must already exist and is identified by forecastId.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoicingForecast.edit({
+	forecastId: 'example',
+	issueDate: 'example',
+	dueDate: 'example',
+	amount: '10.00',
+	percentage: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forecastId` | `string` | Yes | Invoicing forecast identifier (24-character hex ObjectId) |
+| `issueDate` | `string` | Yes | Expected issue date in ISO 8601 format (YYYY-MM-DD) |
+| `dueDate` | `string` | Yes | Payment due date in ISO 8601 format (YYYY-MM-DD) |
+| `description` | `string` | No | Optional description of the forecast entry |
+| `amount` | `string` | Yes | Forecast amount as decimal string. Provide a positive value; forecasts linked to a purchase order are stored and returned as negative (cash outflow). |
+| `percentage` | `number` | Yes | Percentage of the total document amount this forecast covers (0–100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`invoicingForecast.get`
+
+Required permission: `accounting:cashflow.read` Returns the full details of a single invoicing forecast by its unique identifier. An invoicing forecast represents a scheduled payment milestone on an estimate or purchase order. Use when the user asks for the details of a specific cashflow forecast by id. Distinct from the List endpoint: this returns one complete forecast record rather than a paginated collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoicingForecast.get({ forecastId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forecastId` | `string` | Yes | Invoicing forecast identifier (24-character hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listInvoicingForecasts
+
+`invoicingForecast.listInvoicingForecasts`
+
+Required permission: `accounting:cashflow.read` Returns a cursor-paginated list of invoicing forecasts for the authenticated account. Each forecast represents a scheduled payment milestone linked to an estimate or purchase order. Use when the user asks to list, search or browse cashflow invoicing forecasts, optionally filtered by the source document. Distinct from the Remittances endpoint: invoicing forecasts model future payment milestones on open documents, not batch SEPA transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoicingForecast.listInvoicingForecasts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | No | Filter by the related estimate or purchase order identifier |
+| `document_type` | `estimate \| order` | No | Filter by related document type |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of forecasts to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

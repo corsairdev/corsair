@@ -1,0 +1,604 @@
+---
+title: "Hubstaff API: Time Off Requests"
+sidebarTitle: "Time Off Requests"
+description: "Hubstaff API reference for Time Off Requests: 6 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOffRequests.create`
+
+Creates a new time off request. Returns the created time off request with a balance_preview showing the policy balance impact. time_off_request_days must include one entry for every date from starts_at to stops_at. Each entry requires a date and amount_used in seconds (typically 28800 for an 8-hour day). Set amount_used to 0 for excluded weekend or holiday days. Set require_no_shift_overlap to true to reject the request if it overlaps with scheduled attendance shifts. remove_shifts deletes overlapping attendance shifts only when the policy does not require approval (the request is auto-approved on creation). When the policy requires approval, this field is ignored — use the status endpoint to remove shifts at approval time instead. Note: starts_at and stops_at are interpreted as wall-clock times in the target user's configured timezone (any timezone offset in the value is ignored). When all_day is true, the response covers the whole local day, 00:00:00.000–23:59:59.999 in the timezone saved with the request when it was created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.timeOffRequests.create({
+	organization_id: 13,
+	user_id: 1,
+	time_off_policy_id: 1,
+	starts_at: '2024-01-01T00:00:00Z',
+	stops_at: '2024-01-01T00:00:00Z',
+	message: 'REG',
+	time_off_request_days: [{ date: '2024-01-01', amount_used: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | User ID |
+| `time_off_policy_id` | `number` | Yes | Time off policy ID |
+| `starts_at` | `string` | Yes | Start time (ISO 8601) |
+| `stops_at` | `string` | Yes | Stop time (ISO 8601) |
+| `message` | `string` | Yes | Reason for time off |
+| `all_day` | `boolean` | No | Full day request |
+| `exclude_weekends` | `boolean` | No | — |
+| `exclude_holidays` | `boolean` | No | — |
+| `require_no_shift_overlap` | `boolean` | No | Reject if overlapping shifts exist |
+| `remove_shifts` | `boolean` | No | Remove overlapping attendance shifts. Only honored when the policy does not require approval (auto-approved requests). For policies that require approval, use the status endpoint to remove shifts upon approval. |
+| `time_off_request_days` | `object[]` | Yes | Day allocations |
+
+<AccordionGroup>
+<Accordion title="time_off_request_days full type">
+
+```text
+{
+  date: string,
+  amount_used: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_request?: {
+    id?: number | null,
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    status?: string | null,
+    all_day?: boolean | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    submitted_at?: string | null,
+    approved_at?: string | null,
+    denied_at?: string | null,
+    paid?: boolean | null,
+    amount_used?: number | null,
+    message?: string | null,
+    response?: string | null,
+    created_by_id?: number | null,
+    approved_by_id?: number | null,
+    denied_by_id?: number | null,
+    team_payment_detail_id?: number | null,
+    team_payment_id?: number | null,
+    time_off_request_days?: {
+      date?: string | null,
+      amount_used?: number | null,
+      starts_at?: string | null,
+      stops_at?: string | null,
+      holiday?: boolean | null,
+      paid?: boolean | null
+    }[] | null,
+    attachment_original_filename?: string | null,
+    attachment_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  balance_preview?: {
+    starting_balance?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    pending_approval?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_left?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_used?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    holiday_hours?: {
+      current?: number | null,
+      next?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`timeOffRequests.delete`
+
+Deletes the time off request. Approved or paid time off requests cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.timeOffRequests.delete({ time_off_request_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_request_id` | `number` | Yes | Time off request ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_request?: {
+    id?: number | null,
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    status?: string | null,
+    all_day?: boolean | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    submitted_at?: string | null,
+    approved_at?: string | null,
+    denied_at?: string | null,
+    paid?: boolean | null,
+    amount_used?: number | null,
+    message?: string | null,
+    response?: string | null,
+    created_by_id?: number | null,
+    approved_by_id?: number | null,
+    denied_by_id?: number | null,
+    team_payment_detail_id?: number | null,
+    team_payment_id?: number | null,
+    time_off_request_days?: {
+      date?: string | null,
+      amount_used?: number | null,
+      starts_at?: string | null,
+      stops_at?: string | null,
+      holiday?: boolean | null,
+      paid?: boolean | null
+    }[] | null,
+    attachment_original_filename?: string | null,
+    attachment_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`timeOffRequests.get`
+
+Returns the time off request with the given ID. Includes time_off_request_days with per-day breakdown of dates, amounts, and holiday/paid status. Also includes balance_preview showing the policy balance impact. Callers without an organization management role can only access their own requests and those of members of teams they lead with time off approval enabled. Other requests return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.timeOffRequests.get({ time_off_request_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_request_id` | `number` | Yes | Time off request ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_request?: {
+    id?: number | null,
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    status?: string | null,
+    all_day?: boolean | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    submitted_at?: string | null,
+    approved_at?: string | null,
+    denied_at?: string | null,
+    paid?: boolean | null,
+    amount_used?: number | null,
+    message?: string | null,
+    response?: string | null,
+    created_by_id?: number | null,
+    approved_by_id?: number | null,
+    denied_by_id?: number | null,
+    team_payment_detail_id?: number | null,
+    team_payment_id?: number | null,
+    time_off_request_days?: {
+      date?: string | null,
+      amount_used?: number | null,
+      starts_at?: string | null,
+      stops_at?: string | null,
+      holiday?: boolean | null,
+      paid?: boolean | null
+    }[] | null,
+    attachment_original_filename?: string | null,
+    attachment_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  balance_preview?: {
+    starting_balance?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    pending_approval?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_left?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_used?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    holiday_hours?: {
+      current?: number | null,
+      next?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeOffRequests.list`
+
+Returns a collection of time off requests for the given organization. Results can be filtered by created[start]/[stop], starts_at[start]/[stop], approved_at[start]/[stop], status, and user_ids[]. status filters by request status. Requests waiting for approval (pending) have the status submitted. Use include[] to sideload related users and time_off_policies. Callers without an organization management role see only their own requests and those of members of teams they lead with time off approval enabled . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.timeOffRequests.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `created[start]` | `string` | No | Start time (ISO 8601) |
+| `created[stop]` | `string` | No | Stop time (ISO 8601, Exclusive) |
+| `starts_at[start]` | `string` | No | Start time (ISO 8601) |
+| `starts_at[stop]` | `string` | No | Stop time (ISO 8601, Exclusive) |
+| `approved_at[start]` | `string` | No | Approved start time (ISO 8601) |
+| `approved_at[stop]` | `string` | No | Approved stop time (ISO 8601, Exclusive) |
+| `status` | `approved \| denied \| submitted` | No | Filter by status. Requests waiting for approval (pending) are submitted. |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `include` | `(users \| time_off_policies)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_requests?: {
+    id?: number | null,
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    status?: string | null,
+    all_day?: boolean | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    submitted_at?: string | null,
+    approved_at?: string | null,
+    denied_at?: string | null,
+    paid?: boolean | null,
+    amount_used?: number | null,
+    message?: string | null,
+    response?: string | null,
+    created_by_id?: number | null,
+    approved_by_id?: number | null,
+    denied_by_id?: number | null,
+    team_payment_detail_id?: number | null,
+    team_payment_id?: number | null,
+    time_off_request_days?: {
+      date?: string | null,
+      amount_used?: number | null,
+      starts_at?: string | null,
+      stops_at?: string | null,
+      holiday?: boolean | null,
+      paid?: boolean | null
+    }[] | null,
+    attachment_original_filename?: string | null,
+    attachment_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## status
+
+`timeOffRequests.status`
+
+Approves or denies the time off request. Allowed transitions: submitted → approved, submitted → denied, approved → denied, denied → approved. Paid or partially paid time off requests cannot be modified through this endpoint. When approving, use remove_shifts to automatically remove overlapping attendance shifts. This parameter is ignored when denying. A response (reason) is required when denying a request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.timeOffRequests.status({ time_off_request_id: 1, status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_request_id` | `number` | Yes | Time off request ID |
+| `status` | `approved \| denied` | Yes | New status |
+| `response` | `string` | No | Denial reason (required when denying) |
+| `remove_shifts` | `boolean` | No | Remove overlapping shifts (used when approving) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_request?: {
+    id?: number | null,
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    status?: string | null,
+    all_day?: boolean | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    submitted_at?: string | null,
+    approved_at?: string | null,
+    denied_at?: string | null,
+    paid?: boolean | null,
+    amount_used?: number | null,
+    message?: string | null,
+    response?: string | null,
+    created_by_id?: number | null,
+    approved_by_id?: number | null,
+    denied_by_id?: number | null,
+    team_payment_detail_id?: number | null,
+    team_payment_id?: number | null,
+    time_off_request_days?: {
+      date?: string | null,
+      amount_used?: number | null,
+      starts_at?: string | null,
+      stops_at?: string | null,
+      holiday?: boolean | null,
+      paid?: boolean | null
+    }[] | null,
+    attachment_original_filename?: string | null,
+    attachment_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  balance_preview?: {
+    starting_balance?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    pending_approval?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_left?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_used?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    holiday_hours?: {
+      current?: number | null,
+      next?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeOffRequests.update`
+
+Updates a time off request's details (dates, message, days, policy). This is a full replacement — all fields must be provided, including time_off_request_days with one entry per date (amount_used in seconds, typically 28800 for an 8-hour day). Approved, paid, or partially paid requests cannot be edited. If the request was denied, updating it automatically resubmits it (status → submitted). If the policy does not require approval, the request is auto-approved on update. Set require_no_shift_overlap to true to reject the update if it overlaps with scheduled attendance shifts. remove_shifts deletes overlapping attendance shifts only when the policy does not require approval (the request is auto-approved on update). When the policy requires approval, this field is ignored — use the status endpoint to remove shifts at approval time instead. Note: starts_at and stops_at are interpreted as wall-clock times in the user's configured timezone (any timezone offset in the value is ignored). When all_day is true, the response covers the whole local day, 00:00:00.000–23:59:59.999 in the timezone saved with the request when it was created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.timeOffRequests.update({
+	time_off_request_id: 1,
+	time_off_policy_id: 1,
+	starts_at: '2024-01-01T00:00:00Z',
+	stops_at: '2024-01-01T00:00:00Z',
+	message: 'REG',
+	time_off_request_days: [{ date: '2024-01-01', amount_used: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_request_id` | `number` | Yes | Time off request ID |
+| `time_off_policy_id` | `number` | Yes | Time off policy ID |
+| `starts_at` | `string` | Yes | Start time (ISO 8601) |
+| `stops_at` | `string` | Yes | Stop time (ISO 8601) |
+| `message` | `string` | Yes | Reason for time off |
+| `all_day` | `boolean` | No | Full day request |
+| `exclude_weekends` | `boolean` | No | — |
+| `exclude_holidays` | `boolean` | No | — |
+| `require_no_shift_overlap` | `boolean` | No | Reject if overlapping shifts exist |
+| `remove_shifts` | `boolean` | No | Remove overlapping attendance shifts. Only honored when the policy does not require approval (auto-approved requests). For policies that require approval, use the status endpoint to remove shifts upon approval. |
+| `time_off_request_days` | `object[]` | Yes | Day allocations |
+
+<AccordionGroup>
+<Accordion title="time_off_request_days full type">
+
+```text
+{
+  date: string,
+  amount_used: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_request?: {
+    id?: number | null,
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    status?: string | null,
+    all_day?: boolean | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    submitted_at?: string | null,
+    approved_at?: string | null,
+    denied_at?: string | null,
+    paid?: boolean | null,
+    amount_used?: number | null,
+    message?: string | null,
+    response?: string | null,
+    created_by_id?: number | null,
+    approved_by_id?: number | null,
+    denied_by_id?: number | null,
+    team_payment_detail_id?: number | null,
+    team_payment_id?: number | null,
+    time_off_request_days?: {
+      date?: string | null,
+      amount_used?: number | null,
+      starts_at?: string | null,
+      stops_at?: string | null,
+      holiday?: boolean | null,
+      paid?: boolean | null
+    }[] | null,
+    attachment_original_filename?: string | null,
+    attachment_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  balance_preview?: {
+    starting_balance?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    pending_approval?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_left?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    amount_used?: {
+      current?: number | null,
+      next?: number | null
+    } | null,
+    holiday_hours?: {
+      current?: number | null,
+      next?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

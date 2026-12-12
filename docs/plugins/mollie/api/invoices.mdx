@@ -1,0 +1,232 @@
+---
+title: "Mollie API: Invoices"
+sidebarTitle: "Invoices"
+description: "Mollie API reference for Invoices: 2 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Retrieve a single invoice by its ID. If you want to retrieve the details of an invoice by its invoice number, call the List invoices endpoint with the `reference` parameter. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.invoices.get({ invoiceId: 'inv_xBEbP9rvAq' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Provide the ID of the related invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates that the response contains an invoice object. Will always contain the string `invoice` for this endpoint. |
+| `id` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | The reference number of the invoice. An example value would be: `2024.10000`. |
+| `vatNumber` | `string \| null \| null` | No | The VAT number to which the invoice was issued to, if applicable. |
+| `status` | `string \| null` | No | Status of the invoice. |
+| `netAmount` | `object \| null` | No | Total amount of the invoice, excluding VAT. |
+| `vatAmount` | `object \| null` | No | VAT amount of the invoice. Only applicable to merchants registered in the Netherlands. For EU merchants, VAT will be shifted to the recipient (as per article 44 and 196 in the EU VAT Directive 2006/112). For merchants outside the EU, no VAT will be charged. |
+| `grossAmount` | `object \| null` | No | Total amount of the invoice, including VAT. |
+| `lines` | `object[] \| null` | No | The collection of products which make up the invoice. |
+| `issuedAt` | `string \| null` | No | The invoice date in `YYYY-MM-DD` format. |
+| `paidAt` | `string \| null \| null` | No | The date on which the invoice was paid, if applicable, in `YYYY-MM-DD` format. |
+| `dueAt` | `string \| null \| null` | No | The date on which the invoice is due, if applicable, in `YYYY-MM-DD` format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="netAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vatAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grossAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  period?: string | null,
+  description?: string | null,
+  count?: number | null,
+  vatPercentage?: number | null,
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  pdf?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Retrieve a list of all your invoices, optionally filtered by year or by invoice reference. The results are paginated. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string \| null` | No | Filter for an invoice with a specific invoice reference, for example `2024.10000`. |
+| `year` | `string \| null` | No | Filter for invoices of a specific year, for example `2024`. |
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  invoices?: {
+    resource?: string | null,
+    id?: string | null,
+    reference?: string | null,
+    vatNumber?: string | null | null,
+    status?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    vatAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    grossAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    lines?: {
+      period?: string | null,
+      description?: string | null,
+      count?: number | null,
+      vatPercentage?: number | null,
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    issuedAt?: string | null,
+    paidAt?: string | null | null,
+    dueAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      pdf?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

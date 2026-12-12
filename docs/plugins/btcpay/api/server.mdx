@@ -1,0 +1,288 @@
+---
+title: "BTCPay Server API: Server"
+sidebarTitle: "Server"
+description: "BTCPay Server API reference for Server: 8 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEmailSettings
+
+`server.getEmailSettings`
+
+Retrieve the email settings configured for the server. The password field will be masked if present. Permission: btcpay.server.canmodifyserversettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.getEmailSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | The sender email address |
+| `server` | `string \| null` | No | SMTP server host |
+| `port` | `number \| null` | No | SMTP server port |
+| `login` | `string \| null` | No | SMTP username |
+| `disableCertificateCheck` | `boolean \| null` | No | Disable TLS certificate security checks |
+| `passwordSet` | `boolean \| null` | No | `true` if the password has been set. |
+| `enableStoresToUseServerEmailSettings` | `boolean \| null` | No | Indicates if stores can use server email settings |
+
+
+
+---
+
+## getHealth
+
+`server.getHealth`
+
+Returns whether the server is fully synched with its blockchains (synchronized). Takes no API key. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synchronized` | `boolean \| null` | No | True if the instance is fully synchronized, according to NBXplorer |
+
+
+
+---
+
+## getInfo
+
+`server.getInfo`
+
+Information about the server, chains and sync states.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | BTCPay Server version |
+| `onion` | `string \| null` | No | The Tor hostname |
+| `supportedPaymentMethods` | `string[] \| null` | No | The payment methods this server supports |
+| `fullySynched` | `boolean \| null` | No | True if the instance is fully synchronized, according to NBXplorer |
+| `syncStatus` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="syncStatus full type">
+
+```text
+{
+  paymentMethodId?: string | null,
+  nodeInformation?: {
+    headers?: number | null,
+    blocks?: number | null,
+    verificationProgress?: number | null
+  } | null | null,
+  chainHeight?: number | null,
+  syncHeight?: number | null | null,
+  available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLanguages
+
+`server.listLanguages`
+
+The supported language codes. Returns code, currentLanguage. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.listLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  currentLanguage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPermissions
+
+`server.listPermissions`
+
+The metadata of available permissions. Returns name, included. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.listPermissions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  included?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRateSources
+
+`server.listRateSources`
+
+View available rate providers that you can use in stores. Returns id, name. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.listRateSources({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoles
+
+`server.listRoles`
+
+View information about the store's roles at the server's scope. Permission: btcpay.server.canmodifyserversettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.server.listRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The role's Id (Same as role if the role is created at server level, if the role is created at the store level the format is `STOREID::ROLE`) |
+| `role` | `string \| null` | No | The role's name |
+| `permissions` | `string[] \| null` | No | The permissions attached to this role |
+| `isServerRole` | `boolean \| null` | No | Whether this role is at the scope of the store or scope of the server |
+
+
+
+---
+
+## updateEmailSettings
+
+`server.updateEmailSettings`
+
+Update server's email settings. Body: from, server, port, login, disableCertificateCheck, password, enableStoresToUseServerEmailSettings. Permission: btcpay.server.canmodifyserversettings. Changes the SMTP server and sender every server email goes through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.server.updateEmailSettings({
+	from: 'orders@ridgelinecoffee.com',
+	server: 'smtp.ridgelinecoffee.com',
+	port: 587,
+	login: 'orders@ridgelinecoffee.com',
+	password: 'smtp-app-password-7Qx2',
+	disableCertificateCheck: false,
+	enableStoresToUseServerEmailSettings: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The sender email address |
+| `server` | `string` | No | SMTP server host |
+| `port` | `number` | No | SMTP server port |
+| `login` | `string` | No | SMTP username |
+| `disableCertificateCheck` | `boolean` | No | Disable TLS certificate security checks |
+| `password` | `string \| null` | No | SMTP password. Null or empty preserves the saved password only when login is provided and server is unchanged. |
+| `enableStoresToUseServerEmailSettings` | `boolean` | No | Indicates if stores can use server email settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | The sender email address |
+| `server` | `string \| null` | No | SMTP server host |
+| `port` | `number \| null` | No | SMTP server port |
+| `login` | `string \| null` | No | SMTP username |
+| `disableCertificateCheck` | `boolean \| null` | No | Disable TLS certificate security checks |
+| `passwordSet` | `boolean \| null` | No | `true` if the password has been set. |
+| `enableStoresToUseServerEmailSettings` | `boolean \| null` | No | Indicates if stores can use server email settings |
+
+
+
+---
+

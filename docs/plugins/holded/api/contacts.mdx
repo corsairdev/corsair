@@ -1,0 +1,1369 @@
+---
+title: "Holded API: Contacts"
+sidebarTitle: "Contacts"
+description: "Holded API reference for Contacts: 17 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachContactFile
+
+`contacts.attachContactFile`
+
+Required permission: `contacts:contacts.write` Attaches a file to a contact. Send the file as `multipart/form-data`. The file name is sanitised (special characters and spaces are removed). If a file with the same sanitised name already exists, the file content is overwritten but no duplicate entry is created in the attachments list.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.contacts.attachContactFile({
+	contactId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkArchiveContacts
+
+`contacts.bulkArchiveContacts`
+
+Required permission: `contacts:contacts.write` Archives multiple contacts in a single request. Archived contacts are hidden from default listings but can be retrieved with the `archived` filter. Contacts that do not exist or are already archived are silently skipped, and so are those a user with limited access to contacts cannot see. If any contact ID belongs to a different account the request fails with 400.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.contacts.bulkArchiveContacts({
+	contact_ids: ['507f1f77bcf86cd799439011'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | Yes | List of contact IDs to archive (24-char hex ObjectId each) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## bulkDeleteContacts
+
+`contacts.bulkDeleteContacts`
+
+Required permission: `contacts:contacts.write` Permanently deletes multiple contacts in a single request. This action cannot be undone. Contacts that do not exist are silently skipped, and so are those a user with limited access to contacts cannot see. If any contact ID belongs to a different account the request fails with 400. Existing documents linked to deleted contacts retain the contact name for display, but the live association is removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.contacts.bulkDeleteContacts({
+	contact_ids: ['507f1f77bcf86cd799439011'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | Yes | List of contact IDs to delete (24-char hex ObjectId each) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Required permission: `contacts:contacts.write` Creates a new contact in your account. Contacts represent the people and companies you do business with — customers, suppliers, leads, debtors, or creditors. At minimum you must provide a `name`. The `type` field controls how the contact appears in your accounting (e.g. client, supplier). If omitted, the contact is created without a type and can be classified later. The response returns the new contact `id`. Use it to create invoices, purchases, or any other document linked to this contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.contacts.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Contact full name or company name |
+| `code` | `string \| null` | No | Tax identification number (NIF, CIF, etc.) |
+| `vat_number` | `string \| null` | No | EU VAT number |
+| `trade_name` | `string \| null` | No | Commercial or trade name, if different from legal name |
+| `custom_id` | `string \| null` | No | Your external reference identifier for this contact |
+| `is_person` | `boolean` | No | True if the contact is an individual, false if a company |
+| `email` | `string \| null` | No | Email address. Several can be sent separated by commas or semicolons: the first is the primary, the rest are returned in `extra_emails`. Invalid ones are ignored (400 if none is valid). |
+| `phone` | `string \| null` | No | Landline phone number |
+| `mobile` | `string \| null` | No | Mobile phone number |
+| `website` | `string \| null` | No | Website URL |
+| `type` | `client \| debtor \| supplier \| creditor \| lead \| null` | No | Contact classification |
+| `client_record` | `number \| null` | No | Number of the accounting account (chart of accounts) used when this contact acts as a client |
+| `supplier_record` | `number \| null` | No | Number of the accounting account (chart of accounts) used when this contact acts as a supplier |
+| `iban` | `string \| null` | No | IBAN bank account number |
+| `swift` | `string \| null` | No | SWIFT/BIC code of the bank |
+| `sepa_ref` | `string \| null` | No | SEPA mandate reference for direct debit collections |
+| `sepa_date` | `string \| null` | No | Date the SEPA direct debit mandate was signed |
+| `tax_operation` | `string \| null` | No | Fiscal operation type of the contact (e.g. general, intra, receq, exento). Must be one of the operations defined by the account tax scheme |
+| `bill_address` | `object \| null` | No | Billing address |
+| `shipping_addresses` | `object[]` | No | Shipping addresses of the contact |
+| `social_networks` | `object \| null` | No | Social network profiles of the contact. `website` is also used as the contact website when the top-level `website` is not sent |
+| `tags` | `string[] \| null` | No | Tags attached to the contact |
+| `notes` | `object[] \| null` | No | Internal notes attached to the contact. |
+| `custom_fields` | `object[] \| null` | No | User-defined custom fields |
+| `defaults` | `object \| null` | No | Default settings applied to documents created for this contact |
+
+<AccordionGroup>
+<Accordion title="bill_address full type">
+
+```text
+{
+  address?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  info?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_addresses full type">
+
+```text
+{
+  name: string,
+  address?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  notes?: string | null,
+  private_notes?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="social_networks full type">
+
+```text
+{
+  facebook?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  google?: string | null,
+  linkedin?: string | null,
+  pinterest?: string | null,
+  foursquare?: string | null,
+  youtube?: string | null,
+  vimeo?: string | null,
+  wordpress?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string | null,
+  name: string,
+  description: string,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  sales_channel?: string | null,
+  expenses_account?: string | null,
+  due_days?: number | null,
+  payment_day?: number | null,
+  payment_method?: string | null,
+  discount?: number | null,
+  language?: string | null,
+  currency?: string | null,
+  sales_tax?: string[] | null,
+  purchases_tax?: string[] | null,
+  accumulate_in_form_347?: boolean | null,
+  numbering_series?: {
+    invoice?: string | null,
+    receipt?: string | null,
+    salesorder?: string | null,
+    estimate?: string | null,
+    order?: string | null,
+    proform?: string | null,
+    waybill?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContactShippingAddress
+
+`contacts.createContactShippingAddress`
+
+Required permission: `contacts:contacts.write` Adds a shipping address to an existing contact. The address gets a new `shipping_id`, returned in the response. The rest of the contact and its other addresses are left untouched.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.contacts.createContactShippingAddress({ contactId: '507f1f77bcf86cd799439011', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `name` | `string` | Yes | Label for this shipping address |
+| `address` | `string \| null` | No | Street address |
+| `city` | `string \| null` | No | City name |
+| `postal_code` | `string \| null` | No | Postal or ZIP code |
+| `province` | `string \| null` | No | State or province |
+| `country` | `string \| null` | No | Country name |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `notes` | `string \| null` | No | Public notes about this address |
+| `private_notes` | `string \| null` | No | Internal notes not visible to the contact |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Required permission: `contacts:contacts.write` Permanently deletes a contact from your account. This action cannot be undone. Existing documents (invoices, estimates, etc.) linked to this contact will retain the contact name for display purposes, but the live association is removed. You will not be able to filter documents by this contact after deletion. A user with limited access to contacts can only delete the contacts they can see; any other contact is reported as not found.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.contacts.delete({ contactId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteContactShippingAddress
+
+`contacts.deleteContactShippingAddress`
+
+Required permission: `contacts:contacts.write` Removes one shipping address of a contact. The rest of the contact and its other addresses are left untouched. If it was the default address, the contact is left without a default one. Deleting an address that no longer exists is not an error: the response is the same.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.contacts.deleteContactShippingAddress({ contactId: '507f1f77bcf86cd799439011', shippingId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `shippingId` | `string` | Yes | Shipping address ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Required permission: `contacts:contacts.read` Retrieves the full details of a single contact by its unique identifier. The response includes all contact data: billing address, shipping addresses, contact persons, custom fields, default invoicing settings, social networks, and accounting records. Use this endpoint when you need the complete contact profile — for list views, prefer the List contacts endpoint which returns the same fields but paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.get({ contactId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  custom_id?: string | null | null,
+  name?: string | null,
+  code?: string | null | null,
+  vat_number?: string | null | null,
+  trade_name?: string | null | null,
+  is_person?: boolean | null,
+  email?: string | null | null,
+  mobile?: string | null | null,
+  phone?: string | null | null,
+  type?: string | null | null,
+  iban?: string | null | null,
+  swift?: string | null | null,
+  sepa_ref?: string | null | null,
+  sepa_date?: string | null | null,
+  tax_operation?: string | null | null,
+  group_id?: string | null | null,
+  tags?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  bill_address?: {
+    address?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    info?: string | null | null
+  } | null | null,
+  client_record?: {
+    num?: number | null,
+    name?: string | null
+  } | null | null,
+  supplier_record?: {
+    num?: number | null,
+    name?: string | null
+  } | null | null,
+  defaults?: {
+    sales_channel?: string | null | null,
+    expenses_account?: string | null | null,
+    due_days?: number | null | null,
+    payment_day?: number | null | null,
+    payment_method?: string | null | null,
+    discount?: number | null | null,
+    language?: string | null | null,
+    currency?: string | null | null,
+    sales_tax?: string[] | null | null,
+    purchases_tax?: string[] | null | null,
+    accumulate_in_form_347?: boolean | null,
+    numbering_series?: {
+      invoice?: string | null | null,
+      receipt?: string | null | null,
+      salesorder?: string | null | null,
+      estimate?: string | null | null,
+      order?: string | null | null,
+      proform?: string | null | null,
+      waybill?: string | null | null
+    } | null | null
+  } | null | null,
+  shipping_addresses?: {
+    shipping_id?: string | null,
+    name?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    notes?: string | null | null,
+    private_notes?: string | null | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    color?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  contact_persons?: {
+    person_id?: string | null,
+    name?: string | null | null,
+    job?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    send_documents_by_default?: boolean | null
+  }[] | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null,
+  extra_emails?: string[] | null,
+  website?: string | null | null,
+  social_networks?: {
+  } | null | null,
+  rate?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContactAttachment
+
+`contacts.getContactAttachment`
+
+Required permission: `contacts:contacts.read` Downloads a single attachment from a contact. The response body contains the raw file bytes. Use the `Content-Disposition` header to obtain the original file name.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.getContactAttachment({ contactId: '507f1f77bcf86cd799439011', filename: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `filename` | `string` | Yes | Attachment file name (case-insensitive match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getContactPortalLink
+
+`contacts.getContactPortalLink`
+
+Required permission: `contacts:contacts.read` Generates a portal access link for a specific contact. The link allows the contact to access their client portal where they can view documents. The link expires after 2 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.getContactPortalLink({ contactId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  expires_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactAttachments
+
+`contacts.listContactAttachments`
+
+Required permission: `contacts:contacts.read` Returns the list of file names attached to a contact. Each item is a plain file name string (e.g. `invoice.pdf`). Use the file name to download individual files via the Get attachment endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.listContactAttachments({ contactId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`contacts.listContacts`
+
+Required permission: `contacts:contacts.read` Returns a paginated list of contacts in your account. You can filter by `phone`, `mobile`, `email`, `code`, or `custom_id` to find specific contacts, and by `type` to list one kind of contact (`type=client` for clients, clientes). All filters use exact matching. Results are in creation order, oldest first unless `sort=-created_at` asks for the newest first, and cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page. The default page size is 50 contacts. You can increase it up to 200 using the `limit` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.listContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | Filter contacts by exact phone number match |
+| `mobile` | `string` | No | Filter contacts by exact mobile number match |
+| `email` | `string` | No | Filter contacts by exact email address match |
+| `custom_id` | `string` | No | Filter contacts by your external reference identifier |
+| `code` | `string` | No | Filter contacts by exact tax identification number (NIF/CIF) |
+| `type` | `client \| debtor \| supplier \| creditor \| lead` | No | Only the contacts of this type, matched exactly: `client` is clients only and `debtor` is a type of its own. Contacts without a type match none, and an empty value applies no filter. Archived contacts are included, as everywhere in this list. |
+| `sort` | `created_at \| -created_at` | No | Order by when the contacts were created, as the contact id records it (to the second; the `created_at` field can be empty on old contacts): `created_at` oldest first (the default), `-created_at` newest first. `sort=-created_at&limit=1` is the most recently created contact. Keep the same `sort` while following a `cursor`: the cursor pages on in the order asked. |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value returned in the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of contacts to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    custom_id?: string | null | null,
+    name?: string | null,
+    code?: string | null | null,
+    vat_number?: string | null | null,
+    trade_name?: string | null | null,
+    is_person?: boolean | null,
+    email?: string | null | null,
+    mobile?: string | null | null,
+    phone?: string | null | null,
+    type?: string | null | null,
+    iban?: string | null | null,
+    swift?: string | null | null,
+    sepa_ref?: string | null | null,
+    sepa_date?: string | null | null,
+    tax_operation?: string | null | null,
+    group_id?: string | null | null,
+    tags?: string[] | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    bill_address?: {
+      address?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      province?: string | null | null,
+      country?: string | null | null,
+      country_code?: string | null | null,
+      info?: string | null | null
+    } | null | null,
+    client_record?: {
+      num?: number | null,
+      name?: string | null
+    } | null | null,
+    supplier_record?: {
+      num?: number | null,
+      name?: string | null
+    } | null | null,
+    defaults?: {
+      sales_channel?: string | null | null,
+      expenses_account?: string | null | null,
+      due_days?: number | null | null,
+      payment_day?: number | null | null,
+      payment_method?: string | null | null,
+      discount?: number | null | null,
+      language?: string | null | null,
+      currency?: string | null | null,
+      sales_tax?: string[] | null | null,
+      purchases_tax?: string[] | null | null,
+      accumulate_in_form_347?: boolean | null,
+      numbering_series?: {
+        invoice?: string | null | null,
+        receipt?: string | null | null,
+        salesorder?: string | null | null,
+        estimate?: string | null | null,
+        order?: string | null | null,
+        proform?: string | null | null,
+        waybill?: string | null | null
+      } | null | null
+    } | null | null,
+    shipping_addresses?: {
+      shipping_id?: string | null,
+      name?: string | null | null,
+      address?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      province?: string | null | null,
+      country?: string | null | null,
+      country_code?: string | null | null,
+      notes?: string | null | null,
+      private_notes?: string | null | null
+    }[] | null,
+    notes?: {
+      note_id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      color?: string | null | null,
+      updated_at?: string | null | null
+    }[] | null,
+    contact_persons?: {
+      id?: string | null
+    }[] | null,
+    custom_fields?: {
+      field?: string | null,
+      value?: string | number | boolean | string[] | null | null
+    }[] | null,
+    extra_emails?: string[] | null,
+    website?: string | null | null,
+    social_networks?: {
+    } | null | null,
+    rate?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null
+    } | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactShippingAddresses
+
+`contacts.listContactShippingAddresses`
+
+Required permission: `contacts:contacts.read` Returns the shipping addresses of a contact. Each one carries the `shipping_id` that identifies it.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.listContactShippingAddresses({ contactId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    shipping_id?: string | null,
+    name?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    notes?: string | null | null,
+    private_notes?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`contacts.patch`
+
+Required permission: `contacts:contacts.write` Updates only the fields sent in the request body: any field you omit keeps its current value. Inside `bill_address`, `defaults` and `social_networks`, only the keys you send change. To add or remove tags, send only those tags in `add_tags` or `remove_tags`: the other tags stay. `tags`, `custom_fields` and `contact_persons` are lists: the list you send replaces the stored one, so to add an item to `custom_fields` or `contact_persons` first fetch the contact with GET and send the whole list. To empty a field, send an empty string; `null` also works. To remove one social network, send it as an empty string. `name`, `is_person` and `defaults` cannot be emptied, and `tax_operation` and `defaults.accumulate_in_form_347` keep their value when sent as `null`. A request that changes no field returns 400. A user with limited access to contacts can only update the contacts they can see; any other contact is refused with 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.contacts.patch({ contactId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `name` | `string` | No | Contact full name or company name |
+| `code` | `string \| null` | No | Tax identification number (NIF, CIF, etc.) |
+| `vat_number` | `string \| null` | No | EU VAT number |
+| `trade_name` | `string \| null` | No | Commercial or trade name, if different from legal name |
+| `custom_id` | `string \| null` | No | Your external reference identifier for this contact. Omitting it on an update keeps the current value; send it empty or null to clear it |
+| `is_person` | `boolean` | No | True if the contact is an individual, false if a company |
+| `email` | `string \| null` | No | Email address. Several can be sent separated by commas or semicolons: the first is the primary, the rest are returned in `extra_emails`. Invalid ones are ignored (400 if none is valid). |
+| `phone` | `string \| null` | No | Landline phone number |
+| `mobile` | `string \| null` | No | Mobile phone number |
+| `website` | `string \| null` | No | Website URL |
+| `type` | `client \| debtor \| supplier \| creditor \| lead \| null` | No | Contact classification |
+| `client_record` | `number \| null` | No | Number of the accounting account (chart of accounts) used when this contact acts as a client |
+| `supplier_record` | `number \| null` | No | Number of the accounting account (chart of accounts) used when this contact acts as a supplier |
+| `iban` | `string \| null` | No | IBAN bank account number |
+| `swift` | `string \| null` | No | SWIFT/BIC code of the bank |
+| `sepa_ref` | `string \| null` | No | SEPA mandate reference for direct debit collections |
+| `sepa_date` | `string \| null` | No | Date the SEPA direct debit mandate was signed |
+| `tax_operation` | `string \| null` | No | Fiscal operation type of the contact (e.g. general, intra, receq, exento). Must be one of the operations defined by the account tax scheme. On update, omitting it (or sending null) keeps the current value |
+| `bill_address` | `object \| null` | No | Billing address |
+| `social_networks` | `object \| null` | No | Social network profiles of the contact. Omit it to keep the current values. `website` is also used as the contact website when the top-level `website` is not sent |
+| `tags` | `string[] \| null` | No | The whole list of tags: it replaces the stored one. To add or remove a tag, use `add_tags` or `remove_tags` instead. |
+| `add_tags` | `string[] \| null` | No | Tags to add, keeping the ones the contact already has. A tag it already has is not added twice. |
+| `remove_tags` | `string[] \| null` | No | Tags to remove, keeping the other ones. Case does not matter. |
+| `contact_persons` | `object[]` | No | Linked contact persons (by their contact ID). Only `person_id` is read; the other fields the GET returns for each person are kept as stored. |
+| `custom_fields` | `object[] \| null` | No | User-defined custom fields |
+| `defaults` | `object \| null` | No | Default settings applied to documents created for this contact |
+
+<AccordionGroup>
+<Accordion title="bill_address full type">
+
+```text
+{
+  address?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  info?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="social_networks full type">
+
+```text
+{
+  facebook?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  google?: string | null,
+  linkedin?: string | null,
+  pinterest?: string | null,
+  foursquare?: string | null,
+  youtube?: string | null,
+  vimeo?: string | null,
+  wordpress?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_persons full type">
+
+```text
+{
+  person_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  sales_channel?: string | null,
+  expenses_account?: string | null,
+  due_days?: number | null,
+  payment_day?: number | null,
+  payment_method?: string | null,
+  discount?: number | null,
+  language?: string | null,
+  currency?: string | null,
+  sales_tax?: string[] | null,
+  purchases_tax?: string[] | null,
+  accumulate_in_form_347?: boolean | null,
+  numbering_series?: {
+    invoice?: string | null,
+    receipt?: string | null,
+    salesorder?: string | null,
+    estimate?: string | null,
+    order?: string | null,
+    proform?: string | null,
+    waybill?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchContacts
+
+`contacts.searchContacts`
+
+Required permission: `contacts:contacts.read` Search for contacts by name. Matches against the `name` field using prefix matching (autocomplete-style): `?name=Joh` matches `John Due`, `John Smith`, etc. Token-aware, case- and diacritic-insensitive. The response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page. The default page size is 50 contacts. You can increase it up to 200 using the `limit` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.contacts.searchContacts({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Search term matched against the contact `name` field (prefix matching, case- and diacritic-insensitive) |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value returned in the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of contacts to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    custom_id?: string | null | null,
+    name?: string | null,
+    code?: string | null | null,
+    vat_number?: string | null | null,
+    trade_name?: string | null | null,
+    is_person?: boolean | null,
+    email?: string | null | null,
+    mobile?: string | null | null,
+    phone?: string | null | null,
+    type?: string | null | null,
+    iban?: string | null | null,
+    swift?: string | null | null,
+    sepa_ref?: string | null | null,
+    sepa_date?: string | null | null,
+    tax_operation?: string | null | null,
+    group_id?: string | null | null,
+    tags?: string[] | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    bill_address?: {
+      address?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      province?: string | null | null,
+      country?: string | null | null,
+      country_code?: string | null | null,
+      info?: string | null | null
+    } | null | null,
+    client_record?: {
+      num?: number | null,
+      name?: string | null
+    } | null | null,
+    supplier_record?: {
+      num?: number | null,
+      name?: string | null
+    } | null | null,
+    defaults?: {
+      sales_channel?: string | null | null,
+      expenses_account?: string | null | null,
+      due_days?: number | null | null,
+      payment_day?: number | null | null,
+      payment_method?: string | null | null,
+      discount?: number | null | null,
+      language?: string | null | null,
+      currency?: string | null | null,
+      sales_tax?: string[] | null | null,
+      purchases_tax?: string[] | null | null,
+      accumulate_in_form_347?: boolean | null,
+      numbering_series?: {
+        invoice?: string | null | null,
+        receipt?: string | null | null,
+        salesorder?: string | null | null,
+        estimate?: string | null | null,
+        order?: string | null | null,
+        proform?: string | null | null,
+        waybill?: string | null | null
+      } | null | null
+    } | null | null,
+    shipping_addresses?: {
+      shipping_id?: string | null,
+      name?: string | null | null,
+      address?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      province?: string | null | null,
+      country?: string | null | null,
+      country_code?: string | null | null,
+      notes?: string | null | null,
+      private_notes?: string | null | null
+    }[] | null,
+    notes?: {
+      note_id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      color?: string | null | null,
+      updated_at?: string | null | null
+    }[] | null,
+    contact_persons?: {
+      id?: string | null
+    }[] | null,
+    custom_fields?: {
+      field?: string | null,
+      value?: string | number | boolean | string[] | null | null
+    }[] | null,
+    extra_emails?: string[] | null,
+    website?: string | null | null,
+    social_networks?: {
+    } | null | null,
+    rate?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null
+    } | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Required permission: `contacts:contacts.write` Replaces all mutable fields of an existing contact. This is a full replacement — any field you omit from the request body will be reset to its default value. To avoid accidentally clearing data, first fetch the contact with GET, modify the fields you need, and send back the full object. Partial updates are not supported on this endpoint. A user with limited access to contacts can only update the contacts they can see; any other contact is refused with 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.contacts.update({ contactId: '507f1f77bcf86cd799439011', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `name` | `string` | Yes | Contact full name or company name |
+| `code` | `string \| null` | No | Tax identification number (NIF, CIF, etc.) |
+| `vat_number` | `string \| null` | No | EU VAT number |
+| `trade_name` | `string \| null` | No | Commercial or trade name, if different from legal name |
+| `custom_id` | `string \| null` | No | Your external reference identifier for this contact. Omitting it on an update keeps the current value; send it empty or null to clear it |
+| `is_person` | `boolean` | No | True if the contact is an individual, false if a company |
+| `email` | `string \| null` | No | Email address. Several can be sent separated by commas or semicolons: the first is the primary, the rest are returned in `extra_emails`. Invalid ones are ignored (400 if none is valid). |
+| `phone` | `string \| null` | No | Landline phone number |
+| `mobile` | `string \| null` | No | Mobile phone number |
+| `website` | `string \| null` | No | Website URL |
+| `type` | `client \| debtor \| supplier \| creditor \| lead \| null` | No | Contact classification |
+| `client_record` | `number \| null` | No | Number of the accounting account (chart of accounts) used when this contact acts as a client |
+| `supplier_record` | `number \| null` | No | Number of the accounting account (chart of accounts) used when this contact acts as a supplier |
+| `iban` | `string \| null` | No | IBAN bank account number |
+| `swift` | `string \| null` | No | SWIFT/BIC code of the bank |
+| `sepa_ref` | `string \| null` | No | SEPA mandate reference for direct debit collections |
+| `sepa_date` | `string \| null` | No | Date the SEPA direct debit mandate was signed |
+| `tax_operation` | `string \| null` | No | Fiscal operation type of the contact (e.g. general, intra, receq, exento). Must be one of the operations defined by the account tax scheme. On update, omitting it (or sending null) keeps the current value |
+| `bill_address` | `object \| null` | No | Billing address |
+| `social_networks` | `object \| null` | No | Social network profiles of the contact. Omit it to keep the current values. `website` is also used as the contact website when the top-level `website` is not sent |
+| `tags` | `string[] \| null` | No | Tags attached to the contact |
+| `contact_persons` | `object[]` | No | Linked contact persons (by their contact ID). Only `person_id` is read; the other fields the GET returns for each person are kept as stored. |
+| `custom_fields` | `object[] \| null` | No | User-defined custom fields |
+| `defaults` | `object \| null` | No | Default settings applied to documents created for this contact |
+| `notes` | `object[] \| null` | No | Internal notes attached to the contact. The array is the full set: notes that are not included are deleted, and an empty array removes them all. Omit it (or send null) to keep the current notes. Every note you send gets a new updated_at, even if its content did not change. |
+
+<AccordionGroup>
+<Accordion title="bill_address full type">
+
+```text
+{
+  address?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  info?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="social_networks full type">
+
+```text
+{
+  facebook?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  google?: string | null,
+  linkedin?: string | null,
+  pinterest?: string | null,
+  foursquare?: string | null,
+  youtube?: string | null,
+  vimeo?: string | null,
+  wordpress?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_persons full type">
+
+```text
+{
+  person_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  sales_channel?: string | null,
+  expenses_account?: string | null,
+  due_days?: number | null,
+  payment_day?: number | null,
+  payment_method?: string | null,
+  discount?: number | null,
+  language?: string | null,
+  currency?: string | null,
+  sales_tax?: string[] | null,
+  purchases_tax?: string[] | null,
+  accumulate_in_form_347?: boolean | null,
+  numbering_series?: {
+    invoice?: string | null,
+    receipt?: string | null,
+    salesorder?: string | null,
+    estimate?: string | null,
+    order?: string | null,
+    proform?: string | null,
+    waybill?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string | null,
+  name: string,
+  description: string,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContactShippingAddress
+
+`contacts.updateContactShippingAddress`
+
+Required permission: `contacts:contacts.write` Replaces the data of one shipping address of a contact; the fields you omit are cleared. The address keeps its `shipping_id` and its position, and the rest of the contact and its other addresses are left untouched. `name` is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.contacts.updateContactShippingAddress({ contactId: '507f1f77bcf86cd799439011', shippingId: '507f1f77bcf86cd799439011', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID (24-char hex ObjectId) |
+| `shippingId` | `string` | Yes | Shipping address ID (24-char hex ObjectId) |
+| `name` | `string` | Yes | Label for this shipping address |
+| `address` | `string \| null` | No | Street address |
+| `city` | `string \| null` | No | City name |
+| `postal_code` | `string \| null` | No | Postal or ZIP code |
+| `province` | `string \| null` | No | State or province |
+| `country` | `string \| null` | No | Country name |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `notes` | `string \| null` | No | Public notes about this address |
+| `private_notes` | `string \| null` | No | Internal notes not visible to the contact |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,903 @@
+---
+title: "Mollie API: Webhook Events"
+sidebarTitle: "Webhook Events"
+description: "Mollie API reference for Webhook Events: 1 `mollie.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webhookEvents.get`
+
+Retrieve a single webhook event object by its event ID. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.webhookEvents.get({ webhookEventId: 'event_GvJ8WHrp5isUdRub9CJyH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEventId` | `string` | Yes | Provide the ID of the related webhook event. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a webhook event object. Will always contain the string `event` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this event. |
+| `type` | `string \| null` | No | The list of events to enable for this webhook. You may specify `'*'` to add all events, except those that require explicit selection. |
+| `entityId` | `string \| null` | No | The entity token that triggered the event |
+| `createdAt` | `string \| null` | No | The event's date time of creation. |
+| `_embedded` | `object \| null` | No | Full payload of the event. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  entity?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRefunded?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRemaining?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountCaptured?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountChargedBack?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    redirectUrl?: string | null | null,
+    cancelUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    lines?: {
+      type?: string | null,
+      description?: string | null,
+      quantity?: number | null,
+      quantityUnit?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discountAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      totalAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      vatRate?: string | null,
+      vatAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      sku?: string | null,
+      categories?: string[] | null,
+      imageUrl?: string | null,
+      productUrl?: string | null,
+      recurring?: {
+        description?: string | null,
+        interval?: string | null,
+        amount?: {
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        times?: number | null,
+        startDate?: string | null | null
+      } | null
+    }[] | null | null,
+    billingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    shippingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    locale?: string | null | null,
+    countryCode?: string | null | null,
+    method?: string | null | null,
+    issuer?: string | null | null,
+    restrictPaymentMethodsToCountry?: string | null | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    captureMode?: string | null | null,
+    captureDelay?: string | null | null,
+    captureBefore?: string | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    routing?: {
+      resource?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      destination?: {
+        type?: string | null,
+        organizationId?: string | null
+      } | null,
+      createdAt?: string | null,
+      releaseDate?: string | null | null,
+      _links?: {
+        self?: {
+          href?: string | null,
+          type?: string | null
+        } | null,
+        payment?: {
+          href?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    }[] | null | null,
+    sequenceType?: string | null,
+    subscriptionId?: string | null | null,
+    mandateId?: string | null | null,
+    customerId?: string | null,
+    profileId?: string | null,
+    settlementId?: string | null | null,
+    orderId?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string & (string | string | string | string) | null,
+      message?: string | null
+    } | null | null,
+    isCancelable?: boolean | null | null,
+    details?: {
+      consumerName?: string | null | null,
+      consumerAccount?: string | null | null,
+      consumerBic?: string | null | null,
+      shippingAddress?: {
+      } | null | null,
+      cardNumber?: string | null | null,
+      bankName?: string | null,
+      bankAccount?: string | null,
+      bankBic?: string | null,
+      transferReference?: string | null | null,
+      bizumReference?: string | null | null,
+      cardFingerprint?: string | null | null,
+      cardHolder?: string | null | null,
+      cardAudience?: string | null | null,
+      cardLabel?: string | null | null,
+      cardCountryCode?: string | null | null,
+      cardExpiryDate?: string | null | null,
+      cardFunding?: string | null | null,
+      cardSecurity?: string | null | null,
+      feeRegion?: string | null | null,
+      cardMaskedNumber?: string | null | null,
+      card3dsEci?: string | null | null,
+      cardBin?: string | null | null,
+      cardIssuer?: string | null | null,
+      failureReason?: string | null | null,
+      failureMessage?: string | null | null,
+      wallet?: string | null | null,
+      multibancoReference?: string | null | null,
+      multibancoEntity?: string | null | null,
+      paypalReference?: string | null | null,
+      paypalPayerId?: string | null | null,
+      sellerProtection?: string | null | null,
+      paypalFee?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      customerReference?: string | null,
+      terminalId?: string | null,
+      maskedNumber?: string | null | null,
+      creditorIdentifier?: string | null | null,
+      dueDate?: string | null | null,
+      signatureDate?: string | null | null,
+      bankReasonCode?: string | null | null,
+      bankReason?: string | null | null,
+      endToEndIdentifier?: string | null | null,
+      mandateReference?: string | null | null,
+      batchReference?: string | null | null,
+      fileReference?: string | null | null,
+      qrCode?: {
+        height?: number | null,
+        width?: number | null,
+        src?: string | null
+      } | null,
+      voucherNumber?: string | null,
+      giftcards?: {
+      }[] | null,
+      issuer?: string | null,
+      vouchers?: {
+      }[] | null,
+      remainderAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      remainderMethod?: string | null,
+      remainderDetails?: {
+      } | null
+    } | null | null,
+    createdAt?: string | null,
+    authorizedAt?: string | null | null,
+    paidAt?: string | null | null,
+    canceledAt?: string | null | null,
+    expiresAt?: string | null | null,
+    expiredAt?: string | null | null,
+    failedAt?: string | null | null,
+    dueDate?: string | null | null,
+    storeCredentials?: boolean | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      checkout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mobileAppCheckout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      changePaymentState?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      refunds?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      chargebacks?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      captures?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      customer?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mandate?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      subscription?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      order?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      terminal?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      status?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payOnline?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    paymentId?: string | null,
+    settlementId?: string | null | null,
+    status?: string | null,
+    createdAt?: string | null,
+    externalReference?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    reverseRouting?: boolean | null | null,
+    routingReversals?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      source?: {
+        type?: string | null,
+        organizationId?: string | null
+      } | null
+    }[] | null | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null | null,
+    paymentId?: string | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    reversedAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    status?: string | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    paymentId?: string | null,
+    shipmentId?: string | null | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      shipment?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    minimumAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    archived?: boolean | null,
+    redirectUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    lines?: {
+      type?: string | null,
+      description?: string | null,
+      quantity?: number | null,
+      quantityUnit?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discountAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      totalAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      vatRate?: string | null,
+      vatAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      sku?: string | null,
+      categories?: string[] | null,
+      imageUrl?: string | null,
+      productUrl?: string | null
+    }[] | null | null,
+    billingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    shippingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    profileId?: string | null | null,
+    reusable?: boolean | null | null,
+    createdAt?: string | null,
+    paidAt?: string | null | null,
+    expiresAt?: string | null | null,
+    allowedMethods?: string[] | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null,
+    sequenceType?: string | null,
+    customerId?: string | null | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      paymentLink?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    balanceId?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    description?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    createdAt?: string | null,
+    initiatedAt?: string | null | null,
+    completedAt?: string | null | null,
+    canceledAt?: string | null | null,
+    mode?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    testmode?: boolean | null | null,
+    invoiceNumber?: string | null | null,
+    profileId?: string | null | null,
+    status?: string & string | null,
+    eInvoiceStatus?: string | null,
+    vatScheme?: string | null,
+    vatMode?: string | null,
+    memo?: string | null | null,
+    metadata?: {
+    } | null | null,
+    paymentTerm?: string | null | null,
+    paymentDetails?: {
+      source?: string | null,
+      sourceReference?: string | null | null
+    }[] | null,
+    emailDetails?: {
+      subject?: string | null,
+      body?: string | null
+    } | null | null,
+    customerId?: string | null,
+    mandateId?: string | null,
+    recipientIdentifier?: string | null,
+    recipient?: {
+      type?: string | null,
+      title?: string | null | null,
+      givenName?: string | null | null,
+      familyName?: string | null | null,
+      organizationName?: string | null | null,
+      organizationNumber?: string | null | null,
+      vatNumber?: string | null | null,
+      email?: string | null,
+      phone?: string | null | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null | null,
+      postalCode?: string | null,
+      city?: string | null,
+      region?: string | null | null,
+      country?: string | null,
+      locale?: string | null
+    } | null | null,
+    lines?: {
+      description?: string | null,
+      quantity?: number | null,
+      vatRate?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null
+    }[] | null | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null | null,
+    isEInvoice?: boolean | null,
+    amountDue?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    subtotalAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    totalAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    totalVatAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    discountedSubtotalAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    createdAt?: string | null,
+    issuedAt?: string | null | null,
+    paidAt?: string | null | null,
+    dueAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      invoicePayment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      pdfLink?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      next?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      previous?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    debtorIban?: string | null,
+    debtor?: {
+      fullName?: string | null,
+      account?: {
+        iban?: string | null
+      } | null
+    } | null,
+    creditor?: {
+      fullName?: string | null,
+      account?: {
+        iban?: string | null
+      } | null
+    } | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    description?: string | null | null,
+    businessAccountTransactionId?: string | null,
+    transferScheme?: {
+      type?: string | null
+    } | null,
+    creditDebitIndicator?: string | null,
+    status?: string | null,
+    statusHistory?: {
+      status?: string | null,
+      createdAt?: string | null,
+      statusReason?: {
+        code?: string | null,
+        message?: string | null
+      } | null | null
+    }[] | null,
+    createdAt?: string | null,
+    statusReason?: {
+      code?: string | null,
+      message?: string | null
+    } | null | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    testmode?: boolean | null | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    debtorIban?: string | null,
+    debtor?: {
+      fullName?: string | null,
+      account?: {
+        iban?: string | null
+      } | null
+    } | null,
+    creditor?: {
+      fullName?: string | null,
+      account?: {
+        iban?: string | null
+      } | null
+    } | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    description?: string | null | null,
+    scheduledExecutionDate?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string | null,
+      message?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    approvedAt?: string | null | null,
+    declinedAt?: string | null | null,
+    deletedAt?: string | null | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    accountDetails?: {
+      accountHolderName?: string | null,
+      name?: string | null,
+      currency?: string | null,
+      iban?: string | null,
+      bic?: string | null
+    } | null,
+    balance?: {
+      total?: {
+        currency?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    responseDueBefore?: string | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null,
+    status?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    paymentId?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      defenses?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    expiresAt?: string | null,
+    filename?: string | null,
+    sizeInBytes?: number | null,
+    purpose?: string | null,
+    profileId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  entity?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

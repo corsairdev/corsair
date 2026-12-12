@@ -1,0 +1,136 @@
+---
+title: "Factorial API: Payroll Runs"
+sidebarTitle: "Payroll Runs"
+description: "Factorial API reference for Payroll Runs: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payrollRuns.get`
+
+Retrieves payroll runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.payrollRuns.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by payroll run ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  label?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null,
+  status?: string | null,
+  locked?: boolean | null,
+  locked_at?: string | null,
+  cycle_id?: string | null,
+  company_id?: string | null,
+  payment_type?: string | null,
+  closure_date?: string | null,
+  alerts_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`payrollRuns.list`
+
+Retrieves payroll runs. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.payrollRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by payroll run ids |
+| `from` | `string` | No | Lower bound for the run end date (ends_on &gt;= from) |
+| `to` | `string` | No | Upper bound for the run start date (starts_on &lt;= to) |
+| `company_id` | `string` | No | Filter by company id (single) |
+| `cycle_ids` | `string[]` | No | Filter by parent cycle ids |
+| `statuses` | `string[]` | No | Filter by run statuses |
+| `payment_types` | `(regular \| severance \| extra_pay \| delayed_payment \| bonus_benefit \| salary_advance \| rate_difference)[]` | No | Filter by payment types (regular, extra_pay) |
+| `include_hidden` | `boolean` | No | Include hidden cycles' runs in the response |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    label?: string | null,
+    starts_on?: string | null,
+    ends_on?: string | null,
+    status?: string | null,
+    locked?: boolean | null,
+    locked_at?: string | null,
+    cycle_id?: string | null,
+    company_id?: string | null,
+    payment_type?: string | null,
+    closure_date?: string | null,
+    alerts_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
