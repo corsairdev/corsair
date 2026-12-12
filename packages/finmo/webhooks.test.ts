@@ -136,3 +136,29 @@ it('removes personal and secret fields from the result body without rewriting ev
 	expect(result.body).not.toHaveProperty('headers');
 	expect(result.body).toHaveProperty('event_id', example.event_id);
 });
+
+it('checks the Finmo token and organization before invoking a caller hook', async () => {
+	const before = jest.fn().mockImplementation((ctx, args) => ({ ctx, args }));
+	const corsair = createCorsair({
+		plugins: [
+			finmo({
+				webhookToken: 'mock-signing-token',
+				webhookOrgId: example.org_id,
+				webhookHooks: { checkouts: { created: { before } } },
+			}),
+		],
+	});
+	const wrong = JSON.stringify({ ...example, org_id: 'mock-other-org' });
+	await expect(
+		processWebhook(corsair, header('mock-signing-token'), wrong),
+	).resolves.toMatchObject({ response: { statusCode: 403 } });
+	expect(before).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(
+			corsair,
+			header('mock-signing-token'),
+			JSON.stringify(example),
+		),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+});

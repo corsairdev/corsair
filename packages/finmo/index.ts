@@ -29,6 +29,7 @@ import {
 	finmoWebhookSchemas,
 	finmoWebhooks,
 } from './webhooks';
+import { guardFinmoHooks } from './webhooks/guard-hooks';
 
 export type FinmoPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -114,7 +115,7 @@ export function finmo<const T extends FinmoPluginOptions>(
 		endpoints: finmoEndpointsNested,
 		webhooks: finmoWebhooks,
 		webhookSchemas: finmoWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: guardFinmoHooks(options.webhookHooks),
 		authConfig: finmoAuthConfig,
 		endpointMeta: finmoEndpointMeta,
 		endpointSchemas: finmoEndpointSchemas,
