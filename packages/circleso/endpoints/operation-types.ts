@@ -245,11 +245,11 @@ export type CirclesoTiptapGalleryNodeInput = {
 export type CirclesoTiptapNodeInput =
 	| CirclesoTiptapGalleryNodeInput
 	| {
-			type?: string;
+			type: string;
 			text?: string | null;
 			marks?: Array<Record<string, CirclesoJsonValue>>;
 			attrs?: Record<string, CirclesoJsonValue>;
-			content?: CirclesoTiptapNodeInput[] | null;
+			content?: CirclesoTiptapNodeInput[];
 	  };
 
 export type CirclesoArrayFilterTypeConfiguration =
@@ -2872,15 +2872,15 @@ export type CirclesoOperationInputs = {
 			body?: Record<string, CirclesoJsonValue>;
 		};
 		gallery_attributes: {
-			images_attributes?: Array<{
+			images_attributes: Array<{
 				/** ID of an existing gallery image. Leave empty for images in a new post. */
 				id?: number;
 				/** signed_id of the uploaded image */
-				image?: string;
+				image: string;
 				/** Width of the image in pixels. Must be greater than 0. */
-				width?: number;
+				width: number;
 				/** Height of the image in pixels. Must be greater than 0. */
-				height?: number;
+				height: number;
 			}>;
 			/** Whether members can download the images. Defaults to false. */
 			downloadable_images?: boolean;
