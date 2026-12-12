@@ -37,13 +37,16 @@ it.each(fixtures)('uses the published route for $name', async (row) => {
 		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
 			url: signedUrl,
 			contentType: 'video/mp4',
-			bytes: Uint8Array.from([1, 2, 3]),
+			bytes: new Uint8Array(1024 * 1024),
 		});
 		expect(await run!(row.args)).toMatchObject({
 			contentType: 'video/mp4',
-			byteLength: 3,
+			byteLength: 1024 * 1024,
+			contentBase64: expect.any(String),
 		});
-		expect(downloadPublicFile).toHaveBeenCalledWith(signedUrl);
+		expect(downloadPublicFile).toHaveBeenCalledWith(signedUrl, {
+			maxBytes: 25 * 1024 * 1024,
+		});
 	} else {
 		jest
 			.mocked(fetch)
@@ -79,9 +82,9 @@ it('passes next_cursor to the next meetings page', async () => {
 			}),
 		)
 		.mockResolvedValueOnce(Response.json({ meetings: [], pagination: {} }));
-	await expect(client.meetings.list({ limit: 20 })).resolves.toMatchObject({
-		pagination: { next_cursor: cursor },
-	});
+	const firstPage = await client.meetings.list({ limit: 20 });
+	expect(firstPage.pagination?.next_cursor).toBe(cursor);
+	expect(firstPage.meetings?.[0]?.meeting_id).toBe(id);
 	await expect(
 		client.meetings.list({ limit: 20, cursor }),
 	).resolves.toMatchObject({ meetings: [] });

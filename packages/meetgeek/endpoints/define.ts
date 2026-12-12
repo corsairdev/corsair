@@ -20,7 +20,47 @@ const ack = z.object({
 	body: z.json().optional(),
 	warning: z.string().optional(),
 });
+const mediaMaxBytes = 25 * 1024 * 1024;
+type CheckedReadOptions = Options & { allow204?: never; allowEmpty?: never };
+type CheckedRead<S extends z.ZodRawShape, O extends z.ZodType> = {
+	endpoint: CorsairEndpoint<
+		MeetgeekContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O>
+	>;
+	input: z.ZodObject<S>;
+	output: O;
+};
 
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: 'GET',
+	route: string,
+	fields: S,
+	output: O,
+	options: CheckedReadOptions,
+): CheckedRead<S, O>;
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: CheckedReadOptions & { download: true },
+): CheckedRead<S, O>;
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: Options,
+): {
+	endpoint: CorsairEndpoint<
+		MeetgeekContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O> | z.output<typeof ack>
+	>;
+	input: z.ZodObject<S>;
+	output: O | z.ZodUnion<readonly [O, typeof ack]>;
+};
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Verb,
 	route: string,
@@ -83,7 +123,9 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 				!z.url({ protocol: /^https$/ }).safeParse(url).success
 			)
 				throw new Error('MeetGeek has not made this media file available.');
-			const file = await downloadPublicFile(url).catch((error: unknown) => {
+			const file = await downloadPublicFile(url, {
+				maxBytes: mediaMaxBytes,
+			}).catch((error: unknown) => {
 				const scrub = errorRedactor([ctx.key, url], {});
 				throw new Error(
 					error instanceof Error
@@ -91,7 +133,10 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						: 'Could not download the MeetGeek media.',
 				);
 			});
-			result = toFileOutput(file.bytes, file.contentType);
+			result = toFileOutput(file.bytes, file.contentType, {
+				filename: file.filename,
+				maxBytes: mediaMaxBytes,
+			});
 		} else {
 			result = cleanVendorOutput(answer.value);
 		}
@@ -117,7 +162,9 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		endpoint,
 		input,
 		output:
-			(method === 'GET' || options.download) && !options.allow204
+			(method === 'GET' || options.download) &&
+			!options.allow204 &&
+			!options.allowEmpty
 				? output
 				: z.union([output, ack]),
 	};
