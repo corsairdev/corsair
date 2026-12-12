@@ -81,6 +81,7 @@ describe('webhooks run as the account the delivery matched', () => {
 		tenantId: string,
 		team?: string,
 		createdAt = new Date(id === 'acct-a' ? '2026-01-01' : '2026-02-01'),
+		ref = id,
 	) {
 		const integ = await env.db
 			.selectFrom('corsair_integrations')
@@ -96,7 +97,7 @@ describe('webhooks run as the account the delivery matched', () => {
 				updated_at: createdAt,
 				tenant_id: tenantId,
 				integration_id: integ.id,
-				config: encryptConfig({ account_ref: id }, dek),
+				config: encryptConfig({ account_ref: ref }, dek),
 				dek: await encryptDEK(dek, KEK),
 			})
 			.execute();
@@ -287,5 +288,57 @@ describe('webhooks run as the account the delivery matched', () => {
 		);
 		expect(result.response?.success).toBe(true);
 		expect(await entityAccounts()).toEqual(['acct-a']);
+	});
+
+	describe('a delivery that names the hub account', () => {
+		const secret = 'tunnel-signing-secret';
+		const naming = (account: string) =>
+			JSON.stringify({
+				type: 'webhook',
+				payload: {
+					headers,
+					body: JSON.stringify({ team_id: 'ZZ' }),
+					plugin: 'slack',
+					tenantId: 't1',
+					account: { id: account },
+				},
+			});
+		beforeEach(async () => {
+			await addAccount('acct-a', 't1', undefined, undefined, 'hub_a');
+			await addAccount('acct-b', 't1', undefined, undefined, 'hub_b');
+		});
+
+		it('runs as exactly that account', async () => {
+			const body = naming('hub_b');
+			const ack = await processCorsair(
+				corsair,
+				{ headers: signedHeaders(body, secret), body },
+				{ signingSecret: secret },
+			);
+			expect(ack.status).toBe('ok');
+			expect(await entityAccounts()).toEqual(['acct-b']);
+		});
+
+		it('runs nothing when the tenant has no such account', async () => {
+			const body = naming('hub_zz');
+			const ack = await processCorsair(
+				corsair,
+				{ headers: signedHeaders(body, secret), body },
+				{ signingSecret: secret },
+			);
+			expect(ack.status).toBe('failed');
+			expect(ack.retryable).toBe(false);
+			expect(await entityAccounts()).toEqual([]);
+		});
+
+		it('an unsigned delivery cannot pick the account', async () => {
+			const body = naming('hub_b');
+			await processCorsair(
+				corsair,
+				{ headers, body },
+				{ allowUnsignedTunnel: true },
+			);
+			expect(await entityAccounts()).toEqual([]);
+		});
 	});
 });

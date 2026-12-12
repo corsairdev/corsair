@@ -1,4 +1,5 @@
 import type { CorsairInternalConfig } from '../core';
+import { listAccountSummaries } from '../core/account-lookup';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
@@ -100,6 +101,8 @@ export type WebhookTunnelPayload = {
 	linkType?: string;
 	externalId?: string;
 	tenantId?: string;
+	/** The hub account (its account_ref) whose webhook address received this; the delivery runs as it alone. */
+	account?: { id: string };
 	/** Hub already verified the provider signature before signing this delivery. */
 	hubVerified?: boolean;
 };
@@ -275,11 +278,37 @@ async function handleWebhookTunnel(
 	payload: WebhookTunnelPayload,
 	envelopeVerified: boolean,
 ): Promise<TunnelAck> {
-	const { tenantId, accountId } = await resolveWebhookTenantId(
-		corsair,
-		internal,
-		payload,
-	);
+	const resolved = await resolveWebhookTenantId(corsair, internal, payload);
+	const { tenantId } = resolved;
+	let { accountId } = resolved;
+	// Only a signed envelope may choose the account. Running as any other
+	// account than the one named would act on, and ack, someone else's event.
+	const named = envelopeVerified ? payload.account?.id : undefined;
+	if (named && tenantId && payload.plugin && internal.database) {
+		let accounts: Awaited<ReturnType<typeof listAccountSummaries>>;
+		try {
+			accounts = await listAccountSummaries({
+				db: internal.database.db,
+				kek: internal.kek,
+				integrationName: payload.plugin,
+				tenantId,
+			});
+		} catch {
+			return {
+				status: 'failed',
+				retryable: true,
+				error: 'Could not look up the account for this delivery',
+			};
+		}
+		accountId = accounts.find((a) => a.ref === named)?.id;
+		if (!accountId) {
+			return {
+				status: 'failed',
+				retryable: false,
+				error: `No ${payload.plugin} account for this address in this tenant`,
+			};
+		}
+	}
 	const query = {
 		...(payload.query ?? {}),
 		...(tenantId ? { tenantId } : {}),
