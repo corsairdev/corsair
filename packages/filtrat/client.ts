@@ -123,6 +123,9 @@ export async function makeFiltratRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('filtrat', 'api_key');
 	}
+	if (/[^!-~]/.test(ctx.key)) {
+		throw new Error('API key contains invalid header characters');
+	}
 	const base = FILTRAT_API_BASE;
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {

@@ -576,3 +576,14 @@ it('rejects garbage and null on an otherwise untyped JSON response', async () =>
 		filtratEndpointsNested.activityWatchers.cancel(ctx(), args),
 	).rejects.toThrow(/empty or unreadable JSON response/i);
 });
+
+it('rejects invalid API key header characters before constructing request headers', async () => {
+	const operation = filtratOperations[0]!;
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: 'bad\nkey' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toThrow(/^API key contains invalid header characters$/);
+	expect(calls).toHaveLength(0);
+});
