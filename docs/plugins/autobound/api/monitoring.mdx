@@ -1,0 +1,86 @@
+---
+title: "Autobound API: Monitoring"
+sidebarTitle: "Monitoring"
+description: "Autobound API reference for Monitoring: 1 `autobound.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`monitoring.add`
+
+Add 1–100 records to your signal monitoring pool. Each record is one entity (company or contact) plus one `signal_type`; a contact monitored across 3 signal types is 3 records. All-or-nothing validation: if any record fails validation, the entire batch is rejected and nothing is added. LinkedIn post monitoring requires a LinkedIn URL: `linkedin-post-company` records must include `company_linkedin_url` (a `company_domain` alone is rejected with `linkedin_post_requires_company_linkedin_url`), and `linkedin-post-contact` records must include `contact_linkedin_url` (a `contact_email` alone is rejected with `linkedin_post_requires_contact_linkedin_url`). Normalization: LinkedIn URLs are canonicalized before dedup — forced to `https`, lowercased, leading `www.`/`m.` and query string/fragment stripped, trailing slashes removed. Scheme-less values that start with `linkedin.com/...` are accepted. Domains are lowercased with scheme, path, and leading `www.` stripped. Every variant of the same entity counts as one record for billing. A `null` or non-object entry in `records` fails validation with the per-record code `invalid_record`. `reddit-company` is discovery-only. Reddit signals come from a weekly scan of business subreddits. Pool entries for `reddit-company` do not add Reddit coverage for an entity. The API still accepts them, but they are free. Each such record carries `warning: "signal_type_not_monitorable"`, and the response lists them in `warnings`. Credit cost: 10 credits per net-new record. Duplicates (already in your pool), `reddit-company` records and validation-rejected records are free. If you can't afford the net-new records the whole batch is rejected and you are charged nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.autobound.api.monitoring.add({
+	records: [{ company_domain: 'stripe.com', signal_type: 'seo-traffic' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  company_domain?: string,
+  company_linkedin_url?: string,
+  contact_email?: string,
+  contact_linkedin_url?: string,
+  signal_type: news | hiring-trends | hiring-velocity | glassdoor-company | linkedin-post-company | linkedin-post-contact | linkedin-comments-contact | linkedin-reactions-contact | twitter-company-posts | twitter-contact-posts | github | product-reviews | seo-traffic | youtube-company | youtube-contact | work-milestones | earnings-transcripts | sec-10k | sec-10q | sec-8k | sec-6k | sec-20f | employee-growth | patents-company | patents-contact | reddit-company | financials | producthunt-launch | website-intelligence | sec-form-d-funding | hackernews | federal-contract-award | new-business-formation | conference-speaker | podcast-company | podcast-contact | 10k | 10q | 8k | 6k | 20f
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accepted?: number | null,
+  duplicates?: number | null,
+  total_records?: number | null,
+  credits_charged?: number | null,
+  records?: {
+    index?: number | null,
+    status?: string | null,
+    id?: string | null | null,
+    warning?: string | null
+  }[] | null,
+  warnings?: {
+    code?: string | null,
+    indexes?: number[] | null,
+    message?: string | null
+  }[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

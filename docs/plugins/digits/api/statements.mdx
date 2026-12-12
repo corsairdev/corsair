@@ -1,0 +1,1494 @@
+---
+title: "Digits API: Statements"
+sidebarTitle: "Statements"
+description: "Digits API reference for Statements: 6 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBalanceSheet
+
+`statements.getBalanceSheet`
+
+Generate a balance sheet statement. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.statements.getBalanceSheet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The start date of the statement period (inclusive) |
+| `endDate` | `string` | No | The end date of the statement period (inclusive) |
+| `interval` | `Month \| Year \| Quarter` | No | The interval for the statement (e.g., Month, Quarter, Year) |
+| `fiscalYearStartMonth` | `number` | No | Optional the fiscal year start month (1 = January, 12 = December) defaults to January if not provided |
+| `departmentIds` | `string[]` | No | Optional department identifiers to filter statement totals. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | The rows that make up the statement |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  label?: string | null,
+  total?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  summary?: {
+    kind?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    accountNumber?: string | null
+  } | null,
+  agingSummary?: {
+    current?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    oneToThirty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    thirtyOneToSixty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    sixtyOneToNinety?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    older?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  } | null,
+  partyAgingSummary?: {
+    partyId?: string | null,
+    partyName?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceAgingSummary?: {
+    invoiceDate?: string | null,
+    dueDate?: string | null,
+    invoiceNumber?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  trialBalanceSummary?: {
+    debits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    credits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    accountNumber?: string | null,
+    categoryId?: string | null
+  } | null,
+  children?: {
+    label?: string | null,
+    total?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    summary?: {
+      kind?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      accountNumber?: string | null
+    } | null,
+    agingSummary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null,
+    partyAgingSummary?: {
+      partyId?: string | null,
+      partyName?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    invoiceAgingSummary?: {
+      invoiceDate?: string | null,
+      dueDate?: string | null,
+      invoiceNumber?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    trialBalanceSummary?: {
+      debits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      credits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      accountNumber?: string | null,
+      categoryId?: string | null
+    } | null,
+    children?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCashFlow
+
+`statements.getCashFlow`
+
+Generate a cash flow statement. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.statements.getCashFlow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The start date of the statement period (inclusive) |
+| `endDate` | `string` | No | The end date of the statement period (inclusive) |
+| `interval` | `Month \| Year \| Quarter` | No | The interval for the statement (e.g., Month, Quarter, Year) |
+| `fiscalYearStartMonth` | `number` | No | Optional the fiscal year start month (1 = January, 12 = December) defaults to January if not provided |
+| `departmentIds` | `string[]` | No | Optional department identifiers to filter statement totals. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | The rows that make up the statement |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  label?: string | null,
+  total?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  summary?: {
+    kind?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    accountNumber?: string | null
+  } | null,
+  agingSummary?: {
+    current?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    oneToThirty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    thirtyOneToSixty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    sixtyOneToNinety?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    older?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  } | null,
+  partyAgingSummary?: {
+    partyId?: string | null,
+    partyName?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceAgingSummary?: {
+    invoiceDate?: string | null,
+    dueDate?: string | null,
+    invoiceNumber?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  trialBalanceSummary?: {
+    debits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    credits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    accountNumber?: string | null,
+    categoryId?: string | null
+  } | null,
+  children?: {
+    label?: string | null,
+    total?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    summary?: {
+      kind?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      accountNumber?: string | null
+    } | null,
+    agingSummary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null,
+    partyAgingSummary?: {
+      partyId?: string | null,
+      partyName?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    invoiceAgingSummary?: {
+      invoiceDate?: string | null,
+      dueDate?: string | null,
+      invoiceNumber?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    trialBalanceSummary?: {
+      debits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      credits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      accountNumber?: string | null,
+      categoryId?: string | null
+    } | null,
+    children?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayablesAging
+
+`statements.getPayablesAging`
+
+Generate an accounts payable aging report. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.statements.getPayablesAging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The start date of the statement period (inclusive) |
+| `endDate` | `string` | No | The end date of the statement period (inclusive) |
+| `interval` | `Month \| Year \| Quarter` | No | The interval for the statement (e.g., Month, Quarter, Year) |
+| `fiscalYearStartMonth` | `number` | No | Optional the fiscal year start month (1 = January, 12 = December) defaults to January if not provided |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | The rows that make up the statement |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  label?: string | null,
+  total?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  summary?: {
+    kind?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    accountNumber?: string | null
+  } | null,
+  agingSummary?: {
+    current?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    oneToThirty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    thirtyOneToSixty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    sixtyOneToNinety?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    older?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  } | null,
+  partyAgingSummary?: {
+    partyId?: string | null,
+    partyName?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceAgingSummary?: {
+    invoiceDate?: string | null,
+    dueDate?: string | null,
+    invoiceNumber?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  trialBalanceSummary?: {
+    debits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    credits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    accountNumber?: string | null,
+    categoryId?: string | null
+  } | null,
+  children?: {
+    label?: string | null,
+    total?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    summary?: {
+      kind?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      accountNumber?: string | null
+    } | null,
+    agingSummary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null,
+    partyAgingSummary?: {
+      partyId?: string | null,
+      partyName?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    invoiceAgingSummary?: {
+      invoiceDate?: string | null,
+      dueDate?: string | null,
+      invoiceNumber?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    trialBalanceSummary?: {
+      debits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      credits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      accountNumber?: string | null,
+      categoryId?: string | null
+    } | null,
+    children?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfitAndLoss
+
+`statements.getProfitAndLoss`
+
+Generate a profit and loss statement. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.statements.getProfitAndLoss({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The start date of the statement period (inclusive) |
+| `endDate` | `string` | No | The end date of the statement period (inclusive) |
+| `interval` | `Month \| Year \| Quarter` | No | The interval for the statement (e.g., Month, Quarter, Year) |
+| `fiscalYearStartMonth` | `number` | No | Optional the fiscal year start month (1 = January, 12 = December) defaults to January if not provided |
+| `departmentIds` | `string[]` | No | Optional department identifiers to filter statement totals. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | The rows that make up the statement |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  label?: string | null,
+  total?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  summary?: {
+    kind?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    accountNumber?: string | null
+  } | null,
+  agingSummary?: {
+    current?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    oneToThirty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    thirtyOneToSixty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    sixtyOneToNinety?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    older?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  } | null,
+  partyAgingSummary?: {
+    partyId?: string | null,
+    partyName?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceAgingSummary?: {
+    invoiceDate?: string | null,
+    dueDate?: string | null,
+    invoiceNumber?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  trialBalanceSummary?: {
+    debits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    credits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    accountNumber?: string | null,
+    categoryId?: string | null
+  } | null,
+  children?: {
+    label?: string | null,
+    total?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    summary?: {
+      kind?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      accountNumber?: string | null
+    } | null,
+    agingSummary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null,
+    partyAgingSummary?: {
+      partyId?: string | null,
+      partyName?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    invoiceAgingSummary?: {
+      invoiceDate?: string | null,
+      dueDate?: string | null,
+      invoiceNumber?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    trialBalanceSummary?: {
+      debits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      credits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      accountNumber?: string | null,
+      categoryId?: string | null
+    } | null,
+    children?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReceivablesAging
+
+`statements.getReceivablesAging`
+
+Generate an accounts receivable aging report. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.statements.getReceivablesAging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The start date of the statement period (inclusive) |
+| `endDate` | `string` | No | The end date of the statement period (inclusive) |
+| `interval` | `Month \| Year \| Quarter` | No | The interval for the statement (e.g., Month, Quarter, Year) |
+| `fiscalYearStartMonth` | `number` | No | Optional the fiscal year start month (1 = January, 12 = December) defaults to January if not provided |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | The rows that make up the statement |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  label?: string | null,
+  total?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  summary?: {
+    kind?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    accountNumber?: string | null
+  } | null,
+  agingSummary?: {
+    current?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    oneToThirty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    thirtyOneToSixty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    sixtyOneToNinety?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    older?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  } | null,
+  partyAgingSummary?: {
+    partyId?: string | null,
+    partyName?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceAgingSummary?: {
+    invoiceDate?: string | null,
+    dueDate?: string | null,
+    invoiceNumber?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  trialBalanceSummary?: {
+    debits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    credits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    accountNumber?: string | null,
+    categoryId?: string | null
+  } | null,
+  children?: {
+    label?: string | null,
+    total?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    summary?: {
+      kind?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      accountNumber?: string | null
+    } | null,
+    agingSummary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null,
+    partyAgingSummary?: {
+      partyId?: string | null,
+      partyName?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    invoiceAgingSummary?: {
+      invoiceDate?: string | null,
+      dueDate?: string | null,
+      invoiceNumber?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    trialBalanceSummary?: {
+      debits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      credits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      accountNumber?: string | null,
+      categoryId?: string | null
+    } | null,
+    children?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrialBalance
+
+`statements.getTrialBalance`
+
+Generate a trial balance statement. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.statements.getTrialBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The start date of the statement period (inclusive) |
+| `endDate` | `string` | No | The end date of the statement period (inclusive) |
+| `interval` | `Month \| Year \| Quarter` | No | The interval for the statement (e.g., Month, Quarter, Year) |
+| `fiscalYearStartMonth` | `number` | No | Optional the fiscal year start month (1 = January, 12 = December) defaults to January if not provided |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | The rows that make up the statement |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  label?: string | null,
+  total?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  summary?: {
+    kind?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    accountNumber?: string | null
+  } | null,
+  agingSummary?: {
+    current?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    oneToThirty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    thirtyOneToSixty?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    sixtyOneToNinety?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    older?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  } | null,
+  partyAgingSummary?: {
+    partyId?: string | null,
+    partyName?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  invoiceAgingSummary?: {
+    invoiceDate?: string | null,
+    dueDate?: string | null,
+    invoiceNumber?: string | null,
+    summary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null
+  } | null,
+  trialBalanceSummary?: {
+    debits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    credits?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    accountNumber?: string | null,
+    categoryId?: string | null
+  } | null,
+  children?: {
+    label?: string | null,
+    total?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    summary?: {
+      kind?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      accountNumber?: string | null
+    } | null,
+    agingSummary?: {
+      current?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      oneToThirty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      thirtyOneToSixty?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      sixtyOneToNinety?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      older?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    } | null,
+    partyAgingSummary?: {
+      partyId?: string | null,
+      partyName?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    invoiceAgingSummary?: {
+      invoiceDate?: string | null,
+      dueDate?: string | null,
+      invoiceNumber?: string | null,
+      summary?: {
+        current?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        oneToThirty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        thirtyOneToSixty?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        sixtyOneToNinety?: {
+          amount?: number | null,
+          code?: string | null
+        } | null,
+        older?: {
+          amount?: number | null,
+          code?: string | null
+        } | null
+      } | null
+    } | null,
+    trialBalanceSummary?: {
+      debits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      credits?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      accountNumber?: string | null,
+      categoryId?: string | null
+    } | null,
+    children?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

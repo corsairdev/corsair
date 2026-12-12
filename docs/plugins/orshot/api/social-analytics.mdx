@@ -1,0 +1,389 @@
+---
+title: "Orshot API: Social Analytics"
+sidebarTitle: "Social Analytics"
+description: "Orshot API reference for Social Analytics: 5 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accounts
+
+`socialAnalytics.accounts`
+
+Follower counts, growth and daily follower history per connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialAnalytics.accounts({ from: '2026-07-14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `refresh` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accounts?: {
+      account_id?: number | null,
+      platform?: string | null,
+      username?: string | null,
+      avatar?: string | null,
+      follower_count?: number | null,
+      following_count?: any | null,
+      media_count?: any | null,
+      growth_percentage?: number | null,
+      history?: any[] | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## daily
+
+`socialAnalytics.daily`
+
+Day-by-day metrics across your accounts, with a per-platform breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialAnalytics.daily({ from: '2026-08-01', to: '2026-08-13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | No | — |
+| `account_id` | `number` | No | — |
+| `source` | `string` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `refresh` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    daily?: {
+      date?: string | null,
+      post_count?: number | null,
+      platforms?: {
+        linkedin?: any | null,
+        twitter?: any | null
+      } | null,
+      metrics?: {
+        impressions?: any | null,
+        likes?: any | null,
+        comments?: any | null,
+        clicks?: any | null
+      } | null
+    }[] | null,
+    platform_breakdown?: {
+      platform?: string | null,
+      post_count?: number | null,
+      metrics?: {
+        impressions?: any | null,
+        likes?: any | null,
+        comments?: any | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## insights
+
+`socialAnalytics.insights`
+
+Best time to post, posting frequency and engagement decay, computed from your own history.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialAnalytics.insights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | No | — |
+| `account_id` | `number` | No | — |
+| `source` | `string` | No | — |
+| `refresh` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    best_times?: {
+      day_of_week?: number | null,
+      hour_utc?: number | null,
+      avg_engagement?: number | null,
+      post_count?: number | null
+    }[] | null,
+    frequency?: {
+      platform?: string | null,
+      posts_per_week?: number | null,
+      avg_engagement_rate?: number | null,
+      avg_engagement?: number | null,
+      weeks_observed?: number | null
+    }[] | null,
+    decay?: {
+      order?: number | null,
+      label?: string | null,
+      pct_of_final_engagement?: number | null,
+      post_count?: number | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`socialAnalytics.list`
+
+Cross-account analytics for your social posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialAnalytics.list({ from: '2026-08-01', to: '2026-08-13', sort: 'engagement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | No | — |
+| `account_id` | `number` | No | — |
+| `source` | `string` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `refresh` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    analytics_available?: boolean | null,
+    overview?: {
+      total_posts?: number | null,
+      published_posts?: number | null,
+      scheduled_posts?: number | null,
+      last_sync?: string | null,
+      stale_accounts?: number | null,
+      refresh_triggered?: boolean | null
+    } | null,
+    posts?: {
+      analytics_post_id?: string | null,
+      post_id?: number | null,
+      is_external?: boolean | null,
+      content?: string | null,
+      status?: string | null,
+      published_at?: string | null,
+      platform?: string | null,
+      post_url?: string | null,
+      thumbnail_url?: string | null,
+      media_type?: string | null,
+      media_urls?: any[] | null,
+      metrics?: {
+        impressions?: any | null,
+        reach?: any | null,
+        likes?: any | null,
+        comments?: any | null,
+        shares?: any | null,
+        saves?: any | null,
+        clicks?: any | null,
+        engagement_rate?: any | null,
+        last_updated?: any | null
+      } | null,
+      platforms?: any[] | null
+    }[] | null,
+    accounts?: {
+      account_id?: number | null,
+      platform?: string | null,
+      username?: string | null,
+      follower_count?: number | null,
+      followers_last_updated?: string | null
+    }[] | null,
+    pagination?: {
+      page?: number | null,
+      limit?: number | null,
+      total?: number | null,
+      has_more?: boolean | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## post
+
+`socialAnalytics.post`
+
+One post's full metrics plus its day-by-day timeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialAnalytics.post({ postId: '512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `refresh` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    post?: {
+      analytics_post_id?: string | null,
+      post_id?: number | null,
+      is_external?: boolean | null,
+      content?: string | null,
+      status?: string | null,
+      published_at?: string | null,
+      platform?: string | null,
+      post_url?: string | null,
+      thumbnail_url?: string | null,
+      media_type?: string | null,
+      media_urls?: string[] | null,
+      metrics?: {
+        impressions?: number | null,
+        reach?: number | null,
+        likes?: number | null,
+        comments?: number | null,
+        shares?: number | null,
+        saves?: number | null,
+        clicks?: number | null,
+        engagement_rate?: number | null,
+        last_updated?: string | null
+      } | null,
+      platforms?: {
+        platform?: any | null,
+        metrics?: any | null,
+        sync_status?: any | null,
+        post_url?: any | null
+      }[] | null,
+      sync_status?: string | null,
+      sync_message?: any | null
+    } | null,
+    timeline?: {
+      date?: string | null,
+      platform?: string | null,
+      impressions?: number | null,
+      likes?: number | null,
+      comments?: number | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

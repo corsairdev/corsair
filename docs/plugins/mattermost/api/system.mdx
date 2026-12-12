@@ -1,0 +1,126 @@
+---
+title: "Mattermost API: System"
+sidebarTitle: "System"
+description: "Mattermost API reference for System: 3 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAnalyticsOld
+
+`system.getAnalyticsOld`
+
+Get some analytics data about the system. This endpoint uses the old format, the /analytics route is reserved for the new format when it gets implemented. The returned JSON changes based on the name query parameter but is always key/value pairs. __Minimum server version__: 4.0.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.system.getAnalyticsOld({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Possible values are "standard", "bot_post_counts_day", "post_counts_day", "user_counts_with_posts_day" or "extra_counts" |
+| `team_id` | `string` | No | The team ID to filter the data by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getPing
+
+`system.getPing`
+
+Check if the server is up and healthy based on the configuration setting GoRoutineHealthThreshold. If GoRoutineHealthThreshold and the number of goroutines on the server exceeds that threshold the server is considered unhealthy. If GoRoutineHealthThreshold is not set or the number of goroutines is below the threshold the server is considered healthy. __Minimum server version__: 3.10 If a "device_id" is passed in the query, it will test the Push Notification Proxy in order to discover whether the device is able to receive notifications. The response will have a "CanReceiveNotifications" property with one of the following values: - true: It can receive notifications - false: It cannot receive notifications - unknown: There has been an unknown error, and it is not certain whether it can receive notifications. __Minimum server version__: 6.5 If "use_rest_semantics" is set to true in the query, the endpoint will not return an error status code in the header if the request is somehow completed successfully. __Minimum server version__: 9.6.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.system.getPing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_server_status` | `boolean` | No | Check the status of the database and file storage as well. When true, adds `database_status` and `filestore_status` to the response. If authenticated with `manage_system` permission, also adds `root_status`. |
+| `device_id` | `string` | No | Check whether this device id can receive push notifications |
+| `use_rest_semantics` | `boolean` | No | Returns 200 status code even if the server status is unhealthy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  AndroidLatestVersion?: string | null,
+  AndroidMinVersion?: string | null,
+  DesktopLatestVersion?: string | null,
+  DesktopMinVersion?: string | null,
+  IosLatestVersion?: string | null,
+  IosMinVersion?: string | null,
+  database_status?: string | null,
+  filestore_status?: string | null,
+  status?: string | null,
+  CanReceiveNotifications?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSupportedTimezone
+
+`system.listSupportedTimezone`
+
+__Minimum server version__: 3.10.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.system.listSupportedTimezone({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| string[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,320 @@
+---
+title: "Channel3 API: Collections"
+sidebarTitle: "Collections"
+description: "Channel3 API reference for Collections: 5 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collections.create`
+
+Create a collection. Clauses are optional so an empty collection can be curated later. Invalid brand, website, or category ids, including ids in exclude lists, return 422.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.collections.create({ name: 'Coffee equipment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Display name. Defaults to 'Collection &#123;n&#125;' for this account or user. |
+| `description` | `string \| null` | No | Optional vendor-facing notes for this collection. |
+| `user_id` | `string \| null` | No | Optional partner user id. Scopes the collection to one end user and serves as the default x-user-id on collection-scoped search, browse, and conversation requests when the caller omits that header. |
+| `clauses` | `object[]` | No | OR across clauses. Within a clause, brand_ids, website_ids, and category_ids are ORed inside each list and ANDed across lists. Exclusions narrow that clause only and do not apply across the OR. Empty is allowed so a collection can be created before any items are added. |
+
+<AccordionGroup>
+<Accordion title="clauses full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  product_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  exclude_product_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `user_id` | `string \| null \| null` | No | — |
+| `clauses` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clauses full type">
+
+```text
+{
+  brand_ids?: string[] | null | null,
+  website_ids?: string[] | null | null,
+  category_ids?: string[] | null | null,
+  product_ids?: string[] | null | null,
+  exclude_brand_ids?: string[] | null | null,
+  exclude_website_ids?: string[] | null | null,
+  exclude_category_ids?: string[] | null | null,
+  exclude_product_ids?: string[] | null | null,
+  clause_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.collections.delete({ collection_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`collections.get`
+
+Get a collection. Merged brand ids are rewritten to the surviving brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.collections.get({ collection_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `user_id` | `string \| null \| null` | No | — |
+| `clauses` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clauses full type">
+
+```text
+{
+  brand_ids?: string[] | null | null,
+  website_ids?: string[] | null | null,
+  category_ids?: string[] | null | null,
+  product_ids?: string[] | null | null,
+  exclude_brand_ids?: string[] | null | null,
+  exclude_website_ids?: string[] | null | null,
+  exclude_category_ids?: string[] | null | null,
+  exclude_product_ids?: string[] | null | null,
+  clause_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List collections, optionally filtered to one partner user.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| null` | No | Optional partner user id. When provided, returns only that user's collections. When omitted, returns all collections for this API key. |
+| `page_token` | `string \| null` | No | Opaque token from a previous list response. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  collection_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  user_id?: string | null | null,
+  clauses?: {
+    brand_ids?: string[] | null | null,
+    website_ids?: string[] | null | null,
+    category_ids?: string[] | null | null,
+    product_ids?: string[] | null | null,
+    exclude_brand_ids?: string[] | null | null,
+    exclude_website_ids?: string[] | null | null,
+    exclude_category_ids?: string[] | null | null,
+    exclude_product_ids?: string[] | null | null,
+    clause_id?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Rename a collection and/or add, replace, or remove clauses by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.collections.update({ collection_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `add_clauses` | `object[] \| null` | No | — |
+| `replace_clauses` | `object[] \| null` | No | Replace existing clauses in place by clause_id. Position in the clauses list is unchanged. |
+| `remove_clause_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="add_clauses full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  product_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  exclude_product_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replace_clauses full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  product_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  exclude_product_ids?: string[] | null,
+  clause_id: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `user_id` | `string \| null \| null` | No | — |
+| `clauses` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clauses full type">
+
+```text
+{
+  brand_ids?: string[] | null | null,
+  website_ids?: string[] | null | null,
+  category_ids?: string[] | null | null,
+  product_ids?: string[] | null | null,
+  exclude_brand_ids?: string[] | null | null,
+  exclude_website_ids?: string[] | null | null,
+  exclude_category_ids?: string[] | null | null,
+  exclude_product_ids?: string[] | null | null,
+  clause_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

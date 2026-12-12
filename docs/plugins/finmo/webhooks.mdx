@@ -1,0 +1,1508 @@
+---
+title: "Finmo webhooks"
+sidebarTitle: "Webhooks"
+description: "Finmo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Finmo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/finmo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `checkouts`
+  - `cancelled` (`checkouts.cancelled`)
+  - `completed` (`checkouts.completed`)
+  - `created` (`checkouts.created`)
+  - `expired` (`checkouts.expired`)
+- `customers`
+  - `created` (`customers.created`)
+  - `deleted` (`customers.deleted`)
+  - `updated` (`customers.updated`)
+- `payins`
+  - `cancelled` (`payins.cancelled`)
+  - `completed` (`payins.completed`)
+  - `created` (`payins.created`)
+  - `expired` (`payins.expired`)
+  - `feesPaid` (`payins.feesPaid`)
+  - `toppedUp` (`payins.toppedUp`)
+  - `virtualAccountCompleted` (`payins.virtualAccountCompleted`)
+- `payouts`
+  - `completed` (`payouts.completed`)
+  - `created` (`payouts.created`)
+  - `failed` (`payouts.failed`)
+  - `returned` (`payouts.returned`)
+- `refunds`
+  - `completed` (`refunds.completed`)
+  - `created` (`refunds.created`)
+- `virtualAccounts`
+  - `created` (`virtualAccounts.created`)
+  - `deleted` (`virtualAccounts.deleted`)
+- `wallets`
+  - `created` (`wallets.created`)
+- `walletTransfers`
+  - `completed` (`walletTransfers.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Checkouts
+
+### Cancelled
+
+`checkouts.cancelled`
+
+Finmo checkout cancelled event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        checkouts: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`checkouts.completed`
+
+Finmo checkout completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        checkouts: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`checkouts.created`
+
+Finmo checkout created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        checkouts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`checkouts.expired`
+
+Finmo checkout expired event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        checkouts: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customers
+
+### Created
+
+`customers.created`
+
+Finmo customer created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        customers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`customers.deleted`
+
+Finmo customer deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        customers: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`customers.updated`
+
+Finmo customer updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        customers: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payins
+
+### Cancelled
+
+`payins.cancelled`
+
+Finmo payin cancelled event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`payins.completed`
+
+Finmo payin completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`payins.created`
+
+Finmo payin created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`payins.expired`
+
+Finmo payin expired event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fees Paid
+
+`payins.feesPaid`
+
+Finmo fees payment event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            feesPaid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Topped Up
+
+`payins.toppedUp`
+
+Finmo topup event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            toppedUp: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Virtual Account Completed
+
+`payins.virtualAccountCompleted`
+
+Finmo va payin completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payins: {
+            virtualAccountCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payouts
+
+### Completed
+
+`payouts.completed`
+
+Finmo payout completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payouts: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`payouts.created`
+
+Finmo payout created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payouts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`payouts.failed`
+
+Finmo payout failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payouts: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Returned
+
+`payouts.returned`
+
+Finmo payout returned event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        payouts: {
+            returned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Refunds
+
+### Completed
+
+`refunds.completed`
+
+Finmo refund completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        refunds: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`refunds.created`
+
+Finmo refund created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        refunds: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Virtual Accounts
+
+### Created
+
+`virtualAccounts.created`
+
+Finmo virtual account created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        virtualAccounts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`virtualAccounts.deleted`
+
+Finmo virtual account deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        virtualAccounts: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Wallets
+
+### Created
+
+`wallets.created`
+
+Finmo wallet created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        wallets: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Wallet Transfers
+
+### Completed
+
+`walletTransfers.completed`
+
+Finmo wallet fund transfer event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_notification_id` | `string` | Yes | — |
+| `org_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_name` | `string` | Yes | — |
+| `event_detail` | `Record<string, any>` | Yes | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_notification_id: string,
+  org_id: string,
+  event_id: string,
+  event_type: string,
+  event_name: string,
+  event_detail: Record<string, any>,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+finmo({
+    webhookHooks: {
+        walletTransfers: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

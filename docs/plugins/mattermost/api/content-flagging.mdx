@@ -1,0 +1,689 @@
+---
+title: "Mattermost API: Content Flagging"
+sidebarTitle: "Content Flagging"
+description: "Mattermost API reference for Content Flagging: 14 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateCFPostExposureReport
+
+`contentFlagging.generateCFPostExposureReport`
+
+Generates a CSV report listing the users who may have been exposed to a flagged post, derived from the channel membership history between the post's creation and it being flagged, and from each member's channel read state. All other content reviewers of the post's team are notified that an exposure report has been generated. The user must be a content reviewer of the team to which the post belongs to, and the post must be flagged. The report remains available after the review is closed, in any status. Exposure reports are not available for direct or group message channels. An enterprise advanced license is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.generateCFPostExposureReport({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the flagged post to generate the exposure report for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generateCFPostReport
+
+`contentFlagging.generateCFPostReport`
+
+Generates a ZIP archive containing the flagged post, its edit history, content review details, post metadata, and any associated file attachments, then streams the archive back to the caller as a download. All other content reviewers of the post's team are notified that a report has been generated. The user must be a content reviewer of the team to which the post belongs to, and the post must be flagged. An enterprise advanced license is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.generateCFPostReport({ comment: 'volunteer', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the flagged post to generate the report for |
+| `comment` | `string` | No | Optional comment from the reviewer to be included in the generated report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getCFConfig
+
+`contentFlagging.getCFConfig`
+
+Returns the system configuration for content flagging, including settings related to notifications, flagging configurations, etc.. Only system admins can access this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.getCFConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  EnableContentFlagging?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCFFields
+
+`contentFlagging.getCFFields`
+
+Returns the list of property fields that can be associated with content flagging reports. These fields are used for storing metadata about a post's flag. An enterprise advanced license is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.getCFFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | Record<string, {
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  object_type?: string | null,
+  attrs?: {
+  } | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  protected?: boolean | null,
+  permission_field?: string | null,
+  permission_values?: string | null,
+  permission_options?: string | null,
+  linked_field_id?: string | null | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCFFlagConfig
+
+`contentFlagging.getCFFlagConfig`
+
+Returns the configuration for content flagging, including the list of available reasons for flagging content. This data is used to gather details from the user when they flag content. An enterprise advanced license is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.getCFFlagConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  reasons?: string[] | null,
+  reporter_comment_required?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCFPost
+
+`contentFlagging.getCFPost`
+
+Returns the flagged post with all its data, even if it is soft-deleted. This endpoint is only accessible by content reviewers. A content reviewer can only fetch flagged posts from this API if the post is indeed flagged and they are a content reviewer of the post's team. An enterprise advanced license is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.getCFPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the post to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  edit_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  original_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  hashtag?: string | null,
+  file_ids?: string[] | null,
+  pending_post_id?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCFPostFieldValues
+
+`contentFlagging.getCFPostFieldValues`
+
+Returns the property field values associated with content flagging reports for a specific post. These values provide additional context about the flags on the post. An enterprise advanced license is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.getCFPostFieldValues({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the post to retrieve property field values for |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  group_id?: string | null,
+  field_id?: string | null,
+  value?: any | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCFTeamStatus
+
+`contentFlagging.getCFTeamStatus`
+
+Returns the content flagging status for a specific team, indicating whether content flagging is enabled on the specified team or not. An enterprise advanced license is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.getCFTeamStatus({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The ID of the team to retrieve the content flagging status for |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## keepCFPost
+
+`contentFlagging.keepCFPost`
+
+Marks a flagged post as reviewed and keeps it in the system without any changes. This action is typically performed by content reviewers after they have reviewed the flagged content and determined that it does not violate any guidelines. The user must be a content reviewer of the team to which the post belongs to. An enterprise advanced license is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.keepCFPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the post to be kept |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postCFPostFlag
+
+`contentFlagging.postCFPostFlag`
+
+Flags a post with a reason and a comment. The user must have access to the channel to which the post belongs to. An enterprise advanced license is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.postCFPostFlag({ comment: 'volunteer', post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the post to be flagged |
+| `reason` | `string` | No | The reason for flagging the post. This must be one of the configured reasons available for selection. |
+| `comment` | `string` | No | Comment from the user flagging the post. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postCFPostReviewer
+
+`contentFlagging.postCFPostReviewer`
+
+Assigns a content reviewer to a specific flagged post for review. The user must be a content reviewer of the team to which the post belongs to. An enterprise advanced license is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.postCFPostReviewer({ post_id: 'hawos4dqtby53pd64o4a4cmeoo', content_reviewer_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the post to assign a content reviewer to |
+| `content_reviewer_id` | `string` | Yes | The ID of the user to be assigned as the content reviewer for the post |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeCFPost
+
+`contentFlagging.removeCFPost`
+
+Permanently removes a flagged post and all its associated contents from the system. This action is typically performed by content reviewers after they have reviewed the flagged content. This action is irreversible. The user must be a content reviewer of the team to which the post belongs to. An enterprise advanced license is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.removeCFPost({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the post to be removed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchCFTeamReviewers
+
+`contentFlagging.searchCFTeamReviewers`
+
+Searches for content reviewers of a specific team based on a provided term. Only a content reviewer can access this endpoint. An enterprise advanced license is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.contentFlagging.searchCFTeamReviewers({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', term: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The ID of the team to search for content reviewers for |
+| `term` | `string` | Yes | The search term to filter content reviewers by |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCFConfig
+
+`contentFlagging.updateCFConfig`
+
+Updates the system configuration for content flagging, including settings related to notifications, flagging configurations, etc.. Only system admins can access this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.contentFlagging.updateCFConfig({ EnableContentFlagging: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EnableContentFlagging` | `boolean` | No | Flag to enable or disable content flagging feature |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
