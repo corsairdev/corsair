@@ -83,7 +83,9 @@ export async function requestShortenrest(
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('Shorten.REST response body could not be read.');
+		if (response.ok)
+			throw new Error('Shorten.REST response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
@@ -97,7 +99,9 @@ export async function requestShortenrest(
 		return { status: response.status, value: cleanVendorOutput(data, [key]) };
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' || typeof v === 'number'
+			? scrub(String(v)).slice(0, 4096)
+			: undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];
@@ -108,11 +112,7 @@ export async function requestShortenrest(
 			message: text(item.message) ?? text(item.detail) ?? text(value),
 		};
 	});
-	const code =
-		text(info.errorCode) ??
-		(typeof info.errorCode === 'number' ? String(info.errorCode) : undefined) ??
-		text(error.code) ??
-		text(info.code);
+	const code = text(info.errorCode) ?? text(error.code) ?? text(info.code);
 	const message =
 		text(info.errorMessage) ??
 		text(error.message) ??
