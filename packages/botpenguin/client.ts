@@ -93,7 +93,9 @@ export async function makeBotpenguinRequest(
 		}).catch(() => {
 			throw new Error('BotPenguin could not be reached');
 		});
-		const text = await response.text().catch(() => undefined);
+		const text = await response.text().catch(() => {
+			throw new Error('BotPenguin response body could not be read');
+		});
 		let result: unknown;
 		if (text?.trim()) {
 			try {

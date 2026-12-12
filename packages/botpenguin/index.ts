@@ -136,7 +136,9 @@ export function botpenguin<const T extends BotpenguinPluginOptions>(
 		keyBuilder: async (ctx: BotpenguinKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const fallback =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+				(ctx.tenantId ?? 'default') === 'default' && !ctx.keys
+					? options
+					: undefined;
 			const [key, botToken, leadToken, whatsappKey] = await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 				tryGetStoredKey(() => ctx.keys?.get_bot_token?.()),

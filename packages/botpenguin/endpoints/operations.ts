@@ -118,8 +118,9 @@ export function createBotpenguinOperation<Id extends BotpenguinOperationId>(
 		const result = await makeBotpenguinRequest(ctx.key, id, request);
 		// The template API documents a successful status and headers without a response body.
 		const candidate =
-			result.output ??
-			(id === 'whatsapp.sendTemplate' ? { success: true } : undefined);
+			result.output === undefined && id === 'whatsapp.sendTemplate'
+				? { success: true }
+				: result.output;
 		const parsedOutput = getBotpenguinOutputSchema(id).safeParse(candidate);
 		if (!parsedOutput.success) {
 			throw new Error(

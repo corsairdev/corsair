@@ -259,3 +259,51 @@ it.each(['792101', '!+*?'])(
 		).resolves.toMatchObject({ message: 'Echo [REDACTED]' });
 	},
 );
+
+it('does not send a default option credential through a partially configured stored account', async () => {
+	const build = botpenguin(credentials).keyBuilder as (
+		ctx: unknown,
+		source: 'endpoint',
+	) => Promise<string>;
+	const key = await build(
+		{
+			tenantId: 'default',
+			keys: { get_api_key: async () => 'other-inbox-key' },
+		},
+		'endpoint',
+	);
+	const transport = jest.spyOn(globalThis, 'fetch');
+	expect(JSON.parse(key)).toEqual({ key: 'other-inbox-key' });
+	await expect(
+		endpoint('whatsapp.listTemplates')({ key } as BotpenguinContext, {}),
+	).rejects.toThrow(/whatsappKey/);
+	expect(transport).not.toHaveBeenCalled();
+});
+
+it('distinguishes empty template success from null or unreadable bodies', async () => {
+	const unreadable = response(null);
+	jest
+		.spyOn(unreadable, 'text')
+		.mockRejectedValue(new Error('Synthetic read failure'));
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(null))
+		.mockResolvedValueOnce(new Response('null'))
+		.mockResolvedValueOnce(unreadable);
+	const args = {
+		userName: 'Example contact',
+		wa_id: '12025550123',
+		templateId: '123456',
+		params: [],
+	};
+	await expect(
+		client.botpenguin.api.whatsapp.sendTemplate(args),
+	).resolves.toMatchObject({ success: true });
+	await expect(
+		client.botpenguin.api.whatsapp.sendTemplate(args),
+	).rejects.toThrow(/documented schema/);
+	await expect(
+		client.botpenguin.api.whatsapp.sendTemplate(args),
+	).rejects.toThrow('response body could not be read');
+	expect(transport).toHaveBeenCalledTimes(3);
+});
