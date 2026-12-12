@@ -74,20 +74,18 @@ test('selection without a database never sends the factory token', async () => {
 		multiTenancy: true,
 		multiAccount: true,
 	});
-	const fetcher = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(async () =>
-			Response.json({
-				code: 0,
-				data: {
-					balance: 5,
-					frozen: 0,
-					currency: 'USD',
-					balance_amount: '0.05',
-					frozen_amount: '0.00',
-				},
-			}),
-		);
+	const fetcher = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json({
+			code: 0,
+			data: {
+				balance: 5,
+				frozen: 0,
+				currency: 'USD',
+				balance_amount: '0.05',
+				frozen_amount: '0.00',
+			},
+		}),
+	);
 	const selected = client.withTenant('default', {
 		accounts: { tripo: 'other-account' },
 		connectLinks: false,
