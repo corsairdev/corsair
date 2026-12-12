@@ -76,11 +76,11 @@ const SUPPORT =
 const CONTROL_VALUES = new Set(['type', 'sort', 'include']);
 
 export function canUseDefaults(ctx: { tenantId?: string }) {
-	if ((ctx.tenantId ?? 'default') !== 'default') return false;
-	if ('hasExplicitAccount' in ctx) return ctx.hasExplicitAccount === false;
-	// Older SDKs cannot distinguish an explicit account from an unscoped
-	// database call. Only standalone clients can safely use defaults there.
-	return !('keys' in ctx && ctx.keys) && !('database' in ctx && ctx.database);
+	return (
+		ctx.tenantId === 'default' &&
+		'hasExplicitAccount' in ctx &&
+		ctx.hasExplicitAccount === false
+	);
 }
 
 export async function storedValue(

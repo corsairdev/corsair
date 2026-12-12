@@ -136,23 +136,35 @@ test.each(['123456', '01234567', 123456])(
 	async (documentId) => {
 		const after = jest.fn();
 		const webhookSecret = '123456';
-		const client = createCorsair({
-			plugins: [
-				docuware({
-					webhookOrganizationId: orgs[0],
-					webhookSecret,
-					webhookHooks: { documents: { stored: { after } } },
-				}),
-			],
-		});
-		const payload = { ...document, documentId };
-		const result = await processWebhook(
-			client,
-			sign(payload, webhookSecret),
-			payload,
-		);
-		expect(result.response).toMatchObject({ success: false, statusCode: 400 });
-		expect(JSON.stringify(result.response)).not.toContain(webhookSecret);
-		expect(after).not.toHaveBeenCalled();
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'docuware');
+			const client = createCorsair({
+				database: db,
+				kek: Buffer.alloc(32, 7).toString('base64'),
+				plugins: [
+					docuware({
+						webhookHooks: { documents: { stored: { after } } },
+					}),
+				],
+			});
+			await client.docuware.keys.issue_new_dek();
+			await client.docuware.keys.set_webhook_org_id(orgs[0]);
+			await client.docuware.keys.set_webhook_secret(webhookSecret);
+			const payload = { ...document, documentId };
+			const result = await processWebhook(
+				client,
+				sign(payload, webhookSecret),
+				payload,
+			);
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 400,
+			});
+			expect(JSON.stringify(result.response)).not.toContain(webhookSecret);
+			expect(after).not.toHaveBeenCalled();
+		} finally {
+			cleanup();
+		}
 	},
 );

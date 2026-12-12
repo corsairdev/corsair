@@ -1,5 +1,6 @@
 import type { KeyBuilderContext } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { scrubErrorText } from './client';
 import type { DocuWarePluginOptions, docuwareAuthConfig } from './index';
 import { docuware, docuwareEndpointSchemas } from './index';
@@ -19,21 +20,31 @@ const cases = require('./wire-cases.json') as readonly Fixture[];
 
 const key = 'mock-credential';
 const origin = 'https://contoso.docuware.cloud';
-function api(credential = key) {
-	return createCorsair({ plugins: [docuware({ key: credential, origin })] })
-		.docuware.api;
-}
+const { db, cleanup } = createTestDatabase();
+const { docuware: client } = createCorsair({
+	database: db,
+	kek: Buffer.alloc(32, 7).toString('base64'),
+	plugins: [docuware({ origin })],
+});
+beforeAll(async () => {
+	await createIntegrationAndAccount(db, 'docuware');
+	await client.keys.issue_new_dek();
+});
+beforeEach(async () => {
+	await client.keys.set_access_token(key);
+});
+afterAll(cleanup);
 
 // Entries are generated from independent wire fixtures and looked up by their
 // documented operation IDs. Each public operation validates its own arguments.
 type FixtureOperation = (args: Record<string, unknown>) => Promise<unknown>;
-function invoke(id: string, args: Record<string, unknown>, credential = key) {
-	const client = api(credential) as unknown as Record<
+function invoke(id: string, args: Record<string, unknown>) {
+	const operations = client.api as unknown as Record<
 		string,
 		Record<string, FixtureOperation>
 	>;
 	const [group, action] = id.split('.');
-	const operation = group && action ? client[group]?.[action] : undefined;
+	const operation = group && action ? operations[group]?.[action] : undefined;
 	if (!operation) throw new Error('Missing fixture operation');
 	return operation(args);
 }
@@ -57,12 +68,12 @@ describe('DocuWare HTTP API', () => {
 				.mockResolvedValueOnce(Response.json(bad))
 				.mockResolvedValueOnce(Response.json({ FileCabinet: [bad] }));
 			await expect(
-				api().cabinets.get({
+				client.api.cabinets.get({
 					cabinetId: '0242b887-0261-473d-aa59-96eb5cd5f709',
 				}),
 			).rejects.toThrow('documented schema');
 			await expect(
-				api().cabinets.list({
+				client.api.cabinets.list({
 					organizationId: '81f626d5-c5f7-4f45-8a98-346236297530',
 				}),
 			).rejects.toThrow('documented schema');
@@ -82,7 +93,9 @@ describe('DocuWare HTTP API', () => {
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(Response.json(cabinet));
 		await expect(
-			api().cabinets.get({ cabinetId: '0242b887-0261-473d-aa59-96eb5cd5f709' }),
+			client.api.cabinets.get({
+				cabinetId: '0242b887-0261-473d-aa59-96eb5cd5f709',
+			}),
 		).resolves.toEqual(cabinet);
 	});
 
@@ -184,7 +197,8 @@ describe('DocuWare HTTP API', () => {
 			.mockResolvedValueOnce(
 				Response.json({ message: 'Key !!! rejected' }, { status: 401 }),
 			);
-		await expect(invoke(first.id, first.args, '!!!')).rejects.toThrow(
+		await client.keys.set_access_token('!!!');
+		await expect(invoke(first.id, first.args)).rejects.toThrow(
 			'Key [REDACTED] rejected',
 		);
 		expect(fetcher).toHaveBeenCalledTimes(1);
@@ -261,7 +275,8 @@ test('keeps numeric response fields equal to the access credential', async () =>
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ Organization: [{ Id: 123456 }] }));
-	await expect(api('123456').organizations.list({})).resolves.toEqual({
+	await client.keys.set_access_token('123456');
+	await expect(client.api.organizations.list({})).resolves.toEqual({
 		Organization: [{ Id: 123456 }],
 	});
 	expect(
@@ -277,7 +292,7 @@ test('preserves the documented search POST body and query fields without followi
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ Items: [{ Id: 27 }] }));
 	await expect(
-		api().documents.search({
+		client.api.documents.search({
 			cabinetId: '0242b887-0261-473d-aa59-96eb5cd5f709',
 			dialogId: 'f2e67e1c-f00d-4687-bc61-4dcd207d7544',
 			limit: 2,
