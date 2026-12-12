@@ -1,7 +1,7 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|qr[_-]?code|(?:join|invite|subscribe|subscription)[_-]?url|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
-const email = /(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const email = /(?<![\w.+-])[\w.+-]{1,64}@[\w.-]{1,253}\.[A-Za-z]{2,63}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
 const vendor =
@@ -41,7 +41,7 @@ export function errorRedactor(
 	for (const [name, value] of Object.entries(values)) visit(value, name);
 	const privateValues = [...sent].sort((a, b) => b.length - a.length);
 	return (source: string) => {
-		const result = maskUrlSecrets(source);
+		const result = source;
 		const protectedParts = [...result.matchAll(vendor)].map(
 			(match) => [match.index, match.index + match[0].length] as const,
 		);
@@ -95,7 +95,7 @@ export function errorRedactor(
 			else if (!redacting) output += '[REDACTED]';
 			redacting = privateCharacter;
 		}
-		return output;
+		return maskUrlSecrets(output);
 	};
 }
 

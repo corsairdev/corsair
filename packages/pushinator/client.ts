@@ -85,7 +85,9 @@ export async function requestPushinator(
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('Pushinator response body could not be read.');
+		if (response.ok)
+			throw new Error('Pushinator response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
@@ -100,7 +102,7 @@ export async function requestPushinator(
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
 		typeof v === 'string' || typeof v === 'number'
-			? scrub(String(v).slice(0, 4096))
+			? scrub(String(v)).slice(0, 4096)
 			: undefined;
 	const info = record(data);
 	const error = record(info.error);
