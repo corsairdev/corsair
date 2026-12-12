@@ -1,0 +1,928 @@
+---
+title: "BotPenguin API reference"
+sidebarTitle: "API"
+description: "API reference for the BotPenguin plugin in Corsair: every `botpenguin.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Chats
+
+### list
+
+`chats.list`
+
+Retrieve one page of either leads or non-lead chats for a specific customer and bot.
+
+**Risk:** `read`
+
+```ts
+await corsair.botpenguin.api.chats.list({
+	botId: 'bot-example',
+	customerId: 'customer-example',
+	page: '1',
+	type: 'lead',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `botId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | — |
+| `page` | `string` | Yes | — |
+| `type` | `lead \| non-lead` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  uuid?: string | null,
+  isOnline?: boolean | null,
+  status?: string | null,
+  websiteVisits?: number | null,
+  _agentAssigned?: string | null,
+  lastMessage?: {
+    at?: string | null,
+    by?: string | null,
+    text?: string | null
+  } | null,
+  lastSeenAt?: string | null,
+  profile?: {
+    notes?: {
+      _id?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    userDetails?: {
+      name?: string | null,
+      picture?: string | null,
+      contact?: {
+        email?: string | null,
+        phone?: {
+          number?: string | null,
+          prefix?: string | null
+        } | null
+      } | null,
+      city?: string | null,
+      country?: string | null,
+      gender?: string | null,
+      tags?: string[] | null,
+      attributes?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateLead
+
+`chats.updateLead`
+
+Create or update a lead profile for an existing bot session, using its UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.botpenguin.api.chats.updateLead({
+	uuid: '7e88d192-9b20-4035-9b68-d4ac3d58a34f',
+	botId: '638d99eeee9e558f1247ae03',
+	customerId: '5fed38e56fb193dcc6c933f5',
+	agentId: '631aa793bcfa100487d13d0d',
+	name: 'John Doe',
+	email: 'john@example.com',
+	phone: '9876543210',
+	dialCode: '+91',
+	notes: [{ title: 'Follow up', description: 'Called on Monday, needs callback.' }],
+	status: 'OPEN',
+	picture: 'https://example.com/avatar.jpg',
+	tags: ['lead', 'demo'],
+	attributes: [{ key: 'plan', value: 'pro' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `botId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | — |
+| `agentId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `dialCode` | `string` | No | — |
+| `notes` | `object[]` | No | — |
+| `status` | `OPEN \| INPROGRESS \| REVIEW \| ONHOLD \| DEPENDANCY \| CLOSED` | No | — |
+| `picture` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  title: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+
+
+---
+
+## Contacts
+
+### delete
+
+`contacts.delete`
+
+Mark one or more BotPenguin inbox user IDs as deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.botpenguin.api.contacts.delete({
+	ids: ['640f472d173951357f08edee'],
+	status: 'DELETED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+| `status` | `DELETED` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+
+
+---
+
+### importWhatsApp
+
+`contacts.importWhatsApp`
+
+Create or update one or more WhatsApp contacts with profile details and tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.botpenguin.api.contacts.importWhatsApp({
+	contacts: [{
+		profile: {
+			userDetails: {
+				userProvidedName: 'John Doe',
+				contact: {
+					email: 'john@example.com',
+					phone: { number: '9876543210', prefix: '91' },
+				},
+				tags: ['lead', 'demo'],
+				attributes: [{ key: 'plan', value: 'pro' }],
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  profile: {
+    userDetails: {
+      userProvidedName: string,
+      contact: {
+        email: string,
+        phone: {
+          number: string,
+          prefix: string
+        }
+      },
+      tags: string[],
+      attributes: {
+        key: string,
+        value: string
+      }[]
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+Retrieve a page of contacts and conversation metadata, optionally filtered by bot, agent, dates and tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.botpenguin.api.contacts.list({
+	searchText: '',
+	tags: [],
+	status: [],
+	isOnline: false,
+	_botWebsite: [],
+	_botWhatsapp: [],
+	_botTelegram: [],
+	_botFacebook: [],
+	_agentAssigned: [],
+	segments: [],
+	applicableFilters: ['userInteracted'],
+	lastSeenAt: { startAt: '', endsAt: '' },
+	createdAt: { startAt: '', endsAt: '' },
+	userInteracted: true,
+	lastMessageBy: [],
+	isLiveChatActive: false,
+	hasOrdered: { status: false, lastAt: '' },
+	page: 1,
+	isExport: 'none',
+	isContact: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchText` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `status` | `(OPEN \| INPROGRESS \| REVIEW \| ONHOLD \| DEPENDANCY \| CLOSED)[]` | Yes | — |
+| `isOnline` | `boolean` | Yes | — |
+| `_botWebsite` | `string[]` | Yes | — |
+| `_botWhatsapp` | `string[]` | Yes | — |
+| `_botTelegram` | `string[]` | Yes | — |
+| `_botFacebook` | `string[]` | Yes | — |
+| `_agentAssigned` | `string[]` | Yes | — |
+| `segments` | `string[]` | Yes | — |
+| `applicableFilters` | `string[]` | Yes | — |
+| `lastSeenAt` | `object` | Yes | — |
+| `createdAt` | `object` | Yes | — |
+| `userInteracted` | `boolean` | Yes | — |
+| `lastMessageBy` | `(bot \| user \| agent)[]` | Yes | — |
+| `isLiveChatActive` | `boolean` | Yes | — |
+| `hasOrdered` | `object` | Yes | — |
+| `page` | `number` | Yes | — |
+| `isExport` | `none` | Yes | — |
+| `isContact` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lastSeenAt full type">
+
+```text
+{
+  startAt: string,
+  endsAt: string
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+{
+  startAt: string,
+  endsAt: string
+}
+```
+</Accordion>
+
+<Accordion title="hasOrdered full type">
+
+```text
+{
+  status: boolean,
+  lastAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  _agency?: string | null,
+  _customer?: string | null,
+  uuid?: string | null,
+  platform?: string[] | null,
+  secondaryPlatform?: string[] | null,
+  _aiAgent?: string | null,
+  isSubscriber?: boolean | null,
+  websiteVisits?: number | null,
+  isOnline?: boolean | null,
+  userInteracted?: boolean | null,
+  profile?: {
+    userDetails?: {
+      name?: string | null,
+      contact?: {
+        email?: string | null,
+        phone?: {
+          number?: string | null,
+          prefix?: string | null
+        } | null
+      } | null,
+      city?: string | null,
+      country?: string | null,
+      gender?: string | null,
+      tags?: any[] | null,
+      attributes?: any[] | null
+    } | null,
+    notes?: any[] | null,
+    marketing?: {
+      urlsVisited?: any[] | null
+    } | null
+  } | null,
+  status?: string | null,
+  lastSeenAt?: string | null,
+  lastMessage?: {
+    at?: string | null,
+    text?: string | null,
+    by?: string | null
+  } | null,
+  isContact?: boolean | null,
+  isImported?: boolean | null,
+  isMigrated?: boolean | null,
+  segments?: any[] | null,
+  isLiveChatActive?: boolean | null,
+  isPaid?: boolean | null,
+  hasOrdered?: {
+    status?: boolean | null
+  } | null,
+  unreadMessages?: number | null,
+  integrations?: {
+    zoho?: {
+      isTemplateSent?: boolean | null
+    } | null
+  } | null,
+  chatBotType?: string | null,
+  emailNotificationSent?: boolean | null,
+  unreadMessage?: {
+    userId?: string | null,
+    count?: number | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  __v?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Segments
+
+### list
+
+`segments.list`
+
+Retrieve the groups configured for this account and their saved inbox filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.botpenguin.api.segments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    _id?: string | null,
+    _customer?: string | null,
+    segmentName?: string | null,
+    filters?: {
+      applicableFilters?: string[] | null,
+      _botWebsite?: any[] | null,
+      _botWhatsapp?: any[] | null,
+      _botTelegram?: any[] | null,
+      _botFacebook?: any[] | null,
+      _botAutomation?: any[] | null,
+      _agentAssigned?: any[] | null,
+      isOnline?: boolean | null,
+      status?: any[] | null,
+      lastSeenAt?: {
+        startAt?: string | null,
+        endsAt?: string | null
+      } | null,
+      createdAt?: {
+        startAt?: string | null,
+        endsAt?: string | null
+      } | null,
+      tags?: any[] | null,
+      tagsV2?: any[] | null,
+      userInteracted?: boolean | null,
+      lastMessageBy?: any[] | null,
+      isSubscriber?: boolean | null,
+      segments?: any[] | null,
+      isLiveChatActive?: boolean | null,
+      ctwaNewUsers?: boolean | null,
+      ctwaOldUsers?: boolean | null
+    } | null,
+    status?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    __v?: number | null,
+    totalContacts?: number | null
+  } | {
+    _id?: string | null,
+    _customer?: string | null,
+    segmentName?: string | null,
+    filters?: {
+      applicableFilters?: string[] | null,
+      _botWebsite?: any[] | null,
+      _botWhatsapp?: string[] | null,
+      _botTelegram?: any[] | null,
+      _botFacebook?: any[] | null,
+      _botAutomation?: any[] | null,
+      _agentAssigned?: any[] | null,
+      isOnline?: boolean | null,
+      status?: any[] | null,
+      lastSeenAt?: {
+        startAt?: string | null,
+        endsAt?: string | null
+      } | null,
+      createdAt?: {
+        startAt?: string | null,
+        endsAt?: string | null
+      } | null,
+      tags?: any[] | null,
+      tagsV2?: {
+        filters?: {
+          operator?: string | null,
+          tags?: string[] | null
+        }[] | null
+      }[] | null,
+      userInteracted?: boolean | null,
+      lastMessageBy?: any[] | null,
+      isSubscriber?: boolean | null,
+      segments?: any[] | null,
+      isLiveChatActive?: boolean | null,
+      ctwaNewUsers?: boolean | null,
+      ctwaOldUsers?: boolean | null
+    } | null,
+    status?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    __v?: number | null,
+    totalContacts?: number | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Whatsapp
+
+### listTemplates
+
+`whatsapp.listTemplates`
+
+Retrieve the WhatsApp templates for the bot associated with the supplied WhatsApp API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.botpenguin.api.whatsapp.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    _id?: string | null,
+    _user?: string | null,
+    _bot?: string | null,
+    templateId?: string | null,
+    configuration?: {
+      name?: string | null,
+      category?: string | null,
+      language?: string | null,
+      parameterFormat?: string | null,
+      components?: (
+        {
+          type?: string | null,
+          format?: string | null,
+          text?: string | null
+        } | {
+          type?: string | null,
+          text?: string | null,
+          example?: {
+            body_text?: string[][] | null
+          } | null
+        } | {
+          type?: string | null,
+          text?: string | null
+        }
+      )[] | null
+    } | null,
+    status?: string | null,
+    headerMediaUrl?: string | null,
+    triggerConfig?: any[] | null,
+    carousalHeaderUrls?: any[] | null,
+    templateType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    __v?: number | null
+  } | {
+    _id?: string | null,
+    _user?: string | null,
+    _bot?: string | null,
+    templateId?: string | null,
+    configuration?: {
+      name?: string | null,
+      category?: string | null,
+      language?: string | null,
+      parameterFormat?: string | null,
+      components?: (
+        {
+          type?: string | null,
+          text?: string | null,
+          example?: {
+            body_text?: string[][] | null
+          } | null
+        } | {
+          type?: string | null,
+          cards?: {
+            components?: (
+              {
+                type?: string | null,
+                format?: string | null,
+                example?: {
+                  header_handle?: string[] | null
+                } | null
+              } | {
+                type?: string | null,
+                text?: string | null
+              } | {
+                type?: string | null,
+                buttons?: {
+                  type?: string | null,
+                  text?: string | null,
+                  url?: string | null,
+                  example?: string[] | null
+                }[] | null
+              }
+            )[] | null
+          }[] | null
+        }
+      )[] | null
+    } | null,
+    status?: string | null,
+    headerMediaUrl?: string | null,
+    triggerConfig?: any[] | null,
+    carousalHeaderUrls?: string[] | null,
+    templateType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    __v?: number | null
+  } | {
+    _id?: string | null,
+    _user?: string | null,
+    _bot?: string | null,
+    templateId?: string | null,
+    configuration?: {
+      name?: string | null,
+      category?: string | null,
+      language?: string | null,
+      parameterFormat?: string | null,
+      components?: {
+        type?: string | null,
+        text?: string | null,
+        example?: {
+          body_text?: string[][] | null
+        } | null
+      }[] | null
+    } | null,
+    status?: string | null,
+    headerMediaUrl?: string | null,
+    triggerConfig?: any[] | null,
+    carousalHeaderUrls?: any[] | null,
+    templateType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    __v?: number | null
+  } | {
+    _id?: string | null,
+    _user?: string | null,
+    _bot?: string | null,
+    templateId?: string | null,
+    configuration?: {
+      name?: string | null,
+      category?: string | null,
+      language?: string | null,
+      parameterFormat?: string | null,
+      components?: (
+        {
+          type?: string | null,
+          text?: string | null,
+          add_security_recommendation?: boolean | null,
+          example?: {
+            body_text?: string[][] | null
+          } | null
+        } | {
+          type?: string | null,
+          text?: string | null,
+          code_expiration_minutes?: number | null
+        } | {
+          type?: string | null,
+          buttons?: {
+            type?: string | null,
+            text?: string | null,
+            url?: string | null,
+            example?: string[] | null
+          }[] | null
+        }
+      )[] | null
+    } | null,
+    status?: string | null,
+    headerMediaUrl?: string | null,
+    triggerConfig?: any[] | null,
+    carousalHeaderUrls?: any[] | null,
+    templateType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    __v?: number | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendMessage
+
+`whatsapp.sendMessage`
+
+Send a plain text or image message to a WhatsApp number with a country code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.botpenguin.api.whatsapp.sendMessage({
+	userName: 'Example contact',
+	wa_id: '12025550123',
+	type: 'text',
+	message: { text: 'Hello' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userName` | `string` | Yes | — |
+| `wa_id` | `string` | Yes | — |
+| `type` | `text \| image` | Yes | — |
+| `message` | `object` | Yes | — |
+| `tags` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  text: string
+} | {
+  source: string,
+  label?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  _user?: string | null,
+  _bot?: string | null,
+  _subscriber?: string | null,
+  type?: string | null,
+  trigger?: string | null,
+  text?: string | null,
+  status?: string | null,
+  sentBy?: string | null,
+  isTemplateSentFromInbox?: boolean | null,
+  deliveryStatus?: any[] | null,
+  isPaid?: boolean | null,
+  forwarded?: boolean | null,
+  starredBy?: any[] | null,
+  links?: any[] | null,
+  questionType?: string | null,
+  mappedAttributeKeys?: any[] | null,
+  senderInfo?: {
+    userType?: string | null
+  } | null,
+  isErrorMessage?: boolean | null,
+  singleChoiceOptions?: any[] | null,
+  medias?: any[] | null,
+  translatedMessages?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendTemplate
+
+`whatsapp.sendTemplate`
+
+Send a Meta-approved WhatsApp template, with optional variables for its components.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.botpenguin.api.whatsapp.sendTemplate({
+	userName: 'Example contact',
+	wa_id: '12025550123',
+	templateId: '123456',
+	params: [],
+	tags: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userName` | `string` | Yes | — |
+| `wa_id` | `string` | Yes | — |
+| `templateId` | `string` | Yes | — |
+| `params` | `object[]` | Yes | — |
+| `tags` | `string[]` | No | — |
+| `assignTo` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  type: string,
+  parameters: {
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+
+
+---
