@@ -143,6 +143,7 @@ export function createConductoroneOperation<Id extends ConductoroneOperationId>(
 
 		const request: ConductoroneRequest = {
 			method: operation.method,
+			readOnly: !writesData(id),
 			path: operation.path,
 			pathParameters,
 			query,

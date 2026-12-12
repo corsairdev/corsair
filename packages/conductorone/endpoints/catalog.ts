@@ -258,7 +258,7 @@ export const conductoroneEndpointMeta = {
 	'entitlements.list': {
 		riskLevel: 'read',
 		description:
-			'List app entitlements associated with an app. Query parameters are accepted in snake_case (page_size, page_token, app_user_id) and, as a compatibility shim, their camelCase equivalents (pageSize, pageToken, appUserId).',
+			'List app entitlements associated with an app. Supply page_size, page_token, and app_user_id as query inputs.',
 	},
 	'entitlements.listForAppResource': {
 		riskLevel: 'read',
@@ -276,7 +276,7 @@ export const conductoroneEndpointMeta = {
 	'entitlements.searchAppEntitlementsForAppUser': {
 		riskLevel: 'read',
 		description:
-			'Search for app entitlements associated with a specific app user, with optional resource type trait filtering. Each AppEntitlementView row is large — request a small page_size (≤10) and set expand_mask to only the paths you need; broad expansion inlines whole related objects and bloats the response.',
+			'Search entitlements for the specified app and app user. Use page_size and page_token to page results.',
 	},
 	'entitlements.searchGrants': {
 		riskLevel: 'read',
@@ -329,7 +329,7 @@ export const conductoroneEndpointMeta = {
 	'resources.list': {
 		riskLevel: 'read',
 		description:
-			'List app resources for a given app and optionally filter by resource type.',
+			'List app resources for a given app and resource type. Supply both app_id and app_resource_type_id.',
 	},
 	'resources.search': {
 		riskLevel: 'read',
@@ -344,7 +344,7 @@ export const conductoroneEndpointMeta = {
 	'systemLogs.list': {
 		riskLevel: 'read',
 		description:
-			'ListEvents pulls Events from the ConductorOne system. This endpoint should be used to synchronize the system log events to external systems. Events are ordered by event ID and may be replayed; consumers should deduplicate by event ID. Events that arrive after the visibility horizon and behind a saved cursor can be missed. To synchronize events, send each next_page_token as page_token until next_page_token is empty. When polling_checkpoint is present, save the latest value after processing the response and send it as page_token on the next poll. The checkpoint may be returned even when the list is empty. For ongoing polling, omit until and until_event_uid; a checkpoint from a bounded traversal retains its original bounds. Checkpoint availability depends on the system log reader enabled for the tenant; clients should continue to support responses without a checkpoint.',
+			'ListEvents pulls Events from the ConductorOne system. This endpoint should be used to synchronize the system log events to external systems. Events are ordered by event ID and may be replayed; consumers should deduplicate by event ID. Events that arrive after the visibility horizon and behind a saved cursor can be missed. To synchronize events, send each nextPageToken as pageToken until nextPageToken is empty. When pollingCheckpoint is present, save the latest value after processing the response and send it as pageToken on the next poll. The checkpoint may be returned even when the list is empty. For ongoing polling, omit until and untilEventUid; a checkpoint from a bounded traversal retains its original bounds. Checkpoint availability depends on the system log reader enabled for the tenant; clients should continue to support responses without a checkpoint.',
 	},
 	'tasks.get': {
 		riskLevel: 'read',

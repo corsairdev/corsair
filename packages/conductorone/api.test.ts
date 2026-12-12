@@ -17,5 +17,5 @@ if (!ready)
 		});
 		const result = await corsair.conductorone.api.apps.list({ page_size: 1 });
 		expect(result.list).toBeDefined();
-	});
+	}, 90_000);
 });

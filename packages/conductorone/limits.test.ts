@@ -93,3 +93,18 @@ describe('contact details in errors', () => {
 		expect(JSON.stringify(clean.body)).toContain('x@y');
 	});
 });
+
+it('scrubs credentials from error keys and keeps an 80k non-email message bounded', () => {
+	const start = performance.now();
+	const marker = 'mock-secret-key';
+	const error = withoutRequestData(
+		failed(400, undefined, {
+			message: 'A'.repeat(80_000),
+			causes: { [marker]: 'Invalid application' },
+		}),
+		marker,
+	);
+	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10_000 : 100);
+	expect(error.body.causes).toEqual({ '[REDACTED]#0': 'Invalid application' });
+	expect(error.message).not.toContain(marker);
+});

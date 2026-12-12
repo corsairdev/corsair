@@ -68,6 +68,7 @@ export type ConductoroneRequest = {
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
 	timeoutMs?: number;
+	readOnly?: boolean;
 };
 
 /**
@@ -81,7 +82,7 @@ export const CONDUCTORONE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function retryAfterOf(response: Response): number | undefined {
+export function retryAfterOf(response: Response): number | undefined {
 	const value = response.headers.get('Retry-After');
 	if (!value) return undefined;
 	const seconds = Number(value);
@@ -152,7 +153,11 @@ export async function makeConductoroneRequest(
 					return text;
 				}
 			})
-			.catch(() => undefined);
+			.catch(() => {
+				if (response.ok && options.readOnly)
+					throw new Error('Could not read the ConductorOne response body.');
+				return undefined;
+			});
 		if (response.ok) return { data, status: response.status };
 		throw withoutRequestData(
 			new ApiError(
@@ -237,7 +242,7 @@ export function sanitizeResponse(
 		Object.entries(value)
 			.filter(
 				([name]) =>
-					!/^(?:authorization|credentials|password|secret|client[-_]?secret|access[-_]?token|refresh[-_]?token|api[-_]?key|private[-_]?key|signature|headers|callback[-_]?url|email|emailAddresses|phoneNumber)$/i.test(
+					!/^(?:authorization|credentials|password|secret|client[-_]?secret|access[-_]?token|refresh[-_]?token|api[-_]?key|private[-_]?key|signature|headers|callback[-_]?url)$/i.test(
 						name,
 					),
 			)
@@ -695,12 +700,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const clean = scrubSent(field, sent, depth + 1);
+			const name =
+				clean === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[name] =
+				field === 'loc' ? child : scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

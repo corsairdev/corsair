@@ -1,6 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { withoutRequestData } from './client';
+import { retryAfterOf, withoutRequestData } from './client';
 
 const tokenSchema = z.object({
 	access_token: z.string().regex(/^[!-~]+$/),
@@ -64,6 +64,7 @@ async function exchange(
 					ok: false,
 				},
 				'ConductorOne token exchange failed',
+				{ retryAfter: retryAfterOf(response) },
 			),
 			secret,
 			origin,

@@ -997,7 +997,7 @@ export type ConductoroneC1ApiAppV1AppEntitlementSearchServiceSearchResponse = {
 	facets?: ConductoroneC1ApiSearchV1Facets | null;
 	/** List of app entitlement view objects. */
 	list?: Array<ConductoroneC1ApiAppV1AppEntitlementView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1132,7 +1132,7 @@ export type ConductoroneC1ApiAppV1AppResourceServiceListResponse = {
 	}> | null;
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1AppResourceView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1180,7 +1180,7 @@ export type ConductoroneC1ApiAppV1AppResourceTypeServiceListResponse = {
 	}> | null;
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1AppResourceTypeView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1306,7 +1306,7 @@ export type ConductoroneC1ApiAppV1AppUserServiceSearchResponse = {
 	}> | null;
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1AppUserView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retrieved. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retrieved. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1522,7 +1522,7 @@ export type ConductoroneC1ApiAppV1ListAppEntitlementsResponse = {
 	}> | null;
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1AppEntitlementView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1530,7 +1530,7 @@ export type ConductoroneC1ApiAppV1ListAppEntitlementsResponse = {
 export type ConductoroneC1ApiAppV1ListAppsResponse = {
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1App> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1538,7 +1538,7 @@ export type ConductoroneC1ApiAppV1ListAppsResponse = {
 export type ConductoroneC1ApiAppV1SearchAppResourceTypesResponse = {
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1AppResourceType> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -1546,7 +1546,7 @@ export type ConductoroneC1ApiAppV1SearchAppResourceTypesResponse = {
 export type ConductoroneC1ApiAppV1SearchAppsResponse = {
 	/** The list of results containing up to X results, where X is the page size defined in the request. */
 	list?: Array<ConductoroneC1ApiAppV1App> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -2990,7 +2990,7 @@ export type ConductoroneC1ApiRequestcatalogV1RequestCatalogManagementServiceList
 		}> | null;
 		/** The list of results containing up to X results, where X is the page size defined in the request. */
 		list?: Array<ConductoroneC1ApiAppV1AppEntitlementView> | null;
-		/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+		/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 		nextPageToken?: string | null;
 	};
 
@@ -3004,7 +3004,7 @@ export type ConductoroneC1ApiRequestcatalogV1RequestCatalogManagementServiceList
 		}> | null;
 		/** The list of results containing up to X results, where X is the page size defined in the request. */
 		list?: Array<ConductoroneC1ApiAppV1AppEntitlementView> | null;
-		/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+		/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 		nextPageToken?: string | null;
 	};
 
@@ -3018,7 +3018,7 @@ export type ConductoroneC1ApiRequestcatalogV1RequestCatalogManagementServiceList
 		}> | null;
 		/** The list of request catalogs. */
 		list?: Array<ConductoroneC1ApiRequestcatalogV1RequestCatalogView> | null;
-		/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+		/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 		nextPageToken?: string | null;
 	};
 
@@ -4137,7 +4137,7 @@ export type ConductoroneC1ApiTaskV1TaskSearchResponse = {
 	}> | null;
 	/** List of serialized related objects. */
 	list?: Array<ConductoroneC1ApiTaskV1TaskView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -4321,7 +4321,7 @@ export type ConductoroneC1ApiUserV1SearchUsersResponse = {
 	}> | null;
 	/** The list of results containing up to X results, where X is the page size defined in the request */
 	list?: Array<ConductoroneC1ApiUserV1UserView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 
@@ -4426,7 +4426,7 @@ export type ConductoroneC1ApiUserV1UserServiceListResponse = {
 	}> | null;
 	/** The list of results containing up to X results, where X is the page size defined in the request */
 	list?: Array<ConductoroneC1ApiUserV1UserView> | null;
-	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of… */
+	/** The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of… */
 	nextPageToken?: string | null;
 };
 

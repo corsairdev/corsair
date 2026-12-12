@@ -200,7 +200,8 @@ function schemaFromOpenApi(
 	if (typeof reference === 'string') {
 		// Nested references stay lazy so documentation and Studio can inspect
 		// the outer shape without expanding C1's graph of related records.
-		if (depth >= 3) return z.lazy(() => schemaFromOpenApi(value, mode, cache));
+		if (depth >= (strict ? 6 : 3))
+			return z.lazy(() => schemaFromOpenApi(value, mode, cache));
 		const cacheKey = `${mode}:${depth}:${reference}`;
 		let schema = cache.get(cacheKey);
 		if (!schema) {
