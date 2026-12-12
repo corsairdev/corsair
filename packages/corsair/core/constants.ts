@@ -764,6 +764,7 @@ export const BaseProviders = [
 	'mattermost',
 	'maximizer',
 	'maxio',
+	'meetgeek',
 	'meistertask',
 	'melo',
 	'mem',
@@ -2127,6 +2128,7 @@ export const ProviderDisplayNames = {
 	mattermost: 'Mattermost',
 	maximizer: 'Maximizer',
 	maxio: 'Maxio',
+	meetgeek: 'MeetGeek',
 	meistertask: 'MeisterTask',
 	melo: 'Melo',
 	mem: 'Mem',
@@ -3497,6 +3499,7 @@ export type AllProviders =
 	| 'mattermost'
 	| 'maximizer'
 	| 'maxio'
+	| 'meetgeek'
 	| 'meistertask'
 	| 'melo'
 	| 'mem'
