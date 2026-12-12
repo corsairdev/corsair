@@ -273,3 +273,14 @@ it('redacts oversized request echoes and preserves HTTP error status on malforme
 	expect(scrubText('Bad AAAAAA screenshot', echoes)).toBe('[REDACTED]');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('redacts both URI and form spellings of a personal search value', () => {
+	const echoes: Echo[] = [];
+	collectEcho("o'connor@example.test", {}, 'q', echoes);
+	expect(
+		scrubText(
+			"Invalid o'connor%40example.test and o%27connor%40example.test",
+			echoes,
+		),
+	).toBe('Invalid [REDACTED] and [REDACTED]');
+});

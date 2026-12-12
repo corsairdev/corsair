@@ -86,10 +86,12 @@ export function createGetxapiOperation<Id extends GetxapiOperationId>(
 		}
 		const url = new URL(path, base);
 		url.search = query.toString();
-		const headers = new Headers({
-			Accept: 'application/json',
-			Authorization: `Bearer ${token}`,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid GetXAPI API key format');
+		}
 		let payload: string | undefined;
 		if (operation.request === 'json') {
 			headers.set('Content-Type', 'application/json');

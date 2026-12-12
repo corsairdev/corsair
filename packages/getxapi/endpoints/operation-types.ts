@@ -680,7 +680,7 @@ export type GetxapiOperationInputs = {
 	'account.get': Record<string, never>;
 	'account.listPayments': Record<string, never>;
 	'articles.get': {
-		/** Wrapper tweet ID of the article (public read). Provide either `id` OR `article_id` — not both. */
+		/** ID of the public post that wraps the article. */
 		id: string;
 	};
 	'communities.get': {
@@ -727,7 +727,7 @@ export type GetxapiOperationInputs = {
 	'monitors.create': {
 		/** X handle without @, e.g. elonmusk */
 		userName: string;
-		/** An existing webhook UUID. Provide this or webhook_url, not both. */
+		/** UUID of an existing GetXAPI webhook destination. */
 		webhook_id: string;
 		/** standard is ~10s detection, fast is ~1s */
 		tier?: 'standard' | 'fast';
