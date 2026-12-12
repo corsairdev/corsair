@@ -113,6 +113,42 @@ describe('withTenant account scope', () => {
 		return id;
 	}
 
+	it.each([true, false])(
+		'reports explicit selection only to the selected plugin (multiAccount %s)',
+		async (multiAccount) => {
+			const seen: [string, boolean | undefined][] = [];
+			const probe = (id: string): CorsairPlugin => ({
+				...demo,
+				id,
+				keyBuilder: (ctx) => {
+					seen.push([id, ctx.hasExplicitAccount]);
+					return '';
+				},
+				endpoints: { token: async () => 'ok' },
+			});
+			const client = dynamic<'demo' | 'other'>(
+				createCorsair({
+					plugins: [probe('demo'), probe('other')],
+					database: env.db,
+					kek: KEK,
+					multiTenancy: true,
+					multiAccount,
+				}),
+			);
+			const scoped = client.withTenant('default', {
+				accounts: { demo: 'acct-b' },
+			});
+			await scoped.demo.api.token();
+			await scoped.other.api.token();
+			await client.withTenant('default').demo.api.token();
+			expect(seen).toEqual([
+				['demo', true],
+				['other', false],
+				['demo', false],
+			]);
+		},
+	);
+
 	// With multi-account off a reconnect hands the row to whoever signed in.
 	it('a client bound to an account stops when its row passes to another identity', async () => {
 		await addAccount('a', 'a@x.com', 'tok-a');

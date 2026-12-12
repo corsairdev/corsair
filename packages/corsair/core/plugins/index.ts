@@ -440,6 +440,12 @@ export type KeyBuilderContext<
 				keys: AccountKeyManagerFor<A, AuthConfig>;
 				/** Tenant ID for this request (always set; defaults to 'default' in single-tenant) */
 				tenantId: string;
+				/**
+				 * True when withTenant explicitly named this plugin's account.
+				 * If that account lacks credentials, do not substitute a configured
+				 * default login. Other key builder entry points may omit this flag.
+				 */
+				hasExplicitAccount?: boolean;
 				/** Hub config when createCorsair({ hub: ... }) is configured */
 				hub?: HubConfig;
 				/**
