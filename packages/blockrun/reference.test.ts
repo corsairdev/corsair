@@ -239,3 +239,26 @@ it('keeps 429 and server retry waits within the same budget', async () => {
 		jest.useRealTimers();
 	}
 });
+
+it('honors a server retry delay and refuses waits above the remaining budget', async () => {
+	jest.useFakeTimers();
+	try {
+		const unavailable = (seconds: string) =>
+			new Response(null, { status: 503, headers: { 'Retry-After': seconds } });
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(unavailable('12'))
+			.mockResolvedValueOnce(unavailable('49'));
+		const ended = expect(api().billing.getCredits({})).rejects.toMatchObject({
+			status: 503,
+			retryAfter: 49_000,
+		});
+		await jest.advanceTimersByTimeAsync(11_999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await ended;
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});

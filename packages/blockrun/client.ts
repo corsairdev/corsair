@@ -169,6 +169,7 @@ export async function makeBlockRunRequest(
 		options.responseType === 'binary',
 	);
 	const requestOptions: ApiRequestOptions = {
+		includeServerRetryAfter: true,
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
