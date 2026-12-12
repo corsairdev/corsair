@@ -37,7 +37,8 @@ export function errorRedactor(
 				)
 			)
 				return;
-			if (value.length >= 3) add(value);
+			if (value.length >= 3 || /^(?:FirstName|LastName)$/i.test(name))
+				add(value);
 		} else if (
 			typeof value === 'number' &&
 			/^(?:id|.*_id|phone|target|number)$/.test(name)

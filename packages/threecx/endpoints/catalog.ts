@@ -71,6 +71,7 @@ const operations = {
 		'/xapi/v1/Groups',
 		{
 			body: z.strictObject({
+				Id: z.literal(0).optional(),
 				AllowCallService: z.boolean().nullable().optional(),
 				AnswerAfter: z
 					.int()
@@ -1054,6 +1055,7 @@ const operations = {
 		{
 			Id: z.int().positive(),
 			body: z.strictObject({
+				Id: z.int().positive().optional(),
 				AllowCallService: z.boolean().nullable().optional(),
 				AnswerAfter: z
 					.int()
@@ -1698,7 +1700,7 @@ const operations = {
 			}),
 		},
 		z.never(),
-		{ body: true },
+		{ body: true, matchBodyId: true },
 	),
 	'groups.delete': define(
 		'DELETE',
@@ -3492,6 +3494,25 @@ const operations = {
 		{
 			Id: z.int().positive(),
 			body: z.strictObject({
+				Id: z.int().positive().optional(),
+				Groups: z
+					.array(
+						z.strictObject({
+							GroupId: z.int().positive(),
+							Rights: z.strictObject({
+								RoleName: z.enum([
+									'system_owners',
+									'system_admins',
+									'group_owners',
+									'managers',
+									'group_admins',
+									'receptionists',
+									'users',
+								]),
+							}),
+						}),
+					)
+					.optional(),
 				AccessPassword: z.string().nullable().optional(),
 				AgentSettings: z
 					.strictObject({
@@ -4802,7 +4823,7 @@ const operations = {
 			}),
 		},
 		z.never(),
-		{ body: true },
+		{ body: true, matchBodyId: true },
 	),
 	'users.delete': define(
 		'DELETE',

@@ -98,17 +98,10 @@ export function threecx<const T extends ThreecxOptions>(
 		keyBuilder: async (ctx: KeyContext, source) => {
 			const defaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
-			const key =
-				(await readStored(() => ctx.keys?.get_api_key())) ||
-				(defaultTenant ? options.key : undefined);
-			const clientId =
-				(await readStored(() => ctx.keys?.get_client_id())) ||
-				(defaultTenant ? options.clientId : undefined);
 			const baseUrl =
 				(await readStored(() => ctx.keys?.get_base_url())) ||
 				(defaultTenant ? options.baseUrl : undefined);
-			if (!key || !clientId || !baseUrl)
-				throw new AuthMissingError('threecx', 'api_key');
+			if (!baseUrl) throw new AuthMissingError('threecx', 'api_key');
 			if (!z.url({ protocol: /^https$/ }).safeParse(baseUrl).success)
 				throw new Error('Configure the 3CX PBX HTTPS origin.');
 			const url = new URL(baseUrl);
@@ -122,6 +115,16 @@ export function threecx<const T extends ThreecxOptions>(
 				throw new Error(
 					'Configure the 3CX PBX origin without credentials, path, query, or fragment.',
 				);
+			const optionOrigin = options.baseUrl ? URL.parse(options.baseUrl) : null;
+			const allowFallback =
+				defaultTenant && optionOrigin?.origin === url.origin;
+			const key =
+				(await readStored(() => ctx.keys?.get_api_key())) ||
+				(allowFallback ? options.key : undefined);
+			const clientId =
+				(await readStored(() => ctx.keys?.get_client_id())) ||
+				(allowFallback ? options.clientId : undefined);
+			if (!key || !clientId) throw new AuthMissingError('threecx', 'api_key');
 			return JSON.stringify({ key, clientId, origin: url.origin });
 		},
 	};

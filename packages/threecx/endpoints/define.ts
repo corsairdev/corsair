@@ -6,6 +6,7 @@ import type { ThreecxContext } from '../index';
 type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Options = {
 	body?: true;
+	matchBodyId?: true;
 	filter?: 'Name' | 'EmailAddress' | 'Link';
 	expandMembers?: true;
 	created?: true;
@@ -42,16 +43,29 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args ?? {});
 		if (!parsed.success) {
-			const details = parsed.error.issues
-				.slice(0, 3)
-				.map((issue) =>
-					issue.code === 'unrecognized_keys'
-						? `Unknown fields at ${issue.path.join('.') || 'input'}.`
-						: `${issue.path.join('.') || 'input'}: ${issue.message}`,
-				);
+			const details = parsed.error.issues.slice(0, 3).map((issue) => {
+				if (issue.path.includes('attacheddata'))
+					return 'body.attacheddata: keys must begin with public_ and values must be strings.';
+				const path = issue.path.join('.') || 'input';
+				return issue.code === 'unrecognized_keys'
+					? `Unknown fields at ${path}.`
+					: `${path}: ${issue.message}`;
+			});
 			throw new Error(`Invalid 3CX input. ${details.join(' ')}`);
 		}
 		const sent = parsed.data as Record<string, unknown>;
+		const body = options.body ? sent.body : undefined;
+		if (
+			options.matchBodyId &&
+			body &&
+			typeof body === 'object' &&
+			'Id' in body &&
+			body.Id !== undefined &&
+			body.Id !== sent.Id
+		)
+			throw new Error(
+				'Invalid 3CX input. The body Id must match the route Id.',
+			);
 		const path = route.replace(/\{(\w+)\}/g, (_, name: string) =>
 			pathPart(sent[name]),
 		);
@@ -68,7 +82,6 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		if (options.expandMembers && sent.includeMembers)
 			query.set('$expand', 'Members');
 		if (options.version) query.set('$select', 'Id');
-		const body = options.body ? sent.body : undefined;
 		const requested = z.object({ timeout: z.int().optional() }).safeParse(body);
 		const seconds = requested.success ? (requested.data.timeout ?? 180) : 180;
 		const timeout = options.callTimeout
@@ -109,9 +122,10 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			status: result.status,
 			body: raw.success ? raw.data : undefined,
 			location: result.location,
-			warning: result.unreadable
-				? '3CX accepted the operation but the response could not be read. Check the result before retrying.'
-				: undefined,
+			warning:
+				result.unreadable || (result.status !== 204 && output.type !== 'never')
+					? '3CX accepted the operation but the result could not be verified. Check the result before retrying.'
+					: undefined,
 		};
 	};
 	return {

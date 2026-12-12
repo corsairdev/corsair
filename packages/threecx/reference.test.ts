@@ -178,6 +178,9 @@ it('retains the published OData error and does not scrub empty caller data', asy
 			'Number: value is required',
 		),
 	).toBe('Number: value is required');
+	expect(
+		errorRedactor([], { guest: { FirstName: 'Al' } })('Guest Al is invalid'),
+	).toBe('Guest [REDACTED] is invalid');
 });
 
 it.each(['87654', '!!!'])(
@@ -256,6 +259,8 @@ it('prefers stored credentials and origin while keeping the default option fallb
 			'client_secret=stored-api-key',
 		);
 		await keys.set_base_url('https://west.example.com');
+		await expect(app.threecx.api.system.getVersion({})).rejects.toThrow();
+		expect(fetch).toHaveBeenCalledTimes(4);
 		await keys.set_client_id('stored-principal');
 		twoFetches();
 		await app.threecx.api.system.getVersion({});
@@ -270,5 +275,97 @@ it('prefers stored credentials and origin while keeping the default option fallb
 		);
 	} finally {
 		cleanup();
+	}
+});
+
+it('accepts the body IDs and role assignment in the PBX examples', async () => {
+	const client = api();
+	const body = {
+		Id: 120,
+		Groups: [{ GroupId: 95, Rights: { RoleName: 'managers' as const } }],
+	};
+	mockFetch()
+		.mockResolvedValueOnce(tokenResponse())
+		.mockResolvedValueOnce(Response.json({ Id: 95 }, { status: 201 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await client.groups.create({ body: { Id: 0, Name: 'Support' } });
+	await client.groups.update({ Id: 95, body: { Id: 95, Name: 'Help Desk' } });
+	await client.users.update({ Id: 120, body });
+	expect(JSON.parse(String(mockFetch().mock.calls[1]?.[1]?.body))).toEqual({
+		Id: 0,
+		Name: 'Support',
+	});
+	expect(JSON.parse(String(mockFetch().mock.calls[2]?.[1]?.body))).toEqual({
+		Id: 95,
+		Name: 'Help Desk',
+	});
+	expect(JSON.parse(String(mockFetch().mock.calls[3]?.[1]?.body))).toEqual(
+		body,
+	);
+	await expect(client.users.update({ Id: 121, body })).rejects.toThrow(
+		'body Id must match',
+	);
+	expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it('keeps user-supplied record keys out of validation errors', async () => {
+	const result = api().participants.attachData({
+		dnnumber: '211',
+		id: 5,
+		body: { attacheddata: { 'private@example.test': 'source' } },
+	});
+	await expect(result).rejects.toThrow('body.attacheddata');
+	await expect(result).rejects.not.toThrow('private@example.test');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('warns when a write response is malformed', async () => {
+	mockFetch()
+		.mockResolvedValueOnce(tokenResponse())
+		.mockResolvedValueOnce(Response.json({ value: 'unexpected' }));
+	await expect(
+		api().users.deleteMany({ body: { Ids: [37] } }),
+	).resolves.toMatchObject({
+		status: 200,
+		warning: expect.stringContaining('result could not be verified'),
+	});
+});
+
+it('reports an uncertain write when its response is lost', async () => {
+	mockFetch()
+		.mockResolvedValueOnce(tokenResponse())
+		.mockRejectedValueOnce(new Error('Connection closed'));
+	await expect(api().users.deleteMany({ body: { Ids: [37] } })).rejects.toThrow(
+		'The operation may have run. Check the PBX before retrying.',
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('refreshes a token before retrying a throttled write when it has expired', async () => {
+	const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+	try {
+		mockFetch()
+			.mockResolvedValueOnce(tokenResponse('unit-old-bearer'))
+			.mockImplementationOnce(async () => {
+				now.mockReturnValue(4_602_000);
+				return new Response(null, {
+					status: 429,
+					headers: { 'Retry-After': '0' },
+				});
+			})
+			.mockResolvedValueOnce(tokenResponse('unit-new-bearer'))
+			.mockResolvedValueOnce(Response.json({ value: [] }));
+		await expect(
+			api().users.deleteMany({ body: { Ids: [37] } }),
+		).resolves.toEqual({ value: [] });
+		expect(
+			new Headers(mockFetch().mock.calls[1]?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer unit-old-bearer');
+		expect(
+			new Headers(mockFetch().mock.calls[3]?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer unit-new-bearer');
+	} finally {
+		now.mockRestore();
 	}
 });

@@ -182,7 +182,11 @@ export async function requestThreecx(ctx: ThreecxContext, request: Request) {
 			redirect: 'manual',
 			body: body === undefined ? undefined : JSON.stringify(body),
 		}).catch(() => {
-			throw new Error('Could not reach the 3CX PBX API.');
+			throw new Error(
+				method === 'GET'
+					? 'Could not reach the 3CX PBX API.'
+					: '3CX did not return a response. The operation may have run. Check the PBX before retrying.',
+			);
 		});
 		if (response.status === 401) {
 			const cached = cache.get(tenant);
@@ -209,6 +213,7 @@ export async function requestThreecx(ctx: ThreecxContext, request: Request) {
 		await response.body?.cancel().catch(() => undefined);
 		await delay(wait);
 		waited += wait;
+		token = await getToken(cache, tenant, ctx.key, auth);
 	}
 	let unreadable = false;
 	const data = await parse(response).catch(() => {
