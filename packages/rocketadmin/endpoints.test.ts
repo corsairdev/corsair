@@ -390,3 +390,15 @@ it('bounds oversized error text and preserves unrelated numeric IDs', () => {
 		]),
 	).toBe('Rejected [REDACTED] and [REDACTED]');
 });
+
+it('rejects oversized inline CSV input before contacting Rocketadmin', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const base64 = 'QUFB'.repeat(9_000_000);
+	await expect(
+		setup().rows.importCsv({
+			...table,
+			file: { base64, filename: 'inventory.csv' },
+		}),
+	).rejects.toThrow(/limit|large|exceed/i);
+	expect(fetcher).not.toHaveBeenCalled();
+});

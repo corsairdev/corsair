@@ -285,14 +285,16 @@ const operations = {
 	'rows.importCsv': operation(
 		'rows.importCsv',
 		'destructive',
-		'Import CSV records into a table. Imported records can trigger table actions and may contain customer data.',
+		'Import up to 25 MiB of CSV records into a table. Imported records can trigger table actions.',
 		z.strictObject({
 			...schema.createRow.omit({ values: true }).shape,
 			file: FileInputSchema,
 		}),
 		schema.success,
 		async ({ connectionId, tableName, file }) => {
-			const resolved = await resolveFileInput(file);
+			const resolved = await resolveFileInput(file, {
+				maxBytes: 25 * 1024 * 1024,
+			});
 			const content = new FormData();
 			content.set(
 				'file',
