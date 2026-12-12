@@ -26,6 +26,7 @@ const ack = z.object({
 	body: z.json().optional(),
 	warning: z.string().optional(),
 });
+const mediaMaxBytes = 25 * 1024 * 1024;
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: 'GET',
@@ -151,7 +152,9 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 				!z.url({ protocol: /^https$/ }).safeParse(url).success
 			)
 				throw new Error('Jiminny has not made this media file available.');
-			const file = await downloadPublicFile(url).catch((error: unknown) => {
+			const file = await downloadPublicFile(url, {
+				maxBytes: mediaMaxBytes,
+			}).catch((error: unknown) => {
 				const scrub = errorRedactor([ctx.key, url], {});
 				throw new Error(
 					error instanceof Error
@@ -159,7 +162,10 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						: 'Could not download the Jiminny media.',
 				);
 			});
-			result = toFileOutput(file.bytes, file.contentType);
+			result = toFileOutput(file.bytes, file.contentType, {
+				filename: file.filename,
+				maxBytes: mediaMaxBytes,
+			});
 		} else {
 			result = cleanVendorOutput(answer.value);
 		}

@@ -21,13 +21,15 @@ const last = () => jest.mocked(fetch).mock.lastCall!;
 const auth = () => new Headers(last()[1]?.headers).get('Authorization');
 
 it.each(fixtures)('uses the documented route for $name', async (row) => {
-	const [group, op] = row.name.split('.');
-	const bound = make() as unknown as Record<
-		string,
-		Record<string, (input: unknown) => Promise<unknown>>
-	>;
-	const call = bound[group!]?.[op!];
-	expect(call).toBeDefined();
+	const [groupName, op] = row.name.split('.');
+	// Published fixtures name heterogeneous endpoints. Check the function at
+	// runtime before letting the endpoint validate its own input JSON.
+	const group: unknown = Reflect.get(make(), groupName ?? '');
+	if (!group || typeof group !== 'object')
+		throw new Error(`Unknown Jiminny fixture group: ${groupName}`);
+	const call: unknown = Reflect.get(group, op ?? '');
+	if (typeof call !== 'function')
+		throw new Error(`Unknown Jiminny fixture operation: ${row.name}`);
 	if (
 		row.name === 'reports.download' ||
 		row.name === 'activities.downloadTrack'
@@ -41,23 +43,27 @@ it.each(fixtures)('uses the documented route for $name', async (row) => {
 						: { tracks: [{ id, file: { downloadUrl: fileUrl } }] },
 				),
 			);
+		const mediaSize = 1024 * 1024;
 		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
 			url: fileUrl,
-			bytes: new Uint8Array([1, 2]),
+			bytes: new Uint8Array(mediaSize),
 			contentType: 'audio/mp4',
 		});
-		expect(await call!(row.args)).toMatchObject({
-			byteLength: 2,
+		expect(await call(row.args)).toMatchObject({
+			byteLength: mediaSize,
 			contentType: 'audio/mp4',
+			contentBase64: expect.any(String),
 		});
-		expect(downloadPublicFile).toHaveBeenCalledWith(fileUrl);
+		expect(downloadPublicFile).toHaveBeenCalledWith(fileUrl, {
+			maxBytes: 25 * 1024 * 1024,
+		});
 	} else {
 		jest
 			.mocked(fetch)
 			.mockResolvedValueOnce(
 				row.response === null ? new Response('') : Response.json(row.response),
 			);
-		expect(await call!(row.args)).toEqual(
+		expect(await call(row.args)).toEqual(
 			row.response === null
 				? { ok: true, status: 200 }
 				: cleanVendorOutput(row.response),
