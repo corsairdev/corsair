@@ -1,0 +1,320 @@
+---
+title: "Domo API: Streams"
+sidebarTitle: "Streams"
+description: "Domo API reference for Streams: 6 `domo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Domo API reference](/plugins/domo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`streams.create`
+
+When creating a Stream, specify the DataSet properties (name and description) and as a convenience, the create Stream API will create a DataSet for you. Streams support both append and replace import methods, as well as Upsert. In order to create an Upsert dataset you must specify the Upsert key column(s) in keyColumnNames and set updateMethod to APPEND. Limitation The StreamAPI currently only allows you to import data to a DataSet created via the Stream API. For example, it is currently not supported to import data to a DataSet created by a Domo Connector.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.streams.create({
+	dataSet: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSet` | `object` | Yes | The Dataset object to be created with the Stream |
+| `updateMethod` | `string` | No | The data import behavior: "APPEND" or "REPLACE" |
+| `keyColumnNames` | `string[]` | No | `keyColumnNames` defines the upsert key for upsert Datasets. |
+
+<AccordionGroup>
+<Accordion title="dataSet full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  schema?: {
+    columns?: {
+      type?: string,
+      name?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `dataSet` | `object \| null` | No | — |
+| `updateMethod` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataSet full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  rows?: number | null,
+  columns?: number | null,
+  owner?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pdpEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`streams.delete`
+
+Deletes a Stream from your Domo instance. This does not a delete the associated DataSet. Warning This is destructive and cannot be reversed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.streams.delete({ streamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `streamId` | `number` | Yes | The ID of the Stream |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Domo accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`streams.get`
+
+Retrieves the details of an existing stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.streams.get({ streamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `streamId` | `number` | Yes | The ID of the Stream |
+| `fields` | `string` | No | Return desired fields: &#123;all&#125; or &#123;id, dataset, updateMethod, createdAt, or modifiedAt&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `dataSet` | `object \| null` | No | — |
+| `updateMethod` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataSet full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  rows?: number | null,
+  columns?: number | null,
+  owner?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pdpEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`streams.list`
+
+Get a list of all Streams for which the user has view permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.streams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The amount of Stream to return in the list. The default is 50 and the maximum is 500. |
+| `offset` | `number` | No | The offset of the Stream ID to begin list of users within the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  dataSet?: {
+    id?: string | null,
+    pdpEnabled?: boolean | null
+  } | null,
+  updateMethod?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`streams.search`
+
+Returns all Stream objects that meet argument criteria from original request.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.streams.search({ q: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The search qualifiers to search by available qualifiers: dataSource.id or dataSource.owner.id |
+| `fields` | `string` | No | Return desired fields: &#123;all&#125; or &#123;id, dataset, updateMethod, createdAt, or modifiedAt&#125; |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  dataSet?: {
+    id?: string | null,
+    pdpEnabled?: boolean | null
+  } | null,
+  updateMethod?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`streams.update`
+
+Updates the specified Stream’s metadata by providing values to parameters passed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.streams.update({ streamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `streamId` | `number` | Yes | The ID of the Stream |
+| `updateMethod` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `dataSet` | `object \| null` | No | — |
+| `updateMethod` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataSet full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  rows?: number | null,
+  columns?: number | null,
+  owner?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pdpEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,283 @@
+---
+title: "Domo API: Pages"
+sidebarTitle: "Pages"
+description: "Domo API reference for Pages: 5 `domo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Domo API reference](/plugins/domo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pages.create`
+
+Creates a new page in your Domo instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.pages.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the page |
+| `parentId` | `number` | No | If provided, the page will be created as a subpage to the page provided |
+| `locked` | `boolean` | No | will restrict other users the ability to make edits to page or its content - the default value is false |
+| `cardIds` | `number[]` | No | The IDs of all cards to be added to the page |
+| `visibility` | `object` | No | Determines the access given to both individual users or groups within Domo |
+
+<AccordionGroup>
+<Accordion title="visibility full type">
+
+```text
+{
+  userIds?: number[],
+  groupIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `parentId` | `number \| null` | No | — |
+| `owners` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `locked` | `boolean \| null` | No | — |
+| `cardIds` | `number[] \| null` | No | — |
+| `visibility` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owners full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  userIds?: number[] | null,
+  groupIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Permanently deletes a page from your Domo instance. Warning This is destructive and cannot be reversed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.pages.delete({ pageId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | The ID of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Domo accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`pages.get`
+
+Retrieves the details of an existing page.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.pages.get({ pageId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | The ID of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the page |
+| `parentId` | `number \| null` | No | The ID of the page that is higher in organizational hierarchy |
+| `name` | `string \| null` | No | The name of the page |
+| `locked` | `boolean \| null` | No | Determines whether users (besides the page owner) can make updates to page or its content - the default value is false |
+| `collectionIds` | `number[] \| null` | No | The IDs of collections within a page |
+| `cardIds` | `number[] \| null` | No | The ID of all cards contained within the page |
+| `visibility` | `object \| null` | No | Determines the access given to both individual users or groups within Domo |
+| `owners` | `object[] \| null` | No | List of IDs of page owners |
+
+<AccordionGroup>
+<Accordion title="visibility full type">
+
+```text
+{
+  userIds?: number[] | null,
+  groupIds?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+Get a list of all pages in your Domo instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.pages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The amount of pages to return in the list. The default is 50 and the maximum is 500. |
+| `offset` | `number` | No | The offset of the page ID to begin list of pages within the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  children?: {
+    id?: number | null,
+    name?: string | null,
+    children?: {
+      id?: number | null,
+      name?: string | null,
+      children?: {
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`pages.update`
+
+Updates the specified page by providing values to parameters passed. Any parameter left out of the request will cause the specific page’s attribute to remain unchanged. Also, collections cannot be added or removed via this endpoint, only reordered. Giving access to a user or group will also cause that user or group to have access to the parent page (if the page is a subpage). Moving a page by updating the parentId will also cause everyone with access to the page to have access to the new parent page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.pages.update({ pageId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | The ID of the page |
+| `name` | `string` | No | Will update the name of the page |
+| `owners` | `object[]` | No | Will update the owners of the page |
+| `parentId` | `number` | No | If provided, will either make the page a subpage or simply move the subpage to become a child of a different parent page |
+| `locked` | `boolean` | No | Will restrict access to edit page |
+| `collectionIds` | `number[]` | No | Collections cannot be added or removed but the order can be updated based on the order of IDs provided in the argument |
+| `cardIds` | `number[]` | No | IDs provided will add or remove cards that are not a part of a page collection |
+| `visibility` | `object` | No | Shares pages with users or groups |
+
+<AccordionGroup>
+<Accordion title="owners full type">
+
+```text
+{
+  id?: number,
+  type?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  userIds?: number[],
+  groupIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Domo accepted the call; it answered with no body. |
+
+
+
+---
+

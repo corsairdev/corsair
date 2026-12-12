@@ -1,0 +1,299 @@
+---
+title: "Domo API: Dataset Policies"
+sidebarTitle: "Dataset Policies"
+description: "Domo API reference for Dataset Policies: 5 `domo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Domo API reference](/plugins/domo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`datasetPolicies.create`
+
+Create a PDP policy for user and or group access to data within a DataSet. Users and groups must exist before creating PDP policy. The number of characters for the list of values for a single PDP policy, including a delimiter character for each value, must be less than 255 characters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.datasetPolicies.create({
+	datasetId: 'example',
+	name: 'example',
+	filters: [{
+		column: 'example',
+		values: ['example'],
+		operator: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the Policy |
+| `filters` | `object[]` | Yes | — |
+| `users` | `number[]` | No | List of user IDs the policy applies to |
+| `groups` | `number[]` | No | List of group IDs the policy applies to |
+| `type` | `string` | No | Type of policy (user or system) |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column: string,
+  values: string[],
+  operator: string,
+  not?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `users` | `number[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string | null,
+  values?: string[] | null,
+  operator?: string | null,
+  not?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datasetPolicies.delete`
+
+Permanently deletes a PDP policy on a DataSet in your Domo instance. Warning This is destructive and cannot be reversed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.datasetPolicies.delete({ datasetId: 'example', pdpId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | — |
+| `pdpId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Domo accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`datasetPolicies.get`
+
+Retrieve a policy from a DataSet within Domo. A DataSet is required for a PDP policy to exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.datasetPolicies.get({ datasetId: 'example', pdpId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | — |
+| `pdpId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `users` | `number[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string | null,
+  values?: string[] | null,
+  operator?: string | null,
+  not?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasetPolicies.list`
+
+List the Personalized Data Permission (PDP) policies for a specified DataSet.
+
+**Risk:** `read`
+
+```ts
+await corsair.domo.api.datasetPolicies.list({ datasetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  filters?: {
+    column?: string | null,
+    values?: string[] | null,
+    operator?: string | null,
+    not?: boolean | null
+  }[] | null,
+  users?: number[] | null,
+  groups?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`datasetPolicies.update`
+
+Update the specific PDP policy for a DataSet by providing values to parameters passed. The number of characters for the list of values for a single PDP policy, including a delimiter character for each value, must be less than 255 characters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.datasetPolicies.update({ datasetId: 'example', pdpId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | — |
+| `pdpId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+| `type` | `string` | No | Type of policy (user or system) |
+| `users` | `number[]` | No | List of user IDs the policy applies to |
+| `groups` | `number[]` | No | List of group IDs the policy applies to |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string,
+  values?: string[],
+  operator?: string,
+  not?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `users` | `number[] \| null` | No | — |
+| `groups` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string | null,
+  values?: string[] | null,
+  operator?: string | null,
+  not?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
