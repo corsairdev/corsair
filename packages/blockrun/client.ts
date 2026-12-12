@@ -86,7 +86,9 @@ export function baseUrlOf(ctx: BlockRunCallContext): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined;
 	if (!configured) return BLOCKRUN_API_BASE;
-	const url = new URL(configured);
+	const url = URL.parse(configured);
+	if (!url)
+		throw new Error('BlockRun baseUrl must be a valid HTTP or HTTPS URL');
 	if (
 		url.username ||
 		url.password ||
@@ -151,6 +153,11 @@ export async function makeBlockRunRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('blockrun', 'api_key');
 	}
+	if (!/^[\x21-\x7e]+$/.test(ctx.key)) {
+		throw new Error(
+			'BlockRun API key contains characters invalid in an Authorization header',
+		);
+	}
 	const base = baseUrlOf(ctx);
 	const config = configFor(
 		base,
@@ -170,6 +177,8 @@ export async function makeBlockRunRequest(
 	};
 	// Core parses the throttle headers. This loop bounds the entire wait budget.
 	let waited = 0;
+	let throttleRetries = 0;
+	let serverRetries = 0;
 	for (let attempt = 0; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -177,20 +186,25 @@ export async function makeBlockRunRequest(
 			});
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
+			const throttle = error.status === 429;
+			const transient = error.status >= 500 && error.status <= 599;
 			const delay =
 				error.retryAfter ??
 				BLOCKRUN_RATE_LIMIT_CONFIG.initialRetryDelay *
 					BLOCKRUN_RATE_LIMIT_CONFIG.backoffMultiplier ** attempt;
-			waited += delay;
 			if (
 				options.singleAttempt ||
 				options.method !== 'GET' ||
-				error.status !== 429 ||
-				attempt >= BLOCKRUN_RATE_LIMIT_CONFIG.maxRetries ||
-				waited > 60_000
+				waited + delay > 60_000 ||
+				(throttle
+					? throttleRetries >= BLOCKRUN_RATE_LIMIT_CONFIG.maxRetries
+					: !transient || serverRetries >= 2)
 			) {
 				throw withoutRequestData(error, base, ctx.key);
 			}
+			if (throttle) throttleRetries++;
+			else serverRetries++;
+			waited += delay;
 			await new Promise((resolve) => setTimeout(resolve, delay));
 		}
 	}

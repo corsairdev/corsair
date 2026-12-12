@@ -151,3 +151,69 @@ it('reports a known billing refusal without an echoed private prompt or key', as
 	});
 	expect(wire).toHaveBeenCalledTimes(1);
 });
+
+it('returns the documented voice catalog under data', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ data: [{ voice_id: 'voice_fixture', alias: 'sarah' }] }),
+		)
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	await expect(api().audio.listVoices({})).resolves.toMatchObject({
+		data: [{ voice_id: 'voice_fixture', alias: 'sarah' }],
+	});
+	await expect(api().audio.listVoices({})).resolves.toMatchObject({ data: [] });
+});
+
+it('uses a ten-minute timeout for Flex and keeps the standard timeout', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ id: 'completion_demo' }));
+	const request = {
+		model: 'openai/gpt-5.5',
+		messages: [{ role: 'user' as const, content: 'Describe rain.' }],
+	};
+	await api().chat.create(request);
+	expect(timeout).toHaveBeenLastCalledWith(300_000);
+	await api().chat.create({ ...request, service_tier: 'flex' });
+	expect(timeout).toHaveBeenLastCalledWith(600_000);
+	await api().responses.create({
+		model: 'openai/gpt-5.5',
+		input: 'Describe rain.',
+		service_tier: 'flex',
+	});
+	expect(timeout).toHaveBeenLastCalledWith(600_000);
+});
+
+it('rejects multiline credentials before header construction', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		api('mock-prefix\nmock-suffix').billing.getCredits({}),
+	).rejects.toThrow(
+		'BlockRun API key contains characters invalid in an Authorization header',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('keeps 429 and server retry waits within the same budget', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '60' } }),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 503 }));
+		const ended = expect(api().billing.getCredits({})).rejects.toMatchObject({
+			status: 503,
+		});
+		await jest.advanceTimersByTimeAsync(60_000);
+		await ended;
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});

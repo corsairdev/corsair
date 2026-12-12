@@ -165,13 +165,17 @@ export function createBlockRunOperation<Id extends BlockRunOperationId>(
 			}
 		}
 
+		const flex =
+			(id === 'chat.create' || id === 'responses.create') &&
+			valid.service_tier === 'flex';
+		const timeoutMs = flex ? 600_000 : operation.timeoutMs;
 		const request: BlockRunRequest = {
 			method: operation.method,
 			path: operation.path,
 			pathParameters,
 			query,
 			headers,
-			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
+			...(timeoutMs ? { timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.

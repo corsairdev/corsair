@@ -363,7 +363,10 @@ export type BlockRunOperationOutputs = {
 		}> | null;
 	};
 	'audio.listVoices': {
-		voices?: Array<{
+		object?: string | null;
+		endpoint?: string | null;
+		note?: string | null;
+		data?: Array<{
 			voice_id?: string | null;
 			name?: string | null;
 			alias?: string | null;

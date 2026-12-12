@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { blockrunEndpointMeta } from './endpoints/catalog';
 import { blockrunOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { blockrun } from './index';
@@ -41,7 +40,7 @@ describe('blockrun plugin', () => {
 		expect(plugin.authConfig).toEqual({ api_key: {} });
 	});
 
-	it('prefers the key from options', async () => {
+	it('uses options when there is no stored connection', async () => {
 		const plugin = blockrun({ key: 'from-options' });
 		await expect(
 			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
@@ -56,6 +55,23 @@ describe('blockrun plugin', () => {
 				'endpoint',
 			),
 		).resolves.toBe('stored');
+	});
+
+	it('honors the stored account rather than a default option key', async () => {
+		const plugin = blockrun({ key: 'from-options' });
+		const lookup = keyBuilderOf(plugin);
+		await expect(
+			lookup(
+				{ tenantId: 'default', keys: { get_api_key: async () => 'selected' } },
+				'endpoint',
+			),
+		).resolves.toBe('selected');
+		await expect(
+			lookup(
+				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
 	it('asks for a connection when no key is stored', async () => {
@@ -106,21 +122,9 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx only for reads', async () => {
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
-		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		// A route that changes data, picked by its risk level, never by its method.
-		const write = blockrunOperations.find(
-			(o) =>
-				blockrunEndpointMeta[o.id as keyof typeof blockrunEndpointMeta]
-					?.riskLevel !== 'read',
-		);
-		if (!write) throw new Error('no write route');
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(
-				apiError(503, write.method, write.path),
-			),
-		).resolves.toEqual({ maxRetries: 0 });
+	it('leaves transient retry budgets with the transport', async () => {
+		await expect(errorHandlers.SERVER_ERROR.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
 	});
 });

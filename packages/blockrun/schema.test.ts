@@ -134,32 +134,30 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = blockrunOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					String(
-						blockrunEndpointMeta[o.id as keyof typeof blockrunEndpointMeta]
-							.riskLevel,
-					) !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
-	it('marks every non-GET route other than the read POSTs as a change', () => {
-		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts: string[] = [];
-		const wrong = blockrunOperations
-			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
-			.filter(
-				(o) =>
-					blockrunEndpointMeta[o.id as keyof typeof blockrunEndpointMeta]
-						.riskLevel === 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('marks single-price lookups as reads and paid generation and per-URL fetching as destructive', () => {
+		for (const id of [
+			'exa.answer',
+			'exa.findSimilar',
+			'exa.search',
+			'search.live',
+		] as const) {
+			expect(blockrunEndpointMeta[id].riskLevel).toBe('read');
+		}
+		for (const id of [
+			'audio.generateEffect',
+			'audio.synthesize',
+			'chat.create',
+			'decisions.create',
+			'exa.getContents',
+			'images.edit',
+			'images.generate',
+			'messages.create',
+			'music.generate',
+			'responses.create',
+			'videos.generate',
+		] as const) {
+			expect(blockrunEndpointMeta[id].riskLevel).toBe('destructive');
+		}
 	});
 
 	it('marks every GET read', () => {

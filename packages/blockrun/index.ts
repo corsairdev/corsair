@@ -129,15 +129,15 @@ export function blockrun<const T extends BlockRunPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: BlockRunKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			const explicitKey = options.key?.trim();
-			if (ctx.tenantId === 'default' && explicitKey) return explicitKey;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = (
-				await tryGetStoredKey(() => ctx.keys?.get_api_key())
-			)?.trim();
-			if (!storedKey) throw new AuthMissingError('blockrun', 'api_key');
-			return storedKey;
+			if (ctx.keys?.get_api_key) {
+				const storedKey = (
+					await tryGetStoredKey(() => ctx.keys.get_api_key())
+				)?.trim();
+				if (storedKey) return storedKey;
+			} else if (ctx.tenantId === 'default' && options.key?.trim()) {
+				return options.key.trim();
+			}
+			throw new AuthMissingError('blockrun', 'api_key');
 		},
 	} satisfies InternalBlockRunPlugin;
 }

@@ -166,12 +166,12 @@ export const blockrunEndpointMeta = {
 			'Ask rubric or choice questions about one input and receive probabilities for the selected decisions. This operation can charge the account attached to the API key.',
 	},
 	'exa.answer': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Answer a question with sources selected from web search results. This operation can charge the account attached to the API key.',
 	},
 	'exa.findSimilar': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Find pages similar to the supplied source URL, with optional filters and contents. This operation can charge the account attached to the API key.',
 	},
@@ -181,7 +181,7 @@ export const blockrunEndpointMeta = {
 			'Retrieve extractable content and highlights from a list of URLs, up to 100 per call. This operation can charge the account attached to the API key.',
 	},
 	'exa.search': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Find web pages by meaning and optionally request page content and highlights. This operation can charge the account attached to the API key.',
 	},
@@ -236,7 +236,7 @@ export const blockrunEndpointMeta = {
 			'Run a stateless OpenAI-compatible response with the context supplied in input. This operation returns one JSON response. This operation can charge the account attached to the API key.',
 	},
 	'search.live': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Search the live web with Grok and obtain a summary and citations for the requested sources. This operation can charge the account attached to the API key.',
 	},

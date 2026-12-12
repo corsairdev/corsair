@@ -65,11 +65,8 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// A paid request may already have completed when the response fails.
-		handler: async (error: Error) =>
-			error instanceof ApiError && error.request.method === 'GET'
-				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
-				: { maxRetries: 0 },
+		// The transport owns the shared retry budget for reads and submits each POST once.
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {
 		match: () => true,
