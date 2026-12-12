@@ -118,7 +118,10 @@ export function createDatascopeOperation<Id extends DatascopeOperationId>(
 
 		const invalid = `DataScope ${id} response did not match its documented schema`;
 		const outcome = asRecord(raw);
-		if (id === 'tasks.assign' && !Array.isArray(raw) && outcome.result !== 'ok')
+		if (
+			id === 'tasks.assign' &&
+			(Array.isArray(raw) ? raw.length === 0 : outcome.result !== 'ok')
+		)
 			throw new Error(invalid);
 		if (id === 'answers.changeStatus' && outcome.status !== 'ok')
 			throw new Error(invalid);

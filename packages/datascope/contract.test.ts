@@ -203,3 +203,12 @@ it('preserves form question names alongside the known flat answer fields', async
 	expect(rows[0]?.form_code).toBe('CHECK-102');
 	expect(rows[0]?.Inspection).toBe('Complete');
 });
+
+it('does not treat an empty task assignment response as successful', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response([]));
+	await expect(
+		createDatascopeOperation('tasks.assign')(ctx, { form_id: 1, user_id: 2 }),
+	).rejects.toThrow(
+		'DataScope tasks.assign response did not match its documented schema',
+	);
+});
