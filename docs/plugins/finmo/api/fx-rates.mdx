@@ -1,0 +1,135 @@
+---
+title: "Finmo API: Fx Rates"
+sidebarTitle: "Fx Rates"
+description: "Finmo API reference for Fx Rates: 2 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`fxRates.get`
+
+Retrieve FX (foreign exchange) rate information based on the provided FX Rate ID(```fx_rate_id```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.fxRates.get({ fx_rate_id: 'fx_rate_e49e8cb68175459bade3e771e2fa7be9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fx_rate_id` | `string` | Yes | FX rate reference (fx_rate_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_id?: string | null,
+  expire_at?: string | null,
+  fixed_side?: string | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null,
+  org_id?: string | null,
+  settle_by?: string | null,
+  source_amount?: number | null,
+  source_currency?: string | null,
+  target_amount?: number | null,
+  target_currency?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`fxRates.quote`
+
+Retrieve current exchangeable rate for a certain currency pair and use it in booking an FX Conversion. The quoted rate is usually valid for 20 seconds because Finmo’s platform supports only live rates at this point.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.fxRates.quote({
+	source_amount: 25,
+	source_currency: 'AUD',
+	target_amount: null,
+	target_currency: 'SGD',
+	environment: 'sandbox',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `production \| sandbox` | Yes | — |
+| `source_currency` | `string` | Yes | Source (sending) currency code. It has to be a valid ISO 4217 currency code. |
+| `target_currency` | `string` | Yes | Target (receiving) currency code. It has to be a valid ISO 4217 currency code. |
+| `source_amount` | `number \| null` | No | **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in source currency. |
+| `target_amount` | `number \| null` | No | **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in target currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_id?: string | null | null,
+  expire_at?: string | null,
+  fixed_side?: string | null,
+  fx_rate?: string | null,
+  fx_rate_id?: string | null,
+  org_id?: string | null,
+  settle_by?: string | null,
+  source_amount?: string | null,
+  source_currency?: string | null,
+  target_amount?: string | null,
+  target_currency?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

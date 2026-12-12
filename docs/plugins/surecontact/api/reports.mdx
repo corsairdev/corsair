@@ -1,0 +1,504 @@
+---
+title: "SureContact API: Reports"
+sidebarTitle: "Reports"
+description: "SureContact API reference for Reports: 11 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`reports.export`
+
+Downloads report data as CSV or Excel file.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.export({ date_range: '90_days', report_type: 'emails_engagement', format: 'xlsx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `report_type` | `contacts_growth \| emails_sending \| emails_engagement \| link_clicks \| unsubscribes \| bounces \| revenue \| products \| campaigns \| overview` | Yes | — |
+| `format` | `csv \| xlsx` | Yes | — |
+| `filter_type` | `overall \| tag \| list` | No | — |
+| `filter_uuid` | `string \| null` | No | This field is required when `filter_type` is `tag` or `list`. Must be a valid UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getBounces
+
+`reports.getBounces`
+
+Returns bounce statistics with hard/soft bounce breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getBounces({ date_range: '7_days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `bounce_type` | `all \| hard \| soft` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCampaignsSummary
+
+`reports.getCampaignsSummary`
+
+Returns aggregated metrics across all campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getCampaignsSummary({ date_range: '90_days', status: 'sending' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `status` | `all \| sent \| draft \| scheduled \| sending` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContactsGrowth
+
+`reports.getContactsGrowth`
+
+Returns contact growth statistics with optional filtering by tag or list.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getContactsGrowth({ date_range: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `filter_type` | `overall \| tag \| list` | No | — |
+| `filter_uuid` | `string \| null` | No | This field is required when `filter_type` is `tag` or `list`. Must be a valid UUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEcommerceProducts
+
+`reports.getEcommerceProducts`
+
+Returns top products by revenue and order count.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getEcommerceProducts({ date_range: '12_months' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `limit` | `number` | No | Must be at least 1. Must not be greater than 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEcommerceRevenue
+
+`reports.getEcommerceRevenue`
+
+Returns revenue statistics including total revenue, orders, AOV, and trends.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getEcommerceRevenue({ date_range: '90_days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `source` | `all \| wordpress \| shopify \| api \| manual` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmailsEngagement
+
+`reports.getEmailsEngagement`
+
+Returns email engagement statistics including opens, clicks, and rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getEmailsEngagement({ date_range: '12_months' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmailsSending
+
+`reports.getEmailsSending`
+
+Returns email sending statistics including sent, delivered, failed, and bounced counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getEmailsSending({ date_range: '7_days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLinksClicks
+
+`reports.getLinksClicks`
+
+Returns top clicked links with total and unique click counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getLinksClicks({ date_range: '30_days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `campaign_uuid` | `string \| null` | No | Must be a valid UUID. |
+| `limit` | `number` | No | Must be at least 1. Must not be greater than 500. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOverview
+
+`reports.getOverview`
+
+Returns high-level KPIs across contacts, emails, engagement, and revenue with optional comparison to previous period.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getOverview({ date_range: '7_days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUnsubscribes
+
+`reports.getUnsubscribes`
+
+Returns unsubscribe statistics with optional reasons breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.reports.getUnsubscribes({ date_range: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `today \| yesterday \| 7_days \| 30_days \| 90_days \| 12_months \| custom` | No | — |
+| `start_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `end_date` | `string \| null` | No | This field is required when `date_range` is `custom`. Must be a valid date. Must be a date after or equal to `start_date`. Must be a date before or equal to `today`. |
+| `compare_with` | `none \| previous_period \| previous_month \| previous_year \| custom` | No | — |
+| `compare_start_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date before or equal to `today`. |
+| `compare_end_date` | `string \| null` | No | This field is required when `compare_with` is `custom`. Must be a valid date. Must be a date after or equal to `compare_start_date`. Must be a date before or equal to `today`. |
+| `group_by` | `day \| week \| month` | No | — |
+| `include_reasons` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

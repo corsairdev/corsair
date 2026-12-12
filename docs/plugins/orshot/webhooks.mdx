@@ -1,0 +1,696 @@
+---
+title: "Orshot webhooks"
+sidebarTitle: "Webhooks"
+description: "Orshot incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Orshot plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/orshot/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `approvalDecisionCreated` (`events.approvalDecisionCreated`)
+  - `approvalDecisionRevoked` (`events.approvalDecisionRevoked`)
+  - `approvalEditStarted` (`events.approvalEditStarted`)
+  - `approvalItemAdded` (`events.approvalItemAdded`)
+  - `approvalItemMoved` (`events.approvalItemMoved`)
+  - `approvalItemRemoved` (`events.approvalItemRemoved`)
+  - `approvalOverrideUsed` (`events.approvalOverrideUsed`)
+  - `commentCreated` (`events.commentCreated`)
+  - `commentResolved` (`events.commentResolved`)
+  - `socialCommentReceived` (`events.socialCommentReceived`)
+  - `socialMessageReceived` (`events.socialMessageReceived`)
+  - `socialReviewReceived` (`events.socialReviewReceived`)
+  - `templateRenderGateChanged` (`events.templateRenderGateChanged`)
+  - `test` (`events.test`)
+- `renders`
+  - `finished` (`renders.finished`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Approval Decision Created
+
+`events.approvalDecisionCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.decision.created,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalDecisionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Decision Revoked
+
+`events.approvalDecisionRevoked`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.decision.revoked,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalDecisionRevoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Edit Started
+
+`events.approvalEditStarted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.edit.started,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalEditStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Item Added
+
+`events.approvalItemAdded`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.item.added,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalItemAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Item Moved
+
+`events.approvalItemMoved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.item.moved,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalItemMoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Item Removed
+
+`events.approvalItemRemoved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.item.removed,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalItemRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approval Override Used
+
+`events.approvalOverrideUsed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: approval.override.used,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            approvalOverrideUsed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Created
+
+`events.commentCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: comment.created,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            commentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Resolved
+
+`events.commentResolved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: comment.resolved,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            commentResolved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Social Comment Received
+
+`events.socialCommentReceived`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: social.comment.received,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            socialCommentReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Social Message Received
+
+`events.socialMessageReceived`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: social.message.received,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            socialMessageReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Social Review Received
+
+`events.socialReviewReceived`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: social.review.received,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            socialReviewReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Template Render Gate Changed
+
+`events.templateRenderGateChanged`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: template.render_gate.changed,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            templateRenderGateChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Test
+
+`events.test`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: webhook.test,
+  workspace_id: string | number,
+  created_at: string,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        events: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Renders
+
+### Finished
+
+`renders.finished`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: render_job.finished,
+  job: {
+    id: number,
+    status: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+orshot({
+    webhookHooks: {
+        renders: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,1812 @@
+---
+title: "Channel3 API: Products"
+sidebarTitle: "Products"
+description: "Channel3 API reference for Products: 9 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## browse
+
+`products.browse`
+
+List and page through products for a set of filters. Useful for a static, grid view of products for a brand, website, or category. At least one of `filters.brand_ids`, `filters.category_ids`, or `filters.website_ids` must be provided, unless `config.collection_id` is set. Pagination is capped at 5 pages per browse; `next_page_token` is null on the final page. Contact support@trychannel3.com for deeper paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.browse({
+	filters: {
+		category_ids: ['example-category'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `conversationIdHeader` | `string \| null` | No | Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens. |
+| `filters` | `object` | No | Search filters for the search API. |
+| `limit` | `number \| null` | No | Optional limit on the number of results. Default is 20, max is 30. |
+| `page_token` | `string \| null` | No | Opaque token from a previous browse response to fetch the next page. Browsing is limited to 5 pages; `next_page_token` is null on the final page. |
+| `config` | `object` | No | Shared request config: locale, optional collection scope, and optional real-time offer refresh. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  gender?: male | female | null,
+  conditions?: (new | used)[],
+  age?: (newborn | infant | toddler | kids | adult)[] | null,
+  price?: {
+    min_price?: number | null,
+    max_price?: number | null
+  } | null,
+  availability?: (InStock | OutOfStock)[],
+  sale?: on_sale | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  colors?: {
+    palette: {
+      hex: string,
+      percentage?: number | null
+    }[],
+    match?: strict | standard | loose
+  } | null,
+  attributes?: Record<string, string[]> | null,
+  dimensions?: {
+    length?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    width?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    height?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    weight?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mg | g | kg | oz | lb
+    } | null
+  } | null,
+  numeric_attributes?: Record<string, {
+    min?: number | null,
+    max?: number | null,
+    unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null
+  }> | null,
+  requires_sticker?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null,
+  country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null,
+  currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null,
+  length_unit?: mm | cm | m | in | ft | null,
+  weight_unit?: mg | g | kg | oz | lb | null,
+  collection_id?: string | null,
+  offer_refresh_timeout_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Token to fetch the next page. Null when no more results. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  brands?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  images?: {
+    url?: string | null,
+    cleaned_url?: string | null | null,
+    is_main_image?: boolean | null,
+    shot_type?: string | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  category?: {
+    slug?: string | null,
+    title?: string | null,
+    path?: {
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    has_children?: boolean | null
+  } | null | null,
+  gender?: string | null | null,
+  age?: string | null | null,
+  materials?: string[] | null | null,
+  key_features?: string[] | null | null,
+  colors?: {
+    hex?: string | null,
+    percentage?: number | null
+  }[] | null,
+  sticker_url?: string | null | null,
+  offers?: {
+    url?: string | null,
+    domain?: string | null,
+    price?: {
+      price?: number | null,
+      compare_at_price?: number | null | null,
+      currency?: string | null
+    } | null,
+    availability?: string | null,
+    condition?: string | null | null,
+    max_commission_rate?: number | null,
+    dimensions?: {
+      length?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      width?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      height?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      weight?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null
+    } | null | null,
+    shipping_policy?: {
+      free_shipping_minimum?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      shipping_cost?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      delivery_days_max?: number | null | null,
+      fastest_delivery_days?: number | null | null,
+      options?: {
+        name?: string | null | null,
+        cost?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        free_minimum?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        delivery_days_max?: number | null | null,
+        delivery_days_min?: number | null | null
+      }[] | null
+    } | null | null,
+    return_policy?: {
+      accepted?: boolean | null,
+      window_days?: number | null | null,
+      window_unlimited?: boolean | null,
+      free?: boolean | null | null,
+      return_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      restocking_fee?: boolean | null,
+      refund_types?: string[] | null,
+      return_methods?: string[] | null,
+      options?: {
+        window_days?: number | null | null,
+        free?: boolean | null | null,
+        return_fee?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        restocking_fee_percent?: number | null | null,
+        restocking_fee_amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        refund_types?: string[] | null,
+        return_methods?: string[] | null
+      }[] | null
+    } | null | null
+  }[] | null,
+  variants?: {
+    options?: {
+      name?: string | null,
+      values?: {
+        label?: string | null,
+        exists?: boolean | null,
+        available?: string | null | null,
+        thumbnail_url?: string | null | null,
+        product_id?: string | null | null
+      }[] | null
+    }[] | null,
+    selected?: {
+      name?: string | null,
+      label?: string | null
+    }[] | null
+  } | null | null,
+  structured_attributes?: Record<string, string[]> | null,
+  ratings?: {
+    value?: number | null,
+    count?: number | null,
+    source_count?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSticker
+
+`products.createSticker`
+
+Cut a catalog product's best image into a transparent-background sticker. Takes a product page ``url`` or a ``product_id`` for a product already in the Channel3 catalog. Charges 1 credit per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.products.createSticker({ product_id: 'ch3_product_demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Product page URL of a product already in the Channel3 catalog. |
+| `product_id` | `string \| null` | No | Channel3 product ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| null` | No | Channel3 product ID the sticker shows. |
+| `sticker_url` | `string \| null` | No | Square transparent-background WebP of the product. |
+
+
+
+---
+
+## findCommission
+
+`products.findCommission`
+
+Return monetizable offers (with max commission rate) for a product URL. Access to this endpoint is restricted. If you think your use-case requires it, please contact us. Usually, developers actually want search. This is helpful for migrating to Channel3.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.findCommission({ url: 'https://merchant.example/products/travel-mug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `url` | `string` | Yes | The URL of the product to monetize |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | Monetizable offers, sorted by max_commission_rate descending. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  url?: string | null,
+  domain?: string | null,
+  max_commission_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findInImage
+
+`products.findInImage`
+
+Name objects in a scene image, localize them, and search the catalog per crop. Charges 5 credits per call. ``filters`` apply to every per-thing search. ``limit`` is per thing, not across the whole response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.products.findInImage({ image_url: 'https://merchant.example/images/mug.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `image_url` | `string \| null` | No | Publicly accessible URL of the image. |
+| `base64_image` | `string \| null` | No | Base64 encoded image bytes (no data URI prefix). |
+| `limit` | `number` | No | Max catalog matches per detected thing. |
+| `filters` | `object` | No | Search filters for the search API. |
+| `config` | `object` | No | Shared request config: locale, optional collection scope, and optional real-time offer refresh. |
+| `max_things` | `number` | No | Cap on named objects to detect and search. |
+| `return_masks` | `boolean` | No | Include each thing's segmentation mask in `masks`. `masks` is null when the detector produced no mask for a thing. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  gender?: male | female | null,
+  conditions?: (new | used)[],
+  age?: (newborn | infant | toddler | kids | adult)[] | null,
+  price?: {
+    min_price?: number | null,
+    max_price?: number | null
+  } | null,
+  availability?: (InStock | OutOfStock)[],
+  sale?: on_sale | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  colors?: {
+    palette: {
+      hex: string,
+      percentage?: number | null
+    }[],
+    match?: strict | standard | loose
+  } | null,
+  attributes?: Record<string, string[]> | null,
+  dimensions?: {
+    length?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    width?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    height?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    weight?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mg | g | kg | oz | lb
+    } | null
+  } | null,
+  numeric_attributes?: Record<string, {
+    min?: number | null,
+    max?: number | null,
+    unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null
+  }> | null,
+  requires_sticker?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null,
+  country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null,
+  currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null,
+  length_unit?: mm | cm | m | in | ft | null,
+  weight_unit?: mg | g | kg | oz | lb | null,
+  collection_id?: string | null,
+  offer_refresh_timeout_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `things` | `object[] \| null` | No | — |
+| `image_size` | `number[] \| null` | No | [width, height] of the image the boxes are relative to. |
+
+<AccordionGroup>
+<Accordion title="things full type">
+
+```text
+{
+  thing?: string | null,
+  bbox?: number[] | null | null,
+  category_ids?: string[] | null | null,
+  gender?: string | null | null,
+  matches?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    brands?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    images?: {
+      url?: string | null,
+      cleaned_url?: string | null | null,
+      is_main_image?: boolean | null,
+      shot_type?: string | null | null,
+      alt_text?: string | null | null
+    }[] | null,
+    category?: {
+      slug?: string | null,
+      title?: string | null,
+      path?: {
+        slug?: string | null,
+        title?: string | null
+      }[] | null,
+      has_children?: boolean | null
+    } | null | null,
+    gender?: string | null | null,
+    age?: string | null | null,
+    materials?: string[] | null | null,
+    key_features?: string[] | null | null,
+    colors?: {
+      hex?: string | null,
+      percentage?: number | null
+    }[] | null,
+    sticker_url?: string | null | null,
+    offers?: {
+      url?: string | null,
+      domain?: string | null,
+      price?: {
+        price?: number | null,
+        compare_at_price?: number | null | null,
+        currency?: string | null
+      } | null,
+      availability?: string | null,
+      condition?: string | null | null,
+      max_commission_rate?: number | null,
+      dimensions?: {
+        length?: {
+          number?: number | null,
+          unit?: string | null
+        } | null | null,
+        width?: {
+          number?: number | null,
+          unit?: string | null
+        } | null | null,
+        height?: {
+          number?: number | null,
+          unit?: string | null
+        } | null | null,
+        weight?: {
+          number?: number | null,
+          unit?: string | null
+        } | null | null
+      } | null | null,
+      shipping_policy?: {
+        free_shipping_minimum?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        shipping_cost?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        delivery_days_max?: number | null | null,
+        fastest_delivery_days?: number | null | null,
+        options?: {
+          name?: string | null | null,
+          cost?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null | null,
+          free_minimum?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null | null,
+          delivery_days_max?: number | null | null,
+          delivery_days_min?: number | null | null
+        }[] | null
+      } | null | null,
+      return_policy?: {
+        accepted?: boolean | null,
+        window_days?: number | null | null,
+        window_unlimited?: boolean | null,
+        free?: boolean | null | null,
+        return_fee?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        restocking_fee?: boolean | null,
+        refund_types?: string[] | null,
+        return_methods?: string[] | null,
+        options?: {
+          window_days?: number | null | null,
+          free?: boolean | null | null,
+          return_fee?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null | null,
+          restocking_fee_percent?: number | null | null,
+          restocking_fee_amount?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null | null,
+          refund_types?: string[] | null,
+          return_methods?: string[] | null
+        }[] | null
+      } | null | null
+    }[] | null,
+    variants?: {
+      options?: {
+        name?: string | null,
+        values?: {
+          label?: string | null,
+          exists?: boolean | null,
+          available?: string | null | null,
+          thumbnail_url?: string | null | null,
+          product_id?: string | null | null
+        }[] | null
+      }[] | null,
+      selected?: {
+        name?: string | null,
+        label?: string | null
+      }[] | null
+    } | null | null,
+    structured_attributes?: Record<string, string[]> | null,
+    ratings?: {
+      value?: number | null,
+      count?: number | null,
+      source_count?: number | null
+    } | null | null
+  }[] | null,
+  masks?: {
+    bbox?: number[] | null,
+    rle?: {
+      size?: number[] | null,
+      counts?: string | null
+    } | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findSimilar
+
+`products.findSimilar`
+
+Find products similar to a given product. Results are pinned to the seed product's category. Consider setting ``filters`` to narrow further (gender, brand, price). Pass ``config.collection_id`` to keep neighbors inside a saved collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.findSimilar({ product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `conversationIdHeader` | `string \| null` | No | Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens. |
+| `product_id` | `string` | Yes | Canonical product ID to find similar products for. |
+| `limit` | `number \| null` | No | Optional limit on the number of results. Default is 20, max is 30. |
+| `filters` | `object` | No | Search filters for the search API. |
+| `config` | `object` | No | Shared request config: locale, optional collection scope, and optional real-time offer refresh. |
+| `page_token` | `string \| null` | No | Opaque token from a previous similar response to fetch the next page of results. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  gender?: male | female | null,
+  conditions?: (new | used)[],
+  age?: (newborn | infant | toddler | kids | adult)[] | null,
+  price?: {
+    min_price?: number | null,
+    max_price?: number | null
+  } | null,
+  availability?: (InStock | OutOfStock)[],
+  sale?: on_sale | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  colors?: {
+    palette: {
+      hex: string,
+      percentage?: number | null
+    }[],
+    match?: strict | standard | loose
+  } | null,
+  attributes?: Record<string, string[]> | null,
+  dimensions?: {
+    length?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    width?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    height?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    weight?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mg | g | kg | oz | lb
+    } | null
+  } | null,
+  numeric_attributes?: Record<string, {
+    min?: number | null,
+    max?: number | null,
+    unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null
+  }> | null,
+  requires_sticker?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null,
+  country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null,
+  currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null,
+  length_unit?: mm | cm | m | in | ft | null,
+  weight_unit?: mg | g | kg | oz | lb | null,
+  collection_id?: string | null,
+  offer_refresh_timeout_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Token to fetch the next page. Null when no more results. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  brands?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  images?: {
+    url?: string | null,
+    cleaned_url?: string | null | null,
+    is_main_image?: boolean | null,
+    shot_type?: string | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  category?: {
+    slug?: string | null,
+    title?: string | null,
+    path?: {
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    has_children?: boolean | null
+  } | null | null,
+  gender?: string | null | null,
+  age?: string | null | null,
+  materials?: string[] | null | null,
+  key_features?: string[] | null | null,
+  colors?: {
+    hex?: string | null,
+    percentage?: number | null
+  }[] | null,
+  sticker_url?: string | null | null,
+  offers?: {
+    url?: string | null,
+    domain?: string | null,
+    price?: {
+      price?: number | null,
+      compare_at_price?: number | null | null,
+      currency?: string | null
+    } | null,
+    availability?: string | null,
+    condition?: string | null | null,
+    max_commission_rate?: number | null,
+    dimensions?: {
+      length?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      width?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      height?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      weight?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null
+    } | null | null,
+    shipping_policy?: {
+      free_shipping_minimum?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      shipping_cost?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      delivery_days_max?: number | null | null,
+      fastest_delivery_days?: number | null | null,
+      options?: {
+        name?: string | null | null,
+        cost?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        free_minimum?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        delivery_days_max?: number | null | null,
+        delivery_days_min?: number | null | null
+      }[] | null
+    } | null | null,
+    return_policy?: {
+      accepted?: boolean | null,
+      window_days?: number | null | null,
+      window_unlimited?: boolean | null,
+      free?: boolean | null | null,
+      return_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      restocking_fee?: boolean | null,
+      refund_types?: string[] | null,
+      return_methods?: string[] | null,
+      options?: {
+        window_days?: number | null | null,
+        free?: boolean | null | null,
+        return_fee?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        restocking_fee_percent?: number | null | null,
+        restocking_fee_amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        refund_types?: string[] | null,
+        return_methods?: string[] | null
+      }[] | null
+    } | null | null
+  }[] | null,
+  variants?: {
+    options?: {
+      name?: string | null,
+      values?: {
+        label?: string | null,
+        exists?: boolean | null,
+        available?: string | null | null,
+        thumbnail_url?: string | null | null,
+        product_id?: string | null | null
+      }[] | null
+    }[] | null,
+    selected?: {
+      name?: string | null,
+      label?: string | null
+    }[] | null
+  } | null | null,
+  structured_attributes?: Record<string, string[]> | null,
+  ratings?: {
+    value?: number | null,
+    count?: number | null,
+    source_count?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get detailed information about a specific product by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.get({ product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `website_ids` | `string[] \| null` | No | Optional list of website IDs to constrain the buy URL to, relevant if multiple merchants exist. Accepts website IDs or domains (e.g. "nike.com"). |
+| `language` | `en \| de \| fr \| it \| es \| nl \| sv \| fi \| pt \| cs \| el \| ro \| pl \| null` | No | ISO 639-1 language code. Matches any language when unset; defaults to 'en' only when country and currency are also unset. |
+| `country` | `US \| GB \| EU \| AU \| CA \| IE \| DE \| AT \| FR \| BE \| IT \| ES \| NL \| SE \| FI \| PT \| CZ \| GR \| RO \| CH \| PL \| null` | No | ISO 3166-1 alpha-2 country code. When unset with `currency` also unset, inferred from `language` (e.g. fr -&gt; FR), defaulting to 'US'; matches any country when `currency` is set. |
+| `currency` | `USD \| CAD \| AUD \| GBP \| EUR \| SEK \| CZK \| RON \| CHF \| PLN \| null` | No | ISO 4217 currency code. When unset, inferred from `country` (e.g. GB -&gt; GBP); falls back to 'USD' only when all three locale fields are unset. |
+| `length_unit` | `mm \| cm \| m \| in \| ft \| null` | No | Preferred unit for length dimensions (length/width/height). When unset, dimensions are returned in the unit the merchant stated. |
+| `weight_unit` | `mg \| g \| kg \| oz \| lb \| null` | No | Preferred unit for weight dimensions. When unset, weight is returned in the unit the merchant stated. |
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `conversationIdHeader` | `string \| null` | No | Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `brands` | `object[] \| null` | No | Ordered list of brands. |
+| `images` | `object[] \| null` | No | — |
+| `category` | `object \| null` | No | The single category this product belongs to, as a structured `CategorySummary` (slug, title, path, has_children). |
+| `gender` | `string \| null \| null` | No | Product gender. 'unisex' is deprecated: coerced to None on input, never emitted. |
+| `age` | `string \| null \| null` | No | Target age group. Age-agnostic products are typically returned as 'adult'. |
+| `materials` | `string[] \| null \| null` | No | — |
+| `key_features` | `string[] \| null \| null` | No | — |
+| `colors` | `object[] \| null` | No | Colors of the product's sticker (else its cleaned main image), ordered by pixel share (descending). |
+| `sticker_url` | `string \| null \| null` | No | Square transparent-background image of the product, suited to variant pickers. Null when the product has no qualifying image. |
+| `offers` | `object[] \| null` | No | All merchant offers for this product in the requested locale. |
+| `variants` | `object \| null` | No | Variant interaction state — options, selected. Absent when the product has no variations. |
+| `structured_attributes` | `Record<string, string[]> \| null` | No | Structured attributes extracted for this product, keyed by attribute handle (e.g. 'color', 'material'). Values are the canonical allowed values for that handle. |
+| `ratings` | `object \| null` | No | Cross-merchant rating rollup. Null when no merchant has a usable product rating. |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url?: string | null,
+  cleaned_url?: string | null | null,
+  is_main_image?: boolean | null,
+  shot_type?: string | null | null,
+  alt_text?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  slug?: string | null,
+  title?: string | null,
+  path?: {
+    slug?: string | null,
+    title?: string | null
+  }[] | null,
+  has_children?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="colors full type">
+
+```text
+{
+  hex?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  url?: string | null,
+  domain?: string | null,
+  price?: {
+    price?: number | null,
+    compare_at_price?: number | null | null,
+    currency?: string | null
+  } | null,
+  availability?: string | null,
+  condition?: string | null | null,
+  max_commission_rate?: number | null,
+  dimensions?: {
+    length?: {
+      number?: number | null,
+      unit?: string | null
+    } | null | null,
+    width?: {
+      number?: number | null,
+      unit?: string | null
+    } | null | null,
+    height?: {
+      number?: number | null,
+      unit?: string | null
+    } | null | null,
+    weight?: {
+      number?: number | null,
+      unit?: string | null
+    } | null | null
+  } | null | null,
+  shipping_policy?: {
+    free_shipping_minimum?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    shipping_cost?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    delivery_days_max?: number | null | null,
+    fastest_delivery_days?: number | null | null,
+    options?: {
+      name?: string | null | null,
+      cost?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      free_minimum?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      delivery_days_max?: number | null | null,
+      delivery_days_min?: number | null | null
+    }[] | null
+  } | null | null,
+  return_policy?: {
+    accepted?: boolean | null,
+    window_days?: number | null | null,
+    window_unlimited?: boolean | null,
+    free?: boolean | null | null,
+    return_fee?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    restocking_fee?: boolean | null,
+    refund_types?: string[] | null,
+    return_methods?: string[] | null,
+    options?: {
+      window_days?: number | null | null,
+      free?: boolean | null | null,
+      return_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      restocking_fee_percent?: number | null | null,
+      restocking_fee_amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      refund_types?: string[] | null,
+      return_methods?: string[] | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  options?: {
+    name?: string | null,
+    values?: {
+      label?: string | null,
+      exists?: boolean | null,
+      available?: string | null | null,
+      thumbnail_url?: string | null | null,
+      product_id?: string | null | null
+    }[] | null
+  }[] | null,
+  selected?: {
+    name?: string | null,
+    label?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ratings full type">
+
+```text
+{
+  value?: number | null,
+  count?: number | null,
+  source_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`products.lookup`
+
+Retrieve product information for any product URL. Returns the same Product model as GET /v1/products/&#123;product_id&#125;. The product_id in the response can be used with the Product Detail endpoint. Products from merchants outside the Channel3 catalog resolve for display purposes, but are not available to other endpoints (e.g. /v1/similar, price tracking).
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.lookup({ url: 'https://merchant.example/products/travel-mug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `url` | `string` | Yes | The URL of the product to look up |
+| `max_staleness_hours` | `number` | No | Maximum age (in hours) of cached product data before forcing a fresh lookup. Defaults to 3 hours. |
+| `realtime_fetch` | `boolean` | No | Fetch the product page live when the URL is not in the Channel3 catalog or its data is older than max_staleness_hours. When false, only catalog products are returned: stale data is returned as-is, and URLs not in the catalog return 404. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Product with detailed information. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  brands?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  images?: {
+    url?: string | null,
+    cleaned_url?: string | null | null,
+    is_main_image?: boolean | null,
+    shot_type?: string | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  category?: {
+    slug?: string | null,
+    title?: string | null,
+    path?: {
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    has_children?: boolean | null
+  } | null | null,
+  gender?: string | null | null,
+  age?: string | null | null,
+  materials?: string[] | null | null,
+  key_features?: string[] | null | null,
+  colors?: {
+    hex?: string | null,
+    percentage?: number | null
+  }[] | null,
+  sticker_url?: string | null | null,
+  offers?: {
+    url?: string | null,
+    domain?: string | null,
+    price?: {
+      price?: number | null,
+      compare_at_price?: number | null | null,
+      currency?: string | null
+    } | null,
+    availability?: string | null,
+    condition?: string | null | null,
+    max_commission_rate?: number | null,
+    dimensions?: {
+      length?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      width?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      height?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      weight?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null
+    } | null | null,
+    shipping_policy?: {
+      free_shipping_minimum?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      shipping_cost?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      delivery_days_max?: number | null | null,
+      fastest_delivery_days?: number | null | null,
+      options?: {
+        name?: string | null | null,
+        cost?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        free_minimum?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        delivery_days_max?: number | null | null,
+        delivery_days_min?: number | null | null
+      }[] | null
+    } | null | null,
+    return_policy?: {
+      accepted?: boolean | null,
+      window_days?: number | null | null,
+      window_unlimited?: boolean | null,
+      free?: boolean | null | null,
+      return_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      restocking_fee?: boolean | null,
+      refund_types?: string[] | null,
+      return_methods?: string[] | null,
+      options?: {
+        window_days?: number | null | null,
+        free?: boolean | null | null,
+        return_fee?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        restocking_fee_percent?: number | null | null,
+        restocking_fee_amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        refund_types?: string[] | null,
+        return_methods?: string[] | null
+      }[] | null
+    } | null | null
+  }[] | null,
+  variants?: {
+    options?: {
+      name?: string | null,
+      values?: {
+        label?: string | null,
+        exists?: boolean | null,
+        available?: string | null | null,
+        thumbnail_url?: string | null | null,
+        product_id?: string | null | null
+      }[] | null
+    }[] | null,
+    selected?: {
+      name?: string | null,
+      label?: string | null
+    }[] | null
+  } | null | null,
+  structured_attributes?: Record<string, string[]> | null,
+  ratings?: {
+    value?: number | null,
+    count?: number | null,
+    source_count?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`products.search`
+
+Search for products with pagination support. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided; requests with none of these will return 422. Conversation client tokens may only continue an existing search via `page_token`; fresh searches from a browser run as conversation turns.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.search({ query: 'steel insulated travel mug', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `conversationIdHeader` | `string \| null` | No | Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens. |
+| `query` | `string \| null` | No | Search query. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided. |
+| `image_url` | `string \| null` | No | Image URL. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided. |
+| `base64_image` | `string \| null` | No | Base64 encoded image. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided. |
+| `limit` | `number \| null` | No | Optional limit on the number of results. Default is 20, max is 30. |
+| `filters` | `object` | No | Search filters for the search API. |
+| `config` | `object` | No | Search request config: ``BaseConfig`` plus ``mode``. |
+| `page_token` | `string \| null` | No | Opaque token from a previous search response to fetch the next page of results. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  gender?: male | female | null,
+  conditions?: (new | used)[],
+  age?: (newborn | infant | toddler | kids | adult)[] | null,
+  price?: {
+    min_price?: number | null,
+    max_price?: number | null
+  } | null,
+  availability?: (InStock | OutOfStock)[],
+  sale?: on_sale | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  colors?: {
+    palette: {
+      hex: string,
+      percentage?: number | null
+    }[],
+    match?: strict | standard | loose
+  } | null,
+  attributes?: Record<string, string[]> | null,
+  dimensions?: {
+    length?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    width?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    height?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    weight?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mg | g | kg | oz | lb
+    } | null
+  } | null,
+  numeric_attributes?: Record<string, {
+    min?: number | null,
+    max?: number | null,
+    unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null
+  }> | null,
+  requires_sticker?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null,
+  country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null,
+  currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null,
+  length_unit?: mm | cm | m | in | ft | null,
+  weight_unit?: mg | g | kg | oz | lb | null,
+  collection_id?: string | null,
+  offer_refresh_timeout_ms?: number | null,
+  mode?: keyword | default | agentic
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Token to fetch the next page. Null when no more results. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  brands?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  images?: {
+    url?: string | null,
+    cleaned_url?: string | null | null,
+    is_main_image?: boolean | null,
+    shot_type?: string | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  category?: {
+    slug?: string | null,
+    title?: string | null,
+    path?: {
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    has_children?: boolean | null
+  } | null | null,
+  gender?: string | null | null,
+  age?: string | null | null,
+  materials?: string[] | null | null,
+  key_features?: string[] | null | null,
+  colors?: {
+    hex?: string | null,
+    percentage?: number | null
+  }[] | null,
+  sticker_url?: string | null | null,
+  offers?: {
+    url?: string | null,
+    domain?: string | null,
+    price?: {
+      price?: number | null,
+      compare_at_price?: number | null | null,
+      currency?: string | null
+    } | null,
+    availability?: string | null,
+    condition?: string | null | null,
+    max_commission_rate?: number | null,
+    dimensions?: {
+      length?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      width?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      height?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      weight?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null
+    } | null | null,
+    shipping_policy?: {
+      free_shipping_minimum?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      shipping_cost?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      delivery_days_max?: number | null | null,
+      fastest_delivery_days?: number | null | null,
+      options?: {
+        name?: string | null | null,
+        cost?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        free_minimum?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        delivery_days_max?: number | null | null,
+        delivery_days_min?: number | null | null
+      }[] | null
+    } | null | null,
+    return_policy?: {
+      accepted?: boolean | null,
+      window_days?: number | null | null,
+      window_unlimited?: boolean | null,
+      free?: boolean | null | null,
+      return_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      restocking_fee?: boolean | null,
+      refund_types?: string[] | null,
+      return_methods?: string[] | null,
+      options?: {
+        window_days?: number | null | null,
+        free?: boolean | null | null,
+        return_fee?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        restocking_fee_percent?: number | null | null,
+        restocking_fee_amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        refund_types?: string[] | null,
+        return_methods?: string[] | null
+      }[] | null
+    } | null | null
+  }[] | null,
+  variants?: {
+    options?: {
+      name?: string | null,
+      values?: {
+        label?: string | null,
+        exists?: boolean | null,
+        available?: string | null | null,
+        thumbnail_url?: string | null | null,
+        product_id?: string | null | null
+      }[] | null
+    }[] | null,
+    selected?: {
+      name?: string | null,
+      label?: string | null
+    }[] | null
+  } | null | null,
+  structured_attributes?: Record<string, string[]> | null,
+  ratings?: {
+    value?: number | null,
+    count?: number | null,
+    source_count?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByImage
+
+`products.searchByImage`
+
+Search the catalog by image (URL or base64), with pagination support. Provide exactly one of ``image_url`` or ``base64_image``. For text or text+image search, use ``POST /v1/search``.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.products.searchByImage({ image_url: 'https://merchant.example/images/mug.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response. |
+| `conversationIdHeader` | `string \| null` | No | Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens. |
+| `image_url` | `string \| null` | No | Publicly accessible URL of the image to search with. |
+| `base64_image` | `string \| null` | No | Base64 encoded image bytes (no data URI prefix). |
+| `limit` | `number \| null` | No | Optional limit on the number of results. Default is 20, max is 30. |
+| `filters` | `object` | No | Search filters for the search API. |
+| `config` | `object` | No | Shared request config: locale, optional collection scope, and optional real-time offer refresh. |
+| `page_token` | `string \| null` | No | Opaque token from a previous image-search response to fetch the next page of results. |
+| `segment` | `string \| null` | No | Image segmentation mode. None (default) disables segmentation. "AUTO" segments and crops the main product automatically. A custom string (e.g. "shoe", "mug") segments the specified object. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  brand_ids?: string[] | null,
+  gender?: male | female | null,
+  conditions?: (new | used)[],
+  age?: (newborn | infant | toddler | kids | adult)[] | null,
+  price?: {
+    min_price?: number | null,
+    max_price?: number | null
+  } | null,
+  availability?: (InStock | OutOfStock)[],
+  sale?: on_sale | null,
+  website_ids?: string[] | null,
+  category_ids?: string[] | null,
+  exclude_brand_ids?: string[] | null,
+  exclude_website_ids?: string[] | null,
+  exclude_category_ids?: string[] | null,
+  colors?: {
+    palette: {
+      hex: string,
+      percentage?: number | null
+    }[],
+    match?: strict | standard | loose
+  } | null,
+  attributes?: Record<string, string[]> | null,
+  dimensions?: {
+    length?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    width?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    height?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mm | cm | m | in | ft
+    } | null,
+    weight?: {
+      min?: number | null,
+      max?: number | null,
+      unit: mg | g | kg | oz | lb
+    } | null
+  } | null,
+  numeric_attributes?: Record<string, {
+    min?: number | null,
+    max?: number | null,
+    unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null
+  }> | null,
+  requires_sticker?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null,
+  country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null,
+  currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null,
+  length_unit?: mm | cm | m | in | ft | null,
+  weight_unit?: mg | g | kg | oz | lb | null,
+  collection_id?: string | null,
+  offer_refresh_timeout_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Token to fetch the next page. Null when no more results. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  brands?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  images?: {
+    url?: string | null,
+    cleaned_url?: string | null | null,
+    is_main_image?: boolean | null,
+    shot_type?: string | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  category?: {
+    slug?: string | null,
+    title?: string | null,
+    path?: {
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    has_children?: boolean | null
+  } | null | null,
+  gender?: string | null | null,
+  age?: string | null | null,
+  materials?: string[] | null | null,
+  key_features?: string[] | null | null,
+  colors?: {
+    hex?: string | null,
+    percentage?: number | null
+  }[] | null,
+  sticker_url?: string | null | null,
+  offers?: {
+    url?: string | null,
+    domain?: string | null,
+    price?: {
+      price?: number | null,
+      compare_at_price?: number | null | null,
+      currency?: string | null
+    } | null,
+    availability?: string | null,
+    condition?: string | null | null,
+    max_commission_rate?: number | null,
+    dimensions?: {
+      length?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      width?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      height?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null,
+      weight?: {
+        number?: number | null,
+        unit?: string | null
+      } | null | null
+    } | null | null,
+    shipping_policy?: {
+      free_shipping_minimum?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      shipping_cost?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      delivery_days_max?: number | null | null,
+      fastest_delivery_days?: number | null | null,
+      options?: {
+        name?: string | null | null,
+        cost?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        free_minimum?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        delivery_days_max?: number | null | null,
+        delivery_days_min?: number | null | null
+      }[] | null
+    } | null | null,
+    return_policy?: {
+      accepted?: boolean | null,
+      window_days?: number | null | null,
+      window_unlimited?: boolean | null,
+      free?: boolean | null | null,
+      return_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      restocking_fee?: boolean | null,
+      refund_types?: string[] | null,
+      return_methods?: string[] | null,
+      options?: {
+        window_days?: number | null | null,
+        free?: boolean | null | null,
+        return_fee?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        restocking_fee_percent?: number | null | null,
+        restocking_fee_amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        refund_types?: string[] | null,
+        return_methods?: string[] | null
+      }[] | null
+    } | null | null
+  }[] | null,
+  variants?: {
+    options?: {
+      name?: string | null,
+      values?: {
+        label?: string | null,
+        exists?: boolean | null,
+        available?: string | null | null,
+        thumbnail_url?: string | null | null,
+        product_id?: string | null | null
+      }[] | null
+    }[] | null,
+    selected?: {
+      name?: string | null,
+      label?: string | null
+    }[] | null
+  } | null | null,
+  structured_attributes?: Record<string, string[]> | null,
+  ratings?: {
+    value?: number | null,
+    count?: number | null,
+    source_count?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

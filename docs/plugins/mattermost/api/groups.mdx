@@ -1,0 +1,1275 @@
+---
+title: "Mattermost API: Groups"
+sidebarTitle: "Groups"
+description: "Mattermost API reference for Groups: 26 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroupMembers
+
+`groups.addGroupMembers`
+
+Adds members to a custom group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.addGroupMembers({
+	user_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+	group_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group. |
+| `user_ids` | `string[]` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  group_id?: string | null,
+  user_id?: string | null,
+  create_at?: number | null,
+  delete_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a custom type group. #### Permission Must have create_custom_group permission. __Minimum server version__: 6.3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.create({
+	name: 'Create a custom group',
+	display_name: 'volunteer',
+	source: 'volunteer',
+	allow_reference: false,
+	user_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The unique group name used for at-mentioning. |
+| `display_name` | `string` | Yes | The display name of the group which can include spaces. |
+| `source` | `string` | Yes | Must be `custom` |
+| `allow_reference` | `boolean` | Yes | Must be true |
+| `user_ids` | `string[]` | Yes | The user ids of the group members to add. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Soft deletes a custom group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.groups.delete({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMembers
+
+`groups.deleteMembers`
+
+Soft deletes a custom group members.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.groups.deleteMembers({
+	user_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+	group_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group to delete. |
+| `user_ids` | `string[]` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  group_id?: string | null,
+  user_id?: string | null,
+  create_at?: number | null,
+  delete_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`groups.get`
+
+Get group from the provided group id string.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.get({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByNames
+
+`groups.getByNames`
+
+Get a list of groups based on a provided list of names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.getByNames({
+	data: ['Get groups by name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByUserId
+
+`groups.getByUserId`
+
+Retrieve the list of groups associated to the user __Minimum server version__: 5.24.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.getByUserId({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStats
+
+`groups.getStats`
+
+Retrieve the stats of a given group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.getStats({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  group_id?: string | null,
+  total_member_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSyncableForChannelId
+
+`groups.getSyncableForChannelId`
+
+Get the GroupSyncableChannel object with the provided group and channel identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.getSyncableForChannelId({ group_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `channel_id` | `string` | Yes | Channel GUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSyncableForTeamId
+
+`groups.getSyncableForTeamId`
+
+Get the GroupSyncableTeam object with the provided group and team identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.getSyncableForTeamId({ group_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `team_id` | `string` | Yes | Team GUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSyncablesChannels
+
+`groups.getSyncablesChannels`
+
+Retrieve the list of channel syncables associated with the group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.getSyncablesChannels({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  channel_display_name?: string | null,
+  channel_type?: string | null,
+  team_id?: string | null,
+  team_display_name?: string | null,
+  team_type?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSyncablesTeams
+
+`groups.getSyncablesTeams`
+
+Retrieve the list of team syncables associated with the group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.getSyncablesTeams({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  team_display_name?: string | null,
+  team_type?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkGroupSyncableForChannel
+
+`groups.linkGroupSyncableForChannel`
+
+Link a channel to a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.linkGroupSyncableForChannel({ group_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `channel_id` | `string` | Yes | Channel GUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkGroupSyncableForTeam
+
+`groups.linkGroupSyncableForTeam`
+
+Link a team to a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.linkGroupSyncableForTeam({ group_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `team_id` | `string` | Yes | Team GUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`groups.list`
+
+Retrieve a list of all groups not associated to a particular channel or team. If you use not_associated_to_team, you must be a team admin for that particular team (permission to manage that team). If you use not_associated_to_channel, you must be a channel admin for that particular channel (permission to manage that channel). __Minimum server version__: 5.11.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `q` | `string` | No | String to pattern match the `name` and `display_name` field. Will return all groups whose `name` and `display_name` field match any of the text. |
+| `include_member_count` | `boolean` | No | Boolean which adds the `member_count` attribute to each group JSON object |
+| `not_associated_to_team` | `string` | No | Team GUID which is used to return all the groups not associated to this team |
+| `not_associated_to_channel` | `string` | No | Group GUID which is used to return all the groups not associated to this channel |
+| `since` | `number` | No | Only return groups that have been modified since the given Unix timestamp (in milliseconds). All modified groups, including deleted and created groups, will be returned. __Minimum server version__: 5.24 |
+| `filter_allow_reference` | `boolean` | No | Boolean which filters the group entries with the `allow_reference` attribute set. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssociatedToChannelsByTeam
+
+`groups.listAssociatedToChannelsByTeam`
+
+Retrieve the set of groups associated with the channels in the given team grouped by channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.listAssociatedToChannelsByTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `filter_allow_reference` | `boolean` | No | Boolean which filters in the group entries with the `allow_reference` attribute set. |
+| `paginate` | `boolean` | No | Boolean to determine whether the pagination should be applied or not |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  groups?: Record<string, {
+    group?: {
+      id?: string | null,
+      name?: string | null,
+      display_name?: string | null,
+      description?: string | null,
+      source?: string | null,
+      remote_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      has_syncables?: boolean | null
+    } | null,
+    scheme_admin?: boolean | null
+  }[]> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByChannel
+
+`groups.listByChannel`
+
+Retrieve the list of groups associated with a given channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.listByChannel({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `filter_allow_reference` | `boolean` | No | Boolean which filters the group entries with the `allow_reference` attribute set. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTeam
+
+`groups.listByTeam`
+
+Retrieve the list of groups associated with a given team.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.listByTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `filter_allow_reference` | `boolean` | No | Boolean which filters in the group entries with the `allow_reference` attribute set. |
+| `include_member_count` | `boolean` | No | Boolean which adds a `member_count` field to each group object. |
+| `include_timezones` | `boolean` | No | Boolean which adds timezone information for group members. |
+| `include_total_count` | `boolean` | No | Boolean which adds total count of groups in the response. |
+| `include_archived` | `boolean` | No | Boolean which includes archived groups in the response. |
+| `filter_archived` | `boolean` | No | Boolean which filters out archived groups from the response. |
+| `filter_parent_team_permitted` | `boolean` | No | Boolean which filters groups based on parent team permissions. |
+| `filter_has_member` | `string` | No | User ID to filter groups that have this member. |
+| `include_member_ids` | `boolean` | No | Boolean which adds member IDs to the group objects. |
+| `only_syncable_sources` | `boolean` | No | Boolean which includes groups from syncable sources. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`groups.listUsers`
+
+Retrieve the list of users associated with a given group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.groups.listUsers({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  members?: {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    nickname?: string | null,
+    email?: string | null,
+    email_verified?: boolean | null,
+    auth_service?: string | null,
+    roles?: string | null,
+    locale?: string | null,
+    notify_props?: {
+      email?: string | null,
+      push?: string | null,
+      desktop?: string | null,
+      desktop_sound?: string | null,
+      mention_keys?: string | null,
+      channel?: string | null,
+      first_name?: string | null,
+      auto_responder_message?: string | null,
+      push_threads?: string | null,
+      comments?: string | null,
+      desktop_threads?: string | null,
+      email_threads?: string | null
+    } | null,
+    props?: {
+    } | null,
+    last_password_update?: number | null,
+    last_picture_update?: number | null,
+    failed_attempts?: number | null,
+    mfa_active?: boolean | null,
+    timezone?: {
+      useAutomaticTimezone?: string | null,
+      manualTimezone?: string | null,
+      automaticTimezone?: string | null
+    } | null,
+    terms_of_service_id?: string | null,
+    terms_of_service_create_at?: number | null
+  }[] | null,
+  total_member_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`groups.patch`
+
+Partially update a group by providing only the fields you want to update. Omitted fields will not be updated. The fields that can be updated are defined in the request body, all other provided fields will be ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.patch({ description: 'Patch a group', group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `name` | `string` | No | — |
+| `display_name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  remote_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  has_syncables?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchSyncableForChannel
+
+`groups.patchSyncableForChannel`
+
+Partially update a GroupSyncableChannel by providing only the fields you want to update. Omitted fields will not be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.patchSyncableForChannel({ auto_add: false, group_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `channel_id` | `string` | Yes | Channel GUID. |
+| `auto_add` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchSyncableForTeam
+
+`groups.patchSyncableForTeam`
+
+Partially update a GroupSyncableTeam by providing only the fields you want to update. Omitted fields will not be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.patchSyncableForTeam({ auto_add: false, group_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `team_id` | `string` | Yes | Team GUID. |
+| `auto_add` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  group_id?: string | null,
+  auto_add?: boolean | null,
+  create_at?: number | null,
+  delete_at?: number | null,
+  update_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreGroup
+
+`groups.restoreGroup`
+
+Restores a previously deleted custom group, allowing it to be used normally. May not be used with LDAP groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.groups.restoreGroup({ group_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkGroupSyncableForChannel
+
+`groups.unlinkGroupSyncableForChannel`
+
+Delete a link between a channel and a group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.groups.unlinkGroupSyncableForChannel({ group_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `channel_id` | `string` | Yes | Channel GUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkGroupSyncableForTeam
+
+`groups.unlinkGroupSyncableForTeam`
+
+Delete a link between a team and a group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.groups.unlinkGroupSyncableForTeam({ group_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group GUID |
+| `team_id` | `string` | Yes | Team GUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkLdapGroup
+
+`groups.unlinkLdapGroup`
+
+##### Permissions Must have manage_system permission. __Minimum server version__: 5.11.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.groups.unlinkLdapGroup({ remote_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remote_id` | `string` | Yes | Group GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
