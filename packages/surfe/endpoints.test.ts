@@ -435,3 +435,18 @@ it('keeps opaque external IDs in authenticated enrichment responses', async () =
 		people: [{ externalID }],
 	});
 });
+
+it('normalizes permitted surrounding key whitespace without exposing it', async () => {
+	const operation = surfeOperations[0]!;
+	reply(400, { message: 'Key fixture-key was rejected.' });
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: '  fixture-key  ' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Key [REDACTED] was rejected.'),
+	});
+	expect(calls).toHaveLength(1);
+});
