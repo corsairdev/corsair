@@ -21,7 +21,16 @@ const absence = z.object({
 		absenceActualDurationDays: z.number().nullish(),
 		absenceStatus: z.enum(['active', 'removed']).nullish(),
 		absenceApprovalStatus: z
-			.enum(['pending', 'autoApproved', 'approved'])
+			.enum([
+				'notNeeded',
+				'notRequestedYet',
+				'pending',
+				'approved',
+				'autoApproved',
+				'rejected',
+				'abandonedDueToModifiedReference',
+				'abandonedDueToModifiedConfiguration',
+			])
 			.nullish(),
 	}),
 });

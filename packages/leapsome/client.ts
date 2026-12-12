@@ -56,6 +56,80 @@ function decode(body: string) {
 	}
 }
 
+const MAX_REQUESTS = 20;
+const RATE_WINDOW_MS = 1000;
+type RequestBudget = {
+	starts: number[];
+	pending: Array<() => void>;
+	active: number;
+	timer?: ReturnType<typeof setTimeout>;
+};
+const requestBudgets = new Map<string, RequestBudget>();
+
+function admitRequests(key: string, budget: RequestBudget) {
+	clearTimeout(budget.timer);
+	const now = performance.now();
+	while (
+		budget.starts[0] !== undefined &&
+		now - budget.starts[0] >= RATE_WINDOW_MS
+	)
+		budget.starts.shift();
+
+	while (budget.active < MAX_REQUESTS && budget.starts.length < MAX_REQUESTS) {
+		const next = budget.pending.shift();
+		if (!next) break;
+		budget.active++;
+		budget.starts.push(now);
+		next();
+	}
+
+	if (
+		budget.active === 0 &&
+		budget.pending.length === 0 &&
+		budget.starts.length === 0
+	) {
+		requestBudgets.delete(key);
+		return;
+	}
+	const oldest = budget.starts[0];
+	if (oldest !== undefined && budget.active < MAX_REQUESTS) {
+		budget.timer = setTimeout(
+			() => admitRequests(key, budget),
+			Math.ceil(RATE_WINDOW_MS - (now - oldest)),
+		);
+		if (budget.pending.length === 0) budget.timer.unref();
+	}
+}
+
+async function fetchWithinBudget(
+	key: string,
+	url: string | URL,
+	init: RequestInit,
+	timeoutMs: number,
+) {
+	let budget = requestBudgets.get(key);
+	if (!budget) {
+		budget = { starts: [], pending: [], active: 0 };
+		requestBudgets.set(key, budget);
+	}
+	const current = budget;
+	await new Promise<void>((resolve) => {
+		current.pending.push(resolve);
+		admitRequests(key, current);
+	});
+	try {
+		const response = await fetch(url, {
+			...init,
+			signal: AbortSignal.timeout(timeoutMs),
+		});
+		const text = await response.text().catch(() => '');
+		return { response, body: decode(text) };
+	} finally {
+		current.active--;
+		admitRequests(key, current);
+	}
+}
+
 type Token = { value: string; expiresAt: number };
 type CachedToken = { key: string; token?: Token; pending?: Promise<Token> };
 const tokens = new Map<string, CachedToken>();
@@ -63,18 +137,24 @@ const TOKEN_CACHE_LIMIT = 128;
 
 async function fetchToken(key: string): Promise<Token> {
 	let response: Response;
+	// The provider's untrusted JSON may also be an error document.
+	let data: unknown;
 	for (let attempt = 0; ; attempt++) {
 		try {
-			response = await fetch(LEAPSOME_API_BASE + '/v1/token', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
+			({ response, body: data } = await fetchWithinBudget(
+				key,
+				LEAPSOME_API_BASE + '/v1/token',
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+					},
+					body: JSON.stringify({ secret: key }),
+					redirect: 'error',
 				},
-				body: JSON.stringify({ secret: key }),
-				redirect: 'error',
-				signal: AbortSignal.timeout(20_000),
-			});
+				20_000,
+			));
 		} catch {
 			throw new Error('Could not reach Leapsome token endpoint.');
 		}
@@ -87,10 +167,8 @@ async function fetchToken(key: string): Promise<Token> {
 			delay > MAX_RATE_LIMIT_WAIT_MS
 		)
 			break;
-		await response.body?.cancel().catch(() => undefined);
 		await new Promise((resolve) => setTimeout(resolve, delay));
 	}
-	const data = decode(await response.text().catch(() => ''));
 	if (!response.ok) {
 		const { message, fields } = vendorError(
 			data,
@@ -196,35 +274,33 @@ export async function makeLeapsomeRequest(
 	let waited = 0;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
-		try {
-			response = await fetch(url, {
-				method: request.method,
-				headers: {
-					Accept: 'application/json',
-					...(token ? { Authorization: `Bearer ${token.value}` } : {}),
-					...request.headers,
-					...(request.body === undefined || multipart
-						? {}
-						: { 'Content-Type': 'application/json' }),
-				},
-				body: multipart
-					? (request.body as FormData)
-					: request.body === undefined
-						? undefined
-						: JSON.stringify(request.body),
-				redirect: 'error',
-				signal: AbortSignal.timeout(
-					request.timeoutMs ?? (multipart ? 120_000 : 30_000),
-				),
-			});
-		} catch {
-			throw new Error('Could not reach Leapsome.');
-		}
+		// Successful and failed response bodies have different provider shapes.
 		let body: unknown;
 		try {
-			body = decode(await response.text());
+			({ response, body } = await fetchWithinBudget(
+				key,
+				url,
+				{
+					method: request.method,
+					headers: {
+						Accept: 'application/json',
+						...(token ? { Authorization: `Bearer ${token.value}` } : {}),
+						...request.headers,
+						...(request.body === undefined || multipart
+							? {}
+							: { 'Content-Type': 'application/json' }),
+					},
+					body: multipart
+						? (request.body as FormData)
+						: request.body === undefined
+							? undefined
+							: JSON.stringify(request.body),
+					redirect: 'error',
+				},
+				request.timeoutMs ?? (multipart ? 120_000 : 30_000),
+			));
 		} catch {
-			body = undefined;
+			throw new Error('Could not reach Leapsome.');
 		}
 		if (response.ok) return { status: response.status, body };
 		if (response.status === 401 && token) {

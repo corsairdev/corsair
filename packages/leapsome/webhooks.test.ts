@@ -114,3 +114,20 @@ it('exposes only documented absence metadata after authentication', async () => 
 	});
 	expect(result?.body).toEqual(body);
 });
+
+it('delivers an authenticated absence that requires no approval', async () => {
+	const secret = 'mock-approval-webhook-secret';
+	const corsair = createCorsair({
+		plugins: [leapsome({ webhookSecret: secret })],
+	});
+	const event = {
+		metadata: { ...body.metadata, absenceApprovalStatus: 'notNeeded' },
+	};
+	await expect(
+		processWebhook(corsair, headers(secret), event),
+	).resolves.toMatchObject({
+		action: 'absences.changed',
+		body: event,
+		response: { success: true },
+	});
+});

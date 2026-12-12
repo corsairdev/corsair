@@ -1116,7 +1116,7 @@ export type LeapsomeOperationInputs = {
 		tagId?: Array<string>;
 		/** select goals that match by `type` to *any* of the types listed. */
 		type?: Array<'company' | 'team' | 'user'>;
-		/** search on title, user name and team name fields. Special symbols must be URL-encoded. Search is performed on a whole value of a text field, without splitting it into words (e.g. search for `ark` will match `Marketing`). */
+		/** search on title, user name and team name fields. Pass search as plain text. Search is performed on a whole value of a text field, without splitting it into words (e.g. search for `ark` will match `Marketing`). */
 		search?: string;
 		/** only include goals that match provided state */
 		state?: Array<'live' | 'draft' | 'archived'>;
@@ -1208,7 +1208,7 @@ export type LeapsomeOperationInputs = {
 	'recruitingApplications.list': {
 		jobId?: string;
 		candidateId?: string;
-		/** Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z` (URL-encode a `+` offset as `%2B`). To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can… */
+		/** Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can… */
 		updatedAfter?: string;
 		/** Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that. */
 		page?: number;
@@ -1234,9 +1234,9 @@ export type LeapsomeOperationInputs = {
 		candidateId: string;
 	};
 	'recruitingCandidates.list': {
-		/** Required unless `updatedAfter` is sent. URL-encode the value. A `+` in the address must be sent as `%2B`. */
+		/** Required unless `updatedAfter` is sent. Pass the email address as plain text. */
 		email?: string;
-		/** Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z` (URL-encode a `+` offset as `%2B`). To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can… */
+		/** Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can… */
 		updatedAfter?: string;
 		/** Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that. */
 		page?: number;
@@ -1262,7 +1262,7 @@ export type LeapsomeOperationInputs = {
 	};
 	'recruitingJobs.list': {
 		status?: 'draft' | 'published' | 'closed' | 'archived';
-		/** Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z` (URL-encode a `+` offset as `%2B`). To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can… */
+		/** Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can… */
 		updatedAfter?: string;
 		/** Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that. */
 		page?: number;
