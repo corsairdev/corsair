@@ -250,11 +250,7 @@ export function createLeapsomeOperation<Id extends LeapsomeOperationId>(
 		}
 
 		const reply = await makeLeapsomeRequest(ctx.key, id, request, ctx.tenantId);
-		const bodyText =
-			typeof reply.body === 'string'
-				? reply.body.replaceAll(ctx.key, '[REDACTED]')
-				: reply.body;
-		const result = safeOutput(bodyText);
+		const result = safeOutput(reply.body);
 		const parsed = getLeapsomeOutputSchema(id).safeParse(result);
 		const badBody = typeof result === 'string' && /^\s*</.test(result);
 		if (parsed.success && !badBody)
