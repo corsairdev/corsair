@@ -1,5 +1,7 @@
 import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { errorHandlers } from './error-handlers';
 import { perplexityai } from './index';
 
 // A call on Corsair's key, through the path customers use: createCorsair with
@@ -13,13 +15,19 @@ const PROVIDER = 'https://api.perplexity.ai/';
 // `unknown` because request bodies are parsed JSON, read with matchers.
 type Sent = { url: string; body: Record<string, unknown>; headers: Headers };
 
-type ProviderReply = { status?: number; body: unknown };
+// `unknown` because each test answers the provider call with its own JSON shape.
+type ProviderReply = {
+	status?: number;
+	body: unknown;
+	headers?: Record<string, string>;
+};
 
 function mockNetwork(
-	providerReply: ProviderReply,
+	providerReply: ProviderReply | ProviderReply[],
 	hubExtra: Record<string, unknown> = {},
 ) {
 	const sent: Sent[] = [];
+	let providerCalls = 0;
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(input instanceof Request ? input.url : input);
 		const raw = init?.body;
@@ -31,17 +39,25 @@ function mockNetwork(
 		// `unknown` because each route answers its own JSON shape.
 		let body: unknown = {};
 		let status = 200;
+		let headers: Record<string, string> = {};
 		if (url.endsWith('/managed-pricing/credentials')) {
 			body = { api_key: 'pplx-hub-minted-key', expires_in: 300, ...hubExtra };
 		} else if (url.endsWith('/managed-pricing/job-kinds')) {
 			body = { kinds: [] };
 		} else if (url.startsWith(PROVIDER)) {
-			body = providerReply.body;
-			status = providerReply.status ?? 200;
+			const replies = Array.isArray(providerReply)
+				? providerReply
+				: [providerReply];
+			const reply =
+				replies[Math.min(providerCalls, replies.length - 1)] ?? replies[0];
+			providerCalls += 1;
+			body = reply?.body;
+			status = reply?.status ?? 200;
+			headers = reply?.headers ?? {};
 		}
 		return new Response(JSON.stringify(body), {
 			status,
-			headers: { 'content-type': 'application/json' },
+			headers: { 'content-type': 'application/json', ...headers },
 		});
 	});
 	return {
@@ -215,6 +231,8 @@ describe('perplexityai on managed pricing', () => {
 		});
 		const { corsair, testDb } = await createClient();
 		try {
+			// `unknown` because a rejected promise can hold any value; it is checked
+			// with toBeInstanceOf(Error) before its message is read.
 			const error = await corsair.perplexityai.api.chat
 				.completions({ model: 'sonar', ...ask })
 				.catch((e: unknown) => e);
@@ -256,9 +274,92 @@ describe('perplexityai on managed pricing', () => {
 		}
 	});
 
+	it('retries an ordinary 429 after Retry-After, then succeeds', async () => {
+		const net = mockNetwork([
+			{
+				status: 429,
+				body: {
+					error: { message: 'Too many requests', type: 'rate_limit_exceeded' },
+				},
+				headers: { 'retry-after': '1' },
+			},
+			{ body: COMPLETION },
+		]);
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.perplexityai.api.chat.completions({
+				model: 'sonar',
+				...ask,
+			});
+			expect(net.toProvider()).toHaveLength(2);
+			expect(net.toHub()).toHaveLength(1);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('stops retrying a 429 that persists after three retries', async () => {
+		const net = mockNetwork({
+			status: 429,
+			body: {
+				error: { message: 'Too many requests', type: 'rate_limit_exceeded' },
+			},
+			headers: { 'retry-after': '1' },
+		});
+		const { corsair, testDb } = await createClient();
+		try {
+			await expect(
+				corsair.perplexityai.api.chat.completions({ model: 'sonar', ...ask }),
+			).rejects.toThrow(/429/);
+			expect(net.toProvider()).toHaveLength(4);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('refuses an explicit key together with managed_pricing', () => {
 		expect(() =>
 			perplexityai({ authType: 'managed_pricing', key: 'own-key' }),
 		).toThrow(/managed_pricing/);
+	});
+});
+
+describe('perplexityai error handlers', () => {
+	function apiError(status: number, body: unknown, retryAfter?: number) {
+		return new ApiError(
+			{ method: 'POST', url: '/chat/completions' },
+			{
+				url: 'https://api.perplexity.ai/chat/completions',
+				ok: false,
+				status,
+				statusText: '',
+				body,
+			},
+			`Perplexity HTTP ${status}`,
+			{ retryAfter },
+		);
+	}
+
+	it('waits as long as Retry-After asks before retrying a 429', async () => {
+		const error = apiError(
+			429,
+			{ error: { message: 'Too many requests' } },
+			2000,
+		);
+		expect(errorHandlers.QUOTA_EXCEEDED_ERROR.match(error)).toBe(false);
+		await expect(
+			errorHandlers.RATE_LIMIT_ERROR.handler(error),
+		).resolves.toEqual({
+			maxRetries: 3,
+			headersRetryAfterMs: 2000,
+		});
+	});
+
+	it('never retries a 402', async () => {
+		const error = apiError(402, { error: { message: 'Payment required' } });
+		expect(errorHandlers.QUOTA_EXCEEDED_ERROR.match(error)).toBe(true);
+		await expect(errorHandlers.QUOTA_EXCEEDED_ERROR.handler()).resolves.toEqual(
+			{ maxRetries: 0 },
+		);
 	});
 });

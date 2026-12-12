@@ -139,8 +139,18 @@ export function isSpentQuota(error: Error): boolean {
 
 const EMAIL_PATTERN = /[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi;
 
+// The email pattern backtracks on long text with no `@`, and an error body has
+// no size cap, so the text is cut before the pattern runs. Callers keep 300
+// characters at most.
+const SCAN_LIMIT = 1000;
+
+/** The key replaced first (over the whole text), then emails, in a bounded slice. */
 function scrub(text: string, key: string): string {
-	return text.split(key).join('[redacted]').replace(EMAIL_PATTERN, '[email]');
+	return text
+		.split(key)
+		.join('[redacted]')
+		.slice(0, SCAN_LIMIT)
+		.replace(EMAIL_PATTERN, '[email]');
 }
 
 /**
