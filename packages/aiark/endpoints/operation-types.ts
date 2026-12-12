@@ -2354,8 +2354,76 @@ export type AiarkOperationInputs = {
 	};
 };
 
+type AiarkSearchSort = {
+	empty?: boolean | null;
+	sorted?: boolean | null;
+	unsorted?: boolean | null;
+};
+
+type AiarkSearchPage<Result> = {
+	content?: Array<Result> | null;
+	pageable?: {
+		pageNumber?: number | null;
+		pageSize?: number | null;
+		sort?: AiarkSearchSort | null;
+		offset?: number | null;
+		paged?: boolean | null;
+		unpaged?: boolean | null;
+	} | null;
+	totalElements?: number | null;
+	totalPages?: number | null;
+	last?: boolean | null;
+	size?: number | null;
+	number?: number | null;
+	sort?: AiarkSearchSort | null;
+	numberOfElements?: number | null;
+	first?: boolean | null;
+	empty?: boolean | null;
+};
+
+export type AiarkCompanySearchResult = {
+	id?: string | null;
+	summary?: {
+		name?: string | null;
+		legal_name?: string | null;
+		description?: string | null;
+		industry?: string | null;
+	} | null;
+	link?: {
+		website?: string | null;
+		domain?: string | null;
+		linkedin?: string | null;
+	} | null;
+	industries?: Array<string> | null;
+};
+
+export type AiarkPersonSearchResult = {
+	id?: string | null;
+	identifier?: string | null;
+	profile?: {
+		first_name?: string | null;
+		last_name?: string | null;
+		full_name?: string | null;
+		headline?: string | null;
+		title?: string | null;
+	} | null;
+	link?: { linkedin?: string | null } | null;
+	industry?: string | null;
+};
+
+export type AiarkJobSearchResult = {
+	id?: string | null;
+	title?: string | null;
+	description?: string | null;
+	url?: string | null;
+	employment_type?: string | null;
+	seniority?: string | null;
+	industries?: Array<string> | null;
+	posted_at?: string | null;
+};
+
 export type AiarkOperationOutputs = {
-	'companies.search': {
+	'companies.search': AiarkSearchPage<AiarkCompanySearchResult> & {
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};
@@ -2606,7 +2674,7 @@ export type AiarkOperationOutputs = {
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};
-	'jobs.search': {
+	'jobs.search': AiarkSearchPage<AiarkJobSearchResult> & {
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};
@@ -2781,16 +2849,19 @@ export type AiarkOperationOutputs = {
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};
-	'people.reverseLookup': {
+	'people.reverseLookup': AiarkPersonSearchResult & {
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};
-	'people.search': {
+	'people.search': AiarkSearchPage<AiarkPersonSearchResult> & {
 		trackId?: string | null;
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};
 	'phones.find': {
+		id?: string | null;
+		linkedin?: string | null;
+		data?: Array<Array<string>> | null;
 		/** Credits charged, when AI Ark supplies the X-Credit header. */
 		creditsCharged?: number | null;
 	};

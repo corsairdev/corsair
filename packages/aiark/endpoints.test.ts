@@ -306,23 +306,69 @@ it.each(responseExamples)(
 	},
 );
 
-it('sends the documented company filters as nested JSON', async () => {
+it('sends company filters and returns typed records and pagination', async () => {
 	const body = {
 		lookalikeDomains: ['raisin.com', 'https://www.linkedin.com/company/n26'],
 		account: { location: { any: { include: ['Germany'] } } },
 		page: 0,
 		size: 25,
 	};
-	reply(200, { content: [], totalElements: 0, totalPages: 0, size: 25 });
-	await expect(
-		aiarkEndpointsNested.companies.search(ctx(), body),
-	).resolves.toMatchObject({ totalElements: 0 });
+	reply(200, {
+		content: [{ id: 'example-company', summary: { name: 'Example Company' } }],
+		totalElements: 1,
+		totalPages: 1,
+		size: 25,
+	});
+	const result = await aiarkEndpointsNested.companies.search(ctx(), body);
+	expect(result.content?.[0]?.summary?.name).toBe('Example Company');
+	expect(result.totalElements).toBe(1);
+	expect(result.totalPages).toBe(1);
 	expect(calls[0]).toMatchObject({
 		method: 'POST',
 		url: 'https://api.ai-ark.com/api/developer-portal/v1/companies',
 		headers: { 'x-token': KEY, 'content-type': 'application/json' },
 	});
 	expect(JSON.parse(String(calls[0]?.body))).toEqual(body);
+});
+
+it('returns typed people and job search records', async () => {
+	reply(200, {
+		content: [{ id: 'example-person', profile: { title: 'Engineer' } }],
+		trackId,
+	});
+	const people = await aiarkEndpointsNested.people.search(ctx(), {
+		page: 0,
+		size: 1,
+	});
+	expect(people.content?.[0]?.profile?.title).toBe('Engineer');
+	expect(people.trackId).toBe(trackId);
+
+	reply(200, {
+		content: [{ id: 'example-job', title: 'Engineer' }],
+		totalPages: 2,
+	});
+	const jobs = await aiarkEndpointsNested.jobs.search(ctx(), {
+		page: 0,
+		size: 1,
+	});
+	expect(jobs.content?.[0]?.title).toBe('Engineer');
+	expect(jobs.totalPages).toBe(2);
+});
+
+it('returns the typed person and phone lookup results', async () => {
+	reply(200, { id: 'example-person', profile: { full_name: 'Ada Example' } });
+	const person = await aiarkEndpointsNested.people.reverseLookup(ctx(), {
+		search: 'ada@example.com',
+	});
+	expect(person.profile?.full_name).toBe('Ada Example');
+
+	const data = [['+12025550120']];
+	reply(200, { data });
+	const phone = await endpointFor('phones.find')(
+		ctx(),
+		docs.apiExamples['phones.find']?.args ?? {},
+	);
+	expect(phone).toMatchObject({ data });
 });
 
 it('starts export and obtains results using the documented zero-based pages', async () => {
