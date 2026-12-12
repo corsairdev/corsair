@@ -459,14 +459,41 @@ export function circlesoOperationFor(id: string): CirclesoOperationDefinition {
 
 function buildInputSchema(operation: CirclesoOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	const groups =
+		operation.id === 'accessGroupMembers.add' ||
+		operation.id === 'accessGroupMembers.remove';
+	const selectors = groups
+		? ['email', 'community_member_id']
+		: operation.id === 'messages.create'
+			? ['user_email', 'user_emails', 'chat_room_uuid']
+			: [];
+	if (!selectors.length) return input;
+	return input.superRefine((parsed, ctx) => {
+		const value = parsed as Record<string, unknown>;
+		const present = selectors.filter((name) => {
+			const entry = value[name];
+			return typeof entry === 'string'
+				? !!entry.trim()
+				: entry !== undefined && entry !== null;
+		});
+		if (present.length !== 1)
+			ctx.addIssue({
+				code: 'custom',
+				message: `Choose one recipient field: ${selectors.join(', ')}`,
+			});
+		if (operation.id === 'messages.create' && !value.rich_text_body)
+			ctx.addIssue({
+				code: 'custom',
+				path: ['rich_text_body'],
+				message: 'Provide the message content',
+			});
+	});
 }
 
-// `unknown` is necessary because each operation's input has its own fields.
 export function getCirclesoInputSchema(
 	id: string,
 ): z.ZodType<Record<string, unknown>> {

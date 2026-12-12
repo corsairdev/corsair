@@ -1,7 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
-import { circlesoDefinitions, circlesoOperations } from './endpoints/manifest';
 
 /**
  * Circleso's HTTP API (https://api.circle.so/apis/admin-api). Every route takes the account's API key in
@@ -229,7 +228,6 @@ export async function makeCirclesoRequest(
 				'Circle request failed',
 				{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
 			),
-			ctx.key,
 			base,
 		);
 	};
@@ -381,37 +379,49 @@ export function scrubContacts(value: unknown, depth = 0): unknown {
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides Circleso's reason. The message is rebuilt from the error body.
  */
+const STATUS_REASONS: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	403: 'Forbidden',
+	404: 'Not Found',
+	409: 'Conflict',
+	422: 'Validation failed',
+	429: 'Rate limit exceeded',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+};
+const PUBLIC_ERROR_CODES = new Set([
+	'invalid_request',
+	'not_found',
+	'unauthorized',
+	'forbidden',
+	'validation_error',
+	'rate_limit_exceeded',
+]);
+
 export function withoutRequestData(
 	error: ApiError,
-	key?: string,
 	base: string = CIRCLESO_API_BASE,
 ): ApiError {
-	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request),
-	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
-	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
-	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
-	const message = circlesoErrorMessage(error.status, statusText, body);
+	const value = error.body;
+	const code =
+		value && typeof value === 'object' && !Array.isArray(value)
+			? (value as Record<string, unknown>).code
+			: undefined;
+	const publicCode =
+		typeof code === 'string' && PUBLIC_ERROR_CODES.has(code) ? code : undefined;
+	const statusText = STATUS_REASONS[error.status] ?? 'Request failed';
 	return new ApiError(
-		{
-			...error.request,
-			body: error.request.body === undefined ? undefined : REDACTED,
-			formData: undefined,
-			headers: undefined,
-			path: redactedValues(error.request.path),
-			query: redactedValues(error.request.query),
-		},
+		{ method: error.request.method, url: error.request.url },
 		{
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
 			statusText,
-			body,
+			body: publicCode ? { code: publicCode } : {},
 		},
-		message,
+		`Circle ${error.status}: ${statusText}${publicCode ? ` (${publicCode})` : ''}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -421,100 +431,6 @@ export function withoutRequestData(
 	);
 }
 
-// `unknown` because error bodies are untrusted provider JSON, narrowed below.
-function textOf(value: unknown): string | undefined {
-	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
-	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-		// `unknown` because the nested error object's fields are narrowed one by one.
-		const inner = value as Record<string, unknown>;
-		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
-	}
-	if (Array.isArray(value)) {
-		const parts = value
-			.map((item) => {
-				if (typeof item === 'string') return item;
-				if (typeof item !== 'object' || item === null) return undefined;
-				// `unknown` because a validation entry's fields are narrowed one by one.
-				const entry = item as Record<string, unknown>;
-				const text = textOf(entry.msg) ?? textOf(entry.message);
-				const where = Array.isArray(entry.loc)
-					? entry.loc
-							.filter(
-								(part) =>
-									(typeof part === 'string' && part !== 'body') ||
-									typeof part === 'number',
-							)
-							.join('.')
-					: typeof entry.path === 'string'
-						? entry.path
-						: Array.isArray(entry.path)
-							? entry.path
-									.filter(
-										(part) =>
-											typeof part === 'string' || typeof part === 'number',
-									)
-									.join('.')
-							: undefined;
-				return text && where ? `${where}: ${text}` : text;
-			})
-			.filter((part): part is string => typeof part === 'string')
-			.slice(0, 5);
-		return parts.length > 0 ? parts.join('; ') : undefined;
-	}
-	return undefined;
-}
-
-/**
- * The reason in a Circleso error body: `message`, `error` (a string or an object
- * with a message), `detail` (a string or a list of validation entries) or
- * `errors`. A bare text body counts unless it is an HTML page.
- */
-// `unknown` because the body is untrusted provider JSON or text.
-export function circlesoErrorMessage(
-	status: number,
-	statusText: string,
-	body: unknown,
-): string {
-	const fields =
-		typeof body === 'object' && body !== null && !Array.isArray(body)
-			? // `unknown` because an error body's fields are narrowed one by one below.
-				(body as Record<string, unknown>)
-			: {};
-	let reason =
-		textOf(fields.message) ??
-		textOf(fields.error) ??
-		textOf(fields.detail) ??
-		textOf(fields.errors) ??
-		textOf(fields.details) ??
-		textOf(fields.error_description) ??
-		textOf(fields.description);
-	if (!reason && typeof body === 'string') {
-		const text = body.trim();
-		if (text.length > 0 && !text.startsWith('<')) reason = text;
-	}
-	const code = textOf(fields.code ?? fields.error_code)?.slice(0, 80);
-	const diagnostics = [code && code !== reason && `(${code})`]
-		.filter(Boolean)
-		.join(' ')
-		.slice(0, 240);
-	const message = reason || statusText || 'request failed';
-	const allowedLength = Math.max(0, 480 - diagnostics.length);
-	const suffix = diagnostics ? ` ${diagnostics}` : '';
-	const clipped =
-		message.length > allowedLength
-			? `${message.slice(0, allowedLength)}...`
-			: message;
-	const text = `Circleso ${status}: ${clipped}${suffix}`;
-	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
-}
-
-/** Strings shorter than this are matched as whole words only... */
-const WHOLE_WORD_BELOW = 6;
-/**
- * ...and one-character strings are left alone, unless they sit under a key
- * like these (a password, a token, a code, a phone number), where every
- * length counts.
- */
 const RESPONSE_SECRET =
 	/^(?:authorization|password|secret|api[-_]?key|client[-_]?secret|access[-_]?token|refresh[-_]?token|credentials?|private[-_]?key|signature)$/i;
 
@@ -547,260 +463,6 @@ export function sanitizeCirclesoResponse(
 	);
 }
 
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
-
-type SentString = { text: string; wholeWord: boolean };
-
-type WireSchema = Record<string, unknown>;
-
-function recordOf(value: unknown): WireSchema | undefined {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-		? (value as WireSchema)
-		: undefined;
-}
-
-function schemaVariants(schema: unknown, depth = 0): WireSchema[] {
-	const node = recordOf(schema);
-	if (!node || depth > 16) return [];
-	const definition =
-		typeof node.$ref === 'string' ? circlesoDefinitions[node.$ref] : undefined;
-	return [
-		node,
-		...schemaVariants(definition, depth + 1),
-		...[node.allOf, node.anyOf, node.oneOf].flatMap((members) =>
-			Array.isArray(members)
-				? members.flatMap((member) => schemaVariants(member, depth + 1))
-				: [],
-		),
-	];
-}
-
-function sentStrings(request: ApiError['request']): SentString[] {
-	const found = new Map<string, boolean>();
-	const operation = circlesoOperations.find(
-		(item) => item.method === request.method && item.path === request.url,
-	);
-	const inputFields = recordOf(operation?.input.properties) ?? {};
-	const wireFields = Object.fromEntries(
-		Object.entries(inputFields).map(([key, value]) => [
-			recordOf(value)?.['x-corsair-header'] ??
-				recordOf(value)?.['x-corsair-name'] ??
-				key,
-			value,
-		]),
-	);
-	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (text.length >= (secret ? 1 : 2) && !found.has(text)) {
-			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
-		}
-	};
-
-	// Schema documents have a vocabulary of their own. Only their free-text
-	// annotations and examples can echo caller data.
-	const visitSchema = (value: unknown, depth: number) => {
-		if (depth > 64) return;
-		if (Array.isArray(value)) {
-			for (const item of value) visitSchema(item, depth + 1);
-			return;
-		}
-		const fields = recordOf(value);
-		if (!fields) return;
-		for (const [keyword, child] of Object.entries(fields)) {
-			if (
-				[
-					'title',
-					'description',
-					'enum',
-					'const',
-					'examples',
-					'default',
-					'$id',
-					'$ref',
-					'$comment',
-				].includes(keyword)
-			) {
-				visit(child, [], depth + 1, false);
-			} else if (
-				[
-					'properties',
-					'patternProperties',
-					'$defs',
-					'definitions',
-					'dependentSchemas',
-				].includes(keyword)
-			) {
-				for (const [name, schema] of Object.entries(recordOf(child) ?? {})) {
-					visitSchema(schema, depth + 1);
-				}
-			} else {
-				visitSchema(child, depth + 1);
-			}
-		}
-	};
-
-	const visit = (
-		value: unknown,
-		nodes: WireSchema[],
-		depth: number,
-		secret: boolean,
-		callerMap = false,
-	) => {
-		if (depth > 64 || value === undefined || value === null) return;
-		if (
-			nodes.some(
-				(node) =>
-					node.const === value ||
-					(Array.isArray(node.enum) && node.enum.includes(value)),
-			)
-		)
-			return;
-		if (typeof value === 'string') {
-			add(value, secret);
-			return;
-		}
-		if (typeof value === 'number' && secret) {
-			add(String(value), true, true);
-			return;
-		}
-		if (Array.isArray(value)) {
-			const items = nodes.flatMap((node) => schemaVariants(node.items));
-			for (const item of value)
-				visit(item, items, depth + 1, secret, callerMap);
-			return;
-		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Multipart text and uploaded filenames can be echoed. Do not read file bytes.
-			value.forEach((entry, key) => {
-				const child = nodes.flatMap((node) =>
-					schemaVariants(recordOf(node.properties)?.[key]),
-				);
-				const secretField = secret || SECRET_KEY.test(key);
-				visit(
-					typeof entry === 'string' ? entry : entry.name,
-					child,
-					depth + 1,
-					secretField,
-				);
-				if (typeof entry === 'string' && /^\s*[{\[]/.test(entry)) {
-					try {
-						visit(JSON.parse(entry), child, depth + 1, secretField);
-					} catch {
-						// A plain text field beginning with a brace is valid multipart input.
-					}
-				}
-			});
-			return;
-		}
-		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
-		const fields = recordOf(value);
-		if (!fields) return;
-		const tag = fields.type;
-		const matching = [...new Set(nodes)].filter((node) => {
-			if (typeof tag !== 'string') return true;
-			const discriminator = recordOf(recordOf(node.properties)?.type);
-			if (!discriminator) return true;
-			if (typeof discriminator.const === 'string')
-				return discriminator.const === tag;
-			return (
-				!Array.isArray(discriminator.enum) || discriminator.enum.includes(tag)
-			);
-		});
-		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
-			if (
-				[
-					'schema',
-					'json_schema',
-					'input_schema',
-					'data_extraction_schema',
-					'output_schema',
-				].includes(key) &&
-				matching.some((node) =>
-					Object.hasOwn(recordOf(node.properties) ?? {}, key),
-				)
-			) {
-				visitSchema(inner, depth + 1);
-				continue;
-			}
-
-			const child = matching.flatMap((node) =>
-				schemaVariants(
-					recordOf(node.properties)?.[key] ?? node.additionalProperties,
-				),
-			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
-		}
-	};
-
-	const root = [{ properties: wireFields }];
-	if (operation?.bodyField && inputFields[operation.bodyField]) {
-		visit(
-			request.body,
-			schemaVariants(inputFields[operation.bodyField]),
-			0,
-			false,
-		);
-	} else {
-		visit(request.body, root, 0, false);
-	}
-	visit(request.formData, root, 0, false);
-	visit(request.headers, root, 0, true);
-	visit(request.query, root, 0, false);
-	visit(request.path, root, 0, true);
-	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
-}
-
-function escapeRegExp(text: string): string {
-	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Replaces every sent string inside an error body with [REDACTED]. */
-// `unknown` because the error body is untrusted provider JSON.
-function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
-	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		let text = value;
-		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
-		}
-		return text;
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) => scrubSent(item, sent, depth + 1));
-	}
-	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				scrubSent(child, sent, depth + 1),
-			]),
-		);
-	}
-	return value;
-}
-
-function redactedValues(
-	// `unknown` because path and query values are validated scalars or lists.
-	values: Record<string, unknown> | undefined,
-): Record<string, string> | undefined {
-	if (values === undefined) return undefined;
-	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
-}
-
-/**
- * The route the call took, without the caller's values:
- * `<base>/api/admin/v2/access_groups/abc/community_members?limit=5` → `<base>/api/admin/v2/access_groups/{access_group_id}/community_members?[REDACTED]`.
- */
 export function routeUrl(
 	url: string,
 	route: string | undefined,
@@ -816,31 +478,4 @@ export function routeUrl(
 export function withoutQuery(url: string): string {
 	const mark = url.indexOf('?');
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
-}
-
-/** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set([
-	'value',
-	'values',
-	'input',
-	'received',
-	'params',
-	'ctx',
-]);
-
-/** Drops fields a validation error may use to echo back what was sent. */
-// `unknown` because the error body is untrusted provider JSON.
-function withoutEchoedValues(body: unknown, depth = 0): unknown {
-	if (typeof body !== 'object' || body === null) return body;
-	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (Array.isArray(body)) {
-		return body.map((item) => withoutEchoedValues(item, depth + 1));
-	}
-	// `unknown` because each field keeps its own type.
-	const result: Record<string, unknown> = {};
-	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
-		result[key] = withoutEchoedValues(value, depth + 1);
-	}
-	return result;
 }

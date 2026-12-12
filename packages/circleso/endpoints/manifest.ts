@@ -28,6 +28,7 @@ const OperationSchema = z
 		request: z.enum(['json', 'none']),
 		/** `json`: a JSON body. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'empty']),
+		emptyOk: z.literal(true).optional(),
 		/** The input field that holds the whole body (a JSON array, a file). */
 		bodyField: z.string().optional(),
 		/** Body fields the vendor sets itself (readOnly): dropped before sending. */

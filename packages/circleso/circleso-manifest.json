@@ -20,11 +20,13 @@
           },
           "community_member_id": {
             "type": "integer",
-            "description": "Community member ID of an existing community member to add to the access group. Provide exactly one of community_member_id or email. Blank values count as absent."
+            "description": "Community member ID of an existing community member to add to the access group. Provide exactly one of community_member_id or email. Blank values count as absent.",
+            "minimum": 1
           },
           "email": {
             "type": "string",
-            "description": "Email of an existing community member to add to the access group. Provide exactly one of email or community_member_id. Blank values count as absent."
+            "description": "Email of an existing community member to add to the access group. Provide exactly one of email or community_member_id. Blank values count as absent.",
+            "format": "email"
           }
         },
         "required": ["access_group_id"]
@@ -120,12 +122,14 @@
           "community_member_id": {
             "type": "integer",
             "description": "Community member ID. Provide exactly one of community_member_id or email. Blank values count as absent.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minimum": 1
           },
           "email": {
             "type": "string",
             "description": "Legacy email. Provide exactly one of email or community_member_id. Blank values count as absent.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "format": "email"
           }
         },
         "required": ["access_group_id"]
@@ -2792,24 +2796,30 @@
                     },
                     "image": {
                       "type": "string",
-                      "description": "signed_id of the uploaded image"
+                      "description": "signed_id of the uploaded image",
+                      "minLength": 1
                     },
                     "width": {
                       "type": "integer",
-                      "description": "Width of the image in pixels. Must be greater than 0."
+                      "description": "Width of the image in pixels. Must be greater than 0.",
+                      "minimum": 1
                     },
                     "height": {
                       "type": "integer",
-                      "description": "Height of the image in pixels. Must be greater than 0."
+                      "description": "Height of the image in pixels. Must be greater than 0.",
+                      "minimum": 1
                     }
-                  }
-                }
+                  },
+                  "required": ["image", "width", "height"]
+                },
+                "minItems": 1
               },
               "downloadable_images": {
                 "type": "boolean",
                 "description": "Whether members can download the images. Defaults to false."
               }
-            }
+            },
+            "required": ["images_attributes"]
           },
           "user_email": {
             "type": "string",
@@ -4179,26 +4189,32 @@
           },
           "user_email": {
             "type": "string",
-            "description": "Email of the community member to send a direct message to."
+            "description": "Email of the community member to send a direct message to.",
+            "format": "email"
           },
           "user_emails": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "format": "email"
             },
-            "description": "Emails of the community members to message together in a group chat."
+            "description": "Emails of the community members to message together in a group chat.",
+            "minItems": 1
           },
           "chat_room_uuid": {
             "type": "string",
-            "description": "UUID of an existing chat room in the community to post the message in."
+            "description": "UUID of an existing chat room in the community to post the message in.",
+            "minLength": 1
           },
           "parent_message_id": {
             "type": "integer",
             "description": "ID of a top-level message in the target chat room to reply to in its thread."
           }
-        }
+        },
+        "required": ["rich_text_body"]
       },
-      "output": {}
+      "output": {},
+      "emptyOk": true
     },
     {
       "id": "pageProfileFields.list",
@@ -4253,7 +4269,8 @@
         },
         "required": ["post_id", "community_member_id"]
       },
-      "output": {}
+      "output": {},
+      "emptyOk": true
     },
     {
       "id": "posts.create",
@@ -5309,7 +5326,8 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {},
+      "emptyOk": true
     },
     {
       "id": "segments.duplicate",
@@ -6697,7 +6715,8 @@
         },
         "required": ["user_email", "member_tag_id"]
       },
-      "output": {}
+      "output": {},
+      "emptyOk": true
     },
     {
       "id": "taggedMembers.get",
@@ -9331,6 +9350,10 @@
         },
         "updated_at": {
           "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
         }
       }
     },
@@ -12288,7 +12311,8 @@
           "type": "object",
           "properties": {
             "type": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^(?!gallery$).+"
             },
             "text": {
               "type": "string",
@@ -12302,8 +12326,15 @@
             },
             "attrs": {
               "type": "object"
+            },
+            "content": {
+              "type": "array",
+              "items": {
+                "$ref": "tiptap_node"
+              }
             }
-          }
+          },
+          "required": ["type"]
         }
       ]
     },

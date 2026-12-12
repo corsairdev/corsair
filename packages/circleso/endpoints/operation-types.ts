@@ -249,6 +249,7 @@ export type CirclesoTiptapNodeInput =
 			text?: string | null;
 			marks?: Array<Record<string, CirclesoJsonValue>>;
 			attrs?: Record<string, CirclesoJsonValue>;
+			content?: CirclesoTiptapNodeInput[] | null;
 	  };
 
 export type CirclesoArrayFilterTypeConfiguration =
@@ -1011,6 +1012,7 @@ export type CirclesoCommunityMemberAccessGroup = {
 	community_id?: number | null;
 	created_at?: string | null;
 	updated_at?: string | null;
+	description?: string | null;
 };
 
 export type CirclesoCommunityMemberAccessGroups = {
@@ -3257,7 +3259,7 @@ export type CirclesoOperationInputs = {
 		>;
 	};
 	'messages.create': {
-		rich_text_body?: CirclesoRichTextBodyInput;
+		rich_text_body: CirclesoRichTextBodyInput;
 		/** Email of the community member to send a direct message to. */
 		user_email?: string;
 		/** Emails of the community members to message together in a group chat. */

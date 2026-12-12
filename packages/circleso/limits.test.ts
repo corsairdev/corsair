@@ -80,7 +80,7 @@ describe('contact details in errors', () => {
 		expect(text).not.toContain('erin@example.org');
 		expect(text).not.toContain('666 666 666');
 		expect(text).not.toContain('555-0100');
-		expect(text).toContain('has no access');
+		expect(text).toContain('Bad Request');
 	});
 
 	it('scans a long error body in linear time', () => {
@@ -90,6 +90,6 @@ describe('contact details in errors', () => {
 			failed(400, undefined, { detail: `${filler}@ ${filler} x@y` }),
 		);
 		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2_000);
-		expect(JSON.stringify(clean.body)).toContain('x@y');
+		expect(clean.body).toEqual({});
 	});
 });

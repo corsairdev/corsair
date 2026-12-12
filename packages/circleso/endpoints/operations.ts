@@ -176,20 +176,28 @@ export function createCirclesoOperation<Id extends CirclesoOperationId>(
 		if (!write && data === undefined)
 			throw new Error(`Circle ${id} returned an empty response body`);
 		const documentedEmpty =
-			operation.response === 'empty' && !bodyReadFailed && data === undefined;
+			(operation.response === 'empty' || operation.emptyOk) &&
+			!bodyReadFailed &&
+			data === undefined;
 		const parsedOutput = getCirclesoOutputSchema(id).safeParse(
 			documentedEmpty ? { success: true } : data,
 		);
-		if (!parsedOutput.success) {
-			if (write)
-				return {
-					success: true,
-					status,
-					responseVerified: false,
-					...(data === undefined ? {} : { response: scrubContacts(data) }),
-				} as CirclesoOperationOutputs[Id];
+		const result =
+			!bodyReadFailed &&
+			(documentedEmpty || data !== undefined) &&
+			parsedOutput.success
+				? parsedOutput.data
+				: write
+					? {
+							success: true,
+							status,
+							responseVerified: false,
+							...(data === undefined ? {} : { response: scrubContacts(data) }),
+						}
+					: undefined;
+		if (result === undefined) {
 			throw new Error(
-				`Circle ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				`Circle ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error?.issues ?? [], 'output', 3)}`,
 			);
 		}
 
@@ -200,6 +208,6 @@ export function createCirclesoOperation<Id extends CirclesoOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as CirclesoOperationOutputs[Id];
+		return result as CirclesoOperationOutputs[Id];
 	};
 }

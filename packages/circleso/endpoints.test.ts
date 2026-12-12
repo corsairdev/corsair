@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import { baseUrlOf, CIRCLESO_API_BASE, circlesoErrorMessage } from './client';
+import { baseUrlOf, CIRCLESO_API_BASE } from './client';
 import { circlesoEndpointsNested } from './endpoints/catalog';
 import { circlesoDefinitions, circlesoOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';
@@ -286,7 +286,11 @@ describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = circlesoOperations.find((o) => o.request === 'json');
 		assert.ok(operation);
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		reply(400, {
+			message: 'Contact Reader One',
+			code: 'invalid_request',
+			input: 'echoed secret',
+		});
 		const error = await endpointFor(operation.id)(
 			ctx(),
 			docs.apiExamples[operation.id]?.args ?? {},
@@ -294,30 +298,11 @@ describe('errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('Circleso 400: bad thing');
+		expect(api.message).toBe('Circle 400: Bad Request (invalid_request)');
+		expect(JSON.stringify(api.body)).toBe('{\"code\":\"invalid_request\"}');
 		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
-
-	it('reads the common error body shapes', () => {
-		expect(circlesoErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'Circleso 404: gone',
-		);
-		expect(circlesoErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'Circleso 400: nope',
-		);
-		expect(
-			circlesoErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('Circleso 400: nested');
-		expect(
-			circlesoErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
-			}),
-		).toBe('Circleso 422: name: field required');
-		expect(circlesoErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
-			'Circleso 502: Bad Gateway',
-		);
 	});
 });
 
@@ -340,4 +325,22 @@ test('returns a masked acknowledgment instead of replaying an accepted mutation'
 		responseVerified: false,
 		response: [{}],
 	});
+});
+
+test('validates exactly one access member and message recipient', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		endpointFor('accessGroupMembers.add')(ctx(), { access_group_id: 1 }),
+	).rejects.toThrow('Choose one recipient field');
+	await expect(
+		endpointFor('accessGroupMembers.remove')(ctx(), {
+			access_group_id: 1,
+			community_member_id: 2,
+			email: 'reader@example.com',
+		}),
+	).rejects.toThrow('Choose one recipient field');
+	await expect(
+		endpointFor('messages.create')(ctx(), { user_email: 'reader@example.com' }),
+	).rejects.toThrow('rich_text_body');
+	expect(fetcher).not.toHaveBeenCalled();
 });
