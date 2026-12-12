@@ -60,6 +60,10 @@ function handler(
 					error: 'Invalid Strale callback payload.',
 				};
 			const { poll_url: _url, ...data } = parsed.data;
+			for (const field of Object.keys(request.payload) as Array<keyof Job>) {
+				if (!Object.hasOwn(data, field)) delete request.payload[field];
+			}
+			Object.assign(request.payload, data);
 			return { success: true, data };
 		},
 	};

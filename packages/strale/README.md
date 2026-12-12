@@ -13,9 +13,6 @@ pnpm add @corsair-dev/strale
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.delete` | `strale.api.account.delete` | `destructive` | Primary key required. Irreversible: revokes all keys, clears customer content except legal holds, and forfeits the wallet balance. Processing records and integrity hashes are retained. |
-| `apiKeys.list` | `strale.api.apiKeys.list` | `read` | Primary key required. Bounded at 25 active (non-revoked) keys; revoked keys are excluded. Never includes plaintext keys or hashes. Spending is net ledger purchases, including open reservations, less refunds linked to the original purchase; the rolling hour uses purchase time. Last-used writes occur at most once per minute per key. |
-| `apiKeys.revoke` | `strale.api.apiKeys.revoke` | `destructive` | Primary key required. Idempotent. The primary key cannot be revoked through this API and remains usable/recoverable. A call already holding the wallet lock may finish first. Revoked keys return the same 401 as unknown keys. |
-| `apiKeys.update` | `strale.api.apiKeys.update` | `destructive` | Primary key required. Omitted fields stay unchanged; null removes a cap. Lowering below existing spending blocks subsequent paid calls. Revoked keys stay revoked. |
 | `capabilities.execute` | `strale.api.capabilities.execute` | `destructive` | Run one supported finance capability. The requested max_price_cents limits the cost to at most 2000 euro cents. For an asynchronous result, poll transactions.get with transaction_id. |
 | `capabilities.executeBatch` | `strale.api.capabilities.executeBatch` | `destructive` | Run up to 100 queries using one supported finance capability. Set max_total_price_cents to cap the total charge at up to 10000 euro cents. |
 | `capabilities.get` | `strale.api.capabilities.get` | `read` | Returns detailed information for a specific capability including its input/output schema, pricing, and which solutions include it. |
@@ -42,7 +39,7 @@ pnpm add @corsair-dev/strale
 | `solutionTests.get` | `strale.api.solutionTests.get` | `read` | Read tests solutions for a slug using the Strale API for the current catalog or connected account. |
 | `solutionTests.listRuns` | `strale.api.solutionTests.listRuns` | `read` | Read tests solutions for a slug runs using the Strale API for the current catalog or connected account. |
 | `transactions.delete` | `strale.api.transactions.delete` | `destructive` | Primary key required. Clears customer content and hides the transaction; integrity hashes remain. Legal holds prevent deletion. |
-| `transactions.get` | `strale.api.transactions.get` | `read` | Returns transaction detail. Authenticated callers receive the full body (output, provenance, audit trail). Unauthenticated callers looking up a free-tier transaction by UUID receive a redacted envelope with `body_redacted: true` and the body fields (input/output/error/provenance/audit_trail) absent. See F-A-005. |
+| `transactions.get` | `strale.api.transactions.get` | `read` | Get transaction status, output, and metadata for files produced by asynchronous execution. |
 | `transactions.list` | `strale.api.transactions.list` | `read` | Returns history of capability executions for the authenticated user. |
 | `transactions.verify` | `strale.api.transactions.verify` | `read` | Recompute a transaction's SHA-256 content hash and walk the recorded chain backward from it, up to a bounded depth. Public, no auth required. |
 | `transactions.verifyIntegrity` | `strale.api.transactions.verifyIntegrity` | `read` | Verify a transaction integrity chain using the Strale API for the current catalog or connected account. |

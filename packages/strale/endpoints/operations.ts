@@ -159,8 +159,9 @@ export function createStraleOperation<Id extends StraleOperationId>(
 		);
 		if (operation.request === 'json') {
 			if (typeof body.callback_url === 'string') {
-				const callback = new URL(body.callback_url);
+				const callback = URL.parse(body.callback_url);
 				if (
+					!callback ||
 					callback.protocol !== 'https:' ||
 					callback.username ||
 					callback.password
@@ -173,11 +174,31 @@ export function createStraleOperation<Id extends StraleOperationId>(
 				body.callback_url = callback.href;
 				collectStraleInput('callback_url', callback.href, sent, secrets);
 			}
+			if (id === 'capabilities.executeBatch' && Array.isArray(body.inputs)) {
+				const seconds =
+					typeof body.timeout_seconds === 'number' ? body.timeout_seconds : 30;
+				request.timeoutMs =
+					body.inputs.length * Math.min(60, Math.max(5, seconds)) * 1000 +
+					15_000;
+			}
 			request.body = body;
 		}
 		const result = await makeStraleRequest(ctx, request, sent, secrets);
 
 		const safe = protectStraleOutput(result.body, result.secrets);
+		if (
+			id === 'capabilities.execute' &&
+			result.status === 202 &&
+			(!safe ||
+				typeof safe !== 'object' ||
+				!('transaction_id' in safe) ||
+				typeof safe.transaction_id !== 'string' ||
+				!safe.transaction_id)
+		) {
+			throw new Error(
+				'Strale did not return a valid transaction ID for the asynchronous execution.',
+			);
+		}
 		const output = getStraleOutputSchema(id).safeParse(safe);
 		if (safe === undefined || (!output.success && operation.method !== 'GET')) {
 			return {

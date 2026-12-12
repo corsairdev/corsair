@@ -12,11 +12,6 @@ export const straleEndpointsNested = {
 	account: {
 		delete: op('account.delete'),
 	},
-	apiKeys: {
-		list: op('apiKeys.list'),
-		revoke: op('apiKeys.revoke'),
-		update: op('apiKeys.update'),
-	},
 	capabilities: {
 		execute: op('capabilities.execute'),
 		executeBatch: op('capabilities.executeBatch'),
@@ -77,9 +72,6 @@ export const straleEndpointsNested = {
 
 export const straleEndpointSchemas = {
 	'account.delete': straleSchemaEntry('account.delete'),
-	'apiKeys.list': straleSchemaEntry('apiKeys.list'),
-	'apiKeys.revoke': straleSchemaEntry('apiKeys.revoke'),
-	'apiKeys.update': straleSchemaEntry('apiKeys.update'),
 	'capabilities.execute': straleSchemaEntry('capabilities.execute'),
 	'capabilities.executeBatch': straleSchemaEntry('capabilities.executeBatch'),
 	'capabilities.get': straleSchemaEntry('capabilities.get'),
@@ -143,21 +135,6 @@ export const straleEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Primary key required. Irreversible: revokes all keys, clears customer content except legal holds, and forfeits the wallet balance. Processing records and integrity hashes are retained.',
-	},
-	'apiKeys.list': {
-		riskLevel: 'read',
-		description:
-			'Primary key required. Bounded at 25 active (non-revoked) keys; revoked keys are excluded. Never includes plaintext keys or hashes. Spending is net ledger purchases, including open reservations, less refunds linked to the original purchase; the rolling hour uses purchase time. Last-used writes occur at most once per minute per key.',
-	},
-	'apiKeys.revoke': {
-		riskLevel: 'destructive',
-		description:
-			'Primary key required. Idempotent. The primary key cannot be revoked through this API and remains usable/recoverable. A call already holding the wallet lock may finish first. Revoked keys return the same 401 as unknown keys.',
-	},
-	'apiKeys.update': {
-		riskLevel: 'destructive',
-		description:
-			'Primary key required. Omitted fields stay unchanged; null removes a cap. Lowering below existing spending blocks subsequent paid calls. Revoked keys stay revoked.',
 	},
 	'capabilities.execute': {
 		riskLevel: 'destructive',
@@ -292,7 +269,7 @@ export const straleEndpointMeta = {
 	'transactions.get': {
 		riskLevel: 'read',
 		description:
-			'Returns transaction detail. Authenticated callers receive the full body (output, provenance, audit trail). Unauthenticated callers looking up a free-tier transaction by UUID receive a redacted envelope with `body_redacted: true` and the body fields (input/output/error/provenance/audit_trail) absent. See F-A-005.',
+			'Get transaction status, output, and metadata for files produced by asynchronous execution.',
 	},
 	'transactions.list': {
 		riskLevel: 'read',

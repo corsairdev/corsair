@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type StraleJsonValue =
 	| null
 	| boolean
@@ -14,9 +16,6 @@ export type StraleJsonValue =
 
 export const STRALE_OPERATION_IDS = [
 	'account.delete',
-	'apiKeys.list',
-	'apiKeys.revoke',
-	'apiKeys.update',
 	'capabilities.execute',
 	'capabilities.executeBatch',
 	'capabilities.get',
@@ -138,18 +137,9 @@ export type StraleSolution = {
 
 export type StraleOperationInputs = {
 	'account.delete': Record<string, never>;
-	'apiKeys.list': Record<string, never>;
-	'apiKeys.revoke': {
-		id: string;
-	};
-	'apiKeys.update': {
-		id: string;
-		/** Trimmed; 1–64 characters after trimming; control characters rejected before trimming. */
-		label?: string;
-		max_spend_per_hour_cents?: number | null;
-		max_spend_total_cents?: number | null;
-	};
 	'capabilities.execute': {
+		/** Caller-generated key to safely replay the same paid synchronous execution. */
+		idempotencyKey?: string;
 		/** Direct capability slug to execute. */
 		capability_slug:
 			| 'bank-bic-lookup'
@@ -288,40 +278,6 @@ export type StraleOperationInputs = {
 
 export type StraleOperationOutputs = {
 	'account.delete': Record<string, StraleJsonValue>;
-	'apiKeys.list': {
-		keys?: Array<{
-			id?: string | null;
-			key_prefix?: string | null;
-			label?: string | null;
-			max_spend_per_hour_cents?: number | null;
-			max_spend_total_cents?: number | null;
-			created_at?: string | null;
-			revoked_at?: string | null;
-			last_used_at?: string | null;
-			spent_hour_cents?: number | null;
-			spent_total_cents?: number | null;
-		}> | null;
-	};
-	'apiKeys.revoke': {
-		id?: string | null;
-		key_prefix?: string | null;
-		label?: string | null;
-		max_spend_per_hour_cents?: number | null;
-		max_spend_total_cents?: number | null;
-		created_at?: string | null;
-		revoked_at?: string | null;
-		last_used_at?: string | null;
-	};
-	'apiKeys.update': {
-		id?: string | null;
-		key_prefix?: string | null;
-		label?: string | null;
-		max_spend_per_hour_cents?: number | null;
-		max_spend_total_cents?: number | null;
-		created_at?: string | null;
-		revoked_at?: string | null;
-		last_used_at?: string | null;
-	};
 	'capabilities.execute':
 		| (
 				| StraleDoResponse
@@ -428,14 +384,13 @@ export type StraleOperationOutputs = {
 		completed_at?: string | null;
 		/** Present and true on unauth free-tier lookups; indicates body fields are redacted. */
 		body_redacted?: boolean | null;
-		/** Present when an async execution produced files. Each url is signed, needs no API key, and expires an hour after this read; poll again for a fresh one. Files are deleted with the transaction's content (90 days, or on DELETE). */
+		/** Metadata for files produced by an asynchronous execution. */
 		files?: Array<{
 			file_id?: string | null;
 			name?: string | null;
 			content_type?: string | null;
 			size_bytes?: number | null;
 			sha256?: string | null;
-			url?: string | null;
 			url_expires_at?: string | null;
 		}> | null;
 		/** Present when the request set callback_url. state is pending, delivered or failed. */

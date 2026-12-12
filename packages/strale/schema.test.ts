@@ -12,7 +12,7 @@ import {
 import { STRALE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = straleOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 40;
+const OPERATION_COUNT = 37;
 
 describe('strale-manifest.json', () => {
 	it('matches the manifest schema', () => {

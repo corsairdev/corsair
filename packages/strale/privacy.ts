@@ -63,6 +63,7 @@ function redactReason(
 	secrets: string[],
 	accountId: string | undefined,
 ) {
+	text = text.slice(0, 16_384);
 	const vendor = matches(text, VENDOR);
 	const data = [...matches(text, EMAIL), ...matches(text, PHONE)];
 	for (const value of accountId ? [...sent, accountId] : sent) {
@@ -132,6 +133,14 @@ export function collectStraleInput(
 	sent: Set<string>,
 	secrets: Set<string>,
 ) {
+	if (typeof value === 'number') {
+		if (
+			SECRET_FIELD.test(field) ||
+			/(?:account|tax|identification)/i.test(field)
+		)
+			secrets.add(String(value));
+		return;
+	}
 	if (typeof value === 'string') {
 		if (SECRET_FIELD.test(field)) {
 			if (value) secrets.add(value);
@@ -160,10 +169,13 @@ export function collectStraleInput(
 export function protectStraleOutput(
 	value: unknown,
 	secrets: string[],
+	schemaProperties = false,
 ): unknown {
 	if (typeof value === 'string') {
 		const spans = matches(value, PAYMENT_SECRET);
-		for (const secret of secrets) markValue(value, secret, spans);
+		for (const secret of secrets)
+			if (secret.length >= 6 || value === secret)
+				markValue(value, secret, spans);
 		return SIGNED_QUERY.test(value) ? REDACTED : mask(value, spans);
 	}
 	if (Array.isArray(value))
@@ -173,10 +185,23 @@ export function protectStraleOutput(
 			Object.entries(value)
 				.filter(
 					([key]) =>
-						!SECRET_FIELD.test(key) &&
-						!secrets.some((secret) => key.includes(secret)),
+						(schemaProperties || !SECRET_FIELD.test(key)) &&
+						!secrets.some((secret) =>
+							secret.length >= 6 ? key.includes(secret) : key === secret,
+						),
 				)
-				.map(([key, child]) => [key, protectStraleOutput(child, secrets)]),
+				.filter(
+					([key, child]) =>
+						!(
+							key === 'url' &&
+							typeof child === 'string' &&
+							SIGNED_QUERY.test(child)
+						),
+				)
+				.map(([key, child]) => [
+					key,
+					protectStraleOutput(child, secrets, key === 'properties'),
+				]),
 		);
 	}
 	return value;

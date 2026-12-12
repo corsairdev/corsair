@@ -19,222 +19,6 @@
       }
     },
     {
-      "id": "apiKeys.list",
-      "method": "GET",
-      "path": "/v1/api-keys",
-      "tag": "auth",
-      "summary": "List additional keys and their spending",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {}
-      },
-      "output": {
-        "type": "object",
-        "required": ["keys"],
-        "properties": {
-          "keys": {
-            "type": "array",
-            "maxItems": 25,
-            "items": {
-              "type": "object",
-              "required": [
-                "id",
-                "key_prefix",
-                "label",
-                "max_spend_per_hour_cents",
-                "max_spend_total_cents",
-                "created_at",
-                "revoked_at",
-                "last_used_at",
-                "spent_hour_cents",
-                "spent_total_cents"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "key_prefix": {
-                  "type": "string"
-                },
-                "label": {
-                  "type": "string"
-                },
-                "max_spend_per_hour_cents": {
-                  "type": ["integer", "null"],
-                  "minimum": 0,
-                  "maximum": 2147483647
-                },
-                "max_spend_total_cents": {
-                  "type": ["integer", "null"],
-                  "minimum": 0,
-                  "maximum": 2147483647
-                },
-                "created_at": {
-                  "type": "string"
-                },
-                "revoked_at": {
-                  "type": ["string", "null"]
-                },
-                "last_used_at": {
-                  "type": ["string", "null"]
-                },
-                "spent_hour_cents": {
-                  "type": "integer"
-                },
-                "spent_total_cents": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "apiKeys.revoke",
-      "method": "DELETE",
-      "path": "/v1/api-keys/{id}",
-      "tag": "auth",
-      "summary": "Revoke an additional key",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "x-corsair-in": "path"
-          }
-        },
-        "required": ["id"]
-      },
-      "output": {
-        "type": "object",
-        "required": [
-          "id",
-          "key_prefix",
-          "label",
-          "max_spend_per_hour_cents",
-          "max_spend_total_cents",
-          "created_at",
-          "revoked_at",
-          "last_used_at"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "key_prefix": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "max_spend_per_hour_cents": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "maximum": 2147483647
-          },
-          "max_spend_total_cents": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "maximum": 2147483647
-          },
-          "created_at": {
-            "type": "string"
-          },
-          "revoked_at": {
-            "type": ["string", "null"]
-          },
-          "last_used_at": {
-            "type": ["string", "null"]
-          }
-        }
-      }
-    },
-    {
-      "id": "apiKeys.update",
-      "method": "PATCH",
-      "path": "/v1/api-keys/{id}",
-      "tag": "auth",
-      "summary": "Update additional key label or caps",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "x-corsair-in": "path"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$",
-            "description": "Trimmed; 1–64 characters after trimming; control characters rejected before trimming."
-          },
-          "max_spend_per_hour_cents": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "maximum": 2147483647
-          },
-          "max_spend_total_cents": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "maximum": 2147483647
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "type": "object",
-        "required": [
-          "id",
-          "key_prefix",
-          "label",
-          "max_spend_per_hour_cents",
-          "max_spend_total_cents",
-          "created_at",
-          "revoked_at",
-          "last_used_at"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "key_prefix": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "max_spend_per_hour_cents": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "maximum": 2147483647
-          },
-          "max_spend_total_cents": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "maximum": 2147483647
-          },
-          "created_at": {
-            "type": "string"
-          },
-          "revoked_at": {
-            "type": ["string", "null"]
-          },
-          "last_used_at": {
-            "type": ["string", "null"]
-          }
-        }
-      }
-    },
-    {
       "id": "capabilities.execute",
       "method": "POST",
       "path": "/v1/do",
@@ -245,6 +29,16 @@
       "input": {
         "type": "object",
         "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[!-~]+$",
+            "description": "Caller-generated key to safely replay the same paid synchronous execution.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
           "capability_slug": {
             "type": "string",
             "description": "Direct capability slug to execute.",
@@ -278,7 +72,7 @@
             "maximum": 2000
           },
           "timeout_seconds": {
-            "type": "integer",
+            "type": "number",
             "description": "Execution budget for synchronous paid wallet calls, in seconds (default 30; effective minimum 5 and maximum 60). Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On expiry: HTTP 503 timeout_exceeded, no wallet charge, reservation released. Late executor completion cannot charge. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again."
           },
           "dry_run": {
@@ -1110,7 +904,7 @@
           },
           "files": {
             "type": "array",
-            "description": "Present when an async execution produced files. Each url is signed, needs no API key, and expires an hour after this read; poll again for a fresh one. Files are deleted with the transaction's content (90 days, or on DELETE).",
+            "description": "Metadata for files produced by an asynchronous execution.",
             "items": {
               "type": "object",
               "properties": {
@@ -1127,9 +921,6 @@
                   "type": "integer"
                 },
                 "sha256": {
-                  "type": "string"
-                },
-                "url": {
                   "type": "string"
                 },
                 "url_expires_at": {
@@ -1237,7 +1028,6 @@
           "depth": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 50,
             "default": 20,
             "description": "Max chain depth to verify (default 20, max 50). F-A-012: values >50 are clamped to 50.",
             "x-corsair-in": "query"

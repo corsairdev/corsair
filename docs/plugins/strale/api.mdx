@@ -30,130 +30,6 @@ await corsair.strale.api.account.delete({});
 
 ---
 
-## Api Keys
-
-### list
-
-`apiKeys.list`
-
-Primary key required. Bounded at 25 active (non-revoked) keys; revoked keys are excluded. Never includes plaintext keys or hashes. Spending is net ledger purchases, including open reservations, less refunds linked to the original purchase; the rolling hour uses purchase time. Last-used writes occur at most once per minute per key.
-
-**Risk:** `read`
-
-```ts
-await corsair.strale.api.apiKeys.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `keys` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="keys full type">
-
-```text
-{
-  id?: string | null,
-  key_prefix?: string | null,
-  label?: string | null,
-  max_spend_per_hour_cents?: number | null | null,
-  max_spend_total_cents?: number | null | null,
-  created_at?: string | null,
-  revoked_at?: string | null | null,
-  last_used_at?: string | null | null,
-  spent_hour_cents?: number | null,
-  spent_total_cents?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### revoke
-
-`apiKeys.revoke`
-
-Primary key required. Idempotent. The primary key cannot be revoked through this API and remains usable/recoverable. A call already holding the wallet lock may finish first. Revoked keys return the same 401 as unknown keys.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.strale.api.apiKeys.revoke({ id: 'bba7ce65-0542-45cd-a057-ed6199422028' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `key_prefix` | `string \| null` | No | — |
-| `label` | `string \| null` | No | — |
-| `max_spend_per_hour_cents` | `number \| null \| null` | No | — |
-| `max_spend_total_cents` | `number \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `revoked_at` | `string \| null \| null` | No | — |
-| `last_used_at` | `string \| null \| null` | No | — |
-
-
-
----
-
-### update
-
-`apiKeys.update`
-
-Primary key required. Omitted fields stay unchanged; null removes a cap. Lowering below existing spending blocks subsequent paid calls. Revoked keys stay revoked.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.strale.api.apiKeys.update({ id: 'bba7ce65-0542-45cd-a057-ed6199422028' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `label` | `string` | No | Trimmed; 1–64 characters after trimming; control characters rejected before trimming. |
-| `max_spend_per_hour_cents` | `number \| null` | No | — |
-| `max_spend_total_cents` | `number \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `key_prefix` | `string \| null` | No | — |
-| `label` | `string \| null` | No | — |
-| `max_spend_per_hour_cents` | `number \| null \| null` | No | — |
-| `max_spend_total_cents` | `number \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `revoked_at` | `string \| null \| null` | No | — |
-| `last_used_at` | `string \| null \| null` | No | — |
-
-
-
----
-
 ## Capabilities
 
 ### execute
@@ -176,6 +52,7 @@ await corsair.strale.api.capabilities.execute({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Caller-generated key to safely replay the same paid synchronous execution. |
 | `capability_slug` | `bank-bic-lookup \| country-tax-rates \| currency-convert \| cz-bank-account-validate \| exchange-rate \| iban-to-bank \| iban-validate \| invoice-extract \| invoice-validate \| lei-lookup \| no-bankruptcy-check \| receipt-categorize \| swift-message-parse \| swift-validate \| tax-id-validate \| vat-validate` | Yes | Direct capability slug to execute. |
 | `inputs` | `object` | Yes | Capability-specific input fields. |
 | `max_price_cents` | `number` | Yes | Maximum price willing to pay (EUR cents). Required for authenticated requests to paid capabilities. |
@@ -826,7 +703,7 @@ Returns detailed solution information including individual steps, input mapping,
 **Risk:** `read`
 
 ```ts
-await corsair.strale.api.solutions.get({ slug: 'iban-validate' });
+await corsair.strale.api.solutions.get({ slug: 'kyb-essentials-se' });
 ```
 
 **Input**
@@ -869,7 +746,7 @@ Read trust solutions batch using the Strale API for the current catalog or conne
 **Risk:** `read`
 
 ```ts
-await corsair.strale.api.solutions.getTrust({ slugs: 'iban-validate,vat-validate' });
+await corsair.strale.api.solutions.getTrust({ slugs: 'kyb-essentials-se' });
 ```
 
 **Input**
@@ -949,7 +826,7 @@ Read limitations solutions for a slug using the Strale API for the current catal
 **Risk:** `read`
 
 ```ts
-await corsair.strale.api.solutions.listLimitations({ slug: 'iban-validate' });
+await corsair.strale.api.solutions.listLimitations({ slug: 'kyb-essentials-se' });
 ```
 
 **Input**
@@ -976,7 +853,7 @@ Read tests solutions for a slug using the Strale API for the current catalog or 
 **Risk:** `read`
 
 ```ts
-await corsair.strale.api.solutionTests.get({ slug: 'iban-validate' });
+await corsair.strale.api.solutionTests.get({ slug: 'kyb-essentials-se' });
 ```
 
 **Input**
@@ -1001,7 +878,7 @@ Read tests solutions for a slug runs using the Strale API for the current catalo
 **Risk:** `read`
 
 ```ts
-await corsair.strale.api.solutionTests.listRuns({ slug: 'iban-validate' });
+await corsair.strale.api.solutionTests.listRuns({ slug: 'kyb-essentials-se' });
 ```
 
 **Input**
@@ -1048,7 +925,7 @@ await corsair.strale.api.transactions.delete({ id: 'bba7ce65-0542-45cd-a057-ed61
 
 `transactions.get`
 
-Returns transaction detail. Authenticated callers receive the full body (output, provenance, audit trail). Unauthenticated callers looking up a free-tier transaction by UUID receive a redacted envelope with `body_redacted: true` and the body fields (input/output/error/provenance/audit_trail) absent. See F-A-005.
+Get transaction status, output, and metadata for files produced by asynchronous execution.
 
 **Risk:** `read`
 
@@ -1081,7 +958,7 @@ await corsair.strale.api.transactions.get({ id: 'bba7ce65-0542-45cd-a057-ed61994
 | `created_at` | `string \| null` | No | — |
 | `completed_at` | `string \| null \| null` | No | — |
 | `body_redacted` | `boolean \| null` | No | Present and true on unauth free-tier lookups; indicates body fields are redacted. |
-| `files` | `object[] \| null` | No | Present when an async execution produced files. Each url is signed, needs no API key, and expires an hour after this read; poll again for a fresh one. Files are deleted with the transaction's content (90 days, or on DELETE). |
+| `files` | `object[] \| null` | No | Metadata for files produced by an asynchronous execution. |
 | `callback` | `object \| null` | No | Present when the request set callback_url. state is pending, delivered or failed. |
 | `body_redacted_reason` | `string \| null` | No | Human-readable explanation of why the body is redacted. |
 
@@ -1111,7 +988,6 @@ await corsair.strale.api.transactions.get({ id: 'bba7ce65-0542-45cd-a057-ed61994
   content_type?: string | null,
   size_bytes?: number | null,
   sha256?: string | null,
-  url?: string | null,
   url_expires_at?: string | null
 }[] | null
 ```

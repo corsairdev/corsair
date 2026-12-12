@@ -25,6 +25,7 @@ export type StraleRequest = {
 	query: Record<string, unknown>;
 	body?: unknown;
 	headers: Record<string, string>;
+	timeoutMs?: number;
 };
 
 function retryAfterMs(header: string | null): number | undefined {
@@ -37,7 +38,7 @@ function retryAfterMs(header: string | null): number | undefined {
 }
 
 async function readBody(response: Response): Promise<unknown> {
-	const text = await response.text().catch(() => '');
+	const text = await response.text();
 	if (!text.trim()) return undefined;
 	try {
 		return JSON.parse(text);
@@ -86,7 +87,7 @@ export async function makeStraleRequest(
 				body:
 					options.body === undefined ? undefined : JSON.stringify(options.body),
 				redirect: 'error',
-				signal: AbortSignal.timeout(60_000),
+				signal: AbortSignal.timeout(options.timeoutMs ?? 75_000),
 			});
 		} catch {
 			throw new Error('Strale request could not reach the API.');
@@ -103,7 +104,12 @@ export async function makeStraleRequest(
 			waited += wait;
 			continue;
 		}
-		const body = await readBody(response);
+		let body: unknown;
+		try {
+			body = await readBody(response);
+		} catch {
+			if (response.ok) throw new Error('Strale response could not be read.');
+		}
 
 		if (response.ok) {
 			return {
