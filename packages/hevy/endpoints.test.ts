@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import {
-	baseUrlOf,
-	HEVY_API_BASE,
-	hevyErrorMessage,
-	makeHevyRequest,
-} from './client';
+import { baseUrlOf, HEVY_API_BASE, hevyErrorMessage } from './client';
 import { hevyEndpointsNested } from './endpoints/catalog';
 import { hevyDefinitions, hevyOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';
@@ -106,6 +101,24 @@ beforeEach(() => {
 afterEach(() => {
 	jest.restoreAllMocks();
 });
+
+it.each(['<html>proxy error</html>', undefined])(
+	'returns an unverified receipt without replaying a malformed workout write (case %#)',
+	async (body) => {
+		reply(200, body, 'text/html');
+		const id = 'workouts.create';
+		const result = await endpointFor(id)(
+			ctx(),
+			docs.apiExamples[id]?.args ?? {},
+		);
+		expect(result).toMatchObject({
+			httpStatus: '2xx',
+			responseVerified: false,
+		});
+		expect(result).not.toHaveProperty('success');
+		expect(calls).toHaveLength(1);
+	},
+);
 
 describe('every operation', () => {
 	it.each(hevyOperations.map((o) => [o.id, o] as const))(

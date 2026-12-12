@@ -486,7 +486,16 @@ function buildOutputSchema(operation: HevyOperationDefinition): z.ZodType {
 		'response',
 		definitionCache,
 	);
-	return schema;
+	if (operation.method === 'GET') return schema;
+	return z.union([
+		z.strictObject({
+			httpStatus: z.literal('2xx'),
+			responseVerified: z.literal(false),
+			// A sanitized, unverified provider reply can be any JSON value or text.
+			response: z.unknown().optional(),
+		}),
+		schema,
+	]);
 }
 
 export function getHevyOutputSchema(id: string): z.ZodType {

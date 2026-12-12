@@ -14,16 +14,14 @@ import {
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
-import type {
-	HevyOperationId,
-	HevyOperationInputs,
-	HevyOperationOutputs,
-} from './operation-types';
+import type { HevyOperationId, HevyOperationInputs } from './operation-types';
+
+import type { HevyEndpointOutputs } from './types';
 
 export type HevyOperationEndpoint<Id extends HevyOperationId> = CorsairEndpoint<
 	HevyContext,
 	HevyOperationInputs[Id],
-	HevyOperationOutputs[Id]
+	HevyEndpointOutputs[Id]
 >;
 
 type Issue = {
@@ -278,16 +276,19 @@ export function createHevyOperation<Id extends HevyOperationId>(
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getHevyOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
+			// The provider may have applied the write. Do not replay it or
+			// claim the operation succeeded when only the HTTP status is known.
+			if (operation.method !== 'GET' && operation.response === 'json')
 				return {
-					success: true,
+					httpStatus: '2xx',
+					responseVerified: false,
 					response,
-				} as unknown as HevyOperationOutputs[Id];
+				} as HevyEndpointOutputs[Id];
 			throw new Error(
 				`Hevy ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
-		return parsedOutput.data as HevyOperationOutputs[Id];
+		return parsedOutput.data as HevyEndpointOutputs[Id];
 	};
 }
