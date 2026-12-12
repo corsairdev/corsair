@@ -503,3 +503,67 @@ it('reports a lost unstored file as a delivery failure without replaying generat
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+	['an empty 201', 201, undefined, 'application/json'],
+	['a JSON diagnostic', 200, { message: 'queued' }, 'application/json'],
+])(
+	'reports %s to return_binary as no file, once',
+	async (_name, status, body, type) => {
+		reply(status, body, type);
+		await expect(
+			endpointFor('documents.generate')(ctx(), {
+				template_id: 'template-1',
+				data: { Name: 'Example' },
+				return_binary: true,
+			}),
+		).resolves.toEqual({ ok: true, status, fileUnavailable: 'not_returned' });
+		expect(calls).toHaveLength(1);
+	},
+);
+
+it('keeps a stored Document when a binary request gets JSON metadata back', async () => {
+	reply(201, { id: 'doc_8f2k1x9q', name: 'Invoice' });
+	await expect(
+		endpointFor('documents.generate')(ctx(), {
+			template_id: 'template-1',
+			data: { Name: 'Example' },
+			return_binary: true,
+		}),
+	).resolves.toMatchObject({ id: 'doc_8f2k1x9q', name: 'Invoice' });
+});
+
+it('returns an unstored file above the 700 KB core default inline, as base64', async () => {
+	const bytes = new Uint8Array(1024 * 1024).fill(65);
+	reply(201, bytes, 'application/octet-stream');
+	const result = (await endpointFor('documents.generate')(ctx(), {
+		template_id: 'template-1',
+		data: { Name: 'Example' },
+		return_binary: true,
+	})) as Record<string, unknown>;
+	expect(result.contentOmitted).toBeUndefined();
+	expect(result.byteLength).toBe(bytes.length);
+	expect(Buffer.from(String(result.contentBase64), 'base64')).toEqual(
+		Buffer.from(bytes),
+	);
+});
+
+it('returns a small text file as base64, as return_binary documents', async () => {
+	const bytes = new TextEncoder().encode('Name: Example\n');
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(bytes, {
+			status: 201,
+			headers: {
+				'content-type': 'text/plain',
+				'content-disposition': 'attachment; filename="out.txt"',
+			},
+		}),
+	);
+	const result = (await endpointFor('documents.generate')(ctx(), {
+		template_id: 'template-1',
+		data: { Name: 'Example' },
+		return_binary: true,
+	})) as Record<string, unknown>;
+	expect(result.text).toBeUndefined();
+	expect(result.contentBase64).toBe(Buffer.from(bytes).toString('base64'));
+});

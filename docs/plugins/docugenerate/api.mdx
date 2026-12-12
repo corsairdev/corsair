@@ -39,7 +39,7 @@ await corsair.docugenerate.api.documents.delete({ id: 'doc_8f2k1x9q' });
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
   response?: any
 } | {
   success: true
@@ -55,7 +55,7 @@ await corsair.docugenerate.api.documents.delete({ id: 'doc_8f2k1x9q' });
 
 `documents.generate`
 
-Generate a document based on a template and a data set. It is possible to specify one of the following values for the `Content-Type` header when making the request: - `multipart/form-data` : using this content type is mandatory if you pass a binary `file` containing the data - `application/json` : if you pass the `data` as JSON, then either one the content types can be used To control how the browser handles the generated document, specify a value for the `Content-Disposition` header in your request: - `attachment` : the document will be downloaded by the browser (by default if no value is provided) - `inline` : the document will be displayed directly in the browser (if supported by the browser) You can also specify one of the following values for the `Accept` header, depending on how you want to receive the generated document: - `application/json` : the generated document is stored in the cloud and the response is a JSON object following the Document schema - `application/octet-stream` : the generated document is not stored in the cloud and the response represents the document in binary format In case of the binary format response, the server will return two additional headers: - `Content-Disposition` : which specifies the filename of the generated document - `X-Document-Id` : which contains the unique ID associated with the generated document.
+Generate a document from a template and either inline `data` (JSON) or a spreadsheet `file`; a `file` is sent as multipart automatically. By default DocuGenerate stores the document and the result is its metadata. Set `return_binary: true` to get the file itself as base64 without storing it in DocuGenerate; files up to 50 MiB come back inline, and a host that keeps files may return a `fileId` instead. If no file comes back, the result carries `fileUnavailable`.
 
 **Risk:** `destructive`
 
@@ -122,7 +122,7 @@ string | {
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
   response?: any
 } | {
   contentBase64?: string,
@@ -179,7 +179,7 @@ await corsair.docugenerate.api.documents.get({ id: 'doc_8f2k1x9q' });
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed
+  fileUnavailable?: over_limit | transfer_failed | not_returned
 } | {
   contentBase64?: string,
   text?: string,
@@ -234,7 +234,7 @@ await corsair.docugenerate.api.documents.list({ template_id: 'example' });
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed
+  fileUnavailable?: over_limit | transfer_failed | not_returned
 } | {
   id?: string | null,
   template_id?: string | null,
@@ -282,7 +282,7 @@ await corsair.docugenerate.api.documents.update({ id: 'doc_8f2k1x9q', name: 'exa
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
   response?: any
 } | {
   id?: string | null,
@@ -367,7 +367,7 @@ string | {
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
   response?: any
 } | {
   id?: string | null,
@@ -430,7 +430,7 @@ await corsair.docugenerate.api.templates.delete({ id: 'doc_8f2k1x9q' });
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
   response?: any
 } | {
   success: true
@@ -472,7 +472,7 @@ await corsair.docugenerate.api.templates.get({ id: 'doc_8f2k1x9q' });
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed
+  fileUnavailable?: over_limit | transfer_failed | not_returned
 } | {
   contentBase64?: string,
   text?: string,
@@ -542,7 +542,7 @@ await corsair.docugenerate.api.templates.list({});
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed
+  fileUnavailable?: over_limit | transfer_failed | not_returned
 } | {
   id?: string | null,
   created?: number | null,
@@ -638,7 +638,7 @@ string | {
 {
   ok: true,
   status: number,
-  fileUnavailable?: over_limit | transfer_failed,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
   response?: any
 } | {
   id?: string | null,

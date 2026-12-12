@@ -248,6 +248,6 @@ export type DocuGenerateOperationOutputs = {
 				ok: true;
 				status: number;
 				response?: unknown;
-				fileUnavailable?: 'over_limit' | 'transfer_failed';
+				fileUnavailable?: 'over_limit' | 'transfer_failed' | 'not_returned';
 		  };
 };

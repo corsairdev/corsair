@@ -227,8 +227,12 @@ export async function makeDocuGenerateRequest(
 					);
 					return {
 						status: response.status,
+						// Unstored output can't be fetched again: allow the whole 50 MiB
+						// transfer cap inline; a host sink still caps it at its own limit.
 						body: toFileOutput(Buffer.concat(chunks, size), mediaType, {
 							filename,
+							maxBytes: DOCUGENERATE_UPLOAD_MAX_BYTES,
+							text: false,
 						}),
 					};
 				} catch {
@@ -254,6 +258,25 @@ export async function makeDocuGenerateRequest(
 			} catch {
 				data = text;
 			}
+		}
+		if (response.ok && options.binary) {
+			// Binary output was asked for but no file came back. A stored Document
+			// (a proxy that ignored Accept) still names its id; anything else
+			// (an empty 201, a JSON diagnostic) is reported as no file, not success.
+			const record =
+				data && typeof data === 'object' && !Array.isArray(data)
+					? (data as Record<string, unknown>)
+					: undefined;
+			if (typeof record?.id === 'string' && record.id)
+				return { status: response.status, body: data };
+			return {
+				status: response.status,
+				body: {
+					ok: true,
+					status: response.status,
+					fileUnavailable: 'not_returned',
+				},
+			};
 		}
 		if (response.ok) return { status: response.status, body: data };
 		const retry = response.headers.get('retry-after');

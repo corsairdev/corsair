@@ -206,7 +206,11 @@ async function downloadFromMetadata(data: unknown, id: string, key: string) {
 			typeof fields.filename === 'string'
 				? String(maskOutput(fields.filename, key))
 				: undefined;
-		return toFileOutput(file.bytes, file.contentType, { filename });
+		return toFileOutput(file.bytes, file.contentType, {
+			filename,
+			maxBytes: DOCUGENERATE_UPLOAD_MAX_BYTES,
+			text: false,
+		});
 	} catch {
 		throw new Error('Could not download the file from DocuGenerate storage.');
 	}
