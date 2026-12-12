@@ -6,6 +6,7 @@ import type { DigitsRequest } from '../client';
 import { makeDigitsRequest } from '../client';
 import type { DigitsContext } from '../index';
 import { collectDigitsInput, protectDigitsOutput } from '../privacy';
+import { digitsEndpointMeta } from './catalog';
 import { downloadDocument } from './download-document';
 import {
 	digitsInputFields,
@@ -168,6 +169,15 @@ export function createDigitsOperation<Id extends DigitsOperationId>(
 			form.append('file', file.file, file.filename);
 			request.body = form;
 		} else if (operation.request === 'json') {
+			if (id === 'workflowBills.pay' && Array.isArray(body.bills)) {
+				for (const bill of body.bills) {
+					if (Boolean(bill.digitsManaged) === Boolean(bill.external)) {
+						throw new Error(
+							'Each Digits bill payment needs exactly one funding method.',
+						);
+					}
+				}
+			}
 			request.body = body;
 		}
 		const result = await makeDigitsRequest(ctx, request, sent, secrets);
@@ -176,9 +186,16 @@ export function createDigitsOperation<Id extends DigitsOperationId>(
 				result.body,
 			)) as DigitsOperationOutputs[Id];
 		}
-		const safe = protectDigitsOutput(result.body, result.secrets);
+		const safe = protectDigitsOutput(
+			result.body,
+			result.secrets,
+			id.startsWith('statements.'),
+		);
 		const output = getDigitsOutputSchema(id).safeParse(safe);
-		if (safe === undefined || (!output.success && operation.method !== 'GET')) {
+		if (
+			safe === undefined ||
+			(!output.success && String(digitsEndpointMeta[id].riskLevel) !== 'read')
+		) {
 			return {
 				ok: true,
 				status: result.status,

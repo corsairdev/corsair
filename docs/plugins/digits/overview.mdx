@@ -6,7 +6,7 @@ description: "Manage records and workflows in the Digits accounting ledger."
 
 Use **Digits** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Connect a Digits service account with a client ID and secret, or store an installed OAuth app refresh token with its client credentials. Digits uses organization-level and entity-level tokens. Use the documented entity selector for organization-level ledger requests.
+Connect a Digits service account with a client ID and secret, or store an installed OAuth app refresh token with its client credentials. Digits uses organization-level and entity-level tokens. Use the documented entity selector for organization-level ledger requests. For self-hosted delivery, store webhook_secret and webhook_entity_id for each connected entity. The default tenant can supply webhookSecret and webhookEntityId in plugin options.
 
 **What you get:**
 
@@ -105,16 +105,12 @@ await tenant.digits.api.organization.get({});
 ```
 
 
-**Sync a connection source**
+**Void a synced source transaction**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.digits.api.connectionSources.sync({
-	sources: [{
-		externalId: { issuer: 'ledger-import', id: 'source-2025' },
-		name: 'Imported bank transactions',
-		type: 'bank_account',
-	}],
+await tenant.digits.api.sourceTransactions.void({
+	voids: [{ externalId: 'mock-transaction', voidDate: '2026-06-20T00:00:00Z' }],
 });
 ```
 

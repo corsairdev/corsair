@@ -2,21 +2,21 @@
 # example per operation. Generated with the plugin from Digits's OpenAPI spec;
 # docs-examples.test.ts parses every example with its input schema.
 displayName: Digits
-domain: digits.com
 category: finance
+domain: digits.com
 description: "Manage records and workflows in the Digits accounting ledger."
 recommendedAuth: api_key
 overviewNote: |
-  Connect a Digits service account with a client ID and secret, or store an installed OAuth app refresh token with its client credentials. Digits uses organization-level and entity-level tokens. Use the documented entity selector for organization-level ledger requests.
+  Connect a Digits service account with a client ID and secret, or store an installed OAuth app refresh token with its client credentials. Digits uses organization-level and entity-level tokens. Use the documented entity selector for organization-level ledger requests. For self-hosted delivery, store webhook_secret and webhook_entity_id for each connected entity. The default tenant can supply webhookSecret and webhookEntityId in plugin options.
 examples:
   read:
     path: organization.get
     title: Get the authorized Digits organization
     args: {}
   write:
-    path: connectionSources.sync
-    title: Sync a connection source
-    args: {"sources": [{"externalId": {"issuer": "ledger-import", "id": "source-2025"}, "name": "Imported bank transactions", "type": "bank_account"}]}
+    path: sourceTransactions.void
+    title: Void a synced source transaction
+    args: {"voids": [{"externalId": "mock-transaction", "voidDate": "2026-06-20T00:00:00Z"}]}
 apiExamples:
   clientEmployees.create:
     args: {"id": "doc_8f2k1x9q", "organizationRole": "example"}
@@ -45,7 +45,7 @@ apiExamples:
   clientEntities.update:
     args: {"id": "doc_8f2k1x9q", "entityId": "example"}
   clientPaymentInstruments.create:
-    args: {"externalId": "example", "fundsFlow": "UnknownFundsFlow"}
+    args: {"externalId": "mock-external-id", "fundsFlow": "ExternallyManaged"}
   clientPaymentInstruments.delete:
     args: {}
   clientPaymentInstruments.query:
@@ -85,7 +85,7 @@ apiExamples:
   documents.upload:
     args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   entityPaymentInstruments.create:
-    args: {"externalId": "example", "fundsFlow": "UnknownFundsFlow"}
+    args: {"externalId": "mock-external-id", "fundsFlow": "ExternallyManaged", "entityId": "mock-entity-id"}
   entityPaymentInstruments.delete:
     args: {}
   entityPaymentInstruments.query:
@@ -179,7 +179,7 @@ apiExamples:
   sourceTransactions.sync:
     args: {"transactions": [{"externalId": {"issuer": "example", "id": "doc_8f2k1x9q"}, "sourceId": {"issuer": "example", "id": "doc_8f2k1x9q"}, "date": "example", "entries": [{"amount": {"amount": 1, "code": "example"}, "type": "Unknown", "category": {}}]}]}
   sourceTransactions.void:
-    args: {"voids": [{"externalId": "example", "voidDate": "example"}]}
+    args: {"voids": [{"externalId": "example", "voidDate": "2026-06-20T00:00:00Z"}]}
   ssoAudit.list:
     args: {}
   ssoConfig.get:
@@ -215,7 +215,7 @@ apiExamples:
   workflowBills.ingest:
     args: {"entity": {}, "externalId": "example", "document": {"fileName": "example", "contentType": "example", "contents": "example"}}
   workflowBills.pay:
-    args: {"entity": {}, "bills": [{"billId": "example"}]}
+    args: {"entity": {"clientOrganizationId": "mock-organization-id", "clientEntityId": "mock-entity-id"}, "bills": [{"billId": "mock-bill-id", "external": {"idempotencyKey": "mock-payment-request"}}]}
   workflowBills.query:
     args: {"entity": {}}
   workflowBills.reject:

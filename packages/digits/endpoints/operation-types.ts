@@ -648,6 +648,8 @@ export type DigitsPayWorkflowBillInput = {
 	billId: string;
 	/** Record a payment made outside of Digits. Provide exactly one of `digitsManaged` or `external`. */
 	external?: DigitsExternalPaymentInput;
+	/** Provider-specified payment instructions for Digits-managed payment rails. Provide exactly one of digitsManaged or external. */
+	digitsManaged?: Record<string, DigitsJsonValue>;
 };
 
 /** ProductDetails describes the product and pricing represented by a transaction entry. */

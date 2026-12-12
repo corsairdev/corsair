@@ -77,7 +77,10 @@ export function credentialsOf(key: string) {
 	return { credentials: credentialsSchema.parse(JSON.parse(key)) };
 }
 
-export async function getToken(cacheKey: string, credentials: Credentials) {
+export async function getToken(
+	cacheKey: string,
+	credentials: Credentials,
+): Promise<string> {
 	const entry = tokens.get(cacheKey);
 	if (
 		entry &&
@@ -87,6 +90,7 @@ export async function getToken(cacheKey: string, credentials: Credentials) {
 	) {
 		const token = await entry.pending;
 		if (Date.now() < token.expiresAt) return token.accessToken;
+		if (tokens.get(cacheKey) !== entry) return getToken(cacheKey, credentials);
 	}
 	if (tokens.size >= 128 && !tokens.has(cacheKey)) {
 		const oldest = tokens.keys().next().value;

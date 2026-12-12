@@ -1,8 +1,4 @@
-import {
-	downloadPublicFile,
-	FILE_OUTPUT_MAX_BYTES,
-	toFileOutput,
-} from 'corsair/http';
+import { downloadPublicFile, toFileOutput } from 'corsair/http';
 
 export async function downloadDocument(value: unknown) {
 	const data = value as
@@ -14,7 +10,7 @@ export async function downloadDocument(value: unknown) {
 		throw new Error('Digits returned no HTTPS document link.');
 	}
 	const file = await downloadPublicFile(url.href, {
-		maxBytes: FILE_OUTPUT_MAX_BYTES,
+		maxBytes: 50 * 1024 * 1024,
 		timeoutMs: 60_000,
 	}).catch((error: unknown) => {
 		if (

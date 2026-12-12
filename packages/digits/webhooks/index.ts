@@ -106,10 +106,13 @@ function define(type: Known): CorsairWebhook<DigitsContext, Event, Event> {
 					};
 				}
 			}
-			return {
-				success: true,
-				data: receipt.parse(protectDigitsWebhook(event)),
-			};
+			const data = receipt.parse(protectDigitsWebhook(event));
+			for (const key of Object.keys(request.payload)) {
+				if (!Object.hasOwn(data, key))
+					Reflect.deleteProperty(request.payload, key);
+			}
+			Object.assign(request.payload, data);
+			return { success: true, data };
 		},
 	};
 }
