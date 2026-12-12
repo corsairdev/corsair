@@ -9,6 +9,7 @@ import {
 	makeIcypeasRequest,
 } from '../client';
 import type { IcypeasContext } from '../index';
+import { managedPricingRefusal, outOfCredits } from './managed-pricing';
 import type { IcypeasOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -312,6 +313,11 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 				`Invalid input for icypeas ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		const managed = ctx.options.authType === 'managed_pricing';
+		if (managed) {
+			const refusal = managedPricingRefusal(id, parsedInput.data);
+			if (refusal) throw new Error(refusal);
+		}
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
@@ -465,6 +471,11 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 				result = decodeMaybeEmpty(id, result);
 			}
 			response = result === EMPTY ? { success: true } : result;
+			if (managed && outOfCredits(response)) {
+				throw new Error(
+					`Icypeas ${id} did not run: the account is out of credits (status INSUFFICIENT_FUNDS).`,
+				);
+			}
 		}
 
 		// The output schema is built from the documented response; a body that
