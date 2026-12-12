@@ -48,7 +48,6 @@ await corsair.jinko.api.trips.checkout({ trip_id: 'trip_1048576' });
 | `quote_id` | `string \| null` | No | The quote this checkout priced. Pass it as `quote_id` to the typed agent payment, or to the MCP `submit_agent_payment`, to pay exactly this quote. A quote whose checkout answered `status: partial` cannot be paid: replace or remove the failed items and check out again. |
 | `quoted_cart_id` | `number \| null` | No | Deprecated: use `quote_id` instead. The same quote as an integer. |
 | `accepted_payment_types` | `object[] \| null` | No | — |
-| `session_id` | `string \| null` | No | The hosted payment page session behind `checkout_url`. Nothing on this API takes it; send the traveler to `checkout_url`. |
 | `checkout_url` | `string \| null` | No | The Jinko page where the traveler pays. Absent when `status` is `partial`: the trip cannot be paid until the items that could not be priced are replaced or removed. |
 | `status` | `string \| null` | No | Checkout state. `ready` — every item is priced and the trip can be paid. `partial` — some items could not be priced: each of them carries `quote_status: failed` and, when the cause is known, a `failure_reason`. The trip cannot be paid: the response carries no `checkout_url`, no `agent_spt_params`, no `accepted_payment_types` entries and no `expires_at`, and a payment is refused with **410 `QUOTE_EXPIRED`** and `reason: partial_quote`. Replace or remove the failed items, then call checkout again; after `provider_error`, calling checkout again on the unchanged trip prices the item again. A trip that is still pricing, or whose pricing failed entirely, is answered with an error instead of a status. `fulfilling` — the trip holds only free products (special meals and assistance requested after ticketing) and is being fulfilled now: there is no `checkout_url`, nothing to pay, and no `expires_at`. |
 | `expires_at` | `string \| null` | No | When the quote behind this checkout lapses (RFC 3339). At most one hour from the call, and earlier when an offer in the trip carries a shorter deadline of its own (some airline fares last twenty minutes from their search). It is NOT a price hold: the supplier guarantees neither the price nor availability for the window, so an offer can lapse inside it. Nor is it the lifetime of `checkout_url`, which works for 7 days, or until 48 hours after the trip's booking ended when that comes first; `POST /v1/checkout` on the same trip gives a new link. With `payment_stays_open`, a payment is taken after this instant and the price and the product are checked again after it. If both held, the booking goes ahead. If the price dropped, the lower price is booked and charged, and `price_change` on `booking.completed` says so. If the price rose or the product is gone, nothing is booked or charged, and `booking.failed` says why. Without it, a payment after this instant is refused: `POST /v1/agent_payment/submit` answers **410 `QUOTE_EXPIRED`** and no payment object is created. To recover, call `POST /v1/checkout` again on the same trip, and pay against the new `expires_at`. The hosted page then shows the price as expired, and the customer has to be sent a fresh checkout. A quote can also stop being payable before this instant if the trip's travelers change after pricing: payment is then refused with **410 `QUOTE_EXPIRED`** and `reason: travelers_changed`. The same holds when an item is added to the trip or removed from it after pricing (`reason: items_changed`). Absent when `status` is `partial`: that trip cannot be paid. Absent on a trip that holds only free products: it is fulfilled at checkout and has nothing to pay. |
@@ -57,7 +56,6 @@ await corsair.jinko.api.trips.checkout({ trip_id: 'trip_1048576' });
 | `total_amount` | `object \| null` | No | — |
 | `total_amount_money` | `object \| null` | No | — |
 | `items` | `object[] \| null` | No | — |
-| `agent_spt_params` | `object \| null` | No | Parameters to scope a Shared Payment Token to, so an agent can pay programmatically instead of opening `checkout_url`: mint the token against these, then call POST /v1/agent_payment/submit with `trip_id` and the token. The currency is the trip currency: `USD` or `EUR`, depending on the partner's Stripe account binding. **Absent when the partner does not accept SPT for this trip currency**; use the returned `accepted_payment_types` to select an available payment method, or pay through `checkout_url`. Also absent, together with `checkout_url`, when the checkout answered `status: partial`: that trip cannot be paid until the failed items are replaced or removed and checkout is called again. The human checkout path ignores this object. |
 
 <AccordionGroup>
 <Accordion title="accepted_payment_types full type">
@@ -68,7 +66,6 @@ await corsair.jinko.api.trips.checkout({ trip_id: 'trip_1048576' });
   card_kinds?: string[] | null,
   collector?: string | null,
   submit_url?: string | null,
-  submit_token?: string | null,
   requires?: {
     headers?: string[] | null,
     fields?: string[] | null
@@ -376,24 +373,6 @@ await corsair.jinko.api.trips.checkout({ trip_id: 'trip_1048576' });
     room_capacity?: number | null
   } | null
 }[] | null
-```
-</Accordion>
-
-<Accordion title="agent_spt_params full type">
-
-```text
-{
-  max_amount?: number | null,
-  currency?: string | null,
-  max_amount_money?: {
-    value?: number | null,
-    currency?: string | null,
-    decimal_places?: number | null,
-    display?: string | null
-  }& any | null,
-  stripe_profile?: string | null,
-  expires_at?: string | null
-} | null
 ```
 </Accordion>
 </AccordionGroup>

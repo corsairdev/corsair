@@ -59,6 +59,7 @@ export function createJinkoOperation<Id extends JinkoOperationId>(
 		const echoes: Echo[] = [{ text: token, exact: false }];
 		const fields = jinkoInputFields(id);
 		let path = operation.path;
+		// The endpoint schema supplies different JSON properties per route.
 		const body: Record<string, unknown> = Object.create(null);
 		const query = new URLSearchParams();
 		const headers = new Headers({
@@ -111,7 +112,7 @@ export function createJinkoOperation<Id extends JinkoOperationId>(
 				operation.method,
 				operation.path,
 				response,
-				raw,
+				id === 'trips.checkout' ? undefined : raw,
 				echoes,
 			);
 		const masked = maskOutput(raw, token);

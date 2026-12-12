@@ -149,3 +149,53 @@ it('routes a stored sandbox key to the sandbox API', async () => {
 		db.cleanup();
 	}
 });
+
+it('keeps the hosted checkout link and removes direct payment credentials', async () => {
+	const checkoutUrl = 'https://app.gojinko.com/checkout?t=hosted-test';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			quote_id: '201',
+			quoted_cart_id: 201,
+			checkout_url: checkoutUrl,
+			session_id: 'mock-session',
+			accepted_payment_types: [
+				{
+					type: 'card',
+					authentication: 'customer_handoff',
+					requires: { headers: [], fields: [] },
+					submit_token: 'mock-card-submission-credential',
+				},
+			],
+		}),
+	);
+	const result = await createJinkoOperation('trips.checkout')(ctx, {
+		trip_id: 'trip_101',
+	});
+	expect(result).toEqual({
+		quote_id: '201',
+		quoted_cart_id: 201,
+		checkout_url: checkoutUrl,
+		accepted_payment_types: [
+			{
+				type: 'card',
+				authentication: 'customer_handoff',
+				requires: { headers: [], fields: [] },
+			},
+		],
+	});
+});
+
+it('does not expose payment tokens in checkout diagnostics', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				message:
+					'Payment refused with credential mock-card-submission-credential',
+			},
+			402,
+		),
+	);
+	await expect(
+		createJinkoOperation('trips.checkout')(ctx, { trip_id: 'trip_101' }),
+	).rejects.toMatchObject({ status: 402, message: 'Jinko HTTP 402' });
+});

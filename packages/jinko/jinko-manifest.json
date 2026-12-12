@@ -3739,41 +3739,6 @@
     }
   ],
   "definitions": {
-    "AgentSPTParams": {
-      "type": "object",
-      "properties": {
-        "max_amount": {
-          "type": "integer",
-          "description": "Deprecated: use `max_amount_money` instead. Locked trip total in the smallest currency unit — scope the Shared Payment Token to at most this.",
-          "deprecated": true
-        },
-        "currency": {
-          "type": "string",
-          "description": "Deprecated: use `max_amount_money` instead. The trip currency: `USD` or `EUR`, depending on the partner's Stripe account binding. `agent_spt_params` is present only when the partner accepts SPT for this cart currency.",
-          "deprecated": true
-        },
-        "max_amount_money": {
-          "allOf": [
-            {
-              "$ref": "MoneyValue"
-            },
-            {
-              "description": "Locked trip total — scope the Shared Payment Token to at most `value` (minor units) in `currency`, the trip currency (`USD` or `EUR`, depending on the partner's Stripe account binding)."
-            }
-          ]
-        },
-        "stripe_profile": {
-          "type": "string",
-          "description": "Stripe Agentic Commerce network_business_profile id the SPT is granted against: pass it as `seller_details.network_business_profile` when issuing the token. Stripe binds the token to that seller, so a token issued for another seller is refused at payment with PAYMENT_CREDENTIAL_REJECTED. Always set when agent_spt_params is present; checkout leaves agent_spt_params out when SPT payment is not available for the trip."
-        },
-        "expires_at": {
-          "type": "string",
-          "description": "When a Shared Payment Token scoped to these params stops being usable (RFC 3339). With `payment_stays_open` on the checkout response, this is 24 hours from the checkout. Otherwise it is the same instant as `expires_at` on the checkout response, and a token submitted after it answers **410 `QUOTE_EXPIRED`** and redeems nothing; call `POST /v1/checkout` again and mint a fresh token against the new params. A quote can also be refused earlier if the trip's travelers change after pricing (`reason: travelers_changed`), or if an item is added to the trip or removed from it after pricing (`reason: items_changed`)."
-        }
-      },
-      "required": ["max_amount", "currency"],
-      "description": "Parameters to scope a Shared Payment Token to, so an agent can pay programmatically instead of opening `checkout_url`: mint the token against these, then call POST /v1/agent_payment/submit with `trip_id` and the token. The currency is the trip currency: `USD` or `EUR`, depending on the partner's Stripe account binding. **Absent when the partner does not accept SPT for this trip currency**; use the returned `accepted_payment_types` to select an available payment method, or pay through `checkout_url`. Also absent, together with `checkout_url`, when the checkout answered `status: partial`: that trip cannot be paid until the failed items are replaced or removed and checkout is called again. The human checkout path ignores this object."
-    },
     "Amount": {
       "type": "object",
       "properties": {
@@ -6538,10 +6503,6 @@
                 "format": "uri",
                 "description": "Where to POST the card submission; cards are refused on this API."
               },
-              "submit_token": {
-                "type": "string",
-                "description": "A credential for submitting a card to `submit_url` from a browser page, sent as `Authorization: Bearer <submit_token>` in place of an API key. It pays only this quote of this trip, can submit a card and nothing else, and stops working at the checkout's `expires_at`. Present only on a `customer_card` entry, and only when browser card submission is enabled for your tenant."
-              },
               "requires": {
                 "type": "object",
                 "properties": {
@@ -6567,10 +6528,6 @@
             },
             "required": ["type", "requires", "authentication"]
           }
-        },
-        "session_id": {
-          "type": "string",
-          "description": "The hosted payment page session behind `checkout_url`. Nothing on this API takes it; send the traveler to `checkout_url`."
         },
         "checkout_url": {
           "type": "string",
@@ -6619,9 +6576,6 @@
           "items": {
             "$ref": "TripItem"
           }
-        },
-        "agent_spt_params": {
-          "$ref": "AgentSPTParams"
         }
       },
       "required": ["quote_id", "quoted_cart_id", "accepted_payment_types"]

@@ -219,19 +219,6 @@ export type JinkoTravelerInput = {
 	redress_issuing_country?: string;
 };
 
-/** Parameters to scope a Shared Payment Token to, so an agent can pay programmatically instead of opening `checkout_url`: mint the token against these, then call POST /v1/agent_payment/submit with `trip_id` and the token. The currency is the trip currency: `USD` or `EUR`, depending on the partner's… */
-export type JinkoAgentSPTParams = {
-	/** Deprecated: use `max_amount_money` instead. Locked trip total in the smallest currency unit — scope the Shared Payment Token to at most this. */
-	max_amount?: number | null;
-	/** Deprecated: use `max_amount_money` instead. The trip currency: `USD` or `EUR`, depending on the partner's Stripe account binding. `agent_spt_params` is present only when the partner accepts SPT for this cart currency. */
-	currency?: string | null;
-	max_amount_money?: (JinkoMoneyValue & JinkoJsonValue) | null;
-	/** Stripe Agentic Commerce network_business_profile id the SPT is granted against: pass it as `seller_details.network_business_profile` when issuing the token. Stripe binds the token to that seller, so a token issued for another seller is refused at payment with PAYMENT_CREDENTIAL_REJECTED. Always… */
-	stripe_profile?: string | null;
-	/** When a Shared Payment Token scoped to these params stops being usable (RFC 3339). With `payment_stays_open` on the checkout response, this is 24 hours from the checkout. Otherwise it is the same instant as `expires_at` on the checkout response, and a token submitted after it answers **410… */
-	expires_at?: string | null;
-};
-
 export type JinkoAmount = {
 	/** Integer amount in MINOR units, always paired with decimal_places — divide by 10 ** decimal_places to display. Example: value 15977 with decimal_places 2 is 159.77 USD. Rendering this field directly shows prices 100x too high for 2-decimal currencies. */
 	value?: number | null;
@@ -1175,16 +1162,12 @@ export type JinkoCheckoutResponse = {
 		collector?: string | null;
 		/** Where to POST the card submission; cards are refused on this API. */
 		submit_url?: string | null;
-		/** A credential for submitting a card to `submit_url` from a browser page, sent as `Authorization: Bearer <submit_token>` in place of an API key. It pays only this quote of this trip, can submit a card and nothing else, and stops working at the checkout's `expires_at`. Present only on a… */
-		submit_token?: string | null;
 		requires?: {
 			headers?: Array<string> | null;
 			fields?: Array<string> | null;
 		} | null;
 		authentication?: string | null;
 	}> | null;
-	/** The hosted payment page session behind `checkout_url`. Nothing on this API takes it; send the traveler to `checkout_url`. */
-	session_id?: string | null;
 	/** The Jinko page where the traveler pays. Absent when `status` is `partial`: the trip cannot be paid until the items that could not be priced are replaced or removed. */
 	checkout_url?: string | null;
 	/** Checkout state. `ready` — every item is priced and the trip can be paid. `partial` — some items could not be priced: each of them carries `quote_status: failed` and, when the cause is known, a `failure_reason`. The trip cannot be paid: the response carries no `checkout_url`, no… */
@@ -1198,7 +1181,6 @@ export type JinkoCheckoutResponse = {
 	total_amount?: (JinkoMoney & JinkoJsonValue) | null;
 	total_amount_money?: (JinkoMoneyValue & JinkoJsonValue) | null;
 	items?: Array<JinkoTripItem> | null;
-	agent_spt_params?: JinkoAgentSPTParams | null;
 };
 
 /** How the request’s destination resolved into these hotels. Present on every successful search. Rendering rule for an agent or tool: say something ONLY when there is something to say — `match` is `fuzzy` or `fallback_string`, `resolved_city` differs from `requested_city`, or the platform located a… */
@@ -4557,151 +4539,53 @@ export type JinkoOperationInputs = {
 };
 
 export type JinkoOperationOutputs = {
-	'account.health':
-		| JinkoHealthResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.commitExchange':
-		| JinkoExchangeCommitResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.commitFlightRefund':
-		| JinkoFlightRefundCommitResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.commitHotelCancellation':
-		| JinkoHotelCancelCommitResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.get':
-		| JinkoGetBookingResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.getExchange':
-		| JinkoExchangeStatusResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.getFlightRefund':
-		| JinkoFlightRefundStatusResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.getHotelCancellation':
-		| JinkoHotelCancelStatusResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.listAncillaries':
-		| JinkoGetBookingAncillariesResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.previewFlightRefund':
-		| JinkoFlightRefundPreviewResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.previewHotelCancellation':
-		| JinkoHotelCancelPreviewResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.priceExchange':
-		| JinkoExchangePriceResponse
-		| { ok: true; status: number; body?: unknown };
-	'bookings.shopExchange':
-		| JinkoExchangeShopResponse
-		| { ok: true; status: number; body?: unknown };
-	'cars.commitCancellation':
-		| JinkoCarCancelCommitResponse
-		| { ok: true; status: number; body?: unknown };
-	'cars.getCancellation':
-		| JinkoCarCancelStatusResponse
-		| { ok: true; status: number; body?: unknown };
-	'cars.previewCancellation':
-		| JinkoCarCancelPreviewResponse
-		| { ok: true; status: number; body?: unknown };
-	'cars.search':
-		| JinkoCarSearchResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.getAudienceTrend':
-		| JinkoTrendResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.getDestinationTrend':
-		| JinkoTrendResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.getMarketTrend':
-		| JinkoTrendResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.getTrend':
-		| JinkoTrendResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.listAudiences':
-		| JinkoAudienceResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.listDestinations':
-		| JinkoDestinationResponse
-		| { ok: true; status: number; body?: unknown };
-	'demand.listMarkets':
-		| JinkoMarketResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.cancelFlightAiSearch':
-		| JinkoFlightAiSearchAnswer
-		| { ok: true; status: number; body?: unknown };
-	'discovery.findDates':
-		| JinkoFlightCalendarResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.findDestinations':
-		| JinkoFindDestinationResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.flightCalendar':
-		| JinkoFlightCalendarResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.flightPriceAdvice':
-		| JinkoFlightPriceAdviceResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.flightSchedule':
-		| JinkoFlightScheduleResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.getFlightAiSearch':
-		| JinkoFlightAiSearchAnswer
-		| { ok: true; status: number; body?: unknown };
-	'discovery.lowestFare':
-		| JinkoFlightCalendarResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.monitorPrice':
-		| JinkoPriceMonitoringResponse
-		| { ok: true; status: number; body?: unknown };
-	'discovery.startFlightAiSearch':
-		| JinkoFlightAiSearchAnswer
-		| { ok: true; status: number; body?: unknown };
-	'hotels.cancelAiSearch':
-		| JinkoHotelAiSearchAnswer
-		| { ok: true; status: number; body?: unknown };
-	'hotels.get':
-		| JinkoHotelDetailsResponse
-		| { ok: true; status: number; body?: unknown };
-	'hotels.getAiSearch':
-		| JinkoHotelAiSearchAnswer
-		| { ok: true; status: number; body?: unknown };
-	'hotels.getPriceGuarantee':
-		| JinkoBestPriceGuaranteeResponse
-		| { ok: true; status: number; body?: unknown };
-	'hotels.listReviews':
-		| JinkoHotelReviewsResponse
-		| { ok: true; status: number; body?: unknown };
-	'hotels.requestPriceGuarantee':
-		| JinkoBestPriceGuaranteeResponse
-		| { ok: true; status: number; body?: unknown };
-	'hotels.search':
-		| JinkoHotelSearchResponse
-		| { ok: true; status: number; body?: unknown };
-	'hotels.startAiSearch':
-		| JinkoHotelAiSearchAnswer
-		| { ok: true; status: number; body?: unknown };
-	'trips.checkout':
-		| JinkoCheckoutResponse
-		| { ok: true; status: number; body?: unknown };
-	'trips.get':
-		| JinkoGetTripResponse
-		| { ok: true; status: number; body?: unknown };
-	'trips.getPaymentAttempt':
-		| JinkoPaymentAttemptOutcome
-		| { ok: true; status: number; body?: unknown };
-	'trips.listAncillaries':
-		| JinkoTripAncillariesResponse
-		| { ok: true; status: number; body?: unknown };
-	'trips.searchFlights':
-		| JinkoFlightSearchResponse
-		| { ok: true; status: number; body?: unknown };
-	'trips.selectAncillaries':
-		| JinkoAncillaryResponse
-		| { ok: true; status: number; body?: unknown };
-	'trips.update':
-		| JinkoTripResponse
-		| { ok: true; status: number; body?: unknown };
+	'account.health': JinkoHealthResponse;
+	'bookings.commitExchange': JinkoExchangeCommitResponse;
+	'bookings.commitFlightRefund': JinkoFlightRefundCommitResponse;
+	'bookings.commitHotelCancellation': JinkoHotelCancelCommitResponse;
+	'bookings.get': JinkoGetBookingResponse;
+	'bookings.getExchange': JinkoExchangeStatusResponse;
+	'bookings.getFlightRefund': JinkoFlightRefundStatusResponse;
+	'bookings.getHotelCancellation': JinkoHotelCancelStatusResponse;
+	'bookings.listAncillaries': JinkoGetBookingAncillariesResponse;
+	'bookings.previewFlightRefund': JinkoFlightRefundPreviewResponse;
+	'bookings.previewHotelCancellation': JinkoHotelCancelPreviewResponse;
+	'bookings.priceExchange': JinkoExchangePriceResponse;
+	'bookings.shopExchange': JinkoExchangeShopResponse;
+	'cars.commitCancellation': JinkoCarCancelCommitResponse;
+	'cars.getCancellation': JinkoCarCancelStatusResponse;
+	'cars.previewCancellation': JinkoCarCancelPreviewResponse;
+	'cars.search': JinkoCarSearchResponse;
+	'demand.getAudienceTrend': JinkoTrendResponse;
+	'demand.getDestinationTrend': JinkoTrendResponse;
+	'demand.getMarketTrend': JinkoTrendResponse;
+	'demand.getTrend': JinkoTrendResponse;
+	'demand.listAudiences': JinkoAudienceResponse;
+	'demand.listDestinations': JinkoDestinationResponse;
+	'demand.listMarkets': JinkoMarketResponse;
+	'discovery.cancelFlightAiSearch': JinkoFlightAiSearchAnswer;
+	'discovery.findDates': JinkoFlightCalendarResponse;
+	'discovery.findDestinations': JinkoFindDestinationResponse;
+	'discovery.flightCalendar': JinkoFlightCalendarResponse;
+	'discovery.flightPriceAdvice': JinkoFlightPriceAdviceResponse;
+	'discovery.flightSchedule': JinkoFlightScheduleResponse;
+	'discovery.getFlightAiSearch': JinkoFlightAiSearchAnswer;
+	'discovery.lowestFare': JinkoFlightCalendarResponse;
+	'discovery.monitorPrice': JinkoPriceMonitoringResponse;
+	'discovery.startFlightAiSearch': JinkoFlightAiSearchAnswer;
+	'hotels.cancelAiSearch': JinkoHotelAiSearchAnswer;
+	'hotels.get': JinkoHotelDetailsResponse;
+	'hotels.getAiSearch': JinkoHotelAiSearchAnswer;
+	'hotels.getPriceGuarantee': JinkoBestPriceGuaranteeResponse;
+	'hotels.listReviews': JinkoHotelReviewsResponse;
+	'hotels.requestPriceGuarantee': JinkoBestPriceGuaranteeResponse;
+	'hotels.search': JinkoHotelSearchResponse;
+	'hotels.startAiSearch': JinkoHotelAiSearchAnswer;
+	'trips.checkout': JinkoCheckoutResponse;
+	'trips.get': JinkoGetTripResponse;
+	'trips.getPaymentAttempt': JinkoPaymentAttemptOutcome;
+	'trips.listAncillaries': JinkoTripAncillariesResponse;
+	'trips.searchFlights': JinkoFlightSearchResponse;
+	'trips.selectAncillaries': JinkoAncillaryResponse;
+	'trips.update': JinkoTripResponse;
 };

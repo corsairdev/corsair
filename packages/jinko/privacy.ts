@@ -3,7 +3,7 @@ import { jinkoDefinitions } from './endpoints/manifest';
 const REDACTED = '[REDACTED]';
 const HAS_TEXT = /[\p{L}\p{N}]/u;
 const CREDENTIAL =
-	/^(?:authorization|cookie|setcookie|clientsecret|secret|password|pin|signature|(?:access|refresh|auth|bearer)?token|(?:api|access|private|encryption|signing)key)$/i;
+	/^(?:authorization|cookie|setcookie|clientsecret|secret|password|pin|signature|(?:access|refresh|auth|bearer|submit)?token|(?:api|access|private|encryption|signing)key)$/i;
 const FINANCIAL_ID =
 	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked|corporatecardmember)$/i;
 const CONTACT_VALUE =
@@ -147,7 +147,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {
