@@ -185,7 +185,8 @@ it('wraps a create in data and filters signed links from the returned job', asyn
 		data: {
 			do_number: 'DELIVERY-102',
 			date: '2026-12-14',
-			address: '12 Sample Street',
+			address_2: '12 Sample Street',
+			primary_job_status: 'in transit',
 		},
 	};
 	await expect(
@@ -198,6 +199,16 @@ it('wraps a create in data and filters signed links from the returned job', asyn
 			body: JSON.stringify(args),
 		}),
 	);
+});
+
+it('requires a full address or address line before creating a job', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createDetrackOperation('jobs.create')(ctx, {
+			data: { do_number: 'DELIVERY-102', date: '2026-12-14' },
+		}),
+	).rejects.toThrow(/address/);
+	expect(fetch).not.toHaveBeenCalled();
 });
 
 it('sends the documented delete and parses a bodyless 204', async () => {

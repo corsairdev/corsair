@@ -211,7 +211,7 @@ export type DetrackJobCreateInputInput = {
 	/** Name of the vehicle (driver) to assign the job to. */
 	assign_to?: string;
 	/** Sets the job's status from a label, on create and on update. `Info Received` sets `info_recv`, `In Transit` sets `in_transit`, and `In Progress` sets `dispatched`. Matching isn't case-sensitive. Other values are ignored. */
-	primary_job_status?: 'Info Received' | 'In Transit' | 'In Progress';
+	primary_job_status?: string;
 	/** Start Date. Used to work out `job_age`. Defaults to the job date. */
 	start_date?: string;
 	/** Completion Date. */
@@ -445,7 +445,7 @@ export type DetrackJobInputInput = {
 	/** Name of the vehicle (driver) to assign the job to. */
 	assign_to?: string;
 	/** Sets the job's status from a label, on create and on update. `Info Received` sets `info_recv`, `In Transit` sets `in_transit`, and `In Progress` sets `dispatched`. Matching isn't case-sensitive. Other values are ignored. */
-	primary_job_status?: 'Info Received' | 'In Transit' | 'In Progress';
+	primary_job_status?: string;
 	/** Start Date. Used to work out `job_age`. Defaults to the job date. */
 	start_date?: string;
 	/** Completion Date. */
