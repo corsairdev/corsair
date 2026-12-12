@@ -1,0 +1,1626 @@
+---
+title: "Feedbin API reference"
+sidebarTitle: "API"
+description: "API reference for the Feedbin plugin in Corsair: every `feedbin.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### verify
+
+`account.verify`
+
+Verify the connected Feedbin credentials using the authentication status.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.account.verify({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `responseVerified` | `false` | No | — |
+| `response` | `any` | No | — |
+
+
+
+---
+
+## Entries
+
+### get
+
+`entries.get`
+
+Read one entry and request original, enclosure, or diff metadata when needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.entries.get({ id: 12, include_original: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `mode` | `extended` | No | — |
+| `include_original` | `boolean` | No | — |
+| `include_enclosure` | `boolean` | No | — |
+| `include_content_diff` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `feed_id` | `number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `extracted_content_url` | `string \| null` | No | — |
+| `published` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `content_diff` | `string \| null` | No | — |
+| `original` | `object \| null` | No | — |
+| `images` | `JsonValue` | No | — |
+| `enclosure` | `JsonValue` | No | — |
+| `json_feed` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="original full type">
+
+```text
+{
+  id?: number,
+  title?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`entries.list`
+
+Retrieve a page of account entries. Repeat the same filters with nextPage to continue. A conditional request can return notModified.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.entries.list({
+	per_page: 2,
+	ids: [42, 43],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | — |
+| `modifiedSince` | `string` | No | — |
+| `ids` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `since` | `string` | No | — |
+| `read` | `boolean` | No | — |
+| `starred` | `boolean` | No | — |
+| `mode` | `extended` | No | — |
+| `include_original` | `boolean` | No | — |
+| `include_enclosure` | `boolean` | No | — |
+| `include_content_diff` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  nextPage?: number,
+  lastPage?: number,
+  recordCount?: number,
+  etag?: string,
+  lastModified?: string,
+  entries: {
+    id: number,
+    feed_id: number,
+    title?: string | null,
+    author?: string | null,
+    summary?: string | null,
+    content?: string | null,
+    url?: string | null,
+    extracted_content_url?: string | null,
+    published?: string | null,
+    created_at?: string | null,
+    content_diff?: string | null,
+    original?: {
+      id?: number,
+      title?: string | null,
+      content?: string | null
+    } | null,
+    images?: JsonValue,
+    enclosure?: JsonValue,
+    json_feed?: JsonValue
+  }[]
+} | {
+  nextPage?: number,
+  lastPage?: number,
+  recordCount?: number,
+  etag?: string,
+  lastModified?: string,
+  notModified: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listByFeed
+
+`entries.listByFeed`
+
+Retrieve a page of entries for a single subscribed feed, optionally limiting the date or reading state.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.entries.listByFeed({ id: 12, per_page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | — |
+| `modifiedSince` | `string` | No | — |
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `since` | `string` | No | — |
+| `read` | `boolean` | No | — |
+| `starred` | `boolean` | No | — |
+| `mode` | `extended` | No | — |
+| `include_original` | `boolean` | No | — |
+| `include_enclosure` | `boolean` | No | — |
+| `include_content_diff` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  nextPage?: number,
+  lastPage?: number,
+  recordCount?: number,
+  etag?: string,
+  lastModified?: string,
+  entries: {
+    id: number,
+    feed_id: number,
+    title?: string | null,
+    author?: string | null,
+    summary?: string | null,
+    content?: string | null,
+    url?: string | null,
+    extracted_content_url?: string | null,
+    published?: string | null,
+    created_at?: string | null,
+    content_diff?: string | null,
+    original?: {
+      id?: number,
+      title?: string | null,
+      content?: string | null
+    } | null,
+    images?: JsonValue,
+    enclosure?: JsonValue,
+    json_feed?: JsonValue
+  }[]
+} | {
+  nextPage?: number,
+  lastPage?: number,
+  recordCount?: number,
+  etag?: string,
+  lastModified?: string,
+  notModified: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Feeds
+
+### get
+
+`feeds.get`
+
+Read feed metadata by its feed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.feeds.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `feed_url` | `string \| null` | No | — |
+| `site_url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## Icons
+
+### list
+
+`icons.list`
+
+List icons for the account subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.icons.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  host: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Imports
+
+### create
+
+`imports.create`
+
+Submit an OPML document and return the import ID for status polling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.imports.create({ opml: '<?xml version="1.0"?><opml version="2.0"><head/><body><outline type="rss" text="Technical notes" xmlUrl="https://example.com/rss.xml"/></body></opml>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opml` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  complete: boolean,
+  created_at?: string | null,
+  import_items?: {
+    title?: string | null,
+    feed_url?: string | null,
+    status: pending | complete | failed
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`imports.get`
+
+Read an OPML import and the pending, complete, or failed status of its entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.imports.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `complete` | `boolean` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `import_items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="import_items full type">
+
+```text
+{
+  title?: string | null,
+  feed_url?: string | null,
+  status: pending | complete | failed
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`imports.list`
+
+List OPML imports and whether they have finished.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.imports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  complete: boolean,
+  created_at?: string | null,
+  import_items?: {
+    title?: string | null,
+    feed_url?: string | null,
+    status: pending | complete | failed
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pages
+
+### create
+
+`pages.create`
+
+Save an article URL as an entry. The title is used if Feedbin cannot find a title.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.pages.create({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_id: number,
+  title?: string | null,
+  author?: string | null,
+  summary?: string | null,
+  content?: string | null,
+  url?: string | null,
+  extracted_content_url?: string | null,
+  published?: string | null,
+  created_at?: string | null,
+  content_diff?: string | null,
+  original?: {
+    id?: number,
+    title?: string | null,
+    content?: string | null
+  } | null,
+  images?: JsonValue,
+  enclosure?: JsonValue,
+  json_feed?: JsonValue
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`pages.delete`
+
+Remove the saved page with the specified entry ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.pages.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Recently Read Entries
+
+### list
+
+`recentlyReadEntries.list`
+
+List recently read entries by entry ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.recentlyReadEntries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number[]`
+
+
+---
+
+### record
+
+`recentlyReadEntries.record`
+
+Record the entries in the recently-read history. The response contains the IDs that were changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.recentlyReadEntries.record({
+	recently_read_entries: [42, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recently_read_entries` | `number[]` | Yes | — |
+
+
+
+**Output:** `number[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Saved Searches
+
+### create
+
+`savedSearches.create`
+
+Create a saved search with a name and query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.savedSearches.create({ name: 'Technical notes', query: 'typescript' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `query` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  query?: string | null
+} | {
+  ok: true,
+  status: number,
+  id: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`savedSearches.delete`
+
+Remove the selected saved search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.savedSearches.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`savedSearches.list`
+
+List the saved search definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.savedSearches.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  query?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### results
+
+`savedSearches.results`
+
+Page through matching entry IDs or retrieve the full matching entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.savedSearches.results({ id: 12, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | — |
+| `modifiedSince` | `string` | No | — |
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `include_entries` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  nextPage?: number,
+  lastPage?: number,
+  recordCount?: number,
+  etag?: string,
+  lastModified?: string,
+  entries: number[] | {
+    id: number,
+    feed_id: number,
+    title?: string | null,
+    author?: string | null,
+    summary?: string | null,
+    content?: string | null,
+    url?: string | null,
+    extracted_content_url?: string | null,
+    published?: string | null,
+    created_at?: string | null,
+    content_diff?: string | null,
+    original?: {
+      id?: number,
+      title?: string | null,
+      content?: string | null
+    } | null,
+    images?: JsonValue,
+    enclosure?: JsonValue,
+    json_feed?: JsonValue
+  }[]
+} | {
+  nextPage?: number,
+  lastPage?: number,
+  recordCount?: number,
+  etag?: string,
+  lastModified?: string,
+  notModified: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`savedSearches.update`
+
+Change the name or query of a saved search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.savedSearches.update({ id: 12, name: 'Technical notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  query?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Starred Entries
+
+### list
+
+`starredEntries.list`
+
+List starred entries by entry ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.starredEntries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number[]`
+
+
+---
+
+### star
+
+`starredEntries.star`
+
+Star the entry IDs. The response contains the IDs that were changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.starredEntries.star({
+	starred_entries: [42, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starred_entries` | `number[]` | Yes | — |
+
+
+
+**Output:** `number[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unstar
+
+`starredEntries.unstar`
+
+Remove the stars from the entry IDs. The response contains the IDs that were changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.starredEntries.unstar({
+	starred_entries: [42, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starred_entries` | `number[]` | Yes | — |
+
+
+
+**Output:** `number[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### create
+
+`subscriptions.create`
+
+Subscribe to a feed by URL or look up feed choices by hostname or search text. Multiple candidates are returned as a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.subscriptions.create({ feed_url: 'https://example.com/rss.xml' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed_url` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_url?: string | null,
+  site_url?: string | null,
+  title?: string | null,
+  feed_id: number,
+  created_at?: string | null
+} | {
+  feed_url: string,
+  title?: string | null
+}[] | {
+  ok: true,
+  status: number,
+  id: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`subscriptions.delete`
+
+Remove a subscription by its subscription ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.subscriptions.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Read the subscription with the specified subscription ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.subscriptions.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `feed_url` | `string \| null` | No | — |
+| `site_url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `feed_id` | `number` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List subscriptions and optionally return feed metadata from extended mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.subscriptions.list({ mode: 'extended' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+| `mode` | `extended` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_url?: string | null,
+  site_url?: string | null,
+  title?: string | null,
+  feed_id: number,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`subscriptions.update`
+
+Change the display title of an existing subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.subscriptions.update({ id: 12, title: 'Technical notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_url?: string | null,
+  site_url?: string | null,
+  title?: string | null,
+  feed_id: number,
+  created_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Taggings
+
+### create
+
+`taggings.create`
+
+Tag a feed. For an existing association, read the returned ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.taggings.create({ feed_id: 12, name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_id: number,
+  name: string
+} | {
+  ok: true,
+  status: number,
+  id: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`taggings.delete`
+
+Remove a tag association without altering other associations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.taggings.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`taggings.get`
+
+Read a specific tag association.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.taggings.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `feed_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`taggings.list`
+
+List feed-to-tag associations.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.taggings.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_id: number,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tags
+
+### delete
+
+`tags.delete`
+
+Delete a tag and return the remaining associations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.tags.delete({ name: 'Old tag' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_id: number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`tags.rename`
+
+Rename a tag and return the resulting associations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.tags.rename({ old_name: 'Old tag', new_name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `old_name` | `string` | Yes | — |
+| `new_name` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  feed_id: number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Unread Entries
+
+### list
+
+`unreadEntries.list`
+
+List unread entries by entry ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.unreadEntries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number[]`
+
+
+---
+
+### markRead
+
+`unreadEntries.markRead`
+
+Mark the entry IDs as read. The response contains the IDs that were changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.unreadEntries.markRead({
+	unread_entries: [42, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unread_entries` | `number[]` | Yes | — |
+
+
+
+**Output:** `number[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### markUnread
+
+`unreadEntries.markUnread`
+
+Mark the entry IDs as unread. The response contains the IDs that were changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.unreadEntries.markUnread({
+	unread_entries: [42, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unread_entries` | `number[]` | Yes | — |
+
+
+
+**Output:** `number[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Updated Entries
+
+### list
+
+`updatedEntries.list`
+
+List updated entries by entry ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.feedbin.api.updatedEntries.list({ since: '2027-02-06T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+### markRead
+
+`updatedEntries.markRead`
+
+Acknowledge the specified updated entry IDs. The response contains the IDs that were changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feedbin.api.updatedEntries.markRead({
+	updated_entries: [42, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_entries` | `number[]` | Yes | — |
+
+
+
+**Output:** `number[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
