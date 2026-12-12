@@ -1035,6 +1035,7 @@ export const BaseProviders = [
 	'scrapingbee',
 	'screenshotfyi',
 	'screenshotone',
+	'scrubby',
 	'search1api',
 	'searchapi',
 	'securitytrails',
@@ -2364,6 +2365,7 @@ export const ProviderDisplayNames = {
 	scrapingbee: 'ScrapingBee',
 	screenshotfyi: 'Screenshot.fyi',
 	screenshotone: 'ScreenshotOne',
+	scrubby: 'Scrubby',
 	search1api: 'Search1API',
 	searchapi: 'SearchAPI',
 	securitytrails: 'SecurityTrails',
@@ -3700,6 +3702,7 @@ export type AllProviders =
 	| 'scrapingbee'
 	| 'screenshotfyi'
 	| 'screenshotone'
+	| 'scrubby'
 	| 'search1api'
 	| 'searchapi'
 	| 'securitytrails'
