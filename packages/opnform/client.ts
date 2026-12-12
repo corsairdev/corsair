@@ -1,7 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError, toFileOutput } from 'corsair/http';
-import { PRIVATE_LINK, scrubOpnFormError } from './privacy';
+import { maskPrivateLinks, scrubOpnFormError } from './privacy';
 
 export const OPNFORM_API_BASE = 'https://api.opnform.com';
 
@@ -207,9 +207,7 @@ export function isCsv(contentType: string | null): boolean {
 }
 
 export function csvFile(bytes: Uint8Array) {
-	const text = new TextDecoder()
-		.decode(bytes)
-		.replace(PRIVATE_LINK, '[REDACTED]');
+	const text = maskPrivateLinks(new TextDecoder().decode(bytes));
 	return toFileOutput(new TextEncoder().encode(text), 'text/csv', {
 		filename: 'submission-data.csv',
 	});

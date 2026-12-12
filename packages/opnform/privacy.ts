@@ -1,8 +1,26 @@
 const REDACTED = '[REDACTED]';
 const CREDENTIAL =
 	/^(?:authorization|headers|requestheaders|webhook[_ -]?headers|provider|provider_url|password|passcode|pin|otp|secret|auth|token|access[_ -]?token|refresh[_ -]?token|api[_ -]?(?:token|key)|private[_ -]?key|refresh[_ -]?secret|captcha[_ -]?secret|client[_ -]?secret|webhook[_ -]?(?:secret|url)|email_settings|form_pending_submission_key|stripe[_ -]?secret|verification[_ -]?token|file_url|edit_link|edit_url|submission_hash|smtp_password|share[_ -]?(?:id|token)|.*share[_ -]?id)$/i;
-export const PRIVATE_LINK =
-	/https?:\/\/[^\s",<>]+(?:\?|&(?:amp;)?)(?:token|signature|sig|access_key|x-amz-[\w-]+)=[^\s",<>]*/gi;
+const URL_CANDIDATE = /https?:\/\/[^\s",<>]+/gi;
+const PRIVATE_QUERY = /^(?:token|signature|sig|access_key|x-amz-[\w-]+)$/i;
+
+function isPrivateLink(candidate: string): boolean {
+	try {
+		const parsed = new URL(candidate.replaceAll('&amp;', '&'));
+		return [...parsed.searchParams.keys()].some((key) =>
+			PRIVATE_QUERY.test(key),
+		);
+	} catch {
+		return false;
+	}
+}
+
+export function maskPrivateLinks(text: string): string {
+	return text.replace(URL_CANDIDATE, (candidate) =>
+		isPrivateLink(candidate) ? REDACTED : candidate,
+	);
+}
+
 const PAT = /\b\d+\|[\w-]{20,}/g;
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/gi;
@@ -72,9 +90,7 @@ export function maskOpnFormOutput(value: unknown, apiKey: string): unknown {
 	return mapJson(
 		value,
 		(text) =>
-			redactExact(text.replace(PRIVATE_LINK, REDACTED).replace(PAT, REDACTED), [
-				apiKey,
-			]),
+			redactExact(maskPrivateLinks(text).replace(PAT, REDACTED), [apiKey]),
 		(key) => CREDENTIAL.test(key),
 	);
 }
@@ -144,7 +160,11 @@ export function scrubOpnFormError(
 			if (start < match.index)
 				marks.fill(1, start, match.index + match[0].length);
 		}
-		for (const pattern of [PHONE, PRIVATE_LINK, PAT]) {
+		for (const match of text.matchAll(URL_CANDIDATE)) {
+			if (isPrivateLink(match[0]))
+				marks.fill(1, match.index, match.index + match[0].length);
+		}
+		for (const pattern of [PHONE, PAT]) {
 			for (const match of text.matchAll(pattern)) {
 				marks.fill(1, match.index, match.index + match[0].length);
 			}

@@ -490,3 +490,30 @@ it('retrieves a submitted file using the provider-signed link internally', async
 		'https://api.opnform.com/open/forms/99/submissions/17',
 	);
 });
+
+it('requires both retention fields when disabling purging', async () => {
+	const args = docs.apiExamples['forms.update']?.args ?? {};
+	await expect(
+		endpointFor('forms.update')(ctx(), {
+			...args,
+			submission_retention_value: null,
+		}),
+	).rejects.toThrow(
+		'Set both submission_retention_value and submission_retention_unit',
+	);
+	expect(calls).toHaveLength(0);
+});
+
+it('updates a Make integration without switching its payload type', async () => {
+	reply(200, { id: 4, integration_id: 'make' });
+	await endpointFor('integrations.updateWebhook')(ctx(), {
+		form: 123,
+		integrationid: 4,
+		integration_id: 'make',
+		status: 'active',
+		data: { webhook_url: 'https://receiver.example.test/submissions' },
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toMatchObject({
+		integration_id: 'make',
+	});
+});

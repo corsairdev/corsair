@@ -216,9 +216,9 @@ export const opnformEndpointMeta = {
 			'Page through submissions for a form and optionally filter by search text and completion status.',
 	},
 	'submissions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the answers and optional timing of an existing submission by ID.',
+			'Update the answers and timing of a submission. Completed updates can send the form’s configured webhooks.',
 	},
 	'workspaces.create': {
 		riskLevel: 'write',

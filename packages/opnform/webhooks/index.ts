@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
+import { OPNFORM_API_BASE } from '../client';
+import { apiOrigin } from '../connection';
 import type { OpnFormContext } from '../index';
 
 function parse(body: unknown): unknown {
@@ -53,6 +55,16 @@ const submissionCreated: CorsairWebhook<
 			};
 
 		if (request.hubVerified !== true) {
+			if (
+				!request.query?.tenantId &&
+				(await apiOrigin(ctx)) !== OPNFORM_API_BASE
+			) {
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Self-hosted OpnForm callbacks require tenantId.',
+				};
+			}
 			const signed = signature(request.headers);
 			const supplied = signed && /^sha256=([a-f0-9]{64})$/i.exec(signed)?.[1];
 			const secret = ctx.key ? parse(ctx.key) : undefined;

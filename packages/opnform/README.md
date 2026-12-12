@@ -37,7 +37,7 @@ pnpm add @corsair-dev/opnform
 | `submissions.get` | `opnform.api.submissions.get` | `read` | Fetch one response by form and submission ID. Supply attachment_field to retrieve a submitted file without exposing its signed link. |
 | `submissions.getExport` | `opnform.api.submissions.getExport` | `read` | Check an asynchronous export and optionally download its completed file as data. The private file URL is kept inside the plugin. |
 | `submissions.list` | `opnform.api.submissions.list` | `read` | Page through submissions for a form and optionally filter by search text and completion status. |
-| `submissions.update` | `opnform.api.submissions.update` | `write` | Update the answers and optional timing of an existing submission by ID. |
+| `submissions.update` | `opnform.api.submissions.update` | `destructive` | Update the answers and timing of a submission. Completed updates can send the form’s configured webhooks. |
 | `workspaces.create` | `opnform.api.workspaces.create` | `write` | Create a named workspace and optionally set its icon. |
 | `workspaces.delete` | `opnform.api.workspaces.delete` | `destructive` | Permanently delete a workspace, including its forms and their submissions. |
 | `workspaces.list` | `opnform.api.workspaces.list` | `read` | List the workspaces accessible to the personal access token. |

@@ -106,3 +106,21 @@ it('matches a Hub-verified retry using only the payload', async () => {
 		response: { success: true },
 	});
 });
+
+it('requires tenantId for a self-hosted form callback', async () => {
+	const corsair = createCorsair({
+		plugins: [
+			opnform({
+				apiOrigin: 'https://forms.example.test',
+				webhookSigning: { [formId]: { secret: firstSecret } },
+			}),
+		],
+	});
+	const { body, headers } = delivery(formId, firstSecret);
+	await expect(processWebhook(corsair, headers, body)).resolves.toMatchObject({
+		response: { success: false, statusCode: 400 },
+	});
+	await expect(
+		processWebhook(corsair, headers, body, { tenantId: 'default' }),
+	).resolves.toMatchObject({ response: { success: true } });
+});

@@ -185,9 +185,13 @@ export function createOpnFormOperation<Id extends OpnFormOperationId>(
 		}
 		const valid = parsed.data;
 		if (id === 'forms.create' || id === 'forms.update') {
-			const hasValue = valid.submission_retention_value != null;
-			const hasUnit = valid.submission_retention_unit != null;
-			if (hasValue !== hasUnit) {
+			const hasValue = valid.submission_retention_value !== undefined;
+			const hasUnit = valid.submission_retention_unit !== undefined;
+			if (
+				hasValue !== hasUnit ||
+				(valid.submission_retention_value === null) !==
+					(valid.submission_retention_unit === null)
+			) {
 				throw new Error(
 					'Set both submission_retention_value and submission_retention_unit.',
 				);

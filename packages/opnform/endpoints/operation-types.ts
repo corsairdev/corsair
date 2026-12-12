@@ -495,7 +495,7 @@ export type OpnFormOperationInputs = {
 	'integrations.updateWebhook': {
 		form: number;
 		integrationid: number;
-		integration_id: 'webhook';
+		integration_id: 'webhook' | 'make';
 		status: 'active' | 'inactive';
 		data: {
 			webhook_url: string;

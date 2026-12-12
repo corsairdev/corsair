@@ -1,4 +1,4 @@
-import { scrubOpnFormError } from './privacy';
+import { maskPrivateLinks, scrubOpnFormError } from './privacy';
 
 it('masks numeric and punctuation-only credentials in returned diagnostics', () => {
 	expect(
@@ -25,4 +25,13 @@ it('masks digit-only API credentials in string and numeric fields', () => {
 		reference: '[REDACTED]',
 		amount: 41821,
 	});
+});
+
+it('scans a long run of URL-like text once and still removes signed URLs', () => {
+	const publicText = 'https://a/'.repeat(16000);
+	expect(
+		maskPrivateLinks(
+			publicText + ' https://example.test/file?x=1&amp;signature=private',
+		),
+	).toBe(publicText + ' [REDACTED]');
 });
