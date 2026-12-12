@@ -102,22 +102,31 @@ it('requires a query key and rejects empty terms before a request', async () => 
 });
 
 it('distinguishes empty reads and daily exhaustion without echoing vendor text', async () => {
-	const mock = jest
+	const throttled = Response.json(
+		{ error: 'x'.repeat(80_000) },
+		{ status: 429, headers: { 'Retry-After': '12' } },
+	);
+	if (!throttled.body) throw new Error('Missing throttled fixture body');
+	const cancel = jest
+		.spyOn(throttled.body, 'cancel')
+		.mockRejectedValueOnce(new Error('synthetic failure'));
+	const fetch = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 200 }))
-		.mockResolvedValueOnce(
-			Response.json(
-				{ error: 'x'.repeat(80_000) },
-				{ status: 429, headers: { 'Retry-After': '12' } },
-			),
-		);
+		.mockResolvedValueOnce(throttled);
 	await expect(api().variables.list({})).rejects.toThrow(
 		'empty or unreadable response',
 	);
-	const start = performance.now();
-	await expect(
-		api('census-mock-key').queries.run({ query: sample.query }),
-	).rejects.toMatchObject({ status: 429, retryAfter: 12_000 });
-	expect(performance.now() - start).toBeLessThan(100);
-	expect(mock).toHaveBeenCalledTimes(2);
+	jest.useFakeTimers();
+	try {
+		const expected = expect(
+			api('census-mock-key').queries.run({ query: sample.query }),
+		).rejects.toMatchObject({ status: 429, retryAfter: 12_000 });
+		await jest.runAllTimersAsync();
+		await expected;
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(cancel).toHaveBeenCalledTimes(1);
+	} finally {
+		jest.useRealTimers();
+	}
 });

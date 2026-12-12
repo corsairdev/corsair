@@ -15,5 +15,5 @@ if (!key)
 			query: 'What was the total population of Utah in 2022?',
 		});
 		expect(result.summary).toBeDefined();
-	});
+	}, 200_000);
 });

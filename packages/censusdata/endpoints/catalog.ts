@@ -43,12 +43,12 @@ export const censusdataEndpointMeta = {
 	'queries.get': {
 		riskLevel: 'read',
 		description:
-			'Natural Language Query Endpoint (GET). Requires a free API key — sign in with Google on the home page playground to get one.',
+			'Natural Language Query Endpoint (GET). Requires an existing CensusData API key. Check the provider’s signup availability before requesting new access.',
 	},
 	'queries.run': {
 		riskLevel: 'read',
 		description:
-			'Natural Language Query Endpoint (POST). Requires a free API key — sign in with Google on the home page playground to get one.',
+			'Natural Language Query Endpoint (POST). Requires an existing CensusData API key. Check the provider’s signup availability before requesting new access.',
 	},
 	'service.getHealth': {
 		riskLevel: 'read',
