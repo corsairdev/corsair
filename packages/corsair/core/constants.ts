@@ -501,6 +501,7 @@ export const BaseProviders = [
 	'formcarry',
 	'formdesk',
 	'formsite',
+	'formstackdocuments',
 	'fortnox',
 	'foursquare',
 	'frameio',
@@ -1902,6 +1903,7 @@ export const ProviderDisplayNames = {
 	formcarry: 'Formcarry',
 	formdesk: 'Formdesk',
 	formsite: 'Formsite',
+	formstackdocuments: 'Formstack Documents',
 	fortnox: 'Fortnox',
 	foursquare: 'Foursquare',
 	frameio: 'Frame.io',
@@ -3310,6 +3312,7 @@ export type AllProviders =
 	| 'formcarry'
 	| 'formdesk'
 	| 'formsite'
+	| 'formstackdocuments'
 	| 'fortnox'
 	| 'foursquare'
 	| 'frameio'
