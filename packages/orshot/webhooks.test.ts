@@ -144,3 +144,31 @@ it('routes by stored workspace id and rejects another workspace signature, stale
 		cleanup();
 	}
 });
+
+it('preserves event and actor identifiers while hiding personal display fields', async () => {
+	const app = createCorsair({ plugins: [orshot()] });
+	const payload = {
+		...event,
+		data: {
+			item: {
+				...event.data.item,
+				author: {
+					id: 'actor-5812',
+					name: 'Test Example',
+					username: 'test-example',
+					avatar: 'https://example.com/avatar.png',
+				},
+			},
+		},
+	};
+	const result = await app.orshot.webhooks.events.socialCommentReceived.handler(
+		{ payload, headers: {}, hubVerified: true },
+	);
+	expect(result).toMatchObject({
+		success: true,
+		data: { id: event.id, data: { item: { author: { id: 'actor-5812' } } } },
+	});
+	expect(JSON.stringify(result)).not.toMatch(
+		/Test Example|test-example|avatar\.png/,
+	);
+});

@@ -101,6 +101,20 @@ function signed(
 	return verify(req, secrets) ? secrets : undefined;
 }
 
+function stripActorNames(value: unknown, actor = false): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => stripActorNames(item, actor));
+	if (value === null || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([key]) => !actor || !/^(name|username|avatar)$/i.test(key))
+			.map(([key, item]) => [
+				key,
+				stripActorNames(item, /^(author|sender|participant)$/i.test(key)),
+			]),
+	);
+}
+
 function event<T extends string>(type: T) {
 	const schema = workspaceEnvelope.extend({ type: z.literal(type) });
 	const handler: CorsairWebhook<
@@ -119,7 +133,9 @@ function event<T extends string>(type: T) {
 				};
 			const data = schema.safeParse(
 				cleanVendorOutput(
-					req.hubVerified ? req.payload : parseJson(req.rawBody),
+					stripActorNames(
+						req.hubVerified ? req.payload : parseJson(req.rawBody),
+					),
 					secrets,
 				),
 			);
