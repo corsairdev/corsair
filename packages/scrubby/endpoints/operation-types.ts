@@ -78,6 +78,18 @@ export type ScrubbyFetchResultResponse = {
 	results?: Record<string, ScrubbyBulkResultItem> | null;
 };
 
+export type ScrubbyDeepFetchResultResponse = Omit<
+	ScrubbyFetchResultResponse,
+	'results'
+> & {
+	/** Email addresses mapped to their 24-hour verification results. */
+	results_24?: Record<string, ScrubbyBulkResultItem> | null;
+	/** Email addresses mapped to their 48-hour verification results. */
+	results_48?: Record<string, ScrubbyBulkResultItem> | null;
+	/** Email addresses mapped to their 72-hour verification results. */
+	results_72?: Record<string, ScrubbyBulkResultItem> | null;
+};
+
 export type ScrubbySingleEmailResponse = {
 	/** The email that was validated. */
 	email?: string | null;
@@ -121,7 +133,7 @@ export type ScrubbyOperationInputs = {
 export type ScrubbyOperationOutputs = {
 	'batches.getResults': ScrubbyFetchResultResponse;
 	'batches.submit': ScrubbyBulkEmailResponse;
-	'deepBatches.getResults': ScrubbyFetchResultResponse;
+	'deepBatches.getResults': ScrubbyDeepFetchResultResponse;
 	'deepBatches.submit': ScrubbyDeepBulkEmailResponse;
 	'emails.validate': ScrubbySingleEmailResponse;
 };

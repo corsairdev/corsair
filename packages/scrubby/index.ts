@@ -142,6 +142,7 @@ export {
 	SCRUBBY_OPERATION_IDS,
 } from './endpoints';
 export type {
+	ScrubbyDeepFetchResultResponse,
 	ScrubbyEndpointInputs,
 	ScrubbyEndpointOutputs,
 	ScrubbyJsonValue,

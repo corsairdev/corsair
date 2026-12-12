@@ -69,7 +69,7 @@
         "required": ["identifier"]
       },
       "output": {
-        "$ref": "FetchResultResponse"
+        "$ref": "DeepFetchResultResponse"
       }
     },
     {
@@ -267,6 +267,45 @@
         "retry_after_seconds": {
           "type": "integer",
           "description": "Seconds to wait before retrying. `0` means no retry needed."
+        }
+      }
+    },
+    "DeepFetchResultResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "`processing` = still running, poll again. `completed` = all results are final, stop polling.",
+          "enum": ["completed", "processing"]
+        },
+        "identifier": {
+          "type": "string",
+          "description": "The batch identifier you submitted."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Suggested seconds to wait before polling again."
+        },
+        "results_24": {
+          "type": "object",
+          "description": "Email addresses mapped to their 24-hour verification results.",
+          "additionalProperties": {
+            "$ref": "BulkResultItem"
+          }
+        },
+        "results_48": {
+          "type": "object",
+          "description": "Email addresses mapped to their 48-hour verification results.",
+          "additionalProperties": {
+            "$ref": "BulkResultItem"
+          }
+        },
+        "results_72": {
+          "type": "object",
+          "description": "Email addresses mapped to their 72-hour verification results.",
+          "additionalProperties": {
+            "$ref": "BulkResultItem"
+          }
         }
       }
     }

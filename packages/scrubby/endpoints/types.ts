@@ -12,6 +12,7 @@ export type ScrubbyEndpointInputs = ScrubbyOperationInputs;
 export type ScrubbyEndpointOutputs = ScrubbyOperationOutputs;
 
 export type {
+	ScrubbyDeepFetchResultResponse,
 	ScrubbyJsonValue,
 	ScrubbyOperationId,
 } from './operation-types';

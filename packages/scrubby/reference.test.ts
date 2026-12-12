@@ -77,6 +77,24 @@ it('returns submission quota details without retrying a charged operation', asyn
 	expect(transport).toHaveBeenCalledTimes(1);
 });
 
+it('exposes each deep verification result window on the public endpoint', async () => {
+	const email = 'team@example.com';
+	const windows = {
+		results_24: { [email]: { result: 'Valid' } },
+		results_48: { [email]: { result: 'Risky' } },
+		results_72: { [email]: { result: 'Invalid' } },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ status: 'completed', ...windows }));
+	const result = await client.scrubby.api.deepBatches.getResults({
+		identifier: 'batch_example',
+	});
+	expect(result.results_24?.[email]?.result).toBe('Valid');
+	expect(result.results_48?.[email]?.result).toBe('Risky');
+	expect(result.results_72?.[email]?.result).toBe('Invalid');
+});
+
 it('does not retry the billable single verification on a timeout', async () => {
 	const transport = jest
 		.spyOn(globalThis, 'fetch')
