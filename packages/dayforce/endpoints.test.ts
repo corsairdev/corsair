@@ -359,3 +359,52 @@ it('accepts additional JSON fields on the documented employee data model', async
 		BirthDate: '1990-01-01',
 	});
 });
+
+it('uses a trusted Paging.Next URL without changing its encoded filters or cursor', async () => {
+	const query =
+		'?FilterUpdatedStartDate=2026-12-01T00%3a00%3a00&cursor=synthetic%252Fcursor';
+	const regional = `https://us-example.dayforcehcm.com/58/Api/DemoCompany/V1/Employees${query}`;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(identity())
+		.mockResolvedValueOnce(
+			respond({ Data: [{ XRefCode: 'EMP-1' }], Paging: { Next: regional } }),
+		)
+		.mockResolvedValueOnce(respond(undefined, 307, { Location: regional }))
+		.mockResolvedValueOnce(
+			respond({ Data: [{ XRefCode: 'EMP-2' }], Paging: { Next: '' } }),
+		);
+	const ctx = context('default', { environment: 'test' });
+	const first = await dayforceEndpointsNested.employees.list(ctx, {
+		FilterUpdatedStartDate: '2026-12-01T00:00:00',
+	});
+	expect(first.Paging?.Next).toBe(regional);
+	await expect(
+		dayforceEndpointsNested.employees.list(ctx, {
+			nextPage: first.Paging?.Next ?? '',
+		}),
+	).resolves.toEqual({
+		Data: [{ XRefCode: 'EMP-2' }],
+		Paging: { Next: '' },
+	});
+	expect(String(fetch.mock.calls[2]?.[0])).toBe(
+		`https://test.dayforcehcm.com/api/DemoCompany/V1/Employees${query}`,
+	);
+	expect(String(fetch.mock.calls[3]?.[0])).toBe(regional);
+});
+
+it.each([
+	'https://other.example/api/DemoCompany/V1/Employees?cursor=test',
+	'https://test.dayforcehcm.com/api/OtherCompany/V1/Employees?cursor=test',
+	'https://test.dayforcehcm.com/api/DemoCompany/V1/OrgUnits?cursor=test',
+	'https://test.dayforcehcm.com/api/DemoCompany/V1/Employees?cursor=one&cursor=two',
+])(
+	'rejects an unexpected Dayforce continuation before authentication',
+	async (nextPage) => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			dayforceEndpointsNested.employees.list(context(), { nextPage }),
+		).rejects.toThrow('Dayforce continuation');
+		expect(fetch).not.toHaveBeenCalled();
+	},
+);

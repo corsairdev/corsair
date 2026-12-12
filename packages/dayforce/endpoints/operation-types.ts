@@ -97,6 +97,8 @@ export type DayforceOperationInputs = {
 		ContextDateRangeTo?: string;
 	};
 	'employees.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		ContextDate?: string;
 		DepartmentXRefCode?: string;
 		EmployeeNumber?: string;
@@ -234,6 +236,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'contactInformationTypes.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -265,6 +269,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'departments.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -361,6 +367,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'employmentStatusReasons.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -379,6 +387,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'employmentStatuses.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -410,6 +420,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'jobs.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -454,6 +466,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'orgUnits.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -485,6 +499,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'payTypes.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -516,6 +532,8 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'positions.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;

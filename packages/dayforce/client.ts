@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import type { DayforceContext } from './index';
 
@@ -58,6 +58,7 @@ export type DayforceRequest = {
 	path: string;
 	pathParameters: Record<string, string>;
 	query: Record<string, unknown>;
+	nextPage?: string;
 	body?: unknown;
 	headers?: Record<string, string>;
 	timeoutMs?: number;
@@ -66,6 +67,8 @@ export type DayforceRequest = {
 type Token = { value: string; expiresAt: number };
 type TokenEntry = { token?: Token; pending?: Promise<Token> };
 const tokens = new Map<string, TokenEntry>();
+// A process-local lookup key invalidates cached sessions when credentials change.
+const sessionCacheKey = randomBytes(32);
 const TOKEN_CACHE_LIMIT = 128;
 const MAX_REDIRECTS = 3;
 
@@ -161,6 +164,19 @@ function readPath(value: string) {
 	return encodeURIComponent(value);
 }
 
+function isTrustedApiRoute(candidate: URL, original: URL) {
+	// Dayforce can add a regional version prefix. Keep the original API route and tenant.
+	return (
+		candidate.protocol === 'https:' &&
+		/\.(?:dayforcehcm\.com|dayforce\.com)$/i.test(candidate.hostname) &&
+		!candidate.username &&
+		!candidate.password &&
+		!candidate.port &&
+		!candidate.hash &&
+		candidate.pathname.toLowerCase().endsWith(original.pathname.toLowerCase())
+	);
+}
+
 function regionalUrl(location: string, previous: URL, original: URL) {
 	let next: URL;
 	try {
@@ -168,24 +184,25 @@ function regionalUrl(location: string, previous: URL, original: URL) {
 	} catch {
 		throw new Error('Dayforce returned an invalid redirect.');
 	}
-	// Dayforce can add a regional version prefix. Keep the request on its original
-	// API route and tenant, and send credentials only to a Dayforce-operated host.
-	const allowedHost = /\.(?:dayforcehcm\.com|dayforce\.com)$/i.test(
-		next.hostname,
-	);
-	if (
-		next.protocol !== 'https:' ||
-		!allowedHost ||
-		next.username ||
-		next.password ||
-		next.port ||
-		next.hash ||
-		next.search !== original.search ||
-		!next.pathname.toLowerCase().endsWith(original.pathname.toLowerCase())
-	) {
+	if (!isTrustedApiRoute(next, original) || next.search !== original.search)
 		throw new Error('Dayforce returned an untrusted regional redirect.');
-	}
 	return next;
+}
+
+function continuationSearch(value: string, original: URL) {
+	let next: URL;
+	try {
+		next = new URL(value);
+	} catch {
+		throw new Error('Supply the complete Dayforce Paging.Next URL.');
+	}
+	const cursors = next.searchParams.getAll('cursor');
+	if (!isTrustedApiRoute(next, original) || cursors.length !== 1 || !cursors[0])
+		throw new Error(
+			'Dayforce continuation must match this tenant and operation and include a cursor.',
+		);
+	// Preserve the server's encoding and use the configured environment. Regional redirects remain checked.
+	return next.search;
 }
 
 async function fetchApi(
@@ -259,10 +276,18 @@ export async function makeDayforceRequest(
 		`/api/${connection.companyId}/V1${path}`,
 		connection.environment === 'test' ? TEST_API_BASE : DAYFORCE_API_BASE,
 	);
-	for (const [key, value] of Object.entries(request.query)) {
-		if (value !== undefined) url.searchParams.set(key, String(value));
+	if (request.nextPage !== undefined) {
+		if (Object.keys(request.query).length > 0)
+			throw new Error(
+				'Supply nextPage without additional Dayforce list filters.',
+			);
+		url.search = continuationSearch(request.nextPage, url);
+	} else {
+		for (const [key, value] of Object.entries(request.query)) {
+			if (value !== undefined) url.searchParams.set(key, String(value));
+		}
 	}
-	const key = createHash('sha256')
+	const key = createHmac('sha256', sessionCacheKey)
 		.update(JSON.stringify([ctx.tenantId, connection, ctx.key]))
 		.digest('hex');
 	let token = await getToken(key, connection, ctx.key);

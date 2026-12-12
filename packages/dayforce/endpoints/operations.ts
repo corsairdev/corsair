@@ -106,7 +106,7 @@ export function createDayforceOperation<Id extends DayforceOperationId>(
 		}
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
-		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const { nextPage, ...valid } = parsedInput.data;
 		const fields = dayforceInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -145,6 +145,7 @@ export function createDayforceOperation<Id extends DayforceOperationId>(
 			path: operation.path,
 			pathParameters,
 			query,
+			nextPage: typeof nextPage === 'string' ? nextPage : undefined,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
