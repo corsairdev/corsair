@@ -6,7 +6,8 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.EXPENSIFY_API_KEY
+		process.env.EXPENSIFY_PARTNER_USER_ID &&
+		process.env.EXPENSIFY_PARTNER_USER_SECRET
 	) {
 		return;
 	}
