@@ -1,0 +1,291 @@
+---
+title: "Aimfox API: Accounts"
+sidebarTitle: "Accounts"
+description: "Aimfox API reference for Accounts: 5 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`accounts.downloadFile`
+
+Fetch the LinkedIn attachment through the selected account. Pass the attachment URL as issued by LinkedIn.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.accounts.downloadFile({ account_id: '964178669', url: 'https://www.linkedin.com/dms/prv/image/v2/D4D03AQ/file?m=1&ne=1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `url` | `string` | No | The LinkedIn URL of the file to fetch, **URL-encoded**. The decoded value must be a valid LinkedIn URL matching `https://(www.)linkedin.com/...`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+This GET request retrieves the details of a specific account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.accounts.get({ account_id: '964178669' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  profile?: {
+    id?: string | null,
+    public_identifier?: string | null,
+    urn?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null,
+    premium?: boolean | null,
+    occupation?: string | null,
+    picture_url?: string | null,
+    full_name?: string | null,
+    followers?: number | string | null,
+    connections?: number | string | null,
+    verified?: boolean | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLimits
+
+`accounts.getLimits`
+
+This GET request retrieves the interaction limits for an account: its Connect and InMail limits (the workspace default unless set for this account) and its warm-up state. When warm-up is enabled, `warmup.connect` and `warmup.inmail` are the limits currently in effect while the account ramps up; otherwise `warmup` is `{ "enabled": false }`. See Set Account Limits for how warm-up works.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.accounts.getLimits({ account_id: '964178669' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  limit?: {
+    id?: number | string | null,
+    connect?: number | string | null,
+    inmail?: number | string | null,
+    warmup?: {
+      enabled?: boolean | null,
+      connect?: number | string | null,
+      inmail?: number | string | null,
+      speed?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accounts.list`
+
+This GET request retrieves all LinkedIn accounts in a specific workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.accounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  accounts?: {
+    id?: number | string | null,
+    urn?: string | null,
+    public_identifier?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    occupation?: string | null,
+    picture_url?: string | null,
+    premium?: boolean | null,
+    first_scraped_at?: string | null,
+    last_scraped_at?: string | null,
+    state?: string | null,
+    sales_navigator?: boolean | null,
+    workspace_id?: string | null,
+    type?: string | null,
+    disabled?: boolean | null,
+    license?: {
+      account_id?: string | null,
+      status?: string | null,
+      lifetime?: boolean | null,
+      expires_at?: number | string | null,
+      source?: string | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setLimits
+
+`accounts.setLimits`
+
+This PATCH request updates the interaction limits for a specific account. Send only the fields you want to change; the response is the account's limits after the update (as in Get Account Limits). Warm-up ramps an account's limits up gradually. While `warmup.enabled` is `true`, the effective limits start at `warmup.connect` / `warmup.inmail` and rise towards the account limits by 100 every 4 weeks (`LOW`), 2 weeks (`MEDIUM`, the default) or week (`HIGH`). The ramp restarts from the starting values each time the warm-up settings are updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.accounts.setLimits({
+	account_id: '964178669',
+	connect: 75,
+	inmail: 100,
+	warmup: {
+		enabled: true,
+		connect: 10,
+		inmail: 10,
+		speed: 'MEDIUM',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `connect` | `number` | No | Connection request limit, `1`-`1000`. We recommend `50`-`200`. A value equal to the workspace default is stored as "use the default", so it follows future changes to the default. |
+| `inmail` | `number` | No | InMail limit, `1`-`1000`. We recommend `50`-`200`. Stored as "use the default" when equal to the workspace default. |
+| `warmup` | `object` | No | Warm-up settings. Sending it replaces all warm-up settings; omitted fields are reset to their defaults. |
+
+<AccordionGroup>
+<Accordion title="warmup full type">
+
+```text
+{
+  enabled?: boolean,
+  connect?: number,
+  inmail?: number,
+  speed?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  limit?: {
+    id?: number | string | null,
+    connect?: number | string | null,
+    inmail?: number | string | null,
+    warmup?: {
+      enabled?: boolean | null,
+      connect?: number | string | null,
+      inmail?: number | string | null,
+      speed?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,624 @@
+---
+title: "Aimfox API: Lists"
+sidebarTitle: "Lists"
+description: "Aimfox API reference for Lists: 10 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+This POST request creates a new, empty list. Add leads to it by creating a source (Create List Source).
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.lists.create({ name: 'Q4 Prospects' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | List name. Must not be empty. At most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  list?: {
+    id?: string | null,
+    agency_id?: string | null,
+    group_id?: string | null,
+    name?: string | null,
+    lead_count?: number | string | null,
+    hidden?: boolean | null,
+    next_source_index?: number | string | null,
+    created_at?: string | null,
+    sources?: any[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSource
+
+`lists.createSource`
+
+This POST request adds a source to a list and immediately starts collecting the matching LinkedIn profiles into it. Track progress with Get List Sources.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.lists.createSource({
+	list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d',
+	type: 'list',
+	settings: {
+		identifiers: ['marta-kowalczyk', 'priya-raman'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+| `type` | `string` | Yes | Source type: `search`, `post`, `event`, `group`, `list`, `crm`, `drip` or `navigator`. |
+| `settings` | `object` | Yes | Targeting settings; the fields depend on `type` (see the rows below). |
+| `name` | `string` | No | Source name, up to 255 characters. Defaults to the type label and a number, for example "Search #2". |
+| `miner` | `number` | No | ID of the account that collects the profiles. Required for every type except `list`, `crm` and `drip`; ignored for those. |
+| `crm_type` | `string` | No | CRM the profiles came from, for `crm` sources: `instantly`, `smartlead`, `emailbison` or `plusvibe`. |
+| `account_ids` | `string[]` | No | `drip` only: IDs of the accounts to collect from. Defaults to an empty list. A `drip` source also needs the `leads_group_id` query parameter. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  identifiers?: string[],
+  url_column?: string,
+  profiles?: {
+  }[],
+  post_id?: string,
+  likes?: boolean,
+  comments?: boolean,
+  reposts?: boolean,
+  event_id?: string,
+  group_id?: string,
+  url?: string,
+  filters?: {
+  }[],
+  keywords?: {
+  }[],
+  locations?: {
+  }[],
+  current_companies?: {
+  }[],
+  past_companies?: {
+  }[],
+  schools?: {
+  }[],
+  industries?: {
+  }[],
+  skills?: {
+  }[],
+  languages?: {
+  }[],
+  network_depths?: string[],
+  followers_of?: {
+  },
+  lead_of?: {
+  }[],
+  favorite?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  source?: {
+    id?: string | null,
+    list_id?: string | null,
+    type?: string | null,
+    state?: string | null,
+    miner?: any | null | null,
+    crm_type?: any | null | null,
+    settings?: {
+      identifiers?: string[] | null
+    } | null,
+    created_at?: string | null,
+    progress?: number | string | null,
+    total?: number | string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`lists.delete`
+
+This DELETE request deletes a list and cancels any of its sources that are still collecting leads. A list can only be deleted when every campaign using it is archived or deleted; otherwise the request fails with `409 HasActiveCampaigns`, and `error.campaigns` lists the IDs of the campaigns to archive or delete first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.lists.delete({ list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`lists.get`
+
+This GET request retrieves a single list with its sources, the IDs of the campaigns using it, and the time the last lead was added (`last_updated_at`).
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.lists.get({ list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  list?: {
+    id?: string | null,
+    agency_id?: string | null,
+    group_id?: string | null,
+    name?: string | null,
+    lead_count?: number | string | null,
+    hidden?: boolean | null,
+    next_source_index?: number | string | null,
+    created_at?: string | null,
+    campaign_ids?: string[] | null,
+    last_updated_at?: string | null,
+    sources?: {
+      id?: string | null,
+      list_id?: string | null,
+      type?: string | null,
+      state?: string | null,
+      miner?: string | null,
+      crm_type?: any | null | null,
+      settings?: {
+      } | null,
+      created_at?: string | null,
+      progress?: number | string | null,
+      total?: number | string | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`lists.list`
+
+This GET request retrieves all lists in the workspace, with their lead count and the time the last lead was added (`last_updated_at`). Sources are not included; use Get List for those.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.lists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  lists?: {
+    id?: string | null,
+    agency_id?: string | null,
+    group_id?: string | null,
+    name?: string | null,
+    lead_count?: number | string | null,
+    hidden?: boolean | null,
+    next_source_index?: number | string | null,
+    created_at?: string | null,
+    last_updated_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomVariables
+
+`lists.listCustomVariables`
+
+This GET request retrieves the custom variable keys used in a list and the values stored for each lead. `custom_variables` holds values set through Add Custom Variables to List or a CSV upload; `source_variables` holds values that came from a source, keyed by lead URN.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.lists.listCustomVariables({ list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  custom_variable_keys?: string[] | null,
+  custom_variables?: {
+    target_urn?: string | null,
+    variables?: {
+      FIRST_NAME?: string | null,
+      COMPANY?: string | null
+    } | null
+  }[] | null,
+  source_variables?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSources
+
+`lists.listSources`
+
+This GET request retrieves the sources feeding a list, with their type, state, settings, collection progress (`progress`, 0–100) and the number of leads each one contributed (`total`).
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.lists.listSources({ list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  sources?: {
+    id?: string | null,
+    list_id?: string | null,
+    type?: string | null,
+    state?: string | null,
+    miner?: string | null,
+    crm_type?: any | null | null,
+    settings?: {
+    } | null,
+    created_at?: string | null,
+    progress?: number | string | null,
+    total?: number | string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchLeads
+
+`lists.searchLeads`
+
+This POST request searches the leads in a list and returns a page of matching leads together with facet counts. All body fields are optional; send an empty body (`{}`) to list every lead. `page` starts at `0` and `size` defaults to `10`.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.lists.searchLeads({
+	list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d',
+	page: '0',
+	size: '10',
+	keyword: '',
+	locations: [],
+	current_companies: [],
+	past_companies: [],
+	schools: [],
+	languages: [],
+	premium: false,
+	source_ids: [],
+	removed: false,
+	blacklisted: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+| `page` | `string` | No | Page number, starting at `0`. Defaults to `0`. |
+| `size` | `string` | No | Leads per page. Defaults to `10`. |
+| `keyword` | `string` | No | Free-text search over the leads' profiles. Default `""`. |
+| `locations` | `string[]` | No | Match leads in any of these locations, using the values from `facets`. An empty array means no filter. |
+| `current_companies` | `string[]` | No | Match leads currently working at any of these companies, using the values from `facets`. |
+| `past_companies` | `string[]` | No | Match leads who previously worked at any of these companies, using the values from `facets`. |
+| `schools` | `string[]` | No | Match leads who attended any of these schools, using the values from `facets`. |
+| `languages` | `string[]` | No | Match leads who speak any of these languages, using the values from `facets`. |
+| `premium` | `boolean` | No | `true` returns only LinkedIn Premium members, `false` only non-Premium members. |
+| `source_ids` | `string[]` | No | Match leads added by any of these list sources. |
+| `removed` | `boolean` | No | `true` returns only leads removed from the list, `false` only leads still in it. |
+| `blacklisted` | `boolean` | No | `true` returns only blacklisted leads, `false` only leads that are not blacklisted. |
+| `direct` | `boolean` | No | `true` returns only leads added directly (not through a source), `false` the rest. |
+| `blacklisted_by_person` | `boolean` | No | `true` returns only leads blacklisted as a person (not through their company), `false` the rest. |
+| `blacklisted_company_urns` | `string[]` | No | Match leads whose company is blacklisted under any of these company URNs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  people?: {
+    id?: string | null,
+    full_name?: string | null,
+    public_identifier?: string | null,
+    picture_url?: string | null,
+    occupation?: string | null,
+    urn?: string | null,
+    headless?: boolean | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null,
+    premium?: boolean | null,
+    source_ids?: string[] | null,
+    direct?: boolean | null,
+    removed?: boolean | null,
+    blacklisted?: boolean | null,
+    custom_variables?: {
+    } | null,
+    source_variables?: {
+    } | null
+  }[] | null,
+  custom_variable_keys?: any[] | null,
+  total?: number | string | null,
+  facets?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setTargetVariables
+
+`lists.setTargetVariables`
+
+This POST request creates or updates custom variables for leads in a list. They can then be used to personalize message templates in campaigns that use the list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.lists.setTargetVariables({
+	list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d',
+	custom_variables: [{
+		target_urn: 'ACoAACLJ24MBzmiDMnvfLfdTJgMutVzE2bTVppk',
+		variables: { 'first name': 'Marta', company: 'Brightlane d.o.o.' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+| `custom_variables` | `object[]` | Yes | One entry per lead. |
+
+<AccordionGroup>
+<Accordion title="custom_variables full type">
+
+```text
+{
+  target_urn: string,
+  variables: {
+    first name?: string,
+    company?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  response?: {
+    target_urn?: string | null,
+    variables?: {
+      FIRST_NAME?: string | null,
+      COMPANY?: string | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`lists.update`
+
+This PATCH request renames a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.lists.update({ list_id: '3f1c2a9e-7b4d-4e2a-9c1f-5d8e6a7b9c0d', name: 'Q4 Prospects (EMEA)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+| `name` | `string` | No | New list name. Must not be empty. At most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  list?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

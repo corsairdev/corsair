@@ -1,0 +1,245 @@
+---
+title: "Aimfox API: Analytics"
+sidebarTitle: "Analytics"
+description: "Aimfox API reference for Analytics: 2 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listInteractions
+
+`analytics.listInteractions`
+
+This POST request retrieves all interactions for a specific workspace. By default, interactions for all accounts are returned. Use the optional `account_ids` field in the request body to filter results by specific accounts. If the optional `campaign_id` query parameter is provided, interactions will be returned only for the provided campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.analytics.listInteractions({
+	bucket: '1 day',
+	from: '1730993349242',
+	to: '1732023225000',
+	campaign_id: 'd1df7481-aadd-4568-8320-cbd4c2568cc9',
+	account_ids: ['394817265'],
+	splits: {
+		'c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e': ['split_a', 'split_b'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | No | Grouping interval: `15 minutes`, `30 minutes`, `1 hour`, `2 hours`, `12 hours`, `1 day` or `1 week`. Defaults to `1 hour`. |
+| `from` | `string` | No | Start of the range, a Unix timestamp in milliseconds. Defaults to 24 hours ago. |
+| `to` | `string` | No | End of the range, a Unix timestamp in milliseconds. Defaults to now. |
+| `campaign_id` | `string` | No | Only interactions from this campaign. |
+| `account_ids` | `string[]` | No | Return only interactions of these accounts. Each ID must belong to the workspace. Leave it out to include all accounts. |
+| `splits` | `object` | No | Only count interactions of leads that took these A/B branches: `{ "<split step id>": "split_a" }`, or several branches of one step as an array (`["split_a", "split_c"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on. |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  count?: number | string | null,
+  buckets?: {
+    timestamp?: number | string | null,
+    sent_connections?: number | string | null,
+    accepted_connections?: number | string | null,
+    sent_messages?: number | string | null,
+    sent_inmails?: number | string | null,
+    replies?: number | string | null,
+    views?: number | string | null,
+    sent_likes?: number | string | null,
+    sent_endorsements?: number | string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecentLeads
+
+`analytics.listRecentLeads`
+
+This POST request retrieves the workspace's most recent leads: campaign targets that recently became leads (for example by accepting a connection request), with the campaign and the lead's profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.analytics.listRecentLeads({
+	account_ids: ['394817265'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_ids` | `string[]` | No | Return only leads of these accounts. Each ID must belong to the workspace. Leave it out to include all of the workspace's accounts. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  leads?: {
+    timestamp?: string | null,
+    campaign_id?: string | null,
+    flow_id?: string | null,
+    target_id?: string | null,
+    target_urn?: string | null,
+    transition?: string | null,
+    template_id?: any | null | null,
+    campaign_name?: string | null,
+    owner?: string | null,
+    target?: {
+      id?: string | null,
+      urn?: string | null,
+      public_identifier?: string | null,
+      full_name?: string | null,
+      occupation?: string | null,
+      picture_url?: string | null,
+      location?: {
+        name?: string | null,
+        urn?: string | null
+      } | null,
+      education?: {
+        school?: {
+          name?: string | null
+        } | null,
+        field_of_study?: {
+          entity?: {
+            name?: string | null
+          } | null
+        } | null,
+        degree?: {
+          entity?: {
+            urn?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        start_date?: {
+          year?: number | string | null
+        } | null,
+        end_date?: {
+          year?: number | string | null
+        } | null,
+        description?: string | null
+      }[] | null,
+      first_name?: string | null,
+      industry_urn?: string | null,
+      interests?: {
+        name?: string | null,
+        type?: string | null,
+        url?: string | null,
+        logo_url?: string | null
+      }[] | null,
+      languages?: {
+        name?: string | null,
+        proficiency?: string | null,
+        id?: number | string | null
+      }[] | null,
+      last_name?: string | null,
+      last_scraped_at?: string | null,
+      skills?: {
+        name?: string | null,
+        category?: string | null
+      }[] | null,
+      current_experience?: {
+        company?: {
+          urn?: string | null,
+          name?: string | null,
+          universal_name?: string | null,
+          logo_url?: string | null
+        } | null,
+        job_title?: string | null,
+        employment_type?: {
+          urn?: string | null,
+          name?: string | null
+        } | null,
+        start_date?: {
+          month?: number | string | null,
+          year?: number | string | null
+        } | null,
+        location?: {
+          name?: string | null,
+          urn?: string | null
+        } | null
+      }[] | null,
+      work_experience?: {
+        company?: {
+          urn?: string | null,
+          name?: string | null,
+          universal_name?: string | null,
+          logo_url?: string | null
+        } | null,
+        job_title?: string | null,
+        employment_type?: {
+          urn?: string | null,
+          name?: string | null
+        } | null,
+        start_date?: {
+          month?: number | string | null,
+          year?: number | string | null
+        } | null,
+        location?: {
+          name?: string | null,
+          urn?: string | null
+        } | null
+      }[] | null,
+      certifications?: any[] | null,
+      volunteer_experience?: any[] | null,
+      twitter_handles?: any[] | null,
+      phones?: any[] | null,
+      is_lead?: boolean | null,
+      origins?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      notes?: any[] | null,
+      labels?: any[] | null,
+      lead_of?: string[] | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
