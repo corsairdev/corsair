@@ -490,18 +490,13 @@ export function getBidsketchInputSchema(
 }
 
 function buildOutputSchema(operation: BidsketchOperationDefinition): z.ZodType {
-	const ack = z.looseObject({
-		ok: z.literal(true),
-		status: z.number().int().min(200).max(299),
-	});
-	if (operation.response === 'empty') return ack;
+	if (operation.response === 'empty')
+		return z.looseObject({
+			ok: z.literal(true),
+			status: z.number().int().min(200).max(299),
+		});
 	// The top-level response stays non-null: a null or empty body is malformed.
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	return z.union([schema, ack]);
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getBidsketchOutputSchema(id: string): z.ZodType {

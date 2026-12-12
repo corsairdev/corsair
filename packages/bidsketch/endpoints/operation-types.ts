@@ -504,6 +504,12 @@ export type BidsketchOperationInputs = {
 	};
 };
 
+/** Bidsketch accepted the delete and returned no response body. */
+export type BidsketchDeleteAcknowledgement = {
+	ok: true;
+	status: number;
+};
+
 export type BidsketchOperationOutputs = {
 	'clients.create': {
 		id?: number | null;
@@ -532,10 +538,7 @@ export type BidsketchOperationOutputs = {
 			email?: string | null;
 		} | null;
 	};
-	'clients.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'clients.delete': BidsketchDeleteAcknowledgement;
 	'clients.get': {
 		id?: number | null;
 		url?: string | null;
@@ -619,10 +622,7 @@ export type BidsketchOperationOutputs = {
 		feetype?: string | null;
 		description?: string | null;
 	};
-	'fees.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'fees.delete': BidsketchDeleteAcknowledgement;
 	'fees.get': {
 		id?: number | null;
 		name?: string | null;
@@ -685,10 +685,7 @@ export type BidsketchOperationOutputs = {
 		unit?: BidsketchJsonValue | null;
 		description?: string | null;
 	};
-	'proposalFees.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'proposalFees.delete': BidsketchDeleteAcknowledgement;
 	'proposalFees.get': {
 		id?: number | null;
 		url?: string | null;
@@ -740,10 +737,7 @@ export type BidsketchOperationOutputs = {
 		sectiontype?: string | null;
 		description?: string | null;
 	};
-	'proposalSections.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'proposalSections.delete': BidsketchDeleteAcknowledgement;
 	'proposalSections.get': {
 		id?: number | null;
 		created_at?: string | null;
@@ -894,10 +888,7 @@ export type BidsketchOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'proposals.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'proposals.delete': BidsketchDeleteAcknowledgement;
 	'proposals.get': {
 		id?: number | null;
 		url?: string | null;
@@ -1075,10 +1066,7 @@ export type BidsketchOperationOutputs = {
 		sectiontype?: string | null;
 		description?: string | null;
 	};
-	'sections.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'sections.delete': BidsketchDeleteAcknowledgement;
 	'sections.get': {
 		id?: number | null;
 		name?: string | null;
@@ -1149,8 +1137,5 @@ export type BidsketchOperationOutputs = {
 		updated_at?: string | null;
 		url?: string | null;
 	};
-	'webhooks.delete': {
-		/** Bidsketch accepted the call; it answered with no body. */
-		success: true;
-	};
+	'webhooks.delete': BidsketchDeleteAcknowledgement;
 };

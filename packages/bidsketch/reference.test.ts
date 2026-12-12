@@ -109,9 +109,11 @@ it('creates a client with the documented flat body then deletes by ID', async ()
 		email: 'ferris@example.com',
 	};
 	await client.bidsketch.api.clients.create(clientBody);
-	await expect(
-		client.bidsketch.api.clients.delete({ client_id: 4815162342 }),
-	).resolves.toMatchObject({ ok: true, status: 204 });
+	const result = await client.bidsketch.api.clients.delete({
+		client_id: 4815162342,
+	});
+	expect(result.ok).toBe(true);
+	expect(result.status).toBe(204);
 	expect(String(transport.mock.calls[0]?.[0])).toBe(
 		`${origin}/api/v1/clients.json`,
 	);
@@ -244,6 +246,20 @@ it('does not acknowledge a delete when its successful response is unreadable', a
 	await expect(
 		client.bidsketch.api.clients.delete({ client_id: 4815162342 }),
 	).rejects.toThrow('returned an unreadable response');
+});
+
+it('rejects a malformed client creation response without issuing another write', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ id: 'invalid' }, 201));
+	await expect(
+		client.bidsketch.api.clients.create({
+			first_name: 'Ferris',
+			last_name: 'Bueller',
+			email: 'ferris@example.com',
+		}),
+	).rejects.toThrow('response did not match its documented schema');
+	expect(transport).toHaveBeenCalledTimes(1);
 });
 
 it('masks a numeric token echoed as a number in a successful record', async () => {

@@ -3,7 +3,6 @@ import { logEventFromContext } from 'corsair/core';
 import type { BidsketchRequest } from '../client';
 import { makeBidsketchRequest } from '../client';
 import type { BidsketchContext } from '../index';
-import { bidsketchEndpointMeta } from './catalog';
 import {
 	bidsketchInputFields,
 	bidsketchOperationFor,
@@ -118,12 +117,14 @@ export function createBidsketchOperation<Id extends BidsketchOperationId>(
 			ok: true as const,
 			status: result.status,
 		};
-		const acceptedWrite = bidsketchEndpointMeta[id].riskLevel !== 'read';
-		if (!acceptedWrite && result.output == null)
+		if (operation.response === 'json' && result.output === undefined)
 			throw new Error(`Bidsketch ${id} returned no documented JSON response`);
-		const candidate = result.output ?? ack;
+		const candidate =
+			operation.response === 'empty' && result.output === undefined
+				? ack
+				: result.output;
 		const parsedOutput = getBidsketchOutputSchema(id).safeParse(candidate);
-		if (!parsedOutput.success && !acceptedWrite) {
+		if (!parsedOutput.success) {
 			throw new Error(
 				`Bidsketch ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
@@ -138,10 +139,6 @@ export function createBidsketchOperation<Id extends BidsketchOperationId>(
 				'completed',
 			);
 		}
-		// A successful write can land before the server finishes serializing its body.
-		const output: unknown = parsedOutput.success
-			? parsedOutput.data
-			: { ...ack, response: result.output };
-		return output as BidsketchOperationOutputs[Id];
+		return parsedOutput.data as BidsketchOperationOutputs[Id];
 	};
 }
