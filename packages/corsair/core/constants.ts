@@ -653,6 +653,7 @@ export const BaseProviders = [
 	'ipdataco',
 	'ipinfo',
 	'iplocate',
+	'iqair',
 	'ironclad',
 	'itglue',
 	'jamf',
@@ -2019,6 +2020,7 @@ export const ProviderDisplayNames = {
 	ipdataco: 'IPdata.co',
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
+	iqair: 'IQAir',
 	ironclad: 'Ironclad',
 	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
@@ -3392,6 +3394,7 @@ export type AllProviders =
 	| 'ipdataco'
 	| 'ipinfo'
 	| 'iplocate'
+	| 'iqair'
 	| 'ironclad'
 	| 'itglue'
 	| 'jamf'
