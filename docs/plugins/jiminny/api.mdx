@@ -1,0 +1,1811 @@
+---
+title: "Jiminny API reference"
+sidebarTitle: "API"
+description: "API reference for the Jiminny plugin in Corsair: every `jiminny.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Action Items
+
+### get
+
+`actionItems.get`
+
+Get action items for a given activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.actionItems.get({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actionItems?: {
+    content?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Activities
+
+### downloadTrack
+
+`activities.downloadTrack`
+
+Download one recorded media track using its activity and track IDs. The file must fit within 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.activities.downloadTrack({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384', trackId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+| `trackId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`activities.get`
+
+Same representation as one item of /getActivities (fixed include set — tracks, comments, coaching feedback, notes, participants, stats, topic triggers, CRM data).
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.activities.get({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `activityType` | `string \| null` | No | — |
+| `externalProviderId` | `string \| null \| null` | No | — |
+| `providerDisplayName` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `value` | `number \| null \| null` | No | — |
+| `formattedValue` | `string \| null \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `durationForHumans` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `receivedAt` | `string \| null` | No | — |
+| `actualEndTimeForHumans` | `string \| null` | No | — |
+| `scheduledStartTime` | `string \| null` | No | — |
+| `scheduledEndTime` | `string \| null` | No | — |
+| `actualStartTime` | `string \| null` | No | — |
+| `actualEndTime` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `averageScore` | `number \| null \| null` | No | — |
+| `participantCount` | `number \| null` | No | — |
+| `fromParticipantId` | `string \| null` | No | — |
+| `toParticipantId` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `isLogged` | `boolean \| null` | No | — |
+| `crmUrl` | `string \| null \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `opportunity` | `object \| null` | No | — |
+| `stage` | `object \| null` | No | — |
+| `tracks` | `object[] \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `organizer` | `object \| null` | No | — |
+| `notes` | `object \| null` | No | — |
+| `coachingFeedback` | `object[] \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `topicTriggers` | `object[] \| null` | No | — |
+| `category` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  favorites?: number | null,
+  plays?: number | null,
+  comments?: number | null,
+  shares?: number | null,
+  duration?: number | null,
+  talkDuration?: number | null,
+  customerTalkDuration?: number | null,
+  longestUserMonologue?: number | null,
+  longestCustomerMonologue?: number | null,
+  interactions?: number | null,
+  patienceTime?: number | null,
+  talkingSpeed?: number | null,
+  talkTimeRatio?: number | null,
+  conversationSwitch?: number | null,
+  userQuestionsCount?: number | null,
+  customerQuestionsCount?: number | null,
+  engagingQuestionsCount?: number | null,
+  insightfulQuestionsCount?: number | null,
+  participantStats?: {
+    talkTimeRatio?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  crmId?: string | null,
+  photoUrl?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  formattedPhone?: string | null,
+  countryCode?: string | null,
+  type?: string | null,
+  crmUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: string | null,
+  crmId?: string | null,
+  value?: number | null,
+  name?: string | null,
+  currency?: string | null,
+  formattedCurrency?: string | null,
+  won?: boolean | null,
+  closed?: boolean | null,
+  closeDate?: string | null,
+  stageUpdatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stage full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracks full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  format?: string | null,
+  size?: number | null,
+  resolution?: number | null | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  duration?: number | null,
+  file?: {
+    downloadUrl?: string | null,
+    urlValidUntil?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  message?: string | null,
+  startTime?: number | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    title?: string | null,
+    teamName?: string | null
+  } | null,
+  endTime?: number | null,
+  children?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  title?: string | null,
+  teamName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  summary?: string | null | null,
+  coaching?: {
+    message?: string | null,
+    isPrivate?: boolean | null,
+    time?: number | null,
+    timeForHumans?: string | null
+  }[] | null,
+  meeting?: {
+    message?: string | null,
+    isPrivate?: boolean | null,
+    time?: number | null,
+    timeForHumans?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coachingFeedback full type">
+
+```text
+{
+  id?: string | null,
+  frameworkName?: string | null,
+  averageScore?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sectionFeedbacks?: {
+    id?: any | null,
+    sectionDefinition?: any | null,
+    score?: any | null,
+    summary?: any | null,
+    createdAt?: any | null,
+    updatedAt?: any | null,
+    sectionCriteriaFeedback?: any | null
+  }[] | null,
+  coach?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    title?: string | null,
+    teamName?: string | null
+  } | null,
+  coachee?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    title?: string | null,
+    teamName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  id?: string | null,
+  transcriptionId?: number | null,
+  providerId?: string | null | null,
+  name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  enterTime?: string | null,
+  exitTime?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    title?: string | null,
+    teamName?: string | null
+  } | null,
+  contact?: {
+    id?: string | null,
+    crmId?: string | null | null,
+    title?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    countryCode?: string | null | null
+  } | null | null,
+  lead?: {
+    id?: string | null,
+    crmId?: string | null,
+    name?: string | null,
+    company?: string | null,
+    title?: string | null,
+    email?: string | null,
+    formattedPhone?: string | null,
+    formattedMobile?: string | null,
+    countryCode?: string | null | null,
+    stageUpdatedAt?: string | null,
+    crmUrl?: string | null,
+    stage?: {
+      id?: any | null,
+      name?: any | null,
+      label?: any | null,
+      type?: any | null,
+      sequence?: any | null,
+      probability?: any | null
+    } | null
+  } | null,
+  isOrganizer?: boolean | null,
+  durationForHumans?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="topicTriggers full type">
+
+```text
+{
+  theme?: string | null,
+  topic?: string | null,
+  word?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### import
+
+`activities.import`
+
+Unlike /uploadActivity this takes no file — the recording is fetched from a publicly reachable recordingUrl. Full analysis is always skipped for this variant. Idempotent on externalId — re-sending the same externalId for the same host returns the existing activityId with HTTP 200 (whereas /uploadActivity rejects externalId reuse with a 422).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiminny.api.activities.import({
+	body: {
+		recordingUrl: 'https://example.com/file.mp3',
+		hostUserEmail: 'organizer@example.com',
+		language: 'en_GB',
+		title: 'Discovery call',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recordingUrl: string,
+  hostUserEmail: string,
+  language: string,
+  title: string,
+  completedAt?: string,
+  opportunityId?: string,
+  accountId?: string,
+  leadId?: string,
+  externalId?: string,
+  notifyForUploadCompletionByEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activityId?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`activities.list`
+
+Get activities data based on filters. Returns only completed and processed activities. All date-time values are UTC. Time range shall be less than six months. You must provide either from & to date range or updated date range. updatedFrom default to current time if not provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.activities.list({
+	fromDate: '2026-12-01T00:00:00Z',
+	toDate: '2026-12-02T00:00:00Z',
+	page: 1,
+	pageSize: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromDate` | `string` | No | — |
+| `toDate` | `string` | No | — |
+| `updatedFrom` | `string` | No | — |
+| `updatedTo` | `string` | No | — |
+| `status` | `received \| sent \| delivered \| in-progress \| completed` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `accountId` | `string` | No | — |
+| `opportunityId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  activityType?: string | null,
+  externalProviderId?: string | null | null,
+  providerDisplayName?: string | null,
+  title?: string | null,
+  value?: number | null | null,
+  formattedValue?: string | null | null,
+  duration?: number | null,
+  durationForHumans?: string | null,
+  createdAt?: string | null,
+  sentAt?: string | null,
+  receivedAt?: string | null,
+  actualEndTimeForHumans?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledEndTime?: string | null,
+  actualStartTime?: string | null,
+  actualEndTime?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  averageScore?: number | null | null,
+  participantCount?: number | null,
+  fromParticipantId?: string | null,
+  toParticipantId?: string | null,
+  stats?: {
+    favorites?: any | null,
+    plays?: any | null,
+    comments?: any | null,
+    shares?: any | null,
+    duration?: any | null,
+    talkDuration?: any | null,
+    customerTalkDuration?: any | null,
+    longestUserMonologue?: any | null,
+    longestCustomerMonologue?: any | null,
+    interactions?: any | null,
+    patienceTime?: any | null,
+    talkingSpeed?: any | null,
+    talkTimeRatio?: any | null,
+    conversationSwitch?: any | null,
+    userQuestionsCount?: any | null,
+    customerQuestionsCount?: any | null,
+    engagingQuestionsCount?: any | null,
+    insightfulQuestionsCount?: any | null,
+    participantStats?: any | null
+  } | null,
+  isLogged?: boolean | null,
+  crmUrl?: string | null | null,
+  account?: {
+    id?: any | null,
+    crmId?: any | null,
+    photoUrl?: any | null,
+    name?: any | null,
+    phone?: any | null,
+    formattedPhone?: any | null,
+    countryCode?: any | null,
+    type?: any | null,
+    crmUrl?: any | null
+  } | null,
+  opportunity?: {
+    id?: any | null,
+    crmId?: any | null,
+    value?: any | null,
+    name?: any | null,
+    currency?: any | null,
+    formattedCurrency?: any | null,
+    won?: any | null,
+    closed?: any | null,
+    closeDate?: any | null,
+    stageUpdatedAt?: any | null
+  } | null,
+  stage?: {
+    id?: any | null,
+    label?: any | null,
+    name?: any | null,
+    type?: any | null
+  } | null,
+  tracks?: any[] | null,
+  comments?: any[] | null,
+  organizer?: {
+    id?: any | null,
+    name?: any | null,
+    email?: any | null,
+    title?: any | null,
+    teamName?: any | null
+  } | null,
+  notes?: {
+    summary?: any | null,
+    coaching?: any | null,
+    meeting?: any | null
+  } | null,
+  coachingFeedback?: any[] | null,
+  participants?: any[] | null,
+  topicTriggers?: any[] | null,
+  category?: {
+    id?: any | null,
+    name?: any | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null,
+  nextPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`activities.upload`
+
+Upload an audio or video file for a conversation. The plugin accepts files up to 25 MiB. Jiminny may analyze the recording and notify the host.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiminny.api.activities.upload({
+	body: {
+		hostUserEmail: 'organizer@example.com',
+		language: 'en_GB',
+		title: 'Discovery call',
+		file: { base64: 'Y2FsbCBhdWRpbw==', contentType: 'audio/mp4', filename: 'call.m4a' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  hostUserEmail: string,
+  language: string,
+  notifyForUploadCompletionByEmail?: boolean,
+  skipFullAnalysis?: boolean,
+  title: string,
+  completedAt?: string,
+  opportunityId?: string,
+  accountId?: string,
+  leadId?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activityId?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Call Scoring
+
+### list
+
+`callScoring.list`
+
+Gets automated call scoring data.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.callScoring.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | — |
+| `fromDate` | `string` | No | — |
+| `toDate` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  activityId?: string | null,
+  activityType?: string | null,
+  score?: number | null,
+  date?: string | null,
+  userId?: string | null,
+  userName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Coaching
+
+### list
+
+`coaching.list`
+
+Gets coaching feedback bulk data.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.coaching.list({ fromDate: '2026-06-01T00:00:00Z', toDate: '2026-06-02T00:00:00Z', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromDate` | `string` | Yes | — |
+| `toDate` | `string` | Yes | — |
+| `coachId` | `string` | No | — |
+| `coacheeId` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  activityId?: string | null,
+  coachId?: string | null,
+  coacheeId?: string | null,
+  averageScore?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null,
+  nextPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Comments
+
+### list
+
+`comments.list`
+
+Gets comment data.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.comments.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | — |
+| `fromDate` | `string` | No | — |
+| `toDate` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  activityId?: string | null,
+  userId?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Listens
+
+### list
+
+`listens.list`
+
+Gets listened activities data.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.listens.list({ fromDate: '2026-06-01T00:00:00Z', toDate: '2026-06-02T00:00:00Z', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromDate` | `string` | Yes | — |
+| `toDate` | `string` | Yes | — |
+| `userId` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  activityId?: string | null,
+  userId?: string | null,
+  listenedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null,
+  nextPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Return the current authenticated Organization
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.organizations.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `photoUrl` | `string \| null \| null` | No | — |
+| `transparentPhotoUrl` | `string \| null \| null` | No | — |
+| `hasApiKey` | `boolean \| null` | No | — |
+| `calendarProvider` | `string \| null \| null` | No | — |
+| `currencyCode` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null \| null` | No | — |
+| `ownerId` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## Questions
+
+### list
+
+`questions.list`
+
+Gets questions based on activityId.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.questions.list({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startsAt?: number | null,
+  endsAt?: number | null,
+  participantId?: string | null,
+  text?: string | null,
+  isEngaging?: boolean | null,
+  isInsightful?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reports
+
+### download
+
+`reports.download`
+
+Download the requested report artifact as a file. The report can include private conversations available to its creator.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.reports.download({ uuid: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `format` | `pdf \| audio` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`reports.get`
+
+Returns 404 for reports outside your organization, soft-deleted reports, or reports not shared with any team. Report results can include private conversations visible to the report creator.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.reports.get({ uuid: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `dateFrom` | `string \| null \| null` | No | — |
+| `dateTo` | `string \| null \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `latestResult` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latestResult full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  requestedAt?: string | null | null,
+  generatedAt?: string | null | null,
+  sentAt?: string | null | null,
+  formats?: {
+    format?: any | null,
+    available?: any | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatus
+
+`reports.getStatus`
+
+Return the generation status of a report's latest result (poll endpoint)
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.reports.getStatus({ uuid: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `generatedAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### list
+
+`reports.list`
+
+Only reports shared with at least one TEAM are exposed — reports shared solely with individual team members, or not shared at all, are never returned. Each item includes the latest generation result. Report results can include private conversations visible to the report creator.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.reports.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `reportType` | `string[]` | No | — |
+| `frequency` | `daily \| weekly \| twice_monthly \| monthly \| quarterly \| one_off` | No | — |
+| `fromDate` | `string` | No | — |
+| `toDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  type?: string | null,
+  frequency?: string | null,
+  dateFrom?: string | null | null,
+  dateTo?: string | null | null,
+  teamId?: string | null,
+  active?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  latestResult?: {
+    id?: any | null,
+    status?: any | null,
+    requestedAt?: any | null,
+    generatedAt?: any | null,
+    sentAt?: any | null,
+    formats?: any | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scorecards
+
+### get
+
+`scorecards.get`
+
+Return the AI scorecards for one activity
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.scorecards.get({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activity?: {
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    activityType?: string | null | null,
+    startTime?: string | null | null,
+    organizer?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null | null
+  } | null,
+  scorecards?: {
+    name?: string | null,
+    totalScore?: number | null,
+    scoredAt?: string | null,
+    aiScorecardRuleRuns?: {
+      title?: any | null,
+      score?: any | null,
+      justification?: any | null,
+      justificationTimestamps?: any | null
+    }[] | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`scorecards.list`
+
+Filtered by the date the scoring was completed (`created_at`), not the call date. `fromDate` and `toDate` are both required.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.scorecards.list({ fromDate: '2026-06-01T00:00:00Z', toDate: '2026-06-02T00:00:00Z', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromDate` | `string` | Yes | — |
+| `toDate` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `failed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  activity?: {
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    activityType?: string | null | null,
+    startTime?: string | null | null,
+    organizer?: {
+      id?: any | null,
+      name?: any | null,
+      email?: any | null
+    } | null | null
+  } | null,
+  scorecards?: {
+    name?: any | null,
+    totalScore?: any | null,
+    scoredAt?: any | null,
+    aiScorecardRuleRuns?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  maxPage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Summaries
+
+### get
+
+`summaries.get`
+
+Gets summary data based on activityId. In the `text` format an ampersand surrounded by spaces is returned as the word "and", so that consumers which HTML-escape the text before displaying it do not show "&amp;". Ampersands inside abbreviations such as "R&D" are returned unchanged.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.summaries.get({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+| `format` | `text \| html` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  summary?: {
+    content?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Transcripts
+
+### get
+
+`transcripts.get`
+
+Get transcription segments for a given activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.transcripts.get({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startsAt?: number | null,
+  endsAt?: number | null,
+  transcript?: string | null,
+  participantId?: string | null | null,
+  username?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Triggers
+
+### list
+
+`triggers.list`
+
+Gets topic triggers data based on team. Team is taken from authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.triggers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title?: string | null,
+  uuid?: string | null,
+  color?: string | null,
+  orderIndex?: number | null,
+  children?: {
+    title?: string | null,
+    uuid?: string | null,
+    orderIndex?: number | null,
+    children?: any[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listMatches
+
+`triggers.listMatches`
+
+Gets topic triggers data based on activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.triggers.listMatches({ activityId: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  theme?: {
+    id?: string | null,
+    color?: string | null,
+    title?: string | null
+  } | null,
+  topic?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  trigger?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  startsAt?: number | null,
+  endsAt?: number | null,
+  participantId?: string | null,
+  text?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+Gets users data based on team. Responses are cached for up to one hour — very recent user or team changes may take up to an hour to appear. Team is taken from authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  status?: number | null,
+  teamName?: string | null,
+  teamID?: string | null,
+  crmID?: string | null | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+No webhook is sent about a private conversation, whatever the trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiminny.api.webhooks.create({
+	body: { trigger: 'conversation_processed', url: 'https://example.com/webhooks', origin: 'customer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trigger: ai_scorecard_completed | coaching_feedback_completed | conversation_shared | conversation_exported | conversation_processed | conversation_played | crm_tasks_created,
+  url: string,
+  external_id?: string | null,
+  origin?: jiminny | zapier | customer,
+  configuration?: Record<string, JsonValue> | JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiminny.api.webhooks.delete({ id: 'a3f66e54-04b2-4db6-b4e3-60b88e6e4384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the webhooks registered for your team
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  trigger?: string | null,
+  origin?: string | null,
+  externalId?: string | null | null,
+  configuration?: Record<string, JsonValue> | null | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sample
+
+`webhooks.sample`
+
+Built from your organization's most recent public conversation; a private one is never used.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiminny.api.webhooks.sample({ trigger: 'conversation_processed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `ai_scorecard_completed \| coaching_feedback_completed \| conversation_shared \| conversation_exported \| conversation_processed \| conversation_played \| crm_tasks_created` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
