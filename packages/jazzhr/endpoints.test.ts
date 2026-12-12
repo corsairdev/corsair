@@ -187,15 +187,43 @@ it('reports a failed successful write response stream with an uncertainty hint',
 });
 
 it.each([
-	new Response('<html>Error</html>', { status: 200 }),
-	response(201, []),
-])('rejects a malformed or unsupported write response', async (reply) => {
-	mockFetch(reply);
-	await expect(
-		setup().categories.create({ name: 'Campus recruiting' }),
-	).rejects.toThrow(
-		'JazzHR categories.create returned an invalid JSON response',
+	[
+		new Response('<html>Error</html>', { status: 200 }),
+		'returned an invalid JSON response (HTTP 200).',
+	],
+	[
+		response(201, []),
+		'response did not match its documented shape (HTTP 201).',
+	],
+	[response(200, undefined), 'returned an empty response (HTTP 200).'],
+])(
+	'rejects an unconfirmed write with an uncertainty hint',
+	async (reply, reason) => {
+		const fetch = mockFetch(reply);
+		await expect(
+			setup().categories.create({ name: 'Campus recruiting' }),
+		).rejects.toThrow(
+			`JazzHR categories.create ${reason} The write may already have applied.`,
+		);
+		expect(fetch).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('redacts a clipped resume echo from JazzHR diagnostics', async () => {
+	const attachment = 'QUJD'.repeat(32_768);
+	mockFetch(
+		response(400, {
+			message: `Invalid attachment: ${attachment.slice(0, 200)}`,
+		}),
 	);
+	await expect(
+		setup().applicants.create({
+			first_name: 'Li',
+			last_name: 'Wu',
+			email: 'candidate@example.test',
+			'base64-resume': attachment,
+		}),
+	).rejects.toThrow('Invalid attachment: [REDACTED]');
 });
 
 it('rejects invalid calendar dates and accepts a large standard-base64 attachment', async () => {

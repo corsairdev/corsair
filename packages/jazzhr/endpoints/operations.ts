@@ -111,16 +111,20 @@ export function createJazzhrOperation<Id extends JazzhrOperationId>(
 
 		const reply = await makeJazzhrRequest(ctx.key, id, request);
 		const result = safeOutput(reply.body, ctx.key);
-		if (result === undefined && method === 'POST')
-			return { ok: true, status: reply.status } as JazzhrOperationOutputs[Id];
-		if (result === undefined)
+		const writeHint =
+			method === 'POST' ? ' The write may already have applied.' : '';
+		if (result === undefined) {
+			// Accepted and No Content explicitly acknowledge the operation without a result.
+			if (method === 'POST' && (reply.status === 202 || reply.status === 204))
+				return { ok: true, status: reply.status } as JazzhrOperationOutputs[Id];
 			throw new Error(
-				`JazzHR ${id} returned an empty response (HTTP ${reply.status}).`,
+				`JazzHR ${id} returned an empty response (HTTP ${reply.status}).${writeHint}`,
 			);
+		}
 		const parsed = getJazzhrOutputSchema(id).safeParse(result);
 		if (!parsed.success)
 			throw new Error(
-				`JazzHR ${id} returned an invalid JSON response (HTTP ${reply.status}).`,
+				`JazzHR ${id} response did not match its documented shape (HTTP ${reply.status}).${writeHint}`,
 			);
 		return parsed.data as JazzhrOperationOutputs[Id];
 	};

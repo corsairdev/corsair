@@ -55,6 +55,8 @@ export async function makeJazzhrRequest(
 		.join('');
 	const url = new URL(base + suffix, JAZZHR_API_BASE);
 	url.searchParams.set('apikey', key);
+	const writeHint =
+		request.method === 'POST' ? ' The write may already have applied.' : '';
 	let waited = 0;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -77,12 +79,8 @@ export async function makeJazzhrRequest(
 			text = await response.text();
 		} catch {
 			if (response.ok) {
-				const hint =
-					request.method === 'POST'
-						? ' The write may already have applied.'
-						: '';
 				throw new Error(
-					`Could not read JazzHR ${id} response (HTTP ${response.status}).${hint}`,
+					`Could not read JazzHR ${id} response (HTTP ${response.status}).${writeHint}`,
 				);
 			}
 		}
@@ -93,7 +91,7 @@ export async function makeJazzhrRequest(
 			} catch {
 				if (response.ok)
 					throw new Error(
-						`JazzHR ${id} returned an invalid JSON response (HTTP ${response.status}).`,
+						`JazzHR ${id} returned an invalid JSON response (HTTP ${response.status}).${writeHint}`,
 					);
 				body = text;
 			}

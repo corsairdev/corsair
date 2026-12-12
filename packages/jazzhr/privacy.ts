@@ -8,6 +8,7 @@ export function objectOf(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+const MIN_CLIPPED_ECHO_LENGTH = 16;
 const REDACTED = '[REDACTED]';
 const HAS_TEXT = /[\p{L}\p{N}]/u;
 const EMAIL = /[\w.+%-]{1,64}@[\w.-]{1,253}\.[a-z]{2,}/gi;
@@ -138,20 +139,36 @@ function diagnosticScrubber(key: string, id: string, request: JazzhrRequest) {
 		) => {
 			for (const value of values) {
 				if (!value) continue;
-				for (
-					let at = text.indexOf(value);
-					at !== -1;
-					at = text.indexOf(value, at + 1)
-				) {
-					if (
-						shortBoundary &&
-						value.length < 6 &&
-						(/[\w]/.test(text[at - 1] ?? '') ||
-							/[\w]/.test(text[at + value.length] ?? ''))
-					)
-						continue;
-					marks.fill(state, at, at + value.length);
+				const needle = value.slice(0, text.length);
+				const fallback = new Uint16Array(needle.length);
+				for (let i = 1, matched = 0; i < needle.length; i++) {
+					while (matched && needle[i] !== needle[matched])
+						matched = fallback[matched - 1] ?? 0;
+					if (needle[i] === needle[matched]) matched++;
+					fallback[i] = matched;
 				}
+
+				let markedUntil = 0;
+				let matched = 0;
+				const mark = (start: number, end: number) => {
+					const touchesWord =
+						/[\w]/.test(text[start - 1] ?? '') || /[\w]/.test(text[end] ?? '');
+					if (shortBoundary && value.length < 6 && touchesWord) return;
+					marks.fill(state, Math.max(start, markedUntil), end);
+					markedUntil = Math.max(markedUntil, end);
+				};
+				for (let i = 0; i < text.length; i++) {
+					while (matched && text[i] !== needle[matched])
+						matched = fallback[matched - 1] ?? 0;
+					if (text[i] === needle[matched]) matched++;
+					if (matched === value.length) {
+						mark(i - matched + 1, i + 1);
+						matched = fallback[matched - 1] ?? 0;
+					}
+				}
+				// The provider or the local diagnostic limit can clip an echo.
+				if (matched >= MIN_CLIPPED_ECHO_LENGTH)
+					mark(text.length - matched, text.length);
 			}
 		};
 		markValues(data, 1, true);
