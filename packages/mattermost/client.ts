@@ -35,19 +35,21 @@ export async function send(
 				redirect: init.redirect ?? 'error',
 				signal: controller?.signal ?? AbortSignal.timeout(timeoutMs),
 			});
+			// Successful paced streams hand off to per-chunk deadlines. Errors retain the original deadline.
+			if (response.ok) clearTimeout(timer);
 		} catch {
+			clearTimeout(timer);
 			if (!retrySafe || attempt >= 2)
 				throw new Error('Could not reach Mattermost');
 			await wait(250 * 2 ** attempt);
 			continue;
-		} finally {
-			clearTimeout(timer);
 		}
 		const delay = retryAfter(response) ?? 250 * 2 ** attempt;
 		const retryable =
 			response.status === 429 || (retrySafe && response.status >= 500);
 		if (!retryable || attempt >= 2 || delay > 15_000) return response;
 		await response.body?.cancel().catch(() => undefined);
+		clearTimeout(timer);
 		await wait(delay);
 	}
 }

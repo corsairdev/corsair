@@ -61,6 +61,7 @@ function membershipOutput(
 	bytes: Uint8Array,
 	token: string,
 	echoes: readonly Echo[],
+	interrupted: boolean,
 ) {
 	const lines: string[] = [];
 	const file = () =>
@@ -100,7 +101,7 @@ function membershipOutput(
 		}
 		lines.push(JSON.stringify(maskOutput(packet, token)) + '\n');
 	}
-	if (!lines.length) throw new MattermostMembershipError(file());
+	if (interrupted) throw new MattermostMembershipError(file());
 	return file();
 }
 
@@ -231,6 +232,7 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 				const reader = response.body?.getReader();
 				const chunks: Uint8Array[] = [];
 				let size = 0;
+				let interrupted = false;
 				if (reader) {
 					try {
 						for (;;) {
@@ -245,13 +247,16 @@ export function createMattermostOperation<Id extends MattermostOperationId>(
 								);
 							chunks.push(value);
 						}
+					} catch (error) {
+						if (!membershipStream) throw error;
+						interrupted = true;
 					} finally {
 						await reader.cancel().catch(() => undefined);
 					}
 				}
 				const bytes = Buffer.concat(chunks);
 				file = membershipStream
-					? membershipOutput(bytes, token, echoes)
+					? membershipOutput(bytes, token, echoes, interrupted)
 					: toFileOutput(bytes, response.headers.get('Content-Type'));
 			}
 			if (file)

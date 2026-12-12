@@ -432,3 +432,73 @@ it('requires a replacement schedule and rejects enabled on scheduled recap updat
 	).rejects.toThrow('Invalid Mattermost input');
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+it('accepts a successful no-op membership reconciliation with explicit administrators', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(
+		createMattermostOperation('channels.setChannelMembers')(ctx, {
+			channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+			members: ['member-1'],
+			channel_admins: ['member-1'],
+		}),
+	).resolves.toMatchObject({
+		filename: 'membership-updates.ndjson',
+		byteLength: 0,
+	});
+});
+
+it('preserves completed membership batches when the transport is interrupted', async () => {
+	const record = '{"added":["member-1"]}\n';
+	let sent = false;
+	const stream = new ReadableStream<Uint8Array>({
+		pull(controller) {
+			if (sent) controller.error(new Error('Incomplete response'));
+			else {
+				controller.enqueue(new TextEncoder().encode(record));
+				sent = true;
+			}
+		},
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(stream));
+	await expect(
+		createMattermostOperation('channels.setChannelMembers')(ctx, {
+			channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+			members: ['member-1', 'member-2'],
+		}),
+	).rejects.toMatchObject({
+		name: 'MattermostMembershipError',
+		partialProgress: { byteLength: Buffer.byteLength(record) },
+	});
+});
+
+it('retains a deadline for a rejected membership response body', async () => {
+	jest.useFakeTimers();
+	try {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(async (_url, init) => {
+				const body = new ReadableStream<Uint8Array>({
+					start(controller) {
+						init?.signal?.addEventListener('abort', () =>
+							controller.error(new Error('aborted')),
+						);
+					},
+				});
+				return new Response(body, { status: 403 });
+			});
+		const result = createMattermostOperation('channels.setChannelMembers')(
+			ctx,
+			{
+				channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+				members: ['member-1'],
+			},
+		);
+		const failure = expect(result).rejects.toMatchObject({ status: 403 });
+		await jest.advanceTimersByTimeAsync(21_000);
+		await failure;
+	} finally {
+		jest.useRealTimers();
+	}
+});
