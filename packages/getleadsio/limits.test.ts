@@ -101,3 +101,8 @@ it('scans an 80,000-character adjacent URL run within 100ms', () => {
 	expect(safeOutput(input)).toBe(input);
 	expect(performance.now() - started).toBeLessThan(100);
 });
+
+it('scrubs a webhook URL after another URL in the same text run', () => {
+	const callback = 'https://hooks.slack.com/services/example-fixture';
+	expect(safeOutput(`https://example.org,${callback}`)).toBe('[REDACTED]');
+});
