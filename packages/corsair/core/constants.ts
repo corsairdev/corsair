@@ -462,6 +462,7 @@ export const BaseProviders = [
 	'financialdatasets',
 	'findymail',
 	'finerworks',
+	'finlight',
 	'finmei',
 	'finmo',
 	'finnhub',
@@ -1823,6 +1824,7 @@ export const ProviderDisplayNames = {
 	financialdatasets: 'Financial Datasets',
 	findymail: 'Findymail',
 	finerworks: 'FinerWorks',
+	finlight: 'Finlight',
 	finmei: 'Finmei',
 	finmo: 'Finmo',
 	finnhub: 'Finnhub',
@@ -3191,6 +3193,7 @@ export type AllProviders =
 	| 'financialdatasets'
 	| 'findymail'
 	| 'finerworks'
+	| 'finlight'
 	| 'finmei'
 	| 'finmo'
 	| 'finnhub'
