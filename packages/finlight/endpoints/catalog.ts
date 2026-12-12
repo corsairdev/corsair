@@ -41,7 +41,7 @@ export const finlightEndpointMeta = {
 	'articles.getByLink': {
 		riskLevel: 'read',
 		description:
-			'Resolve a source article URL, including pre-index IDs, with a custom-source entitlement. Each call costs one credit.',
+			'Resolve an article by its source URL. Custom-source articles need the custom-source entitlement.',
 	},
 	'articles.search': {
 		riskLevel: 'read',
@@ -56,11 +56,11 @@ export const finlightEndpointMeta = {
 	'companies.list': {
 		riskLevel: 'read',
 		description:
-			'Resolve one ticker, name, ISIN or listing notation, or look up to ten company IDs. Each call costs one credit.',
+			'Resolve one ticker, name, ISIN or listing notation, or look up to ten company IDs. Each call costs one credit. Supply If-None-Match to revalidate using a previously returned weak ETag.',
 	},
 	'sources.list': {
 		riskLevel: 'read',
 		description:
-			'List the source catalog in domain order. Each call costs one credit.',
+			'List the source catalog in domain order. Each call costs one credit. Supply If-None-Match to revalidate using a previously returned weak ETag.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof finlightEndpointsNested>;

@@ -178,3 +178,15 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('checks documented search dates and company selectors', () => {
+	const search = getFinlightInputSchema('articles.search');
+	expect(search.safeParse({ from: '2026-06-20' }).success).toBe(true);
+	expect(search.safeParse({ from: '2026-06-20T12:00:00+01:00' }).success).toBe(
+		true,
+	);
+	expect(search.safeParse({ from: 'not-a-date' }).success).toBe(false);
+	const companies = getFinlightInputSchema('companies.list');
+	expect(companies.safeParse({ q: 'AMD', mic: 'XNAS' }).success).toBe(true);
+	expect(companies.safeParse({ ids: [13], mic: 'XNAS' }).success).toBe(false);
+});

@@ -157,20 +157,13 @@ export function createFinlightOperation<Id extends FinlightOperationId>(
 				.filter(([, value]) => value !== undefined)
 				.map(([key, value]) => [wire(key), value]),
 		);
-		if (
-			id === 'companies.list' &&
-			(Boolean(query.q) === Boolean(query.ids) || (query.mic && !query.q))
-		) {
-			throw new Error(
-				'Finlight companies.list takes q with optional mic, or ids.',
-			);
-		}
+
 		if (operation.request === 'json') request.body = body;
 		const result = await makeFinlightRequest(ctx, request, sent, secrets);
 
 		const safe = protectFinlightOutput(result.body, result.secrets);
 		const output = getFinlightOutputSchema(id).safeParse(safe);
-		if (safe === undefined || (!output.success && operation.method !== 'GET')) {
+		if (safe === undefined) {
 			return {
 				ok: true,
 				status: result.status,

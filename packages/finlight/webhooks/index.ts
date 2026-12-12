@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import { getFinlightOutputSchema } from '../endpoints';
 import type { FinlightContext } from '../index';
-import { protectFinlightOutput } from '../privacy';
+import { protectFinlightWebhook } from '../privacy';
 
 const payload = z.looseObject({
 	eventId: z.string().min(1),
@@ -105,10 +105,13 @@ function define(
 						error: 'Invalid Finlight webhook signature.',
 					};
 			}
-			return {
-				success: true,
-				data: payload.parse(protectFinlightOutput(body, [])),
-			};
+			const data = payload.parse(protectFinlightWebhook(body));
+			for (const key of Object.keys(request.payload)) {
+				if (!Object.hasOwn(data, key))
+					Reflect.deleteProperty(request.payload, key);
+			}
+			Object.assign(request.payload, data);
+			return { success: true, data };
 		},
 	};
 }

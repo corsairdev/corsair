@@ -302,3 +302,23 @@ it('preserves a vendor reason with empty ordinary and secret leaves', async () =
 		).message,
 	).toBe('Missing API-KEY');
 });
+
+it('revalidates a cached company list with the conditional request header', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(null, {
+			status: 304,
+			headers: { ETag: 'W/"finlight-list"' },
+		}),
+	);
+	const result = await finlightEndpointsNested.companies.list(ctx(), {
+		ids: [7847],
+		ifNoneMatch: 'W/"finlight-list"',
+	});
+	expect(result).toMatchObject({
+		notModified: true,
+		etag: 'W/"finlight-list"',
+	});
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('If-None-Match'),
+	).toBe('W/"finlight-list"');
+});

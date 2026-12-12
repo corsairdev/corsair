@@ -281,7 +281,12 @@ function schemaFromOpenApi(
 		const members = value.enum.filter((member) => member !== null);
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
 	} else if (type === 'string') {
-		let stringSchema = z.string();
+		let stringSchema =
+			strict && value.format === 'date'
+				? z.iso.date()
+				: strict && value.format === 'date-time'
+					? z.iso.datetime({ offset: true })
+					: z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is
 		// one. Counted in place, since a value can be a data URI of many megabytes.
 		const minLength = value.minLength;
@@ -452,9 +457,20 @@ function buildInputSchema(operation: FinlightOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	if (operation.id !== 'companies.list') return input;
+	return input.refine(
+		(value) => {
+			const fields = value as { q?: string; mic?: string; ids?: number[] };
+			return (
+				Boolean(fields.q) !== Boolean(fields.ids) && !(fields.mic && !fields.q)
+			);
+		},
+		{ message: 'Provide q with optional mic, or ids.' },
+	);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

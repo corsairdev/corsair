@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type FinlightJsonValue =
 	| null
 	| boolean
@@ -199,8 +201,11 @@ export type FinlightOperationInputs = {
 		q?: string;
 		mic?: string;
 		ids?: Array<number>;
+		ifNoneMatch?: string;
 	};
-	'sources.list': Record<string, never>;
+	'sources.list': {
+		ifNoneMatch?: string;
+	};
 };
 
 export type FinlightOperationOutputs = {
@@ -222,8 +227,12 @@ export type FinlightOperationOutputs = {
 	};
 	'companies.list': {
 		companies?: Array<FinlightCompany> | null;
+		etag?: string | null;
+		notModified?: boolean | null;
 	};
 	'sources.list': {
 		sources?: Array<FinlightSource> | null;
+		etag?: string | null;
+		notModified?: boolean | null;
 	};
 };

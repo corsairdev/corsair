@@ -6,7 +6,8 @@ const PAYMENT_SECRET =
 	/\b(?:pi|seti)_[A-Za-z0-9]+_secret_[A-Za-z0-9]+\b|\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]+\b/g;
 const SIGNED_QUERY =
 	/[?&](?:sig(?:nature)?|token|secret|code|key|api[_-]?key|access[_-]?token|x-amz-[^=]+)=/i;
-const EMAIL = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,}/g;
+const EMAIL =
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,}/g;
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/g;
 const VENDOR =
@@ -63,6 +64,7 @@ function redactReason(
 	secrets: string[],
 	accountId: string | undefined,
 ) {
+	text = text.slice(0, 16_384);
 	const vendor = matches(text, VENDOR);
 	const data = [...matches(text, EMAIL), ...matches(text, PHONE)];
 	for (const value of accountId ? [...sent, accountId] : sent) {
@@ -133,6 +135,10 @@ export function collectFinlightInput(
 	sent: Set<string>,
 	secrets: Set<string>,
 ) {
+	if (typeof value === 'number' && SECRET_FIELD.test(field)) {
+		secrets.add(String(value));
+		return;
+	}
 	if (typeof value === 'string') {
 		if (SECRET_FIELD.test(field)) {
 			if (value) secrets.add(value);
@@ -185,4 +191,17 @@ export function protectFinlightOutput(
 		);
 	}
 	return value;
+}
+
+export function protectFinlightWebhook(value: unknown): unknown {
+	const data = protectFinlightOutput(value, []);
+	function scrub(item: unknown): unknown {
+		if (typeof item === 'string') return mask(item, matches(item, EMAIL));
+		if (Array.isArray(item)) return item.map(scrub);
+		if (!item || typeof item !== 'object') return item;
+		return Object.fromEntries(
+			Object.entries(item).map(([key, child]) => [key, scrub(child)]),
+		);
+	}
+	return scrub(data);
 }

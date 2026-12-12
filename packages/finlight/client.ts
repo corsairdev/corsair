@@ -37,7 +37,7 @@ function retryAfterMs(header: string | null): number | undefined {
 }
 
 async function readBody(response: Response): Promise<unknown> {
-	const text = await response.text().catch(() => '');
+	const text = await response.text();
 	if (!text.trim()) return undefined;
 	try {
 		return JSON.parse(text);
@@ -92,14 +92,15 @@ export async function makeFinlightRequest(
 			throw new Error('Finlight request could not reach the API.');
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
-		const body = await readBody(response);
+		let body: unknown;
+		try {
+			body = await readBody(response);
+		} catch {
+			if (response.ok) throw new Error('Finlight response could not be read.');
+		}
 		const problem =
 			body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-		const isBurst =
-			problem.limitType === 'burst' ||
-			(!problem.limitType &&
-				typeof problem.detail === 'string' &&
-				problem.detail.includes('Exceeded rate limit'));
+		const isBurst = problem.limitType === 'burst';
 		// Only the burst quota is replayable. The monthly and unknown limits are final.
 		if (
 			response.status === 429 &&
@@ -126,9 +127,14 @@ export async function makeFinlightRequest(
 				status: response.status,
 				secrets,
 				body:
-					options.path === '/v3/companies/{companyId}' &&
+					[
+						'/v3/companies/{companyId}',
+						'/v3/companies',
+						'/v3/sources',
+					].includes(options.path) &&
 					body &&
-					typeof body === 'object'
+					typeof body === 'object' &&
+					!Array.isArray(body)
 						? { ...body, ...cache }
 						: body,
 			};
