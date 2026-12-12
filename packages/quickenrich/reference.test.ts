@@ -155,3 +155,59 @@ it('prefers stored keys and confines the option to the default tenant', async ()
 	await expect(build({ tenantId: 'other' }, 'endpoint')).resolves.toBe('');
 	await expect(build({ tenantId: 'default' }, 'endpoint')).resolves.toBe(key);
 });
+
+it('does not retry billable GET failures, while retrying a parameterized status read', async () => {
+	const client = createCorsair({ plugins: [quickenrich({ key })] });
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			json({ success: false, code: 500, message: 'Synthetic failure' }, 500),
+		)
+		.mockResolvedValueOnce(
+			json({ success: false, code: 500, message: 'Synthetic failure' }, 500),
+		)
+		.mockResolvedValueOnce(
+			json({
+				success: true,
+				code: 200,
+				message: 'OK',
+				data: { status: 'pending' },
+			}),
+		);
+	await expect(
+		client.quickenrich.api.employees.reverseEmail({
+			email: 'team@example.com',
+		}),
+	).rejects.toMatchObject({ status: 500 });
+	expect(transport).toHaveBeenCalledTimes(1);
+	await expect(
+		client.quickenrich.api.employees.getBulkVerification({
+			task_id: 'a1b2c3d4e5f6789012345678abcdef01',
+			page: 1,
+		}),
+	).resolves.toMatchObject({ data: { status: 'pending' } });
+	expect(transport).toHaveBeenCalledTimes(3);
+});
+
+it('masks short customer names in vendor diagnostics', async () => {
+	const client = createCorsair({ plugins: [quickenrich({ key })] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			json(
+				{
+					message: 'No employee Al Li at example.com',
+					success: false,
+					code: 422,
+				},
+				422,
+			),
+		);
+	await expect(
+		client.quickenrich.api.contacts.reveal({
+			first_name: 'Al',
+			last_name: 'Li',
+			company_url: 'example.com',
+		}),
+	).rejects.toThrow('No employee [REDACTED] [REDACTED] at [REDACTED]');
+});
