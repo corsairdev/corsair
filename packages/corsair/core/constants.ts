@@ -102,6 +102,7 @@ export const BaseProviders = [
 	'attentive',
 	'attio',
 	'auth0',
+	'autobound',
 	'autodesk',
 	'autom',
 	'avalara',
@@ -1442,6 +1443,7 @@ export const ProviderDisplayNames = {
 	attentive: 'Attentive',
 	attio: 'Attio',
 	auth0: 'Auth0',
+	autobound: 'Autobound',
 	autodesk: 'Autodesk Platform Services',
 	autom: 'Autom',
 	avalara: 'Avalara',
@@ -2789,6 +2791,7 @@ export type AllProviders =
 	| 'attentive'
 	| 'attio'
 	| 'auth0'
+	| 'autobound'
 	| 'autodesk'
 	| 'autom'
 	| 'avalara'
