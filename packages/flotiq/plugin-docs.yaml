@@ -1,0 +1,66 @@
+displayName: Flotiq
+description: Model, search, publish, and manage headless CMS content and media in Flotiq.
+category: developer
+recommendedAuth: api_key
+overviewNote: |
+  Create a scoped key in the Flotiq panel and grant only the content type permissions you need. Application read-write keys are needed for content type administration. Configure an asynchronous Content Object webhook in Flotiq and set its AUTH header. Store the webhook ID and matching webhook secret on the Corsair account to route the four event actions.
+examples:
+  read:
+    path: objects.list
+    title: List blog posts
+    args: {"name":"blogposts","page":1,"limit":20}
+  write:
+    path: objects.create
+    title: Create a blog post
+    args: {"name": "blogposts", "data": {"title": "My blog post", "postContent": "My first post content"}}
+apiExamples:
+  types.list:
+    args: {"name": "blog", "page": 1, "limit": 20}
+  types.get:
+    args: {"name": "blogposts"}
+  types.create:
+    args: {"name": "blogposts", "label": "Blog Posts", "draftPublic": false, "schemaDefinition": {"type": "object", "allOf": [{"$ref": "#/components/schemas/AbstractContentTypeSchemaDefinition"}, {"type": "object", "properties": {"title": {"type": "string", "minLength": 1}, "postContent": {"type": "string"}}}], "required": ["title", "postContent"], "additionalProperties": false}, "metaDefinition": {"propertiesConfig": {"title": {"label": "Title", "inputType": "text", "unique": true}, "postContent": {"label": "Post content", "inputType": "richtext", "unique": false}}, "order": ["title", "postContent"]}}
+  types.update:
+    args: {"name": "blogposts", "label": "Blog Posts", "draftPublic": false, "schemaDefinition": {"type": "object", "allOf": [{"$ref": "#/components/schemas/AbstractContentTypeSchemaDefinition"}, {"type": "object", "properties": {"title": {"type": "string", "minLength": 1}, "postContent": {"type": "string"}}}], "required": ["title", "postContent"], "additionalProperties": false}, "metaDefinition": {"propertiesConfig": {"title": {"label": "Title", "inputType": "text", "unique": true}, "postContent": {"label": "Post content", "inputType": "richtext", "unique": false}}, "order": ["title", "postContent"]}}
+  types.delete:
+    args: {"name": "blogposts"}
+  objects.list:
+    args: {"name": "blogposts", "page": 1, "limit": 20}
+  objects.get:
+    args: {"name": "blogposts", "id": "blogposts-456712"}
+  objects.create:
+    args: {"name": "blogposts", "data": {"title": "My blog post", "postContent": "My first post content"}}
+  objects.replace:
+    args: {"name": "blogposts", "id": "blogposts-456712", "data": {"title": "Object with changed title", "postContent": "This will be the new <b>content</b>"}}
+  objects.update:
+    args: {"name": "blogposts", "id": "blogposts-456712", "data": {"title": "Object with changed title"}}
+  objects.delete:
+    args: {"name": "blogposts", "id": "blogposts-456712"}
+  objects.createMany:
+    args: {"name": "blogposts", "data": [{"title": "My blog post", "postContent": "My first post content"}], "updateExisting": true}
+  objects.deleteMany:
+    args: {"name": "blogposts", "ids": ["blogposts-1", "blogposts-2"]}
+  objects.publish:
+    args: {"name": "posts", "id": "post-1"}
+  objects.publishMany:
+    args: {"name": "blogposts", "ids": ["blogposts-1", "blogposts-2"]}
+  objects.unpublishMany:
+    args: {"name": "blogposts", "ids": ["blogposts-1", "blogposts-2"]}
+  objects.archiveMany:
+    args: {"name": "blogposts", "ids": ["blogposts-1", "blogposts-2"]}
+  objects.listVersions:
+    args: {"name": "blogposts", "id": "blogposts-456712", "page": 1}
+  objects.getVersion:
+    args: {"name": "blogposts", "id": "blogposts-456712", "versionId": 1}
+  search.query:
+    args: {"q": "Flotiq", "content_type": ["post"], "page": 1, "limit": 20}
+  media.list:
+    args: {"page": 1, "limit": 20}
+  media.get:
+    args: {"id": "_media-456456"}
+  media.upload:
+    args: {"file": {"base64": "SGVsbG8gRmxvdGlx", "filename": "flotiq.txt", "contentType": "text/plain"}, "type": "file"}
+  media.delete:
+    args: {"id": "_media-456456"}
+  schema.get:
+    args: {"version": "3.1", "user_only": true}
