@@ -32,6 +32,16 @@ function signed(raw: string, secret: string, time = timestamp) {
 beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(timestamp * 1000));
 afterEach(() => jest.restoreAllMocks());
 
+it('rejects a before hook from an untyped caller', () => {
+	const before = jest.fn();
+	expect(() =>
+		Reflect.apply(filtrat, undefined, [
+			{ webhookHooks: { events: { signalCreated: { before } } } },
+		]),
+	).toThrow('Filtrat webhook hooks support only after callbacks');
+	expect(before).not.toHaveBeenCalled();
+});
+
 it('routes two workspaces to separate stored keys and rejects a cross-tenant signature', async () => {
 	const database = createTestDatabase();
 	try {

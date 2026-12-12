@@ -17,6 +17,7 @@ const rateLimit = {
 function failed(
 	status: number,
 	retryAfter?: number,
+	// The fixture models arbitrary HTTP error bodies before they are normalized.
 	body: unknown = {},
 ): ApiError {
 	return new ApiError(

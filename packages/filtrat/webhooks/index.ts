@@ -34,6 +34,7 @@ const credentials = z.object({
 	secret: z.string().min(1),
 });
 
+// The incoming body and decoded JSON are untrusted until the event schema parses them.
 function json(body: unknown): unknown {
 	if (typeof body !== 'string') return body;
 	try {
@@ -79,6 +80,7 @@ function verifies(body: string, header: string, secret: string): boolean {
 function eventFor(name: keyof typeof events) {
 	const [type, description] = events[name];
 	const payload = envelope.extend({ type: z.literal(type) });
+	// The router gives the handler an unvalidated request body.
 	const webhook: CorsairWebhook<FiltratContext, unknown, Event> = {
 		match: (request) => payload.safeParse(json(request.body)).success,
 		handler: async (ctx, request) => {

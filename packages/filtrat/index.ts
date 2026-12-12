@@ -30,6 +30,10 @@ import {
 	matchFiltratWebhook,
 } from './webhooks';
 
+type FiltratEventHooks = NonNullable<
+	NonNullable<InternalFiltratPlugin['webhookHooks']>['events']
+>;
+
 export type FiltratPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Create your key in API → API keys in Filtrat. */
@@ -38,7 +42,15 @@ export type FiltratPluginOptions = {
 	webhookWorkspaceId?: string;
 	/** Signing secret copied from the workspace's Filtrat webhook settings. */
 	webhookSecret?: string;
-	webhookHooks?: InternalFiltratPlugin['webhookHooks'];
+	/** Callbacks run after the handler verifies the webhook. */
+	webhookHooks?: {
+		events?: {
+			[Event in keyof FiltratEventHooks]?: Pick<
+				NonNullable<FiltratEventHooks[Event]>,
+				'after'
+			> & { before?: never };
+		};
+	};
 	hooks?: InternalFiltratPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof filtratEndpointsNested>;
@@ -108,6 +120,10 @@ export function filtrat<const T extends FiltratPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	const webhookEvents = Object.entries(options.webhookHooks?.events ?? {});
+	if (webhookEvents.some(([, hooks]) => hooks?.before !== undefined)) {
+		throw new Error('Filtrat webhook hooks support only after callbacks');
+	}
 	return {
 		id: 'filtrat',
 		schema: FiltratSchema,
@@ -119,9 +135,10 @@ export function filtrat<const T extends FiltratPluginOptions>(
 		webhookHooks: options.webhookHooks
 			? {
 					events: Object.fromEntries(
-						Object.entries(options.webhookHooks.events ?? {}).map(
-							([event, hooks]) => [event, { after: hooks?.after }],
-						),
+						webhookEvents.map(([event, hooks]) => [
+							event,
+							{ after: hooks?.after },
+						]),
 					),
 				}
 			: undefined,

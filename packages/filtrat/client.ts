@@ -477,6 +477,7 @@ const SECRET_KEY =
 
 type SentString = { text: string; wholeWord: boolean; credential?: boolean };
 
+// Provider JSON Schema may contain arbitrary extension values that are narrowed before use.
 type WireSchema = Record<string, unknown>;
 
 function recordOf(value: unknown): WireSchema | undefined {
