@@ -4,12 +4,14 @@ import { z } from 'zod';
 import { sanitizeLumosResponse, tryGetStoredKey } from '../client';
 import type { LumosContext } from '../index';
 
-const siemPayload = z.looseObject({
-	event: z.looseObject({
+const siemPayload = z.object({
+	event: z.object({
 		event_hash: z.string().min(1),
 		event_type: z.string().min(1),
 		event_began_at: z.string().optional(),
 		outcome: z.string().optional(),
+		actor: z.object({ actor_type: z.string() }).nullish(),
+		targets: z.array(z.object({ target_type: z.string() })).nullish(),
 	}),
 });
 
@@ -137,6 +139,6 @@ export const lumosWebhookSchemas = {
 	'siem.activity': {
 		payload: siemPayload,
 		description:
-			'An activity log event delivered by the configured Lumos SIEM webhook.',
+			'Signed SIEM activity metadata with the event identifier, type, timestamp, outcome, and actor and target types.',
 	},
 };

@@ -15,6 +15,16 @@ const payload = {
 			actor_type: 'ActivityActorType.LUMOS_USER',
 			actor_data: { email: 'wile.e.coyote@acme.com' },
 		},
+		targets: [
+			{
+				target_type: 'ActivityTargetType.ACCOUNT',
+				target_data: {
+					username: 'wile.coyote',
+					identifier: 'mock-user-id',
+					name: 'Wile Coyote',
+				},
+			},
+		],
 	},
 };
 
@@ -117,9 +127,15 @@ test('routes signed SIEM logs through two stored tenant keyrings', async () => {
 				.filter(([, response]) => response.success)
 				.map(([ctx]) => ctx.tenantId),
 		).toEqual(['north', 'south']);
-		expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toContain(
-			'wile.e.coyote@acme.com',
-		);
+		expect(after.mock.calls[0]?.[1]?.data).toEqual({
+			event: {
+				event_hash: payload.event.event_hash,
+				event_type: payload.event.event_type,
+				outcome: payload.event.outcome,
+				actor: { actor_type: payload.event.actor.actor_type },
+				targets: [{ target_type: 'ActivityTargetType.ACCOUNT' }],
+			},
+		});
 	} finally {
 		db.cleanup();
 	}
