@@ -172,3 +172,25 @@ it('preserves event and actor identifiers while hiding personal display fields',
 		/Test Example|test-example|avatar\.png/,
 	);
 });
+
+it.each([
+	['batch+1234567', 'batch+1234567'],
+	['order-8412', 'order-8412'],
+	['+12025550125', '[REDACTED]'],
+	['12025550125', '[REDACTED]'],
+])(
+	'protects personal render metadata and carries correlation tokens',
+	async (metadata, expected) => {
+		const app = createCorsair({ plugins: [orshot()] });
+		const payload = { ...render, job: { ...render.job, metadata } };
+		const result = await app.orshot.webhooks.renders.finished.handler({
+			payload,
+			headers: {},
+			hubVerified: true,
+		});
+		expect(result).toMatchObject({
+			success: true,
+			data: { job: { metadata: expected } },
+		});
+	},
+);

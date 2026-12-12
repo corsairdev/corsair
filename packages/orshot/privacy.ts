@@ -150,11 +150,14 @@ export function cleanVendorOutput(
 		return '[REDACTED]';
 	if (typeof value !== 'string') return value;
 	if (/^data:[a-z0-9.+/-]+;base64,[a-z0-9+/]+=*$/i.test(value)) return value;
-	if (/^data:[a-z0-9.+/-]+;base64,[a-z0-9+/]+=*$/i.test(value)) return value;
 	let clean = maskUrlSecrets(value).replace(keyPattern, '[REDACTED]');
 	if (!/^(?:uuid|task_id|request_id|id)$/.test(field)) {
 		clean = clean.replace(email, '[REDACTED]');
-		if (field !== 'metadata') clean = clean.replace(phone, '[REDACTED]');
+		const renderCorrelation =
+			field === 'metadata' && /^[a-z][a-z0-9._-]{0,63}\+\d{1,15}$/i.test(clean);
+		if (!renderCorrelation) clean = clean.replace(phone, '[REDACTED]');
+		if (field === 'metadata' && /^\d{7,15}$/.test(clean.trim()))
+			clean = '[REDACTED]';
 	}
 	for (const credential of credentials) {
 		if (!credential) continue;
