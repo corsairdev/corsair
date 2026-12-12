@@ -65,6 +65,12 @@ export type LivestormBaseResponse = {
 };
 
 export type LivestormMeta = {
+	/** Current zero-based page. */
+	current_page?: number | null;
+	/** Previous page, or null on the first page. */
+	previous_page?: number | null;
+	/** Next page, or null on the last page. */
+	next_page?: number | null;
 	/** Total Record Count */
 	record_count?: number | null;
 	/** Page Count */
@@ -280,6 +286,10 @@ export type LivestormOperationInputs = {
 	'jobs.listTasks': {
 		/** Job ID */
 		id: string;
+		/** Zero-based page index to be returned. */
+		'page[number]'?: string;
+		/** Maximum number of tasks to return. */
+		'page[size]'?: string;
 	};
 	'people.get': {
 		/** People ID */
@@ -1139,7 +1149,12 @@ export type LivestormOperationOutputs = {
 						last_name?: string | null;
 						email?: string | null;
 						avatar_link?: string | null;
-						registrant_detail?: Record<string, LivestormJsonValue> | null;
+						registrant_detail?:
+							| ({
+									/** Participant-specific link for accessing the registered session. */
+									connection_link?: string | null;
+							  } & Record<string, LivestormJsonValue | undefined>)
+							| null;
 					} | null;
 			  })
 			| null;
@@ -1152,6 +1167,10 @@ export type LivestormOperationOutputs = {
 						organization_id?: string | null;
 						source?: string | null;
 						status?: string | null;
+						total_items?: number | null;
+						total_processed_items?: number | null;
+						total_failed?: number | null;
+						total_succeeded?: number | null;
 						total_tasks?: number | null;
 						total_processed_tasks?: number | null;
 						total_fail?: number | null;
@@ -1323,23 +1342,25 @@ export type LivestormOperationOutputs = {
 		/** Data */
 		data?: Array<
 			LivestormBaseResponse & {
-				/** Legacy webinar role. Use workspace_role instead. */
-				role?: string | null;
-				workspace_role?: string | null;
-				account_id?: string | null;
-				created_at?: number | null;
-				updated_at?: number | null;
-				timezone?: string | null;
-				first_name?: string | null;
-				last_name?: string | null;
-				email?: string | null;
-				avatar_link?: string | null;
-				locale?: string | null;
-				pending_invite?: boolean | null;
-				website_link?: string | null;
-				linkedin_link?: string | null;
-				facebook_link?: string | null;
-				twitter_handle?: string | null;
+				attributes?: {
+					/** Legacy webinar role. Use workspace_role instead. */
+					role?: string | null;
+					workspace_role?: string | null;
+					account_id?: string | null;
+					created_at?: number | null;
+					updated_at?: number | null;
+					timezone?: string | null;
+					first_name?: string | null;
+					last_name?: string | null;
+					email?: string | null;
+					avatar_link?: string | null;
+					locale?: string | null;
+					pending_invite?: boolean | null;
+					website_link?: string | null;
+					linkedin_link?: string | null;
+					facebook_link?: string | null;
+					twitter_handle?: string | null;
+				} | null;
 			}
 		> | null;
 		meta?: LivestormMeta | null;
@@ -1361,5 +1382,17 @@ export type LivestormOperationOutputs = {
 		/** Livestorm accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webhooks.list': Record<string, LivestormJsonValue>;
+	'webhooks.list': {
+		data: Array<
+			LivestormBaseResponse & {
+				attributes?: {
+					url?: string | null;
+					event?: string | null;
+					created_at?: number | null;
+					updated_at?: number | null;
+				} | null;
+			}
+		>;
+		meta?: LivestormMeta | null;
+	};
 };

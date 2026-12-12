@@ -71,7 +71,6 @@ function sentValues(id: string, request: LivestormRequest) {
 			if (!value) return;
 			if (credential) secrets.add(value);
 			else if (
-				value.length >= 3 &&
 				HAS_TEXT.test(value) &&
 				!variants.some(
 					(item) =>
@@ -233,26 +232,39 @@ export function vendorError(
 	};
 }
 
-/** Remove secret fields and signed links before normal parsing or write fallback. */
-export function safeOutput(value: unknown, key: string, depth = 0): unknown {
+/** Keep the participant entry link only when returning the registration result to its caller. */
+export function safeOutput(
+	value: unknown,
+	key: string,
+	includeParticipantLink = false,
+	depth = 0,
+): unknown {
 	if (depth > 64) return REDACTED;
-	if (typeof value === 'number' && key && String(value).includes(key))
-		return REDACTED;
+	if (typeof value === 'number' && String(value) === key) return REDACTED;
 	if (typeof value === 'string') {
 		let result = value.replace(SECRET_LINK, REDACTED);
 		if (key && result.includes(key)) result = result.replaceAll(key, REDACTED);
 		return result;
 	}
 	if (Array.isArray(value))
-		return value.map((entry) => safeOutput(entry, key, depth + 1));
+		return value.map((entry) =>
+			safeOutput(entry, key, includeParticipantLink, depth + 1),
+		);
 	const object = objectOf(value);
 	if (!object) return value;
 	return Object.fromEntries(
-		Object.entries(object)
-			.filter(
-				([field]) =>
-					!SECRET_FIELD.test(field) && (!key || !field.includes(key)),
+		Object.entries(object).flatMap(([field, entry]) => {
+			if (key && field.includes(key)) return [];
+			if (
+				field === 'connection_link' &&
+				includeParticipantLink &&
+				typeof entry === 'string'
 			)
-			.map(([field, entry]) => [field, safeOutput(entry, key, depth + 1)]),
+				return [[field, key && entry.includes(key) ? REDACTED : entry]];
+			if (SECRET_FIELD.test(field)) return [];
+			return [
+				[field, safeOutput(entry, key, includeParticipantLink, depth + 1)],
+			];
+		}),
 	);
 }

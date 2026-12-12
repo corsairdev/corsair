@@ -2,7 +2,6 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { LivestormContext } from '../index';
-import { safeOutput } from '../privacy';
 
 const eventTypes = {
 	eventCreated: 'event.created',
@@ -33,7 +32,11 @@ const envelope = z.looseObject({
 	data: resource,
 	included: z.array(z.looseObject({})).optional(),
 });
-type LivestormWebhookPayload = z.infer<typeof envelope>;
+type LivestormWebhookResult = {
+	data: Pick<z.infer<typeof resource>, 'id' | 'type'> & {
+		meta: { webhook: z.infer<typeof webhookMeta> };
+	};
+};
 
 const keySettings = z.object({
 	organizationId: z.string().min(1),
@@ -103,11 +106,14 @@ function compile(name: EventName, event: (typeof eventTypes)[EventName]) {
 	const webhook: CorsairWebhook<
 		LivestormContext,
 		unknown,
-		LivestormWebhookPayload
+		LivestormWebhookResult
 	> = {
 		match: (request) => payload.safeParse(parseJson(request.body)).success,
 		handler: async (ctx, request) => {
-			const parsed = payload.safeParse(request.payload);
+			const body = request.hubVerified
+				? request.payload
+				: (request.rawBody ?? request.payload);
+			const parsed = payload.safeParse(parseJson(body));
 			if (!parsed.success)
 				return {
 					success: false,
@@ -130,15 +136,19 @@ function compile(name: EventName, event: (typeof eventTypes)[EventName]) {
 					statusCode: 401,
 					error: 'Invalid Livestorm webhook signature or organization',
 				};
-			const secret = settings.data?.secret ?? '';
-			const safe = payload.safeParse(safeOutput(parsed.data, secret));
-			if (!safe.success)
-				return {
-					success: false,
-					statusCode: 400,
-					error: 'Invalid Livestorm delivery after credential redaction',
-				};
-			return { success: true, statusCode: 200, data: safe.data };
+			const { id, type, meta } = parsed.data.data;
+			const { id: subscriptionId, event, organization_id } = meta.webhook;
+			return {
+				success: true,
+				statusCode: 200,
+				data: {
+					data: {
+						id,
+						type,
+						meta: { webhook: { id: subscriptionId, event, organization_id } },
+					},
+				},
+			};
 		},
 	};
 	return {

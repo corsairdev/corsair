@@ -2169,6 +2169,16 @@
             "type": "string",
             "description": "Job ID",
             "x-corsair-in": "path"
+          },
+          "page[number]": {
+            "type": "string",
+            "description": "Page index to be returned",
+            "x-corsair-in": "query"
+          },
+          "page[size]": {
+            "type": "string",
+            "description": "Number of record to be returned by page",
+            "x-corsair-in": "query"
           }
         },
         "required": ["id"]
@@ -3750,7 +3760,13 @@
                             }
                           }
                         },
-                        "nullable": true
+                        "nullable": true,
+                        "properties": {
+                          "connection_link": {
+                            "type": "string",
+                            "description": "Participant-specific link for accessing the registered session."
+                          }
+                        }
                       }
                     }
                   }
@@ -3841,7 +3857,8 @@
                         }
                       }
                     },
-                    "description": ""
+                    "description": "",
+                    "maxItems": 50
                   }
                 }
               }
@@ -3949,6 +3966,18 @@
                             }
                           }
                         }
+                      },
+                      "total_items": {
+                        "type": "integer"
+                      },
+                      "total_processed_items": {
+                        "type": "integer"
+                      },
+                      "total_failed": {
+                        "type": "integer"
+                      },
+                      "total_succeeded": {
+                        "type": "integer"
                       }
                     }
                   }
@@ -4757,82 +4786,87 @@
                 {
                   "type": "object",
                   "properties": {
-                    "role": {
-                      "type": "string",
-                      "description": "Legacy webinar role. Use workspace_role instead."
-                    },
-                    "workspace_role": {
-                      "type": "string",
-                      "description": ""
-                    },
-                    "account_id": {
-                      "type": "string",
-                      "description": ""
-                    },
-                    "created_at": {
-                      "type": "integer",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "updated_at": {
-                      "type": "integer",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "timezone": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "first_name": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "last_name": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "email": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "avatar_link": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "locale": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "pending_invite": {
-                      "type": "boolean",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "website_link": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "linkedin_link": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "facebook_link": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
-                    },
-                    "twitter_handle": {
-                      "type": "string",
-                      "description": "",
-                      "nullable": true
+                    "attributes": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "description": "Legacy webinar role. Use workspace_role instead."
+                        },
+                        "workspace_role": {
+                          "type": "string",
+                          "description": ""
+                        },
+                        "account_id": {
+                          "type": "string",
+                          "description": ""
+                        },
+                        "created_at": {
+                          "type": "integer",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "updated_at": {
+                          "type": "integer",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "first_name": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "last_name": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "email": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "avatar_link": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "locale": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "pending_invite": {
+                          "type": "boolean",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "website_link": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "linkedin_link": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "facebook_link": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "twitter_handle": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        }
+                      }
                     }
                   }
                 }
@@ -4979,7 +5013,55 @@
         }
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "BaseResponse"
+                },
+                {
+                  "type": "object",
+                  "description": "Data",
+                  "properties": {
+                    "attributes": {
+                      "type": "object",
+                      "description": "Attributes",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "event": {
+                          "type": "string",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "integer",
+                          "description": "",
+                          "nullable": true
+                        },
+                        "updated_at": {
+                          "type": "integer",
+                          "description": "",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "meta": {
+            "$ref": "Meta"
+          }
+        },
+        "required": ["data"]
       }
     }
   ],
@@ -5000,6 +5082,18 @@
     "Meta": {
       "type": "object",
       "properties": {
+        "current_page": {
+          "type": "integer",
+          "description": "Current zero-based page."
+        },
+        "previous_page": {
+          "type": "integer",
+          "description": "Previous page, or null on the first page."
+        },
+        "next_page": {
+          "type": "integer",
+          "description": "Next page, or null on the last page."
+        },
         "record_count": {
           "type": "integer",
           "description": "Total Record Count"

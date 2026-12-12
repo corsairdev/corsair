@@ -43,10 +43,11 @@ function retryDelay(response: Response, attempt: number): number {
 }
 
 export async function makeLivestormRequest(
-	key: string,
+	configuredKey: string,
 	id: LivestormOperationId,
 	request: LivestormRequest,
 ): Promise<{ output: unknown }> {
+	const key = configuredKey.trim();
 	if (!key) throw new AuthMissingError('livestorm', 'api_key');
 	const path = request.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		const value = request.pathValues[name];
@@ -57,10 +58,12 @@ export async function makeLivestormRequest(
 	const url = new URL(path, API_ORIGIN);
 	for (const [name, value] of Object.entries(request.query))
 		url.searchParams.set(name, value);
-	const headers = new Headers({
-		accept: 'application/vnd.api+json',
-		authorization: key,
-	});
+	const headers = new Headers({ accept: 'application/vnd.api+json' });
+	try {
+		headers.set('authorization', key);
+	} catch {
+		throw new Error('Livestorm API key contains invalid header characters');
+	}
 	if (request.body !== undefined)
 		headers.set('content-type', 'application/vnd.api+json');
 	const timeout = id === 'sessions.registerBulk' ? 90_000 : 30_000;
@@ -91,12 +94,13 @@ export async function makeLivestormRequest(
 		}
 		const envelope = objectOf(result);
 		if (response.ok && envelope?.success !== false)
-			return { output: safeOutput(result, key) };
+			return { output: safeOutput(result, key, id === 'sessions.register') };
 		const delay = retryDelay(response, attempt);
 		const canRetry = livestormEndpointMeta[id].riskLevel === 'read';
 		if (
 			response.status === 429 &&
 			canRetry &&
+			response.headers.get('ratelimit-monthly-remaining') !== '0' &&
 			attempt < 3 &&
 			waited + delay <= RETRY_BUDGET_MS
 		) {

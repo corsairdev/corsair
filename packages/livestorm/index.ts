@@ -10,6 +10,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { tryGetStoredKey } from './client';
 import {
 	livestormEndpointMeta as generatedEndpointMeta,
@@ -38,6 +39,7 @@ export type LivestormPluginOptions = {
 	/** Secret issued when Livestorm enables webhook signing. */
 	webhookSecret?: string;
 	hooks?: InternalLivestormPlugin['hooks'];
+	webhookHooks?: InternalLivestormPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof livestormEndpointsNested>;
 };
@@ -114,6 +116,7 @@ export function livestorm<const T extends LivestormPluginOptions>(
 		schema: LivestormSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: livestormEndpointsNested,
 		webhooks: livestormWebhooks,
 		webhookSchemas: livestormWebhookSchemas,
@@ -155,7 +158,8 @@ export function livestorm<const T extends LivestormPluginOptions>(
 			const key =
 				(await tryGetStoredKey(() => ctx.keys?.get_api_key?.())) ??
 				fallback?.key;
-			return key ?? '';
+			if (!key?.trim()) throw new AuthMissingError('livestorm', 'api_key');
+			return key;
 		},
 	} satisfies InternalLivestormPlugin;
 }

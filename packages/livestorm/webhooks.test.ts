@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
 import type { LivestormContext } from './index';
+import { livestorm } from './index';
 import samples from './webhook-fixtures.json';
 import {
 	livestormWebhooks,
@@ -20,6 +22,39 @@ const context = (organizationId = org, webhookSecret = secret) =>
 
 beforeEach(() => {
 	jest.spyOn(Date, 'now').mockReturnValue(now * 1000);
+});
+
+it('passes only signed event references to the configured after hook', async () => {
+	const example = samples.find(
+		(sample) => sample.data.meta.webhook.event === 'people.registered',
+	);
+	if (!example) throw new Error('Missing example Livestorm registration');
+	const rawBody = JSON.stringify(example);
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			livestorm({
+				webhookOrganizationId: example.data.meta.webhook.organization_id,
+				webhookSecret: secret,
+				webhookHooks: { events: { personRegistered: { after } } },
+			}),
+		],
+	});
+	expect(
+		await client.livestorm.webhooks.events.personRegistered.handler({
+			headers: { 'x-livestorm-signature': signing(rawBody) },
+			payload: { data: { ...example.data, id: 'untrusted-input-id' } },
+			rawBody,
+		}),
+	).toMatchObject({ success: true });
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]?.[1].data).toEqual({
+		data: {
+			id: example.data.id,
+			type: example.data.type,
+			meta: example.data.meta,
+		},
+	});
 });
 
 it.each(samples)(

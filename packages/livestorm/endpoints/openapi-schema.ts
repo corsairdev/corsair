@@ -385,6 +385,16 @@ function schemaFromOpenApi(
 				if (strict && isRecord(property) && property.readOnly === true)
 					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
+				if (
+					strict &&
+					name === 'type' &&
+					!required.includes(name) &&
+					isRecord(property) &&
+					typeof property.default === 'string'
+				) {
+					shape[name] = propertySchema.default(property.default);
+					continue;
+				}
 				shape[name] =
 					strict && required.includes(name)
 						? propertySchema
