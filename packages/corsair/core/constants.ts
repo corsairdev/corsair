@@ -277,6 +277,7 @@ export const BaseProviders = [
 	'connecteam',
 	'constantcontact',
 	'contactout',
+	'contentdrips',
 	'contentfulgraphql',
 	'contentstack',
 	'contextdev',
@@ -1580,6 +1581,7 @@ export const ProviderDisplayNames = {
 	connecteam: 'Connecteam',
 	constantcontact: 'Constant Contact',
 	contactout: 'ContactOut',
+	contentdrips: 'ContentDrips',
 	contentfulgraphql: 'Contentful GraphQL',
 	contentstack: 'Contentstack',
 	contextdev: 'Context.dev',
@@ -2890,6 +2892,7 @@ export type AllProviders =
 	| 'connecteam'
 	| 'constantcontact'
 	| 'contactout'
+	| 'contentdrips'
 	| 'contentfulgraphql'
 	| 'contentstack'
 	| 'contextdev'
