@@ -319,6 +319,26 @@ describe('tavily on managed pricing', () => {
 		}
 	});
 
+	it('leaves no part of an email in a long error reason', async () => {
+		// Emails early on shrink when replaced, which pulls text from past the
+		// scan limit into the 300-character message.
+		const LONG_EMAILS = `${`${'a'.repeat(60)}@example.com `.repeat(13)}${' '.repeat(30)}private.customer@example.com`;
+		mockNetwork({ status: 400, body: { detail: { error: LONG_EMAILS } } });
+		const { corsair, testDb } = await createClient();
+		try {
+			const message = await corsair.tavily.api.search
+				.search({ query: 'corsair' })
+				.then(
+					() => '',
+					(e: Error) => e.message,
+				);
+			expect(message).toMatch(/400/);
+			expect(message).not.toMatch(/example\.com|private|@/);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('refuses an explicit key together with managed_pricing', () => {
 		expect(() =>
 			tavily({ authType: 'managed_pricing', key: 'own-key' }),
