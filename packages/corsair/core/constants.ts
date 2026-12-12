@@ -79,6 +79,7 @@ export const BaseProviders = [
 	'api2pdf',
 	'apibible',
 	'apiflash',
+	'apiframe',
 	'apify',
 	'apilabz',
 	'apininjas',
@@ -1397,6 +1398,7 @@ export const ProviderDisplayNames = {
 	api2pdf: 'API2PDF',
 	apibible: 'API.Bible',
 	apiflash: 'ApiFlash',
+	apiframe: 'Apiframe',
 	apify: 'Apify',
 	apilabz: 'API Labz',
 	apininjas: 'API Ninjas',
@@ -2722,6 +2724,7 @@ export type AllProviders =
 	| 'api2pdf'
 	| 'apibible'
 	| 'apiflash'
+	| 'apiframe'
 	| 'apify'
 	| 'apilabz'
 	| 'apininjas'
