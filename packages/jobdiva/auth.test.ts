@@ -97,3 +97,24 @@ it('does not leak vendor diagnostics from an 80k login error', async () => {
 	expect(performance.now() - start).toBeLessThan(100);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('starts a new session when the credential changes for the same connection', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token('fixture-before-rotation'))
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(token('fixture-after-rotation'))
+		.mockResolvedValueOnce(Response.json([]));
+	const first = context('test-credential-rotation', '21');
+	const second = { ...first, key: 'new-synthetic-credential' };
+	const route = jobdivaEndpointsNested.divisions.getDivisions;
+	await route(first, {});
+	await route(second, {});
+	expect(fetch).toHaveBeenCalledTimes(4);
+	expect(
+		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe('fixture-before-rotation');
+	expect(
+		new Headers(fetch.mock.calls[3]?.[1]?.headers).get('authorization'),
+	).toBe('fixture-after-rotation');
+});

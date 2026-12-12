@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 
 export type JobDivaConnection = {
@@ -9,6 +9,9 @@ export type JobDivaConnection = {
 type Session = { authorization: string; expiresAt: number };
 type Entry = { session?: Session; pending?: Promise<Session> };
 const sessions = new Map<string, Entry>();
+// Cache entries and this key only exist in this process. The keyed digest
+// lets credential changes miss the cache without retaining the password.
+const cacheKey = randomBytes(32);
 const LOGIN = 'https://api.jobdiva.com/apiv2/v2/login';
 
 export function sessionKey(
@@ -16,8 +19,15 @@ export function sessionKey(
 	connection: JobDivaConnection,
 	password: string,
 ) {
-	return createHash('sha256')
-		.update(JSON.stringify([tenantId, connection, password]))
+	return createHmac('sha256', cacheKey)
+		.update(
+			JSON.stringify([
+				tenantId,
+				connection.clientId,
+				connection.userName,
+				password,
+			]),
+		)
 		.digest('hex');
 }
 
