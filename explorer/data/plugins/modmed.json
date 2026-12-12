@@ -1,0 +1,1819 @@
+{
+  "id": "modmed",
+  "displayName": "ModMed",
+  "description": "Access authorized ModMed EMA patients, appointments, providers and clinical FHIR resources.",
+  "npmPackageName": "@corsair-dev/modmed",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 54,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "other",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret",
+        "environment",
+        "firm"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "modmed.api.accounts.search",
+      "shortPath": "accounts.search",
+      "description": "Search account resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "patient",
+            "optional": false,
+            "type": "string",
+            "description": "Account resources can be searched by patient id, which is a required field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.allergyIntolerances.create",
+      "shortPath": "allergyIntolerances.create",
+      "description": "Create a allergy and intolerance resource in the connected firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: AllergyIntolerance, id?: string, clinicalStatus?: {}, patient?: {} }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.allergyIntolerances.get",
+      "shortPath": "allergyIntolerances.get",
+      "description": "Get one allergy and intolerance resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.allergyIntolerances.search",
+      "shortPath": "allergyIntolerances.search",
+      "description": "Search allergy and intolerance resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "Returns statements for a specific patient."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.allergyIntolerances.update",
+      "shortPath": "allergyIntolerances.update",
+      "description": "Update an existing allergy and intolerance resource by its ModMed ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: AllergyIntolerance, id?: string, clinicalStatus?: {}, patient?: {} }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.appointments.create",
+      "shortPath": "appointments.create",
+      "description": "Create an appointment using the specified patient, provider, appointment type and time range.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Appointment, id?: string, status: string, appointmentType?: {}, start: string, end: string, participant: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.appointments.get",
+      "shortPath": "appointments.get",
+      "description": "Get one appointment resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "contentFlag",
+            "optional": true,
+            "type": "Referral",
+            "description": "Optional header. `Referral` adds Referral Contact and Referral Source information to the Appointment payload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.appointments.search",
+      "shortPath": "appointments.search",
+      "description": "Search appointment resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "appointmentType",
+            "optional": true,
+            "type": "string",
+            "description": "The style of appointment or patient that has been booked in the slot (not service type)"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string",
+            "description": "Created date in format of yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZ"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Appointment date/time."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "This location is listed in the participants of the appointment"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "One of the individuals of the appointment is this patient"
+          },
+          {
+            "key": "practitioner",
+            "optional": true,
+            "type": "string",
+            "description": "One of the individuals of the appointment is this practitioner"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The overall status of the appointment"
+          },
+          {
+            "key": "supportingInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Additional information to support the appointment"
+          },
+          {
+            "key": "contentFlag",
+            "optional": true,
+            "type": "Referral | Pagination_optimization_disabled",
+            "description": "Optional header. `Referral` adds Referral Contact and Referral Source information to the Appointment payload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.appointments.update",
+      "shortPath": "appointments.update",
+      "description": "Update an existing appointment FHIR resource.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Appointment, id?: string, status?: string, appointmentType?: {}, start?: string, end?: string, participant?: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.conditions.create",
+      "shortPath": "conditions.create",
+      "description": "Create a condition resource in the connected firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Condition, id?: string, code?: {}, subject?: {} }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.conditions.get",
+      "shortPath": "conditions.get",
+      "description": "Get one condition resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.conditions.search",
+      "shortPath": "conditions.search",
+      "description": "Search condition resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "Returns statements for a specific patient."
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by clipboard section, in the form identifier=condition-type|<code>. Valid codes: PROB (Problem List, default if this param is omitted), PMC, Ocular, EAADH, EAASH, GYHP, GYNCH, GYNBH, MSHDH, MSHSH, PDDH, PDSH, PLSH, SKDH — see the Condition page for what each code means. An unrecognized code returns an error (unlike create, where an unrecognized/missing code silently falls back to Problem List instead of erroring)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.conditions.update",
+      "shortPath": "conditions.update",
+      "description": "Update an existing condition resource by its ModMed ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Condition ID"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Condition, id?: string, code?: {}, subject?: {} }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.coverage.create",
+      "shortPath": "coverage.create",
+      "description": "Create a coverage resource in the connected firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Coverage, id?: string, status?: string, beneficiary?: {}, payor?: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.coverage.get",
+      "shortPath": "coverage.get",
+      "description": "Get one coverage resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.coverage.search",
+      "shortPath": "coverage.search",
+      "description": "Search coverage resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 100"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "The order of the insurance policy, it can be 1= Primary , 2= Secondary 3 = Tertiary"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "The unique Patient Identifier"
+          },
+          {
+            "key": "reconciliationId",
+            "optional": true,
+            "type": "string",
+            "description": "Reconciliation Id Received from a successful Coverage CREATE call"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.coverage.update",
+      "shortPath": "coverage.update",
+      "description": "Update an existing coverage resource by its ModMed ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Coverage, id?: string, status?: string, beneficiary?: {}, payor?: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.diagnosticReports.get",
+      "shortPath": "diagnosticReports.get",
+      "description": "Get one diagnostic report resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.diagnosticReports.search",
+      "shortPath": "diagnosticReports.search",
+      "description": "Search diagnostic report resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "encounter",
+            "optional": true,
+            "type": "string",
+            "description": "An encounter in which this request is made"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "Search by subject - a patient"
+          },
+          {
+            "key": "requisition",
+            "optional": true,
+            "type": "string",
+            "description": "Composite Request ID"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Diagnostic Report Type Search Parameter."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.encounters.get",
+      "shortPath": "encounters.get",
+      "description": "Get one encounter resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.encounters.search",
+      "shortPath": "encounters.search",
+      "description": "Search encounter resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "appointment",
+            "optional": true,
+            "type": "string",
+            "description": "The appointment that scheduled this encounter"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "A date within the period the Encounter lasted"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "The patient or group present at the encounter"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "planned | arrived | triaged | in-progress | onleave | finished | cancelled +"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.familyHistory.get",
+      "shortPath": "familyHistory.get",
+      "description": "Get one family history resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.familyHistory.search",
+      "shortPath": "familyHistory.search",
+      "description": "Search family history resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "The identity of a subject to list family member history items for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.insurancePlans.get",
+      "shortPath": "insurancePlans.get",
+      "description": "Get one insurance plan resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.insurancePlans.search",
+      "shortPath": "insurancePlans.search",
+      "description": "Search insurance plan resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 100"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "ownedBy",
+            "optional": true,
+            "type": "string",
+            "description": "An organization of which this organization forms a part"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Is the Organization record active"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Get one location resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.locations.search",
+      "shortPath": "locations.search",
+      "description": "Search location resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 100"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "addressCity",
+            "optional": true,
+            "type": "string",
+            "description": "A city specified in an address"
+          },
+          {
+            "key": "addressCountry",
+            "optional": true,
+            "type": "string",
+            "description": "A country specified in an address"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string",
+            "description": "Is the Organization record active"
+          },
+          {
+            "key": "addressState",
+            "optional": true,
+            "type": "string",
+            "description": "A state specified in an address"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A portion of the location's name or alias"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Searches for locations with a specific kind of status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.medicationStatements.create",
+      "shortPath": "medicationStatements.create",
+      "description": "Create a medication statement resource in the connected firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: MedicationStatement, id?: string, status?: string, medicationCodeableConcept?: {}, subject?: {} }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.medicationStatements.get",
+      "shortPath": "medicationStatements.get",
+      "description": "Get one medication statement resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.medicationStatements.search",
+      "shortPath": "medicationStatements.search",
+      "description": "Search medication statement resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "Returns statements for a specific patient."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.medicationStatements.update",
+      "shortPath": "medicationStatements.update",
+      "description": "Update an existing medication statement resource by its ModMed ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: MedicationStatement, id?: string, status?: string, medicationCodeableConcept?: {}, subject?: {} }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.metadata.get",
+      "shortPath": "metadata.get",
+      "description": "Read the FHIR capability statement for the configured firm.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "Create a referring institution in the firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Organization, id?: string, name?: string, active?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get one organization resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID append id with pay| or prov|"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.organizations.search",
+      "shortPath": "organizations.search",
+      "description": "Search organization resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 100"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "string",
+            "description": "Is the Organization record active"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Any identifier for the organization (not the accreditation issuer's identifier)"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A portion of the organization's name or alias"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "pay | prov",
+            "description": "A code for the type of organization use pay or prov"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.patients.create",
+      "shortPath": "patients.create",
+      "description": "Create a patient resource in the connected firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Patient, id?: string, name: {}[], gender?: string, birthDate?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.patients.get",
+      "shortPath": "patients.get",
+      "description": "Get one patient resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "contentFlag",
+            "optional": true,
+            "type": "Referral",
+            "description": "Optional header. `Referral` adds Referral Contact and Referral Source information to the Patient payload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.patients.search",
+      "shortPath": "patients.search",
+      "description": "Search patient resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string",
+            "description": "A postalCode specified in an address"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "string",
+            "description": "Whether the patient record is active (true|false)"
+          },
+          {
+            "key": "birthdate",
+            "optional": true,
+            "type": "string",
+            "description": "This is the patient's Date of birth - Valid format yyyy-MM-dd"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "A value in an email contact"
+          },
+          {
+            "key": "family",
+            "optional": true,
+            "type": "string",
+            "description": "This is the patient's last name - Supports exact matches"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string",
+            "description": "This is the patient's gender - male, female, or unknown"
+          },
+          {
+            "key": "generalPractitioner",
+            "optional": true,
+            "type": "string",
+            "description": "Patient's nominated general practitioner, not the organization that manages the record"
+          },
+          {
+            "key": "given",
+            "optional": true,
+            "type": "string",
+            "description": "A portion of the given name of the patient"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "This is a List of Identifiers for a Patient. Valid Identifier Systems are MRN with a system value of https://www.hl7.org/fhir/v2/0203/index.html#v2-0203-MR, SSN with a system value of http://hl7.org/fhir/sid/us-ssn, or PMS to be used for the PMS Id"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language code (irrespective of use value)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "A value in a phone contact"
+          },
+          {
+            "key": "usCoreEthnicity",
+            "optional": true,
+            "type": "string",
+            "description": "Returns patients with an ethnicity extension matching the specified code. Detailed Extension specification can be found at: http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity."
+          },
+          {
+            "key": "usCoreRace",
+            "optional": true,
+            "type": "string",
+            "description": "Returns patients with a race extension matching the specified code. Detailed Extension specification can be found at: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race."
+          },
+          {
+            "key": "referralSource",
+            "optional": true,
+            "type": "string",
+            "description": "If the Patient has been assigned a Referral Source in MMPM, this will be a reference to that ID. Referral Sources can be found by querying the following Value Set: {base url}/{firm_url_prefix}/ema/fhir/v2/ValueSet/referral-source"
+          },
+          {
+            "key": "contentFlag",
+            "optional": true,
+            "type": "Referral | Pagination_optimization_disabled",
+            "description": "Optional header. `Referral` adds Referral Contact and Referral Source information to the Patient payload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.patients.update",
+      "shortPath": "patients.update",
+      "description": "Update an existing patient resource by its ModMed ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Patient, id?: string, name?: {}[], gender?: string, birthDate?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.practitioners.create",
+      "shortPath": "practitioners.create",
+      "description": "Create a referring practitioner in the firm.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Practitioner, id?: string, active?: boolean, name?: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.practitioners.get",
+      "shortPath": "practitioners.get",
+      "description": "Get one practitioner resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.practitioners.search",
+      "shortPath": "practitioners.search",
+      "description": "Search practitioner resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 100"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "string",
+            "description": "Whether the practitioner record is active"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "A value in an email contact"
+          },
+          {
+            "key": "family",
+            "optional": true,
+            "type": "string",
+            "description": "A portion of the family name"
+          },
+          {
+            "key": "given",
+            "optional": true,
+            "type": "string",
+            "description": "A portion of the given name"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "A practitioner's Identifier"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "A value in a phone contact"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "type=‘ref’ (to find referring providers)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.procedures.create",
+      "shortPath": "procedures.create",
+      "description": "Record a completed history procedure in the patient clipboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Procedure, id?: string, status: string, subject: {}, code: {}, identifier: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.procedures.get",
+      "shortPath": "procedures.get",
+      "description": "Get one procedure resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID, in the form PSX|<integer> or OSX|<integer>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.procedures.search",
+      "shortPath": "procedures.search",
+      "description": "Search procedure resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "patient",
+            "optional": false,
+            "type": "string",
+            "description": "The unique Patient Identifier. Required."
+          },
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Required. Filter by section, in the form identifier=procedure-type|PSX or identifier=procedure-type|OSX. No other values are accepted."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.relatedPeople.get",
+      "shortPath": "relatedPeople.get",
+      "description": "Get one related person resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.serviceRequests.get",
+      "shortPath": "serviceRequests.get",
+      "description": "Get one service request resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.serviceRequests.search",
+      "shortPath": "serviceRequests.search",
+      "description": "Search service request resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd"
+          },
+          {
+            "key": "authored",
+            "optional": true,
+            "type": "string",
+            "description": "Date request signed"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Classification of service"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "Search by subject - a patient"
+          },
+          {
+            "key": "encounter",
+            "optional": true,
+            "type": "string",
+            "description": "An encounter in which this request is made"
+          },
+          {
+            "key": "requester",
+            "optional": true,
+            "type": "string",
+            "description": "Who/what is requesting service"
+          },
+          {
+            "key": "requisition",
+            "optional": true,
+            "type": "string",
+            "description": "Composite Request ID"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "draft | active | suspended | completed | entered-in-error | cancelled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.slots.search",
+      "shortPath": "slots.search",
+      "description": "Search slot resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appointmentType",
+            "optional": false,
+            "type": "string",
+            "description": "The style of appointment or patient that may be booked in the slot"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "The param \"date\" supports date with prefix of eq in yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZ format AND date range with start date with ge prefix and yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZ format and end date with le prefix and yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZ format"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "List of identifiers to search by for Slots. Valid Identifier Systems are PRN with a system value of https://www.hl7.org/fhir/v2/0203/index.html#v2-0203-PRN which is used for Provider id, FI with a system value of https://www.hl7.org/fhir/v2/0203/index.html#v2-0203-FI which is used for Location id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create an EMA task with a configured task type and an assignee.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Task, id?: string, description: string, location: {}, priority: string, input: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get one task resource by its ModMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.tasks.listNames",
+      "shortPath": "tasks.listNames",
+      "description": "List configured task types for the firm.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "modmed.api.tasks.search",
+      "shortPath": "tasks.search",
+      "description": "Search task resources for the connected firm with the documented filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string",
+            "description": "This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd. For EMA tasks this searches the task's last-modified date; for PM Recalls it also matches against recall activity timestamps."
+          },
+          {
+            "key": "authoredOn",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the date the task was created (Task.authoredOn)."
+          },
+          {
+            "key": "basedOn",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the ServiceRequest (lab order) this task is based on. The ServiceRequest must resolve to a lab request/order belonging to the authenticated firm; if it doesn't, the search returns zero results."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string",
+            "description": "Selects which task type to search: TASK (default) for general EMA tasks, or PMRECALL for PM Recalls. Does not filter within a type. Any other value returns an OperationOutcome error (400/422) listing the valid values."
+          },
+          {
+            "key": "encounter",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the visit (Encounter) associated with the task."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the facility (Location) assigned to the task."
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the task's last-modified timestamp. Distinct from _lastUpdated."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to be used for paginated search"
+          },
+          {
+            "key": "patient",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the patient (Task.for)."
+          },
+          {
+            "key": "performer",
+            "optional": true,
+            "type": "string",
+            "description": "Search by assignee. Accepts either a Practitioner reference (an individual assignee) or a CT-GRP|{id} CareTeam identifier (a staff-group assignee)."
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the task's due date (Task.executionPeriod.end). This is a single due-date match, not a start/end range."
+          },
+          {
+            "key": "requester",
+            "optional": true,
+            "type": "string",
+            "description": "Search by the staff member who created or last modified the task (Task.requester)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "ready | received | completed | cancelled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null, type?: string | null, total?: number | null, link?: { relation?: string | null, url?: string | null }[] | null, entry?: { resource?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "modmed.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Update an EMA task by its TASK identifier. ModMed requires an assignee.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The resource ID, in the form TASK|<integer>"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ resourceType: Task, id: string, description: string, location?: {}, priority?: string, input: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { resourceType?: string | null, id?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

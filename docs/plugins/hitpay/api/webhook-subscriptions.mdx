@@ -1,0 +1,235 @@
+---
+title: "HitPay API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "HitPay API reference for Webhook Subscriptions: 5 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+This endpoint allows you to create a webhook event. The webhook event will listen to the event types that you specify and send a POST request to the URL that you specify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.webhookSubscriptions.create({
+	name: 'Example Customer',
+	url: 'https://example.com/webhooks/hitpay',
+	event_types: ['charge.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the webhook event. |
+| `url` | `string` | Yes | The URL of the webhook, must be a valid URL with `https` protocol |
+| `event_types` | `(charge.created \| charge.updated \| payout.created \| payout.failed \| order.created \| order.updated \| invoice.created \| invoice.updated \| transfer.created \| transfer.updated)[]` | Yes | The event types that the webhook will listen to. The available events: charge.created, charge.updated, payout.created, payout.failed, order.created, order.updated, invoice.created, transfer.created, transfer.updated |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+This endpoint allows you to delete a webhook event. You can use the `webhook_event_id` to delete the webhook event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.webhookSubscriptions.delete({ webhook_event_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_event_id` | `string` | Yes | The Webhook Event id |
+
+
+
+**Output:** `number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+This endpoint allows you to get a webhook event's details. You can use the `webhook_event_id` to get the webhook event's details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.webhookSubscriptions.get({ webhook_event_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_event_id` | `string` | Yes | The Webhook Event id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+This endpoint allows you to get all webhook events. The webhook event will listen to the event types that you specify and send a POST request to the URL that you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+This endpoint allows you to update a webhook event. You can use the `webhook_event_id` to update the webhook event's details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.webhookSubscriptions.update({ webhook_event_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_event_id` | `string` | Yes | The Webhook Event id |
+| `name` | `string` | No | The name of the webhook event. It is a required field. |
+| `url` | `string` | No | The URL of the webhook, must be a valid URL with `https` protocol. This is the URL that the webhook will send the event data to. It is a required field. |
+| `event_types` | `(charge.created \| charge.updated \| payout.created \| payout.failed \| order.created \| order.updated \| invoice.created \| invoice.updated \| transfer.created \| transfer.updated \| transfer.scheduled \| transfer.processing \| transfer.paid \| transfer.failed \| transfer.canceled)[]` | No | The event types that the webhook will listen to. It is a required field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,291 @@
+---
+title: "Frame.io API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Frame.io API reference for Workspaces: 5 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create workspace from an account. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.workspaces.create({
+	data: { name: 'My Workspace' },
+	account_id: '2227ccbe-f8c0-4839-b7f6-8f678b45c749',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Frame.io workspace |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  image?: string | null | null,
+  name?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete workspace from account. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.workspaces.delete({ account_id: '6aa5a965-e0bc-4812-bb3f-6d77f9a4253d', workspace_id: 'ed871863-85b6-4b04-8768-919fd97c75c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Show workspace details. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.workspaces.get({ account_id: '8900c274-4348-4609-8fdd-28f51de25298', workspace_id: 'b1ea17a2-76f9-4ae0-b650-0c0b51d4e065' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `creator` | No | Include query parameter for workspaces |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  image?: string | null | null,
+  name?: string | null,
+  updated_at?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List workspaces for a given account. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.workspaces.list({ account_id: 'a3f5592b-420b-46aa-8b81-a796939897cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include` | `creator` | No | Include query parameter for workspaces |
+| `sort` | `name_asc \| created_at_asc \| name_desc \| created_at_desc` | No | Sort workspaces by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Workspaces |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  image?: string | null | null,
+  name?: string | null,
+  updated_at?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Update a workspace. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.workspaces.update({
+	data: { name: 'My Workspace' },
+	account_id: '28f19e09-8635-49b1-a93e-e2c9dec62a5c',
+	workspace_id: 'a698d1c2-06c1-4a90-abaa-6a86ac72ac74',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Frame.io workspace |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  image?: string | null | null,
+  name?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

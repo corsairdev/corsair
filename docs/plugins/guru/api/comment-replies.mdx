@@ -1,0 +1,362 @@
+---
+title: "Guru API: Comment Replies"
+sidebarTitle: "Comment Replies"
+description: "Guru API reference for Comment Replies: 4 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`commentReplies.create`
+
+Create a new reply to a comment in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.commentReplies.create({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1', content: 'The draft is available for review.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+| `id` | `string` | No | ID of the comment reply |
+| `content` | `string` | Yes | Comment content (max length: 2500 characters) |
+| `owner` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the comment reply |
+| `content` | `string \| null` | No | Comment content (max length: 2500 characters) |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the comment was last modified. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `deleted` | `boolean \| null` | No | Indicates if the comment has been deleted |
+| `dateCreated` | `string \| null` | No | Date the comment was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `reactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  count?: number | null,
+  shortcode?: string | null,
+  firstReactionAt?: string | null,
+  currentUserReactionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`commentReplies.delete`
+
+Delete a comment reply in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.commentReplies.delete({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1', commentReplyId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+| `commentReplyId` | `string` | Yes | The ID of the comment reply |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`commentReplies.list`
+
+Returns all replies to a single comment accessible to the authenticated user. A maximum of 25 card comments will be returned. If more than 25 card comments exist, a link to the next page of results will be included in the Link header Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.commentReplies.list({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`commentReplies.update`
+
+Update a comment reply in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.commentReplies.update({
+	cardId: '64753163-9817-4500-9651-96177c32e3d1',
+	commentId: '64753163-9817-4500-9651-96177c32e3d1',
+	commentReplyId: '64753163-9817-4500-9651-96177c32e3d1',
+	content: 'The checklist has been updated.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+| `commentReplyId` | `string` | Yes | The ID of the comment reply |
+| `id` | `string` | No | ID of the comment reply |
+| `content` | `string` | Yes | Comment content (max length: 2500 characters) |
+| `owner` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the comment reply |
+| `content` | `string \| null` | No | Comment content (max length: 2500 characters) |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the comment was last modified. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `deleted` | `boolean \| null` | No | Indicates if the comment has been deleted |
+| `dateCreated` | `string \| null` | No | Date the comment was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `reactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  count?: number | null,
+  shortcode?: string | null,
+  firstReactionAt?: string | null,
+  currentUserReactionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,354 @@
+---
+title: "Zendesk Sell API: Tasks"
+sidebarTitle: "Tasks"
+description: "Zendesk Sell API reference for Tasks: 5 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a new task. You can create either a floating task or create a related task and associate it with one of the resource types below: - Leads - Contacts - Deals The remind_at date must be set earlier than the due_date attribute. Note that while you can specify different timezones in datetime fields during task creation, this functionality is not supported in the Search API. The Search API does not permit the use of different timezones in tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.tasks.create({
+	data: {
+		resource_type: 'lead',
+		resource_id: 1,
+		due_date: '2014-09-27T16:32:56Z',
+		remind_at: '2014-09-26T15:32:56Z',
+		content: 'Contact Tom',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: string,
+  due_date?: string,
+  owner_id?: number,
+  resource_type?: lead | contact | deal,
+  resource_id?: number,
+  completed?: boolean,
+  remind_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed?: boolean | null,
+  completed_at?: string | null,
+  content?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  due_date?: string | null,
+  id?: number | null,
+  overdue?: boolean | null,
+  owner_id?: number | null,
+  remind_at?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete an existing task. If the specified task does not exist, this query will return an error. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.tasks.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the task. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns a single task available to the user according to the unique task ID provided. If the specified task does not exist, this query will return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.tasks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed?: boolean | null,
+  completed_at?: string | null,
+  content?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  due_date?: string | null,
+  id?: number | null,
+  overdue?: boolean | null,
+  owner_id?: number | null,
+  remind_at?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Returns all tasks available to the user, according to the parameters provided. If you ask for tasks without any parameter provided Sell API will return you both floating and related tasks. Although you can narrow the search set to either of them via query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.tasks.list({ type: 'related', resource_type: 'leads', completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1 and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. The default limit is _25_ and the maximum number that can be returned is _100_. |
+| `sort_by` | `string` | No | A field to sort by. The **default** ordering is **ascending**. If you want to change the sort order to descending, append `:desc` to the field e.g. `sort_by=resource_type:desc`. Possible values: `resource_type`, `completed_at`, `due_date`, `created_at`, `updated_at` |
+| `ids` | `string` | No | Comma-separated list of task IDs to be returned in a request. |
+| `creator_id` | `number` | No | Unique identifier of the user. Returns all tasks created by the user. |
+| `owner_id` | `number` | No | Unique identifier of the user. Returns all tasks owned by the user. |
+| `q` | `string` | No | A query string to search for. Performs a full text search on the `content` field. |
+| `type` | `string` | No | Type of tasks to search for. Possible values: `floating`, `related` |
+| `resource_type` | `lead \| contact \| deal \| leads \| contacts \| deals` | No | Name of the resource type to search for. Possible values: `lead`, `contact`, `deal` |
+| `resource_id` | `number` | No | Unique identifier of the resource that you're searching for. |
+| `completed` | `boolean` | No | Indicates whether the query will return tasks that are completed or not. |
+| `overdue` | `boolean` | No | Indicates whether the query will return tasks where the `due_date` parameter has been passed or not. |
+| `remind` | `boolean` | No | Indicates whether the query will return tasks with reminders or without reminders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    completed?: boolean | null,
+    completed_at?: string | null,
+    content?: string | null,
+    created_at?: string | null,
+    creator_id?: number | null,
+    due_date?: string | null,
+    id?: number | null,
+    overdue?: boolean | null,
+    owner_id?: number | null,
+    remind_at?: string | null,
+    resource_id?: number | null,
+    resource_type?: string | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates task information. If the specified task does not exist, this query will return an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.tasks.update({
+	id: 1,
+	data: { completed: false, content: 'Contact Tom and Rachel' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the task. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string,
+  due_date?: string,
+  owner_id?: number,
+  resource_type?: lead | contact | deal,
+  resource_id?: number,
+  completed?: boolean,
+  remind_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed?: boolean | null,
+  completed_at?: any | null,
+  content?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  due_date?: string | null,
+  id?: number | null,
+  overdue?: boolean | null,
+  owner_id?: number | null,
+  remind_at?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

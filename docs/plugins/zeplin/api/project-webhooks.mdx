@@ -1,0 +1,272 @@
+---
+title: "Zeplin API: Project Webhooks"
+sidebarTitle: "Project Webhooks"
+description: "Zeplin API reference for Project Webhooks: 5 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectWebhooks.create`
+
+Create a webhook for the project Note: Users that have authorized the app before webhooks release must re-authorize the app to create webhooks. Use the subscription signing secret configured for this Corsair account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.projectWebhooks.create({
+	project_id: '5db81e73e1e36ee19f138c1a',
+	events: ['project.*'],
+	url: 'https://example.com/zeplin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `url` | `string` | Yes | The URL of the webhook |
+| `name` | `string` | No | The name of the webhook |
+| `status` | `(active \| inactive) & any` | No | — |
+| `events` | `(project.* \| project.color \| project.component \| project.member \| project.note \| project.note.comment \| project.note.comment.reaction \| project.screen \| project.screen.version \| project.spacing_token \| project.text_style \| project.flow_board)[]` | Yes | The events of the webhook |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`projectWebhooks.delete`
+
+Delete a webhook by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.projectWebhooks.delete({ project_id: '5db81e73e1e36ee19f138c1a', webhook_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `webhook_id` | `string` | Yes | Webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`projectWebhooks.get`
+
+Get a webhook by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.projectWebhooks.get({ project_id: '5db81e73e1e36ee19f138c1a', webhook_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `webhook_id` | `string` | Yes | Webhook id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url_health?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  created_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  updated_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  zeplin_app?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    website?: string | null,
+    logo?: string | null
+  }& any | null,
+  events?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectWebhooks.list`
+
+List all webhooks of the project Note: Zeplin apps can only list the webhook that are created by them. To list all webhooks created by any app or without app, personal access token is needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.projectWebhooks.list({ project_id: '5db81e73e1e36ee19f138c1a', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `status` | `active \| inactive` | No | The status of the webhook |
+| `url_health` | `healthy \| unhealthy` | No | The health of a webhook URL |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url_health?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  created_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  updated_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  zeplin_app?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    website?: string | null,
+    logo?: string | null
+  }& any | null,
+  events?: string[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projectWebhooks.update`
+
+Update a webhook for the project Use the subscription signing secret configured for this Corsair account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.projectWebhooks.update({ project_id: '5db81e73e1e36ee19f138c1a', webhook_id: '5dbad85a76ea51c1f35b6f69', url: 'https://example.com/zeplin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `webhook_id` | `string` | Yes | Webhook id |
+| `url` | `string` | No | The URL of the webhook |
+| `name` | `string` | No | The name of the webhook |
+| `status` | `active \| inactive` | No | The status of the webhook |
+| `events` | `(project.* \| project.color \| project.component \| project.member \| project.note \| project.note.comment \| project.note.comment.reaction \| project.screen \| project.screen.version \| project.spacing_token \| project.text_style \| project.flow_board)[]` | No | The events of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

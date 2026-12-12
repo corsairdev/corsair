@@ -1,0 +1,352 @@
+{
+  "id": "motherduck",
+  "displayName": "MotherDuck",
+  "description": "Manage MotherDuck service accounts, access tokens, and Duckling configuration through the Admin REST API.",
+  "npmPackageName": "@corsair-dev/motherduck",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "motherduck.api.accounts.listActive",
+      "shortPath": "accounts.listActive",
+      "description": "List active accounts and their active or cooling-down Ducklings. Requires an organization Admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { accounts?: { username?: string | null, ducklings?: { id?: string | null, type?: string | null, status?: string | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.dives.createEmbedSession",
+      "shortPath": "dives.createEmbedSession",
+      "description": "Create an embed session for a Dive readable by the specified service account. The response contains the opaque session credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dive_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "service account username within the organization to mint the embed session for; the service account must be able to read the Dive"
+          },
+          {
+            "key": "session_name",
+            "optional": true,
+            "type": "string",
+            "description": "optional name used to reuse the same read-scaling session across embed requests; ignored when `context` has a `name`"
+          },
+          {
+            "key": "session_hint",
+            "optional": true,
+            "type": "string",
+            "description": "deprecated alias for session_name; ignored when session_name is supplied or `context` has a `name`"
+          },
+          {
+            "key": "required_resources",
+            "optional": true,
+            "type": "{ url: string, alias?: string }[]",
+            "description": "Override the Dive's declared required resources for this embed session. When supplied, the Dive renders against this list in place of its source-declared REQUIRED_DATABASES."
+          },
+          {
+            "key": "initial_state",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Seeds the embedded Dive's initial UI state. Each key is read by the corresponding `useDiveState` call inside the Dive."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number",
+            "description": "optional Dive version to use for the embed session"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Key/value context the embed session's token carries, read by secure-view policies through session_context(key). Keys may contain letters, digits, '_' and '.', and are lowercased. At most 64 keys, and 4096 bytes of keys and values in total. The key `name` sets the session name in place of session_name and session_hint, and the token's requests are routed by it; it must be 1 to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-', starting with a letter or digit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { session?: string | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.ducklings.get",
+      "shortPath": "ducklings.get",
+      "description": "Read the current compute configuration for the named user or service account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "user within the organization"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { read_write?: { instance_size?: string | null, cooldown_seconds?: number | null } | null, read_scaling?: { instance_size?: string | null, flock_size?: number | null, cooldown_seconds?: number | null } | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.ducklings.update",
+      "shortPath": "ducklings.update",
+      "description": "Set read/write and read-scaling compute settings. Instance size, replica count and cooldown can change compute costs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "user within the organization"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ read_write: { instance_size: pulse | standard | jumbo | mega | giga, cooldown_seconds?: number }, read_scaling: { instance_size: pulse | standard | jumbo | mega | giga, flock_size: number, cooldown_seconds?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { read_write?: { instance_size?: string | null, cooldown_seconds?: number | null } | null, read_scaling?: { instance_size?: string | null, flock_size?: number | null, cooldown_seconds?: number | null } | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Mint a bearer token for your own user or a service account. The response contains the newly issued credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "user within the organization"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number",
+            "description": "token expiration in seconds"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "free-form notes on the token's purpose"
+          },
+          {
+            "key": "token_type",
+            "optional": true,
+            "type": "read_write | read_scaling"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { token?: string | null, id?: string | null, name?: string | null, description?: string | null, expire_at?: string | null, created_ts?: string | null, read_only?: boolean | null, token_type?: string | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.tokens.createShortLived",
+      "shortPath": "tokens.createShortLived",
+      "description": "Mint a read-scaling credential valid for up to one day. Secure views can use the optional session context.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token_type",
+            "optional": false,
+            "type": "read_scaling",
+            "description": "Type of the token. Required; only read_scaling is supported"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { token?: string | null, expire_at?: string | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.tokens.list",
+      "shortPath": "tokens.list",
+      "description": "List access token metadata for a user or service account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "user within the organization"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { tokens?: { id?: string | null, name?: string | null, description?: string | null, expire_at?: string | null, created_ts?: string | null, read_only?: boolean | null, token_type?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.tokens.revoke",
+      "shortPath": "tokens.revoke",
+      "description": "Invalidate an existing access token using its ID. Applications using it lose access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "user within the organization"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | {}"
+      }
+    },
+    {
+      "path": "motherduck.api.users.createServiceAccount",
+      "shortPath": "users.createServiceAccount",
+      "description": "Create a service account with the Member role. This uses one service-account allocation for the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "username must be unique in an organization"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "free-form notes on the service account's purpose"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { username?: string | null, description?: string | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Permanently delete an organization user and their data. The deletion cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "user within the organization to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { username?: string | null }"
+      }
+    },
+    {
+      "path": "motherduck.api.users.list",
+      "shortPath": "users.list",
+      "description": "List organization users by username. Pass a returned next_page_token as page_token to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_service_account",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_deprovisioned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { users?: { id?: string | null, username?: string | null, is_service_account?: boolean | null, is_deprovisioned?: boolean | null, roles?: string[] | null }[] | null, total_count?: number | null, next_page_token?: string | null | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

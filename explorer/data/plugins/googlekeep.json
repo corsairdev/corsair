@@ -1,0 +1,297 @@
+{
+  "id": "googlekeep",
+  "displayName": "Google Keep",
+  "description": "Read and create Google Keep notes, manage note permissions, and download attachments in Google Workspace.",
+  "npmPackageName": "@corsair-dev/googlekeep",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "googlekeep.api.attachments.download",
+      "shortPath": "attachments.download",
+      "description": "Download the attachment in one of its available MIME types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mimeType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlekeep.api.attachments.get",
+      "shortPath": "attachments.get",
+      "description": "Get the MIME types Google Keep provides for an attachment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status: number, body?: any } | { name?: string | null, mimeType?: string[] | null }"
+      }
+    },
+    {
+      "path": "googlekeep.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Create a new text or checklist note. Checklist items support one level of nesting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ text: { text: string } } | { list: { listItems: { text: { text: string }, checked?: boolean, childListItems?: { text: { text: string }, checked?: boolean }[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status: number, body?: any } | { name?: string | null, title?: string | null, body?: { text?: { text?: string | null } | null, list?: { listItems?: { text?: { text?: string | null } | null, checked?: boolean | null, childListItems?: { text?: { text?: string | null } | null, checked?: boolean | null }[] | null }[] | null } | null } | null, attachments?: { name?: string | null, mimeType?: string[] | null }[] | null, permissions?: { name?: string | null, role?: string | null, deleted?: boolean | null, user?: {} | null, group?: {} | null, family?: {} | null }[] | null, createTime?: string | null, updateTime?: string | null, trashTime?: string | null, trashed?: boolean | null }"
+      }
+    },
+    {
+      "path": "googlekeep.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Permanently delete a note by its resource name.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlekeep.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Get a note with its text or list, attachments, and permission IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status: number, body?: any } | { name?: string | null, title?: string | null, body?: { text?: { text?: string | null } | null, list?: { listItems?: { text?: { text?: string | null } | null, checked?: boolean | null, childListItems?: { text?: { text?: string | null } | null, checked?: boolean | null }[] | null }[] | null } | null } | null, attachments?: { name?: string | null, mimeType?: string[] | null }[] | null, permissions?: { name?: string | null, role?: string | null, deleted?: boolean | null, user?: {} | null, group?: {} | null, family?: {} | null }[] | null, createTime?: string | null, updateTime?: string | null, trashTime?: string | null, trashed?: boolean | null }"
+      }
+    },
+    {
+      "path": "googlekeep.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List a page of notes. Pass the returned nextPageToken as pageToken to continue. The filter supports create_time, update_time, trash_time, and trashed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status: number, body?: any } | { notes?: { name?: string | null, title?: string | null, body?: { text?: { text?: string | null } | null, list?: { listItems?: { text?: { text?: string | null } | null, checked?: boolean | null, childListItems?: { text?: { text?: string | null } | null, checked?: boolean | null }[] | null }[] | null } | null } | null, attachments?: { name?: string | null, mimeType?: string[] | null }[] | null, permissions?: { name?: string | null, role?: string | null, deleted?: boolean | null, user?: {} | null, group?: {} | null, family?: {} | null }[] | null, createTime?: string | null, updateTime?: string | null, trashTime?: string | null, trashed?: boolean | null }[] | null, nextPageToken?: string | null }"
+      }
+    },
+    {
+      "path": "googlekeep.api.permissions.createMany",
+      "shortPath": "permissions.createMany",
+      "description": "Grant the WRITER role to one or more members. Writers can read, edit, and share the note. If one grant fails, Google applies none of them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ parent?: string, permission: { role: WRITER, email?: string, user?: { email: string }, group?: { email: string } } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status: number, body?: any } | { permissions?: { name?: string | null, role?: string | null, deleted?: boolean | null, user?: {} | null, group?: {} | null, family?: {} | null }[] | null }"
+      }
+    },
+    {
+      "path": "googlekeep.api.permissions.deleteMany",
+      "shortPath": "permissions.deleteMany",
+      "description": "Remove one or more permissions from a note. Google applies the changes together and refuses to remove the owner.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

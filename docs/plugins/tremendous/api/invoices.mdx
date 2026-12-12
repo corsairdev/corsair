@@ -1,0 +1,310 @@
+---
+title: "Tremendous API: Invoices"
+sidebarTitle: "Invoices"
+description: "Tremendous API reference for Invoices: 6 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Creating an invoice is the way for your organization to fund your account's balance. 1. Create an invoice 2. Pay the invoice 3. Funds get added to your account's balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.invoices.create({ amount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `po_number` | `string \| null` | No | Reference to the purchase order number within your organization |
+| `amount` | `number` | Yes | Amount of the invoice |
+| `currency_code` | `USD \| EUR \| GBP \| CAD \| ILS \| AUD \| SGD \| HKD \| NZD \| MXN` | No | Currency of the invoice. Defaults to the organization's currency if not provided. |
+| `memo` | `string \| null` | No | A note to be included in the invoice. This is for your internal use and will not be visible to the recipient. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice?: {
+    id?: string | null,
+    po_number?: string | null | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    international?: boolean | null,
+    status?: string | null,
+    orders?: string[] | null,
+    rewards?: string[] | null,
+    created_at?: string | null,
+    paid_at?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Removes an invoice. This has no further consequences but is a rather cosmetic operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.invoices.delete({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the invoice that should be removed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice?: {
+    id?: string | null,
+    po_number?: string | null | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    international?: boolean | null,
+    status?: string | null,
+    orders?: string[] | null,
+    rewards?: string[] | null,
+    created_at?: string | null,
+    paid_at?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadCsv
+
+`invoices.downloadCsv`
+
+Generates a CSV version for an invoice listing the associated rewards and orders. Downloads are limited to 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.invoices.downloadCsv({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Invoice for that the CSV should be generated |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadPdf
+
+`invoices.downloadPdf`
+
+Generates a PDF version for an invoice. Downloads are limited to 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.invoices.downloadPdf({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Invoice for that the PDF should be generated |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`invoices.get`
+
+Retrieve an invoice, identified by the given `id` in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.invoices.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the invoice that should be retrieved |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice?: {
+    id?: string | null,
+    po_number?: string | null | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    international?: boolean | null,
+    status?: string | null,
+    orders?: string[] | null,
+    rewards?: string[] | null,
+    created_at?: string | null,
+    paid_at?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`invoices.list`
+
+Fetch a list of all invoices on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offsets the returned list by the given number of invoices. The returned invoices are ordered (and offsetted) by their creation date (DESC). |
+| `limit` | `number` | No | Limits the number of invoices listed. The maximum and default value is 10. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoices?: {
+    id?: string | null,
+    po_number?: string | null | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    international?: boolean | null,
+    status?: string | null,
+    orders?: string[] | null,
+    rewards?: string[] | null,
+    created_at?: string | null,
+    paid_at?: string | null | null
+  }[] | null,
+  total_count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

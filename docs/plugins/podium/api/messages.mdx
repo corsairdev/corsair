@@ -1,0 +1,574 @@
+---
+title: "Podium API: Messages"
+sidebarTitle: "Messages"
+description: "Podium API reference for Messages: 5 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`messages.get`
+
+Retrieve a message from a conversation. Required scope: `read_messages`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.messages.get({ uid: '11111111-1111-4111-8111-111111111111', conversation_uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for message. |
+| `conversation_uid` | `string` | Yes | Podium unique identifier for conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A message from a Podium conversation. Messages include each exchange within a conversation and include conversations for all channels within Podium (Facebook Messenger, SMS text, GMB, etc). ## Deprecations The `contact` and `sender` object fields have been deprecated, they are currently only available in webhook and will be completely removed at some point in the future. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachmentUrl?: string | null | null,
+  body?: string | null | null,
+  contact?: {
+    externalIdentifier?: string | null | null,
+    name?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  contactName?: string | null | null,
+  conversation?: {
+    assignedUserUid?: string | null | null,
+    channel?: {
+      identifier?: string | null | null,
+      type?: string | null | null
+    } | null,
+    startedAt?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  failureReason?: string | null | null,
+  items?: (
+    {
+      attachmentContentType?: string | null | null,
+      attachmentUrl?: string | null | null,
+      body?: string | null | null,
+      createdAt?: string | null | null,
+      deliveryStatus?: string | null | null,
+      encryptedAt?: string | null | null,
+      sendBody?: string | null | null,
+      sourceType?: string | null | null,
+      type?: string | null | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    uid?: string | null | null
+  } | null,
+  senderUid?: string | null | null,
+  uid?: string | null | null,
+  webchatUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importMessage
+
+`messages.importMessage`
+
+Import a message from a different system. NOTE: This does not send a message to number, just imports it into a conversation on Podium's system. Required scope: `write_messages`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.messages.importMessage({
+	body: 'example',
+	channel: { identifier: '11111111-1111-4111-8111-111111111111', type: 'email' },
+	contactName: 'example',
+	direction: 'inbound',
+	locationUid: '11111111-1111-4111-8111-111111111111',
+	publishedAt: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | Text of the message. |
+| `channel` | `object` | Yes | The channel that the message was sent to. |
+| `contactName` | `string` | Yes | Name of the contact that the message was sent to. |
+| `direction` | `inbound \| outbound` | Yes | Direction of the message. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `publishedAt` | `string` | Yes | When the mesage was originally published. |
+| `subject` | `string` | No | Subject of the message. |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  identifier: string,
+  type: email | phone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A message from a Podium conversation. Messages include each exchange within a conversation and include conversations for all channels within Podium (Facebook Messenger, SMS text, GMB, etc). ## Deprecations The `contact` and `sender` object fields have been deprecated, they are currently only available in webhook and will be completely removed at some point in the future. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachmentUrl?: string | null | null,
+  body?: string | null | null,
+  contact?: {
+    externalIdentifier?: string | null | null,
+    name?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  contactName?: string | null | null,
+  conversation?: {
+    assignedUserUid?: string | null | null,
+    channel?: {
+      identifier?: string | null | null,
+      type?: string | null | null
+    } | null,
+    startedAt?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  failureReason?: string | null | null,
+  items?: (
+    {
+      attachmentContentType?: string | null | null,
+      attachmentUrl?: string | null | null,
+      body?: string | null | null,
+      createdAt?: string | null | null,
+      deliveryStatus?: string | null | null,
+      encryptedAt?: string | null | null,
+      sendBody?: string | null | null,
+      sourceType?: string | null | null,
+      type?: string | null | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    uid?: string | null | null
+  } | null,
+  senderUid?: string | null | null,
+  uid?: string | null | null,
+  webchatUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Retrieve limited number of messages from a conversation. `since` and `order` are optional; sending neither returns exactly what this endpoint has always returned. If the `cursor` parameter is used then all other parameters will be ignored. The cursor carries the `since` and `order` of the traversal it came from, so a page walk stays on the same filtered, ordered listing. Required scope: `read_messages`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.messages.list({ conversation_uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_uid` | `string` | Yes | Podium unique identifier for conversation. |
+| `cursor` | `string` | No | Cursor used to access next or previous page in pagination. |
+| `order` | `asc \| desc` | No | Order by publish date: `asc` for oldest first, `desc` for most recent first. Defaults to `desc`. Use `asc` when polling, so that a poll interrupted partway resumes from where it stopped rather than restarting. Follow `nextCursor` until it is `null` before advancing `since`: `since` is inclusive and publish dates are not unique, so moving the watermark mid-traversal skips any records left sharing the boundary timestamp, and leaving it in place repeats the whole page. |
+| `since` | `string` | No | Return only messages published at or after this time (inclusive). Compare against the `createdAt` field in the response, which is the earliest publish date across the message's items. A message whose items span the boundary is still returned whole, so its `createdAt` can predate `since`. A message can also be stored after the time it was sent or received, so overlap this value with your previous request and de-duplicate by message `uid`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachmentUrl?: string | null | null,
+  body?: string | null | null,
+  contact?: {
+    externalIdentifier?: string | null | null,
+    name?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  contactName?: string | null | null,
+  conversation?: {
+    assignedUserUid?: string | null | null,
+    channel?: {
+      identifier?: string | null | null,
+      type?: string | null | null
+    } | null,
+    startedAt?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  failureReason?: string | null | null,
+  items?: (
+    {
+      attachmentContentType?: string | null | null,
+      attachmentUrl?: string | null | null,
+      body?: string | null | null,
+      createdAt?: string | null | null,
+      deliveryStatus?: string | null | null,
+      encryptedAt?: string | null | null,
+      sendBody?: string | null | null,
+      sourceType?: string | null | null,
+      type?: string | null | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    uid?: string | null | null
+  } | null,
+  senderUid?: string | null | null,
+  uid?: string | null | null,
+  webchatUrl?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message. A message can only be sent on behalf of a user if they have the necessary permissions to send messages in: conversations assigned to them, conversations assigned to others, and unassigned conversations. Required scope: `write_messages`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.messages.send({
+	body: 'example',
+	channel: { identifier: '11111111-1111-4111-8111-111111111111', type: 'email' },
+	locationUid: '11111111-1111-4111-8111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | Text of the message. |
+| `channel` | `object` | Yes | Channel to send the message to. |
+| `contactName` | `string` | No | Name of the contact to send the message to. If a contact already exists for the channel then their name will be updated. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `senderName` | `string` | No | The name that will be credited with sending the message. This will appear under the sent message in the Podium app. |
+| `setOpenInbox` | `boolean` | No | new conversations will be created in a 'closed' state by default. This will override that setting going to 'open' inbox. |
+| `subject` | `string` | No | Subject of the message. |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  identifier: string,
+  type: email | phone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A message from a Podium conversation. Messages include each exchange within a conversation and include conversations for all channels within Podium (Facebook Messenger, SMS text, GMB, etc). ## Deprecations The `contact` and `sender` object fields have been deprecated, they are currently only available in webhook and will be completely removed at some point in the future. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachmentUrl?: string | null | null,
+  body?: string | null | null,
+  contact?: {
+    externalIdentifier?: string | null | null,
+    name?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  contactName?: string | null | null,
+  conversation?: {
+    assignedUserUid?: string | null | null,
+    channel?: {
+      identifier?: string | null | null,
+      type?: string | null | null
+    } | null,
+    startedAt?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  failureReason?: string | null | null,
+  items?: (
+    {
+      attachmentContentType?: string | null | null,
+      attachmentUrl?: string | null | null,
+      body?: string | null | null,
+      createdAt?: string | null | null,
+      deliveryStatus?: string | null | null,
+      encryptedAt?: string | null | null,
+      sendBody?: string | null | null,
+      sourceType?: string | null | null,
+      type?: string | null | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    uid?: string | null | null
+  } | null,
+  senderUid?: string | null | null,
+  uid?: string | null | null,
+  webchatUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendWithAttachment
+
+`messages.sendWithAttachment`
+
+Send a message with an attachment. A message can only be sent on behalf of a user if they have the necessary permissions to send messages in: conversations assigned to them, conversations assigned to others, and unassigned conversations. Required scope: `write_messages`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.messages.sendWithAttachment({
+	data: {
+		body: 'example',
+		channel: { identifier: '11111111-1111-4111-8111-111111111111', type: 'email' },
+		locationUid: '11111111-1111-4111-8111-111111111111',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `string \| object \| custom \| null` | No | The attachment content. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  body: string,
+  channel: {
+    identifier: string,
+    type: email | phone
+  },
+  contactName?: string,
+  locationUid: string,
+  senderName?: string,
+  subject?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A message from a Podium conversation. Messages include each exchange within a conversation and include conversations for all channels within Podium (Facebook Messenger, SMS text, GMB, etc). ## Deprecations The `contact` and `sender` object fields have been deprecated, they are currently only available in webhook and will be completely removed at some point in the future. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachmentUrl?: string | null | null,
+  body?: string | null | null,
+  contact?: {
+    externalIdentifier?: string | null | null,
+    name?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  contactName?: string | null | null,
+  conversation?: {
+    assignedUserUid?: string | null | null,
+    channel?: {
+      identifier?: string | null | null,
+      type?: string | null | null
+    } | null,
+    startedAt?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  failureReason?: string | null | null,
+  items?: (
+    {
+      attachmentContentType?: string | null | null,
+      attachmentUrl?: string | null | null,
+      body?: string | null | null,
+      createdAt?: string | null | null,
+      deliveryStatus?: string | null | null,
+      encryptedAt?: string | null | null,
+      sendBody?: string | null | null,
+      sourceType?: string | null | null,
+      type?: string | null | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    uid?: string | null | null
+  } | null,
+  senderUid?: string | null | null,
+  uid?: string | null | null,
+  webchatUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

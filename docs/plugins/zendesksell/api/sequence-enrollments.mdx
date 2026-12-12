@@ -1,0 +1,638 @@
+---
+title: "Zendesk Sell API: Sequence Enrollments"
+sidebarTitle: "Sequence Enrollments"
+description: "Zendesk Sell API reference for Sequence Enrollments: 5 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sequenceEnrollments.create`
+
+Create a sequence enrollment in the connected Sell account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.sequenceEnrollments.create({
+	data: { sequence_id: 554, resource_id: 12866615, resource_type: 'lead' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sequence_id: number,
+  resource_type: lead | contact | deal,
+  resource_id: number,
+  actor_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actor_id?: number | null,
+  created_at?: string | null,
+  current_step_position?: number | null,
+  enrollment_steps?: {
+    items?: {
+      data?: {
+        action?: {
+          data?: {
+            estimated_execute_at?: string | null,
+            executed_at?: any | null,
+            failure_reason?: any | null,
+            status?: string | null
+          } | null,
+          meta?: {
+            type?: string | null
+          } | null
+        } | null,
+        action_properties?: {
+          email_template_id?: number | null,
+          is_reply?: boolean | null
+        } | null,
+        action_type?: string | null,
+        delay_from_previous_step?: number | null,
+        delay_from_previous_step_unit?: string | null,
+        overdue?: boolean | null,
+        position?: number | null
+      } | null,
+      meta?: {
+        type?: string | null
+      } | null
+    }[] | null,
+    meta?: {
+      count?: number | null,
+      type?: string | null
+    } | null
+  } | null,
+  finished_actor_id?: any | null,
+  finished_at?: any | null,
+  finished_reason?: any | null,
+  id?: number | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  sequence?: {
+    data?: {
+      created_at?: string | null,
+      creator_id?: number | null,
+      id?: number | null,
+      name?: string | null,
+      steps_total?: number | null,
+      unsubscribe_settings?: {
+        enabled?: boolean | null,
+        locale?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null,
+    meta?: {
+      type?: string | null
+    } | null
+  } | null,
+  state?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## finishForResource
+
+`sequenceEnrollments.finishForResource`
+
+Finishes ongoing sequence enrollments for a given resource (e.g. lead). Behaviour based on sequence_ids param: - sequence_ids is specified -&gt; only these sequences will be finished for given resource. - sequence_ids is empty or null or not specified -&gt; all sequences will be finished for given resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.sequenceEnrollments.finishForResource({
+	data: { resource_type: 'lead', resource_id: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_id?: number,
+  resource_type?: lead | contact,
+  sequence_ids?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enrollment_action?: string | null,
+  updated_enrollments?: {
+    items?: {
+      data?: {
+        actor_id?: number | null,
+        created_at?: string | null,
+        current_step_position?: number | null,
+        enrollment_steps?: {
+          items?: {
+            data?: {
+              action?: {
+                data?: {
+                  estimated_execute_at?: any | null,
+                  executed_at?: any | null,
+                  failure_reason?: any | null,
+                  status?: string | null
+                } | null,
+                meta?: {
+                  type?: string | null
+                } | null
+              } | null,
+              action_properties?: {
+                email_template_id?: number | null,
+                is_reply?: boolean | null
+              } | null,
+              action_type?: string | null,
+              delay_from_previous_step?: number | null,
+              delay_from_previous_step_unit?: string | null,
+              overdue?: boolean | null,
+              position?: number | null
+            } | null,
+            meta?: {
+              type?: string | null
+            } | null
+          }[] | null,
+          meta?: {
+            count?: number | null,
+            type?: string | null
+          } | null
+        } | null,
+        finished_actor_id?: number | null,
+        finished_at?: string | null,
+        finished_reason?: string | null,
+        id?: number | null,
+        resource_id?: number | null,
+        resource_type?: string | null,
+        sequence?: {
+          data?: {
+            created_at?: string | null,
+            creator_id?: number | null,
+            id?: number | null,
+            name?: string | null,
+            steps_total?: number | null,
+            unsubscribe_settings?: {
+              enabled?: boolean | null,
+              locale?: string | null
+            } | null,
+            updated_at?: string | null
+          } | null,
+          meta?: {
+            type?: string | null
+          } | null
+        } | null,
+        state?: string | null,
+        updated_at?: string | null
+      } | null,
+      meta?: {
+        type?: string | null
+      } | null
+    }[] | null,
+    meta?: {
+      count?: number | null,
+      type?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sequenceEnrollments.get`
+
+Returns a single enrollment available to the user, according to the unique enrollment identifier provided. If the specified enrollment does not exist, the request will return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.sequenceEnrollments.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the enrollment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actor_id?: number | null,
+  created_at?: string | null,
+  current_step_position?: number | null,
+  enrollment_steps?: {
+    items?: {
+      data?: {
+        action?: {
+          data?: {
+            estimated_execute_at?: string | null,
+            executed_at?: any | null,
+            failure_reason?: any | null,
+            status?: string | null
+          } | null,
+          meta?: {
+            type?: string | null
+          } | null
+        } | null,
+        action_properties?: {
+          email_template_id?: number | null,
+          is_reply?: boolean | null
+        } | null,
+        action_type?: string | null,
+        delay_from_previous_step?: number | null,
+        delay_from_previous_step_unit?: string | null,
+        overdue?: boolean | null,
+        position?: number | null
+      } | null,
+      meta?: {
+        type?: string | null
+      } | null
+    }[] | null,
+    meta?: {
+      count?: number | null,
+      type?: string | null
+    } | null
+  } | null,
+  finished_actor_id?: any | null,
+  finished_at?: any | null,
+  finished_reason?: any | null,
+  id?: number | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  sequence?: {
+    data?: {
+      created_at?: string | null,
+      creator_id?: number | null,
+      id?: number | null,
+      name?: string | null,
+      steps_total?: number | null,
+      unsubscribe_settings?: {
+        enabled?: boolean | null,
+        locale?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null,
+    meta?: {
+      type?: string | null
+    } | null
+  } | null,
+  state?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sequenceEnrollments.list`
+
+Returns all sequence enrollments available to the user according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.sequenceEnrollments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. Default limit is _25_ and the maximum number that can be returned is _100_. |
+| `ids` | `string` | No | Comma-separated list of enrollment identifiers to be returned in a request. |
+| `resource_ids` | `string` | No | Comma-separated list of resource ids |
+| `resource_type` | `lead \| contact` | No | Type of resources in "resource_ids" parameter. Possible values: `lead`, `contact` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    actor_id?: number | null,
+    created_at?: string | null,
+    current_step_position?: number | null,
+    enrollment_steps?: {
+      items?: {
+        data?: {
+          action?: {
+            data?: {
+              estimated_execute_at?: string | null,
+              executed_at?: string | null,
+              failure_reason?: any | null,
+              status?: string | null
+            } | null,
+            meta?: {
+              type?: string | null
+            } | null
+          } | null,
+          action_properties?: {
+            email_template_id?: number | null,
+            is_reply?: boolean | null
+          } | null,
+          action_type?: string | null,
+          delay_from_previous_step?: number | null,
+          delay_from_previous_step_unit?: string | null,
+          overdue?: boolean | null,
+          position?: number | null
+        } | null,
+        meta?: {
+          type?: string | null
+        } | null
+      }[] | null,
+      meta?: {
+        count?: number | null,
+        type?: string | null
+      } | null
+    } | null,
+    finished_actor_id?: any | null,
+    finished_at?: any | null,
+    finished_reason?: any | null,
+    id?: number | null,
+    resource_id?: number | null,
+    resource_type?: string | null,
+    sequence?: {
+      data?: {
+        created_at?: string | null,
+        creator_id?: number | null,
+        id?: number | null,
+        name?: string | null,
+        steps_total?: number | null,
+        unsubscribe_settings?: {
+          enabled?: boolean | null,
+          locale?: string | null
+        } | null,
+        updated_at?: string | null
+      } | null,
+      meta?: {
+        type?: string | null
+      } | null
+    } | null,
+    state?: string | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sequenceEnrollments.update`
+
+Updates enrollment information. You can only change the state of enrollment. When enrollment is active you can choose to finish the enrollment by setting state to finished When enrollment is blocked you can choose to resume the enrollment by setting state to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.sequenceEnrollments.update({
+	id: 1,
+	data: { state: 'finished' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of enrollment |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actor_id?: number | null,
+  created_at?: string | null,
+  current_step_position?: number | null,
+  enrollment_steps?: {
+    items?: {
+      data?: {
+        action?: {
+          data?: {
+            estimated_execute_at?: any | null,
+            executed_at?: any | null,
+            failure_reason?: any | null,
+            status?: string | null
+          } | null,
+          meta?: {
+            type?: string | null
+          } | null
+        } | null,
+        action_properties?: {
+          email_template_id?: number | null,
+          is_reply?: boolean | null
+        } | null,
+        action_type?: string | null,
+        delay_from_previous_step?: number | null,
+        delay_from_previous_step_unit?: string | null,
+        overdue?: boolean | null,
+        position?: number | null
+      } | null,
+      meta?: {
+        type?: string | null
+      } | null
+    }[] | null,
+    meta?: {
+      count?: number | null,
+      type?: string | null
+    } | null
+  } | null,
+  finished_actor_id?: number | null,
+  finished_at?: string | null,
+  finished_reason?: string | null,
+  id?: number | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  sequence?: {
+    data?: {
+      created_at?: string | null,
+      creator_id?: number | null,
+      id?: number | null,
+      name?: string | null,
+      steps_total?: number | null,
+      unsubscribe_settings?: {
+        enabled?: boolean | null,
+        locale?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null,
+    meta?: {
+      type?: string | null
+    } | null
+  } | null,
+  state?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

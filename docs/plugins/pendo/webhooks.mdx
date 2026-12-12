@@ -1,0 +1,784 @@
+---
+title: "Pendo webhooks"
+sidebarTitle: "Webhooks"
+description: "Pendo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Pendo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/pendo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `accounts`
+  - `created` (`accounts.created`)
+- `features`
+  - `clicked` (`features.clicked`)
+- `guides`
+  - `displayed` (`guides.displayed`)
+- `nps`
+  - `displayed` (`nps.displayed`)
+  - `submitted` (`nps.submitted`)
+- `pages`
+  - `loaded` (`pages.loaded`)
+- `polls`
+  - `displayed` (`polls.displayed`)
+  - `submitted` (`polls.submitted`)
+- `trackEvents`
+  - `received` (`trackEvents.received`)
+- `visitors`
+  - `created` (`visitors.created`)
+  - `unsubscribed` (`visitors.unsubscribed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Accounts
+
+### Created
+
+`accounts.created`
+
+An account was observed in the application for the first time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `accountCreated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        accounts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Features
+
+### Clicked
+
+`features.clicked`
+
+A visitor clicked a tagged Pendo feature.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `featureClicked` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        features: {
+            clicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Guides
+
+### Displayed
+
+`guides.displayed`
+
+Pendo displayed a guide to a visitor.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `guideDisplayed` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        guides: {
+            displayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Nps
+
+### Displayed
+
+`nps.displayed`
+
+A visitor was shown an NPS survey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `npsDisplayed` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        nps: {
+            displayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Submitted
+
+`nps.submitted`
+
+A visitor submitted an NPS survey response.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `npsSubmitted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        nps: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Pages
+
+### Loaded
+
+`pages.loaded`
+
+A visitor loaded a tracked Pendo page.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `pageLoaded` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        pages: {
+            loaded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Polls
+
+### Displayed
+
+`polls.displayed`
+
+Pendo displayed a guide poll.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `pollDisplayed` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        polls: {
+            displayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Submitted
+
+`polls.submitted`
+
+A visitor submitted responses to a guide poll.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `pollSubmitted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        polls: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Track Events
+
+### Received
+
+`trackEvents.received`
+
+Pendo received a Track Event from an instrumented application.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `trackEventReceived` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        trackEvents: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Visitors
+
+### Created
+
+`visitors.created`
+
+A visitor was observed in the application for the first time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `event` | `visitorCreated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        visitors: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`visitors.unsubscribed`
+
+A visitor unsubscribed from Orchestrate emails.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `app` | `object` | No | — |
+| `timestamp` | `number \| string` | Yes | — |
+| `visitorId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `userAgent` | `string` | No | — |
+| `uniqueId` | `string` | No | — |
+| `eventType` | `unsubscribe` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  platform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+pendo({
+    webhookHooks: {
+        visitors: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

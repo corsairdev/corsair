@@ -1,0 +1,328 @@
+---
+title: "Ironclad API: Workflow Schemas"
+sidebarTitle: "Workflow Schemas"
+description: "Ironclad API reference for Workflow Schemas: 2 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workflowSchemas.get`
+
+Returns the fields used in the workflow's launch form. OAuth Scope required: `public.workflows.readSchemas`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowSchemas.get({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a schema (see explanation of [Template ID](https://developer.ironcladapp.com/reference/getting-started-api)). A list of identifiers can be retrieved using the `GET /workflow-schemas` endpoint. Only published workflows will have an identifier. |
+| `form` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `schema` | `object \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  counterpartyName?: {
+    type?: string | null,
+    displayName?: string | null,
+    required?: string | null,
+    options?: {
+      values?: string[] | null,
+      freeTextAllowed?: boolean | null
+    } | null,
+    default?: string | boolean | number | {
+    } | Record<string, string | number | boolean | {
+    }>[] | null
+  } | null,
+  amount?: {
+    type?: string | null,
+    displayName?: string | null,
+    required?: string | null,
+    options?: {
+      values?: string[] | null,
+      freeTextAllowed?: boolean | null
+    } | null,
+    default?: string | boolean | number | {
+    } | Record<string, string | number | boolean | {
+    }>[] | null
+  } | null,
+  fee?: {
+    type?: string | null,
+    displayName?: string | null,
+    required?: string | null,
+    options?: {
+      values?: string[] | null,
+      freeTextAllowed?: boolean | null
+    } | null,
+    default?: string | boolean | number | {
+    } | Record<string, string | number | boolean | {
+    }>[] | null
+  } | null,
+  draft?: {
+    type?: string | null,
+    elementType?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      options?: {
+        values?: string[] | null,
+        freeTextAllowed?: boolean | null
+      } | null,
+      default?: string | boolean | number | {
+      } | Record<string, string | number | boolean | {
+      }>[] | null
+    } | null
+  } | null,
+  lineItems?: {
+    type?: string | null,
+    elementType?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      options?: {
+        values?: string[] | null,
+        freeTextAllowed?: boolean | null
+      } | null,
+      default?: string | boolean | number | {
+      } | Record<string, string | number | boolean | {
+      }>[] | null,
+      schema?: {
+        childAttribute?: {
+          type?: string | null,
+          displayName?: string | null,
+          required?: string | null,
+          options?: {
+            values?: string[] | null,
+            freeTextAllowed?: boolean | null
+          } | null,
+          default?: string | boolean | number | {
+          } | Record<string, string | number | boolean | {
+          }>[] | null
+        } | null,
+        anotherChildAttribute?: {
+          type?: string | null,
+          displayName?: string | null,
+          required?: string | null,
+          options?: {
+            values?: string[] | null,
+            freeTextAllowed?: boolean | null
+          } | null,
+          default?: string | boolean | number | {
+          } | Record<string, string | number | boolean | {
+          }>[] | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  exampleLinkedRecord?: {
+    type?: string | null,
+    displayName?: string | null,
+    required?: string | null,
+    schema?: {
+    } | null
+  } | null,
+  exampleParentRecord?: {
+    type?: string | null,
+    displayName?: string | null,
+    required?: string | null,
+    schema?: {
+    } | null
+  } | null,
+  exampleChildRecord?: {
+    type?: string | null,
+    displayName?: string | null,
+    required?: string | null,
+    schema?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflowSchemas.list`
+
+Returns a list of workflow schemas. Each schema specifies the fields used in the workflow's launch form. OAuth Scope required: `public.workflows.readSchemas`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowSchemas.list({ form: 'launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `form` | `string` | Yes | The launch form is the only form supported at this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  schema?: {
+    counterpartyName?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      options?: {
+        values?: string[] | null,
+        freeTextAllowed?: boolean | null
+      } | null,
+      default?: string | boolean | number | {
+      } | Record<string, string | number | boolean | {
+      }>[] | null
+    } | null,
+    amount?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      options?: {
+        values?: string[] | null,
+        freeTextAllowed?: boolean | null
+      } | null,
+      default?: string | boolean | number | {
+      } | Record<string, string | number | boolean | {
+      }>[] | null
+    } | null,
+    fee?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      options?: {
+        values?: string[] | null,
+        freeTextAllowed?: boolean | null
+      } | null,
+      default?: string | boolean | number | {
+      } | Record<string, string | number | boolean | {
+      }>[] | null
+    } | null,
+    draft?: {
+      type?: string | null,
+      elementType?: {
+        type?: string | null,
+        displayName?: string | null,
+        required?: string | null,
+        options?: {
+          values?: string[] | null,
+          freeTextAllowed?: boolean | null
+        } | null,
+        default?: string | boolean | number | {
+        } | Record<string, string | number | boolean | {
+        }>[] | null
+      } | null
+    } | null,
+    lineItems?: {
+      type?: string | null,
+      elementType?: {
+        type?: string | null,
+        displayName?: string | null,
+        required?: string | null,
+        options?: {
+          values?: string[] | null,
+          freeTextAllowed?: boolean | null
+        } | null,
+        default?: string | boolean | number | {
+        } | Record<string, string | number | boolean | {
+        }>[] | null,
+        schema?: {
+          childAttribute?: {
+            type?: string | null,
+            displayName?: string | null,
+            required?: string | null,
+            options?: {
+              values?: string[] | null,
+              freeTextAllowed?: boolean | null
+            } | null,
+            default?: string | boolean | number | {
+            } | Record<string, string | number | boolean | {
+            }>[] | null
+          } | null,
+          anotherChildAttribute?: {
+            type?: string | null,
+            displayName?: string | null,
+            required?: string | null,
+            options?: {
+              values?: string[] | null,
+              freeTextAllowed?: boolean | null
+            } | null,
+            default?: string | boolean | number | {
+            } | Record<string, string | number | boolean | {
+            }>[] | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    exampleLinkedRecord?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      schema?: {
+      } | null
+    } | null,
+    exampleParentRecord?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      schema?: {
+      } | null
+    } | null,
+    exampleChildRecord?: {
+      type?: string | null,
+      displayName?: string | null,
+      required?: string | null,
+      schema?: {
+      } | null
+    } | null
+  } | null,
+  permissions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

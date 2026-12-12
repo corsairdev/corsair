@@ -1,0 +1,454 @@
+---
+title: "Adtraction API: Partner Transactions"
+sidebarTitle: "Partner Transactions"
+description: "Adtraction API reference for Partner Transactions: 5 `adtraction.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadGclid
+
+`partnerTransactions.downloadGclid`
+
+Returns a CSV file containing all transactions with a gclid (Google Click ID) value tracked in your account during the last 14 days. Can be used to import transactions into Google Ads if you prefer not to use our automated Google Ads integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.partnerTransactions.downloadGclid({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`partnerTransactions.list`
+
+Events that generate commissions are tracked in your Adtraction account. Lists transactions tracked in your account during a specified time period.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.partnerTransactions.list({
+	body: {
+		fromDate: '2019-08-10T00:00:00+0200',
+		toDate: '2019-08-12T23:59:59+0200',
+		lastUpdated: '2019-08-11T23:59:59+0200',
+		transactionStatus: 0,
+		epi: 'top_banner',
+		market: 'SE',
+		currency: 'SEK',
+		programId: 1035156879,
+		channelId: 141,
+		paymentStatus: 4,
+		uniqueId: '25862d1e-dc51-4fb2-82ae-24b8533ef417',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  lastUpdated?: string,
+  transactionStatus: 0 | 1 | 2 | 3 | 4 | 5,
+  epi?: string,
+  market?: string,
+  currency?: string,
+  programId?: number,
+  channelId?: number,
+  paymentStatus?: 1 | 2 | 3 | 4,
+  uniqueId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  click?: {
+    adId?: number | null,
+    adName?: string | null,
+    adType?: string | null,
+    channelId?: number | null,
+    channelName?: string | null,
+    clickDate?: string | null,
+    programId?: number | null,
+    programName?: string | null,
+    market?: string | null,
+    status?: string | null,
+    epi?: string | null,
+    epi2?: string | null,
+    epi3?: string | null,
+    epi4?: string | null,
+    epi5?: string | null,
+    wbraid?: string | null,
+    gbraid?: string | null,
+    cid?: string | null
+  } | null,
+  commission?: number | null,
+  currency?: string | null,
+  paymentStatus?: number | null,
+  orderValue?: number | null,
+  originalCommission?: number | null,
+  originalOrderValue?: number | null,
+  reasonText?: string | null,
+  transactionDate?: string | null,
+  lastUpdated?: string | null,
+  autoApprovalDate?: string | null,
+  transactionName?: string | null,
+  transactionType?: number | null,
+  transactionStatus?: number | null,
+  uniqueId?: string | null,
+  device?: string | null,
+  operatingSystem?: string | null,
+  paymentId?: number | null,
+  geoLocation?: string | null,
+  productCategoryData?: {
+    categoryId?: string | null,
+    categoryName?: string | null,
+    orderValue?: number | null,
+    commission?: number | null
+  }[] | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPayment
+
+`partnerTransactions.listByPayment`
+
+Lists transactions included in a specified payment generated in your Adtraction account.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.partnerTransactions.listByPayment({ paymentId: 1107597351 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  click?: {
+    adId?: number | null,
+    adName?: string | null,
+    adType?: string | null,
+    channelId?: number | null,
+    channelName?: string | null,
+    clickDate?: string | null,
+    programId?: number | null,
+    programName?: string | null,
+    market?: string | null,
+    status?: string | null,
+    epi?: string | null,
+    epi2?: string | null,
+    epi3?: string | null,
+    epi4?: string | null,
+    epi5?: string | null,
+    wbraid?: string | null,
+    gbraid?: string | null,
+    cid?: string | null
+  } | null,
+  commission?: number | null,
+  currency?: string | null,
+  paymentStatus?: number | null,
+  orderValue?: number | null,
+  originalCommission?: number | null,
+  originalOrderValue?: number | null,
+  reasonText?: string | null,
+  transactionDate?: string | null,
+  lastUpdated?: string | null,
+  transactionName?: string | null,
+  transactionType?: number | null,
+  transactionStatus?: number | null,
+  uniqueId?: string | null,
+  device?: string | null,
+  operatingSystem?: string | null,
+  paymentId?: number | null,
+  geoLocation?: string | null,
+  productCategoryData?: {
+    categoryId?: string | null,
+    categoryName?: string | null,
+    orderValue?: number | null,
+    commission?: number | null
+  }[] | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecent
+
+`partnerTransactions.listRecent`
+
+Lists the latest transactions tracked in your account where transactionStatus = 1 (approved) or transactionStatus = 2 (pending).
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.partnerTransactions.listRecent({ number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  click?: {
+    adId?: number | null,
+    adName?: string | null,
+    adType?: string | null,
+    channelId?: number | null,
+    channelName?: string | null,
+    clickDate?: string | null,
+    programId?: number | null,
+    programName?: string | null,
+    market?: string | null,
+    status?: string | null,
+    epi?: string | null,
+    epi2?: string | null,
+    epi3?: string | null,
+    epi4?: string | null,
+    epi5?: string | null,
+    wbraid?: string | null,
+    gbraid?: string | null,
+    cid?: string | null
+  } | null,
+  commission?: number | null,
+  currency?: string | null,
+  paymentStatus?: number | null,
+  orderValue?: number | null,
+  originalCommission?: number | null,
+  originalOrderValue?: number | null,
+  reasonText?: string | null,
+  transactionDate?: string | null,
+  lastUpdated?: string | null,
+  autoApprovalDate?: string | null,
+  transactionName?: string | null,
+  transactionType?: number | null,
+  transactionStatus?: number | null,
+  uniqueId?: string | null,
+  device?: string | null,
+  operatingSystem?: string | null,
+  paymentId?: number | null,
+  geoLocation?: string | null,
+  productCategoryData?: {
+    categoryId?: string | null,
+    categoryName?: string | null,
+    orderValue?: number | null,
+    commission?: number | null
+  }[] | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithGclid
+
+`partnerTransactions.listWithGclid`
+
+Lists transactions with a gclid (Google Click ID) value tracked in your account during a specified time period.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.partnerTransactions.listWithGclid({
+	body: {
+		fromDate: '2019-08-10T00:00:00+0200',
+		toDate: '2019-08-12T23:59:59+0200',
+		transactionStatus: 1,
+		programId: 1035156879,
+		channelId: 141,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  transactionStatus: 1 | 2 | 3 | 4 | 5,
+  programId?: number,
+  channelId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  click?: {
+    adId?: number | null,
+    adName?: string | null,
+    adType?: string | null,
+    channelId?: number | null,
+    channelName?: string | null,
+    clickDate?: string | null,
+    programId?: number | null,
+    programName?: string | null,
+    market?: string | null,
+    status?: string | null,
+    epi?: string | null,
+    epi2?: string | null,
+    epi3?: string | null,
+    epi4?: string | null,
+    epi5?: string | null,
+    wbraid?: string | null,
+    gbraid?: string | null,
+    cid?: string | null
+  } | null,
+  commission?: number | null,
+  currency?: string | null,
+  paymentStatus?: number | null,
+  orderValue?: number | null,
+  originalCommission?: number | null,
+  originalOrderValue?: number | null,
+  reasonText?: string | null,
+  transactionDate?: string | null,
+  lastUpdated?: string | null,
+  autoApprovalDate?: string | null,
+  transactionName?: string | null,
+  transactionType?: number | null,
+  transactionStatus?: number | null,
+  uniqueId?: string | null,
+  device?: string | null,
+  operatingSystem?: string | null,
+  paymentId?: number | null,
+  geoLocation?: string | null,
+  productCategoryData?: {
+    categoryId?: string | null,
+    categoryName?: string | null,
+    orderValue?: number | null,
+    commission?: number | null
+  }[] | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

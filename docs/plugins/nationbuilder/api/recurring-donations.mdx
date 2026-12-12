@@ -1,0 +1,616 @@
+---
+title: "NationBuilder API: Recurring Donations"
+sidebarTitle: "Recurring Donations"
+description: "NationBuilder API reference for Recurring Donations: 6 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`recurringDonations.cancel`
+
+Cancels a recurring donation NationBuilder does not bill. Recurring donations NationBuilder bills are canceled in the control panel or the supporter portal, and return 400 here. The recurring donation is always canceled immediately: its status becomes `canceled`, `canceled_date` is set, and a `Recurring Donation Canceled` activity is written. What happens to the membership it pays for depends on the body. `data.canceled_date` — stamps that date on the recurring donation and its activity instead of now. Send this to import a series that already ended. It only changes the recorded date: the membership is still canceled now unless `data.membership_expires_on` is sent. No `data.membership_expires_on` — the membership is canceled now as well. `data.membership_expires_on` — the membership stays active until that date, with a `Membership Cancelation Scheduled` activity attributed to the token owner. The nightly membership job cancels it on that date. Send this to honour the period the donor already paid for. There is no default; the recurring donation's `next_bill_date` is not used as one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.recurringDonations.cancel({
+	id: '1',
+	data: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donation_tracking_code \| donations \| membership \| page \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the recurring donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[recurring_donations]` | `(amount_in_cents \| canceled_date \| created_at \| description \| donation_tracking_code_id \| external_id \| frequency \| last_pay_date \| managed \| merchant_account_id \| next_bill_date \| page_id \| payment_type \| private \| recruiter_id \| signup_id \| start_date \| status \| updated_at)[]` | No | Comma-delimited list of recurring donation attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  membership_expires_on?: string,
+  canceled_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    description?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    external_id?: string | null | null,
+    frequency?: string | null | null,
+    page_id?: string | null | null,
+    private?: boolean | null | null,
+    recruiter_id?: string | null | null,
+    signup_id?: string | null | null,
+    start_date?: string | null | null,
+    status?: string | null | null,
+    canceled_date?: string | null | null,
+    created_at?: string | null | null,
+    last_pay_date?: string | null | null,
+    managed?: boolean | null | null,
+    merchant_account_id?: string | null | null,
+    next_bill_date?: string | null | null,
+    payment_type?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`recurringDonations.create`
+
+Records an unmanaged recurring donation: an external processor bills the donor and NationBuilder only records the series. `signup_id`, `amount_in_cents`, `frequency` and `start_date` are required. `payment_type` is always `donation`. `merchant_account_id` is read-only, so every recurring donation created here is unmanaged. Membership — to record which membership the series pays for, send the membership as a relationship. See `recurring_donation_membership_relationship`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.recurringDonations.create({
+	data: {
+		type: 'recurring_donations',
+		attributes: {
+			amount_in_cents: 1000,
+			frequency: 'monthly',
+			signup_id: '1',
+			start_date: '2019-10-26T10:00:00-04:00',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(donation_tracking_code \| donations \| membership \| page \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the recurring donation index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[recurring_donations]` | `(amount_in_cents \| canceled_date \| created_at \| description \| donation_tracking_code_id \| external_id \| frequency \| last_pay_date \| managed \| merchant_account_id \| next_bill_date \| page_id \| payment_type \| private \| recruiter_id \| signup_id \| start_date \| status \| updated_at)[]` | No | Comma-delimited list of recurring donation attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: recurring_donations,
+  attributes: {
+    amount_in_cents: number | null,
+    description?: string | null,
+    donation_tracking_code_id?: string | null,
+    external_id?: string | null,
+    frequency: monthly | annual | null,
+    page_id?: string | null,
+    private?: boolean | null,
+    recruiter_id?: string | null,
+    signup_id: string | null,
+    start_date: string | null,
+    status?: active | completed | failed | null
+  },
+  relationships?: {
+    membership?: {
+      data: {
+        type: memberships,
+        id: string,
+        temp-id?: string,
+        method?: update
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    description?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    external_id?: string | null | null,
+    frequency?: string | null | null,
+    page_id?: string | null | null,
+    private?: boolean | null | null,
+    recruiter_id?: string | null | null,
+    signup_id?: string | null | null,
+    start_date?: string | null | null,
+    status?: string | null | null,
+    canceled_date?: string | null | null,
+    created_at?: string | null | null,
+    last_pay_date?: string | null | null,
+    managed?: boolean | null | null,
+    merchant_account_id?: string | null | null,
+    next_bill_date?: string | null | null,
+    payment_type?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recurringDonations.delete`
+
+Deletes a recurring donation and writes a `Recurring Donation Deleted` activity. The link to a membership goes with it; the membership itself is untouched. A recurring donation with donations attached cannot be deleted, because nothing would clean up those donations. Unlink or delete them first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.recurringDonations.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donation_tracking_code \| donations \| membership \| page \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the recurring donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[recurring_donations]` | `(amount_in_cents \| canceled_date \| created_at \| description \| donation_tracking_code_id \| external_id \| frequency \| last_pay_date \| managed \| merchant_account_id \| next_bill_date \| page_id \| payment_type \| private \| recruiter_id \| signup_id \| start_date \| status \| updated_at)[]` | No | Comma-delimited list of recurring donation attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recurringDonations.get`
+
+Returns the recurring donation that matches the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.recurringDonations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donation_tracking_code \| donations \| membership \| page \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the recurring donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[recurring_donations]` | `(amount_in_cents \| canceled_date \| created_at \| description \| donation_tracking_code_id \| external_id \| frequency \| last_pay_date \| managed \| merchant_account_id \| next_bill_date \| page_id \| payment_type \| private \| recruiter_id \| signup_id \| start_date \| status \| updated_at)[]` | No | Comma-delimited list of recurring donation attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    description?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    external_id?: string | null | null,
+    frequency?: string | null | null,
+    page_id?: string | null | null,
+    private?: boolean | null | null,
+    recruiter_id?: string | null | null,
+    signup_id?: string | null | null,
+    start_date?: string | null | null,
+    status?: string | null | null,
+    canceled_date?: string | null | null,
+    created_at?: string | null | null,
+    last_pay_date?: string | null | null,
+    managed?: boolean | null | null,
+    merchant_account_id?: string | null | null,
+    next_bill_date?: string | null | null,
+    payment_type?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringDonations.list`
+
+Lists recurring donations. A recurring donation is *managed* when NationBuilder bills it and *unmanaged* when an external processor bills it and NationBuilder only records it. Use `filter[managed]=false` to list unmanaged recurring donations.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.recurringDonations.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(donation_tracking_code \| donations \| membership \| page \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the recurring donation index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[recurring_donations]` | `(amount_in_cents \| canceled_date \| created_at \| description \| donation_tracking_code_id \| external_id \| frequency \| last_pay_date \| managed \| merchant_account_id \| next_bill_date \| page_id \| payment_type \| private \| recruiter_id \| signup_id \| start_date \| status \| updated_at)[]` | No | Comma-delimited list of recurring donation attributes to only return in the response |
+| `filter[managed]` | `boolean` | No | Filters by whether NationBuilder bills the recurring donation. `false` lists recurring donations an external processor bills. |
+| `filter[status]` | `(pending \| active \| canceled \| completed \| failed \| failing)[]` | No | Filters by status. Comma-delimited values act as OR. |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    description?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    external_id?: string | null | null,
+    frequency?: string | null | null,
+    page_id?: string | null | null,
+    private?: boolean | null | null,
+    recruiter_id?: string | null | null,
+    signup_id?: string | null | null,
+    start_date?: string | null | null,
+    status?: string | null | null,
+    canceled_date?: string | null | null,
+    created_at?: string | null | null,
+    last_pay_date?: string | null | null,
+    managed?: boolean | null | null,
+    merchant_account_id?: string | null | null,
+    next_bill_date?: string | null | null,
+    payment_type?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recurringDonations.update`
+
+Updates a recurring donation. Which fields you may send depends on who bills it. Unmanaged — the non-billing fields plus `amount_in_cents` and `status`. Managed — the non-billing fields only. Sending `amount_in_cents` or `status` returns 400, because NationBuilder bills the donor and the gateway owns them. `signup_id` and `frequency` are create-only. `merchant_account_id` is read-only. `canceled` is not a `status` you can send; cancel with `PATCH /api/v2/recurring_donations/{id}/cancel`. A membership relationship associates a membership with a recurring donation that has none. Sending the membership it already has changes nothing. See `recurring_donation_membership_relationship`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.recurringDonations.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'recurring_donations',
+		attributes: { amount_in_cents: 1000, description: 'Monthly supporter', status: 'active' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donation_tracking_code \| donations \| membership \| page \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the recurring donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[recurring_donations]` | `(amount_in_cents \| canceled_date \| created_at \| description \| donation_tracking_code_id \| external_id \| frequency \| last_pay_date \| managed \| merchant_account_id \| next_bill_date \| page_id \| payment_type \| private \| recruiter_id \| signup_id \| start_date \| status \| updated_at)[]` | No | Comma-delimited list of recurring donation attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: recurring_donations,
+  attributes?: {
+    amount_in_cents?: number | null,
+    description?: string | null,
+    donation_tracking_code_id?: string | null,
+    external_id?: string | null,
+    frequency?: monthly | annual | null,
+    page_id?: string | null,
+    private?: boolean | null,
+    recruiter_id?: string | null,
+    signup_id?: string | null,
+    start_date?: string | null,
+    status?: active | completed | failed | null
+  },
+  relationships?: {
+    membership?: {
+      data: {
+        type: memberships,
+        id: string,
+        temp-id?: string,
+        method?: update
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    description?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    external_id?: string | null | null,
+    frequency?: string | null | null,
+    page_id?: string | null | null,
+    private?: boolean | null | null,
+    recruiter_id?: string | null | null,
+    signup_id?: string | null | null,
+    start_date?: string | null | null,
+    status?: string | null | null,
+    canceled_date?: string | null | null,
+    created_at?: string | null | null,
+    last_pay_date?: string | null | null,
+    managed?: boolean | null | null,
+    merchant_account_id?: string | null | null,
+    next_bill_date?: string | null | null,
+    payment_type?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

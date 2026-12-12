@@ -1,0 +1,2072 @@
+{
+  "id": "clarify",
+  "displayName": "Clarify",
+  "description": "Manage Clarify CRM records, lists, relationships, schemas, and workspace data.",
+  "npmPackageName": "@corsair-dev/clarify",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 56,
+    "webhooks": 1,
+    "db": 0
+  },
+  "docsUrl": "https://developer.clarify.ai/docs",
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "workspace_slug",
+        "workflow_secret"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "workspace_slug",
+        "workflow_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "clarify.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "Returns the activity feed for a record: one `activity_event` resource per change event, newest first. Each page covers at most 90 days back from the cursor, or from the record’s latest activity on the first page, and holds at most `page[limit]` events. A page can hold fewer events, even none, while `links.next` is set, so read the decoded `page[cursor]` query parameter from `links.next` for the next call. Stop when `links.next` is `null`. Events that share an `aggKey` and are adjacent can be shown as one activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "record",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string, limit?: number }",
+            "description": "Cursor pagination, e.g. `page[cursor]=...&page[limit]=100`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { event?: { _id?: string | null, _created_at?: string | null, type?: string | null, actor?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null, source_id?: string | null | null, channel?: string | null } | null, object?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null, relationship?: string | null, ref?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null, refs?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null }[] | null, origin?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null, target?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null } | null, aggKey?: string | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.campaigns.listRecipients",
+      "shortPath": "campaigns.listRecipients",
+      "description": "Returns the people enrolled in a campaign as an offset-paginated JSON:API collection, each with their per-recipient engagement: whether they opened, clicked, replied, or unsubscribed, and when each last happened. Filter by engagement with `filter[event]` (for example `filter[event]=clicked` to build a retargeting audience), by delivery state with `filter[status]`, by why a failed run ended with `filter[exit_reason]`, or by name/email with `filter[q]`. Recipients are collapsed to one row per person, preferring their active run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the campaign."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ status?: scheduled | completed | paused | failed | ended_early | unsubscribed, event?: (opened | clicked | replied | accepted)[], exit_reason?: (on:email:bounce | on:email:validation-failure | on:linkedin:no-profile | on:linkedin:inmail-unavailable | on:linkedin:not-connected | on:linkedin:invite-not-accepted | on:linkedin:already-connected | on:linkedin:shared-profile)[], q?: string }",
+            "description": "Nested filter object, e.g. `filter[event]=clicked&filter[status]=completed`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null, total_unfiltered?: number | null, campaign_enabled?: boolean | null, list_evaluation_status?: string | null | null, list_member_count?: number | null | null, list_recipient_count?: number | null | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { workflow_run_id?: string | null, person?: { _id?: string | null, name?: { first_name?: string | null | null, last_name?: string | null | null, full_name?: string | null | null } | null | null, email_addresses?: { items?: string[] | null } | null | null, avatar_url?: string | null | null, job_title?: string | null | null, company_id?: string | null | null, linkedin?: string | null | null } | null | null, status?: string | null, resume_at?: number | null | null, current_block_id?: string | null | null, linkedin_wait?: { reason?: string | null, detail?: string | null | null, code?: string | null | null } | null | null, held_by_daily_limit?: boolean | null, has_unsent_step?: boolean | null, started_at?: string | null | null, ended_at?: string | null | null, exit_reason?: string | null | null, exit_block_id?: string | null | null, is_bespoke?: boolean | null, has_opened?: boolean | null, has_clicked?: boolean | null, has_replied?: boolean | null, has_unsubscribed?: boolean | null, has_accepted?: boolean | null, last_opened_at?: string | null | null, last_clicked_at?: string | null | null, last_replied_at?: string | null | null, last_accepted_at?: string | null | null, _created_at?: string | null, _updated_at?: string | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Creates a comment on a record. The comment body is rich text, and `owner_id` plus `entity` identify the record it is attached to. A comment on a meeting can point at a moment of one of its recordings with `meeting_recording_id` and `start_time_ms`, or at a range by adding `end_time_ms`. Returns the created comment row.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID of the comment. Generated by the server when omitted on create."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "Record<string, any>[]",
+            "description": "The comment body, as a non-empty array of rich-text (BlockNote) nodes."
+          },
+          {
+            "key": "owner_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record the comment is attached to."
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "string",
+            "description": "The object type of the record the comment is attached to. Must be an object that supports comments (e.g. `person`, `deal`, `task`, or a custom object such as `c_dog`). Lead-finder records (`tam_person`, `tam_company`) cannot be commented on."
+          },
+          {
+            "key": "meeting_recording_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting recording the comment points at. Only set on a comment on a meeting."
+          },
+          {
+            "key": "start_time_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "Where the comment points in the recording, in milliseconds from its start. Requires `meeting_recording_id`."
+          },
+          {
+            "key": "end_time_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "The end of the recording range the comment covers, in milliseconds. Omit for a single moment. Must be after `start_time_ms`."
+          },
+          {
+            "key": "_event_id",
+            "optional": true,
+            "type": "string",
+            "description": "An optional client-supplied ID for the comment creation event; generated by the server when omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, message?: Record<string, any>[] | null, owner_id?: string | null, entity?: string | null, _created_at?: string | null, _created_by?: string | null, _updated_at?: string | null | null, _updated_by?: string | null | null, meeting_recording_id?: string | null | null, start_time_ms?: number | null | null, end_time_ms?: number | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "Permanently deletes a comment. A comment can be deleted by its author, by an admin, or by the owner of the agent that posted it. Returns the deleted comment. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the comment."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, message?: Record<string, any>[] | null, owner_id?: string | null, entity?: string | null, _created_at?: string | null, _created_by?: string | null, _updated_at?: string | null | null, _updated_by?: string | null | null, meeting_recording_id?: string | null | null, start_time_ms?: number | null | null, end_time_ms?: number | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.comments.get",
+      "shortPath": "comments.get",
+      "description": "Returns a single comment by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, message?: Record<string, any>[] | null, owner_id?: string | null, entity?: string | null, _created_at?: string | null, _created_by?: string | null, _updated_at?: string | null | null, _updated_by?: string | null | null, meeting_recording_id?: string | null | null, start_time_ms?: number | null | null, end_time_ms?: number | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "Replaces the body of an existing comment. Only the comment’s author may edit it. Returns the updated comment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the comment."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "Record<string, any>[]",
+            "description": "The comment body, as a non-empty array of rich-text (BlockNote) nodes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, message?: Record<string, any>[] | null, owner_id?: string | null, entity?: string | null, _created_at?: string | null, _created_by?: string | null, _updated_at?: string | null | null, _updated_by?: string | null | null, meeting_recording_id?: string | null | null, start_time_ms?: number | null | null, end_time_ms?: number | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.credits.getStats",
+      "shortPath": "credits.getStats",
+      "description": "Returns the credits included, spent, and remaining in the current billing period, with the overage settings and spend. The member spend limit fields describe the calling user. For an API key with no user, `userSpend` is 0 and `seatLimit` is null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ allowed?: number | null, used?: number | null, remaining?: number | null, overagesAllowed?: boolean | null, overageSpend?: number | null, overageSpendLimit?: number | null | null, overageCreditCost?: number | null, currentPeriod?: { start?: string | null, end?: string | null } | null, seatLimitPeriod?: { start?: string | null, end?: string | null, resetsAt?: string | null } | null, userSpend?: number | null, seatLimit?: number | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.credits.listPeriods",
+      "shortPath": "credits.listPeriods",
+      "description": "Returns the total credits spent in each recent billing period, newest first. The first entry is the current billing period and older entries are monthly. Periods before the workspace was created are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "How many recent periods to return, from 1 to 12."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ start?: string | null, end?: string | null, used?: number | null }[] | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.credits.listUsage",
+      "shortPath": "credits.listUsage",
+      "description": "Returns the credits the workspace spent on each UTC day, split by feature. Without a date range, the last 28 days are returned. Days with no spend are left out. Results can be up to 5 minutes old. The splits by source and by member are returned only to a caller who can manage billing. API keys never receive them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "The first UTC day to return, in YYYY-MM-DD format. Send it together with endDate. With neither, the last 28 days are returned."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "The last UTC day to return, inclusive, in YYYY-MM-DD format. At most 1100 days after startDate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ day?: string | null, credits?: number | null, breakdown?: Record<string, { credits?: number | null, usage?: number | null, sources?: Record<string, { name?: string | null, credits?: number | null, usage?: number | null, metrics?: Record<string, number> | null }> | null, users?: Record<string, { credits?: number | null, usage?: number | null }> | null }> | null }[] | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.layouts.get",
+      "shortPath": "layouts.get",
+      "description": "Returns a single layout by its ID. A layout defines the UI structure - navigation, record page regions - rendered for the workspace. An unknown list entity in the layout returns 404. For `app-navigation`, `scope=user` returns what the signed-in user sees: the workspace layout with their own hidden and reordered items applied, flagged-off links removed, and objects hidden from navigation dropped. `scope=user` on another layout, or without a signed-in user, returns 400.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the layout. A record page layout is `record-page__{entity}`, for example `record-page__deal`."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "user | workspace",
+            "description": "For `app-navigation` only. `user` addresses the signed-in user’s own navigation: the workspace layout with their changes applied. Defaults to `workspace`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, tree?: { version: 2, children?: { id?: string | null, type: NavGroup, props?: { name?: string | null, key?: string | null, hidden?: boolean | null } | null, children?: { id?: string | null, type: NavLink, props?: { entity?: string | null } | { route?: string | null } | null }[] | null }[] | null } | { version: 1, children?: ({ id?: string | null, type: Tabs, children?: { id?: string | null, type: Tab, props?: { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null, field?: string | null, personField?: string | null, label?: string | null } | { kind?: string | null, name?: string | null, field?: string | null, personField?: string | null, label?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null, relationshipSlug?: string | null, listId?: string | null | null, versionId?: string | null | null, label?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null } | null }[] | null } | { id?: string | null, type: Widgets, children?: { id?: string | null, type: FieldsWidget, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null }[] | null } | { id?: string | null, type: Sidebar, children?: ({ id?: string | null, type: FieldsGroup, props?: { name?: string | null } | null, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null } | { id?: string | null, type: MeetingParticipantsGroup, props?: { name?: string | null } | null } | { id?: string | null, type: MeetingRecording } | { id?: string | null, type: RelatedLists } | { id?: string | null, type: RelatedRecordsGroup, props?: { name?: string | null, relationshipSlug?: string | null } | null })[] | null } | { id?: string | null, type: Header, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null })[] | null } | { version: 1, children?: { id?: string | null, type: NavGroup, props?: { name?: string | null } | null, children?: { id?: string | null, type: NavLink, props?: { entity?: string | null, listId?: string | null } | null }[] | null }[] | null } | null, _created_by?: string | null | null, _updated_by?: string | null | null, _created_at?: string | null | null, _updated_at?: string | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.layouts.reset",
+      "shortPath": "layouts.reset",
+      "description": "Restores the layout to its default `tree` and returns the resulting layout. Requires a workspace admin, except `app-navigation` with `scope=user`, which any member may call to drop their own navigation changes and returns what they see. An unknown list entity returns 404 and a concurrent edit returns 409. For `app-navigation`, an unchanged tree is not rewritten.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the layout. A record page layout is `record-page__{entity}`, for example `record-page__deal`."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "user | workspace",
+            "description": "For `app-navigation` only. `user` addresses the signed-in user’s own navigation: the workspace layout with their changes applied. Defaults to `workspace`."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, tree?: { version: 2, children?: { id?: string | null, type: NavGroup, props?: { name?: string | null, key?: string | null, hidden?: boolean | null } | null, children?: { id?: string | null, type: NavLink, props?: { entity?: string | null } | { route?: string | null } | null }[] | null }[] | null } | { version: 1, children?: ({ id?: string | null, type: Tabs, children?: { id?: string | null, type: Tab, props?: { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null, field?: string | null, personField?: string | null, label?: string | null } | { kind?: string | null, name?: string | null, field?: string | null, personField?: string | null, label?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null, relationshipSlug?: string | null, listId?: string | null | null, versionId?: string | null | null, label?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null } | null }[] | null } | { id?: string | null, type: Widgets, children?: { id?: string | null, type: FieldsWidget, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null }[] | null } | { id?: string | null, type: Sidebar, children?: ({ id?: string | null, type: FieldsGroup, props?: { name?: string | null } | null, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null } | { id?: string | null, type: MeetingParticipantsGroup, props?: { name?: string | null } | null } | { id?: string | null, type: MeetingRecording } | { id?: string | null, type: RelatedLists } | { id?: string | null, type: RelatedRecordsGroup, props?: { name?: string | null, relationshipSlug?: string | null } | null })[] | null } | { id?: string | null, type: Header, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null })[] | null } | { version: 1, children?: { id?: string | null, type: NavGroup, props?: { name?: string | null } | null, children?: { id?: string | null, type: NavLink, props?: { entity?: string | null, listId?: string | null } | null }[] | null }[] | null } | null, _created_by?: string | null | null, _updated_by?: string | null | null, _created_at?: string | null | null, _updated_at?: string | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.layouts.update",
+      "shortPath": "layouts.update",
+      "description": "Replaces the layout's `tree` and returns the updated layout. For list layouts (`list__<entity>`), folder names are trimmed of edge whitespace and zero-width characters, 1 to 100 characters, and unique ignoring case, a list sits in at most one folder, and each newly linked list must be a published dynamic list of that entity. Violations already in the stored tree do not block an edit, but new ones return 400, an unknown entity returns 404, and a concurrent edit returns 409. For `app-navigation`, a newly added unknown object returns 400, a newly added object hidden from navigation returns 400 `object_hidden_in_navigation`, and an unchanged tree is not rewritten.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the layout. A record page layout is `record-page__{entity}`, for example `record-page__deal`."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes: { tree: { version: 2, children: { id: string, type: NavGroup, props: { name: string, key: pinned | tools | objects | favorites | chats, hidden?: boolean }, children: { id: string, type: NavLink, props: { entity: string } | { route: home | inbox | tasks | calendar | library | skills | connectors | agents | lead-finder | campaigns | forms | workflows | signals | snippets } }[] }[] } | { version: 1, children: ({ id: string, type: Tabs, children: { id: string, type: Tab, props: { kind: overview, name: string } | { kind: emails, name: string, field?: string, personField?: string, label?: string } | { kind: meetings, name: string, field?: string, personField?: string, label?: string } | { kind: attachments, name: string } | { kind: related-records, name: string, relationshipSlug: string, listId?: string | null, versionId?: string | null, label?: string } | { kind: campaigns, name: string } | { kind: notes, name: string } | { kind: snippets, name: string } }[] } | { id: string, type: Widgets, children: { id: string, type: FieldsWidget, children: { id: string, type: Field, props: { fieldSlug: string } }[] }[] } | { id: string, type: Sidebar, children: ({ id: string, type: FieldsGroup, props: { name: string }, children: { id: string, type: Field, props: { fieldSlug: string } }[] } | { id: string, type: MeetingParticipantsGroup, props: { name: string } } | { id: string, type: MeetingRecording } | { id: string, type: RelatedLists } | { id: string, type: RelatedRecordsGroup, props: { name: string, relationshipSlug: string } })[] } | { id: string, type: Header, children: { id: string, type: Field, props: { fieldSlug: string } }[] })[] } | { version: 1, children: { id: string, type: NavGroup, props: { name: string }, children: { id: string, type: NavLink, props: { entity: string, listId?: string } }[] }[] } } }",
+            "description": "The changes to apply."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, tree?: { version: 2, children?: { id?: string | null, type: NavGroup, props?: { name?: string | null, key?: string | null, hidden?: boolean | null } | null, children?: { id?: string | null, type: NavLink, props?: { entity?: string | null } | { route?: string | null } | null }[] | null }[] | null } | { version: 1, children?: ({ id?: string | null, type: Tabs, children?: { id?: string | null, type: Tab, props?: { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null, field?: string | null, personField?: string | null, label?: string | null } | { kind?: string | null, name?: string | null, field?: string | null, personField?: string | null, label?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null, relationshipSlug?: string | null, listId?: string | null | null, versionId?: string | null | null, label?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null } | { kind?: string | null, name?: string | null } | null }[] | null } | { id?: string | null, type: Widgets, children?: { id?: string | null, type: FieldsWidget, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null }[] | null } | { id?: string | null, type: Sidebar, children?: ({ id?: string | null, type: FieldsGroup, props?: { name?: string | null } | null, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null } | { id?: string | null, type: MeetingParticipantsGroup, props?: { name?: string | null } | null } | { id?: string | null, type: MeetingRecording } | { id?: string | null, type: RelatedLists } | { id?: string | null, type: RelatedRecordsGroup, props?: { name?: string | null, relationshipSlug?: string | null } | null })[] | null } | { id?: string | null, type: Header, children?: { id?: string | null, type: Field, props?: { fieldSlug?: string | null } | null }[] | null })[] | null } | { version: 1, children?: { id?: string | null, type: NavGroup, props?: { name?: string | null } | null, children?: { id?: string | null, type: NavLink, props?: { entity?: string | null, listId?: string | null } | null }[] | null }[] | null } | null, _created_by?: string | null | null, _updated_by?: string | null | null, _created_at?: string | null | null, _updated_at?: string | null | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Creates a list on the given object type. A `dynamic` list derives its membership from the SQL `query`; a `static` list starts empty. Returns the created list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The display name of the list."
+          },
+          {
+            "key": "emoji",
+            "optional": true,
+            "type": "string | null",
+            "description": "The emoji shown next to the list, or `null` for none."
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "A short description of the list."
+          },
+          {
+            "key": "layout",
+            "optional": false,
+            "type": "table | board | grid",
+            "description": "How the list is rendered in the app: `table`, `board`, or `grid`. A `grid` list shows as a table where the grid is not offered."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ segmentedByInBoard?: string, showFieldNamesInBoard?: boolean, columnWidths?: Record<string, number>, columnMetrics?: Record<string, string>, hiddenBoardColumns?: Record<string, (string | null)[]>, hiddenPrimaryCell?: boolean, lookalike?: { seeds: { value: string, label: string, domain?: string }[], strictness: number, conditionSql: string[] } }",
+            "description": "View-level display options such as column widths and layout."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ sql: string, nlq?: string, version?: number, slow?: boolean } | null",
+            "description": "For dynamic lists, the SQL query that defines membership; `null` for static and default lists."
+          },
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "number",
+            "description": "The sort position of the list; defaults to appending after existing lists."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dynamic | static",
+            "description": "The list type: `dynamic` (membership derives from `query`) or `static` (an explicit set of records)."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "draft | published",
+            "description": "Whether the list is created as a `draft` or `published`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Permanently deletes a list. The object’s default list and the last remaining list on an object cannot be deleted. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.exportRows",
+      "shortPath": "lists.exportRows",
+      "description": "Streams the rows of a list as a `text/csv` file download. The first row is a header of field names. Pass a `sql` statement in the body to export a custom query instead of the list’s own rows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string",
+            "description": "Overrides the list’s own query with a custom SQL statement selecting the rows to export. Defaults to the list’s query."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ query?: string }",
+            "description": "Full-text search applied on top of the list’s rows."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "clarify.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Returns a single list by ID as a JSON:API resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Returns the lists defined on an object type as a paginated JSON:API collection. Dynamic lists are excluded unless you pass a matching `filter`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ type?: dynamic | static | default, state?: draft | published, _created_by?: string, id?: string[] }",
+            "description": "Nested filter object, e.g. `filter[type]=static&filter[state]=published`."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring match against the list title."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.listWorkspace",
+      "shortPath": "lists.listWorkspace",
+      "description": "Returns every list across all object types in the workspace as a paginated JSON:API collection. Filter by object type with `filter[entity]`. Dynamic lists are excluded unless you pass a matching `filter`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ type?: dynamic | static | default, state?: draft | published, _created_by?: string, entity?: string[] }",
+            "description": "Nested filter object, e.g. `filter[entity]=deal&filter[type]=static`."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring match against the list title."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.publish",
+      "shortPath": "lists.publish",
+      "description": "Publishes a draft list, making it visible to its audience. Returns the updated list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.unpublish",
+      "shortPath": "lists.unpublish",
+      "description": "Reverts a published list to draft state. Returns the updated list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.versions.apply",
+      "shortPath": "lists.versions.apply",
+      "description": "Copies the version’s query, layout, and options onto the list and records it as the applied version. Publishes the list too unless `publish` is `false`. Returns the updated list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list version."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "publish",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to also publish the list after applying the version. Defaults to `true`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, entity?: string | null, title?: string | null, emoji?: string | null | null, description?: string | null, type?: string | null, state?: string | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, owner_id?: string | null | null, rank?: number | null, applied_version_id?: string | null | null, filter_fields?: string[] | null | null, list_evaluation_status?: string | null, list_evaluation_started_at?: string | null | null, last_list_evaluation_at?: string | null | null, _updated_at?: string | null, _updated_by?: string | null, _created_at?: string | null, _created_by?: string | null, effective_access_level?: string | null, is_owner?: boolean | null, can_manage_access?: boolean | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.versions.create",
+      "shortPath": "lists.versions.create",
+      "description": "Creates a draft version of a list with its own query, layout, and options. The list itself does not change until the version is applied. Returns the created version.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ sql: string, nlq?: string, version?: number, slow?: boolean } | null",
+            "description": "The SQL query the list uses once this version is applied, or `null` for no query."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "table | board | grid",
+            "description": "How the list is rendered once this version is applied: `table`, `board`, or `grid`. A `grid` list shows as a table where the grid is not offered."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ segmentedByInBoard?: string, showFieldNamesInBoard?: boolean, columnWidths?: Record<string, number>, columnMetrics?: Record<string, string>, hiddenBoardColumns?: Record<string, (string | null)[]>, hiddenPrimaryCell?: boolean, lookalike?: { seeds: { value: string, label: string, domain?: string }[], strictness: number, conditionSql: string[] } }",
+            "description": "View-level display options such as column widths and layout."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, list_id?: string | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, _created_at?: string | null, _created_by?: string | null | null, _updated_at?: string | null, _updated_by?: string | null | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.versions.get",
+      "shortPath": "lists.versions.get",
+      "description": "Returns a draft version of a list by ID as a JSON:API resource. A version holds a query, layout, and options that can later be applied to the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, list_id?: string | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, _created_at?: string | null, _created_by?: string | null | null, _updated_at?: string | null, _updated_by?: string | null | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.lists.versions.update",
+      "shortPath": "lists.versions.update",
+      "description": "Applies a partial update to a list version: only the fields present in the body are changed. The list itself does not change until the version is applied. Returns the updated version.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list version."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ sql: string, nlq?: string, version?: number, slow?: boolean } | null",
+            "description": "The SQL query the list uses once this version is applied, or `null` for no query."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "table | board | grid",
+            "description": "How the list is rendered once this version is applied: `table`, `board`, or `grid`. A `grid` list shows as a table where the grid is not offered."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ segmentedByInBoard?: string, showFieldNamesInBoard?: boolean, columnWidths?: Record<string, number>, columnMetrics?: Record<string, string>, hiddenBoardColumns?: Record<string, (string | null)[]>, hiddenPrimaryCell?: boolean, lookalike?: { seeds: { value: string, label: string, domain?: string }[], strictness: number, conditionSql: string[] } }",
+            "description": "View-level display options such as column widths and layout."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, list_id?: string | null, query?: { sql?: string | null, nlq?: string | null, version?: number | null, slow?: boolean | null } | null | null, layout?: string | null, options?: { segmentedByInBoard?: string | null, showFieldNamesInBoard?: boolean | null, columnWidths?: Record<string, number> | null, columnMetrics?: Record<string, string> | null, hiddenBoardColumns?: Record<string, (string | null)[]> | null, hiddenPrimaryCell?: boolean | null, lookalike?: { seeds?: { value?: string | null, label?: string | null, domain?: string | null }[] | null, strictness?: number | null, conditionSql?: string[] | null } | null } | null, _created_at?: string | null, _created_by?: string | null | null, _updated_at?: string | null, _updated_by?: string | null | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.query.run",
+      "shortPath": "query.run",
+      "description": "Runs a read-only SQL query over the workspace’s records with the caller’s record access applied, and returns the rows as JSON with offset pagination in `links` and `meta`. A `LIMIT` or `OFFSET` in the SQL bounds the whole result, and `page[offset]` and `page[limit]` (up to 500) page within it. Each page reruns the query, so add an `ORDER BY` for stable pages. 64-bit integers, such as `COUNT(*)`, come back as strings to keep their precision.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "sql",
+            "optional": false,
+            "type": "string",
+            "description": "A read-only PostgreSQL `SELECT` over the workspace’s objects. Each object is a table (`person`, `company`, `deal`, `c_*`) and its fields are columns; the query runs with the caller’s record access applied."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null, offset?: number | null, limit?: number | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.autofill",
+      "shortPath": "records.autofill",
+      "description": "Fills fields on records by running each field's autofill: enrichment, AI or a formula. Pick records by `record_ids` and fields by `fields` (all autofill fields when left out). Fills run in the background and write to the records. Set `max_credits` to cap what AI fields may spend. Provide a budget cap for the operation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: autofill, attributes: { record_ids: string[], fields?: string[], only_empty?: boolean, max_credits: number } }",
+            "description": "The resource to create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { credits?: number | null, enrichment_records?: number | null, fields?: { field?: string | null, type?: string | null, record_count?: number | null, credits?: number | null }[] | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.create",
+      "shortPath": "records.create",
+      "description": "Creates a record of the given object type. Pass `match_on` with the name of a unique field to upsert: when an incoming value matches exactly one existing record, that record is updated instead of a new one being created. Autofill is disabled by default. Set `meta.autofill` to `[\"computation\"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `\"domains\": { \"collection\": \"append\" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes: {} }",
+            "description": "The resource to create."
+          },
+          {
+            "key": "match_on",
+            "optional": true,
+            "type": "string",
+            "description": "Enables upsert mode: the name of a unique field (marked unique in the schema, e.g. \"domains\" for companies, \"email_addresses\" for people) to match incoming records against existing ones. When a value matches exactly one existing record, the attributes are merged into it and its ID is returned instead of inserting a new row. A list field sent, including the match field, replaces the stored list unless `meta` sets a rule for it, such as `{ \"domains\": { \"collection\": \"append\" } }`; a value that matches multiple existing records errors. Scalar unique fields match exactly; collection fields match case-insensitively. Non-unique fields are rejected."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ autofill?: false | computation[] }",
+            "description": "Options for this write. Autofill defaults to false. Use [\"computation\"] to run formulas only, or use the explicit records.autofill operation with max_credits for paid fills. Set triggers to false to suppress workflows and agents. Other keys name fields and their merge strategies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.createMany",
+      "shortPath": "records.createMany",
+      "description": "Creates multiple records of the given object type in one request. The request is validated as a whole: if any record fails validation, none are created. Pass `match_on` with the name of a unique field to upsert matching records instead of creating duplicates. The response lists one record per input, in input order. Autofill is disabled by default. Set `meta.autofill` to `[\"computation\"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `\"domains\": { \"collection\": \"append\" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes: {} }[]",
+            "description": "The resources to create."
+          },
+          {
+            "key": "match_on",
+            "optional": true,
+            "type": "string",
+            "description": "Enables upsert mode: the name of a unique field (marked unique in the schema, e.g. \"domains\" for companies, \"email_addresses\" for people) to match incoming records against existing ones. When a value matches exactly one existing record, the attributes are merged into it and its ID is returned instead of inserting a new row. A list field sent, including the match field, replaces the stored list unless `meta` sets a rule for it, such as `{ \"domains\": { \"collection\": \"append\" } }`; a value that matches multiple existing records errors. Scalar unique fields match exactly; collection fields match case-insensitively. Non-unique fields are rejected."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ autofill?: false | computation[] }",
+            "description": "Options for this write. Autofill defaults to false. Use [\"computation\"] to run formulas only, or use the explicit records.autofill operation with max_credits for paid fills. Set triggers to false to suppress workflows and agents. Other keys name fields and their merge strategies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: {} | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Permanently deletes a record. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.deleteMany",
+      "shortPath": "records.deleteMany",
+      "description": "Permanently deletes the records listed in `items`. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "string[]",
+            "description": "The IDs of the records to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.get",
+      "shortPath": "records.get",
+      "description": "Returns a single record as a JSON:API resource. Use `include` to embed related records under `relationships`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of relationship names to resolve and embed under `relationships`, e.g. `include=companies,deals`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null, meta?: { effective_access_level?: string | null } | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.merge",
+      "shortPath": "records.merge",
+      "description": "Merges the source records listed in `sources` into the target record. Field values and relationships are combined onto the target, and the source records are deleted. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "record",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes: { sources: string[] } }",
+            "description": "The resource to create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Clarify accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "clarify.api.records.relationships.delete",
+      "shortPath": "records.relationships.delete",
+      "description": "Removes the links to the records in `data` from the given relationship. The records themselves are not deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "relationship",
+            "optional": false,
+            "type": "string",
+            "description": "The relationship field name as defined in the object’s schema, e.g. `people` or `companies`."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string | null }[]",
+            "description": "The related records to link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.relationships.get",
+      "shortPath": "records.relationships.get",
+      "description": "Returns one page of the records linked to a record through the given relationship, e.g. the deals related to a person. Page with `page[offset]` and `page[limit]`; the response carries `links` and `meta.total_records`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "relationship",
+            "optional": false,
+            "type": "string",
+            "description": "The relationship field name as defined in the object’s schema, e.g. `people` or `companies`."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of nested relationship paths to resolve, relative to the parent record, e.g. `include=companies.deals`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: {} | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.relationships.update",
+      "shortPath": "records.relationships.update",
+      "description": "Replaces the linked records for to-one and many-to-many relationships with the records in `data`: links not listed are removed. For one-to-many relationships the listed records are linked additively; pass `id: null` to unlink every related record first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "relationship",
+            "optional": false,
+            "type": "string",
+            "description": "The relationship field name as defined in the object’s schema, e.g. `people` or `companies`."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string | null }[]",
+            "description": "The related records to link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.update",
+      "shortPath": "records.update",
+      "description": "Applies a partial update to a record: only the fields present in `attributes` are changed, all other fields keep their current values. Autofill is disabled by default. Set `meta.autofill` to `[\"computation\"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes: {} }",
+            "description": "The changes to apply."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ autofill?: false | computation[] }",
+            "description": "Options for this write. Autofill defaults to false. Use [\"computation\"] to run formulas only, or use the explicit records.autofill operation with max_credits for paid fills. Set triggers to false to suppress workflows and agents. Other keys name fields and their merge strategies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null, meta?: { effective_access_level?: string | null } | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.records.updateMany",
+      "shortPath": "records.updateMany",
+      "description": "Applies partial updates to multiple records in one request. Each entry names the record by `id` and lists only the fields to change. Autofill is disabled by default. Set `meta.autofill` to `[\"computation\"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes: {} }[]",
+            "description": "The per-resource changes to apply."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ autofill?: false | computation[] }",
+            "description": "Options for this write. Autofill defaults to false. Use [\"computation\"] to run formulas only, or use the explicit records.autofill operation with max_credits for paid fills. Set triggers to false to suppress workflows and agents. Other keys name fields and their merge strategies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: {} | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.resources.create",
+      "shortPath": "resources.create",
+      "description": "Creates a resource of the given object type. The `type` in the body must match the `object` path parameter. Returns the created resource as a JSON:API document.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes: {}, relationships?: Record<string, { data: { type: string, id: string } | { type: string, id: string }[] }> }",
+            "description": "The resource to create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null, meta?: { effective_access_level?: string | null } | null } | null, included?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, meta?: {} | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.resources.get",
+      "shortPath": "resources.get",
+      "description": "Returns a single resource as a JSON:API document. Use `include` to embed related resources under `relationships` and return them in `included`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relationship names to embed under `relationships` and return in `included`, e.g. `include=company,deals`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null, meta?: { effective_access_level?: string | null } | null } | null, included?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, meta?: {} | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.resources.list",
+      "shortPath": "resources.list",
+      "description": "Returns a paginated JSON:API collection of an object’s resources. Use `include` to embed related resources and `filter` to narrow results by field: a bare value is an exact match, including on collection fields (`filter[email_addresses]=jane@acme.com`); shorthand operators are parsed from the value (`filter[status]=active,pending`, `filter[amount]=>100`, `filter[name]=*Smith*`, `filter[assigned]=null`), or name them explicitly (`filter[start][Is on or after]=2025-01-01`, `filter[domains][Contains]=acme`). To filter on a relationship field, include that relationship: `filter[author.name]=John&include=author`. After the first page, `meta.total_records` and `meta.total_pages` can be up to a minute old, so follow `links.next` to page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relationship names to embed under `relationships` and return in `included`, e.g. `include=company,deals`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, string | Record<string, string>>",
+            "description": "Nested filter object keyed by field name, e.g. `filter[status]=active` or `filter[amount][Greater than]=100`. See the endpoint description for the full operator syntax."
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string",
+            "description": "Meetings only. The grant id of one of your connected accounts: returns only meetings your calendar sync brought in from that account, matched by its address too so a reconnected account keeps its older meetings. Combines with `filter`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, included?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, meta?: { total_records?: number | null } | null, links?: { next?: string | null | null, prev?: string | null | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.resources.listDeleted",
+      "shortPath": "resources.listDeleted",
+      "description": "Returns a paginated JSON:API collection of the object’s recently deleted records, newest deletion first. Each resource’s `attributes` are the record’s field values as they stood at the moment of deletion, plus `_deleted_at`. Deletions older than 30 days are not returned. A record the caller could not read while it existed is not returned either. Poll incrementally with `filter[_deleted_at][Greater than]=1787273241` (epoch seconds) to read only what was deleted since your last call; `Less than` walks backwards into older deletions instead. Unlike `/resources`, this endpoint accepts neither `include` — `included` is always empty — nor `sortOrder`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, string | Record<string, string>>",
+            "description": "Deletion-time filter, e.g. `filter[_deleted_at][Greater than]=1787273241` for everything deleted since that moment — the incremental read a polling client wants. The value is epoch seconds. Accepts `Less than`, `Less than or equal`, `Greater than`, `Greater than or equal`. `_deleted_at` is the only field that can be filtered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, included?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, meta?: { total_records?: number | null } | null, links?: { next?: string | null | null, prev?: string | null | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.resources.listFromList",
+      "shortPath": "resources.listFromList",
+      "description": "Returns a paginated JSON:API collection of the resources that belong to a specific list, applying the list’s membership on top of any `filter` you pass. Use `include` to embed related resources. After the first page, `meta.total_records` and `meta.total_pages` can be up to a minute old, so follow `links.next` to page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the list."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relationship names to embed under `relationships` and return in `included`, e.g. `include=company,deals`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, string | Record<string, string>>",
+            "description": "Nested filter object keyed by field name, e.g. `filter[status]=active` or `filter[amount][Greater than]=100`. See the endpoint description for the full operator syntax."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, included?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: Record<string, { data?: { type?: string | null, id?: string | null } | { type?: string | null, id?: string | null }[] | null | null, meta?: { count?: number | null } | null }> | null }[] | null, meta?: { total_records?: number | null } | null, links?: { next?: string | null | null, prev?: string | null | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.createFields",
+      "shortPath": "schemas.createFields",
+      "description": "Adds one or more fields to an object type in one change. The body maps each new field slug to its JSON Schema property document. A select option without an `id` gets one, and a field with `xClarifyEnumMetadata` and no `enum` gets `enum` derived from the option keys. A multi-select is always stored with `items` in `required` and with `additionalProperties: false`. A relationship field declares `xClarifyRelationship` with `kind`, `entity`, and `field`, and names its counterpart with `counterpart.title`: the counterpart is created on the related object at the slug `field` names. A slug that already exists, archived or not, on this object or as a counterpart, returns 409, and this endpoint never overwrites. The response holds the created fields of this object as `GET /workspaces/{workspace}/schemas/objects/{object}` returns them, keyed by slug.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, { type?: string | number | integer | boolean | object | array | null | (string | number | integer | boolean | object | array | null)[], title?: string, description?: string, format?: string, enum?: (string | number | boolean | null)[], oneOf?: Record<string, any>[], not?: Record<string, any>, required?: string[], additionalProperties?: boolean, properties?: Record<string, Record<string, any>>, default?: string | number | boolean | null, minimum?: number, maximum?: number, minLength?: number, maxLength?: number, pattern?: string, readOnly?: boolean, xClarifyPresentation?: Record<string, any>, xClarifyFormatting?: Record<string, any>, xClarifyEnumMetadata?: Record<string, { id?: string, rank?: number, color?: red | orange | amber | yellow | lime | green | emerald | teal | cyan | sky | blue | indigo | violet | purple | fuchsia | pink | rose | neutral }>, xClarifyAIField?: any, xClarifyAutofill?: any, xClarifyUnique?: boolean, xClarifyAIDescription?: string, xClarifyDocs?: string, xClarifyRelationship?: any, xClarifyProtected?: boolean, counterpart?: { title: string } }>",
+            "description": "The new fields, keyed by field slug. Each value is a JSON Schema property document. Fails if the slug already exists."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.createObject",
+      "shortPath": "schemas.createObject",
+      "description": "Creates a new custom object type in the workspace and returns its generated JSON Schema. The name is normalized to a `c_`-prefixed identifier (for example \"Sales Order\" becomes `c_sales_order`). The new object is also added to the end of the workspace sidebar navigation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name will be normalized to a c_ prefixed identifier (e.g., \"Sales Order\" becomes \"c_sales_order\")"
+          },
+          {
+            "key": "plural",
+            "optional": false,
+            "type": "string",
+            "description": "The plural name will be used to display the object type in the UI"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description is stored as AI context for this object type"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "Box | Package | FileText | Folder | Ticket | Briefcase | Store | Component | Layers | MapPin | Globe | BankNote | CreditCard | Receipt | ShoppingCart | Car | Truck | Book | GraduationCap | Shield | Key | Megaphone | Flag | Target | Trophy | Rocket | Zap | Phone | Image | Tag | Wrench | Heart | Users | Handshake | Database | FlaskConical",
+            "description": "Icon name for the object avatar. Must be one of the curated avatar icon names (xClarifyPresentation.icon)."
+          },
+          {
+            "key": "backgroundColor",
+            "optional": true,
+            "type": "red | orange | amber | yellow | lime | green | emerald | teal | cyan | sky | blue | indigo | violet | purple | fuchsia | pink | rose | neutral",
+            "description": "Background color for the object avatar. A Tailwind color name rendered at the 500 shade (xClarifyPresentation.backgroundColor)."
+          },
+          {
+            "key": "hiddenInNavigation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Hides the object from the Clarify web app's sidebar, search box, and create menu, for example a junction object; the mobile app does not read it yet. Records stay reachable from the records API, relationships, filters, and URLs. The Layouts API drops a hidden object from `GET /layouts/app-navigation?scope=user` and rejects adding one with 400 `object_hidden_in_navigation` (xClarifyPresentation.hiddenInNavigation)."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, {}>",
+            "description": "Initial fields for the object, keyed by field name and valued by JSON Schema. Built-in system fields are always added and cannot be overridden."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.deleteObject",
+      "shortPath": "schemas.deleteObject",
+      "description": "Deletes a custom object type and all of its records. The deletion runs asynchronously: the response returns a task you can poll to track progress. A workspace's schema changes run one at a time, so a schema change task may wait for an earlier one. Wait for it to finish before sending a change that depends on it. Only custom (`c_*`) objects can be deleted. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The custom object type to delete (a `c_*` identifier)."
+          },
+          {
+            "key": "silent",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, type?: string | null, progress?: number | null | null, total?: number | null | null, metadata?: any | null | null, queued_at?: string | null | null, started_at?: string | null | null, completed_at?: string | null | null, failed_at?: string | null | null, error_code?: string | null | null, _updated_at?: string | null, _created_at?: string | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.getObject",
+      "shortPath": "schemas.getObject",
+      "description": "Returns one object type as a JSON:API resource, the same item `GET /workspaces/{workspace}/schemas` lists for it. It is the document `PATCH /workspaces/{workspace}/schemas/objects/{object}` accepts: send back the parts you change.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, any> | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.getObjectRules",
+      "shortPath": "schemas.getObjectRules",
+      "description": "Returns the conditional-required rules of an object type as a JSON:API resource. Each key of `attributes` is a rule id and each value is the rule without its id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: Record<string, { if?: { required?: string[] | null, properties?: Record<string, { const?: string | number | boolean | null } | { enum?: (string | number | boolean)[] | null } | { minimum?: number | null } | { maximum?: number | null }> | null } | null, then?: { required?: string[] | null } | null, $comment?: string | null }> | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.list",
+      "shortPath": "schemas.list",
+      "description": "Returns every object schema in the workspace as a cursor-paginated list of JSON:API resources. Each resource holds the full JSON Schema for one object type, including its fields, relationships, and presentation metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null } | null, data?: { type?: string | null, id?: string | null, attributes?: {} | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.listActivities",
+      "shortPath": "schemas.listActivities",
+      "description": "Returns the history of schema changes for an object type as a paginated list of activities. Each activity groups the change events for one modification, such as adding or editing a field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string",
+            "description": "The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, _created_at?: string | null, aggKey?: string | null, data?: { _id?: string | null, _created_at?: string | null, type?: string | null, actor?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null, source_id?: string | null | null, channel?: string | null } | null, object?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null, relationship?: string | null, ref?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null, refs?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null }[] | null, origin?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null, target?: { _id?: string | null | null, anonymous_id?: string | null | null, entity?: string | null, data?: Record<string, any> | null, diff?: { op?: string | null, path?: (string | number)[] | null, val?: any | null, oldVal?: any | null }[] | null } | null }[] | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.schemas.listObjects",
+      "shortPath": "schemas.listObjects",
+      "description": "Returns every object type in the workspace as a JSON:API list, in one page. Each item is the object exactly as `GET /workspaces/{workspace}/schemas/objects/{object}` returns it: the document `PATCH /workspaces/{workspace}/schemas/objects/{object}` patches over. Unlike `GET /workspaces/{workspace}/schemas`, it leaves out the shared `core` base definitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null } | null, data?: { type?: string | null, id?: string | null, attributes?: {} | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.tasks.getStatus",
+      "shortPath": "tasks.getStatus",
+      "description": "Returns one background task as a JSON:API resource, such as the schema change a `202 Accepted` response started. Poll it until `completed_at` or `failed_at` is set; a failed task carries an `error_code`. Only the user or API key a task belongs to can read it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the async task, from the 202 response of the request that started it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, user_id?: string | null, type?: string | null, progress?: number | null | null, total?: number | null | null, metadata?: any | null | null, queued_at?: string | null | null, started_at?: string | null | null, completed_at?: string | null | null, failed_at?: string | null | null, error_code?: string | null | null, _updated_at?: string | null, _created_at?: string | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.users.get",
+      "shortPath": "users.get",
+      "description": "Returns a single workspace user as a JSON:API resource, including their roles and the time they were last active.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, name?: { first_name?: string | null, last_name?: string | null, full_name?: string | null } | null, roles?: { items?: string[] | null } | null, email?: string | null | null, profile_picture?: string | null, is_service_account?: boolean | null, _created_at?: string | string | {} | null, _updated_at?: string | string | {} | null, last_active_at?: string | string | {} | null | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Returns the user the request authenticates as, in the same JSON:API shape as getting a user by ID. A workspace API key that is not bound to a person has no current user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, name?: { first_name?: string | null, last_name?: string | null, full_name?: string | null } | null, roles?: { items?: string[] | null } | null, email?: string | null | null, profile_picture?: string | null, is_service_account?: boolean | null, _created_at?: string | string | {} | null, _updated_at?: string | string | {} | null, last_active_at?: string | string | {} | null | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.users.list",
+      "shortPath": "users.list",
+      "description": "Returns the workspace’s users as a paginated JSON:API list. Each user includes their roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ offset?: number, limit?: number }",
+            "description": "Offset pagination, e.g. `page[offset]=0&page[limit]=100`."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "{ column: string, dir: ASC | DESC }",
+            "description": "Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { _id?: string | null, name?: { first_name?: string | null, last_name?: string | null, full_name?: string | null } | null, roles?: { items?: string[] | null } | null, email?: string | null | null, profile_picture?: string | null, is_service_account?: boolean | null, _created_at?: string | string | {} | null, _updated_at?: string | string | {} | null, last_active_at?: string | string | {} | null | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Returns a single workspace as a JSON:API resource, including the WorkOS organization ID used to mint an access token for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { type?: string | null, id?: string | null, attributes?: { slug?: string | null, name?: string | null, organization_id?: string | null | null, created_at?: string | null } | null, relationships?: {} | null } | null } | { success: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "clarify.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "Returns every workspace the signed-in user belongs to as a JSON:API list with `links` and `meta`, in one page. Requires a user access token sent as `Authorization: Bearer <token>`; an API key gets 401 because it belongs to one workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { next?: string | null | null, prev?: string | null | null } | null, meta?: { total_records?: number | null, total_pages?: number | null } | null, data?: { type?: string | null, id?: string | null, attributes?: { slug?: string | null, name?: string | null, organization_id?: string | null | null, created_at?: string | null } | null, relationships?: {} | null }[] | null } | { success: true, rawResponse?: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "clarify.webhooks.workflows.received",
+      "shortPath": "workflows.received",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ provider: clarify, workspace: string, event: string, resourceId?: string, resourceType?: string }",
+      "usageExample": "clarify({\n    webhookHooks: {\n        workflows: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,2164 @@
+---
+title: "Ironclad webhooks"
+sidebarTitle: "Webhooks"
+description: "Ironclad incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Ironclad plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/ironclad/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `deliveries`
+  - `batch` (`deliveries.batch`)
+- `obligations`
+  - `assigneeChanged` (`obligations.assigneeChanged`)
+  - `created` (`obligations.created`)
+  - `dueDateChanged` (`obligations.dueDateChanged`)
+  - `extractionCompleted` (`obligations.extractionCompleted`)
+  - `statusChanged` (`obligations.statusChanged`)
+  - `updated` (`obligations.updated`)
+- `records`
+  - `contractStatusChanged` (`records.contractStatusChanged`)
+- `workflows`
+  - `approvalStatusChanged` (`workflows.approvalStatusChanged`)
+  - `attributeUpdated` (`workflows.attributeUpdated`)
+  - `cancelled` (`workflows.cancelled`)
+  - `changedTurn` (`workflows.changedTurn`)
+  - `commentAdded` (`workflows.commentAdded`)
+  - `commentReactionAdded` (`workflows.commentReactionAdded`)
+  - `commentReactionRemoved` (`workflows.commentReactionRemoved`)
+  - `commentRemoved` (`workflows.commentRemoved`)
+  - `commentUpdated` (`workflows.commentUpdated`)
+  - `completed` (`workflows.completed`)
+  - `counterpartyInviteRevoked` (`workflows.counterpartyInviteRevoked`)
+  - `counterpartyInviteSent` (`workflows.counterpartyInviteSent`)
+  - `deleted` (`workflows.deleted`)
+  - `documentEdited` (`workflows.documentEdited`)
+  - `documentsAdded` (`workflows.documentsAdded`)
+  - `documentsRemoved` (`workflows.documentsRemoved`)
+  - `documentsRenamed` (`workflows.documentsRenamed`)
+  - `documentsUpdated` (`workflows.documentsUpdated`)
+  - `launched` (`workflows.launched`)
+  - `paused` (`workflows.paused`)
+  - `resumed` (`workflows.resumed`)
+  - `rolesAssigned` (`workflows.rolesAssigned`)
+  - `signaturePacketCancelled` (`workflows.signaturePacketCancelled`)
+  - `signaturePacketDocumentMoved` (`workflows.signaturePacketDocumentMoved`)
+  - `signaturePacketFullySigned` (`workflows.signaturePacketFullySigned`)
+  - `signaturePacketSent` (`workflows.signaturePacketSent`)
+  - `signaturePacketSignaturesCollected` (`workflows.signaturePacketSignaturesCollected`)
+  - `signaturePacketSignerFirstViewed` (`workflows.signaturePacketSignerFirstViewed`)
+  - `signaturePacketSignerViewed` (`workflows.signaturePacketSignerViewed`)
+  - `signaturePacketUploaded` (`workflows.signaturePacketUploaded`)
+  - `signerAdded` (`workflows.signerAdded`)
+  - `signerReassigned` (`workflows.signerReassigned`)
+  - `signerRemoved` (`workflows.signerRemoved`)
+  - `stepUpdated` (`workflows.stepUpdated`)
+  - `updated` (`workflows.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Deliveries
+
+### Batch
+
+`deliveries.batch`
+
+A batched delivery of Ironclad events with individual event IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: string,
+  eventId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        deliveries: {
+            batch: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Obligations
+
+### Assignee Changed
+
+`obligations.assigneeChanged`
+
+The obligation_assignee_changed event is triggered when an obligation is assigned to a different user.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: obligation_assignee_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        obligations: {
+            assigneeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`obligations.created`
+
+The obligation_created event is triggered when an obligation is added to a contract directly, for example through the Ironclad app or the [Create an Obligation](create-an-obligation) endpoint.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: obligation_created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        obligations: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Due Date Changed
+
+`obligations.dueDateChanged`
+
+The obligation_due_date_changed event is triggered when an obligation's due date is set or changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: obligation_due_date_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        obligations: {
+            dueDateChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Extraction Completed
+
+`obligations.extractionCompleted`
+
+The obligations_extraction_completed event is triggered once when Ironclad's AI finishes extracting obligations from a contract, and lists every obligation created in that run.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: obligations_extraction_completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        obligations: {
+            extractionCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`obligations.statusChanged`
+
+The obligation_status_changed event is triggered when an obligation's status changes.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: obligation_status_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        obligations: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`obligations.updated`
+
+The obligation_updated event is triggered when an obligation changes in any way other than its status, due date, or assignee — those three have their own events above and are never reported here.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: obligation_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        obligations: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Records
+
+### Contract Status Changed
+
+`records.contractStatusChanged`
+
+The record_contract_status_changed event is triggered when a contract's status changes.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: record_contract_status_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        records: {
+            contractStatusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Workflows
+
+### Approval Status Changed
+
+`workflows.approvalStatusChanged`
+
+The workflow_approval_status_changed event is triggered when an approver approves a workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_approval_status_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            approvalStatusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attribute Updated
+
+`workflows.attributeUpdated`
+
+The workflow_attribute_updated event is triggered when workflow attributes, such as counterparty signer names, are modified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_attribute_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            attributeUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cancelled
+
+`workflows.cancelled`
+
+The workflow_cancelled event is triggered any time the workflow is canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_cancelled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Changed Turn
+
+`workflows.changedTurn`
+
+The workflow_changed_turn event is triggered at the start of any turn on a workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_changed_turn
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            changedTurn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Added
+
+`workflows.commentAdded`
+
+The workflow_comment_added event is triggered when a new comment is added to the workflow by a user.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_comment_added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            commentAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Reaction Added
+
+`workflows.commentReactionAdded`
+
+The workflow_comment_reaction_added event is triggered when an emoji reaction is added to a comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_comment_reaction_added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            commentReactionAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Reaction Removed
+
+`workflows.commentReactionRemoved`
+
+The workflow_comment_reaction_removed event is triggered when an emoji reaction is removed from a comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_comment_reaction_removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            commentReactionRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Removed
+
+`workflows.commentRemoved`
+
+The workflow_comment_removed event is triggered when a comment is deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_comment_removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            commentRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Updated
+
+`workflows.commentUpdated`
+
+The workflow_comment_updated event is triggered when a comment is edited.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_comment_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            commentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`workflows.completed`
+
+The workflow_completed event is triggered once the workflow has been completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Counterparty Invite Revoked
+
+`workflows.counterpartyInviteRevoked`
+
+The workflow_counterparty_invite_revoked event is triggered when a collaboration invite to the counterparty is revoked.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_counterparty_invite_revoked
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            counterpartyInviteRevoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Counterparty Invite Sent
+
+`workflows.counterpartyInviteSent`
+
+The workflow_counterparty_invite_sent event is triggered when a user sends an invite to collaborate to a counterparty.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_counterparty_invite_sent
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            counterpartyInviteSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`workflows.deleted`
+
+The workflow_deleted event is triggered when a cancelled workflow is deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Edited
+
+`workflows.documentEdited`
+
+The workflow_document_edited event is triggered when a document is edited within the Ironclad editor.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_document_edited
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            documentEdited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Added
+
+`workflows.documentsAdded`
+
+The workflow_documents_added event is triggered when documents are added to the workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_documents_added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            documentsAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Removed
+
+`workflows.documentsRemoved`
+
+The workflow_documents_removed event is triggered when documents are removed from the workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_documents_removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            documentsRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Renamed
+
+`workflows.documentsRenamed`
+
+The workflow_documents_renamed event is triggered when documents are renamed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_documents_renamed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            documentsRenamed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Updated
+
+`workflows.documentsUpdated`
+
+The workflow_documents_updated event is triggered when documents are updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_documents_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            documentsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Launched
+
+`workflows.launched`
+
+The workflow_launched webhook event type is triggered each time a workflow is launched.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_launched
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            launched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`workflows.paused`
+
+The workflow_paused event is triggered when a workflow is paused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_paused
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`workflows.resumed`
+
+The workflow_resumed event is triggered when a workflow is resumed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_resumed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Roles Assigned
+
+`workflows.rolesAssigned`
+
+The workflow_roles_assigned event is triggered when a role is assigned in a workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_roles_assigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            rolesAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Cancelled
+
+`workflows.signaturePacketCancelled`
+
+The workflow_signature_packet_cancelled event is triggered when the request for a signature is cancelled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_cancelled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketCancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Document Moved
+
+`workflows.signaturePacketDocumentMoved`
+
+The workflow_signature_packet_document_moved event is triggered when a workflow document is **moved into** the signature packet, **moved out of** the signature packet or **reordered** within the signature packet .
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_document_moved
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketDocumentMoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Fully Signed
+
+`workflows.signaturePacketFullySigned`
+
+The workflow_signature_packet_fully_signed event is triggered when (1) an eSignature request has been fully signed or (2) an Ironclad user manually uploads a signature packet and indicates it is fully signed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_fully_signed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketFullySigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Sent
+
+`workflows.signaturePacketSent`
+
+The workflow_signature_packet_sent event is triggered when a signature packet is sent out for review.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_sent
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Signatures Collected
+
+`workflows.signaturePacketSignaturesCollected`
+
+The workflow_signature_packet_signatures_collected event is triggered when (1) each signer signs an eSignature request from Ironclad or (2) an Ironclad user manually uploads a signature packet during the sign step and indicates it is (a) partially-signed or (b) fully-signed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_signatures_collected
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketSignaturesCollected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Signer First Viewed
+
+`workflows.signaturePacketSignerFirstViewed`
+
+The workflow_signature_packet_signer_first_viewed event is triggered the first time a signer views a signature packet.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_signer_first_viewed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketSignerFirstViewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Signer Viewed
+
+`workflows.signaturePacketSignerViewed`
+
+The workflow_signature_packet_signer_viewed event is triggered subsequent times a signer views a signature packet.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_signer_viewed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketSignerViewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signature Packet Uploaded
+
+`workflows.signaturePacketUploaded`
+
+The workflow_signature_packet_uploaded event is triggered when a signature packet is uploaded to the workflow from the signature collection modal or from an attachment sent to the activity feed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signature_packet_uploaded
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signaturePacketUploaded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Added
+
+`workflows.signerAdded`
+
+The workflow_signer_added event is triggered when a signer is added to a workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signer_added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signerAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Reassigned
+
+`workflows.signerReassigned`
+
+The workflow_signer_reassigned event is triggered when a signer is reassigned on a workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signer_reassigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signerReassigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Removed
+
+`workflows.signerRemoved`
+
+The workflow_signer_removed event is triggered when a signer is removed from a workflow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_signer_removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            signerRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Step Updated
+
+`workflows.stepUpdated`
+
+The workflow_step_updated event is triggered when a workflow transitions between the four steps of a workflow (Create, Review, Sign, and Archive).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_step_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            stepUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`workflows.updated`
+
+The workflow_updated event is triggered each time a workflow has been updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyID` | `string` | Yes | — |
+| `webhookID` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  event: workflow_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ironclad({
+    webhookHooks: {
+        workflows: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

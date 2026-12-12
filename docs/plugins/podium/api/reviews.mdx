@@ -1,0 +1,201 @@
+---
+title: "Podium API: Reviews"
+sidebarTitle: "Reviews"
+description: "Podium API reference for Reviews: 2 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reviews.get`
+
+Gets a single review by its uid. Required scope: `read_reviews`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.reviews.get({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributions?: {
+    apiClientUid?: string | null | null,
+    reviewInvitationUid?: string | null | null,
+    userUid?: string | null | null
+  }[] | null,
+  author?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  isRecommendation?: boolean | null | null,
+  locations?: {
+    uid?: string | null | null
+  }[] | null,
+  needsResponse?: boolean | null | null,
+  responses?: {
+    body?: string | null | null,
+    createdAt?: string | null | null,
+    siteAuthorName?: string | null | null
+  }[] | null,
+  review?: {
+    body?: string | null | null,
+    rating?: number | null | null,
+    siteName?: string | null | null,
+    siteReviewId?: string | null | null,
+    url?: string | null | null
+  } | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+List of all the reviews that you have access to. The reviews are sorted by `createdAt` date, with the most recent appearing first. If the `cursor` parameter is used then all other parameters will be ignored. This is to avoid confusion if passing both a `cursor` and other parameters which would change what data is being returned. Required scope: `read_reviews`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.reviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `object` | No | Filter on the `createdAt` date. |
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `updatedAt` | `object` | No | Filter on the `updatedAt` date. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributions?: {
+    apiClientUid?: string | null | null,
+    reviewInvitationUid?: string | null | null,
+    userUid?: string | null | null
+  }[] | null,
+  author?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  isRecommendation?: boolean | null | null,
+  locations?: {
+    uid?: string | null | null
+  }[] | null,
+  needsResponse?: boolean | null | null,
+  responses?: {
+    body?: string | null | null,
+    createdAt?: string | null | null,
+    siteAuthorName?: string | null | null
+  }[] | null,
+  review?: {
+    body?: string | null | null,
+    rating?: number | null | null,
+    siteName?: string | null | null,
+    siteReviewId?: string | null | null,
+    url?: string | null | null
+  } | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

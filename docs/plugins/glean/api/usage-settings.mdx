@@ -1,0 +1,140 @@
+---
+title: "Glean API: Usage Settings"
+sidebarTitle: "Usage Settings"
+description: "Glean API reference for Usage Settings: 2 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`usageSettings.get`
+
+Retrieve workspace-wide policy from the same configuration used by Billing. Group resolution uses the configured policy and its backend defaults. Business justification is REQUIRED when request-more configuration requires it for user or agent requests, and OPTIONAL otherwise. No per-user settings are read, and updated_at is omitted because no policy-update timestamp is available. Requires admin.usage.settings:read and permission to read workspace billing; a global administrator role is not required. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.usageSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_settings` | `object \| null` | No | Workspace-wide usage settings. |
+| `request_id` | `string \| null` | No | Opaque request identifier. |
+
+<AccordionGroup>
+<Accordion title="usage_settings full type">
+
+```text
+{
+  multiple_membership_resolution?: {
+    per_member?: {
+      idp_groups?: string | null
+    } | null
+  } | null,
+  limit_increase_requests?: {
+    business_justification?: string | null
+  } | null,
+  user_grouping?: {
+    mode?: string | null
+  } | {
+    mode?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`usageSettings.update`
+
+Assign workspace-wide usage policy. Assignment is currently unavailable until a writer to authoritative Billing configuration is integrated. The backend config platform.usageSettingsWritesEnabled is disabled by default; enabling it alone does not implement assignment, and an authorized request still returns 503 without changing configuration or persisting a second copy of policy. Requires admin.usage.settings:write and permission to edit workspace billing; a global administrator role is not required. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.usageSettings.update({
+	limit_increase_requests: { business_justification: 'REQUIRED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `multiple_membership_resolution` | `object` | No | Settings for resolving limits across multiple memberships. |
+| `limit_increase_requests` | `object` | No | Settings that govern usage limit increase requests. |
+
+<AccordionGroup>
+<Accordion title="multiple_membership_resolution full type">
+
+```text
+{
+  per_member: {
+    idp_groups: HIGHEST | LOWEST
+  }
+}
+```
+</Accordion>
+
+<Accordion title="limit_increase_requests full type">
+
+```text
+{
+  business_justification: OPTIONAL | REQUIRED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_settings` | `object \| null` | No | Workspace-wide usage settings. |
+| `request_id` | `string \| null` | No | Opaque request identifier. |
+
+<AccordionGroup>
+<Accordion title="usage_settings full type">
+
+```text
+{
+  multiple_membership_resolution?: {
+    per_member?: {
+      idp_groups?: string | null
+    } | null
+  } | null,
+  limit_increase_requests?: {
+    business_justification?: string | null
+  } | null,
+  user_grouping?: {
+    mode?: string | null
+  } | {
+    mode?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

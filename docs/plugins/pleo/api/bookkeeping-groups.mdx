@@ -1,0 +1,297 @@
+---
+title: "Pleo API: Bookkeeping Groups"
+sidebarTitle: "Bookkeeping Groups"
+description: "Pleo API reference for Bookkeeping Groups: 5 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bookkeepingGroups.create`
+
+Creates a new bookkeeping category group in Pleo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.bookkeepingGroups.create({
+	archived: true,
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	name: 'Entertainment',
+	type: 'ENTERTAINMENT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | Yes | Boolean flag used to archive or unarchive a bookkeeping category group (when set to true, bookkeeping category group is neither visible nor usable on the platform). |
+| `companyId` | `string` | Yes | Pleo's internal identifier of the company the bookkeeping category group is associated with. |
+| `metadata` | `object \| null` | No | Place for API users to store flexible data. |
+| `name` | `string` | Yes | Name of the bookkeeping category group. |
+| `type` | `ENTERTAINMENT \| EQUIPMENT_AND_HARDWARE \| MARKETING_AND_ADVERTISING \| MEALS_AND_DRINKS \| OFFICE_EXPENSES \| PHONE_AND_INTERNET \| SERVICES_AND_CONSULTANCY \| SOFTWARE \| SUPPLIES \| TRAVEL \| OTHER \| NO_SUITABLE_CATEGORY` | Yes | Bookkeeping category group types supported by Pleo. Used to classify category groups in frontend. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    companyId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bookkeepingGroups.delete`
+
+Deletes an existing bookkeeping category group in Pleo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.bookkeepingGroups.delete({ categoryGroupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryGroupId` | `string` | Yes | ID of the bookkeeping category group to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`bookkeepingGroups.get`
+
+Use this endpoint to fetch a bookkeeping category group by its categoryGroupId.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.bookkeepingGroups.get({ categoryGroupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryGroupId` | `string` | Yes | ID of the bookkeeping category group to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    companyId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`bookkeepingGroups.search`
+
+Fetches a paginated list of bookkeeping category groups for the given company ID. You can filter by group IDs, name, type, or archived status.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.bookkeepingGroups.search({ companyId: '123e4567-e89b-12d3-a456-426614174006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `archived` | `boolean \| null` | No | Filter by archived status. |
+| `companyId` | `string` | Yes | Filter by company ID. |
+| `ids` | `(string \| null)[] \| null` | No | Filter by a list of bookkeeping category group IDs. |
+| `name` | `string \| null` | No | Search by name. |
+| `types` | `(ENTERTAINMENT \| EQUIPMENT_AND_HARDWARE \| MARKETING_AND_ADVERTISING \| MEALS_AND_DRINKS \| OFFICE_EXPENSES \| PHONE_AND_INTERNET \| SERVICES_AND_CONSULTANCY \| SOFTWARE \| SUPPLIES \| TRAVEL \| OTHER \| NO_SUITABLE_CATEGORY)[] \| null` | No | Filter by a list of bookkeeping category group types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    companyId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bookkeepingGroups.update`
+
+Updates an existing bookkeeping category group in Pleo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.bookkeepingGroups.update({
+	categoryGroupId: '123e4567-e89b-12d3-a456-426614174000',
+	archived: true,
+	name: 'Entertainment',
+	type: 'ENTERTAINMENT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryGroupId` | `string` | Yes | ID of the bookkeeping category group to update. |
+| `archived` | `boolean` | Yes | Boolean flag used to archive or unarchive a bookkeeping category group (when set to true, bookkeeping category group is neither visible nor usable on the platform). |
+| `metadata` | `object \| null` | No | Place for API users to store flexible data. |
+| `name` | `string` | Yes | Name of the bookkeeping category group. |
+| `type` | `ENTERTAINMENT \| EQUIPMENT_AND_HARDWARE \| MARKETING_AND_ADVERTISING \| MEALS_AND_DRINKS \| OFFICE_EXPENSES \| PHONE_AND_INTERNET \| SERVICES_AND_CONSULTANCY \| SOFTWARE \| SUPPLIES \| TRAVEL \| OTHER \| NO_SUITABLE_CATEGORY` | Yes | Bookkeeping category group types supported by Pleo. Used to classify category groups in frontend. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    companyId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

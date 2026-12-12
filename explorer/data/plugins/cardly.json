@@ -1,0 +1,1306 @@
+{
+  "id": "cardly",
+  "displayName": "Cardly",
+  "description": "Send physical cards and manage artwork, contacts, orders, and invitations.",
+  "npmPackageName": "@corsair-dev/cardly",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 46,
+    "webhooks": 9,
+    "db": 0
+  },
+  "docsUrl": "https://api.card.ly/v2/docs",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "routing_id",
+        "webhook_secrets"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "cardly.api.account.getBalance",
+      "shortPath": "account.getBalance",
+      "description": "This endpoint allows you to quickly query the current balance for your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { balance?: number | null, giftCredit?: { balance?: number | null, currency?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.account.listCreditHistory",
+      "shortPath": "account.listCreditHistory",
+      "description": "Retrieve a section of balance history records pertaning to your organistaion.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "effectiveTime.lt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "effectiveTime.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "effectiveTime.gt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "effectiveTime.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, orderId?: string | null, transactionId?: string | null, type?: string | null, typeCode?: string | null, change?: number | null, newBalance?: number | null, effectiveTime?: string | null, notes?: string | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.account.listGiftCreditHistory",
+      "shortPath": "account.listGiftCreditHistory",
+      "description": "Retrieve a section of gift credit history records pertaning to your organistaion.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "effectiveTime.lt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "effectiveTime.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "effectiveTime.gt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "effectiveTime.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, orderId?: string | null, transactionId?: string | null, type?: string | null, typeCode?: string | null, change?: number | null, changeNet?: number | null, changeTax?: number | null, newBalance?: number | null, effectiveTime?: string | null, notes?: string | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.artwork.create",
+      "shortPath": "artwork.create",
+      "description": "Add a new piece of artwork.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ media: string, name: string, description?: string, artwork: { page: number, image: string }[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, revision?: number | null, name?: string | null, slug?: string | null, fullPath?: string | null, description?: string | null, artwork?: (string | null)[] | null, media?: { id?: string | null, name?: string | null, description?: string | null, creditCost?: number | null, pages?: number | null, dimensions?: { mm?: { height?: any | null, width?: any | null } | null } | null, bleed?: { mm?: { x?: any | null, y?: any | null } | null } | null, art?: { px?: { innerHeight?: any | null, innerWidth?: any | null, height?: any | null, width?: any | null } | null } | null } | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.artwork.delete",
+      "shortPath": "artwork.delete",
+      "description": "Delete a piece of artwork owned by your organisation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, revision?: number | null, name?: string | null, slug?: string | null, fullPath?: string | null, description?: string | null, artwork?: (string | null)[] | null, media?: { id?: string | null, name?: string | null, description?: string | null, creditCost?: number | null, pages?: number | null, dimensions?: { mm?: { height?: any | null, width?: any | null } | null } | null, bleed?: { mm?: { x?: any | null, y?: any | null } | null } | null, art?: { px?: { innerHeight?: any | null, innerWidth?: any | null, height?: any | null, width?: any | null } | null } | null } | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.artwork.get",
+      "shortPath": "artwork.get",
+      "description": "Retrieve information on a specific piece of artwork.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, revision?: number | null, name?: string | null, slug?: string | null, fullPath?: string | null, description?: string | null, artwork?: (string | null)[] | null, media?: { id?: string | null, name?: string | null, description?: string | null, creditCost?: number | null, pages?: number | null, dimensions?: { mm?: { height?: any | null, width?: any | null } | null } | null, bleed?: { mm?: { x?: any | null, y?: any | null } | null } | null, art?: { px?: { innerHeight?: any | null, innerWidth?: any | null, height?: any | null, width?: any | null } | null } | null } | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.artwork.list",
+      "shortPath": "artwork.list",
+      "description": "Retrieve the currently available artwork for your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ownOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, revision?: number | null, name?: string | null, slug?: string | null, fullPath?: string | null, description?: string | null, artwork?: (string | null)[] | null, media?: { id?: any | null, name?: any | null, description?: any | null, creditCost?: any | null, pages?: any | null, dimensions?: any | null, bleed?: any | null, art?: any | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.artwork.update",
+      "shortPath": "artwork.update",
+      "description": "Update a piece of artwork with new descriptors or images.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, artwork?: { page: number, image: string }[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, revision?: number | null, name?: string | null, slug?: string | null, fullPath?: string | null, description?: string | null, artwork?: (string | null)[] | null, media?: { id?: string | null, name?: string | null, description?: string | null, creditCost?: number | null, pages?: number | null, dimensions?: { mm?: { height?: any | null, width?: any | null } | null } | null, bleed?: { mm?: { x?: any | null, y?: any | null } | null } | null, art?: { px?: { innerHeight?: any | null, innerWidth?: any | null, height?: any | null, width?: any | null } | null } | null } | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contactLists.create",
+      "shortPath": "contactLists.create",
+      "description": "Add a new contact list, optionally with custom fields.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, fields?: { name: string, description?: string, type: text | date | number | url }[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, name?: string | null, description?: string | null, status?: string | null, contacts?: number | null, automations?: number | null, fields?: { id?: string | null, code?: string | null, name?: string | null, description?: string | null, type?: string | null, status?: string | null }[] | null, rules?: { id?: string | null, fieldId?: string | null, cardArt?: { id?: any | null, revision?: any | null, name?: any | null, slug?: any | null, fullPath?: any | null, description?: any | null, artwork?: any | null, media?: any | null, createdAt?: any | null, updatedAt?: any | null }[] | null, templateId?: string | null, enabled?: boolean | null, name?: string | null, description?: string | null, operator?: string | null, value?: number | null, annual?: boolean | null, bindings?: { name?: string | null, format?: string | null } | null }[] | null, validation?: { pending?: number | null, requireAction?: number | null, validated?: number | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contactLists.delete",
+      "shortPath": "contactLists.delete",
+      "description": "Delete a contact list, disabling any automations linked to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, name?: string | null, description?: string | null, status?: string | null, contacts?: number | null, automations?: number | null, fields?: { id?: string | null, code?: string | null, name?: string | null, description?: string | null, type?: string | null, status?: string | null }[] | null, rules?: { id?: string | null, fieldId?: string | null, cardArt?: { id?: any | null, revision?: any | null, name?: any | null, slug?: any | null, fullPath?: any | null, description?: any | null, artwork?: any | null, media?: any | null, createdAt?: any | null, updatedAt?: any | null }[] | null, templateId?: string | null, enabled?: boolean | null, name?: string | null, description?: string | null, operator?: string | null, value?: number | null, annual?: boolean | null, bindings?: { name?: string | null, format?: string | null } | null }[] | null, validation?: { pending?: number | null, requireAction?: number | null, validated?: number | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contactLists.get",
+      "shortPath": "contactLists.get",
+      "description": "Retrieve information on a specific contact list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, name?: string | null, description?: string | null, status?: string | null, contacts?: number | null, automations?: number | null, fields?: { id?: string | null, code?: string | null, name?: string | null, description?: string | null, type?: string | null, status?: string | null }[] | null, rules?: { id?: string | null, fieldId?: string | null, cardArt?: { id?: any | null, revision?: any | null, name?: any | null, slug?: any | null, fullPath?: any | null, description?: any | null, artwork?: any | null, media?: any | null, createdAt?: any | null, updatedAt?: any | null }[] | null, templateId?: string | null, enabled?: boolean | null, name?: string | null, description?: string | null, operator?: string | null, value?: number | null, annual?: boolean | null, bindings?: { name?: string | null, format?: string | null } | null }[] | null, validation?: { pending?: number | null, requireAction?: number | null, validated?: number | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contactLists.list",
+      "shortPath": "contactLists.list",
+      "description": "Retrieve active contact lists for your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, name?: string | null, description?: string | null, status?: string | null, contacts?: number | null, automations?: number | null, fields?: { id?: any | null, code?: any | null, name?: any | null, description?: any | null, type?: any | null, status?: any | null }[] | null, rules?: { id?: any | null, fieldId?: any | null, cardArt?: any | null, templateId?: any | null, enabled?: any | null, name?: any | null, description?: any | null, operator?: any | null, value?: any | null, annual?: any | null, bindings?: any | null }[] | null, validation?: { pending?: number | null, requireAction?: number | null, validated?: number | null } | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Add a contact to a list. Contact fields can trigger automated card sends.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalId?: string, firstName: string, lastName?: string, email?: string, company?: string, address: string, address2?: string, locality: string, region: string, country: string, postcode: string, fields?: Record<string, JsonValue> }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact, disabling any automations linked to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.deleteByIdentifier",
+      "shortPath": "contacts.deleteByIdentifier",
+      "description": "Delete a contact, disabling any automations linked to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, externalId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Retrieve information on a specific contact from a given list, identified by Cardly's unique identifier for the record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "Retrieve active contacts in a given list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.search",
+      "shortPath": "contacts.search",
+      "description": "Retrieve information on a specific contact from a given list, searching for the contact by an email address or previously supplied external identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.sync",
+      "shortPath": "contacts.sync",
+      "description": "Sync a contact by external ID or email. Contact fields can trigger automated card sends.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalId?: string, firstName: string, lastName?: string, email?: string, company?: string, address: string, address2?: string, locality: string, region: string, country: string, postcode: string, fields?: Record<string, JsonValue> }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Edit a contact. Updated contact fields can trigger automated card sends.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalId?: string, firstName?: string, lastName?: string, email?: string, company?: string, address?: string, address2?: string, locality?: string, region?: string, country?: string, postcode?: string, fields?: Record<string, JsonValue> }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, externalId?: string | null, contactListId?: string | null, status?: string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, email?: string | null, company?: string | null, address?: string | null, address2?: string | null, locality?: string | null, adminAreaLevel1?: string | null, country?: string | null, postcode?: string | number | null, latitude?: number | null, longitude?: number | null, rawAddress?: string | null, requiresAction?: boolean | null, fields?: Record<string, JsonValue> | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.doodles.list",
+      "shortPath": "doodles.list",
+      "description": "Retrieve your currently available doodles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organisationOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, name?: string | null, slug?: string | null, description?: string | null, image?: string | null, dimensions?: { height?: number | null, width?: number | null } | null, restricted?: boolean | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.fonts.list",
+      "shortPath": "fonts.list",
+      "description": "Retrieve your currently available fonts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organisationOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, name?: string | null, category?: string | null, familyVariants?: number | null, canHumanise?: boolean | null, restricted?: boolean | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Invite a user to the business account with the specified permissions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName?: string, lastName?: string, email: string, permissions?: (administrator | artwork | billing | campaigns | developer | lists | moderate | moderate-history | orders | templates | users | use-credits | use-saved-card | use-gift-credits)[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.delete",
+      "shortPath": "invitations.delete",
+      "description": "Delete an invitation by unique ID address, immediately invalidating it for acceptance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.deleteByEmail",
+      "shortPath": "invitations.deleteByEmail",
+      "description": "Delete an invitation by email address, immediately invalidating it for acceptance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.find",
+      "shortPath": "invitations.find",
+      "description": "Retrieve information on a specific invitation, searching by a provided email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.get",
+      "shortPath": "invitations.get",
+      "description": "Retrieve information on a specific invitation, identified by Cardly's unique identifier for the record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "Retrieve active invitations for your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "acceptedOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "expiredOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeAccepted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.resend",
+      "shortPath": "invitations.resend",
+      "description": "Resend an invitation identified by Cardly's unique ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.invitations.resendByEmail",
+      "shortPath": "invitations.resendByEmail",
+      "description": "Resend an invitation to a specified email address if that invitation has not yet been accepted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null, invited?: string | null, inviteSent?: string | null, accepted?: string | null, expires?: string | null, links?: { accept?: string | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.media.list",
+      "shortPath": "media.list",
+      "description": "Retrieve the currently available media sizes for product artwork.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organisationOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, name?: string | null, description?: string | null, creditCost?: number | null, pages?: number | null, dimensions?: { mm?: { height?: any | null, width?: any | null } | null } | null, bleed?: { mm?: { x?: any | null, y?: any | null } | null } | null, art?: { px?: { innerHeight?: any | null, innerWidth?: any | null, height?: any | null, width?: any | null } | null } | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Retrieve information on a specific order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, status?: string | null, origin?: string | null, customer?: { firstName?: string | null, lastName?: string | null, address?: string | null, address2?: string | null, city?: string | null, region?: string | null, postcode?: string | number | null, country?: string | null, email?: string | null, purchaseOrderNo?: string | null, notes?: string | null } | null, costs?: { credits?: number | null, giftCredit?: number | null, gross?: number | null, discount?: number | null, tax?: number | null, shipping?: number | null, shippingTax?: number | null, total?: number | null, currency?: string | null } | null, timings?: { created?: string | null, paid?: string | null, updated?: string | null } | null, items?: { id?: string | null, type?: string | null, media?: string | null, artwork?: string | null, template?: string | null, label?: string | null, quantity?: number | null, costs?: { credits?: any | null, giftCredit?: any | null, gross?: any | null, discount?: any | null, tax?: any | null, shipping?: any | null, shippingTax?: any | null, total?: any | null, currency?: any | null } | null, shipTo?: string | null, shipMethod?: string | null, scheduledDate?: string | null, recipient?: { name?: any | null, company?: any | null, address?: any | null, address2?: any | null, city?: any | null, region?: any | null, postcode?: any | null, country?: any | null, omitAddress?: any | null } | null, sender?: { name?: any | null, company?: any | null, address?: any | null, address2?: any | null, city?: any | null, region?: any | null, postcode?: any | null, country?: any | null, omitAddress?: any | null } | null, delivery?: { requested?: any | null, dispatch?: any | null, estimatedMinArrival?: any | null, estimatedMaxArrival?: any | null } | null, timings?: { lodgeAfter?: any | null, lodged?: any | null, shipped?: any | null, held?: any | null } | null, tracking?: { carrier?: any | null, code?: any | null, link?: any | null } | null, related?: { id?: any | null, type?: any | null, label?: any | null, quantity?: any | null, costs?: any | null }[] | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Retrieve orders placed by your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, status?: string | null, origin?: string | null, customer?: { firstName?: any | null, lastName?: any | null, address?: any | null, address2?: any | null, city?: any | null, region?: any | null, postcode?: any | null, country?: any | null, email?: any | null, purchaseOrderNo?: any | null, notes?: any | null } | null, costs?: { credits?: any | null, giftCredit?: any | null, gross?: any | null, discount?: any | null, tax?: any | null, shipping?: any | null, shippingTax?: any | null, total?: any | null, currency?: any | null } | null, timings?: { created?: any | null, paid?: any | null, updated?: any | null } | null, items?: { id?: any | null, type?: any | null, media?: any | null, artwork?: any | null, template?: any | null, label?: any | null, quantity?: any | null, costs?: any | null, shipTo?: any | null, shipMethod?: any | null, scheduledDate?: any | null, recipient?: any | null, sender?: any | null, delivery?: any | null, timings?: any | null, tracking?: any | null, related?: any | null }[] | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.orders.place",
+      "shortPath": "orders.place",
+      "description": "Place a paid card order using the provided line items. Live keys charge the account and send physical mail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lines: { artwork: string, template?: string, quantity?: number, style?: { align?: left | center, color?: string, font?: string, size?: number, verticalAlign?: top | center | bottom, writing?: string }, messages?: { pages?: { page: number, text: string, style?: { align?: left | center, color?: string, font?: string, size?: number, verticalAlign?: top | center | bottom, writing?: string } }[] }, variables?: Record<string, JsonValue>, recipient: { firstName: string, lastName?: string, company?: string, address: string, address2?: string, city: string, region?: string, postcode?: string, country: string }, sender?: { firstName: string, lastName?: string, company?: string, address: string, address2?: string, city: string, region?: string, postcode?: string, country: string, omitAddress?: boolean }, shippingMethod?: standard | tracked | express, shipToMe?: boolean, requestedArrival?: string }[], purchaseOrderNumber?: string }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { balance?: number | null, giftBalance?: { balance?: number | null, currency?: string | null } | null, order?: { id?: string | null, status?: string | null, origin?: string | null, customer?: { firstName?: any | null, lastName?: any | null, address?: any | null, address2?: any | null, city?: any | null, region?: any | null, postcode?: any | null, country?: any | null, email?: any | null, purchaseOrderNo?: any | null, notes?: any | null } | null, costs?: { credits?: any | null, giftCredit?: any | null, gross?: any | null, discount?: any | null, tax?: any | null, shipping?: any | null, shippingTax?: any | null, total?: any | null, currency?: any | null } | null, timings?: { created?: any | null, paid?: any | null, updated?: any | null } | null, items?: { id?: any | null, type?: any | null, media?: any | null, artwork?: any | null, template?: any | null, label?: any | null, quantity?: any | null, costs?: any | null, shipTo?: any | null, shipMethod?: any | null, scheduledDate?: any | null, recipient?: any | null, sender?: any | null, delivery?: any | null, timings?: any | null, tracking?: any | null, related?: any | null }[] | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.orders.preview",
+      "shortPath": "orders.preview",
+      "description": "Validate a card design and recipient and preview an order before sending.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ artwork: string, template?: string, style?: { align?: left | center, color?: string, font?: string, size?: number, verticalAlign?: top | center | bottom, writing?: string }, messages?: { pages?: { page: number, text: string, style?: { align?: left | center, color?: string, font?: string, size?: number, verticalAlign?: top | center | bottom, writing?: string } }[] }, variables?: Record<string, JsonValue>, recipient: { firstName: string, lastName?: string, company?: string, address: string, address2?: string, city: string, region?: string, postcode?: string, country: string }, sender?: { firstName: string, lastName?: string, company?: string, address: string, address2?: string, city: string, region?: string, postcode?: string, country: string, omitAddress?: boolean }, shippingMethod?: standard | tracked | express, shipToMe?: boolean, requestedArrival?: string, purchaseOrderNumber?: string }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { balance?: number | null, giftBalance?: { balance?: number | null, currency?: string | null } | null, order?: { creditCost?: number | null, giftCreditCost?: number | null, delivery?: { requested?: string | null, dispatch?: string | null, estimatedMinArrival?: string | null, estimatedMaxArrival?: string | null } | null } | null, preview?: { expires?: string | null, format?: string | null, urls?: { card?: string | null, envelope?: string | null } | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Retrieve your currently available templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, name?: string | null, slug?: string | null, generic?: boolean | null, media?: { id?: any | null, name?: any | null, description?: any | null, creditCost?: any | null, pages?: any | null, dimensions?: any | null, bleed?: any | null, art?: any | null } | null, giftCard?: { id?: string | null, region?: string | null, currency?: string | null, amount?: number | null, canChange?: boolean | null } | null, definition?: { version?: number | null, style?: { align?: any | null, color?: any | null, size?: any | null, writing?: any | null, font?: any | null } | null, pages?: any[] | null, variables?: { firstName?: any | null } | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete a user by unique ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { administrator?: boolean | null, artwork?: boolean | null, billing?: boolean | null, campaigns?: boolean | null, developer?: boolean | null, lists?: boolean | null, moderate?: boolean | null, moderateHistory?: boolean | null, orders?: boolean | null, templates?: boolean | null, users?: boolean | null, useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.users.deleteByEmail",
+      "shortPath": "users.deleteByEmail",
+      "description": "Delete a user by email address, immediately revoking their access to your organisation portal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { administrator?: boolean | null, artwork?: boolean | null, billing?: boolean | null, campaigns?: boolean | null, developer?: boolean | null, lists?: boolean | null, moderate?: boolean | null, moderateHistory?: boolean | null, orders?: boolean | null, templates?: boolean | null, users?: boolean | null, useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.users.find",
+      "shortPath": "users.find",
+      "description": "Retrieve information on a specific user, searching by a provided email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { administrator?: boolean | null, artwork?: boolean | null, billing?: boolean | null, campaigns?: boolean | null, developer?: boolean | null, lists?: boolean | null, moderate?: boolean | null, moderateHistory?: boolean | null, orders?: boolean | null, templates?: boolean | null, users?: boolean | null, useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.users.get",
+      "shortPath": "users.get",
+      "description": "Retrieve information on a specific user, identified by Cardly's unique identifier for the record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { administrator?: boolean | null, artwork?: boolean | null, billing?: boolean | null, campaigns?: boolean | null, developer?: boolean | null, lists?: boolean | null, moderate?: boolean | null, moderateHistory?: boolean | null, orders?: boolean | null, templates?: boolean | null, users?: boolean | null, useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.users.list",
+      "shortPath": "users.list",
+      "description": "Retrieve active users for your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, status?: string | null, permissions?: { administrator?: boolean | null, artwork?: boolean | null, billing?: boolean | null, campaigns?: boolean | null, developer?: boolean | null, lists?: boolean | null, moderate?: boolean | null, moderateHistory?: boolean | null, orders?: boolean | null, templates?: boolean | null, users?: boolean | null, useCredits?: boolean | null, useGiftCredit?: boolean | null, useSavedCard?: boolean | null } | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a given webhook and cease all activity and event subscriptions immediately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, status?: string | null, protected?: boolean | null, targetUrl?: string | null, description?: string | null, metadata?: Record<string, JsonValue> | null, events?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get details on an existing webhook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, status?: string | null, protected?: boolean | null, targetUrl?: string | null, description?: string | null, metadata?: Record<string, JsonValue> | null, events?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Retrieve any active or disabled webhooks set up for your organisation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, status?: string | null, protected?: boolean | null, targetUrl?: string | null, description?: string | null, metadata?: Record<string, JsonValue> | null, events?: string[] | null, createdAt?: string | null, updatedAt?: string | null }[] | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update a webhook with one or more changes based on the passed properties.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ targetUrl?: string, events?: (contact.order.created | contact.order.sent | contact.order.refunded | giftCard.redeemed | qrCode.scanned | contact.undeliverable | contact.changeOfAddress | consignment.undeliverable | consignment.changeOfAddress)[], description?: string, disabled?: boolean, metadata?: Record<string, JsonValue> }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { id?: string | null, status?: string | null, protected?: boolean | null, targetUrl?: string | null, description?: string | null, metadata?: Record<string, JsonValue> | null, events?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null, testMode?: boolean }"
+      }
+    },
+    {
+      "path": "cardly.api.writingStyles.list",
+      "shortPath": "writingStyles.list",
+      "description": "Retrieve your currently available writing styles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body: any } | { ok: true, status: number } | { data?: { meta?: { orderBy?: string | null, orderDirection?: string | null, startRecord?: number | null, lastRecord?: number | null, limit?: number | null, page?: number | null, offset?: number | null, totalRecords?: number | null } | null, results?: { id?: string | null, name?: string | null, description?: string | null, order?: string | null }[] | null } | null, testMode?: boolean }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "cardly.webhooks.consignments.changeOfAddress",
+      "shortPath": "consignments.changeOfAddress",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        consignments: {\n            changeOfAddress: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.consignments.undeliverable",
+      "shortPath": "consignments.undeliverable",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        consignments: {\n            undeliverable: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.contacts.changeOfAddress",
+      "shortPath": "contacts.changeOfAddress",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        contacts: {\n            changeOfAddress: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.contacts.undeliverable",
+      "shortPath": "contacts.undeliverable",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        contacts: {\n            undeliverable: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.giftCards.redeemed",
+      "shortPath": "giftCards.redeemed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        giftCards: {\n            redeemed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.orders.created",
+      "shortPath": "orders.created",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        orders: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.orders.refunded",
+      "shortPath": "orders.refunded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        orders: {\n            refunded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.orders.sent",
+      "shortPath": "orders.sent",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        orders: {\n            sent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cardly.webhooks.qrCodes.scanned",
+      "shortPath": "qrCodes.scanned",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "cardly({\n    webhookHooks: {\n        qrCodes: {\n            scanned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
