@@ -73,7 +73,19 @@ export async function requestContentdrips(
 		await delay(wait);
 		waited += wait;
 	}
-	const raw = await response.text().catch(() => '');
+	let raw: string;
+	try {
+		raw = await response.text();
+	} catch {
+		if (response.ok && method !== 'GET') {
+			return {
+				status: response.status,
+				value: undefined,
+				bodyUnavailable: true,
+			};
+		}
+		throw new Error('ContentDrips response body could not be read.');
+	}
 	let data: unknown;
 	if (raw.trim()) {
 		try {

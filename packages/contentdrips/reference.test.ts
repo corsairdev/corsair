@@ -376,3 +376,44 @@ it('uses a default option with an empty key context and then prefers the stored 
 		db.cleanup();
 	}
 });
+
+it('redacts a dynamic carousel element key from validation errors', async () => {
+	const element = { type: 'text' as const, value: 42 as unknown as string };
+	const body = {
+		template_id: '126149',
+		output: 'png' as const,
+		carousel_content: {
+			slides: [{ elements: { 'user@private.test': element } }],
+		},
+	};
+	await expect(app().api.renders.createCarousel({ body })).rejects.toThrow(
+		/elements\.\*\.value.*expected string/,
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('reports unreadable responses without repeating an accepted render', async () => {
+	const interrupted = (status: number) =>
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error('fixture stream interrupted'));
+				},
+			}),
+			{ status },
+		);
+	mockFetch()
+		.mockResolvedValueOnce(interrupted(200))
+		.mockResolvedValueOnce(interrupted(202));
+	await expect(app().api.queue.getStats({})).rejects.toThrow(
+		'ContentDrips response body could not be read.',
+	);
+	await expect(
+		app().api.renders.createGraphic({ body: graphic }),
+	).resolves.toMatchObject({
+		ok: true,
+		status: 202,
+		body: { warning: expect.stringContaining('Check the provider') },
+	});
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
