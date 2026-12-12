@@ -123,11 +123,12 @@ export async function makeFiltratRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('filtrat', 'api_key');
 	}
-	if (/[^!-~]/.test(ctx.key)) {
+	const key = ctx.key.replace(/^[ \t]+|[ \t]+$/g, '');
+	if (!key || /[^!-~]/.test(key)) {
 		throw new Error('API key contains invalid header characters');
 	}
 	const base = FILTRAT_API_BASE;
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -149,10 +150,10 @@ export async function makeFiltratRequest(
 			rateLimit,
 		);
 		if (options.responseType === 'binary') return result;
-		return safeOutput(result, ctx.key);
+		return safeOutput(result, key);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, key, base);
 		}
 		throw error;
 	}
