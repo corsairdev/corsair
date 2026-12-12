@@ -34,13 +34,11 @@ it.each(fixtures)('uses the published route for $name', async (row) => {
 			.mockResolvedValueOnce(
 				Response.json({ download_link: signedUrl, expires_in: 14400 }),
 			);
-		jest
-			.mocked(downloadPublicFile)
-			.mockResolvedValueOnce({
-				url: signedUrl,
-				contentType: 'video/mp4',
-				bytes: Uint8Array.from([1, 2, 3]),
-			});
+		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+			url: signedUrl,
+			contentType: 'video/mp4',
+			bytes: Uint8Array.from([1, 2, 3]),
+		});
 		expect(await run!(row.args)).toMatchObject({
 			contentType: 'video/mp4',
 			byteLength: 3,
