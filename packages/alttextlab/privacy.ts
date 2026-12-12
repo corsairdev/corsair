@@ -104,21 +104,31 @@ export function cleanVendorOutput(
 	value: unknown,
 	credentials: readonly string[],
 	field = '',
+	preserveContact = false,
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanVendorOutput(item, credentials, field));
+		return value.map((item) =>
+			cleanVendorOutput(item, credentials, field, preserveContact),
+		);
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
-				.filter(([key]) => !secretField.test(key))
-				.map(([key, item]) => [key, cleanVendorOutput(item, credentials, key)]),
+				.filter(
+					([key]) =>
+						!secretField.test(key) ||
+						(field === 'customFields' && /^(email|phone)$/i.test(key)),
+				)
+				.map(([key, item]) => [
+					key,
+					cleanVendorOutput(item, credentials, key, field === 'customFields'),
+				]),
 		);
 	}
 	if (typeof value === 'number' && credentials.includes(String(value)))
 		return '[REDACTED]';
 	if (typeof value !== 'string') return value;
 	let clean = maskUrlSecrets(value).replace(keyPattern, '[REDACTED]');
-	if (!/^(?:id|lang)$/.test(field)) {
+	if (!preserveContact && !/^(?:id|lang)$/.test(field)) {
 		clean = clean.replace(email, '[REDACTED]').replace(phone, '[REDACTED]');
 	}
 	for (const credential of credentials) {
