@@ -28,6 +28,36 @@ const ack = z.object({
 });
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: 'GET',
+	route: string,
+	fields: S,
+	output: O,
+	options: Options & { allow204?: never; allowEmpty?: never },
+): {
+	endpoint: CorsairEndpoint<
+		JiminnyContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O>
+	>;
+	input: z.ZodObject<S>;
+	output: O;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: Options,
+): {
+	endpoint: CorsairEndpoint<
+		JiminnyContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O> | z.output<typeof ack>
+	>;
+	input: z.ZodObject<S>;
+	output: O | z.ZodUnion<readonly [O, typeof ack]>;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Verb,
 	route: string,
 	fields: S,
