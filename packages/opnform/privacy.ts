@@ -30,6 +30,11 @@ export function maskPrivateLinks(text: string): string {
 	);
 }
 
+// A quoted cell may contain commas. Unquoted commas separate cells.
+export function maskCsvPrivateLinks(text: string): string {
+	return text.replace(/"(?:[^"]|"")*"|[^,\r\n"]+/g, maskPrivateLinks);
+}
+
 const PAT = /\b\d+\|[\w-]{20,}/g;
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/gi;

@@ -152,13 +152,14 @@ async function submissionAttachment(
 		const downloaded = await downloadPublicFile(url.href, {
 			maxBytes: 25 * 1024 * 1024,
 		});
+		const filename =
+			downloaded.filename ??
+			(typeof file.file_name === 'string' ? file.file_name : undefined);
 		return {
 			...reply,
-			file: toFileOutput(downloaded.bytes, downloaded.contentType, {
-				filename:
-					downloaded.filename ??
-					(typeof file.file_name === 'string' ? file.file_name : undefined),
-			}),
+			file: isCsv(downloaded.contentType)
+				? csvFile(downloaded.bytes, filename)
+				: toFileOutput(downloaded.bytes, downloaded.contentType, { filename }),
 		};
 	} catch (error) {
 		const message = scrubOpnFormError(

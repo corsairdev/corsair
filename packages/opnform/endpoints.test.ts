@@ -312,7 +312,7 @@ it('keeps the Laravel validation message when empty sensitive and ordinary field
 it('masks signed CSV cell links and keeps the remaining exported values', async () => {
 	reply(
 		200,
-		'Name,Attachment\nAlice,https://api.opnform.com/file?expires=123&signature=signed-key\n',
+		'Name,Attachment,Status\nAlice,https://api.opnform.com/file?expires=123&signature=signed-key,Approved\nBob,"https://api.opnform.com/doc,a?signature=private",Pending\n',
 		'text/csv; charset=UTF-8',
 	);
 	await expect(
@@ -323,7 +323,7 @@ it('masks signed CSV cell links and keeps the remaining exported values', async 
 		}),
 	).resolves.toMatchObject({
 		file: {
-			text: 'Name,Attachment\nAlice,[REDACTED]\n',
+			text: 'Name,Attachment,Status\nAlice,[REDACTED],Approved\nBob,"[REDACTED]",Pending\n',
 			contentType: 'text/csv',
 		},
 	});
