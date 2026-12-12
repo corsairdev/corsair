@@ -68,46 +68,60 @@ it('routes the endpoint ID to its tenant and rejects signatures signed for anoth
 
 it('rejects tampered, stale and ambiguous signatures before the user hook', async () => {
 	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
-	const corsair = createCorsair({
-		plugins: [
-			tripo({
-				webhookEndpointId: 'endpoint.harbor',
-				webhookSecret: 'mock-harbor',
-				webhookHooks: { tasks: { completed: { before } } },
-			}),
-		],
-	});
-	const headers = sign(raw, 'mock-harbor');
-	await expect(
-		processWebhook(corsair, headers, `${raw} `),
-	).resolves.toMatchObject({ response: { statusCode: 401 } });
-	await expect(
-		processWebhook(
-			corsair,
-			sign(
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'tripo');
+		const corsair = createCorsair({
+			database: db.db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [
+				tripo({
+					webhookEndpointId: 'endpoint.harbor',
+					webhookSecret: 'mock-harbor',
+					webhookHooks: { tasks: { completed: { before } } },
+				}),
+			],
+		});
+		const headers = sign(raw, 'mock-harbor');
+		await corsair.tripo.keys.issue_new_dek();
+		await corsair.tripo.keys.set_webhook_endpoint_id('endpoint.harbor');
+		await expect(processWebhook(corsair, headers, raw)).resolves.toMatchObject({
+			response: { statusCode: 401 },
+		});
+		await corsair.tripo.keys.set_webhook_signature('mock-harbor');
+		await expect(
+			processWebhook(corsair, headers, `${raw} `),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(
+				corsair,
+				sign(
+					raw,
+					'mock-harbor',
+					'endpoint.harbor',
+					Math.floor(Date.now() / 1_000) - 600,
+				),
 				raw,
-				'mock-harbor',
-				'endpoint.harbor',
-				Math.floor(Date.now() / 1_000) - 600,
 			),
-			raw,
-		),
-	).resolves.toMatchObject({ response: { statusCode: 401 } });
-	await expect(
-		processWebhook(
-			corsair,
-			{
-				...headers,
-				'Tripo-Webhook-Signature': `${headers['Tripo-Webhook-Signature']},t=1`,
-			},
-			raw,
-		),
-	).resolves.toMatchObject({ response: { statusCode: 401 } });
-	expect(before).not.toHaveBeenCalled();
-	await expect(processWebhook(corsair, headers, raw)).resolves.toMatchObject({
-		response: { success: true },
-	});
-	expect(before).toHaveBeenCalledTimes(1);
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(
+				corsair,
+				{
+					...headers,
+					'Tripo-Webhook-Signature': `${headers['Tripo-Webhook-Signature']},t=1`,
+				},
+				raw,
+			),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		expect(before).not.toHaveBeenCalled();
+		await expect(processWebhook(corsair, headers, raw)).resolves.toMatchObject({
+			response: { success: true },
+		});
+		expect(before).toHaveBeenCalledTimes(1);
+	} finally {
+		db.cleanup();
+	}
 });
 
 it('routes verified Hub deliveries for failure and low balance', async () => {

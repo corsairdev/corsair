@@ -114,16 +114,20 @@ export async function authorizeTripoWebhook(
 	)
 		return false;
 
-	const local =
-		(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
-	const expected =
-		(await storedKey(() => ctx.keys?.get_webhook_endpoint_id())) ??
-		local?.webhookEndpointId;
-	if (!expected || expected !== configured) return false;
-	const secret =
-		(await storedKey(() => ctx.keys?.get_webhook_signature())) ??
-		local?.webhookSecret;
-	if (!secret) return false;
+	const [endpoint, signingSecret] = await Promise.all([
+		storedKey(() => ctx.keys?.get_webhook_endpoint_id()),
+		storedKey(() => ctx.keys?.get_webhook_signature()),
+	]);
+	// The endpoint ID and signing secret must come from the same connection.
+	const useOptions =
+		!endpoint &&
+		!signingSecret &&
+		ctx.tenantId === 'default' &&
+		'hasExplicitAccount' in ctx &&
+		ctx.hasExplicitAccount === false;
+	const expected = useOptions ? ctx.options.webhookEndpointId : endpoint;
+	const secret = useOptions ? ctx.options.webhookSecret : signingSecret;
+	if (!expected || expected !== configured || !secret) return false;
 	const digest = createHmac('sha256', secret)
 		.update(`${timestamp}.`)
 		.update(raw)

@@ -160,7 +160,11 @@ export function tripo<const T extends TripoPluginOptions>(
 		keyBuilder: async (ctx: TripoKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const local =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options
+					: undefined;
 			const token =
 				(await storedKey(() => ctx.keys?.get_api_key())) ?? local?.key;
 			if (!token?.trim()) throw new AuthMissingError('tripo', 'api_key');

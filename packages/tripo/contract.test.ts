@@ -86,7 +86,7 @@ it('scrubs credential echoes and handles blank and punctuation-only values', () 
 	expect(scrubText('Bad input: --..', echoes)).toBe('Bad input: [REDACTED]');
 });
 
-it('uses the stored credential and uses the default option when storage is empty', async () => {
+it('uses the stored credential across key rotation', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'tripo', 'default');
@@ -108,15 +108,16 @@ it('uses the stored credential and uses the default option when storage is empty
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => response(balance));
-		await corsair.tripo.api.account.getBalance({});
 		await corsair.tripo.keys.issue_new_dek();
+		await corsair.tripo.keys.set_api_key('first-stored-token');
+		await corsair.tripo.api.account.getBalance({});
 		await corsair.tripo.keys.set_api_key('stored-tripo-connection');
 		await corsair.tripo.api.account.getBalance({});
 		expect(
 			fetch.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('Authorization'),
 			),
-		).toEqual([`Bearer ${key}`, 'Bearer stored-tripo-connection']);
+		).toEqual(['Bearer first-stored-token', 'Bearer stored-tripo-connection']);
 	} finally {
 		db.cleanup();
 	}
