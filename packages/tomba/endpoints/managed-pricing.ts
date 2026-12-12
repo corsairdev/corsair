@@ -43,3 +43,21 @@ export function managedPricingRefusal(
 	}
 	return undefined;
 }
+
+/**
+ * The input a managed call sends: a page-limited route that left `limit` out
+ * gets `limit: 10`, so the rows billed never depend on Tomba's own default
+ * (`domain.similar` answered `pageSize: 25` without one, live 2026-12-12).
+ */
+export function withManagedPageLimit<Input>(
+	operation: string,
+	input: Input,
+): Input {
+	if (operation !== 'finder.domainSearch' && operation !== 'domain.similar') {
+		return input;
+	}
+	if (!input || typeof input !== 'object') return input;
+	if ((input as Record<string, unknown>).limit !== undefined) return input;
+	// Safe: the same object with one more field the route's schema declares.
+	return { ...input, limit: MANAGED_PAGE_LIMIT } as Input;
+}

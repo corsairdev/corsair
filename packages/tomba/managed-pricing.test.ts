@@ -250,6 +250,25 @@ describe('tomba on managed pricing', () => {
 		}
 	});
 
+	it('sends limit 10 when a page-limited route leaves it out, so the flat price covers it', async () => {
+		const net = mockNetwork({
+			data: [],
+			meta: { total: 0 },
+		});
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.tomba.api.domain.similar({ domain: 'stripe.com' });
+			await corsair.tomba.api.finder
+				.domainSearch({ domain: 'stripe.com' })
+				.catch(() => undefined);
+			const urls = net.toProvider().map((call) => call.url);
+			expect(urls).toHaveLength(2);
+			for (const url of urls) expect(url).toContain('limit=10');
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('refuses an explicit key or secret together with managed_pricing', () => {
 		expect(() => tomba({ authType: 'managed_pricing', key: 'own' })).toThrow(
 			/managed_pricing/,
