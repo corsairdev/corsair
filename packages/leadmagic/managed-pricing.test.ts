@@ -2,7 +2,10 @@ import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { leadmagicOperations } from './endpoints/manifest';
 import { leadmagic } from './index';
-import { isAccountOperation } from './managed-pricing';
+import {
+	isAccountOperation,
+	isRefusedOnManagedPricing,
+} from './managed-pricing';
 
 // A call on Corsair's key, through the path customers use: createCorsair with
 // Hub configured. Core asks Hub for the key itself and never runs the plugin's
@@ -205,5 +208,20 @@ describe('leadmagic on managed pricing', () => {
 			);
 		}
 		expect(refused).toHaveLength(50);
+	});
+
+	it('refuses jobs.exportSearch, whose CSV result carries no credits to meter', async () => {
+		expect(isRefusedOnManagedPricing('jobs.exportSearch')).toBe(true);
+		expect(isRefusedOnManagedPricing('jobs.search')).toBe(false);
+		const net = mockNetwork({});
+		const { corsair, testDb } = await createClient();
+		try {
+			await expect(corsair.leadmagic.api.jobs.exportSearch({})).rejects.toThrow(
+				/can't be billed/,
+			);
+			expect(net.toProvider()).toHaveLength(0);
+		} finally {
+			testDb.cleanup();
+		}
 	});
 });
