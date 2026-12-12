@@ -4,6 +4,7 @@ import type { TombaContext } from '..';
 import type { TombaCredentials, TombaRequest } from '../client';
 import { makeTombaRequest } from '../client';
 import { TombaOperationError } from '../error-handlers';
+import { managedPricingRefusal } from './managed-pricing';
 
 type LogFields = Record<string, string | number | boolean | undefined>;
 
@@ -51,6 +52,10 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	} = {},
 ): Promise<z.output<Output>> {
 	const parsed = operation.input.parse(rawInput ?? {});
+	if (ctx.options.authType === 'managed_pricing') {
+		const refusal = managedPricingRefusal(operation.event, parsed);
+		if (refusal) throw new TombaOperationError(refusal);
+	}
 	const credentials = resolveCredentials(ctx.key);
 	const raw = await makeTombaRequest(credentials, toRequest(parsed));
 	const result = operation.output.parse(
