@@ -24,6 +24,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { FinlightSchema } from './schema';
 import {
+	authorizeFinlightWebhook,
 	finlightTenantMatcher,
 	finlightWebhookMatcher,
 	finlightWebhookSchemas,
@@ -96,6 +97,30 @@ export type InternalFinlightPlugin = BaseFinlightPlugin<FinlightPluginOptions>;
 export type ExternalFinlightPlugin<T extends FinlightPluginOptions> =
 	BaseFinlightPlugin<T>;
 
+type ArticleHooks = NonNullable<
+	NonNullable<InternalFinlightPlugin['webhookHooks']>['articles']
+>;
+function authenticatedHooks(hooks: InternalFinlightPlugin['webhookHooks']) {
+	if (!hooks?.articles) return hooks;
+	const wrap = (hook: ArticleHooks['created']): ArticleHooks['created'] => {
+		const before = hook?.before;
+		if (!before) return hook;
+		return {
+			...hook,
+			before: async (ctx, args) => {
+				if (await authorizeFinlightWebhook(ctx, args)) return before(ctx, args);
+				return { ctx, args, continue: true };
+			},
+		};
+	};
+	return {
+		articles: {
+			created: wrap(hooks.articles.created),
+			updated: wrap(hooks.articles.updated),
+		},
+	};
+}
+
 export function finlight<const T extends FinlightPluginOptions>(
 	// Safe: every FinlightPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: FinlightPluginOptions & T = {} as FinlightPluginOptions & T,
@@ -112,7 +137,7 @@ export function finlight<const T extends FinlightPluginOptions>(
 		endpoints: finlightEndpointsNested,
 		webhooks: finlightWebhooks,
 		webhookSchemas: finlightWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		authConfig: finlightAuthConfig,
 		endpointMeta: finlightEndpointMeta,
 		endpointSchemas: finlightEndpointSchemas,

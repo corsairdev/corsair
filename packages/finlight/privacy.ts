@@ -173,7 +173,14 @@ export function protectFinlightOutput(
 		for (const secret of secrets)
 			if (secret.length >= 6 || value === secret)
 				markValue(value, secret, spans);
-		return SIGNED_QUERY.test(value) ? REDACTED : mask(value, spans);
+		const url = URL.parse(value);
+		if (!url || !/^https?:$/.test(url.protocol)) return mask(value, spans);
+		const sensitive = [...url.searchParams.keys()].some(
+			(key) =>
+				!['code', 'key'].includes(key.toLowerCase()) &&
+				SIGNED_QUERY.test(`?${key}=`),
+		);
+		return sensitive ? REDACTED : mask(value, spans);
 	}
 	if (Array.isArray(value))
 		return value.map((item) => protectFinlightOutput(item, secrets));

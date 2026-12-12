@@ -69,6 +69,28 @@ export function finlightTenantMatcher(request: RawWebhookRequest) {
 		: null;
 }
 
+export async function authorizeFinlightWebhook(
+	ctx: FinlightContext,
+	request: {
+		payload: unknown;
+		rawBody?: string;
+		headers: RawWebhookRequest['headers'];
+		hubVerified?: boolean;
+	},
+) {
+	if (request.hubVerified) return true;
+	const body = parse(request.payload);
+	if (!body) return false;
+	const stored = parseSecrets(
+		await tryGetStoredKey(() => ctx.keys?.get_webhook_subscriptions?.()),
+	);
+	const configured =
+		ctx.tenantId === 'default' ? ctx.options.webhookSubscriptions : undefined;
+	const secret =
+		stored?.[body.subscriptionId] ?? configured?.[body.subscriptionId];
+	return Boolean(secret && verify(request, secret));
+}
+
 function define(
 	event: Event['event'],
 ): CorsairWebhook<FinlightContext, Event, Event> {
@@ -88,22 +110,12 @@ function define(
 					error: 'Invalid Finlight webhook envelope.',
 				};
 			}
-			if (!request.hubVerified) {
-				const stored = parseSecrets(
-					await tryGetStoredKey(() => ctx.keys?.get_webhook_subscriptions?.()),
-				);
-				const option =
-					ctx.tenantId === 'default'
-						? ctx.options.webhookSubscriptions
-						: undefined;
-				const key =
-					stored?.[body.subscriptionId] ?? option?.[body.subscriptionId];
-				if (!key || !verify(request, key))
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid Finlight webhook signature.',
-					};
+			if (!(await authorizeFinlightWebhook(ctx, request))) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Finlight webhook signature.',
+				};
 			}
 			const data = payload.parse(protectFinlightWebhook(body));
 			for (const key of Object.keys(request.payload)) {

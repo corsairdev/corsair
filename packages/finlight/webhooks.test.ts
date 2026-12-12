@@ -125,3 +125,30 @@ it('accepts Hub replay without stored signing headers', async () => {
 		response: { success: true },
 	});
 });
+
+it('does not call a user before hook for a forged delivery', async () => {
+	const before = jest
+		.fn()
+		.mockImplementation((ctx, args) => ({ ctx, args, continue: true }));
+	const corsair = createCorsair({
+		plugins: [
+			finlight({
+				webhookSubscriptions: { [ids[0]]: 'mock-a' },
+				webhookHooks: { articles: { created: { before } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify(event(ids[0]));
+	await expect(
+		processWebhook(corsair, headers(raw, 'wrong-key'), raw),
+	).resolves.toMatchObject({
+		response: { statusCode: 401 },
+	});
+	expect(before).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, headers(raw, 'mock-a'), raw),
+	).resolves.toMatchObject({
+		response: { success: true },
+	});
+	expect(before).toHaveBeenCalledTimes(1);
+});
