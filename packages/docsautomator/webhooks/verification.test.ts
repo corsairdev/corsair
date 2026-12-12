@@ -83,3 +83,20 @@ it('matches a Hub-verified replay after the secret header was stripped', async (
 		response: { success: true },
 	});
 });
+
+it.each(['esign.session_declined', 'esign.email_sent', 'esign.email_failed'])(
+	'dispatches %s',
+	async (event) => {
+		const corsair = createCorsair({
+			plugins: [docsautomator({ webhookSecret: alpha })],
+		});
+		const body = JSON.stringify({ event, sessionId: 'session-example' });
+		const headers = {
+			[SECRET_HEADER]: alpha,
+			[WORKSPACE_HEADER]: 'workspace-example',
+		};
+		await expect(processWebhook(corsair, headers, body)).resolves.toMatchObject(
+			{ action: 'events.notification', response: { success: true } },
+		);
+	},
+);

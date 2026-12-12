@@ -267,6 +267,26 @@ describe('requests', () => {
 });
 
 describe('published DocsAutomator requests', () => {
+	it('accepts the legacy docId by itself and sends it unchanged', async () => {
+		reply(202, { jobId: 'job-legacy' });
+		await expect(
+			endpointFor('documents.create')(ctx(), {
+				docId: 'legacy-automation',
+				async: true,
+			}),
+		).resolves.toMatchObject({ jobId: 'job-legacy' });
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({
+			docId: 'legacy-automation',
+			async: true,
+		});
+		await expect(
+			endpointFor('documents.create')(ctx(), {
+				automationId: 'one',
+				docId: 'two',
+			}),
+		).rejects.toThrow('must match');
+		expect(calls).toHaveLength(1);
+	});
 	it('queues a template merge with the documented async flag and polls the escaped job ID', async () => {
 		reply(202, { jobId: 'job/a +?', status: 'queued' });
 		const data = {

@@ -754,6 +754,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	)
 		return REDACTED;
 	if (typeof value === 'string') {
+		if (value.length > 16_384) return REDACTED;
 		const secrets = sent.filter((item) => item.secret);
 		const ordinary = sent.filter((item) => !item.secret);
 		const mask = (text: string) => {
@@ -785,7 +786,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

@@ -109,6 +109,17 @@ export function createDocsAutomatorOperation<
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (id === 'documents.create') {
+			const { automationId, docId } = valid;
+			if (!automationId && !docId)
+				throw new Error(
+					'Provide automationId or docId to generate a document.',
+				);
+			if (automationId && docId && automationId !== docId)
+				throw new Error(
+					'automationId and docId must match when both are provided.',
+				);
+		}
 		const fields = docsautomatorInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

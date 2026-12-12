@@ -459,7 +459,7 @@ export type DocsAutomatorOperationInputs = {
 	};
 	'documents.create': {
 		/** The automation ID to execute. */
-		automationId: string;
+		automationId?: string;
 		/** Also accepted instead of `automationId`, so existing integrations keep working. Send only one of the two: different values in `automationId` and `docId` fail with HTTP 400. */
 		docId?: string;
 		/** Key-value pairs for template placeholders. Keys must match placeholder names in your template (Google Doc syntax or PDF placeholder names). Line items are also included inside this object as `line_items_1`, `line_items_2`, etc. — each is an array of objects whose keys match line item placeholder… */
