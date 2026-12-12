@@ -1,0 +1,60 @@
+---
+title: "Finmo API: Qr Codes"
+sidebarTitle: "Qr Codes"
+description: "Finmo API reference for Qr Codes: 1 `finmo.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decode
+
+`qrCodes.decode`
+
+Decode a QR code string to extract beneficiary payment details before creating a payout. Use this endpoint to validate and parse a QR code prior to initiating a payout. This proxy endpoint currently supports one market: * 🇵🇭 Philippines (PHP): QRPH Scan2Pay — decodes QR codes following the EMVCo standard used by Philippine payment rails. ### How it works 1. Capture the raw QR code string (scanned or copied from a QR image). 2. Pass the `qr_code_text` and `currency` as query parameters to this endpoint. 3. The API returns the decoded beneficiary detai.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.qrCodes.decode({ qr_code_text: 'example', currency: 'PHP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `qr_code_text` | `string` | Yes | The raw QR code string to decode (QRPH or PayNow format) |
+| `currency` | `PHP` | Yes | Target currency of the QR code. Supported values are `PHP` (Philippines - QRPH) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: boolean | null,
+  message?: string | null,
+  reference_number?: string | null,
+  name?: string | null,
+  amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

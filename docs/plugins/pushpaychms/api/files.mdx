@@ -1,0 +1,458 @@
+---
+title: "Pushpay ChMS API: Files"
+sidebarTitle: "Files"
+description: "Pushpay ChMS API reference for Files: 8 `pushpaychms.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pushpay ChMS API reference](/plugins/pushpaychms/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteIndividualFile
+
+`files.deleteIndividualFile`
+
+Deletes file. Requires write:individual_files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pushpaychms.api.files.deleteIndividualFile({ id: 1, file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The individual's id |
+| `file_id` | `number` | Yes | The file's id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get a file. Requires read:files.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.files.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The file id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `file_size` | `number \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+
+
+---
+
+## importIndividuals
+
+`files.importIndividuals`
+
+Upload a CSV file for import with the following columns of data as families of individuals. Expected columns - First Name, Last Name, Email, Phone, Address. Address must be formatted as - street, city, state abbreviation, zip code. Requires write:individuals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.files.importIndividuals({
+	file: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | File to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `rows` | `number \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  row?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importSacraments
+
+`files.importSacraments`
+
+Upload a CSV file for importing sacraments for an individual. Expected columns - individual id, Name, sacrament data columns. Requires write:individuals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.files.importSacraments({
+	file: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | File to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `rows` | `number \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  row?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndividualFiles
+
+`files.listIndividualFiles`
+
+Get an individual's profile files. Requires read:individual_files.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.files.listIndividualFiles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The individual's id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_id?: number | null,
+  individual_id?: number | null,
+  file?: {
+    id?: number | null,
+    label?: string | null,
+    file_name?: string | null,
+    description?: string | null,
+    url?: string | null,
+    file_size?: number | null,
+    mime_type?: string | null,
+    updated?: string | null,
+    created?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateIndividualFile
+
+`files.updateIndividualFile`
+
+Updates file. Requires write:individual_files.
+
+**Risk:** `write`
+
+```ts
+await corsair.pushpaychms.api.files.updateIndividualFile({ description: 'Updates file', id: 1, file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The individual's id |
+| `file_id` | `number` | Yes | The file's id |
+| `file` | `string \| object` | No | File to upload |
+| `label` | `string` | No | Label for file |
+| `description` | `string` | No | Description of file |
+| `private` | `boolean` | No | Make file private |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_id?: number | null,
+  individual_id?: number | null,
+  file?: {
+    id?: number | null,
+    label?: string | null,
+    file_name?: string | null,
+    description?: string | null,
+    url?: string | null,
+    file_size?: number | null,
+    mime_type?: string | null,
+    updated?: string | null,
+    created?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`files.upload`
+
+This endpoint creates a temporary file that can be associated to a type of file upload. Currently supports form response attachments. Requires write:files.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.files.upload({
+	file: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+	label: 'Sunday roster',
+	private: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | File to upload |
+| `label` | `string` | No | Label for file |
+| `description` | `string` | No | Description of file |
+| `private` | `boolean` | No | Make file private |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `file_size` | `number \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadIndividualFile
+
+`files.uploadIndividualFile`
+
+Upload a file to an individual's profile. Requires write:individual_files.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.files.uploadIndividualFile({
+	file: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+	id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The individual's id |
+| `file` | `string \| object` | Yes | File to upload |
+| `label` | `string` | No | Label for file |
+| `description` | `string` | No | Description of file |
+| `private` | `boolean` | No | Make file private |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_id?: number | null,
+  individual_id?: number | null,
+  file?: {
+    id?: number | null,
+    label?: string | null,
+    file_name?: string | null,
+    description?: string | null,
+    url?: string | null,
+    file_size?: number | null,
+    mime_type?: string | null,
+    updated?: string | null,
+    created?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,197 @@
+---
+title: "Sage Accounting API: Transactions"
+sidebarTitle: "Transactions"
+description: "Sage Accounting API reference for Transactions: 2 `sageaccounting.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Accounting API reference](/plugins/sageaccounting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Returns a Transaction in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.transactions.get({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Transaction Key. |
+| `expand_origin` | `boolean` | No | — |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Transaction (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `date` | `string \| null` | No | The date of the transaction |
+| `deleted` | `boolean \| null` | No | Indicates whether the transaction has been deleted |
+| `reference` | `string \| null` | No | The transaction reference |
+| `total` | `number \| null` | No | The transaction total in the base currency |
+| `total_in_transaction_currency` | `number \| null` | No | The transaction total in the transaction's origin's currency. This is null for some origin types. |
+| `contact` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `transaction_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `origin` | `object \| null` | No | — |
+| `audit_trail_id` | `string \| null` | No | The original entity that generated the transaction |
+| `number_of_attachments` | `string \| null` | No | The number of attachments related to the transaction |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    type?: string | null
+  }[] | null,
+  due_date?: string | null,
+  outstanding_amount?: number | null,
+  currency?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  status?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  sent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Returns all Transactions in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_or_created_since` | `string` | No | Use this to limit the response to Transactions changed since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Inclusive of the passed timestamp. |
+| `from_date` | `string` | No | Use this to filter by Transactions dates |
+| `to_date` | `string` | No | Use this to filter by Transactions dates |
+| `updated_from_date` | `string` | No | Use this to filter Transactions by the date they were last updated |
+| `updated_to_date` | `string` | No | Use this to filter Transactions by the date they were last updated |
+| `has_attachments` | `boolean` | No | Use this to filter Transactions by whether they have attachments or not |
+| `items_per_page` | `number` | No | Returns the given number of Transactions per request. |
+| `page` | `number` | No | Go to specific page of Transactions |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Transactions (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+| `transaction_type_id` | `string` | No | Use this to filter by transaction type id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  date?: string | null,
+  deleted?: boolean | null,
+  reference?: string | null,
+  total?: number | null,
+  total_in_transaction_currency?: number | null,
+  contact?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  transaction_type?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  origin?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null,
+      type?: string | null
+    }[] | null,
+    due_date?: string | null,
+    outstanding_amount?: number | null,
+    currency?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    status?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    sent?: boolean | null
+  } | null,
+  audit_trail_id?: string | null,
+  number_of_attachments?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

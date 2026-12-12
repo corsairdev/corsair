@@ -1,0 +1,98 @@
+---
+title: "Hail API: Forward Targets"
+sidebarTitle: "Forward Targets"
+description: "Hail API reference for Forward Targets: 2 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`forwardTargets.list`
+
+List every forward address of the organization with its status. An address appears here once it was ever put in a domain's forward_to. Only verified addresses receive forwards.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.forwardTargets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    address?: string | null,
+    status?: string | null,
+    pending_reason?: string | null | null,
+    verified_at?: string | null | null,
+    token_sent_at?: string | null | null,
+    stopped_at?: string | null | null,
+    stopped_reason?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resendConfirmation
+
+`forwardTargets.resendConfirmation`
+
+Send a new confirm link to a pending or stopped forward address. Use this when the first mail got lost, or to restart forwarding after a spam complaint stopped it. One link per address every 10 minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.forwardTargets.resendConfirmation({ address: 'sender@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  address?: string | null,
+  status?: string | null,
+  pending_reason?: string | null | null,
+  verified_at?: string | null | null,
+  token_sent_at?: string | null | null,
+  stopped_at?: string | null | null,
+  stopped_reason?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
