@@ -1,0 +1,1308 @@
+{
+  "source": "https://raw.githubusercontent.com/AgentLineHQ/agentline-docs/main/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "agents.create",
+      "method": "POST",
+      "path": "/v1/agents",
+      "tag": "Agents",
+      "summary": "Create Agent",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name for the AI voice agent"
+          },
+          "system_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default instructions for the agent's personality and behavior on ALL calls (inbound and outbound). Can be overridden per-call via POST /v1/calls."
+          },
+          "initial_greeting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default opening line spoken on ALL calls (inbound and outbound), e.g. 'Hello, how can I help you today?'. Can be overridden per-call via POST /v1/calls."
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "TTS voice preset name (e.g. 'female-1', 'male-1') or Cartesia voice UUID; defaults to system voice if not set"
+          },
+          "transfer_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ignored unless it is the owner phone. Live transfers always dial owner_phone; a different number is rejected."
+          },
+          "voicemail_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Message the AI agent leaves if the call goes to voicemail"
+          },
+          "owner_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Owner's phone number in E.164 format (e.g. '+12125551234'). Calls from this number enter task mode. This is also the only number a live call can be transferred to."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "AgentOut"
+      }
+    },
+    {
+      "id": "agents.delete",
+      "method": "DELETE",
+      "path": "/v1/agents/{agent_id}",
+      "tag": "Agents",
+      "summary": "Delete Agent",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "agents.get",
+      "method": "GET",
+      "path": "/v1/agents/{agent_id}",
+      "tag": "Agents",
+      "summary": "Get Agent",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "agents.list",
+      "method": "GET",
+      "path": "/v1/agents",
+      "tag": "Agents",
+      "summary": "List Agents",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "agents.update",
+      "method": "PATCH",
+      "path": "/v1/agents/{agent_id}",
+      "tag": "Agents",
+      "summary": "Update Agent",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New display name for the AI voice agent"
+          },
+          "system_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Updated default instructions for ALL future calls (does not affect calls already in progress)"
+          },
+          "initial_greeting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Updated default greeting for ALL future calls (inbound and outbound)"
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New TTS voice preset name or Cartesia voice UUID"
+          },
+          "transfer_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Must match owner_phone. A different number is rejected; setting owner_phone updates this to the same number."
+          },
+          "voicemail_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Updated voicemail message"
+          },
+          "owner_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Updated owner phone in E.164. Also becomes the only live-call transfer destination."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "billing.getBalance",
+      "method": "GET",
+      "path": "/v1/billing/balance",
+      "tag": "Billing",
+      "summary": "Get Balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": ["balance"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.getExpenditure",
+      "method": "GET",
+      "path": "/v1/billing/expenditure",
+      "tag": "Billing",
+      "summary": "Get Expenditure",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "Time period: 'current_month', 'last_month', 'all_time', or 'YYYY-MM'",
+            "default": "current_month",
+            "pattern": "^(?:current_month|last_month|all_time|[0-9]{4}-(?:0[1-9]|1[0-2]))$",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "billing.getSummary",
+      "method": "GET",
+      "path": "/v1/billing/summary",
+      "tag": "Billing",
+      "summary": "Get Spending Summary",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "integer",
+            "maximum": 24,
+            "minimum": 1,
+            "description": "Number of months to show",
+            "default": 6,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "billing.listCallCosts",
+      "method": "GET",
+      "path": "/v1/billing/expenditure/calls",
+      "tag": "Billing",
+      "summary": "Get Call Expenditure",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "description": "Maximum number of call charges to return (1-200)",
+            "default": 50,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of records to skip for pagination",
+            "default": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "billing.listNumberCosts",
+      "method": "GET",
+      "path": "/v1/billing/expenditure/numbers",
+      "tag": "Billing",
+      "summary": "Get Number Expenditure",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "description": "Maximum number of number charges to return (1-200)",
+            "default": 50,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of records to skip for pagination",
+            "default": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "calls.create",
+      "method": "POST",
+      "path": "/v1/calls",
+      "tag": "Calls",
+      "summary": "Create Call",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "ID of the AI agent making the call (e.g. 'agt_abc123')"
+          },
+          "to_number": {
+            "type": "string",
+            "description": "Destination phone number in E.164 format (e.g. '+12125551234')",
+            "pattern": "^\\+[1-9][0-9]{7,14}$"
+          },
+          "system_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-call system prompt override. Replaces the agent's default prompt for this call ONLY. If omitted, the agent's default system_prompt is used."
+          },
+          "initial_greeting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-call greeting override. Replaces the agent's default greeting for this call ONLY. If omitted, the agent's default initial_greeting is used."
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Override the TTS voice for this call: preset name (e.g. 'female-1') or Cartesia UUID"
+          },
+          "from_number_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Specific phone number ID to call from; defaults to the agent's assigned number"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id", "to_number"]
+      },
+      "output": {}
+    },
+    {
+      "id": "calls.get",
+      "method": "GET",
+      "path": "/v1/calls/{call_id}",
+      "tag": "Calls",
+      "summary": "Get Call",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["call_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "calls.getTranscript",
+      "method": "GET",
+      "path": "/v1/calls/{call_id}/transcript",
+      "tag": "Calls",
+      "summary": "Get Transcript",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["call_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "calls.hangup",
+      "method": "POST",
+      "path": "/v1/calls/{call_id}/hangup",
+      "tag": "Calls",
+      "summary": "Hangup Call",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["call_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "calls.list",
+      "method": "GET",
+      "path": "/v1/calls",
+      "tag": "Calls",
+      "summary": "List Calls",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter calls by AI agent ID",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by call status: 'initiated', 'in-progress', 'completed', or 'failed'",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "description": "Maximum number of calls to return (1-200)",
+            "default": 50,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of calls to skip for pagination",
+            "default": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "calls.replyToTurn",
+      "method": "POST",
+      "path": "/v1/calls/{call_id}/context",
+      "tag": "Calls",
+      "summary": "Push Call Context",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "turn_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": ["progress", "done", "facts", "failed", "noop"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["call_id", "turn_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "events.peek",
+      "method": "GET",
+      "path": "/v1/events/peek",
+      "tag": "Events",
+      "summary": "Peek Events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter events by AI agent ID",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "description": "Maximum number of events to preview (1-200)",
+            "default": 50,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "events.poll",
+      "method": "GET",
+      "path": "/v1/events",
+      "tag": "Events",
+      "summary": "List Events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter events by AI agent ID",
+            "x-corsair-in": "query"
+          },
+          "event_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by event type (e.g. 'call.completed', 'call.failed')",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "description": "Maximum number of events to return (1-200)",
+            "default": 50,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "messages.list",
+      "method": "GET",
+      "path": "/v1/messages",
+      "tag": "Messages",
+      "summary": "List Messages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter messages by AI agent ID",
+            "x-corsair-in": "query"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter messages by conversation thread ID",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "description": "Maximum number of messages to return (1-200)",
+            "default": 50,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of messages to skip for pagination",
+            "default": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "messages.listConversations",
+      "method": "GET",
+      "path": "/v1/messages/conversations",
+      "tag": "Messages",
+      "summary": "List Conversations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "messages.send",
+      "method": "POST",
+      "path": "/v1/messages",
+      "tag": "Messages",
+      "summary": "Send Message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "ID of the AI agent sending the SMS (e.g. 'agt_abc123')"
+          },
+          "to_number": {
+            "type": "string",
+            "description": "Destination phone number in E.164 format (e.g. '+12125551234')",
+            "pattern": "^\\+[1-9][0-9]{7,14}$"
+          },
+          "body": {
+            "type": "string",
+            "description": "SMS message text content"
+          },
+          "media_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "URL of media to attach (MMS)"
+          },
+          "from_number_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Specific phone number ID to send from; defaults to the agent's assigned number"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id", "to_number", "body"]
+      },
+      "output": {}
+    },
+    {
+      "id": "numbers.get",
+      "method": "GET",
+      "path": "/v1/numbers/{number_id}",
+      "tag": "Numbers",
+      "summary": "Get Number",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "number_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["number_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "numbers.list",
+      "method": "GET",
+      "path": "/v1/numbers",
+      "tag": "Numbers",
+      "summary": "List Numbers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "numbers.provision",
+      "method": "POST",
+      "path": "/v1/numbers",
+      "tag": "Numbers",
+      "summary": "Provision",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 90000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "ID of the AI agent to assign this phone number to (e.g. 'agt_abc123')"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country code for the phone number ('US' or 'CA')",
+            "default": "US",
+            "enum": ["US", "CA"]
+          },
+          "number_type": {
+            "type": "string",
+            "description": "Type of phone number: 'local' or 'tollfree'",
+            "default": "local",
+            "enum": ["local", "tollfree"]
+          },
+          "area_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preferred 3-digit US area code (e.g. '212' for NYC, '415' for SF, '310' for LA)"
+          },
+          "pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Legacy digit pattern match (prefer area_code instead)"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "numbers.reassign",
+      "method": "PATCH",
+      "path": "/v1/numbers/{number_id}/reassign",
+      "tag": "Numbers",
+      "summary": "Reassign Number",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "number_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "agent_id": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["number_id", "agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "numbers.release",
+      "method": "POST",
+      "path": "/v1/numbers/{number_id}/release",
+      "tag": "Numbers",
+      "summary": "Release Phone Number",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "number_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["number_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "voice.getDefault",
+      "method": "GET",
+      "path": "/v1/account/voice",
+      "tag": "Voice",
+      "summary": "Get Account Voice",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "voice.list",
+      "method": "GET",
+      "path": "/v1/voices",
+      "tag": "Voice",
+      "summary": "Get Available Voices",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "feminine | masculine | neutral",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Language ('en') or locale ('en-GB') to filter by.",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Free-text search over name, tagline, description and accent, e.g. 'british' or 'quebec'.",
+            "x-corsair-in": "query"
+          },
+          "collection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "'standard' (studio voices) or 'carrier' (carrier voices); omit for both.",
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "type": "string",
+            "default": "all",
+            "description": "'all' (default) lists every voice; 'presets' lists only the six built-in voices.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "voice.resetDefault",
+      "method": "DELETE",
+      "path": "/v1/account/voice",
+      "tag": "Voice",
+      "summary": "Reset Account Voice",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "voice.updateDefault",
+      "method": "PATCH",
+      "path": "/v1/account/voice",
+      "tag": "Voice",
+      "summary": "Update Account Voice",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "voice_id": {
+            "type": "string",
+            "description": "TTS voice preset name (e.g. 'female-1', 'male-1') or Cartesia voice UUID"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["voice_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "webhooks.delete",
+      "method": "DELETE",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "Delete Webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "Agent whose webhook to delete",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "Get Webhooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inspect one agent's webhook (omit to list all)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "webhooks.sendTest",
+      "method": "POST",
+      "path": "/v1/webhooks/test",
+      "tag": "Webhooks",
+      "summary": "Test Webhook",
+      "request": "none",
+      "response": "json",
+      "timeoutMs": 60000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "Agent whose webhook to test",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "webhooks.set",
+      "method": "POST",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "Set Webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "description": "HTTPS URL that will receive this agent's events as signed JSON POSTs. Setting this replaces any existing webhook for the agent."
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "ID of the agent whose events this webhook receives. Each agent may have at most one webhook."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url", "agent_id"]
+      },
+      "output": {
+        "$ref": "WebhookCreated"
+      }
+    }
+  ],
+  "definitions": {
+    "AgentOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique agent identifier (e.g. 'agt_abc123')"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "Account that owns this agent"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the AI voice agent"
+        },
+        "system_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Default system prompt for all calls (can be overridden per-call)"
+        },
+        "initial_greeting": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Default greeting for all calls (can be overridden per-call)"
+        },
+        "voice_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "TTS voice preset or Cartesia UUID"
+        },
+        "transfer_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Always the owner phone. Live calls transfer only here."
+        },
+        "voicemail_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Message left on voicemail"
+        },
+        "owner_phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Owner's phone number for task mode and the only live-call transfer destination"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the agent was created"
+        }
+      },
+      "type": "object",
+      "required": ["id", "account_id", "name", "created_at"]
+    },
+    "WebhookCreated": {
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "description": "Agent this webhook is scoped to"
+        },
+        "url": {
+          "type": "string",
+          "description": "Configured webhook URL"
+        },
+        "signature_header": {
+          "type": "string",
+          "description": "Header name used for HMAC-SHA256 signature delivery."
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the webhook was last (re)configured"
+        }
+      },
+      "type": "object",
+      "required": ["agent_id", "url", "signature_header"],
+      "description": "Returned on POST — exposes the full secret this one time."
+    }
+  }
+}

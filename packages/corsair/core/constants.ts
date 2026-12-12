@@ -35,6 +35,7 @@ export const BaseProviders = [
 	'affinda',
 	'affinity',
 	'agencyzoom',
+	'agentline',
 	'agentmail',
 	'agentphone',
 	'agentql',
@@ -1425,6 +1426,7 @@ export const ProviderDisplayNames = {
 	affinda: 'Affinda',
 	affinity: 'Affinity',
 	agencyzoom: 'AgencyZoom',
+	agentline: 'Agentline',
 	agentmail: 'AgentMail',
 	agentphone: 'AgentPhone',
 	agentql: 'AgentQL',
@@ -2822,6 +2824,7 @@ export type AllProviders =
 	| 'affinda'
 	| 'affinity'
 	| 'agencyzoom'
+	| 'agentline'
 	| 'agentmail'
 	| 'agentphone'
 	| 'agentql'
