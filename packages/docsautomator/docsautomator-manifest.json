@@ -1,0 +1,1681 @@
+{
+  "source": "https://docsautomator.co/docs/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "automations.create",
+      "method": "POST",
+      "path": "/createAutomation",
+      "tag": "Automations",
+      "summary": "Create automation",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Name for the automation."
+          },
+          "dataSourceName": {
+            "type": "string",
+            "enum": [
+              "Airtable",
+              "API",
+              "ClickUp",
+              "Glide",
+              "Google Sheets",
+              "Make",
+              "n8n",
+              "Noloco",
+              "SmartSuite",
+              "Zapier"
+            ],
+            "description": "The data source type."
+          },
+          "docTemplateLink": {
+            "type": "string",
+            "description": "Google Doc template URL."
+          }
+        },
+        "required": ["title", "dataSourceName"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "newAutomation": {
+            "$ref": "Automation"
+          }
+        }
+      }
+    },
+    {
+      "id": "automations.delete",
+      "method": "DELETE",
+      "path": "/deleteAutomation",
+      "tag": "Automations",
+      "summary": "Delete automation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "docId": {
+            "type": "string",
+            "description": "The automation ID to delete.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["docId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "automations.duplicate",
+      "method": "POST",
+      "path": "/duplicateAutomation",
+      "tag": "Automations",
+      "summary": "Duplicate automation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation ID to duplicate.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["automationId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "newAutomationId": {
+            "type": "string",
+            "description": "The ID of the newly created automation."
+          }
+        }
+      }
+    },
+    {
+      "id": "automations.get",
+      "method": "GET",
+      "path": "/automation",
+      "tag": "Automations",
+      "summary": "Get automation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation ID. Either `automationId` or `docId` is required.",
+            "x-corsair-in": "query"
+          },
+          "docId": {
+            "type": "string",
+            "description": "Alternative to `automationId`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "automation": {
+            "$ref": "Automation"
+          }
+        }
+      }
+    },
+    {
+      "id": "automations.list",
+      "method": "GET",
+      "path": "/automations",
+      "tag": "Automations",
+      "summary": "List automations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "Automation"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "automations.update",
+      "method": "PUT",
+      "path": "/updateAutomation",
+      "tag": "Automations",
+      "summary": "Update automation",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "docId": {
+            "type": "string",
+            "description": "The automation ID to update.",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "description": "Automation name. It cannot be empty."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What the automation is for and what data it needs, at most 2,000 characters. API clients and AI tools read it to pick the right automation."
+          },
+          "docTemplateLink": {
+            "type": "string",
+            "description": "Google Doc template URL."
+          },
+          "newDocumentNameField": {
+            "type": "string",
+            "description": "The field in your data source whose value becomes the file name of new documents."
+          },
+          "attachmentField": {
+            "type": "string",
+            "description": "The field in your data source that receives the PDF."
+          },
+          "overwriteAttachment": {
+            "type": "boolean",
+            "description": "`true` replaces the file already in the attachment field. `false` adds the new PDF next to it."
+          },
+          "attachPdfToClickUpTask": {
+            "type": "boolean",
+            "description": "ClickUp only. Attach the PDF to the task."
+          },
+          "clickUpAttachmentFieldId": {
+            "type": "string",
+            "description": "ClickUp only. The id of a Files custom field that receives the PDF. Send an empty text (`\"\"`) to attach the PDF to the task itself."
+          },
+          "locale": {
+            "type": "string",
+            "description": "Locale for date and number formatting (for example `en-us`, `de-de`)."
+          },
+          "dateFormat": {
+            "type": "object",
+            "description": "How dates are written. Merges with the stored object.",
+            "properties": {
+              "day": {
+                "type": "string",
+                "enum": ["numeric", "2-digit"]
+              },
+              "month": {
+                "type": "string",
+                "enum": ["numeric", "2-digit", "long", "short", "narrow"]
+              },
+              "year": {
+                "type": "string",
+                "enum": ["numeric", "2-digit"]
+              },
+              "hour12": {
+                "type": "string",
+                "enum": ["true", "false", ""],
+                "description": "As text, in quotes: `\"true\"` for a 12-hour clock, `\"false\"` for a 24-hour clock, `\"\"` for the locale's clock."
+              }
+            }
+          },
+          "formatNumbersWithLocale": {
+            "type": "boolean",
+            "description": "Format numbers in the automation's locale."
+          },
+          "fields": {
+            "type": "string",
+            "description": "The mapping of placeholders to data source fields, as JSON text (a string, not an object), for example `\"{\\\"client_name\\\":\\\"fldXXXX\\\"}\"` with an Airtable field id. The mapping is replaced whole. Send every placeholder mapping you want to keep."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the automation is active."
+          },
+          "isPreview": {
+            "type": "boolean",
+            "description": "Test mode. `true` makes watermarked test documents, `false` makes live documents. New automations and copies start with `true`. Going live needs a confirmed account email."
+          },
+          "pdfExpiration": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "never",
+              "immediate",
+              "oneday",
+              "threedays",
+              "oneweek",
+              "twoweeks",
+              "onemonth",
+              "threemonths",
+              "sixmonths",
+              "oneyear"
+            ],
+            "description": "PDF expiration period. `never` (the default) keeps PDFs until you delete them, `immediate` deletes them about 5 minutes after generation, and other values set the expiration window."
+          },
+          "imageOptions": {
+            "type": "object",
+            "description": "Quality and largest width of every image in the document. Lower quality and a smaller width make smaller files. Merges with the stored object.",
+            "properties": {
+              "quality": {
+                "type": "string",
+                "enum": ["low", "eco", "good", "best"],
+                "description": "Image quality. The default is `good`."
+              },
+              "maxWidth": {
+                "type": "integer",
+                "description": "Largest image width in pixels. The default is 600."
+              }
+            }
+          },
+          "saveGoogleDoc": {
+            "type": "boolean",
+            "description": "Save a Google Doc copy next to the PDF."
+          },
+          "googleDocDestinationFolderUrl": {
+            "type": "string",
+            "description": "Google Drive folder URL for saved documents."
+          },
+          "googleDocUrlField": {
+            "type": "string",
+            "description": "The field in your data source that receives the link to the Google Doc copy."
+          },
+          "pdfUrlField": {
+            "type": "string",
+            "description": "The field in your data source that receives the link to the PDF."
+          },
+          "saveWordDoc": {
+            "type": "boolean",
+            "description": "Also save a Word (.docx) file."
+          },
+          "saveWordInDriveFolderId": {
+            "type": "string",
+            "description": "The id of the Google Drive folder for the Word file."
+          },
+          "saveWordSubfolderName": {
+            "type": "string",
+            "description": "A subfolder for the Word file inside that folder. It can contain placeholders."
+          },
+          "wordAttachmentField": {
+            "type": "string",
+            "description": "The field in your data source that receives the Word file."
+          },
+          "overwriteWordAttachment": {
+            "type": "boolean",
+            "description": "`true` replaces the Word file already in the field. `false` adds the new one next to it."
+          },
+          "options": {
+            "type": "object",
+            "description": "Settings for single placeholders. Send only the settings you want to change. Each list or map you send replaces the stored one whole. `GET /automation` returns the current values.",
+            "properties": {
+              "lineDeletions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Placeholders that delete their paragraph or table row when the value is empty. Use the placeholder name without curly braces. For a line item column, use the full name, for example `line_items_1_discount`. Send `[]` to switch it off for every placeholder."
+              },
+              "markdownPlaceholders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Placeholders whose value is rendered as Markdown (for example bold text, lists and links). Use the placeholder name without curly braces. Send `[]` to switch it off for every placeholder."
+              },
+              "hiddenPlaceholders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Placeholders that stay empty in every document, whatever the data holds. Send `[]` to show them all again."
+              },
+              "uniqueValuePlaceholders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Airtable only. Placeholders that read values from linked records and list each value once, without repeats. For a line item column, use the column name without the `line_items_N_` prefix."
+              },
+              "placeholderDescriptions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "description": "What belongs in each placeholder, keyed by placeholder name. API clients and AI tools read these descriptions from `GET /listPlaceholdersV2`. Each description has at most 2,000 characters. The map is replaced whole: send every description you want to keep."
+              },
+              "placeholderFormats": {
+                "type": "object",
+                "description": "How a placeholder's value is formatted, keyed by placeholder name. `type` is `number`, `date` or `boolean`. For a number or a date, `config` takes the options of the JavaScript `Intl.NumberFormat` or `Intl.DateTimeFormat` formatter. For a true-or-false value, `config` takes `trueLabel` and `falseLabel`. The map is replaced whole: send every format you want to keep.",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["type"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["number", "date", "boolean"]
+                    },
+                    "config": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              "imageOptions": {
+                "type": "object",
+                "description": "Settings for single image placeholders, keyed by placeholder name, for example a fixed width in pixels. This is not the top-level `imageOptions`, which applies to every image. The map is replaced whole: send every entry you want to keep.",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "description": "Width in pixels."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "esignature": {
+            "type": "object",
+            "description": "The signing or acceptance step, in the shape `GET /automation` returns it. Setting up signers for the first time switches signing on, unless you also send `enabled`. Merges with the stored object. `signers` and `notificationRecipients` are replaced as whole lists. Each email template in `emailConfig` (`invitation`, `reminder`, `completion`) is replaced whole. An invalid value is refused with a 400."
+          },
+          "approval": {
+            "type": "object",
+            "description": "Approval before a document goes out. Business plan and up; on other plans the only change allowed is `{\"enabled\": false}`. Approvers from data source fields are set in the app only. Merges with the stored object.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "approvers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "User ids of team members who approve."
+              },
+              "rule": {
+                "type": "string",
+                "enum": ["all", "any"],
+                "description": "`all`: every approver must approve. `any`: one approval is enough."
+              },
+              "condition": {
+                "type": "object",
+                "nullable": true,
+                "description": "Only documents that match this condition need approval. `null`: every document needs approval. Shape: `{\"matchMode\": \"all\" or \"any\", \"rules\": [...]}`, the same rules as conditional sections."
+              },
+              "requireAccount": {
+                "type": "boolean",
+                "description": "`true`: approvers must sign in to DocsAutomator to decide. `false`: approvers outside the team decide from their email link."
+              }
+            }
+          }
+        },
+        "required": ["docId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "updatedAutomation": {
+            "$ref": "Automation"
+          }
+        }
+      }
+    },
+    {
+      "id": "documents.create",
+      "method": "POST",
+      "path": "/createDocument",
+      "tag": "Documents",
+      "summary": "Create a document",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 310000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation ID to execute."
+          },
+          "docId": {
+            "type": "string",
+            "description": "Also accepted instead of `automationId`, so existing integrations keep working. Send only one of the two: different values in `automationId` and `docId` fail with HTTP 400."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Key-value pairs for template placeholders. Keys must match placeholder names in your template (Google Doc syntax or PDF placeholder names). Line items are also included inside this object as `line_items_1`, `line_items_2`, etc. — each is an array of objects whose keys match line item placeholder names. Use the `children` key within line item objects for nested line items (up to 2 levels)."
+          },
+          "documentName": {
+            "type": "string",
+            "description": "Custom name for the generated document. Overrides the automation's document name setting."
+          },
+          "async": {
+            "type": "boolean",
+            "default": false,
+            "description": "When `true`, returns immediately with a `jobId` (HTTP 202). Poll `GET /job/{jobId}` for the result. When `false` (default), the request blocks until the document is ready (up to 5 minutes)."
+          },
+          "webhookParams": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Custom parameters passed through to webhook notifications and stored on signing sessions. Returned in webhook payloads as `webhookParams` (an identical `additionalParams` key also exists, kept only for legacy integrations). The trigger record identifier (`recId`, Notion `pageId`, ClickUp `taskId`, Google Sheets `rowNumber`) is folded in automatically — your own keys are never overwritten."
+          },
+          "existingPdfs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "PDF URLs to merge or prepend to the generated document."
+          },
+          "docTemplateLink": {
+            "type": "string",
+            "description": "Override the automation's Google Doc template URL for this request only."
+          },
+          "wordTemplateLink": {
+            "type": "string",
+            "description": "Word templates only. An https link to a .docx file (up to 25 MB) to use instead of the automation's Word template for this request only. The data, mapping, signing and output settings still come from the automation in docId."
+          },
+          "wordTemplateBase64": {
+            "type": "string",
+            "description": "Word templates only. The .docx file itself, base64 encoded (up to 25 MB before encoding), to use instead of the automation's Word template for this request only. Send either wordTemplateLink or wordTemplateBase64, not both."
+          },
+          "pdfTemplateLink": {
+            "type": "string",
+            "description": "PDF templates only. An https link to a PDF (up to 25 MB) to use as the background for this request only. The automation's saved fields are placed on it at their saved positions; the PDF must have every page that holds a saved field. On a page with a different size, fields keep their distance from the top-left corner and are not scaled, and the response lists the page in warnings."
+          },
+          "pdfTemplateBase64": {
+            "type": "string",
+            "description": "PDF templates only. The PDF itself, base64 encoded (up to 25 MB before encoding), to use as the background for this request only. Send either pdfTemplateLink or pdfTemplateBase64, not both."
+          },
+          "recipients": {
+            "type": "array",
+            "description": "Who signs or accepts this document. Each entry names one of the automation's signers by number and gives the person's email and, optionally, name. A listed signer's email and name replace the saved ones for this document only; signers you leave out keep their saved setup. The automation decides how many signers there are, so this never adds a signer. `signer` can be left out when the automation has exactly one signer and is required when it has two or more. Required for each signer whose email source is Given with each request. Works for every data source, including requests with a record ID. The request fails before anything is generated when a signer number does not exist, a signer is listed twice, an email is invalid, or the automation has no signing or acceptance step. Nothing is saved on the automation.",
+            "items": {
+              "type": "object",
+              "required": ["email"],
+              "properties": {
+                "signer": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The signer's number in the automation. For signing it matches the number in the template tags, for example 1 in {{esign.signature_1}}. For acceptance it is the position in the Recipients list."
+                },
+                "email": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Optional. Without it the name set in the automation is used."
+                }
+              }
+            }
+          }
+        },
+        "required": ["automationId"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "DocumentCreationResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "jobId": {
+                "type": "string",
+                "description": "Job ID for polling via `GET /job/{jobId}`."
+              },
+              "logId": {
+                "type": "string",
+                "description": "Request log ID for tracking."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "documents.getJob",
+      "method": "GET",
+      "path": "/job/{jobId}",
+      "tag": "Documents",
+      "summary": "Get job status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "The job ID returned from async document creation.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "$ref": "JobStatus"
+      }
+    },
+    {
+      "id": "documents.getQueueStats",
+      "method": "GET",
+      "path": "/queue/stats",
+      "tag": "Documents",
+      "summary": "Get queue statistics",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "QueueStats"
+      }
+    },
+    {
+      "id": "email.sendTest",
+      "method": "POST",
+      "path": "/sendTestEmail",
+      "tag": "Email",
+      "summary": "Send test email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation ID."
+          },
+          "recipient": {
+            "type": "string",
+            "description": "Email address to send the test to."
+          }
+        },
+        "required": ["automationId", "recipient"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rateLimit": {
+            "type": "object",
+            "properties": {
+              "remaining": {
+                "type": "integer",
+                "description": "Remaining test emails this hour."
+              },
+              "resetAt": {
+                "type": "string",
+                "description": "When the rate limit resets."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "signing.cancel",
+      "method": "POST",
+      "path": "/esign/sessions/{sessionId}/cancel",
+      "tag": "E-Signatures",
+      "summary": "Cancel signing session",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "The signing session ID.",
+            "x-corsair-in": "path"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional cancellation reason."
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "signing.get",
+      "method": "GET",
+      "path": "/esign/sessions/{sessionId}",
+      "tag": "E-Signatures",
+      "summary": "Get session details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "The signing session ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "$ref": "SigningSession"
+      }
+    },
+    {
+      "id": "signing.getAudit",
+      "method": "GET",
+      "path": "/esign/sessions/{sessionId}/audit",
+      "tag": "E-Signatures",
+      "summary": "Get audit trail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "The signing session ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "AuditEvent"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "signing.list",
+      "method": "GET",
+      "path": "/esign/sessions",
+      "tag": "E-Signatures",
+      "summary": "List signing sessions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "completed",
+              "declined",
+              "cancelled"
+            ],
+            "description": "Filter by session status.",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "description": "Filter by signer email (partial match, case-insensitive).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "maximum": 250,
+            "description": "Results per page (max 250).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "SigningSessionSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "Pagination"
+          }
+        }
+      }
+    },
+    {
+      "id": "signing.resend",
+      "method": "POST",
+      "path": "/esign/sessions/{sessionId}/resend/{signerIndex}",
+      "tag": "E-Signatures",
+      "summary": "Resend signing invitation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "The signing session ID.",
+            "x-corsair-in": "path"
+          },
+          "signerIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The signer index (1-based).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "signerIndex"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "templates.duplicate",
+      "method": "POST",
+      "path": "/duplicateGoogleDocTemplate",
+      "tag": "Templates",
+      "summary": "Duplicate template",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation ID.",
+            "x-corsair-in": "query"
+          },
+          "newTemplateName": {
+            "type": "string",
+            "description": "Custom name for the duplicated template. Defaults to the automation title.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["automationId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "newTemplateId": {
+            "type": "string",
+            "description": "Google Doc ID of the new template."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to edit the new template."
+          }
+        }
+      }
+    },
+    {
+      "id": "templates.listPlaceholders",
+      "method": "GET",
+      "path": "/listPlaceholdersV2",
+      "tag": "Templates",
+      "summary": "List template placeholders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation ID. The automation must have a template configured. Either `automationId` or `docId` is required.",
+            "x-corsair-in": "query"
+          },
+          "docId": {
+            "type": "string",
+            "description": "Alternative to `automationId`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "placeholders": {
+            "type": "object",
+            "properties": {
+              "main": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Top-level placeholder names."
+              },
+              "line_items_1": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Placeholders for the first line item group."
+              },
+              "line_items_2": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Placeholders for the second line item group."
+              }
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "AuditEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "session_created",
+            "session_completed",
+            "session_expired",
+            "session_cancelled",
+            "invite_sent",
+            "invite_resent",
+            "link_opened",
+            "document_viewed",
+            "consent_given",
+            "signer_completed",
+            "signer_declined",
+            "document_accepted",
+            "field_signed",
+            "field_cleared",
+            "session_voided",
+            "reminder_sent"
+          ],
+          "description": "Type of audit event."
+        },
+        "actorType": {
+          "type": "string",
+          "enum": ["system", "signer", "admin"]
+        },
+        "actorEmail": {
+          "type": "string"
+        },
+        "actorSignerIndex": {
+          "type": "integer",
+          "nullable": true
+        },
+        "fieldId": {
+          "type": "string",
+          "nullable": true
+        },
+        "fieldType": {
+          "type": "string",
+          "nullable": true
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "ipAddress": {
+          "type": "string"
+        },
+        "userAgent": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      }
+    },
+    "Automation": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string",
+          "description": "Automation ID."
+        },
+        "title": {
+          "type": "string"
+        },
+        "dataSource": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "dataSourceName": {
+          "type": "string"
+        },
+        "docTemplateLink": {
+          "type": "string",
+          "description": "Google Doc template URL."
+        },
+        "newDocumentNameField": {
+          "type": "string"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "isPreview": {
+          "type": "boolean",
+          "description": "Test mode. New automations and copies start with `true`."
+        },
+        "saveGoogleDoc": {
+          "type": "boolean"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "formatNumbersWithLocale": {
+          "type": "boolean"
+        },
+        "pdfExpiration": {
+          "type": "string",
+          "nullable": true
+        },
+        "dateCreated": {
+          "type": "string"
+        },
+        "lastPreviewPdf": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object",
+          "description": "Settings for single placeholders. `GET /automation` returns the full object, including the rules for showing, hiding and styling placeholders that are set in the app. `GET /automations` returns only `lineDeletions`. Change these settings with `PUT /updateAutomation`.",
+          "properties": {
+            "lineDeletions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Placeholders that delete their paragraph or table row when the value is empty. An empty list means no placeholder deletes its line."
+            },
+            "markdownPlaceholders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Placeholders whose value is rendered as Markdown."
+            },
+            "hiddenPlaceholders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Placeholders that stay empty in every document, whatever the data holds. Send `[]` to show them all again."
+            },
+            "uniqueValuePlaceholders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Airtable only. Placeholders that read values from linked records and list each value once, without repeats. For a line item column, use the column name without the `line_items_N_` prefix."
+            },
+            "placeholderDescriptions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "description": "What belongs in each placeholder, keyed by placeholder name. API clients and AI tools read these descriptions from `GET /listPlaceholdersV2`. Each description has at most 2,000 characters."
+            },
+            "placeholderFormats": {
+              "type": "object",
+              "description": "How a placeholder's value is formatted, keyed by placeholder name. `type` is `number`, `date` or `boolean`. For a number or a date, `config` takes the options of the JavaScript `Intl.NumberFormat` or `Intl.DateTimeFormat` formatter. For a true-or-false value, `config` takes `trueLabel` and `falseLabel`.",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["number", "date", "boolean"]
+                  },
+                  "config": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "imageOptions": {
+              "type": "object",
+              "description": "Settings for single image placeholders, keyed by placeholder name, for example a fixed width in pixels. This is not the top-level `imageOptions`, which applies to every image.",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "description": "Width in pixels."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "esignature": {
+          "type": "object",
+          "description": "The automation's signing or acceptance step.",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "closeType": {
+              "type": "string",
+              "enum": ["signature", "acceptance"]
+            },
+            "recipientCount": {
+              "type": "integer"
+            },
+            "signers": {
+              "type": "array",
+              "description": "Each signer as saved. `signer` is the number that `recipients[].signer` uses in a document request.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "signer": {
+                    "type": "integer"
+                  },
+                  "role": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "emailSource": {
+                    "type": "string",
+                    "enum": ["static", "placeholder", "request"],
+                    "description": "static: a fixed address. placeholder: read from a field or placeholder. request: given with each request in `recipients`."
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "The fixed address, or the field or placeholder it reads. Null for request."
+                  },
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What the automation is for and what data it needs, at most 2,000 characters. API clients and AI tools read it to pick the right automation.",
+          "nullable": true
+        },
+        "attachmentField": {
+          "type": "string",
+          "description": "The field in your data source that receives the PDF."
+        },
+        "overwriteAttachment": {
+          "type": "boolean",
+          "description": "`true` replaces the file already in the attachment field. `false` adds the new PDF next to it."
+        },
+        "attachPdfToClickUpTask": {
+          "type": "boolean",
+          "description": "ClickUp only. Attach the PDF to the task."
+        },
+        "clickUpAttachmentFieldId": {
+          "type": "string",
+          "description": "ClickUp only. The id of a Files custom field that receives the PDF. Send an empty text (`\"\"`) to attach the PDF to the task itself."
+        },
+        "dateFormat": {
+          "type": "object",
+          "description": "How dates are written.",
+          "properties": {
+            "day": {
+              "type": "string",
+              "enum": ["numeric", "2-digit"]
+            },
+            "month": {
+              "type": "string",
+              "enum": ["numeric", "2-digit", "long", "short", "narrow"]
+            },
+            "year": {
+              "type": "string",
+              "enum": ["numeric", "2-digit"]
+            },
+            "hour12": {
+              "type": "string",
+              "enum": ["true", "false", ""],
+              "description": "As text, in quotes: `\"true\"` for a 12-hour clock, `\"false\"` for a 24-hour clock, `\"\"` for the locale's clock."
+            }
+          }
+        },
+        "fields": {
+          "type": "string",
+          "description": "The mapping of placeholders to data source fields, as JSON text (a string, not an object), for example `\"{\\\"client_name\\\":\\\"fldXXXX\\\"}\"` with an Airtable field id. Returned by `GET /automation` only."
+        },
+        "imageOptions": {
+          "type": "object",
+          "description": "Quality and largest width of every image in the document. Lower quality and a smaller width make smaller files.",
+          "properties": {
+            "quality": {
+              "type": "string",
+              "enum": ["low", "eco", "good", "best"],
+              "description": "Image quality. The default is `good`."
+            },
+            "maxWidth": {
+              "type": "integer",
+              "description": "Largest image width in pixels. The default is 600."
+            }
+          }
+        },
+        "googleDocDestinationFolderUrl": {
+          "type": "string",
+          "description": "Google Drive folder URL for saved documents."
+        },
+        "googleDocUrlField": {
+          "type": "string",
+          "description": "The field in your data source that receives the link to the Google Doc copy."
+        },
+        "pdfUrlField": {
+          "type": "string",
+          "description": "The field in your data source that receives the link to the PDF."
+        },
+        "saveWordDoc": {
+          "type": "boolean",
+          "description": "Also save a Word (.docx) file."
+        },
+        "saveWordInDriveFolderId": {
+          "type": "string",
+          "description": "The id of the Google Drive folder for the Word file."
+        },
+        "saveWordSubfolderName": {
+          "type": "string",
+          "description": "A subfolder for the Word file inside that folder. It can contain placeholders."
+        },
+        "wordAttachmentField": {
+          "type": "string",
+          "description": "The field in your data source that receives the Word file."
+        },
+        "overwriteWordAttachment": {
+          "type": "boolean",
+          "description": "`true` replaces the Word file already in the field. `false` adds the new one next to it."
+        },
+        "approval": {
+          "type": "object",
+          "description": "Approval before a document goes out. An automation without approval shows `enabled: false`.",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "approvers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "User ids of team members who approve."
+            },
+            "rule": {
+              "type": "string",
+              "enum": ["all", "any"],
+              "description": "`all`: every approver must approve. `any`: one approval is enough."
+            },
+            "condition": {
+              "type": "object",
+              "nullable": true,
+              "description": "Only documents that match this condition need approval. `null`: every document needs approval. Shape: `{\"matchMode\": \"all\" or \"any\", \"rules\": [...]}`, the same rules as conditional sections."
+            },
+            "requireAccount": {
+              "type": "boolean",
+              "description": "`true`: approvers must sign in to DocsAutomator to decide. `false`: approvers outside the team decide from their email link."
+            },
+            "approverFields": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "Approvers read from data source fields. Read only. They are set in the app."
+            }
+          }
+        }
+      }
+    },
+    "DocumentCreationResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "pdfUrl": {
+          "type": ["string", "null"],
+          "description": "URL of the generated PDF."
+        },
+        "documentName": {
+          "type": "string",
+          "description": "Name of the generated document."
+        },
+        "googleDocUrl": {
+          "type": "string",
+          "description": "URL of the saved Google Doc (if `saveGoogleDoc` is enabled)."
+        },
+        "savePdfGoogleDriveUrl": {
+          "type": "string",
+          "description": "Google Drive URL of the saved PDF (if Drive saving is configured)."
+        },
+        "savePdfGoogleDriveFileId": {
+          "type": "string",
+          "description": "Google Drive file ID of the saved PDF."
+        },
+        "signingSessionId": {
+          "type": "string",
+          "description": "E-signature session ID (if e-signing is enabled on the automation)."
+        },
+        "signingStatus": {
+          "type": "string",
+          "enum": ["created", "queued", "awaiting_approval"],
+          "description": "Status of the signing session creation. `awaiting_approval` means the automation needs internal approval: nothing went to the signers yet, and no signing links are returned."
+        },
+        "approval": {
+          "type": "object",
+          "description": "Present when the document waits for approval (see Approvals). For a document run, `message` and `status` are then `awaiting_approval` and `pdfUrl` is null; for a signing run, `signingStatus` is `awaiting_approval`.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["pending"]
+            },
+            "rule": {
+              "type": "string",
+              "enum": ["all", "any"]
+            },
+            "condition": {
+              "type": "object",
+              "nullable": true,
+              "description": "The result of the approval condition, or null when every document needs approval."
+            },
+            "approvers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "JobStatus": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "completed", "failed"],
+          "description": "Current job status."
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Progress percentage (10 → 20 → 30 → 40 → 100)."
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "processedOn": {
+          "type": "string",
+          "description": "When processing started."
+        },
+        "finishedOn": {
+          "type": "string",
+          "description": "When processing finished."
+        },
+        "result": {
+          "$ref": "DocumentCreationResponse",
+          "description": "The document creation result (only present when status is `completed`)."
+        },
+        "attempts": {
+          "type": "integer",
+          "description": "Number of processing attempts."
+        }
+      }
+    },
+    "Pagination": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        }
+      }
+    },
+    "QueueStats": {
+      "type": "object",
+      "properties": {
+        "waiting": {
+          "type": "integer",
+          "description": "Your jobs waiting to be processed."
+        },
+        "active": {
+          "type": "integer",
+          "description": "Your jobs being processed now."
+        },
+        "completed": {
+          "type": "integer",
+          "description": "Your jobs completed in the last few hours."
+        },
+        "failed": {
+          "type": "integer",
+          "description": "Your jobs that failed in the last 7 days."
+        },
+        "delayed": {
+          "type": "integer",
+          "description": "Always 0. Kept so existing integrations keep their field; a delayed job counts as waiting."
+        }
+      }
+    },
+    "SigningSession": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "documentName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed",
+            "expired",
+            "declined",
+            "cancelled"
+          ]
+        },
+        "closeType": {
+          "type": "string",
+          "enum": ["signature", "acceptance"],
+          "description": "How the session closes. `signature` is the e-sign ceremony with template fields. `acceptance` is a review plus one click on Accept, without fields."
+        },
+        "signingOrder": {
+          "type": "string",
+          "enum": ["sequential", "parallel"]
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["email", "link"]
+        },
+        "currentSignerIndex": {
+          "type": "integer"
+        },
+        "originalPdfUrl": {
+          "type": "string"
+        },
+        "signedPdfUrl": {
+          "type": "string",
+          "nullable": true
+        },
+        "originalDocumentHash": {
+          "type": "string"
+        },
+        "signedDocumentHash": {
+          "type": "string",
+          "nullable": true
+        },
+        "esignFields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fieldId": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["signature", "text", "date", "checkbox"]
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "value": {
+                "type": "string",
+                "nullable": true
+              },
+              "signedAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "signerIndex": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["pending", "invited", "opened", "signed", "declined"]
+              },
+              "invitedAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "openedAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "signedAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "consentGivenAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "signingDurationSeconds": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          }
+        },
+        "reminderEnabled": {
+          "type": "boolean"
+        },
+        "reminderDays": {
+          "type": "integer"
+        },
+        "webhookParams": {
+          "type": "object",
+          "additionalProperties": true,
+          "nullable": true,
+          "description": "Custom parameters passed in the original document creation request (`webhookParams`), returned verbatim. The trigger record identifier is folded in automatically — `recId` (Airtable, SmartSuite, Notion), `taskId` (ClickUp) or `rowNumber` (Google Sheets; positional at trigger time) — useful for correlating sessions with records in your data source. Caller-supplied keys are never overwritten. `null` when no identifier or parameters were provided."
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    },
+    "SigningSessionSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "documentName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed",
+            "expired",
+            "declined",
+            "cancelled"
+          ]
+        },
+        "closeType": {
+          "type": "string",
+          "enum": ["signature", "acceptance"],
+          "description": "How the session closes. `signature` is the e-sign ceremony with template fields. `acceptance` is a review plus one click on Accept, without fields."
+        },
+        "signingOrder": {
+          "type": "string",
+          "enum": ["sequential", "parallel"]
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "webhookParams": {
+          "type": "object",
+          "additionalProperties": true,
+          "nullable": true,
+          "description": "Custom parameters passed in the original document creation request (`webhookParams`), returned verbatim. The trigger record identifier is folded in automatically — `recId` (Airtable, SmartSuite, Notion), `taskId` (ClickUp) or `rowNumber` (Google Sheets; positional at trigger time) — useful for correlating sessions with records in your data source. Caller-supplied keys are never overwritten. `null` when no identifier or parameters were provided."
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
