@@ -93,13 +93,21 @@ export function serializeSkyfireQuery(
 // caller inputs (e.g., JWT tokens, card data, personal data, emails) are never
 // leaked through error snapshots while preserving status, provider error body,
 // message, and rate-limit headers.
+// organizationUsers.getByEmail puts the email in the path; keep it out of errors.
+function redactEmailSegment(path: string): string {
+	return path.replace(/\/users\/email\/[^/?#]+/, '/users/email/[redacted]');
+}
+
 function withoutRequestData(error: ApiError, base: string): ApiError {
 	const url = new URL(error.url, base);
 	url.search = '';
+	url.pathname = redactEmailSegment(url.pathname);
 	const rebuilt = new ApiError(
 		{
 			...error.request,
-			url: error.request.url.split('?')[0] ?? error.request.url,
+			url: redactEmailSegment(
+				error.request.url.split('?')[0] ?? error.request.url,
+			),
 			headers: undefined,
 			body: undefined,
 			formData: undefined,

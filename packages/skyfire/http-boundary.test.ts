@@ -156,6 +156,24 @@ describe('skyfire against the shared HTTP boundary', () => {
 		}
 	});
 
+	it('keeps an email path segment out of a failed request error', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response(JSON.stringify({ message: 'User not found' }), {
+				status: 404,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		const error = await makeSkyfireRequest(
+			'/api/v1/organizations/users/email/ada%40example.com',
+			'test-key',
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(Error);
+		const seen = JSON.stringify(error, Object.getOwnPropertyNames(error));
+		expect(seen).not.toContain('ada');
+		expect(seen).toContain('/users/email/[redacted]');
+		expect((error as { status?: number }).status).toBe(404);
+	});
+
 	it('rejects a key containing whitespace or control characters without echoing it', async () => {
 		const error = await makeSkyfireRequest(
 			'/api/v1/agents/balance',
