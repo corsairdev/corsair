@@ -449,24 +449,52 @@ test('an accepted sync with no job ID returns provider status and a masked ackno
 	});
 });
 
-test('sends knowledge attachment bytes as a multipart file', async () => {
-	const fileUrl =
-		'https://downloads.example.test/guide.txt?signature=mock-file-signature';
-	reply(201, { title: 'Service Desk Setup', file_url: fileUrl });
-	await expect(
-		lumosEndpointsNested.knowledge.createKnowledgeContext(ctx(), {
-			title: 'Service Desk Setup',
-			file: {
-				base64: 'YQ==',
-				filename: 'guide.txt',
-				contentType: 'text/plain',
-			},
-		}),
-	).resolves.toMatchObject({ file_url: fileUrl });
-	const upload = (calls[0]?.body as FormData).get('file');
-	expect(upload).toBeInstanceOf(Blob);
-	expect(await (upload as Blob).text()).toBe('a');
-});
+test.each([
+	['apps.triggerAppSync', 202, []],
+	['apps.delete', 200, new TextEncoder().encode('{')],
+] as const)(
+	'%s marks a malformed response as unverified without replaying the write',
+	async (id, status, body) => {
+		reply(status, body);
+		await expect(
+			endpointFor(id)(ctx(), docs.apiExamples[id]?.args ?? {}),
+		).resolves.toMatchObject({
+			success: true,
+			status,
+			responseVerified: false,
+		});
+		expect(calls).toHaveLength(1);
+	},
+);
+
+test.each([
+	['knowledge.createKnowledgeContext', 201],
+	['knowledge.updateKnowledgeContext', 200],
+] as const)(
+	'%s sends the attachment filename and bytes as a multipart file',
+	async (id, status) => {
+		const fileUrl =
+			'https://downloads.example.test/guide.txt?signature=mock-file-signature';
+		reply(status, { title: 'Service Desk Setup', file_url: fileUrl });
+		await expect(
+			endpointFor(id)(ctx(), {
+				...(id === 'knowledge.updateKnowledgeContext'
+					? { knowledge_context_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' }
+					: {}),
+				title: 'Service Desk Setup',
+				file: {
+					base64: 'YQ==',
+					filename: 'guide.txt',
+					contentType: 'text/plain',
+				},
+			}),
+		).resolves.toMatchObject({ file_url: fileUrl });
+		const upload = (calls[0]?.body as FormData).get('file');
+		assert(upload instanceof File);
+		expect(upload.name).toBe('guide.txt');
+		expect(await upload.text()).toBe('a');
+	},
+);
 
 test('preserves connection schema credential field definitions and strips examples of secret values', async () => {
 	const apiKey = { type: 'string', writeOnly: true };
