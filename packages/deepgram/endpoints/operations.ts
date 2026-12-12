@@ -18,12 +18,53 @@ import {
 	getDeepgramOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
+	SPEAK_OPERATION_IDS,
 } from './openapi-schema';
 import type {
 	DeepgramOperationId,
 	DeepgramOperationInputs,
 	DeepgramOperationOutputs,
 } from './operation-types';
+
+/**
+ * Characters in the text a speak call sent, counted as Unicode code points,
+ * which is what Deepgram bills text-to-speech by.
+ */
+function speakCharacters(text: unknown): number | undefined {
+	return typeof text === 'string' ? [...text].length : undefined;
+}
+
+/**
+ * Why an operation can't run under managed pricing, where every caller shares
+ * Corsair's Deepgram project; undefined when it can. Project routes (keys,
+ * members, invites, usage, billing, balances, request history, agent
+ * configurations) and the project list read or change Corsair's project, and
+ * a token grant hands out Corsair's key for streaming no call here can meter.
+ * A callback sends the result elsewhere, so the call returns no duration to
+ * bill by, and multichannel audio bills once per channel.
+ */
+export function managedPricingRefusal(
+	operation: DeepgramOperationDefinition,
+	// `unknown` because the fields differ per operation; each was validated.
+	input: Record<string, unknown>,
+): string | undefined {
+	if (
+		operation.path.includes('{project_id}') ||
+		operation.id === 'projects.list'
+	) {
+		return `${operation.id} reads or changes the Deepgram project behind the key`;
+	}
+	if (operation.id === 'tokens.grant') {
+		return 'tokens.grant hands out a token for the key behind it';
+	}
+	if (input.callback !== undefined && input.callback !== null) {
+		return `${operation.id} with a callback sends the result elsewhere, so the call can't be billed by what it used`;
+	}
+	if (operation.id === 'media.transcribe' && input.multichannel === true) {
+		return 'media.transcribe with multichannel bills each channel';
+	}
+	return undefined;
+}
 
 export type DeepgramOperationEndpoint<Id extends DeepgramOperationId> =
 	CorsairEndpoint<
@@ -317,6 +358,17 @@ export function createDeepgramOperation<Id extends DeepgramOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (ctx.options.authType === 'managed_pricing') {
+			const refusal = managedPricingRefusal(operation, valid);
+			if (refusal) {
+				throw new Error(
+					`deepgram: ${refusal}, so this isn't available with authType 'managed_pricing', which runs on Corsair's shared Deepgram project. Use your own key (authType 'api_key') for it.`,
+				);
+			}
+		}
+		const characters = SPEAK_OPERATION_IDS.has(id)
+			? speakCharacters(valid.text)
+			: undefined;
 		const fields = deepgramInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -416,9 +468,12 @@ export function createDeepgramOperation<Id extends DeepgramOperationId>(
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`Deepgram ${id} answered without a file`);
 			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
-			});
+			response = {
+				...toFileOutput(binary.bytes, binary.contentType, {
+					filename: fileNameFor(id, binary.contentType),
+				}),
+				...(characters !== undefined ? { characters } : {}),
+			};
 		} else if (operation.response === 'text') {
 			request.responseType = 'binary';
 			request.headers = {
