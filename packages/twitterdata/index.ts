@@ -98,6 +98,7 @@ export function twitterdata<const T extends TwitterdataPluginOptions>(
 	const options = {
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
+		permissions: incomingOptions.permissions ?? { mode: 'cautious' as const },
 	};
 	return {
 		id: 'twitterdata',

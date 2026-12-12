@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { createCorsair } from 'corsair/core';
+import { createCorsair, PermissionRequiredError } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { twitterdataEndpointMeta } from './endpoints/catalog';
 import {
@@ -236,6 +236,75 @@ it('uses a stored key ahead of the default-tenant option', async () => {
 			),
 		).toEqual([`Bearer ${key}`, 'Bearer stored-mock-twitterdata']);
 	} finally {
+		db.cleanup();
+	}
+});
+
+it('returns the documented ranking asset without disclosing credentials', async () => {
+	const token = {
+		name: 'Mock Asset',
+		symbol: 'MOCK',
+		image: 'https://example.com/asset.png',
+	};
+	const payload = {
+		data: [
+			{
+				rank: 1,
+				user: { user_id: '16292113', username: 'example' },
+				token: { ...token, access_token: 'synthetic-credential' },
+			},
+		],
+		meta: { credits_used: 5, has_more: false, limit: 20, offset: 0 },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(payload));
+	const result = await createTwitterdataOperation('analytics.listRankings')(
+		ctx,
+		{
+			category: 'data',
+			time_range: '7d',
+			limit: 20,
+			offset: 0,
+		},
+	);
+	expect(result.data?.[0]?.token).toEqual(token);
+	expect(JSON.stringify(result)).not.toContain('synthetic-credential');
+});
+
+it('blocks per-item batches before fetch in the default permission mode', async () => {
+	const db = createTestDatabase();
+	const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+	try {
+		await createIntegrationAndAccount(db.db, 'twitterdata', 'default');
+		await db.db.schema
+			.createTable('corsair_permissions')
+			.addColumn('id', 'text', (column) => column.primaryKey())
+			.addColumn('created_at', 'integer')
+			.addColumn('updated_at', 'integer')
+			.addColumn('token', 'text')
+			.addColumn('plugin', 'text')
+			.addColumn('endpoint', 'text')
+			.addColumn('args', 'text')
+			.addColumn('tenant_id', 'text')
+			.addColumn('status', 'text')
+			.addColumn('expires_at', 'text')
+			.execute();
+		const corsair = createCorsair({
+			plugins: [twitterdata({ key })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			corsair.twitterdata.api.posts.getMany({
+				tweet_ids: ['1815432109876543210', '1815432109876543211'],
+			}),
+		).rejects.toBeInstanceOf(PermissionRequiredError);
+		expect(fetch).not.toHaveBeenCalled();
+		await expect(
+			db.db.selectFrom('corsair_permissions').select('status').execute(),
+		).resolves.toEqual([{ status: 'pending' }]);
+	} finally {
+		log.mockRestore();
 		db.cleanup();
 	}
 });

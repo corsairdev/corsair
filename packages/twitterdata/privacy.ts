@@ -39,6 +39,28 @@ export function maskOutput(value: unknown): unknown {
 	);
 }
 
+/** Preserve only the documented market asset fields on ranking rows. */
+export function maskRankings(output: Record<string, unknown>) {
+	const { data, ...metadata } = output;
+	if (!Array.isArray(data)) return maskOutput(output);
+	return {
+		...asRecord(maskOutput(metadata)),
+		data: data.map((item) => {
+			const masked = maskOutput(item);
+			const { name, symbol, image } = asRecord(asRecord(item).token);
+			if (typeof name !== 'string') return masked;
+			return {
+				...asRecord(masked),
+				token: maskOutput({
+					name,
+					...(typeof symbol === 'string' && { symbol }),
+					...(typeof image === 'string' && { image }),
+				}),
+			};
+		}),
+	};
+}
+
 export type Echo = { text: string; exact: boolean };
 const STRUCTURAL_SUFFIX =
 	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;

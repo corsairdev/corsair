@@ -2,7 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { API_ORIGIN, providerError, readBody, send } from '../client';
 import type { TwitterdataContext } from '../index';
 import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput } from '../privacy';
+import { asRecord, collectEcho, maskOutput, maskRankings } from '../privacy';
 import {
 	getTwitterdataInputSchema,
 	getTwitterdataOutputSchema,
@@ -102,7 +102,9 @@ export function createTwitterdataOperation<Id extends TwitterdataOperationId>(
 		const { query: _query, ...data } = asRecord(raw);
 		const output = getTwitterdataOutputSchema(id).safeParse(
 			raw !== null && typeof raw === 'object' && !Array.isArray(raw)
-				? maskOutput(data)
+				? id === 'analytics.listRankings'
+					? maskRankings(data)
+					: maskOutput(data)
 				: raw,
 		);
 		if (output.success) return output.data as TwitterdataOperationOutputs[Id];
