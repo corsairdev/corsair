@@ -1,0 +1,643 @@
+---
+title: "IQAir API reference"
+sidebarTitle: "API"
+description: "API reference for the IQAir plugin in Corsair: every `iqair.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Cities
+
+### get
+
+`cities.get`
+
+Read current city air quality and weather. Richer readings depend on your API plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.cities.get({ city: 'Los Angeles', state: 'California', country: 'USA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `city` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  location?: {
+    type?: string | null,
+    coordinates?: number[] | null
+  } | null,
+  current?: {
+    pollution?: {
+      ts?: string | null,
+      aqius?: number | null,
+      mainus?: string | null,
+      aqicn?: number | null,
+      maincn?: string | null,
+      p2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      p1?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      o3?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      n2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      s2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      co?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null
+    } | null,
+    weather?: {
+      ts?: string | null,
+      ic?: string | null,
+      hu?: number | null,
+      pr?: number | null,
+      tp?: number | null,
+      wd?: number | null,
+      ws?: number | null,
+      heatIndex?: number | null
+    } | null
+  } | null,
+  units?: {
+    p2?: string | null,
+    p1?: string | null,
+    o3?: string | null,
+    n2?: string | null,
+    s2?: string | null,
+    co?: string | null,
+    pm25?: string | null,
+    pm10?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNearest
+
+`cities.getNearest`
+
+Read the nearest city by GPS coordinates or a supplied IP address. An empty request uses the server or proxy outbound IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.cities.getNearest({ lat: 47.6528, lon: -52.8167 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `ip` | `string` | No | IPv4 or IPv6 address to geolocate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  location?: {
+    type?: string | null,
+    coordinates?: number[] | null
+  } | null,
+  current?: {
+    pollution?: {
+      ts?: string | null,
+      aqius?: number | null,
+      mainus?: string | null,
+      aqicn?: number | null,
+      maincn?: string | null
+    } | null,
+    weather?: {
+      ts?: string | null,
+      ic?: string | null,
+      hu?: number | null,
+      pr?: number | null,
+      tp?: number | null,
+      wd?: number | null,
+      ws?: number | null,
+      heatIndex?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`cities.list`
+
+List supported cities by English state and country names.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.cities.list({ state: 'New York', country: 'USA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRanking
+
+`cities.listRanking`
+
+List ranked cities worldwide or in one country. Availability depends on your subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.cities.listRanking({ sort: 'asc', country: 'USA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `asc \| desc` | No | — |
+| `country` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  ranking?: {
+    current_aqi?: number | null,
+    current_aqi_cn?: number | null,
+    last_aqi?: number | null,
+    last_aqi_cn?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Countries
+
+### list
+
+`countries.list`
+
+List countries with AirVisual air quality data.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.countries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## States
+
+### list
+
+`states.list`
+
+List supported states and regions by English country name.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.states.list({ country: 'China' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stations
+
+### get
+
+`stations.get`
+
+Read air quality and weather for a monitoring station by English station, city, state and country names.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.stations.get({
+	station: 'Gangnam-gu',
+	city: 'Seoul',
+	state: 'Seoul',
+	country: 'South Korea',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `station` | `string` | Yes | — |
+| `city` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  location?: {
+    type?: string | null,
+    coordinates?: number[] | null
+  } | null,
+  units?: {
+    p2?: string | null,
+    p1?: string | null,
+    o3?: string | null,
+    n2?: string | null,
+    s2?: string | null,
+    co?: string | null,
+    pm25?: string | null,
+    pm10?: string | null
+  } | null,
+  current?: {
+    pollution?: {
+      ts?: string | null,
+      aqius?: number | null,
+      mainus?: string | null,
+      aqicn?: number | null,
+      maincn?: string | null,
+      p2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      p1?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      o3?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      n2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      s2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      co?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null
+    } | null,
+    weather?: {
+      ts?: string | null,
+      ic?: string | null,
+      hu?: number | null,
+      pr?: number | null,
+      tp?: number | null,
+      wd?: number | null,
+      ws?: number | null,
+      heatIndex?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNearest
+
+`stations.getNearest`
+
+Read the nearest reporting station by GPS coordinates or a supplied IP address. An empty request uses the server or proxy outbound IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.stations.getNearest({ lat: 48.02, lon: -50.2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `ip` | `string` | No | IPv4 or IPv6 address to geolocate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  location?: {
+    type?: string | null,
+    coordinates?: number[] | null
+  } | null,
+  units?: {
+    p2?: string | null,
+    p1?: string | null,
+    o3?: string | null,
+    n2?: string | null,
+    s2?: string | null,
+    co?: string | null,
+    pm25?: string | null,
+    pm10?: string | null
+  } | null,
+  current?: {
+    pollution?: {
+      ts?: string | null,
+      aqius?: number | null,
+      mainus?: string | null,
+      aqicn?: number | null,
+      maincn?: string | null,
+      p2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      p1?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      o3?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      n2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      s2?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null,
+      co?: {
+        conc?: number | null,
+        aqius?: number | null,
+        aqicn?: number | null
+      } | null
+    } | null,
+    weather?: {
+      ts?: string | null,
+      ic?: string | null,
+      hu?: number | null,
+      pr?: number | null,
+      tp?: number | null,
+      wd?: number | null,
+      ws?: number | null,
+      heatIndex?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`stations.list`
+
+List monitoring stations operating in the specified city, state and country.
+
+**Risk:** `read`
+
+```ts
+await corsair.iqair.api.stations.list({ city: 'Beijing', state: 'Beijing', country: 'China' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `city` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  location?: {
+    type?: string | null,
+    coordinates?: number[] | null
+  } | null,
+  station?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
