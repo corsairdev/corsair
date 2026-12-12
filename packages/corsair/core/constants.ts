@@ -168,6 +168,7 @@ export const BaseProviders = [
 	'brevo',
 	'brex',
 	'brightdata',
+	'brilliantdirectories',
 	'browseai',
 	'browserbase',
 	'browserless',
@@ -1461,6 +1462,7 @@ export const ProviderDisplayNames = {
 	brevo: 'Brevo',
 	brex: 'Brex',
 	brightdata: 'Bright Data',
+	brilliantdirectories: 'Brilliant Directories',
 	browseai: 'Browse AI',
 	browserbase: 'Browserbase',
 	browserless: 'Browserless',
@@ -2761,6 +2763,7 @@ export type AllProviders =
 	| 'brevo'
 	| 'brex'
 	| 'brightdata'
+	| 'brilliantdirectories'
 	| 'browseai'
 	| 'browserbase'
 	| 'browserless'

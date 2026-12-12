@@ -1,0 +1,490 @@
+---
+title: "Brilliant Directories API: Posts"
+sidebarTitle: "Posts"
+description: "Brilliant Directories API reference for Posts: 8 `brilliantdirectories.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Brilliant Directories API reference](/plugins/brilliantdirectories/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`posts.count`
+
+Count matching posts records using the same filters as the list operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.posts.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_operator` | `AND \| OR \| and \| or \| (AND \| OR \| and \| or)[]` | No | Supply AND or OR for each filter clause. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`posts.create`
+
+Creates a new post. The user_id , data_id (post type ID), and data_type are required. The data_type value can be obtained from the Post Types endpoint ( data_categories/get ).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.posts.create({
+	user_id: 42,
+	data_id: 3,
+	data_type: '4',
+	post_title: 'My New Listing',
+	post_caption: 'Short description here',
+	post_content: '<p>Full details of my listing</p>',
+	post_status: 1,
+	post_price: 150,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | ID of the member who owns this post required on create |
+| `data_id` | `number` | Yes | Post type (data category) ID required on create |
+| `post_title` | `string` | No | Post title/headline |
+| `post_caption` | `string` | No | Short caption or excerpt |
+| `post_content` | `string` | No | Full post content (HTML allowed) |
+| `post_image` | `string` | No | Main image filename |
+| `post_video` | `string` | No | Video URL or embed code |
+| `post_status` | `number` | No | 0 =Draft, 1 =Published |
+| `post_featured` | `number` | No | 1 if post is featured, 0 otherwise |
+| `sticky_post` | `number` | No | 1 if post is pinned to the top |
+| `post_category` | `string` | No | Category name for this post |
+| `post_tags` | `string` | No | Comma-separated tags |
+| `post_price` | `number` | No | Price (for products or services) |
+| `post_location` | `string` | No | Location or address |
+| `lat` | `string` | No | Latitude coordinate |
+| `lon` | `string` | No | Longitude coordinate |
+| `post_date` | `string` | No | Publication/event date |
+| `post_live_date` | `string` | No | Date post goes live (format: YYYYMMDDHHmmss ). When left out on create, it defaults to the current time in the website's time zone (the Website Time Zone setting under Settings » General Settings » Localization), and a supplied value is stored as sent. Responses return it in ISO 8601 with the website's UTC offset for that date, EG 2026-11-09T13:07:03-08:00 on a website set to Pacific Time. |
+| `post_expire_date` | `string` | No | Date post expires |
+| `post_author` | `string` | No | Author name |
+| `post_filename` | `string` | No | URL-friendly post slug |
+| `post_type` | `string` | No | Post type label |
+| `post_clicks` | `number` | No | Number of times this post has been viewed/clicked |
+| `post_job` | `string` | No | Job title (for job listing post types) |
+| `recurring_type` | `number` | No | Recurring event type: 0 =non-recurring (for event post types) |
+| `revision_timestamp` | `string` | No | Last modified timestamp (auto-updated) |
+| `revision_count` | `number` | No | Number of times this post has been edited |
+| `post_updated` | `string` | No | Date post was last updated |
+| `post_org_url` | `string` | No | Original source URL (for imported or syndicated posts) |
+| `feed_id` | `number` | No | RSS/import feed ID that created this post |
+| `blog_id` | `number` | No | Blog ID associated with this post |
+| `post_image_saved` | `number` | No | 1 if the post image has been saved locally |
+| `twitter_post` | `number` | No | Twitter/social post ID or flag for social sharing |
+| `service_id` | `number` | No | Related service category ID |
+| `additional_fields` | `string` | No | Custom field data stored as serialized or JSON content |
+| `post_start_date` | `string` | No | Start date for events or time-bound posts |
+| `data_type` | `string` | Yes | Data type classification for this post |
+| `country_sn` | `string` | No | Country short name/code (e.g. US ) |
+| `state_sn` | `string` | No | State/province short name/code (e.g. CA ) |
+| `post_venue` | `string` | No | Additional location name or notes |
+| `post_url` | `string` | No | External link field |
+| `sticky_post_expiration_date` | `string` | No | Date when sticky post status expires |
+| `image_imported` | `string` | No | Image import status: 0 =not imported, 1 =imported, 2 =failed |
+| `original_image_url` | `string` | No | Source URL of the imported image (EG the Unsplash or stock-photo URL). Writable via the API and preserved after auto-import, so integrations can deduplicate against a previously-imported source URL before adding a new post |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete a Post using the directory’s data_posts resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.posts.delete({ post_id: 312 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `number` | Yes | Unique post ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`posts.get`
+
+Retrieve a Post using the directory’s data_posts resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.posts.get({ id: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`posts.list`
+
+List Posts using the directory’s data_posts resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.posts.list({ property: 'user_id', property_value: '42', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page. Defaults to 25. |
+| `page` | `string` | No | The next_page or prev_page cursor returned by the API. |
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `order_column` | `string` | No | Comma-separated sort columns. |
+| `group_by` | `string` | No | Column or comma-separated columns to aggregate. |
+| `property_operator` | `AND \| OR \| and \| or \| (AND \| OR \| and \| or)[]` | No | Supply AND or OR for each filter clause. |
+| `order_type` | `string` | No | Sort direction or comma-separated directions. |
+| `seed` | `number` | No | Random sort seed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFields
+
+`posts.listFields`
+
+List writable fields and their metadata for the data_posts resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.posts.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_name` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`posts.search`
+
+Performs a full-text post search with category and location filtering. Results vary by post type configuration -- passing data_id to scope the search to a specific post type is strongly recommended. Some post types may require additional parameters depending on their configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.posts.search({ q: 'renovation', data_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Keyword to search across post data |
+| `category` | `string` | No | Category to filter by |
+| `data_id` | `number` | No | Data category (post type) ID |
+| `user_id` | `number` | No | Limit results to a specific member |
+| `page` | `number` | No | Page number |
+| `limit` | `number` | No | Results per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`posts.update`
+
+Update a Post using the directory’s data_posts resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.posts.update({ post_id: 312, post_title: 'Updated Listing Title', post_price: 175 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | ID of the member who owns this post required on create |
+| `data_id` | `number` | No | Post type (data category) ID required on create |
+| `post_title` | `string` | No | Post title/headline |
+| `post_caption` | `string` | No | Short caption or excerpt |
+| `post_content` | `string` | No | Full post content (HTML allowed) |
+| `post_image` | `string` | No | Main image filename |
+| `post_video` | `string` | No | Video URL or embed code |
+| `post_status` | `number` | No | 0 =Draft, 1 =Published |
+| `post_featured` | `number` | No | 1 if post is featured, 0 otherwise |
+| `sticky_post` | `number` | No | 1 if post is pinned to the top |
+| `post_category` | `string` | No | Category name for this post |
+| `post_tags` | `string` | No | Comma-separated tags |
+| `post_price` | `number` | No | Price (for products or services) |
+| `post_location` | `string` | No | Location or address |
+| `lat` | `string` | No | Latitude coordinate |
+| `lon` | `string` | No | Longitude coordinate |
+| `post_date` | `string` | No | Publication/event date |
+| `post_live_date` | `string` | No | Date post goes live (format: YYYYMMDDHHmmss ). When left out on create, it defaults to the current time in the website's time zone (the Website Time Zone setting under Settings » General Settings » Localization), and a supplied value is stored as sent. Responses return it in ISO 8601 with the website's UTC offset for that date, EG 2026-11-09T13:07:03-08:00 on a website set to Pacific Time. |
+| `post_expire_date` | `string` | No | Date post expires |
+| `post_author` | `string` | No | Author name |
+| `post_filename` | `string` | No | URL-friendly post slug |
+| `post_type` | `string` | No | Post type label |
+| `post_clicks` | `number` | No | Number of times this post has been viewed/clicked |
+| `post_job` | `string` | No | Job title (for job listing post types) |
+| `recurring_type` | `number` | No | Recurring event type: 0 =non-recurring (for event post types) |
+| `revision_timestamp` | `string` | No | Last modified timestamp (auto-updated) |
+| `revision_count` | `number` | No | Number of times this post has been edited |
+| `post_updated` | `string` | No | Date post was last updated |
+| `post_org_url` | `string` | No | Original source URL (for imported or syndicated posts) |
+| `feed_id` | `number` | No | RSS/import feed ID that created this post |
+| `blog_id` | `number` | No | Blog ID associated with this post |
+| `post_image_saved` | `number` | No | 1 if the post image has been saved locally |
+| `twitter_post` | `number` | No | Twitter/social post ID or flag for social sharing |
+| `service_id` | `number` | No | Related service category ID |
+| `additional_fields` | `string` | No | Custom field data stored as serialized or JSON content |
+| `post_start_date` | `string` | No | Start date for events or time-bound posts |
+| `data_type` | `string` | No | Data type classification for this post |
+| `country_sn` | `string` | No | Country short name/code (e.g. US ) |
+| `state_sn` | `string` | No | State/province short name/code (e.g. CA ) |
+| `post_venue` | `string` | No | Additional location name or notes |
+| `post_url` | `string` | No | External link field |
+| `sticky_post_expiration_date` | `string` | No | Date when sticky post status expires |
+| `image_imported` | `string` | No | Image import status: 0 =not imported, 1 =imported, 2 =failed |
+| `original_image_url` | `string` | No | Source URL of the imported image (EG the Unsplash or stock-photo URL). Writable via the API and preserved after auto-import, so integrations can deduplicate against a previously-imported source URL before adding a new post |
+| `__clear_fields` | `string` | No | Comma-separated base fields to clear. |
+| `post_id` | `number` | Yes | Unique post ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
