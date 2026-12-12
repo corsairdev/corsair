@@ -307,3 +307,42 @@ it('requires destructive approval for sending, enrolling, starting workflows and
 		expect(surecontactEndpointMeta[id].riskLevel).toBe('destructive');
 	}
 });
+
+it('still sends inline email content without a template', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ success: true }, 202));
+	const args = {
+		contact_uuid: contactId,
+		subject: 'Test email',
+		body: '<p>Example message</p>',
+	};
+	await client.surecontact.api.emails.send(args);
+	expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).toEqual(args);
+});
+
+it('requires a pipeline UUID and the email content or template before fetch', async () => {
+	const transport = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		endpoint('pipelines.listStages')({ key: KEY } as SurecontactContext, {}),
+	).rejects.toThrow(/pipeline_uuid/);
+	await expect(
+		client.surecontact.api.emails.send({
+			contact_uuid: contactId,
+			subject: 'Missing body',
+		}),
+	).rejects.toThrow('Provide template_uuid or both subject and body');
+	expect(transport).not.toHaveBeenCalled();
+});
+
+it('redacts a numeric API key echoed as a number in success responses', async () => {
+	const corsair = createCorsair({ plugins: [surecontact({ key: '792101' })] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			json({ success: true, data: [], numericEcho: 792101 }),
+		);
+	await expect(
+		corsair.surecontact.api.contacts.list({}),
+	).resolves.toMatchObject({ numericEcho: '[REDACTED]' });
+});

@@ -1594,9 +1594,9 @@ export type SurecontactOperationInputs = {
 		/** Email of the recipient contact (alternative to contact_uuid). This field is required when `contact_uuid` is not present. Must be a valid email address. Must not be greater than 255 characters. */
 		contact_email?: string | null;
 		/** Email subject line. Required unless template_uuid is supplied (then optional override). Must not be greater than 500 characters. */
-		subject: string;
+		subject?: string;
 		/** HTML email body. Required unless template_uuid is supplied. */
-		body: string;
+		body?: string;
 		/** UUID of an email template in this workspace. When set, the template subject/HTML are used (and overridden by any inline subject/body). Must be a valid UUID. The `uuid` of an existing record in the email_templates table. */
 		template_uuid?: string | null;
 		/** UUID of the SMTP configuration to use. Falls back to the workspace default when omitted. Must be a valid UUID. The `uuid` of an existing record in the smtp_configurations table. */
@@ -1621,6 +1621,8 @@ export type SurecontactOperationInputs = {
 			/** Must not be greater than 255 characters. */
 			content_type?: string | null;
 		} | null>;
+		/** Values for placeholders in the selected email template. */
+		variables?: Record<string, SurecontactJsonValue>;
 	};
 	'events.track': {
 		/** Must have at least 1 items. Must not have more than 100 items. */
@@ -1840,7 +1842,10 @@ export type SurecontactOperationInputs = {
 		pipeline_uuid: string;
 	};
 	'pipelines.list': Record<string, never>;
-	'pipelines.listStages': Record<string, never>;
+	'pipelines.listStages': {
+		/** UUID of the pipeline. */
+		pipeline_uuid: string;
+	};
 	'pipelines.reorderStages': {
 		pipeline_uuid: string;
 		/** Must have at least 1 items. */

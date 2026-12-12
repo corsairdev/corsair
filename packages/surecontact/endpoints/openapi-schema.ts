@@ -490,6 +490,18 @@ function buildInputSchema(
 	operation: SurecontactOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'emails.send' && schema instanceof z.ZodObject) {
+		return schema.refine(
+			(value) =>
+				(typeof value.template_uuid === 'string' &&
+					value.template_uuid.trim().length > 0) ||
+				(typeof value.subject === 'string' && typeof value.body === 'string'),
+			{
+				message: 'Provide template_uuid or both subject and body',
+				path: ['template_uuid'],
+			},
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
