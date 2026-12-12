@@ -92,8 +92,31 @@ it('puts a report export template beside the job description and returns its fil
 	);
 });
 
+it('accepts an approval-date-only legacy Excel export and requires a selector', async () => {
+	const mock = answer('report-export.xls', 200, 'text/plain');
+	const args = {
+		template: 'test template',
+		outputSettings: { fileExtension: 'xls' as const },
+	};
+	await expect(
+		operation('exports.createReport')(ctx(), {
+			...args,
+			inputSettings: { filters: {} },
+		}),
+	).rejects.toThrow(/Invalid input/);
+	expect(mock).not.toHaveBeenCalled();
+	await expensifyEndpointsNested.exports.createReport(ctx(), {
+		...args,
+		inputSettings: { filters: { approvedAfter: '2026-12-01' } },
+	});
+	expect(job(mock)).toMatchObject({
+		inputSettings: { filters: { approvedAfter: '2026-12-01' } },
+		outputSettings: { fileExtension: 'xls' },
+	});
+});
+
 it('downloads an exact exported JSON file and preserves its original record IDs', async () => {
-	const contents = '{"id":9007199254740993}\n';
+	const contents = '{"id":9007199254740993,"responseCode":400}\n';
 	const mock = answer(contents, 200, 'application/json');
 	await expect(
 		expensifyEndpointsNested.exports.download(ctx(), {
@@ -110,6 +133,61 @@ it('downloads an exact exported JSON file and preserves its original record IDs'
 		fileName: 'export.json',
 		fileSystem: 'reconciliation',
 	});
+});
+
+it('returns the exact metadata for an empty downloaded file', async () => {
+	answer('', 200, 'text/csv');
+	await expect(
+		expensifyEndpointsNested.exports.download(ctx(), {
+			fileName: 'empty.csv',
+		}),
+	).resolves.toMatchObject({ filename: 'empty.csv', byteLength: 0 });
+});
+
+it('keeps an HTTP rate limit and retry date when the response body fails', async () => {
+	const retry = new Date(Date.now() + 95_000).toUTCString();
+	const body = new ReadableStream({
+		start: (controller) => controller.error(new Error('stream interrupted')),
+	});
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(body, {
+			status: 429,
+			headers: { 'Retry-After': retry },
+		}),
+	);
+	await expect(
+		expensifyEndpointsNested.policies.list(ctx(), {}),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: expect.any(Number),
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('keeps a transport failure status and scrubs echoed personal data in keys', async () => {
+	const target = 'Fixture Customer Label';
+	const fetch = answer(
+		{ responseCode: 500, responseMessage: 'Invalid tag', [target]: 'ignored' },
+		409,
+	);
+	const result = await expensifyEndpointsNested.policies
+		.update(ctx(), {
+			inputSettings: { policyID: 'fixture-policy' },
+			tags: { source: 'inline', data: [{ name: target }] },
+		})
+		.catch((error) => error);
+	expect(result).toMatchObject({ status: 409 });
+	expect(JSON.stringify(result.body)).not.toContain(target);
+	expect(job(fetch)).toMatchObject({
+		tags: { source: 'inline', data: [{ name: target }] },
+	});
+});
+
+it('rejects an HTML response to a read job', async () => {
+	answer('<html>not a policy listing</html>', 200, 'text/html');
+	await expect(
+		expensifyEndpointsNested.policies.list(ctx(), {}),
+	).rejects.toThrow(/did not match its documented schema/);
 });
 
 it('uses the OAuth access token without the partner credential pair', async () => {

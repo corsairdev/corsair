@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { ExpensifyRequest } from '../client';
 import { makeExpensifyRequest } from '../client';
 import type { ExpensifyContext } from '../index';
+import { isExpensifyRead } from '../jobs';
 import {
 	expensifyInputFields,
 	getExpensifyInputSchema,
@@ -127,7 +128,7 @@ export function createExpensifyOperation<Id extends ExpensifyOperationId>(
 		const schema = getExpensifyOutputSchema(id);
 		const receipt = { ok: true as const, status: answer.status };
 		let parsedOutput = schema.safeParse(answer.body ?? receipt);
-		if (!parsedOutput.success && id !== 'exports.download')
+		if (!parsedOutput.success && !isExpensifyRead(id))
 			parsedOutput = schema.safeParse({ ...receipt, response: answer.body });
 		if (!parsedOutput.success) {
 			throw new Error(

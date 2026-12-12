@@ -11,7 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import { decodeCredential, tryGetStoredKey } from './client';
 import {
 	expensifyEndpointSchemas,
 	expensifyEndpointsNested,
@@ -37,11 +37,9 @@ export type ExpensifyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof expensifyEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/** Store the credential pair or OAuth token together as an encrypted key. */
 export const expensifyAuthConfig = {
-	api_key: {
-		account: ['partner_user_id', 'partner_user_secret', 'auth_token'] as const,
-	},
+	api_key: {},
 } as const satisfies PluginAuthConfig;
 
 export type ExpensifyContext = CorsairPluginContext<
@@ -134,17 +132,12 @@ export function expensify<const T extends ExpensifyPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ExpensifyKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			const defaults: ExpensifyPluginOptions =
-				ctx.tenantId === 'default' ? options : {};
-			const [id, secret, token] = await Promise.all([
-				tryGetStoredKey(async () => ctx.keys?.get_partner_user_id?.()),
-				tryGetStoredKey(async () => ctx.keys?.get_partner_user_secret?.()),
-				tryGetStoredKey(async () => ctx.keys?.get_auth_token?.()),
-			]);
-			const authToken = token || defaults.authToken;
+			const saved = await tryGetStoredKey(async () => ctx.keys?.get_api_key());
+			if (saved) return JSON.stringify(decodeCredential(saved));
+			if (ctx.tenantId !== 'default')
+				throw new AuthMissingError('expensify', 'api_key');
+			const { authToken, partnerUserID, partnerUserSecret } = options;
 			if (authToken) return JSON.stringify({ authToken });
-			const partnerUserID = id || defaults.partnerUserID;
-			const partnerUserSecret = secret || defaults.partnerUserSecret;
 			if (!partnerUserID || !partnerUserSecret)
 				throw new AuthMissingError('expensify', 'api_key');
 			return JSON.stringify({ partnerUserID, partnerUserSecret });

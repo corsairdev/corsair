@@ -1,10 +1,12 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { isExpensifyRead } from '../jobs';
 import type {
 	ExpensifyOpenApiSchema,
 	ExpensifyOperationDefinition,
 } from './manifest';
 import { expensifyDefinitions, expensifyOperations } from './manifest';
+import type { ExpensifyOperationId } from './operation-types';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;
@@ -479,19 +481,14 @@ export function getExpensifyInputSchema(
 }
 
 function buildOutputSchema(operation: ExpensifyOperationDefinition): z.ZodType {
-	if (operation.id === 'exports.download')
-		return z.union([
-			FileOutputSchema,
-			z.object({ ok: z.literal(true), status: z.number().int() }),
-		]);
+	if (operation.id === 'exports.download') return FileOutputSchema;
 	const receipt = z.object({
 		ok: z.literal(true),
 		status: z.number().int().min(200).max(299),
 	});
-	const result =
-		operation.method === 'GET'
-			? receipt
-			: receipt.extend({ response: z.unknown().optional() });
+	const result = isExpensifyRead(operation.id as ExpensifyOperationId)
+		? receipt
+		: receipt.extend({ response: z.unknown().optional() });
 	return z.union([
 		result,
 		schemaFromOpenApi(operation.output, 'response', definitionCache),

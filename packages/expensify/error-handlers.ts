@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { expensifyEndpointMeta } from './endpoints/catalog';
-import { expensifyOperations } from './endpoints/manifest';
 
 // Expensify returns HTTP 429 when a rate limit is exceeded.
 // The status is the signal; the message text is a fallback for an error that
@@ -12,25 +10,6 @@ function text(error: Error): string {
 
 function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
-}
-
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	expensifyOperations
-		.filter(
-			(operation) =>
-				expensifyEndpointMeta[
-					operation.id as keyof typeof expensifyEndpointMeta
-				]?.riskLevel === ('read' as string),
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {
@@ -88,12 +67,8 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// Expensify documents no idempotency keys.
-		handler: async (error: Error) =>
-			isRead(error)
-				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
-				: { maxRetries: 0 },
+		// All jobs share the POST URL, so the global handler cannot identify a safe retry.
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {
 		match: () => true,

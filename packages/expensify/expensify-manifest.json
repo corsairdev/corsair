@@ -497,10 +497,26 @@
                   "policyIDList": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "approvedAfter": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "Include only reports approved on or after this date."
                   }
                 },
                 "required": [],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": ["reportIDList"]
+                  },
+                  {
+                    "required": ["startDate"]
+                  },
+                  {
+                    "required": ["approvedAfter"]
+                  }
+                ]
               },
               "reportState": {
                 "type": "string",
@@ -511,7 +527,7 @@
                 "minLength": 1
               }
             },
-            "required": [],
+            "required": ["filters"],
             "additionalProperties": false
           },
           "template": {
@@ -523,7 +539,7 @@
             "properties": {
               "fileExtension": {
                 "type": "string",
-                "enum": ["csv", "txt", "json", "xml", "xlsx", "pdf"]
+                "enum": ["csv", "txt", "json", "xml", "xlsx", "pdf", "xls"]
               },
               "fileBasename": {
                 "type": "string",
@@ -562,7 +578,7 @@
           }
         },
         "additionalProperties": false,
-        "required": ["template", "outputSettings"]
+        "required": ["template", "outputSettings", "inputSettings"]
       },
       "output": {
         "type": "object",
@@ -572,6 +588,10 @@
           },
           "responseMessage": {
             "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Name of the export file for exports.download."
           }
         },
         "additionalProperties": true
@@ -751,6 +771,32 @@
           },
           "responseMessage": {
             "type": "string"
+          },
+          "policyList": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "outputCurrency": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "additionalProperties": true
@@ -819,6 +865,10 @@
                   "type": "object",
                   "additionalProperties": true
                 }
+              },
+              "source": {
+                "type": "string",
+                "enum": ["inline"]
               }
             },
             "required": ["data"],
@@ -1070,6 +1120,40 @@
           },
           "responseMessage": {
             "type": "string"
+          },
+          "reportIDs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skippedReports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reportID": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "failedReports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reportID": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "additionalProperties": true

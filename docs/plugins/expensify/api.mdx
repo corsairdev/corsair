@@ -16,7 +16,7 @@ description: "API reference for the Expensify plugin in Corsair: every `expensif
 
 List the cards assigned to a domain. The credential holder must be authorized to access that domain.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.expensify.api.cards.listDomain({
@@ -51,8 +51,7 @@ await corsair.expensify.api.cards.listDomain({
 ```text
 {
   ok: true,
-  status: number,
-  response?: any
+  status: number
 } | {
   responseCode?: number | null,
   responseMessage?: string | null
@@ -359,7 +358,7 @@ await corsair.expensify.api.exports.createReport({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `inputSettings` | `object` | No | — |
+| `inputSettings` | `object` | Yes | — |
 | `template` | `string` | Yes | — |
 | `outputSettings` | `object` | Yes | — |
 | `onFinish` | `object[]` | No | — |
@@ -369,12 +368,13 @@ await corsair.expensify.api.exports.createReport({
 
 ```text
 {
-  filters?: {
+  filters: {
     reportIDList?: string,
     startDate?: string,
     endDate?: string,
     markedAsExported?: string,
-    policyIDList?: string
+    policyIDList?: string,
+    approvedAfter?: string
   },
   reportState?: string,
   limit?: string
@@ -386,7 +386,7 @@ await corsair.expensify.api.exports.createReport({
 
 ```text
 {
-  fileExtension: csv | txt | json | xml | xlsx | pdf,
+  fileExtension: csv | txt | json | xml | xlsx | pdf | xls,
   fileBasename?: string
 }
 ```
@@ -419,7 +419,8 @@ await corsair.expensify.api.exports.createReport({
   response?: any
 } | {
   responseCode?: number | null,
-  responseMessage?: string | null
+  responseMessage?: string | null,
+  filename?: string | null
 }
 ```
 </Accordion>
@@ -434,7 +435,7 @@ await corsair.expensify.api.exports.createReport({
 
 Retrieve the exact contents of a report export by the file name returned by Expensify.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.expensify.api.exports.download({ fileName: 'example-export.csv' });
@@ -449,27 +450,18 @@ await corsair.expensify.api.exports.download({ fileName: 'example-export.csv' })
 
 
 
-**Output:** `object`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
 
-```text
-{
-  contentBase64?: string,
-  text?: string,
-  contentType: string,
-  byteLength: number,
-  filename?: string,
-  contentOmitted?: not_requested | over_limit,
-  fileId?: string
-} | {
-  ok: true,
-  status: number
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -537,7 +529,7 @@ await corsair.expensify.api.policies.create({
 
 Retrieve specified settings for the provided policy IDs. Choose categories, report fields, tags, taxes or employees.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.expensify.api.policies.get({
@@ -577,8 +569,7 @@ await corsair.expensify.api.policies.get({
 ```text
 {
   ok: true,
-  status: number,
-  response?: any
+  status: number
 } | {
   responseCode?: number | null,
   responseMessage?: string | null
@@ -596,7 +587,7 @@ await corsair.expensify.api.policies.get({
 
 List the policies the current credentials can read, optionally filtering by administrator role or account email.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.expensify.api.policies.list({});
@@ -630,11 +621,18 @@ await corsair.expensify.api.policies.list({});
 ```text
 {
   ok: true,
-  status: number,
-  response?: any
+  status: number
 } | {
   responseCode?: number | null,
-  responseMessage?: string | null
+  responseMessage?: string | null,
+  policyList?: {
+    id?: string | null,
+    name?: string | null,
+    owner?: string | null,
+    outputCurrency?: string | null,
+    role?: string | null,
+    type?: string | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -698,7 +696,8 @@ await corsair.expensify.api.policies.update({
 {
   action?: merge | replace,
   data: {
-  }[]
+  }[],
+  source?: inline
 }
 ```
 </Accordion>
@@ -940,7 +939,16 @@ await corsair.expensify.api.reports.markReimbursed({
   response?: any
 } | {
   responseCode?: number | null,
-  responseMessage?: string | null
+  responseMessage?: string | null,
+  reportIDs?: string[] | null,
+  skippedReports?: {
+    reportID?: string | null,
+    reason?: string | null
+  }[] | null,
+  failedReports?: {
+    reportID?: string | null,
+    reason?: string | null
+  }[] | null
 }
 ```
 </Accordion>

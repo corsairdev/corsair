@@ -64,7 +64,7 @@ export const expensifyEndpointSchemas = {
 
 export const expensifyEndpointMeta = {
 	'cards.listDomain': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'List the cards assigned to a domain. The credential holder must be authorized to access that domain.',
 	},
@@ -89,7 +89,7 @@ export const expensifyEndpointMeta = {
 			'Generate a report file using a FreeMarker template. Optionally mark reports as exported or email recipients after generation.',
 	},
 	'exports.download': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Retrieve the exact contents of a report export by the file name returned by Expensify.',
 	},
@@ -98,12 +98,12 @@ export const expensifyEndpointMeta = {
 		description: 'Create a new expense policy with an optional plan.',
 	},
 	'policies.get': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Retrieve specified settings for the provided policy IDs. Choose categories, report fields, tags, taxes or employees.',
 	},
 	'policies.list': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'List the policies the current credentials can read, optionally filtering by administrator role or account email.',
 	},

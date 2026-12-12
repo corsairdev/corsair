@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { expensifyEndpointMeta } from './endpoints/catalog';
 import { expensifyOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { expensify } from './index';
@@ -38,30 +37,27 @@ describe('expensify plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig?.api_key?.account).toEqual([
-			'partner_user_id',
-			'partner_user_secret',
-			'auth_token',
-		]);
+		expect(plugin.authConfig?.api_key).toEqual({});
 	});
 
-	it('uses the stored partner ID and falls back when the stored secret is empty', async () => {
+	it('prefers saved credentials and rejects a partially stored partner pair', async () => {
 		const plugin = expensify({
 			partnerUserID: 'default-partner',
 			partnerUserSecret: 'default-secret',
 		});
-		const keys = {
-			get_partner_user_id: async () => 'stored-partner',
-			get_partner_user_secret: async () => '',
-			get_auth_token: async () => null,
-		};
+		const build = keyBuilderOf(plugin);
+		const context = (saved: string | null) => ({
+			tenantId: 'default',
+			keys: { get_api_key: async () => saved },
+		});
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
-		).resolves.toBe(
-			JSON.stringify({
-				partnerUserID: 'stored-partner',
-				partnerUserSecret: 'default-secret',
-			}),
+			build(context('{"authToken":"saved-token"}'), 'endpoint'),
+		).resolves.toBe('{"authToken":"saved-token"}');
+		await expect(
+			build(context('{"partnerUserID":"partial-account"}'), 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(build(context(null), 'endpoint')).resolves.toBe(
+			'{"partnerUserID":"default-partner","partnerUserSecret":"default-secret"}',
 		);
 	});
 
@@ -99,25 +95,9 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx only for reads', async () => {
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
-		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		// A route that changes data, picked by its risk level, never by its method.
-		const write = expensifyOperations.find(
-			(o) =>
-				expensifyEndpointMeta[o.id as keyof typeof expensifyEndpointMeta]
-					?.riskLevel &&
-				String(
-					expensifyEndpointMeta[o.id as keyof typeof expensifyEndpointMeta]
-						?.riskLevel,
-				) !== 'read',
-		);
-		if (!write) throw new Error('no write route');
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(
-				apiError(503, write.method, write.path),
-			),
-		).resolves.toEqual({ maxRetries: 0 });
+	it('leaves retries on the shared POST route to the job-aware client', async () => {
+		await expect(errorHandlers.SERVER_ERROR.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
 	});
 });

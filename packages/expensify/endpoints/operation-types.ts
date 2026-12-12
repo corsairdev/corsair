@@ -127,20 +127,22 @@ export type ExpensifyOperationInputs = {
 		}>;
 	};
 	'exports.createReport': {
-		inputSettings?: {
-			filters?: {
-				reportIDList?: string;
-				startDate?: string;
+		inputSettings: {
+			filters: {
 				endDate?: string;
 				markedAsExported?: string;
 				policyIDList?: string;
-			};
+			} & (
+				| { reportIDList: string; startDate?: string; approvedAfter?: string }
+				| { reportIDList?: string; startDate: string; approvedAfter?: string }
+				| { reportIDList?: string; startDate?: string; approvedAfter: string }
+			);
 			reportState?: string;
 			limit?: string;
 		};
 		template: string;
 		outputSettings: {
-			fileExtension: 'csv' | 'txt' | 'json' | 'xml' | 'xlsx' | 'pdf';
+			fileExtension: 'csv' | 'txt' | 'json' | 'xml' | 'xls' | 'xlsx' | 'pdf';
 			fileBasename?: string;
 		};
 		onFinish?: Array<{
@@ -186,6 +188,7 @@ export type ExpensifyOperationInputs = {
 		};
 		tags?: {
 			action?: 'merge' | 'replace';
+			source?: 'inline';
 			data: Array<Record<string, ExpensifyJsonValue>>;
 		};
 		reportFields?: {
@@ -274,6 +277,7 @@ type DocumentedOutputs = {
 		responseMessage?: string | null;
 	};
 	'exports.createReport': {
+		filename?: string | null;
 		responseCode?: number | null;
 		responseMessage?: string | null;
 	};
@@ -290,6 +294,14 @@ type DocumentedOutputs = {
 		responseMessage?: string | null;
 	};
 	'policies.list': {
+		policyList?: Array<{
+			id?: string | null;
+			name?: string | null;
+			owner?: string | null;
+			outputCurrency?: string | null;
+			role?: string | null;
+			type?: string | null;
+		}> | null;
 		responseCode?: number | null;
 		responseMessage?: string | null;
 	};
@@ -308,6 +320,15 @@ type DocumentedOutputs = {
 	'reports.markReimbursed': {
 		responseCode?: number | null;
 		responseMessage?: string | null;
+		reportIDs?: string[] | null;
+		skippedReports?: Array<{
+			reportID?: string | null;
+			reason?: string | null;
+		}> | null;
+		failedReports?: Array<{
+			reportID?: string | null;
+			reason?: string | null;
+		}> | null;
 	};
 	'rules.create': {
 		responseCode?: number | null;
@@ -321,6 +342,6 @@ type DocumentedOutputs = {
 
 export type ExpensifyOperationOutputs = {
 	[Id in keyof DocumentedOutputs]: Id extends 'exports.download'
-		? import('corsair/http').FileOutput | { ok: true; status: number }
+		? import('corsair/http').FileOutput
 		: DocumentedOutputs[Id] | { ok: true; status: number; response?: unknown };
 };

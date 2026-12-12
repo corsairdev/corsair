@@ -1,3 +1,5 @@
+import type { ExpensifyOperationId } from './endpoints/operation-types';
+
 export const expensifyJobs = {
 	'policies.list': {
 		type: 'get',
@@ -75,3 +77,8 @@ export const expensifyJobs = {
 		},
 	},
 } as const;
+
+export function isExpensifyRead(id: ExpensifyOperationId): boolean {
+	const { type } = expensifyJobs[id];
+	return type === 'get' || type === 'download';
+}

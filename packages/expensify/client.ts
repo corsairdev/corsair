@@ -6,11 +6,10 @@ import {
 	expensifyOperations,
 } from './endpoints/manifest';
 import type { ExpensifyOperationId } from './endpoints/operation-types';
-import { expensifyJobs } from './jobs';
+import { expensifyJobs, isExpensifyRead } from './jobs';
 
 /**
- * Expensify's HTTP API (https://integrations.expensify.com/Integration-Server/doc/). Every route takes the account's API key in
- * the `Authorization` header.
+ * Each Integration Server job sends credentials in its encoded job description.
  */
 export const EXPENSIFY_API_BASE = 'https://integrations.expensify.com';
 
@@ -75,20 +74,21 @@ export const EXPENSIFY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function decodeCredential(value: string): Credential {
+export function decodeCredential(value: string): Credential {
 	try {
-		const data = JSON.parse(value) as Credential;
+		const data = record(JSON.parse(value));
+		if (typeof data.authToken === 'string' && data.authToken)
+			return { authToken: data.authToken };
 		if (
-			typeof data === 'object' &&
-			data !== null &&
-			(('authToken' in data &&
-				typeof data.authToken === 'string' &&
-				data.authToken) ||
-				('partnerUserID' in data &&
-					data.partnerUserID &&
-					data.partnerUserSecret))
+			typeof data.partnerUserID === 'string' &&
+			data.partnerUserID &&
+			typeof data.partnerUserSecret === 'string' &&
+			data.partnerUserSecret
 		)
-			return data;
+			return {
+				partnerUserID: data.partnerUserID,
+				partnerUserSecret: data.partnerUserSecret,
+			};
 	} catch {
 		/* Connect again when the bundle is invalid. */
 	}
@@ -101,6 +101,8 @@ function record(value: unknown): Record<string, unknown> {
 		: {};
 }
 
+const MAX_EXPORT_BYTES = 50_000_000;
+
 async function readBytes(response: Response): Promise<Uint8Array> {
 	const reader = response.body?.getReader();
 	if (!reader) return new Uint8Array();
@@ -110,7 +112,7 @@ async function readBytes(response: Response): Promise<Uint8Array> {
 		const chunk = await reader.read();
 		if (chunk.done) return Buffer.concat(chunks, size);
 		size += chunk.value.byteLength;
-		if (size > 50_000_000) {
+		if (size > MAX_EXPORT_BYTES) {
 			await reader.cancel();
 			throw new Error('Expensify returned an export over 50 MB.');
 		}
@@ -145,9 +147,9 @@ export async function makeExpensifyRequest(
 	if (data !== undefined) body.set('data', JSON.stringify(data));
 	const url = EXPENSIFY_API_BASE + request.path;
 	const secrets = Object.values(credential);
+	const read = isExpensifyRead(op);
 
 	const send = async () => {
-		const write = cfg.type !== 'get' && cfg.type !== 'download';
 		const reply = await fetch(url, {
 			method: 'POST',
 			headers: { Accept: 'application/json, application/octet-stream' },
@@ -161,12 +163,14 @@ export async function makeExpensifyRequest(
 					: 60_000,
 			),
 		});
-		let bytes: Uint8Array;
+		let bytes: Uint8Array = new Uint8Array();
 		try {
 			bytes = await readBytes(reply);
 		} catch (error) {
-			if (reply.ok && write) return { status: reply.status, body: undefined };
-			throw error;
+			if (reply.ok) {
+				if (!read) return { status: reply.status, body: undefined };
+				throw error;
+			}
 		}
 		const media = reply.headers.get('content-type');
 		const isDownload = op === 'exports.download';
@@ -181,15 +185,28 @@ export async function makeExpensifyRequest(
 				parsed = text;
 			}
 		}
-		const delegateCode = record(parsed).responseCode;
+		const envelope = record(parsed);
+		const delegateCode = envelope.responseCode;
+		const downloadError =
+			typeof envelope.responseMessage === 'string' &&
+			Object.keys(envelope).every(
+				(key) => key === 'responseCode' || key === 'responseMessage',
+			);
 		const status =
-			typeof delegateCode === 'number' && delegateCode >= 400
+			reply.ok &&
+			typeof delegateCode === 'number' &&
+			delegateCode >= 400 &&
+			(!isDownload || downloadError)
 				? delegateCode
 				: reply.status;
 		if (!reply.ok || status >= 400) {
 			const retry = reply.headers.get('retry-after');
 			const retryAfter =
-				retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined;
+				retry && /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: retry && Number.isFinite(Date.parse(retry))
+						? Math.max(0, Date.parse(retry) - Date.now())
+						: undefined;
 			throw withoutRequestData(
 				new ApiError(
 					{ method: request.method, url: request.path, body: request.body },
@@ -208,11 +225,14 @@ export async function makeExpensifyRequest(
 				op,
 			);
 		}
-		if (isDownload && bytes.length) {
+		if (isDownload) {
 			const named = typeof top.fileName === 'string' ? top.fileName : undefined;
 			return {
 				status: reply.status,
-				body: toFileOutput(bytes, media, { filename: named }),
+				body: toFileOutput(bytes, media, {
+					filename: named,
+					maxBytes: MAX_EXPORT_BYTES,
+				}),
 			};
 		}
 		if (
@@ -229,7 +249,7 @@ export async function makeExpensifyRequest(
 			),
 		};
 	};
-	return cfg.type === 'get' || cfg.type === 'download'
+	return read
 		? withCappedRateLimitWaits(send, EXPENSIFY_RATE_LIMIT_CONFIG)
 		: send();
 }
@@ -827,8 +847,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				scrubSent(field, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
