@@ -60,7 +60,7 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 	});
 	for (const term of input.keyterms ?? []) form.append('keyterms', term);
 
-	// unknown: the body before the output schema parses it; only spread here.
+	// unknown: the body before the output schema parses it.
 	const { body, metadata } = await elevenLabsJsonWithHeaders<
 		Record<string, unknown>
 	>('/v1/speech-to-text', ctx.key, {
@@ -69,10 +69,12 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 		form,
 		timeoutMs: TIMEOUTS_MS.longGeneration,
 	});
-	const response = ElevenLabsEndpointOutputSchemas.speechToTextConvert.parse({
-		...body,
+	// The body is parsed on its own first, so a body that isn't an object
+	// (JSON null) is an error rather than an empty result.
+	const response = {
+		...ElevenLabsEndpointOutputSchemas.speechToTextConvert.parse(body),
 		characterCost: metadata.characterCost,
-	});
+	};
 	await logQuietly(ctx, 'elevenlabs.speechToText.convert', {
 		webhook: input.webhook ?? false,
 		transcriptionId: response.transcription_id,
@@ -127,7 +129,7 @@ export const align: ElevenLabsEndpoints['forcedAlignmentCreate'] = async (
 	const form = new FormData();
 	appendFile(form, 'file', input);
 	appendFields(form, { text: input.text });
-	// unknown: the body before the output schema parses it; only spread here.
+	// unknown: the body before the output schema parses it.
 	const { body, metadata } = await elevenLabsJsonWithHeaders<
 		Record<string, unknown>
 	>('/v1/forced-alignment', ctx.key, {
@@ -135,10 +137,12 @@ export const align: ElevenLabsEndpoints['forcedAlignmentCreate'] = async (
 		form,
 		timeoutMs: TIMEOUTS_MS.longGeneration,
 	});
-	const response = ElevenLabsEndpointOutputSchemas.forcedAlignmentCreate.parse({
-		...body,
+	// The body is parsed on its own first, so a body that isn't an object
+	// (JSON null) is an error rather than an empty result.
+	const response = {
+		...ElevenLabsEndpointOutputSchemas.forcedAlignmentCreate.parse(body),
 		characterCost: metadata.characterCost,
-	});
+	};
 	await logQuietly(ctx, 'elevenlabs.forcedAlignment.create', {
 		words: response.words?.length ?? 0,
 	});

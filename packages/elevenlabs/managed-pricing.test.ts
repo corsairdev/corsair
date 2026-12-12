@@ -42,7 +42,7 @@ function mockNetwork(
 					headers: { 'content-type': 'audio/mpeg', ...reply.headers },
 				});
 			}
-			return new Response(JSON.stringify(reply.json ?? {}), {
+			return new Response('json' in reply ? JSON.stringify(reply.json) : '{}', {
 				status: 200,
 				headers: { 'content-type': 'application/json', ...reply.headers },
 			});
@@ -153,6 +153,36 @@ describe('elevenlabs on managed pricing', () => {
 			testDb.cleanup();
 		}
 	});
+
+	it.each([
+		[
+			'speechToText.convert',
+			(c: Client) =>
+				c.speechToText.convert({ sourceUrl: 'https://example.com/a.mp3' }),
+		],
+		[
+			'forcedAlignment.create',
+			(c: Client) =>
+				c.forcedAlignment.create({ fileBase64: 'SUQz', text: 'Hi' }),
+		],
+	])(
+		'treats a null body from %s as an error, not an empty result',
+		async (_op, run) => {
+			const net = mockNetwork({
+				json: null,
+				headers: { 'character-cost': '0' },
+			});
+			const { corsair, testDb } = await createClient();
+			try {
+				await expect(run(corsair.elevenlabs.api)).rejects.toThrow();
+				expect(net.outcomes()[0]?.body).toEqual(
+					expect.objectContaining({ outcome: 'failed' }),
+				);
+			} finally {
+				testDb.cleanup();
+			}
+		},
+	);
 
 	it('reports seconds of audio for a transcription', async () => {
 		const net = mockNetwork(
