@@ -1,0 +1,673 @@
+---
+title: "Autobound API: Companies"
+sidebarTitle: "Companies"
+description: "Autobound API reference for Companies: 4 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countSearch
+
+`companies.countSearch`
+
+The count of every filter value for the current companies search, so a page can show "Engineering (82)" next to each value. Same body as `POST /v1/companies/search` (with or without `signal_types`), plus `facets`. Paging fields (`limit`, `offset`, `cursor`, `include_total`, `signals_per_entity`, `view`) are accepted and ignored. Behind a workspace switch: a workspace without it gets 404. Each facet counts with every OTHER filter applied, not its own: the count next to a value is what picking that value gives. `total` applies every filter. Every value of a closed list is listed, with 0 when nothing matches (the zeros come last), unless the engine's list was cut off; then a value that is not listed is unknown. Signals come from the search engine's daily facts, so a signal from today counts tomorrow. The range maps to the closest window of those facts (7, 30, 90 or 365 days; 180 counts 365 for now): `range_days` names it. `exact` is false, with a plain `note`, when the range is not one of those windows, when `detected_before` is in the past, and when the body has `signal_filters` or `content_filters` (counts do not include filters on signal details). Limits: 120 calls a minute per workspace (429 `rate_limited`). The engine has 2.5 seconds. When the total does not finish: 503 `search_engine_unavailable` (show no counts, never 0). When one facet does not finish: 200 without it, named in `missing_facets`. Counts with no filter at all run in the background the first time (503 with `Retry-After: 10`), then stay for some hours. Answers are kept up to 30 minutes. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.companies.countSearch({
+	signal_types: ['hiring-trends'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `query` | `string` | No | Same as on `POST /v1/companies/search`. |
+| `company_domains` | `string[]` | No | Same as on `POST /v1/companies/search`. |
+| `company_domain` | `string` | No | Same as on `POST /v1/companies/search`. |
+| `industries` | `string[]` | No | Same as on `POST /v1/companies/search`. |
+| `employee_count_min` | `number` | No | Same as on `POST /v1/companies/search`. |
+| `employee_count_max` | `number` | No | Same as on `POST /v1/companies/search`. |
+| `revenue_min` | `string` | No | Same as on `POST /v1/companies/search`. |
+| `revenue_max` | `string` | No | Same as on `POST /v1/companies/search`. |
+| `country` | `string[]` | No | Same as on `POST /v1/companies/search`. |
+| `company_country` | `string[]` | No | Same as on `POST /v1/companies/search`. |
+| `hq_state` | `string[]` | No | Same as on `POST /v1/companies/search`. |
+| `hq_city` | `string[]` | No | Same as on `POST /v1/companies/search`. |
+| `founded_year_min` | `number` | No | Same as on `POST /v1/companies/search`. |
+| `founded_year_max` | `number` | No | Same as on `POST /v1/companies/search`. |
+| `b2b` | `boolean` | No | Same as on `POST /v1/companies/search`. |
+| `b2c` | `boolean` | No | Same as on `POST /v1/companies/search`. |
+| `has_signals` | `boolean` | No | Same as on `POST /v1/companies/search`. |
+| `served_only` | `boolean` | No | Same as on `POST /v1/companies/search`. |
+| `signal_types` | `string[]` | No | Signal types (optional). Counts only entities with one of them in the range. |
+| `signal_subtype` | `string` | No | One signal subtype (joined with `signal_subtypes`). |
+| `signal_subtypes` | `string[]` | No | Signal subtypes, across all `signal_types` (as the search). |
+| `detected_after` | `string` | No | Start of the range. Default: the search's default range. |
+| `detected_before` | `string` | No | End of the range. The counts always count back from today: a past value sets `exact` false. |
+| `signal_filters` | `any` | No | Accepted and not counted (`exact` false). |
+| `content_filters` | `any` | No | Accepted and not counted (`exact` false). |
+| `signal_groups` | `object[]` | No | Optional. Groups of signals (for example the page's Popular signals: "New CEO" = sec-8k and sec-10q with the kind ceoChange). The `signal_groups` facet gives one exact count per group, in this order, 0 when nothing matches: every other filter applies, the request's own signal_types / signal_subtypes do not (the count is what picking that group alone gives). Kinds apply across the group's types, as in the search. An unknown type is left out of its group, with a warning. |
+| `employee_ranges` | `object[]` | No | Optional. The employee_count facet counts these ranges instead of the company_size_buckets (for example the page's size buttons 11-50 and 10001+). Values are "min-max" or "min+" (max null = no top). Same overlap rule as the employee_count filter. |
+| `facets` | `string[]` | No | The facets to count. Default: all for the entity. Companies: signal_types, signal_subtypes, signal_groups (only with the signal_groups field), industries, employee_count, revenue, country. Contacts add contact_country, seniority, department. |
+| `signal_types_any` | `string[]` | No | As on the search with no signal_types; joined with `signal_types`. |
+| `signal_subtypes_any` | `string[]` | No | As on the search with no signal_types; joined with `signal_subtypes`. |
+| `signal_window_days` | `number` | No | As on the search with no signal_types (7, 30, 90 or 365). Used when `detected_after` is not set. |
+
+<AccordionGroup>
+<Accordion title="signal_groups full type">
+
+```text
+{
+  id: string,
+  signal_types?: string[],
+  signal_subtypes?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="employee_ranges full type">
+
+```text
+{
+  min: number,
+  max?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: {
+    value?: number | null,
+    relation?: string | null
+  } | null,
+  range_days?: number | null,
+  exact?: boolean | null,
+  note?: string | null | null,
+  facets?: Record<string, {
+    value?: string | null,
+    count?: number | null,
+    min?: number | null,
+    max?: number | null | null
+  }[]> | null,
+  missing_facets?: string[] | null,
+  source?: string | null,
+  warnings?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrich
+
+`companies.enrich`
+
+Returns every signal Autobound has for a given company, identified by `domain` (preferred), `company_name`, or `linkedin_url`. Or returns the signals of one Twitter, YouTube or Glassdoor account (see "Look up by account"). ### Look up by account Send exactly one account key instead of `domain`, `linkedin_url` or `company_name`: | Key | Accepted values | `match_basis` | Signal type found | |---|---|---|---| | `twitter_url` | `https://x.com/<handle>` or `https://twitter.com/<handle>` (a post URL also works) | `twitter_handle` | `twitter-company-posts` | | `twitter_handle` | `<handle>` or `@<handle>` | `twitter_handle` | `twitter-company-posts` | | `youtube_url` | `https://www.youtube.com/channel/UC<22 characters>`, the bare `UC...` channel ID, `https://www.youtube.com/@<handle>` or `@<handle>` | `youtube_channel_id` | `youtube-company` | | `glassdoor_url` | a Glassdoor URL with `EI_IE<id>`, e.g. `https://www.glassdoor.com/Overview/Working-at-Acme-EI_IE7834.htm` | `glassdoor_id` | `glassdoor-company` | | `glassdoor_id` | the numeric Glassdoor employer ID (a number or a string of digits) | `glassdoor_id` | `glassdoor-company` | - The answer holds the signals of that account, newest first. We do not match the account to a company first, so a signal of the account comes back also when it has no company. The top-level `company` is `null`. Each signal keeps its own `company` (`null` when the signal has no company) and has a `source_account`. - Twitter handles are not case-sensitive (`Stripe`, `@stripe` and `x.com/stripe` find the same signals). YouTube channel IDs are case-sensitive. - A YouTube handle (`@stripe` or `youtube.com/@stripe`, not case-sensitive) is looked up on YouTube at request time and becomes its channel ID; `account.handle` then shows the handle. An unknown handle is a 404 `youtube_handle_not_found`. When YouTube does not answer, the API returns 503 `youtube_handle_unavailable`: retry, or send the channel URL. Both cost 0 credits. `/c/` and `/user/` URLs are not accepted. - A YouTube channel on a signal is often the channel that posted about the company, not the company's own channel. - `signal_types`, `signal_subtypes`, `signal_subtype`, `detected_after` and `limit` work as usual. A `signal_types` value that is not the account's type is ignored, with a `warnings[]` entry. - An account key with any other lookup key (a second account key, `domain`, `linkedin_url` or `company_name`) returns `400 conflicting_lookup_keys`. A value that is not a valid account returns `400 invalid_account_key` with the accepted formats. We never fall back to a company lookup. - For an X or YouTube account, the answer also has the account's newest public posts, fetched live at request time (X: about the last 5-10 posts; YouTube: about the last 15 videos). A live post has `source: "live"`, the same type, subtype and `data` keys as a stored one, and no AI fields (`summary` null, lists empty). Posts we already store are not repeated, posts older than 180 days are left out, and a live post takes a `limit` slot like a stored one. When the live fetch is slow or fails, the answer has only the stored signals; the `X-Ingress-Status` header says why. - An account with no stored and no recent live posts returns `200` with `signals: []` and `meta.hint`. - Credits: 2 per returned signal, stored or live, the same as a company lookup. A `400` or an empty answer costs 0. ### Look up by ticker (staged rollout) Send `ticker` instead of `domain`, `linkedin_url` or `company_name`. We find the company of the ticker, then run the normal lookup by its domain, so the signals are the same as a lookup by that domain. - A ticker without a suffix is the US listing (`AAPL`, `BF-B`, `BRK-A`). A foreign listing has its exchange suffix (`T.TO`, `SAP.DE`, `7203.T`). `BRK.B`, `BRK/B` and `BRK-B` find the same listing. - `exchange` is optional. It takes an exchange code or a MIC (`NYSE`, `XNYS`, `TSX`, `XTSE`, `XETRA`, `JPX`, ...) and stands for the suffix: `{"ticker":"T","exchange":"TSX"}` is `T.TO`. An unknown exchange returns `400 unknown_exchange` with the accepted values. An exchange that does not agree with the ticker's suffix returns `400 ticker_exchange_conflict`. - A `domain` or `linkedin_url` sent with `ticker` must be the same company (`www.`, a URL, an alias host or the registrable domain count as the same). Then the answer is the normal one, with no warning. When it is another company, or a company we do not know, the request returns `400 conflicting_identifiers`, names both keys, and costs 0 credits. An unknown ticker with a `domain` is a `400` too. `company_name` is a soft key: `ticker` wins, with a `warnings[]` entry. - A workspace without the ticker lookup that sends `ticker` or `exchange` gets `400 ticker_lookup_not_enabled` and pays 0 credits. - An old ticker finds the same company (`MMC` -&gt; `MRSH`, Marsh McLennan). An acquired, delisted or private company's ticker still finds that company. The `ticker` object says `status`, `alias_of` and `acquired_by`, and a `warnings[]` entry explains it. - The answer adds `match_basis: "ticker"`, `company_id` (the Atlas company id) and `ticker` (`symbol`, `exchange`, `status`, `alias_of`, `acquired_by`). Each signal adds `match_basis` and `company_id`. - A ticker we do not know returns `200` with `signals: []`, `ticker: null` and `meta.hint`. A known ticker with no stored signals returns `200` with the company and `signals: []`. Both cost 0 credits. ### Subtype filtering Pass `signal_subtypes` (array, max 25 — OR semantics) to narrow to specific subtypes, e.g. only `hiringSalesRoles` within `hiring-trends`. The list is CROSS-TYPE: it applies across all requested `signal_types`, and SEC filing types share content-tag subtypes — `{"signal_types":["sec-8k","sec-10k"], "signal_subtypes":["aiInvestment"]}` is a first-class pattern. Discover valid values via the per-type `subtypes` array on `GET /v1/signals/types?include_counts=true`. Matching is case-insensitive against the known vocabulary; unknown values fall back to exact match (0 results, never a 400). The singular `signal_subtype` remains supported and is unioned with the array. Signals excluded by the filter are not returned and not billed (enrichment bills per returned signal). ### Contact-association signal types This endpoint returns company-association signals only. Contact types (for example `work-milestones`) carry a person, not a company. - If every requested `signal_types` value is a contact type, the request fails with a 400 (`invalid_request`). No credits are charged. The error names the rejected types and gives a `POST /v1/contacts/search` body with `company_domains` to use instead. - If the request mixes company and contact types, only the company types are returned and billed. A `warnings[]` entry names the dropped contact types. ### Profile-only answers (Atlas-enabled workspaces) For workspaces enabled for Atlas entity data, a company with no signals still returns `200` when Atlas knows it (alias hosts and the registrable domain included): `signals: []`, `profile_only: true` and the company profile. `company.domain` is the company's canonical domain (a lookup of `mycareer.verizon.com` answers `verizon.com`). A profile-only answer costs the workspace's `enrich_profile` price (default 1 credit), and `x-credits-action-cost` reports that price. When the company has signals but the request's filters exclude all of them, the answer is the same profile with `signals: []` and `profile_only: true`, for 0 credits. Turn profile-only answers off with `include_profile: false`, or for the whole workspace in the portal (Workspace, API settings tab). A company with no signals then answers `404 company_not_found` for 0 credits. `include_profile: true` asks for the profile even when the workspace setting is off. Workspaces with company search without signals also get a profile for a company that search shows with `data_level: limited`: when the full company data has no row for the `domain`, the answer is that company's limited profile (`company.data_level: limited`, `signals: []`, `profile_only: true`), at the same `enrich_profile` price. `include_profile: false` keeps the `404`. If the search engine does not answer, the request gets the `404`, never a `503`. For these workspaces the `404` says "We have no company profile or signals for this domain." ("for this company." when no `domain` was sent), and its `hint` for a domain lookup says we looked up the domain, its known aliases, and its registrable domain. Other workspaces see no change. Credit cost: 2 per returned signal (billed per row, never on zero-result responses).
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.companies.enrich({ domain: 'stripe.com', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `domain` | `string` | No | Company domain (e.g. "stripe.com") |
+| `company_name` | `string` | No | Company name |
+| `linkedin_url` | `string` | No | Company LinkedIn URL |
+| `ticker` | `string` | No | Look up by stock ticker (staged rollout). A bare ticker is the US listing (`AAPL`, `BRK-B`); a foreign listing has its exchange suffix (`T.TO`, `SAP.DE`, `7203.T`). Takes precedence over the other company keys. `match_basis` is `ticker`. |
+| `exchange` | `string` | No | Optional, with `ticker`: an exchange code or MIC (`NYSE`, `XNYS`, `TSX`, `XTSE`, `XETRA`, ...) that stands for the ticker's suffix. Unknown values return `400 unknown_exchange` with the accepted list. |
+| `twitter_url` | `string` | No | Look up by account: a Twitter / X profile or post URL (`https://x.com/<handle>` or `https://twitter.com/<handle>`). Finds `twitter-company-posts` signals. `match_basis` is `twitter_handle`. |
+| `twitter_handle` | `string` | No | Look up by account: a Twitter / X handle, with or without `@` (not case-sensitive). Finds `twitter-company-posts` signals. `match_basis` is `twitter_handle`. |
+| `youtube_url` | `string` | No | Look up by account: a YouTube channel URL (`https://www.youtube.com/channel/UC<22 characters>`), the bare `UC...` channel ID (case-sensitive), or a handle (`https://www.youtube.com/@<handle>` or `@<handle>`, looked up on YouTube at request time; being turned on workspace by workspace). `/c/` and `/user/` URLs are not accepted. Finds `youtube-company` signals. `match_basis` is `youtube_channel_id`. |
+| `glassdoor_url` | `string` | No | Look up by account: a Glassdoor URL that has the employer ID as `EI_IE<id>` (for example the Overview page). Finds `glassdoor-company` signals. `match_basis` is `glassdoor_id`. |
+| `glassdoor_id` | `number \| string` | No | Look up by account: the numeric Glassdoor employer ID, as a number or a string of digits. Finds `glassdoor-company` signals. `match_basis` is `glassdoor_id`. |
+| `signal_types` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | Filter by signal types |
+| `signal_subtype` | `string` | No | Filter by a single signal subtype. Prefer `signal_subtypes` (array); when both are sent they are unioned (the singular value acts as one more array member). |
+| `signal_subtypes` | `string[]` | No | Filter by signal subtypes — OR within the array (a signal matching ANY value passes). CROSS-TYPE: the list applies across ALL requested signal_types; SEC filing types share content-tag subtypes, so e.g. &#123;"signal_types":["sec-8k","sec-10k"],"signal_subtypes":["aiInvestment"]&#125; is a first-class pattern. Values are matched case-insensitively against the known vocabulary (see the per-type `subtypes` array on GET /v1/signals/types?include_counts=true); unknown values fall back to exact match (0 results — never a 400). Signals excluded by the filter are not returned and not billed (enrichment bills per returned signal). |
+| `detected_after` | `string` | No | Only return signals detected on or after this date |
+| `limit` | `number` | No | — |
+| `include_profile` | `boolean` | No | What to return when we know the company but have no signals for it. `true`: the company profile with `signals: []` and `profile_only: true`, for 1 credit. `false`: `404 company_not_found`, for 0 credits. Leave it out to use your workspace setting. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company?: {
+    name?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industries?: string[] | null,
+    employee_count_low?: number | null,
+    employee_count_high?: number | null,
+    description?: string | null | null,
+    data_level?: string | null
+  } | null | null,
+  account?: {
+    platform?: string | null,
+    account_id?: string | null,
+    url?: string | null | null,
+    handle?: string | null
+  } | null,
+  match_basis?: string | null,
+  signals?: {
+    signal_id?: string | null,
+    signal_type?: string | null,
+    signal_subtype?: string | null,
+    signal_name?: string | null,
+    detected_at?: string | null,
+    association?: string | null,
+    company?: {
+      name?: string | null,
+      domain?: string | null,
+      linkedin_url?: string | null,
+      industries?: string[] | null,
+      employee_count_low?: number | null,
+      employee_count_high?: number | null,
+      description?: string | null | null
+    } | null | null,
+    contact?: {
+      first_name?: string | null | null,
+      last_name?: string | null | null,
+      full_name?: string | null | null,
+      email?: string | null | null,
+      job_title?: string | null | null,
+      linkedin_url?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    data?: {
+    } | null,
+    source?: string | null,
+    source_account?: {
+      platform?: string | null,
+      account_id?: string | null,
+      url?: string | null | null,
+      handle?: string | null
+    } | null,
+    responseHeaders?: {
+      requestId?: string | null,
+      creditsRemaining?: number | null,
+      creditsActionCost?: number | null,
+      creditsCharged?: number | null
+    } | null
+  }[] | null,
+  meta?: {
+    hint?: string | null
+  } | null,
+  signal_summary?: Record<string, number> | null,
+  coverage?: {
+    total_before_filters?: number | null,
+    total_after_filters?: number | null,
+    signal_types_available?: string[] | null,
+    by_type?: Record<string, number> | null,
+    date_range?: {
+      earliest?: string | null,
+      latest?: string | null
+    } | null | null
+  } | null,
+  warnings?: string[] | null,
+  clamped?: {
+    reason?: string | null,
+    kept?: number | null,
+    original?: number | null,
+    next_offset?: number | null,
+    buy_url?: string | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewSearch
+
+`companies.previewSearch`
+
+The same search as `POST /v1/companies/search` (same body, same filters, same errors), free of charge. Behind a workspace gate: a workspace that is not in the rollout gets 404. Each company has `record_id` (the domain) and `saved`. A company the workspace saved (unlocked) comes back in full. Any other company keeps only its identity and firmographic summary, and each of its signals only `signal_type`, `signal_subtype`, `signal_name`, `detected_at` and a short `headline`. Unlock a record with `POST /v1/records/unlock`. `view`: `total` (default), `net_new` (not saved by this workspace) or `saved`. `include_total: true` adds `counts` and `total` (the count of the chosen view). A count that does not finish in time is null. Limits: `offset + limit` &lt;= 1,000; a daily number of previews per workspace (429 `preview_rate_limited`); one preview at a time per server (429 `preview_busy`, retry after 2 s). `signals_per_entity` is at most 10. `view` net_new / saved does not work with `content_filters`. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.companies.previewSearch({
+	signal_types: ['hiring-trends'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `signal_types` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | Required, except in a workspace with "Search without a signal" (staged rollout): there you can leave it out (or send `[]`) to search every company, with or without a signal. |
+| `signal_subtype` | `string` | No | Filter by a single signal subtype. Prefer `signal_subtypes` (array); when both are sent they are unioned (the singular value acts as one more array member). |
+| `signal_subtypes` | `string[]` | No | Filter by signal subtypes — OR within the array (a signal matching ANY value passes). CROSS-TYPE: the list applies across ALL requested signal_types; SEC filing types share content-tag subtypes, so e.g. &#123;"signal_types":["sec-8k","sec-10k"],"signal_subtypes":["aiInvestment"]&#125; is a first-class pattern. Values are matched case-insensitively against the known vocabulary (see the per-type `subtypes` array on GET /v1/signals/types?include_counts=true); unknown values fall back to exact match (0 results — never a 400). NOTE: subtype filtering on high-volume types (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity) runs in the search engine over the whole range (up to 365 days). Only when the engine cannot take the search is the window capped to the most recent 14 days (see `detected_after`; a `notice` is returned). |
+| `detected_after` | `string` | No | ISO-8601 lower bound. Defaults to 50 days ago when omitted, so monthly-cadence signal types always have their latest batch in the default window (bounds the GROUP BY scan; pass an older value to query further back). NOTE: a search with an entity filter (industries, employee_count_min/max, revenue_min/max, or country), or with a signal_subtype/signal_subtypes filter together with a high-volume signal type (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity), runs in the search engine over the whole range (up to 365 days); the response `range` states the range used. When the engine cannot take it (content_filters, signal_filters, company_domains, a detected_before more than a day in the past, or the engine is unavailable), a safeguard against statement timeouts caps the scanned window: an entity filter to the most recent 30 days (14 days with a signal_subtype/signal_subtypes or content_filters filter as well), a high-volume subtype filter to 14 days. A wider detected_after is then narrowed to a slice of that length ending at NOW (or, when detected_before is supplied, ending at detected_before), and the response `notice` states the window used. Unfiltered (type-only) searches are not affected. |
+| `detected_before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `signals_per_entity` | `number` | No | How many of each company's most-recent signals to attach. |
+| `ticker` | `string` | No | Look up by stock ticker (staged rollout). A bare ticker is the US listing (`AAPL`, `BRK-B`); a foreign listing has its exchange suffix (`T.TO`, `SAP.DE`, `7203.T`). Search then filters to that company's domain (takes precedence over `company_domains`). `match_basis` is `ticker`. |
+| `exchange` | `string` | No | Optional, with `ticker`: an exchange code or MIC (`NYSE`, `XNYS`, `TSX`, `XTSE`, `XETRA`, ...) that stands for the ticker's suffix. Unknown values return `400 unknown_exchange` with the accepted list. |
+| `company_domains` | `string[]` | No | Filter to signals about these company domains (e.g., ["snowflake.com"]). Rolling out by workspace: where it is on, a blank value (`""`, spaces, `"https://"`) returns a 400 `invalid_filter_value` that names the value (0 credits), and `company_domain` is added to this list. Where it is not on yet, a list of only blank values is ignored and the search runs without a domain filter. |
+| `company_domain` | `string` | No | Singular alias for company_domains. |
+| `industries` | `string[]` | No | Filter by company industry. |
+| `employee_count_min` | `number` | No | Minimum company employee count. |
+| `employee_count_max` | `number` | No | Maximum company employee count. Must be &gt;= 1 — omit it for no upper bound (0 is rejected with a 400; it can never match). |
+| `revenue_min` | `string` | No | Minimum annual-revenue bucket, inclusive (enrichment-backed). One of "Under 1 Million", "1 Million to 5 Million", "5 Million to 10 Million", "10 Million to 25 Million", "25 Million to 50 Million", "50 Million to 100 Million", "100 Million to 250 Million", "250 Million to 500 Million", "500 Million to 1 Billion", "1 Billion and Over". Matched case-insensitively; unknown labels return 400 with the valid list. |
+| `revenue_max` | `string` | No | Maximum annual-revenue bucket, inclusive. Same bucket labels as revenue_min. |
+| `country` | `string[]` | No | Company HQ country (the response's `hq_country`). ISO-2 or ISO-3 codes (plus XK / XKX, e.g. "DE" or "DEU") or names, case-insensitive. Companies with no known HQ country never match (~72% of search companies have one). Unknown value: 400, 0 credits (did-you-mean for a misspelled name; a 2-letter value that is not a code, e.g. "ZZ", says so). More than 250 values: 400. Codes: `GET /v1/filters` (`search_country`). Rolling out by workspace: without `search_country` in `/v1/filters`, `country` is a 400 ("not supported on this endpoint"). |
+| `company_country` | `string[]` | No | Alias for `country` (company HQ country). Both are unioned. |
+| `content_filters` | `object` | No | FISH-892 — search *inside* the enriched content of social and podcast signals. Think of it as: "give me the companies/people posting (or talking) about X, and show me the posts." You get the deduped entity with its matching signals attached. **Only supported for social + podcast signal types** — the seven social slugs: `linkedin-post-company`, `linkedin-post-contact`, `linkedin-comments-contact`, `twitter-company-posts`, `twitter-contact-posts`, `youtube-company`, `youtube-contact` — plus the two podcast slugs: `podcast-company`, `podcast-contact`. If `content_filters` is present and the request includes **any** other `signal_types`, the API returns **400 invalid_request** (`content_filters is only supported for social signal types`); the body lists both the allowed set and the offending types. (`signal_types` itself is always required — a request without it is rejected at validation, so there is no "typeless" content search.) ### The five fields Each field below is an independent `contains` / `not_contains` clause (each capped at 20 terms, 1–500 chars per term — see `ContentFilterClause`): - **`keywords`** — substring (ILIKE), case-insensitive, across the union of post/comment/video text and summaries (`post_text`, `comment_text`, `video_description`, `summary`, `comment_summary`); for podcast types, the transcript-derived text (`headline`, `evidence`, `quotes[]`, `talking_points[].{point,quote}`, `offer_texts[]`, `topics[]`). The fuzzy catch-all. - **`tech_mentioned`** — **exact** (case-insensitive) match on the extracted `technologies_mentioned[].name`. Canonical names only: `"Salesforce"` matches, `"Sales"` does **not**. - **`competitors_mentioned`** — **exact** (case-insensitive) match on the extracted `competitors_mentioned[].name`. Canonical names only. - **`pain_points`** — substring (ILIKE) on the extracted `pain_points[].topic`. - **`initiatives`** — substring (ILIKE) on the extracted `initiatives[].topic`. **Podcast caveat:** podcast payloads carry only transcript-derived text — none of the four extracted arrays — so **`keywords` is the only clause that matches podcast content**; `tech_mentioned`, `competitors_mentioned`, `pain_points`, and `initiatives` match social types only and never match a podcast row. The same asymmetry governs `not_contains`: `pain_points.not_contains` / `initiatives.not_contains` exclude **all** podcast rows (the searched text is NULL for podcast, and `NOT (NULL ILIKE …)` is not true — the same semantics as a social row missing the field), while `tech_mentioned.not_contains` / `competitors_mentioned.not_contains` **keep** podcast rows (an empty array matches no excluded term). ### Boolean logic - **Within** a `contains` array → terms are **OR'd** (match ANY). - **`not_contains`** → exclude the row if ANY term hits. - **Across** the five fields → clauses are **AND'd** (a row must satisfy every field you specify). Prefer the structured fields over free text when they fit your intent: "companies mentioning Salesforce" → `tech_mentioned: {contains: ["Salesforce"]}` (exact + fast), not `keywords: {contains: ["Salesforce"]}`. ### Performance Structured clauses (`tech_mentioned`, `competitors_mentioned`, `pain_points`, `initiatives`) run against indexed extracted fields and are typically **sub-second**. The one thing that gets slow is a broad free-text **`keywords`** search over a wide date window — a common word matches an enormous number of posts and grouping them is the cost. To stay fast: - Keep `keywords` searches to a **≤ 30-day** `detected_after` window. Social data refreshes on a **biweekly** (LinkedIn posts) / **monthly** (Twitter, YouTube, comments) cadence, so a 30-day window already contains everything fresh — scanning wider buys latency, not recency. - **Pair `keywords` with a selective clause** — a `tech_mentioned` / `competitors_mentioned` clause or `company_domains` shrinks the candidate set first and makes even a wide window fast. - Send **fewer `signal_types`** per call. A broad query that still runs out of time returns **408 query_timeout** with tailored, ordered guidance (term names + fixes in `details.suggestions` / `details.broad_terms`) — apply a suggestion and retry; it is not charged. A 408 means "too broad," not "down." When the `SEARCH_REJECT_BROAD_KEYWORD` flag is enabled (OFF by default), an obviously-too-broad query is instead rejected up front with **422 query_too_broad** carrying the same guidance body. A **200 with 0 results** is normal for exact-match fields over sparse windows and comes with an explanatory top-level `hint`. |
+| `include_total` | `boolean` | No | true adds `counts` (total, net_new, saved) and `total` (the count of the chosen view). |
+| `signal_filters` | `object[]` | No | Filters on the data of each signal (for example funding amount, job title, technology tags). The fields of each type and their operators: `GET /v1/signals/fields`. A signal matches when it passes ALL filters; an entity is returned when it has at least one matching signal of the requested types in the window, and its `signals` are its matching signals only. Every field must be a field of EVERY requested `signal_types` (else 400 names the field and the types it works with); a field with `subtypes` also needs `signal_subtypes` inside that list. Cannot be combined with `content_filters` yet. The scanned window is shorter than the default (each signal's data is read): the response `notice` says so when it cut the requested window. Rolling out by workspace: where it is off, a request with `signal_filters` gets a 400 (`signal_filters_not_enabled`), 0 credits. Same price per result as without filters. |
+| `query` | `string` | No | No signal_types only. Free text on the company name: every word must match, and the last word matches as a prefix ("acm" finds Acme). An exact website (`acme.com`) matches too. Results are then ranked by match quality. |
+| `hq_state` | `string[]` | No | No signal_types only. Company HQ state or region, the exact value as returned in `hq_state` (e.g. "Texas"). |
+| `hq_city` | `string[]` | No | No signal_types only. Company HQ city, the exact value as returned in `hq_city` (e.g. "Austin"). |
+| `founded_year_min` | `number` | No | No signal_types only. Founded in this year or later. |
+| `founded_year_max` | `number` | No | No signal_types only. Founded in this year or earlier. |
+| `b2b` | `boolean` | No | No signal_types only. `true` = only companies that sell to businesses; `false` = only companies that do not. |
+| `b2c` | `boolean` | No | No signal_types only. `true` = only companies that sell to consumers; `false` = only companies that do not. |
+| `has_signals` | `boolean` | No | No signal_types only. `true` = only companies with at least one signal; `false` = only companies with none. |
+| `signal_types_any` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | No signal_types only. Companies with a signal of ANY of these types in the last `signal_window_days`. The answer still lists companies, not signals (`signals` is empty). Unknown type: 400. |
+| `signal_subtypes_any` | `string[]` | No | No signal_types only. Companies with a signal of ANY of these subtypes (from any type) in the last `signal_window_days`. Exact values from `GET /v1/signals/types?include_counts=true`. |
+| `signal_window_days` | `7 \| 30 \| 90 \| 365` | No | No signal_types only. The window of `signal_types_any` and `signal_subtypes_any`, in days, by detection date. |
+| `served_only` | `boolean` | No | No signal_types only. `false` (default) = every live company (about 80 million), the companies with full data first. `true` = only the companies with full data (`data_level: full`, about 17 million). A filter on industry, employee count or revenue already leaves out most limited companies, because they do not have those fields. |
+| `cursor` | `string` | No | No signal_types only. The `next_cursor` of the previous page, unchanged, to read the next page. Use it to read deeper than 10,000 rows; do not send it with `offset`. |
+| `like` | `string[]` | No | Staged rollout ("Companies like these"). 1 to 5 companies: a website (`"stripe.com"`) or the `id` of a company from an earlier answer. The answer lists the companies whose description is closest to them, closest first (a small lift for a company with a LinkedIn page and an employee count), with every other filter applied. Each company gets `like` (`score`, `closest`). The seeds are never returned. A seed with no company description is named in `warnings`; no seed with one = 400 `like_seeds_not_found`. `offset` + `limit` at most 1,000. Does not combine with `company_domains`, `ticker`, `query`, `cursor`, `signal_filters` or `content_filters`. Without the feature it is an unknown field. |
+| `view` | `total \| net_new \| saved` | No | total = every match; net_new = not saved by this workspace; saved = saved by this workspace. |
+
+<AccordionGroup>
+<Accordion title="content_filters full type">
+
+```text
+{
+  keywords?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  tech_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  competitors_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  pain_points?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  initiatives?: {
+    contains?: string[],
+    not_contains?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="signal_filters full type">
+
+```text
+{
+  field: string,
+  op: gte | lte | in | contains | not_contains | eq,
+  value: number | string | boolean | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companies?: {
+    record_id?: string | null,
+    saved?: boolean | null,
+    unlocked_addons?: string[] | null,
+    available?: {
+      email?: boolean | null,
+      phone?: boolean | null,
+      linkedin?: boolean | null,
+      signals?: number | null
+    } | null
+  }[] | null,
+  contacts?: {
+    record_id?: string | null | null,
+    saved?: boolean | null,
+    unlocked_addons?: string[] | null,
+    available?: {
+      email?: boolean | null,
+      phone?: boolean | null,
+      linkedin?: boolean | null,
+      signals?: number | null
+    } | null
+  }[] | null,
+  offset?: number | null,
+  limit?: number | null,
+  has_more?: boolean | null,
+  view?: string | null,
+  total?: {
+    value?: number | null,
+    relation?: string | null
+  } | null | null,
+  counts?: {
+    total?: {
+      value?: number | null,
+      relation?: string | null
+    } | null | null,
+    net_new?: {
+      value?: number | null,
+      relation?: string | null
+    } | null | null,
+    saved?: {
+      value?: number | null,
+      relation?: string | null
+    } | null | null
+  } | null,
+  notice?: string | null,
+  hint?: string | null,
+  warnings?: any[] | null,
+  meta?: {
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`companies.search`
+
+Discover distinct companies that have one or more signals matching the filter, sorted by most-recent signal. Each result is a single company with its top-N signals attached (`signals_per_entity`, default 25). Use this for ICP / audience-building workflows where you want a list of unique companies rather than a flat list of signals. ### Look up by ticker (staged rollout) Send `ticker` (and an optional `exchange`) to search one company by its stock ticker. It is the same search with `company_domains` set to that company's domain. The ticker rules are the ones of `POST /v1/companies/enrich` ("Look up by ticker"). Each company and each signal adds `match_basis: "ticker"` and `company_id`; each company adds `ticker`. A ticker we do not know returns `companies: []` and a `hint`, for 0 credits. Each `company_domains` value sent with `ticker` must be that company, else `400 conflicting_identifiers`. ### Subtype filtering Pass `signal_subtypes` (array, max 25 — OR semantics) to narrow to specific subtypes, e.g. only `hiringSalesRoles` within `hiring-trends`. The list is CROSS-TYPE: it applies across all requested `signal_types`, and SEC filing types share content-tag subtypes — `{"signal_types":["sec-8k","sec-10k"], "signal_subtypes":["aiInvestment"]}` is a first-class pattern. Discover valid values via the per-type `subtypes` array on `GET /v1/signals/types?include_counts=true`. Matching is case-insensitive against the known vocabulary; unknown values fall back to exact match (0 results, never a 400). The singular `signal_subtype` remains supported and is unioned with the array. ### content_filters (social + podcast search) Pass `content_filters` to search *inside* the enriched content of social posts and podcast transcripts (the seven social + two podcast signal types only — see `ContentFilters`). Structured clauses (`tech_mentioned`, `competitors_mentioned`, `pain_points`, `initiatives`) are exact/fast (typically sub-second) and match social types only — `keywords` is the only clause that matches podcast content; broad free-text `keywords` over a wide window is the one thing that can be slow. ### Self-service responses - 408 `query_timeout` (default, always on): a broad content search that runs out of time returns tailored guidance — `message` names the broad term(s) and lists ordered fixes, with `details.suggestions` / `details.broad_terms`. Apply a suggestion and retry; not charged. - 422 `query_too_broad` (OFF by default, behind `SEARCH_REJECT_BROAD_KEYWORD`): when enabled, an obviously-too-broad query is rejected up front with the same guidance body instead of grinding into a 408. - `hint` (on a 200 with 0 results from a `content_filters` search): an optional top-level string explaining the likely cause (e.g. exact-match fields need canonical names like `"Salesforce"`, not `"Sales"`; or widen `detected_after`). - `notice` (on a 200 when an entity filter is applied, or when a subtype filter includes a high-volume signal type): an optional top-level string noting results were limited to a shorter window. It states the window the query used (see the `detected_after` window cap). ### Search without a signal (staged rollout) In a workspace with this feature, leave out `signal_types` to search every company, with or without a signal. Filter with `query` (the company name), `company_domains`, `industries`, `employee_count_min` / `employee_count_max`, `revenue_min` / `revenue_max`, `country`, `hq_state`, `hq_city`, `founded_year_min` / `founded_year_max`, `b2b`, `b2c`, `has_signals`, `signal_types_any` and `signal_subtypes_any` (with `signal_window_days`), and `served_only`. It searches every live company by default (about 80 million). The companies with full data come first, then the companies with a signal; an exact website match always comes first. Each company has the usual fields, `data_level` (`full` or `limited`), an empty `signals` list and a `signal_summary` (signal count, newest signal date, types in the last 30 days). Page with `offset` (up to 10,000 rows) or `cursor` (`next_cursor`, with the same filters). With `include_total`, `total` counts up to 10,000: past that it is a lower bound (`total_is_lower_bound: true`). The fields that filter signal rows (`signal_subtype(s)`, `detected_after` / `detected_before`, `content_filters`, `signal_filters`) need `signal_types`: without it they return a 400. When the company search engine does not answer within 2 seconds, the answer is `503 search_engine_unavailable` (not charged), never an empty list. Without the feature, a body with no `signal_types` returns a 400. ### Companies like these (staged rollout) In a workspace with this feature, send `like`: 1 to 5 companies (websites such as `"stripe.com"`, or the `id` of a company from an earlier answer). The answer lists the companies whose description is closest to them, closest first, with a small lift for a company that has a LinkedIn page and an employee count (so a real company comes before a near-identical description of an unrelated site), and every other filter still applies (signal types and subtypes, the date range, industry, size, revenue, country). For example, "companies like our 3 best customers that just raised money" is `like` plus `signal_types: ["news"]` and `signal_subtypes: ["receives_financing"]`. Without `signal_types` it works like "Search without a signal" (the companies most like these). Each company has `like.score` (0 to 1, how close) and `like.closest` (the seed it is closest to). The seeds are never in the answer. A seed Autobound has no company description for is named in `warnings`; when no seed has one, the answer is 400 `like_seeds_not_found`. Page with `offset`: a `like` search ranks the 1,000 closest companies that match (`offset` + `limit` at most 1,000; no `cursor`). `like` does not combine with `company_domains`, `ticker`, `query`, `signal_filters` or `content_filters` (400). When the company search engine does not answer, the answer is `503 search_engine_unavailable` (not charged), never an empty list. The price is the usual price per company returned; 0 results cost 0. Without the feature, `like` is an unknown field (a warning). Credit cost: 2 per company returned. In a free-search workspace, a company the workspace already unlocked costs 0 (see "Free search and unlock").
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.companies.search({
+	signal_types: ['hiring-trends'],
+	detected_after: '2026-04-01T00:00:00Z',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `signal_types` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | Required, except in a workspace with "Search without a signal" (staged rollout): there you can leave it out (or send `[]`) to search every company, with or without a signal. |
+| `signal_subtype` | `string` | No | Filter by a single signal subtype. Prefer `signal_subtypes` (array); when both are sent they are unioned (the singular value acts as one more array member). |
+| `signal_subtypes` | `string[]` | No | Filter by signal subtypes — OR within the array (a signal matching ANY value passes). CROSS-TYPE: the list applies across ALL requested signal_types; SEC filing types share content-tag subtypes, so e.g. &#123;"signal_types":["sec-8k","sec-10k"],"signal_subtypes":["aiInvestment"]&#125; is a first-class pattern. Values are matched case-insensitively against the known vocabulary (see the per-type `subtypes` array on GET /v1/signals/types?include_counts=true); unknown values fall back to exact match (0 results — never a 400). NOTE: subtype filtering on high-volume types (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity) runs in the search engine over the whole range (up to 365 days). Only when the engine cannot take the search is the window capped to the most recent 14 days (see `detected_after`; a `notice` is returned). |
+| `detected_after` | `string` | No | ISO-8601 lower bound. Defaults to 50 days ago when omitted, so monthly-cadence signal types always have their latest batch in the default window (bounds the GROUP BY scan; pass an older value to query further back). NOTE: a search with an entity filter (industries, employee_count_min/max, revenue_min/max, or country), or with a signal_subtype/signal_subtypes filter together with a high-volume signal type (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity), runs in the search engine over the whole range (up to 365 days); the response `range` states the range used. When the engine cannot take it (content_filters, signal_filters, company_domains, a detected_before more than a day in the past, or the engine is unavailable), a safeguard against statement timeouts caps the scanned window: an entity filter to the most recent 30 days (14 days with a signal_subtype/signal_subtypes or content_filters filter as well), a high-volume subtype filter to 14 days. A wider detected_after is then narrowed to a slice of that length ending at NOW (or, when detected_before is supplied, ending at detected_before), and the response `notice` states the window used. Unfiltered (type-only) searches are not affected. |
+| `detected_before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `signals_per_entity` | `number` | No | How many of each company's most-recent signals to attach. |
+| `ticker` | `string` | No | Look up by stock ticker (staged rollout). A bare ticker is the US listing (`AAPL`, `BRK-B`); a foreign listing has its exchange suffix (`T.TO`, `SAP.DE`, `7203.T`). Search then filters to that company's domain (takes precedence over `company_domains`). `match_basis` is `ticker`. |
+| `exchange` | `string` | No | Optional, with `ticker`: an exchange code or MIC (`NYSE`, `XNYS`, `TSX`, `XTSE`, `XETRA`, ...) that stands for the ticker's suffix. Unknown values return `400 unknown_exchange` with the accepted list. |
+| `company_domains` | `string[]` | No | Filter to signals about these company domains (e.g., ["snowflake.com"]). Rolling out by workspace: where it is on, a blank value (`""`, spaces, `"https://"`) returns a 400 `invalid_filter_value` that names the value (0 credits), and `company_domain` is added to this list. Where it is not on yet, a list of only blank values is ignored and the search runs without a domain filter. |
+| `company_domain` | `string` | No | Singular alias for company_domains. |
+| `industries` | `string[]` | No | Filter by company industry. |
+| `employee_count_min` | `number` | No | Minimum company employee count. |
+| `employee_count_max` | `number` | No | Maximum company employee count. Must be &gt;= 1 — omit it for no upper bound (0 is rejected with a 400; it can never match). |
+| `revenue_min` | `string` | No | Minimum annual-revenue bucket, inclusive (enrichment-backed). One of "Under 1 Million", "1 Million to 5 Million", "5 Million to 10 Million", "10 Million to 25 Million", "25 Million to 50 Million", "50 Million to 100 Million", "100 Million to 250 Million", "250 Million to 500 Million", "500 Million to 1 Billion", "1 Billion and Over". Matched case-insensitively; unknown labels return 400 with the valid list. |
+| `revenue_max` | `string` | No | Maximum annual-revenue bucket, inclusive. Same bucket labels as revenue_min. |
+| `country` | `string[]` | No | Company HQ country (the response's `hq_country`). ISO-2 or ISO-3 codes (plus XK / XKX, e.g. "DE" or "DEU") or names, case-insensitive. Companies with no known HQ country never match (~72% of search companies have one). Unknown value: 400, 0 credits (did-you-mean for a misspelled name; a 2-letter value that is not a code, e.g. "ZZ", says so). More than 250 values: 400. Codes: `GET /v1/filters` (`search_country`). Rolling out by workspace: without `search_country` in `/v1/filters`, `country` is a 400 ("not supported on this endpoint"). |
+| `company_country` | `string[]` | No | Alias for `country` (company HQ country). Both are unioned. |
+| `content_filters` | `object` | No | FISH-892 — search *inside* the enriched content of social and podcast signals. Think of it as: "give me the companies/people posting (or talking) about X, and show me the posts." You get the deduped entity with its matching signals attached. **Only supported for social + podcast signal types** — the seven social slugs: `linkedin-post-company`, `linkedin-post-contact`, `linkedin-comments-contact`, `twitter-company-posts`, `twitter-contact-posts`, `youtube-company`, `youtube-contact` — plus the two podcast slugs: `podcast-company`, `podcast-contact`. If `content_filters` is present and the request includes **any** other `signal_types`, the API returns **400 invalid_request** (`content_filters is only supported for social signal types`); the body lists both the allowed set and the offending types. (`signal_types` itself is always required — a request without it is rejected at validation, so there is no "typeless" content search.) ### The five fields Each field below is an independent `contains` / `not_contains` clause (each capped at 20 terms, 1–500 chars per term — see `ContentFilterClause`): - **`keywords`** — substring (ILIKE), case-insensitive, across the union of post/comment/video text and summaries (`post_text`, `comment_text`, `video_description`, `summary`, `comment_summary`); for podcast types, the transcript-derived text (`headline`, `evidence`, `quotes[]`, `talking_points[].{point,quote}`, `offer_texts[]`, `topics[]`). The fuzzy catch-all. - **`tech_mentioned`** — **exact** (case-insensitive) match on the extracted `technologies_mentioned[].name`. Canonical names only: `"Salesforce"` matches, `"Sales"` does **not**. - **`competitors_mentioned`** — **exact** (case-insensitive) match on the extracted `competitors_mentioned[].name`. Canonical names only. - **`pain_points`** — substring (ILIKE) on the extracted `pain_points[].topic`. - **`initiatives`** — substring (ILIKE) on the extracted `initiatives[].topic`. **Podcast caveat:** podcast payloads carry only transcript-derived text — none of the four extracted arrays — so **`keywords` is the only clause that matches podcast content**; `tech_mentioned`, `competitors_mentioned`, `pain_points`, and `initiatives` match social types only and never match a podcast row. The same asymmetry governs `not_contains`: `pain_points.not_contains` / `initiatives.not_contains` exclude **all** podcast rows (the searched text is NULL for podcast, and `NOT (NULL ILIKE …)` is not true — the same semantics as a social row missing the field), while `tech_mentioned.not_contains` / `competitors_mentioned.not_contains` **keep** podcast rows (an empty array matches no excluded term). ### Boolean logic - **Within** a `contains` array → terms are **OR'd** (match ANY). - **`not_contains`** → exclude the row if ANY term hits. - **Across** the five fields → clauses are **AND'd** (a row must satisfy every field you specify). Prefer the structured fields over free text when they fit your intent: "companies mentioning Salesforce" → `tech_mentioned: {contains: ["Salesforce"]}` (exact + fast), not `keywords: {contains: ["Salesforce"]}`. ### Performance Structured clauses (`tech_mentioned`, `competitors_mentioned`, `pain_points`, `initiatives`) run against indexed extracted fields and are typically **sub-second**. The one thing that gets slow is a broad free-text **`keywords`** search over a wide date window — a common word matches an enormous number of posts and grouping them is the cost. To stay fast: - Keep `keywords` searches to a **≤ 30-day** `detected_after` window. Social data refreshes on a **biweekly** (LinkedIn posts) / **monthly** (Twitter, YouTube, comments) cadence, so a 30-day window already contains everything fresh — scanning wider buys latency, not recency. - **Pair `keywords` with a selective clause** — a `tech_mentioned` / `competitors_mentioned` clause or `company_domains` shrinks the candidate set first and makes even a wide window fast. - Send **fewer `signal_types`** per call. A broad query that still runs out of time returns **408 query_timeout** with tailored, ordered guidance (term names + fixes in `details.suggestions` / `details.broad_terms`) — apply a suggestion and retry; it is not charged. A 408 means "too broad," not "down." When the `SEARCH_REJECT_BROAD_KEYWORD` flag is enabled (OFF by default), an obviously-too-broad query is instead rejected up front with **422 query_too_broad** carrying the same guidance body. A **200 with 0 results** is normal for exact-match fields over sparse windows and comes with an explanatory top-level `hint`. |
+| `include_total` | `boolean` | No | Set `true` to also get `total`, the number of matching entities (free: 0 credits, the charge stays per entity returned). Rolling out by workspace: where it is not on yet, the key is accepted and ignored (no `total` in the response). |
+| `signal_filters` | `object[]` | No | Filters on the data of each signal (for example funding amount, job title, technology tags). The fields of each type and their operators: `GET /v1/signals/fields`. A signal matches when it passes ALL filters; an entity is returned when it has at least one matching signal of the requested types in the window, and its `signals` are its matching signals only. Every field must be a field of EVERY requested `signal_types` (else 400 names the field and the types it works with); a field with `subtypes` also needs `signal_subtypes` inside that list. Cannot be combined with `content_filters` yet. The scanned window is shorter than the default (each signal's data is read): the response `notice` says so when it cut the requested window. Rolling out by workspace: where it is off, a request with `signal_filters` gets a 400 (`signal_filters_not_enabled`), 0 credits. Same price per result as without filters. |
+| `query` | `string` | No | No signal_types only. Free text on the company name: every word must match, and the last word matches as a prefix ("acm" finds Acme). An exact website (`acme.com`) matches too. Results are then ranked by match quality. |
+| `hq_state` | `string[]` | No | No signal_types only. Company HQ state or region, the exact value as returned in `hq_state` (e.g. "Texas"). |
+| `hq_city` | `string[]` | No | No signal_types only. Company HQ city, the exact value as returned in `hq_city` (e.g. "Austin"). |
+| `founded_year_min` | `number` | No | No signal_types only. Founded in this year or later. |
+| `founded_year_max` | `number` | No | No signal_types only. Founded in this year or earlier. |
+| `b2b` | `boolean` | No | No signal_types only. `true` = only companies that sell to businesses; `false` = only companies that do not. |
+| `b2c` | `boolean` | No | No signal_types only. `true` = only companies that sell to consumers; `false` = only companies that do not. |
+| `has_signals` | `boolean` | No | No signal_types only. `true` = only companies with at least one signal; `false` = only companies with none. |
+| `signal_types_any` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | No signal_types only. Companies with a signal of ANY of these types in the last `signal_window_days`. The answer still lists companies, not signals (`signals` is empty). Unknown type: 400. |
+| `signal_subtypes_any` | `string[]` | No | No signal_types only. Companies with a signal of ANY of these subtypes (from any type) in the last `signal_window_days`. Exact values from `GET /v1/signals/types?include_counts=true`. |
+| `signal_window_days` | `7 \| 30 \| 90 \| 365` | No | No signal_types only. The window of `signal_types_any` and `signal_subtypes_any`, in days, by detection date. |
+| `served_only` | `boolean` | No | No signal_types only. `false` (default) = every live company (about 80 million), the companies with full data first. `true` = only the companies with full data (`data_level: full`, about 17 million). A filter on industry, employee count or revenue already leaves out most limited companies, because they do not have those fields. |
+| `cursor` | `string` | No | No signal_types only. The `next_cursor` of the previous page, unchanged, to read the next page. Use it to read deeper than 10,000 rows; do not send it with `offset`. |
+| `like` | `string[]` | No | Staged rollout ("Companies like these"). 1 to 5 companies: a website (`"stripe.com"`) or the `id` of a company from an earlier answer. The answer lists the companies whose description is closest to them, closest first (a small lift for a company with a LinkedIn page and an employee count), with every other filter applied. Each company gets `like` (`score`, `closest`). The seeds are never returned. A seed with no company description is named in `warnings`; no seed with one = 400 `like_seeds_not_found`. `offset` + `limit` at most 1,000. Does not combine with `company_domains`, `ticker`, `query`, `cursor`, `signal_filters` or `content_filters`. Without the feature it is an unknown field. |
+
+<AccordionGroup>
+<Accordion title="content_filters full type">
+
+```text
+{
+  keywords?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  tech_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  competitors_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  pain_points?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  initiatives?: {
+    contains?: string[],
+    not_contains?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="signal_filters full type">
+
+```text
+{
+  field: string,
+  op: gte | lte | in | contains | not_contains | eq,
+  value: number | string | boolean | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companies?: {
+    domain?: string | null,
+    name?: string | null | null,
+    linkedin_url?: string | null | null,
+    industries?: string[] | null,
+    employee_count_low?: number | null,
+    employee_count_high?: number | null,
+    revenue?: string | null | null,
+    description?: string | null | null,
+    signal_count?: number | null,
+    most_recent_signal_at?: string | null,
+    signals?: {
+      signal_id?: string | null,
+      signal_type?: string | null,
+      signal_subtype?: string | null,
+      signal_name?: string | null,
+      detected_at?: string | null,
+      association?: string | null,
+      company?: {
+        name?: string | null,
+        domain?: string | null,
+        linkedin_url?: string | null,
+        industries?: string[] | null,
+        employee_count_low?: number | null,
+        employee_count_high?: number | null,
+        description?: string | null | null
+      } | null | null,
+      contact?: {
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        full_name?: string | null | null,
+        email?: string | null | null,
+        job_title?: string | null | null,
+        linkedin_url?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null | null,
+        name?: string | null | null,
+        title?: string | null | null
+      } | null | null,
+      data?: {
+      } | null,
+      source?: string | null,
+      source_account?: {
+        platform?: string | null,
+        account_id?: string | null,
+        url?: string | null | null,
+        handle?: string | null
+      } | null,
+      responseHeaders?: {
+        requestId?: string | null,
+        creditsRemaining?: number | null,
+        creditsActionCost?: number | null,
+        creditsCharged?: number | null
+      } | null
+    }[] | null,
+    data_level?: string | null,
+    signal_summary?: {
+      has_signals?: boolean | null,
+      signal_count?: number | null,
+      newest_signal_at?: string | null | null,
+      types_30d?: string[] | null
+    } | null,
+    like?: {
+      score?: number | null,
+      closest?: string | null
+    } | null
+  }[] | null,
+  offset?: number | null,
+  limit?: number | null,
+  has_more?: boolean | null,
+  next_offset?: number | null,
+  clamped?: {
+    reason?: string | null,
+    kept?: number | null,
+    original?: number | null,
+    next_offset?: number | null,
+    buy_url?: string | null
+  } | null,
+  next_cursor?: string | null | null,
+  total_is_lower_bound?: boolean | null,
+  source?: string | null,
+  total?: {
+    value?: number | null,
+    relation?: string | null
+  } | null | null,
+  already_saved?: number | null,
+  credits_charged?: number | null,
+  hint?: string | null,
+  notice?: string | null,
+  range?: {
+    from?: string | null | null,
+    to?: string | null,
+    days?: number | null | null,
+    cut?: boolean | null,
+    reason?: string | null | null
+  } | null,
+  meta?: {
+    filters_applied?: {
+    } | null,
+    suggestion?: string | null,
+    data_freshness?: Record<string, string | null> | null,
+    freshness_suggestion?: string | null
+  } | null,
+  warnings?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

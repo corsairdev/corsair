@@ -1,0 +1,709 @@
+---
+title: "Autobound API: Contacts"
+sidebarTitle: "Contacts"
+description: "Autobound API reference for Contacts: 4 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countSearch
+
+`contacts.countSearch`
+
+The count of every filter value for the current contacts search, so a page can show "Engineering (82)" next to each value. Same body as `POST /v1/contacts/search` (with or without `signal_types`), plus `facets`. Paging fields (`limit`, `offset`, `cursor`, `include_total`, `signals_per_entity`, `view`) are accepted and ignored. Behind a workspace switch: a workspace without it gets 404. Each facet counts with every OTHER filter applied, not its own: the count next to a value is what picking that value gives. `total` applies every filter. Every value of a closed list is listed, with 0 when nothing matches (the zeros come last), unless the engine's list was cut off; then a value that is not listed is unknown. Signals come from the search engine's daily facts, so a signal from today counts tomorrow. The range maps to the closest window of those facts (7, 30, 90 or 365 days; 180 counts 365 for now): `range_days` names it. `exact` is false, with a plain `note`, when the range is not one of those windows, when `detected_before` is in the past, and when the body has `signal_filters` or `content_filters` (counts do not include filters on signal details). Limits: 120 calls a minute per workspace (429 `rate_limited`). The engine has 2.5 seconds. When the total does not finish: 503 `search_engine_unavailable` (show no counts, never 0). When one facet does not finish: 200 without it, named in `missing_facets`. Counts with no filter at all run in the background the first time (503 with `Retry-After: 10`), then stay for some hours. Answers are kept up to 30 minutes. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.contacts.countSearch({
+	signal_types: ['linkedin-post-contact'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `query` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `job_title` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `seniority` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `department` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `company_domains` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `company_domain` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `company_ids` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `company_name` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `industries` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `employee_count_min` | `number` | No | Same as on `POST /v1/contacts/search`. |
+| `employee_count_max` | `number` | No | Same as on `POST /v1/contacts/search`. |
+| `revenue_min` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `revenue_max` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `country` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `company_country` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `hq_state` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `hq_city` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `contact_country` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `contact_state` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `contact_city` | `string[]` | No | Same as on `POST /v1/contacts/search`. |
+| `has_linkedin` | `boolean` | No | Same as on `POST /v1/contacts/search`. |
+| `has_work_email` | `boolean` | No | Same as on `POST /v1/contacts/search`. |
+| `has_personal_email` | `boolean` | No | Same as on `POST /v1/contacts/search`. |
+| `job_start_after` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `job_start_before` | `string` | No | Same as on `POST /v1/contacts/search`. |
+| `has_signals` | `boolean` | No | Same as on `POST /v1/contacts/search`. |
+| `signal_types` | `string[]` | No | Signal types (optional). Counts only entities with one of them in the range. |
+| `signal_subtype` | `string` | No | One signal subtype (joined with `signal_subtypes`). |
+| `signal_subtypes` | `string[]` | No | Signal subtypes, across all `signal_types` (as the search). |
+| `detected_after` | `string` | No | Start of the range. Default: the search's default range. |
+| `detected_before` | `string` | No | End of the range. The counts always count back from today: a past value sets `exact` false. |
+| `signal_filters` | `any` | No | Accepted and not counted (`exact` false). |
+| `content_filters` | `any` | No | Accepted and not counted (`exact` false). |
+| `signal_groups` | `object[]` | No | Optional. Groups of signals (for example the page's Popular signals: "New CEO" = sec-8k and sec-10q with the kind ceoChange). The `signal_groups` facet gives one exact count per group, in this order, 0 when nothing matches: every other filter applies, the request's own signal_types / signal_subtypes do not (the count is what picking that group alone gives). Kinds apply across the group's types, as in the search. An unknown type is left out of its group, with a warning. |
+| `employee_ranges` | `object[]` | No | Optional. The employee_count facet counts these ranges instead of the company_size_buckets (for example the page's size buttons 11-50 and 10001+). Values are "min-max" or "min+" (max null = no top). Same overlap rule as the employee_count filter. |
+| `facets` | `string[]` | No | The facets to count. Default: all for the entity. Companies: signal_types, signal_subtypes, signal_groups (only with the signal_groups field), industries, employee_count, revenue, country. Contacts add contact_country, seniority, department. |
+| `signal_types_any` | `string[]` | No | As on the search with no signal_types; joined with `signal_types`. |
+| `signal_window_days` | `number` | No | As on the search with no signal_types (7, 30, 90 or 365). Used when `detected_after` is not set. |
+
+<AccordionGroup>
+<Accordion title="signal_groups full type">
+
+```text
+{
+  id: string,
+  signal_types?: string[],
+  signal_subtypes?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="employee_ranges full type">
+
+```text
+{
+  min: number,
+  max?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: {
+    value?: number | null,
+    relation?: string | null
+  } | null,
+  range_days?: number | null,
+  exact?: boolean | null,
+  note?: string | null | null,
+  facets?: Record<string, {
+    value?: string | null,
+    count?: number | null,
+    min?: number | null,
+    max?: number | null | null
+  }[]> | null,
+  missing_facets?: string[] | null,
+  source?: string | null,
+  warnings?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrich
+
+`contacts.enrich`
+
+Returns signals for a contact identified by `contact_email` or `contact_linkedin_url`. Note: contact-level coverage is currently low across most signal types. Expect empty `contact_signals` for many inputs today. To get company-level signals for the contact's employer, call `POST /v1/companies/enrich` with the resolved domain. ### At most 25 reactions a person (opt-in limit) When the reaction limit is on for your workspace, `contact_signals` carries at most the contact's 25 newest `linkedin-reactions-contact` signals. Other signal types do not count against the 25. The older reactions are dropped before `limit` is applied, so the free places go to posts and other signals; the 25 kept reactions still take their places by date. A `limit` of 25 or less never changes. The coverage counts still count every signal. The limit is off by default; ask us to turn it on for your workspace. ### Subtype filtering Pass `signal_subtypes` (array, max 25 — OR semantics) to narrow to specific subtypes, e.g. only `jobChange` within `work-milestones`. The list is CROSS-TYPE: it applies across all requested `signal_types`. Discover valid values via the per-type `subtypes` array on `GET /v1/signals/types?include_counts=true`. Matching is case-insensitive against the known vocabulary; unknown values fall back to exact match (0 results, never a 400). The singular `signal_subtype` remains supported and is unioned with the array. Signals excluded by the filter are not returned and not billed (enrichment bills per returned signal). ### Profile-only answers (Atlas-enabled workspaces) For workspaces enabled for Atlas entity data, a contact with no signals still returns `200` when we know the person (by LinkedIn URL, then by email): `contact_signals: []`, `profile_only: true`, the contact profile (current job, work history, education, skills, emails, phones), the employer's company profile, `company_intent_topics` (the employer's surging buyer-intent topics, score &gt;= 60, top 10, each `topic` the same object as on `POST /v1/buyer-intent/companies`) and `company_signal_activity` (how many other contacts at the employer had a signal in the last 90 days, capped at 1000; `other_contacts_capped: true` when the cap is hit). A profile-only answer costs the workspace's `enrich_profile` price (default 1 credit), and `x-credits-action-cost` reports that price. When the contact has signals but the request's filters exclude all of them, the answer carries the Atlas contact profile with `contact_signals: []` and `profile_only: true`, for 0 credits. Turn profile-only answers off with `include_profile: false`, or for the whole workspace in the portal (Workspace, API settings tab). A contact with no signals then answers `404 contact_not_found` for 0 credits and does not count toward the hourly profile limit. The `company.domain` is the employer's canonical domain (never an alias host). People who opted out are never returned (`404`, the same body as for an unknown person). An opt-out by email or by LinkedIn URL covers every lookup of that person, by either identifier. When an opted-out person has signals, the signals are returned without any Atlas profile fields (no emails, phones or profile). For these workspaces the `404` says "We have no profile or signals for this contact." Profile-only answers are limited per account per hour; over the limit every no-signal contact lookup returns `429` with `error: "profile_lookup_limit"` and `retry_after_s` (the limit is checked before the lookup). The count is kept per API server instance, so the hourly ceiling is approximate. Other workspaces see no change. ### Look up by person_id (Atlas-enabled workspaces, rollout in progress) Send `person_id` (the contact `id` from an earlier answer) alone, instead of `contact_email` / `contact_linkedin_url`. We look up the person and answer as for their LinkedIn URL, at the same price. Person ids can change when we find that two records are the same human. When the id you send was merged into another one, the answer is the live person, and it carries `person_id_changed: {old, new}`: store `new` in place of `old`. It is charged like a normal answer. When the id was retired (it points to no one, and no other record replaced it), the answer is `404 contact_not_found` with `reason: "person_id_retired"`, for 0 credits. An unknown id answers `404` with `reason: "person_id_not_found"`. Workspaces without this feature treat `person_id` as an unknown parameter. Credit cost: 2 per returned signal.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.contacts.enrich({ person_id: '0a9e2d4c-7b18-4c55-a7e2-3f5d1b2c4e66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `contact_email` | `string` | No | Contact email address |
+| `contact_linkedin_url` | `string` | No | Contact LinkedIn URL |
+| `signal_types` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | — |
+| `signal_subtype` | `string` | No | Filter by a single signal subtype. Prefer `signal_subtypes` (array); when both are sent they are unioned (the singular value acts as one more array member). |
+| `signal_subtypes` | `string[]` | No | Filter by signal subtypes — OR within the array (a signal matching ANY value passes). CROSS-TYPE: the list applies across ALL requested signal_types; SEC filing types share content-tag subtypes, so e.g. &#123;"signal_types":["sec-8k","sec-10k"],"signal_subtypes":["aiInvestment"]&#125; is a first-class pattern. Values are matched case-insensitively against the known vocabulary (see the per-type `subtypes` array on GET /v1/signals/types?include_counts=true); unknown values fall back to exact match (0 results — never a 400). Signals excluded by the filter are not returned and not billed (enrichment bills per returned signal). |
+| `detected_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `include_profile` | `boolean` | No | What to return when we know the person but have no signals for them. `true`: the contact profile with `signals: []` and `profile_only: true`, for 1 credit. `false`: `404 contact_not_found`, for 0 credits. Leave it out to use your workspace setting. |
+| `person_id` | `string` | No | Atlas-enabled workspaces, rollout in progress (SIG-242). The contact `id` from an earlier answer. Send it alone, without `contact_email` or `contact_linkedin_url`. A merged id answers with the live person and `person_id_changed`; a retired id answers `404` with `reason: "person_id_retired"` for 0 credits. Other workspaces treat it as an unknown parameter. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    email?: string | null | null,
+    job_title?: string | null | null,
+    linkedin_url?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    linkedin_activity?: {
+      status?: string | null,
+      checked_at?: string | null | null
+    } | null
+  } | null | null,
+  company?: {
+    name?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industries?: string[] | null,
+    employee_count_low?: number | null,
+    employee_count_high?: number | null,
+    description?: string | null | null
+  } | null | null,
+  contact_signals?: {
+    signal_id?: string | null,
+    signal_type?: string | null,
+    signal_subtype?: string | null,
+    signal_name?: string | null,
+    detected_at?: string | null,
+    association?: string | null,
+    company?: {
+      name?: string | null,
+      domain?: string | null,
+      linkedin_url?: string | null,
+      industries?: string[] | null,
+      employee_count_low?: number | null,
+      employee_count_high?: number | null,
+      description?: string | null | null
+    } | null | null,
+    contact?: {
+      first_name?: string | null | null,
+      last_name?: string | null | null,
+      full_name?: string | null | null,
+      email?: string | null | null,
+      job_title?: string | null | null,
+      linkedin_url?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    data?: {
+    } | null,
+    source?: string | null,
+    source_account?: {
+      platform?: string | null,
+      account_id?: string | null,
+      url?: string | null | null,
+      handle?: string | null
+    } | null,
+    responseHeaders?: {
+      requestId?: string | null,
+      creditsRemaining?: number | null,
+      creditsActionCost?: number | null,
+      creditsCharged?: number | null
+    } | null
+  }[] | null,
+  signal_summary?: Record<string, number> | null,
+  total?: number | null,
+  coverage?: {
+    total_before_filters?: number | null,
+    total_after_filters?: number | null,
+    signal_types_available?: string[] | null,
+    by_type?: Record<string, number> | null,
+    date_range?: {
+      earliest?: string | null,
+      latest?: string | null
+    } | null | null
+  } | null,
+  company_intent_topics?: {
+    topic_id?: string | null,
+    topic?: {
+      id?: string | null,
+      name?: string | null,
+      category?: string | null | null,
+      subcategory?: string | null | null,
+      is_product?: boolean | null
+    } | null,
+    composite_score?: number | null,
+    stage_label?: string | null | null,
+    signal_week?: string | null
+  }[] | null,
+  company_signal_activity?: {
+    other_contacts_with_signals_90d?: number | null,
+    other_contacts_capped?: boolean | null,
+    as_of?: string | null
+  } | null | null,
+  profile_only?: boolean | null,
+  profile_source?: string | null,
+  person_id_changed?: {
+    old?: string | null,
+    new?: string | null
+  } | null,
+  warnings?: string[] | null,
+  clamped?: {
+    reason?: string | null,
+    kept?: number | null,
+    original?: number | null,
+    next_offset?: number | null,
+    buy_url?: string | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewSearch
+
+`contacts.previewSearch`
+
+The same search as `POST /v1/contacts/search`, free of charge, with the rules of `POST /v1/companies/search/preview`. `record_id` of a contact is an opaque id (`ct_...`). A contact the workspace did not save keeps its name, title, seniority, department, location and company (`domain`, `name`). Email, LinkedIn URL, phone numbers and the other profile fields come with the unlock. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.contacts.previewSearch({
+	signal_types: ['linkedin-post-contact'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `signal_types` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | — |
+| `signal_subtype` | `string` | No | Filter by a single signal subtype. Prefer `signal_subtypes` (array); when both are sent they are unioned (the singular value acts as one more array member). |
+| `signal_subtypes` | `string[]` | No | Filter by signal subtypes — OR within the array (a signal matching ANY value passes). CROSS-TYPE: the list applies across ALL requested signal_types; SEC filing types share content-tag subtypes, so e.g. &#123;"signal_types":["sec-8k","sec-10k"],"signal_subtypes":["aiInvestment"]&#125; is a first-class pattern. Values are matched case-insensitively against the known vocabulary (see the per-type `subtypes` array on GET /v1/signals/types?include_counts=true); unknown values fall back to exact match (0 results — never a 400). NOTE: subtype filtering on high-volume types (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity) runs in the search engine over the whole range (up to 365 days). Only when the engine cannot take the search is the window capped to the most recent 14 days (see `detected_after`; a `notice` is returned). |
+| `detected_after` | `string` | No | ISO-8601 lower bound. Defaults to 50 days ago when omitted, so monthly-cadence signal types always have their latest batch in the default window (bounds the GROUP BY scan; pass an older value to query further back). NOTE: a search with an entity filter (industries, employee_count_min/max, revenue_min/max, country, seniority, department, or job_title), or with a signal_subtype/signal_subtypes filter together with a high-volume signal type (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity), runs in the search engine over the whole range (up to 365 days); the response `range` states the range used. A company_domains filter together with seniority, department or job_title runs in the search engine as well. When the engine cannot take it (content_filters, signal_filters, company_domains with no seniority, department or job_title, a detected_before more than a day in the past, or the engine is unavailable), a safeguard against statement timeouts caps the scanned window to the most recent 14 days: a wider detected_after is narrowed to a 14-day slice ending at NOW (or, when detected_before is supplied, ending at detected_before), and the response `notice` states the window used. Unfiltered (type-only) searches are not affected. |
+| `detected_before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `signals_per_entity` | `number` | No | — |
+| `company_domains` | `string[]` | No | Filter to signals about these company domains. Rolling out by workspace: where it is on, a blank value (`""`, spaces, `"https://"`) returns a 400 `invalid_filter_value` that names the value (0 credits), and `company_domain` is added to this list. Where it is not on yet, a list of only blank values is ignored and the search runs without a domain filter. |
+| `company_domain` | `string` | No | Singular alias for company_domains. |
+| `industries` | `string[]` | No | Filter by company industry. |
+| `employee_count_min` | `number` | No | Minimum company employee count. |
+| `employee_count_max` | `number` | No | Maximum company employee count. Must be &gt;= 1 — omit it for no upper bound (0 is rejected with a 400; it can never match). |
+| `revenue_min` | `string` | No | Minimum annual-revenue bucket, inclusive (enrichment-backed). One of "Under 1 Million", "1 Million to 5 Million", "5 Million to 10 Million", "10 Million to 25 Million", "25 Million to 50 Million", "50 Million to 100 Million", "100 Million to 250 Million", "250 Million to 500 Million", "500 Million to 1 Billion", "1 Billion and Over". Matched case-insensitively; unknown labels return 400 with the valid list. |
+| `revenue_max` | `string` | No | Maximum annual-revenue bucket, inclusive. Same bucket labels as revenue_min. |
+| `country` | `string[]` | No | Company HQ country (the response's `hq_country`). ISO-2 or ISO-3 codes (plus XK / XKX, e.g. "DE" or "DEU") or names, case-insensitive. Companies with no known HQ country never match (~72% of search companies have one). Unknown value: 400, 0 credits (did-you-mean for a misspelled name; a 2-letter value that is not a code, e.g. "ZZ", says so). More than 250 values: 400. Codes: `GET /v1/filters` (`search_country`). Rolling out by workspace: without `search_country` in `/v1/filters`, `country` is a 400 ("not supported on this endpoint"). |
+| `company_country` | `string[]` | No | Alias for `country` (company HQ country). Both are unioned. |
+| `seniority` | `string[]` | No | Filter by contact seniority. Canonical values (case-insensitive): "Staff", "Manager", "Director", "Vp", "Cxo". For accounts with enrichment-backed matching enabled, this filter resolves against the contact enrichment record (strict match), and unrecognized values return HTTP 400 with the list of valid values. |
+| `department` | `string[]` | No | Filter by contact department. Canonical values (case-insensitive): "Administrative", "Community And Social Services", "Education", "Engineering", "Executive", "Finance", "Government", "Health Services", "Human Resources", "Information Technology", "Legal", "Marketing", "Media And Communications", "Military And Protective Services", "Operations", "Product Management", "Real Estate", "Sales". For accounts with enrichment-backed matching enabled, this filter resolves against the contact enrichment record (strict match), and unrecognized values return HTTP 400 with the list of valid values. |
+| `job_title` | `string` | No | Filter by job title keyword (partial match). |
+| `content_filters` | `object` | No | FISH-892 — search *inside* the enriched content of social and podcast signals. Think of it as: "give me the companies/people posting (or talking) about X, and show me the posts." You get the deduped entity with its matching signals attached. **Only supported for social + podcast signal types** — the seven social slugs: `linkedin-post-company`, `linkedin-post-contact`, `linkedin-comments-contact`, `twitter-company-posts`, `twitter-contact-posts`, `youtube-company`, `youtube-contact` — plus the two podcast slugs: `podcast-company`, `podcast-contact`. If `content_filters` is present and the request includes **any** other `signal_types`, the API returns **400 invalid_request** (`content_filters is only supported for social signal types`); the body lists both the allowed set and the offending types. (`signal_types` itself is always required — a request without it is rejected at validation, so there is no "typeless" content search.) ### The five fields Each field below is an independent `contains` / `not_contains` clause (each capped at 20 terms, 1–500 chars per term — see `ContentFilterClause`): - **`keywords`** — substring (ILIKE), case-insensitive, across the union of post/comment/video text and summaries (`post_text`, `comment_text`, `video_description`, `summary`, `comment_summary`); for podcast types, the transcript-derived text (`headline`, `evidence`, `quotes[]`, `talking_points[].{point,quote}`, `offer_texts[]`, `topics[]`). The fuzzy catch-all. - **`tech_mentioned`** — **exact** (case-insensitive) match on the extracted `technologies_mentioned[].name`. Canonical names only: `"Salesforce"` matches, `"Sales"` does **not**. - **`competitors_mentioned`** — **exact** (case-insensitive) match on the extracted `competitors_mentioned[].name`. Canonical names only. - **`pain_points`** — substring (ILIKE) on the extracted `pain_points[].topic`. - **`initiatives`** — substring (ILIKE) on the extracted `initiatives[].topic`. **Podcast caveat:** podcast payloads carry only transcript-derived text — none of the four extracted arrays — so **`keywords` is the only clause that matches podcast content**; `tech_mentioned`, `competitors_mentioned`, `pain_points`, and `initiatives` match social types only and never match a podcast row. The same asymmetry governs `not_contains`: `pain_points.not_contains` / `initiatives.not_contains` exclude **all** podcast rows (the searched text is NULL for podcast, and `NOT (NULL ILIKE …)` is not true — the same semantics as a social row missing the field), while `tech_mentioned.not_contains` / `competitors_mentioned.not_contains` **keep** podcast rows (an empty array matches no excluded term). ### Boolean logic - **Within** a `contains` array → terms are **OR'd** (match ANY). - **`not_contains`** → exclude the row if ANY term hits. - **Across** the five fields → clauses are **AND'd** (a row must satisfy every field you specify). Prefer the structured fields over free text when they fit your intent: "companies mentioning Salesforce" → `tech_mentioned: {contains: ["Salesforce"]}` (exact + fast), not `keywords: {contains: ["Salesforce"]}`. ### Performance Structured clauses (`tech_mentioned`, `competitors_mentioned`, `pain_points`, `initiatives`) run against indexed extracted fields and are typically **sub-second**. The one thing that gets slow is a broad free-text **`keywords`** search over a wide date window — a common word matches an enormous number of posts and grouping them is the cost. To stay fast: - Keep `keywords` searches to a **≤ 30-day** `detected_after` window. Social data refreshes on a **biweekly** (LinkedIn posts) / **monthly** (Twitter, YouTube, comments) cadence, so a 30-day window already contains everything fresh — scanning wider buys latency, not recency. - **Pair `keywords` with a selective clause** — a `tech_mentioned` / `competitors_mentioned` clause or `company_domains` shrinks the candidate set first and makes even a wide window fast. - Send **fewer `signal_types`** per call. A broad query that still runs out of time returns **408 query_timeout** with tailored, ordered guidance (term names + fixes in `details.suggestions` / `details.broad_terms`) — apply a suggestion and retry; it is not charged. A 408 means "too broad," not "down." When the `SEARCH_REJECT_BROAD_KEYWORD` flag is enabled (OFF by default), an obviously-too-broad query is instead rejected up front with **422 query_too_broad** carrying the same guidance body. A **200 with 0 results** is normal for exact-match fields over sparse windows and comes with an explanatory top-level `hint`. |
+| `include_total` | `boolean` | No | true adds `counts` (total, net_new, saved) and `total` (the count of the chosen view). |
+| `signal_filters` | `object[]` | No | Filters on the data of each signal (for example funding amount, job title, technology tags). The fields of each type and their operators: `GET /v1/signals/fields`. A signal matches when it passes ALL filters; an entity is returned when it has at least one matching signal of the requested types in the window, and its `signals` are its matching signals only. Every field must be a field of EVERY requested `signal_types` (else 400 names the field and the types it works with); a field with `subtypes` also needs `signal_subtypes` inside that list. Cannot be combined with `content_filters` yet. The scanned window is shorter than the default (each signal's data is read): the response `notice` says so when it cut the requested window. Rolling out by workspace: where it is off, a request with `signal_filters` gets a 400 (`signal_filters_not_enabled`), 0 credits. Same price per result as without filters. |
+| `query` | `string` | No | No signal_types only. The person's name. Every word must match; the last word matches as a prefix ("jane do" finds Jane Doe). Ranked by match. |
+| `company_ids` | `string[]` | No | No signal_types only. Atlas company ids (`id` of a company search result) of the current employer. |
+| `company_name` | `string` | No | No signal_types only. Every word must be in the current employer's name. |
+| `hq_state` | `string[]` | No | No signal_types only. The current employer's HQ state, exact value. Matches at most 10,000 companies (the ones with the newest signals); a warning says when there are more. |
+| `hq_city` | `string[]` | No | No signal_types only. The current employer's HQ city, exact value. The same 10,000-company limit as `hq_state`. |
+| `contact_country` | `string[]` | No | No signal_types only. The person's own country (ISO-2, ISO-3 or name). `country` stays the company HQ country. |
+| `contact_state` | `string[]` | No | No signal_types only. The person's state, exact value as returned in `state`. |
+| `contact_city` | `string[]` | No | No signal_types only. The person's city, exact value as returned in `city`. |
+| `has_linkedin` | `boolean` | No | No signal_types only. `true` = only people with a LinkedIn page; `false` = only people without one. |
+| `has_work_email` | `boolean` | No | No signal_types only. `true` = only people we hold a work email for. Search never returns the address. |
+| `has_personal_email` | `boolean` | No | No signal_types only. `true` = only people we hold a personal email for. Search never returns the address. |
+| `job_start_after` | `string` | No | No signal_types only. The current job started on or after this date (YYYY-MM-DD). |
+| `job_start_before` | `string` | No | No signal_types only. The current job started on or before this date (YYYY-MM-DD). |
+| `has_signals` | `boolean` | No | No signal_types only. `true` = only people with at least one signal; `false` = only people with none. |
+| `signal_types_any` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | No signal_types only. People with a signal of ANY of these contact types in the last `signal_window_days`. Unknown type: 400. |
+| `signal_window_days` | `7 \| 30 \| 90 \| 365` | No | No signal_types only. The window of `signal_types_any`, in days. |
+| `cursor` | `string` | No | No signal_types only. The `next_cursor` of the previous page, unchanged. Use it to read deeper than 10,000 rows; do not send it with `offset`. |
+| `view` | `total \| net_new \| saved` | No | total = every match; net_new = not saved by this workspace; saved = saved by this workspace. |
+
+<AccordionGroup>
+<Accordion title="content_filters full type">
+
+```text
+{
+  keywords?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  tech_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  competitors_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  pain_points?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  initiatives?: {
+    contains?: string[],
+    not_contains?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="signal_filters full type">
+
+```text
+{
+  field: string,
+  op: gte | lte | in | contains | not_contains | eq,
+  value: number | string | boolean | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companies?: {
+    record_id?: string | null,
+    saved?: boolean | null,
+    unlocked_addons?: string[] | null,
+    available?: {
+      email?: boolean | null,
+      phone?: boolean | null,
+      linkedin?: boolean | null,
+      signals?: number | null
+    } | null
+  }[] | null,
+  contacts?: {
+    record_id?: string | null | null,
+    saved?: boolean | null,
+    unlocked_addons?: string[] | null,
+    available?: {
+      email?: boolean | null,
+      phone?: boolean | null,
+      linkedin?: boolean | null,
+      signals?: number | null
+    } | null
+  }[] | null,
+  offset?: number | null,
+  limit?: number | null,
+  has_more?: boolean | null,
+  view?: string | null,
+  total?: {
+    value?: number | null,
+    relation?: string | null
+  } | null | null,
+  counts?: {
+    total?: {
+      value?: number | null,
+      relation?: string | null
+    } | null | null,
+    net_new?: {
+      value?: number | null,
+      relation?: string | null
+    } | null | null,
+    saved?: {
+      value?: number | null,
+      relation?: string | null
+    } | null | null
+  } | null,
+  notice?: string | null,
+  hint?: string | null,
+  warnings?: any[] | null,
+  meta?: {
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`contacts.search`
+
+Discover distinct contacts that have one or more signals matching the filter, sorted by most-recent signal. Each result is a single contact with its top-N signals attached. For Atlas-enabled workspaces, people who opted out never carry Atlas profile fields. When the request filters on `seniority`, `department` or `job_title`, their entries are left out of the page (and not billed), so a page can hold fewer than `limit` contacts; `has_more` still tells you whether to fetch the next page. ### At most 25 reactions a person (opt-in limit) When the reaction limit is on for your workspace, each contact carries at most its 25 newest `linkedin-reactions-contact` signals. Other signal types do not count against the 25. The older reactions are dropped before `signals_per_entity` is applied, so the free places go to posts and other signals; the 25 kept reactions still take their places by date. A `signals_per_entity` of 25 or less never changes. `signal_count` still counts every matching signal. The limit is off by default; ask us to turn it on for your workspace. ### Subtype filtering Pass `signal_subtypes` (array, max 25 — OR semantics) to narrow to specific subtypes, e.g. only `jobChange` within `work-milestones`. The list is CROSS-TYPE: it applies across all requested `signal_types`. Discover valid values via the per-type `subtypes` array on `GET /v1/signals/types?include_counts=true`. Matching is case-insensitive against the known vocabulary; unknown values fall back to exact match (0 results, never a 400). The singular `signal_subtype` remains supported and is unioned with the array. ### content_filters (social + podcast search) Pass `content_filters` to search *inside* the enriched content of social posts and podcast transcripts (the seven social + two podcast signal types only — see `ContentFilters`). Structured clauses (`tech_mentioned`, `competitors_mentioned`, `pain_points`, `initiatives`) are exact/fast (typically sub-second) and match social types only — `keywords` is the only clause that matches podcast content; broad free-text `keywords` over a wide window is the one thing that can be slow. ### Self-service responses - 408 `query_timeout` (default, always on): a broad content search that runs out of time returns tailored guidance — `message` names the broad term(s) and lists ordered fixes, with `details.suggestions` / `details.broad_terms`. Apply a suggestion and retry; not charged. - 422 `query_too_broad` (OFF by default, behind `SEARCH_REJECT_BROAD_KEYWORD`): when enabled, an obviously-too-broad query is rejected up front with the same guidance body instead of grinding into a 408. - `hint` (on a 200 with 0 results from a `content_filters` search): an optional top-level string explaining the likely cause (e.g. exact-match fields need canonical names like `"Salesforce"`, not `"Sales"`; or widen `detected_after`). - `notice` (on a 200 when an entity filter is applied, or when a subtype filter includes a high-volume signal type): an optional top-level string noting results were limited to a shorter window. It states the window the query used (see the `detected_after` window cap). ### Search without a signal (staged rollout) In a workspace with this feature, leave out `signal_types` to search people with or without a signal. Filter with `query` (the person's name), `job_title`, `seniority`, `department`, the company filters (`company_domains`, `company_ids`, `company_name`, `industries`, `employee_count_min` / `employee_count_max`, `revenue_min` / `revenue_max`, `country` = company HQ country, `hq_state`, `hq_city`), the person's location (`contact_country`, `contact_state`, `contact_city`), `has_linkedin`, `has_work_email`, `has_personal_email`, `job_start_after` / `job_start_before`, `has_signals` and `signal_types_any` (with `signal_window_days`). Each contact has the usual fields, `person_id`, `data_level` (`full` or `limited`), an empty `signals` list and a `signal_summary`. `email` is always `null`: get the email with contacts/enrich, or with the email add-on of a free-search unlock. The people with the newest signals come first; with `query`, the best name match. Page with `offset` (up to 10,000 rows) or `cursor`. With `include_total`, `total` counts up to 10,000. `signal_subtype(s)`, `detected_after` / `detected_before`, `content_filters` and `signal_filters` need `signal_types`: without it they return a 400. When the search engine does not answer within 2 seconds, the answer is `503 search_engine_unavailable` (not charged), never an empty list. Without the feature, a body with no `signal_types` returns a 400. Credit cost: 2 per contact returned. In a free-search workspace, a contact the workspace already unlocked costs 0 when it also unlocked the email or Autobound has no email for the contact (see "Free search and unlock").
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.contacts.search({
+	signal_types: ['linkedin-post-contact'],
+	detected_after: '2026-04-01T00:00:00Z',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `signal_types` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | — |
+| `signal_subtype` | `string` | No | Filter by a single signal subtype. Prefer `signal_subtypes` (array); when both are sent they are unioned (the singular value acts as one more array member). |
+| `signal_subtypes` | `string[]` | No | Filter by signal subtypes — OR within the array (a signal matching ANY value passes). CROSS-TYPE: the list applies across ALL requested signal_types; SEC filing types share content-tag subtypes, so e.g. &#123;"signal_types":["sec-8k","sec-10k"],"signal_subtypes":["aiInvestment"]&#125; is a first-class pattern. Values are matched case-insensitively against the known vocabulary (see the per-type `subtypes` array on GET /v1/signals/types?include_counts=true); unknown values fall back to exact match (0 results — never a 400). NOTE: subtype filtering on high-volume types (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity) runs in the search engine over the whole range (up to 365 days). Only when the engine cannot take the search is the window capped to the most recent 14 days (see `detected_after`; a `notice` is returned). |
+| `detected_after` | `string` | No | ISO-8601 lower bound. Defaults to 50 days ago when omitted, so monthly-cadence signal types always have their latest batch in the default window (bounds the GROUP BY scan; pass an older value to query further back). NOTE: a search with an entity filter (industries, employee_count_min/max, revenue_min/max, country, seniority, department, or job_title), or with a signal_subtype/signal_subtypes filter together with a high-volume signal type (linkedin-post-*, work-milestones, website-intelligence, twitter-*, seo-traffic, hiring-trends, hiring-velocity), runs in the search engine over the whole range (up to 365 days); the response `range` states the range used. A company_domains filter together with seniority, department or job_title runs in the search engine as well. When the engine cannot take it (content_filters, signal_filters, company_domains with no seniority, department or job_title, a detected_before more than a day in the past, or the engine is unavailable), a safeguard against statement timeouts caps the scanned window to the most recent 14 days: a wider detected_after is narrowed to a 14-day slice ending at NOW (or, when detected_before is supplied, ending at detected_before), and the response `notice` states the window used. Unfiltered (type-only) searches are not affected. |
+| `detected_before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `signals_per_entity` | `number` | No | — |
+| `company_domains` | `string[]` | No | Filter to signals about these company domains. Rolling out by workspace: where it is on, a blank value (`""`, spaces, `"https://"`) returns a 400 `invalid_filter_value` that names the value (0 credits), and `company_domain` is added to this list. Where it is not on yet, a list of only blank values is ignored and the search runs without a domain filter. |
+| `company_domain` | `string` | No | Singular alias for company_domains. |
+| `industries` | `string[]` | No | Filter by company industry. |
+| `employee_count_min` | `number` | No | Minimum company employee count. |
+| `employee_count_max` | `number` | No | Maximum company employee count. Must be &gt;= 1 — omit it for no upper bound (0 is rejected with a 400; it can never match). |
+| `revenue_min` | `string` | No | Minimum annual-revenue bucket, inclusive (enrichment-backed). One of "Under 1 Million", "1 Million to 5 Million", "5 Million to 10 Million", "10 Million to 25 Million", "25 Million to 50 Million", "50 Million to 100 Million", "100 Million to 250 Million", "250 Million to 500 Million", "500 Million to 1 Billion", "1 Billion and Over". Matched case-insensitively; unknown labels return 400 with the valid list. |
+| `revenue_max` | `string` | No | Maximum annual-revenue bucket, inclusive. Same bucket labels as revenue_min. |
+| `country` | `string[]` | No | Company HQ country (the response's `hq_country`). ISO-2 or ISO-3 codes (plus XK / XKX, e.g. "DE" or "DEU") or names, case-insensitive. Companies with no known HQ country never match (~72% of search companies have one). Unknown value: 400, 0 credits (did-you-mean for a misspelled name; a 2-letter value that is not a code, e.g. "ZZ", says so). More than 250 values: 400. Codes: `GET /v1/filters` (`search_country`). Rolling out by workspace: without `search_country` in `/v1/filters`, `country` is a 400 ("not supported on this endpoint"). |
+| `company_country` | `string[]` | No | Alias for `country` (company HQ country). Both are unioned. |
+| `seniority` | `string[]` | No | Filter by contact seniority. Canonical values (case-insensitive): "Staff", "Manager", "Director", "Vp", "Cxo". For accounts with enrichment-backed matching enabled, this filter resolves against the contact enrichment record (strict match), and unrecognized values return HTTP 400 with the list of valid values. |
+| `department` | `string[]` | No | Filter by contact department. Canonical values (case-insensitive): "Administrative", "Community And Social Services", "Education", "Engineering", "Executive", "Finance", "Government", "Health Services", "Human Resources", "Information Technology", "Legal", "Marketing", "Media And Communications", "Military And Protective Services", "Operations", "Product Management", "Real Estate", "Sales". For accounts with enrichment-backed matching enabled, this filter resolves against the contact enrichment record (strict match), and unrecognized values return HTTP 400 with the list of valid values. |
+| `job_title` | `string` | No | Filter by job title keyword (partial match). |
+| `content_filters` | `object` | No | FISH-892 — search *inside* the enriched content of social and podcast signals. Think of it as: "give me the companies/people posting (or talking) about X, and show me the posts." You get the deduped entity with its matching signals attached. **Only supported for social + podcast signal types** — the seven social slugs: `linkedin-post-company`, `linkedin-post-contact`, `linkedin-comments-contact`, `twitter-company-posts`, `twitter-contact-posts`, `youtube-company`, `youtube-contact` — plus the two podcast slugs: `podcast-company`, `podcast-contact`. If `content_filters` is present and the request includes **any** other `signal_types`, the API returns **400 invalid_request** (`content_filters is only supported for social signal types`); the body lists both the allowed set and the offending types. (`signal_types` itself is always required — a request without it is rejected at validation, so there is no "typeless" content search.) ### The five fields Each field below is an independent `contains` / `not_contains` clause (each capped at 20 terms, 1–500 chars per term — see `ContentFilterClause`): - **`keywords`** — substring (ILIKE), case-insensitive, across the union of post/comment/video text and summaries (`post_text`, `comment_text`, `video_description`, `summary`, `comment_summary`); for podcast types, the transcript-derived text (`headline`, `evidence`, `quotes[]`, `talking_points[].{point,quote}`, `offer_texts[]`, `topics[]`). The fuzzy catch-all. - **`tech_mentioned`** — **exact** (case-insensitive) match on the extracted `technologies_mentioned[].name`. Canonical names only: `"Salesforce"` matches, `"Sales"` does **not**. - **`competitors_mentioned`** — **exact** (case-insensitive) match on the extracted `competitors_mentioned[].name`. Canonical names only. - **`pain_points`** — substring (ILIKE) on the extracted `pain_points[].topic`. - **`initiatives`** — substring (ILIKE) on the extracted `initiatives[].topic`. **Podcast caveat:** podcast payloads carry only transcript-derived text — none of the four extracted arrays — so **`keywords` is the only clause that matches podcast content**; `tech_mentioned`, `competitors_mentioned`, `pain_points`, and `initiatives` match social types only and never match a podcast row. The same asymmetry governs `not_contains`: `pain_points.not_contains` / `initiatives.not_contains` exclude **all** podcast rows (the searched text is NULL for podcast, and `NOT (NULL ILIKE …)` is not true — the same semantics as a social row missing the field), while `tech_mentioned.not_contains` / `competitors_mentioned.not_contains` **keep** podcast rows (an empty array matches no excluded term). ### Boolean logic - **Within** a `contains` array → terms are **OR'd** (match ANY). - **`not_contains`** → exclude the row if ANY term hits. - **Across** the five fields → clauses are **AND'd** (a row must satisfy every field you specify). Prefer the structured fields over free text when they fit your intent: "companies mentioning Salesforce" → `tech_mentioned: {contains: ["Salesforce"]}` (exact + fast), not `keywords: {contains: ["Salesforce"]}`. ### Performance Structured clauses (`tech_mentioned`, `competitors_mentioned`, `pain_points`, `initiatives`) run against indexed extracted fields and are typically **sub-second**. The one thing that gets slow is a broad free-text **`keywords`** search over a wide date window — a common word matches an enormous number of posts and grouping them is the cost. To stay fast: - Keep `keywords` searches to a **≤ 30-day** `detected_after` window. Social data refreshes on a **biweekly** (LinkedIn posts) / **monthly** (Twitter, YouTube, comments) cadence, so a 30-day window already contains everything fresh — scanning wider buys latency, not recency. - **Pair `keywords` with a selective clause** — a `tech_mentioned` / `competitors_mentioned` clause or `company_domains` shrinks the candidate set first and makes even a wide window fast. - Send **fewer `signal_types`** per call. A broad query that still runs out of time returns **408 query_timeout** with tailored, ordered guidance (term names + fixes in `details.suggestions` / `details.broad_terms`) — apply a suggestion and retry; it is not charged. A 408 means "too broad," not "down." When the `SEARCH_REJECT_BROAD_KEYWORD` flag is enabled (OFF by default), an obviously-too-broad query is instead rejected up front with **422 query_too_broad** carrying the same guidance body. A **200 with 0 results** is normal for exact-match fields over sparse windows and comes with an explanatory top-level `hint`. |
+| `include_total` | `boolean` | No | Set `true` to also get `total`, the number of matching entities (free: 0 credits, the charge stays per entity returned). Rolling out by workspace: where it is not on yet, the key is accepted and ignored (no `total` in the response). |
+| `signal_filters` | `object[]` | No | Filters on the data of each signal (for example funding amount, job title, technology tags). The fields of each type and their operators: `GET /v1/signals/fields`. A signal matches when it passes ALL filters; an entity is returned when it has at least one matching signal of the requested types in the window, and its `signals` are its matching signals only. Every field must be a field of EVERY requested `signal_types` (else 400 names the field and the types it works with); a field with `subtypes` also needs `signal_subtypes` inside that list. Cannot be combined with `content_filters` yet. The scanned window is shorter than the default (each signal's data is read): the response `notice` says so when it cut the requested window. Rolling out by workspace: where it is off, a request with `signal_filters` gets a 400 (`signal_filters_not_enabled`), 0 credits. Same price per result as without filters. |
+| `query` | `string` | No | No signal_types only. The person's name. Every word must match; the last word matches as a prefix ("jane do" finds Jane Doe). Ranked by match. |
+| `company_ids` | `string[]` | No | No signal_types only. Atlas company ids (`id` of a company search result) of the current employer. |
+| `company_name` | `string` | No | No signal_types only. Every word must be in the current employer's name. |
+| `hq_state` | `string[]` | No | No signal_types only. The current employer's HQ state, exact value. Matches at most 10,000 companies (the ones with the newest signals); a warning says when there are more. |
+| `hq_city` | `string[]` | No | No signal_types only. The current employer's HQ city, exact value. The same 10,000-company limit as `hq_state`. |
+| `contact_country` | `string[]` | No | No signal_types only. The person's own country (ISO-2, ISO-3 or name). `country` stays the company HQ country. |
+| `contact_state` | `string[]` | No | No signal_types only. The person's state, exact value as returned in `state`. |
+| `contact_city` | `string[]` | No | No signal_types only. The person's city, exact value as returned in `city`. |
+| `has_linkedin` | `boolean` | No | No signal_types only. `true` = only people with a LinkedIn page; `false` = only people without one. |
+| `has_work_email` | `boolean` | No | No signal_types only. `true` = only people we hold a work email for. Search never returns the address. |
+| `has_personal_email` | `boolean` | No | No signal_types only. `true` = only people we hold a personal email for. Search never returns the address. |
+| `job_start_after` | `string` | No | No signal_types only. The current job started on or after this date (YYYY-MM-DD). |
+| `job_start_before` | `string` | No | No signal_types only. The current job started on or before this date (YYYY-MM-DD). |
+| `has_signals` | `boolean` | No | No signal_types only. `true` = only people with at least one signal; `false` = only people with none. |
+| `signal_types_any` | `(news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact)[]` | No | No signal_types only. People with a signal of ANY of these contact types in the last `signal_window_days`. Unknown type: 400. |
+| `signal_window_days` | `7 \| 30 \| 90 \| 365` | No | No signal_types only. The window of `signal_types_any`, in days. |
+| `cursor` | `string` | No | No signal_types only. The `next_cursor` of the previous page, unchanged. Use it to read deeper than 10,000 rows; do not send it with `offset`. |
+
+<AccordionGroup>
+<Accordion title="content_filters full type">
+
+```text
+{
+  keywords?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  tech_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  competitors_mentioned?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  pain_points?: {
+    contains?: string[],
+    not_contains?: string[]
+  },
+  initiatives?: {
+    contains?: string[],
+    not_contains?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="signal_filters full type">
+
+```text
+{
+  field: string,
+  op: gte | lte | in | contains | not_contains | eq,
+  value: number | string | boolean | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contacts?: {
+    email?: string | null | null,
+    linkedin_url?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    job_title?: string | null | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    company?: {
+      domain?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    signal_count?: number | null,
+    most_recent_signal_at?: string | null,
+    signals?: {
+      signal_id?: string | null,
+      signal_type?: string | null,
+      signal_subtype?: string | null,
+      signal_name?: string | null,
+      detected_at?: string | null,
+      association?: string | null,
+      company?: {
+        name?: string | null,
+        domain?: string | null,
+        linkedin_url?: string | null,
+        industries?: string[] | null,
+        employee_count_low?: number | null,
+        employee_count_high?: number | null,
+        description?: string | null | null
+      } | null | null,
+      contact?: {
+        first_name?: string | null | null,
+        last_name?: string | null | null,
+        full_name?: string | null | null,
+        email?: string | null | null,
+        job_title?: string | null | null,
+        linkedin_url?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null | null,
+        name?: string | null | null,
+        title?: string | null | null
+      } | null | null,
+      data?: {
+      } | null,
+      source?: string | null,
+      source_account?: {
+        platform?: string | null,
+        account_id?: string | null,
+        url?: string | null | null,
+        handle?: string | null
+      } | null,
+      responseHeaders?: {
+        requestId?: string | null,
+        creditsRemaining?: number | null,
+        creditsActionCost?: number | null,
+        creditsCharged?: number | null
+      } | null
+    }[] | null,
+    linkedin_activity?: {
+      status?: string | null,
+      checked_at?: string | null | null
+    } | null
+  }[] | null,
+  offset?: number | null,
+  limit?: number | null,
+  has_more?: boolean | null,
+  next_offset?: number | null,
+  clamped?: {
+    reason?: string | null,
+    kept?: number | null,
+    original?: number | null,
+    next_offset?: number | null,
+    buy_url?: string | null
+  } | null,
+  total?: {
+    value?: number | null,
+    relation?: string | null
+  } | null | null,
+  already_saved?: number | null,
+  credits_charged?: number | null,
+  hint?: string | null,
+  notice?: string | null,
+  range?: {
+    from?: string | null | null,
+    to?: string | null,
+    days?: number | null | null,
+    cut?: boolean | null,
+    reason?: string | null | null
+  } | null,
+  meta?: {
+    filters_applied?: {
+    } | null,
+    suggestion?: string | null,
+    data_freshness?: Record<string, string | null> | null,
+    freshness_suggestion?: string | null
+  } | null,
+  warnings?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

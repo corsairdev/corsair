@@ -1,0 +1,653 @@
+---
+title: "Autobound API: Buyer Intent"
+sidebarTitle: "Buyer Intent"
+description: "Autobound API reference for Buyer Intent: 9 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadExport
+
+`buyerIntent.downloadExport`
+
+Download the JSONL file for a ready buyer-intent export. Poll buyerIntent.getExport for job status. The download supports files up to 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.downloadExport({ exportId: 'exp_a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | Export job ID. Contact exports match `^exp_[a-f0-9]{12}$`; company exports match `^cexp_[a-f0-9]{12}$`. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportCompanies
+
+`buyerIntent.exportCompanies`
+
+Submit an asynchronous bulk export of week-pinned company intent rows for the requested topics. Streams the result set as JSONL to cloud storage; returns an `export_id` to poll via `GET /v1/buyer-intent/exports/{exportId}` (`cexp_`-prefixed). Credit cost: topic-based, charged at submit time — `base + perTopic × (number of distinct topics)`: a 50-credit base plus 5 credits per distinct topic, or 15 per topic on accounts with the new company intent pricing (`GET /v1/credits/costs` shows your rate). Duplicate `topic_ids` are de-duplicated before the charge. A failed or timed-out job is refunded. Limit: at most 3 exports at once per account (contact and company exports together, running or queued). A 4th answers `429` `export_limit_reached` before any charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.autobound.api.buyerIntent.exportCompanies({
+	topic_ids: ['b2b_2990', 'b2b_27322', 'b2b_8451'],
+	composite_min: 60,
+	limit: 100000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `topic_ids` | `string[]` | Yes | Topic IDs to export (1-1000). Duplicates are de-duplicated before charging and querying. |
+| `composite_min` | `number` | No | Minimum composite intent score (`>=`). Default 75. 50 is the company's normal level; 60 and up means more than usual. **Serving floor:** scores down to 50 are stored, with or without company filters. Values below the floor are accepted but cannot surface lower-scoring companies. |
+| `industry` | `string` | No | — |
+| `company_revenue_min` | `string` | No | — |
+| `company_size_min` | `string` | No | — |
+| `company_revenue` | `string[]` | No | Exact revenue buckets. Returns companies at companies in any of these buckets, such as `["10 Million to 25 Million", "25 Million to 50 Million"]`. Use `/v1/buyer-intent/filters` (`revenue_buckets`) for valid values. Ignored when `company_revenue_min` is also sent. |
+| `company_size` | `string[]` | No | Exact employee-count buckets. Returns companies at companies in any of these buckets. Use `/v1/buyer-intent/filters` (`size_buckets`) for valid values. Ignored when `company_size_min` is also sent. |
+| `company_domain` | `string` | No | — |
+| `has_linkedin` | `boolean` | No | — |
+| `country` | `string[]` | No | Filter by the company's **HQ country**. Send ISO-2 codes (`["US", "DE"]`); ISO-3 codes and country names (`"Germany"`) are accepted and normalized. An unknown value is a 400 with suggestions. Companies with no known HQ country are left out of a filtered result. `company_country` is an alias: when both are sent, their values are unioned. |
+| `company_country` | `string[]` | No | Filter by the company's HQ country. Alias for `country` (same filter). When both are sent, their values are unioned. |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warnings?: string[] | null,
+  export_id?: string | null,
+  status?: string | null,
+  credits_charged?: number | null,
+  topics?: number | null,
+  credits_per_topic?: number | null,
+  base?: number | null,
+  created_at?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportContacts
+
+`buyerIntent.exportContacts`
+
+Submit an asynchronous bulk export of intent-scored contacts for the requested topics. Unlike `POST /v1/buyer-intent/contacts`, which returns a single paginated page, this endpoint queues a job that streams the full result set (up to 10,000,000 rows) as JSONL to cloud storage. Each line is a contact object identical in shape to a `/v1/buyer-intent/contacts` result element. The call returns immediately with HTTP `202` and an `export_id`. Then poll `GET /v1/buyer-intent/exports/{exportId}` until `status` is `ready` (a 24-hour signed `download_url` is returned) or `failed`. Credit cost: topic-based, charged at submit time — `base + perTopic × (number of distinct topics)`; the schedule is a 50-credit base plus 5 credits per distinct topic. Duplicate `topic_ids` are de-duplicated before the charge. A failed or timed-out job is refunded under the new pricing. Unknown `topic_ids` are rejected with `400` before any charge. Limit: at most 3 exports at once per account (contact and company exports together, running or queued). A 4th answers `429` `export_limit_reached` before any charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.autobound.api.buyerIntent.exportContacts({
+	topic_ids: ['b2b_2990', 'b2b_27322'],
+	since: '2026-05-31',
+	limit: 100000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `topic_ids` | `string[]` | Yes | Topic IDs to export (1-1000). Duplicates are de-duplicated before charging and querying. |
+| `since` | `string` | No | Lower bound on `signal_date` (`YYYY-MM-DD`). Defaults to 14 days ago when omitted. May not be more than 30 days in the past. |
+| `seniority` | `(Staff \| Manager \| Director \| Vp \| Cxo)[]` | No | Filter by seniority level |
+| `department` | `(Administrative \| Community And Social Services \| Education \| Engineering \| Executive \| Finance \| Government \| Health Services \| Human Resources \| Information Technology \| Legal \| Marketing \| Media And Communications \| Military And Protective Services \| Operations \| Product Management \| Real Estate \| Sales)[]` | No | Filter by department |
+| `job_title` | `string` | No | Substring match on job title (case-insensitive) |
+| `industry` | `string` | No | Substring match on industry (case-insensitive) |
+| `company_revenue_min` | `string` | No | Minimum revenue bucket. Use `/v1/buyer-intent/filters` for valid values. |
+| `company_size_min` | `string` | No | Minimum employee-count bucket. Use `/v1/buyer-intent/filters` for valid values. |
+| `company_revenue` | `string[]` | No | Exact revenue buckets. Returns contacts at companies in any of these buckets, such as `["10 Million to 25 Million", "25 Million to 50 Million"]`. Use `/v1/buyer-intent/filters` (`revenue_buckets`) for valid values. Ignored when `company_revenue_min` is also sent. |
+| `company_size` | `string[]` | No | Exact employee-count buckets. Returns contacts at companies in any of these buckets. Use `/v1/buyer-intent/filters` (`size_buckets`) for valid values. Ignored when `company_size_min` is also sent. |
+| `country` | `string[]` | No | Filter by company HQ country (the country of the contact's company) |
+| `company_domain` | `string` | No | Filter to one company. Same matching as `company_domain` on `POST /v1/buyer-intent/contacts`: registrable domain; case, scheme, `www.`, path, port and subdomains are ignored; hosting-platform hosts match only that host. |
+| `has_email` | `boolean` | No | Only export contacts with a business email |
+| `has_linkedin` | `boolean` | No | Only export contacts with a LinkedIn URL |
+| `has_mobile` | `boolean` | No | Only export contacts with a mobile phone number |
+| `email_validated` | `boolean` | No | Only export contacts with a validated email address |
+| `limit` | `number` | No | Maximum rows to export |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warnings?: string[] | null,
+  export_id?: string | null,
+  status?: string | null,
+  credits_charged?: number | null,
+  topics?: number | null,
+  credits_per_topic?: number | null,
+  base?: number | null,
+  created_at?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompanyTimeline
+
+`buyerIntent.getCompanyTimeline`
+
+Returns the intent-score timeline for a single company across all topics, drawn from the latest loaded Market Pulse intent snapshot. An unknown domain returns `200` with an empty `timeline` and null firmographics (a company with no intent this week is indistinguishable from an unknown one). Credit cost: 1 credit per company-topic row returned (0 rows free), rows sorted by `composite_score` (highest first), at most 1,000 rows per call. `limit`, `topic_ids` and `composite_min` cut the rows and the cost, and the answer carries `credits_charged` and `truncated` (`true` when more rows matched than the call returned: raise `limit`, up to 1,000, or narrow with `topic_ids` / `composite_min`). A key with 0 credits gets `402` before the lookup, also for a company with no rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.getCompanyTimeline({ domain: 'acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Company domain (bare domain, max 253 chars, no whitespace). |
+| `limit` | `number` | No | Max rows to return, highest score first. |
+| `topic_ids` | `string[]` | No | Only these topic IDs; comma-separated or repeated, at most 1,000. |
+| `composite_min` | `number` | No | Minimum composite score, `>=` filter. Default 75. Scores down to 50 are returned. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company?: {
+    domain?: string | null,
+    name?: string | null | null,
+    industry?: string | null | null,
+    revenue?: string | null | null,
+    employee_count?: string | null | null,
+    linkedin_url?: string | null | null
+  } | null,
+  timeline?: {
+    topic_id?: string | null,
+    topic?: {
+      id?: string | null,
+      name?: string | null,
+      category?: string | null | null,
+      subcategory?: string | null | null,
+      is_product?: boolean | null
+    } | null,
+    composite_score?: number | null | null,
+    stage_label?: string | null | null,
+    signal_week?: string | null | null
+  }[] | null,
+  count?: number | null,
+  credits_charged?: number | null,
+  truncated?: boolean | null,
+  clamped?: {
+    reason?: string | null,
+    kept?: number | null,
+    original?: number | null,
+    next_offset?: number | null,
+    buy_url?: string | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExport
+
+`buyerIntent.getExport`
+
+Unified status poll for bulk export jobs. Handles both contact exports (`exp_`-prefixed IDs, from `POST /v1/buyer-intent/contacts/export`) and company exports (`cexp_`-prefixed IDs, from `POST /v1/buyer-intent/companies/export`) — the ID prefix selects the handler. Poll until `status` is `ready` or `failed`: - `processing` — job still running (or queued). A job that fails is marked `failed` at once (and refunded under the new pricing). A job can run for up to 60 minutes. - `ready` — includes a 24-hour signed `download_url` to the JSONL result file (auto-deleted after 24 hours). - `failed` — includes a generic `error` message and any refunded credits. Credit cost: free (status reads are not charged). Fetch the result with buyerIntent.downloadExport when status is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.getExport({ exportId: 'exp_a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | Export job ID. Contact exports match `^exp_[a-f0-9]{12}$`; company exports match `^cexp_[a-f0-9]{12}$`. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  export_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  format?: string | null,
+  file_size_bytes?: number | null,
+  total_contacts?: number | null,
+  total_companies?: number | null,
+  topics_queried?: number | null,
+  since?: string | null,
+  credits_charged?: number | null,
+  credits_refunded?: number | null | null,
+  error?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFilters
+
+`buyerIntent.listFilters`
+
+Returns the valid enum values for seniority, department, revenue buckets, employee-count buckets, countries, and industries accepted by `POST /v1/buyer-intent/contacts`. This is the buyer-intent-shaped alias of `GET /v1/filters`, which covers every endpoint's entity filters with match semantics. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.listFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  seniority?: string[] | null,
+  department?: string[] | null,
+  revenue_buckets?: string[] | null,
+  size_buckets?: string[] | null,
+  country?: string[] | null,
+  industries?: string[] | null,
+  vocab_refreshed_at?: string | null | null,
+  categories?: {
+    name?: string | null,
+    topic_count?: number | null,
+    sub_categories?: {
+      name?: string | null,
+      topic_count?: number | null
+    }[] | null
+  }[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTopics
+
+`buyerIntent.listTopics`
+
+Returns the full catalog of ~38K buyer-intent topics. Use `q` for fuzzy search, or filter by `category` / `sub_category`. Results are paginated. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.listTopics({ q: 'kubernetes', page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Fuzzy search string matched against topic name, description, category, and subcategory. |
+| `category` | `string` | No | Filter by exact category (case-insensitive). |
+| `sub_category` | `string` | No | Filter by exact subcategory (case-insensitive). |
+| `is_product` | `true \| false` | No | Filter to product topics (true) or non-product topics (false). |
+| `page` | `number` | No | Page number (1-indexed). |
+| `page_size` | `number` | No | Results per page. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  topics?: {
+    topic_id?: string | null,
+    category?: string | null | null,
+    subcategory?: string | null | null,
+    topic?: string | null,
+    description?: string | null | null,
+    is_product?: boolean | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  page_size?: number | null,
+  total_pages?: number | null,
+  warnings?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchCompanies
+
+`buyerIntent.searchCompanies`
+
+Given one or more topic IDs, returns companies surging on those topics from the latest loaded Market Pulse intent snapshot, ranked by composite intent score and keyset-paginated. Serving floor: the weekly snapshot keeps composite scores `>= 50` (`composite_min` defaults to 75), with or without company filters. A `composite_min` below the floor is accepted but cannot return lower-scoring companies; the response then includes `effective_floor` + `notice` disclosing this. An empty result at a `composite_min` below the floor does not mean no lower-scoring intent exists — use `/v1/buyer-intent/contacts` for lower-threshold, contact-level checks. Company filters and the time limit: with a company filter (`industry`, a size or revenue filter, `country`, `has_linkedin`) the search checks the companies of each topic in score order. A rare filter value can need many checks. When the search reaches its time limit, it returns the companies it found so far with `partial: true`, a `notice` and a `next_cursor`. Pass `next_cursor` to continue. A partial page can hold fewer than `page_size` companies, or none. Credit cost: 1 per company-topic row returned (zero results are free).
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.searchCompanies({
+	topic_ids: ['b2b_2990'],
+	composite_min: 60,
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `topic_ids` | `string[]` | Yes | Topic IDs to find surging companies for (1-10) |
+| `composite_min` | `number` | No | Minimum composite intent score (`>=`). Default 75. 50 is the company's normal level; 60 and up means more than usual. **Serving floor:** scores down to 50 are stored, with or without company filters. Values below the floor are accepted but cannot surface lower-scoring companies; the response then includes `effective_floor` and a `notice` disclosing the floor. |
+| `industry` | `string` | No | Substring match on industry (case-insensitive) |
+| `company_revenue_min` | `string` | No | Minimum revenue bucket. Use `/v1/buyer-intent/filters` for valid values. |
+| `company_size_min` | `string` | No | Minimum employee-count bucket. Use `/v1/buyer-intent/filters` for valid values. |
+| `company_revenue` | `string[]` | No | Exact revenue buckets. Returns companies at companies in any of these buckets, such as `["10 Million to 25 Million", "25 Million to 50 Million"]`. Use `/v1/buyer-intent/filters` (`revenue_buckets`) for valid values. Ignored when `company_revenue_min` is also sent. |
+| `company_size` | `string[]` | No | Exact employee-count buckets. Returns companies at companies in any of these buckets. Use `/v1/buyer-intent/filters` (`size_buckets`) for valid values. Ignored when `company_size_min` is also sent. |
+| `company_domain` | `string` | No | Filter to a specific company domain |
+| `has_linkedin` | `boolean` | No | Only return companies with a LinkedIn URL |
+| `country` | `string[]` | No | Filter by the company's **HQ country**. Send ISO-2 codes (`["US", "DE"]`); ISO-3 codes and country names (`"Germany"`) are accepted and normalized. An unknown value is a 400 with suggestions. Companies with no known HQ country are left out of a filtered result. `company_country` is an alias: when both are sent, their values are unioned. |
+| `company_country` | `string[]` | No | Filter by the company's HQ country. Alias for `country` (same filter). When both are sent, their values are unioned. |
+| `page_size` | `number` | No | — |
+| `cursor` | `string` | No | Cursor from a previous response's `next_cursor` for keyset pagination |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companies?: {
+    topic_id?: string | null | null,
+    topic?: {
+      id?: string | null,
+      name?: string | null,
+      category?: string | null | null,
+      subcategory?: string | null | null,
+      is_product?: boolean | null
+    } | null,
+    intent_score?: number | null | null,
+    stage_label?: string | null | null,
+    signal_week?: string | null | null,
+    company?: {
+      domain?: string | null | null,
+      name?: string | null | null,
+      industry?: string | null | null,
+      revenue?: string | null | null,
+      employee_count?: string | null | null,
+      linkedin_url?: string | null | null
+    } | null
+  }[] | null,
+  count?: number | null,
+  page_size?: number | null,
+  next_cursor?: string | null | null,
+  query_time_ms?: number | null,
+  effective_floor?: number | null,
+  notice?: string | null,
+  warnings?: string[] | null,
+  partial?: boolean | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchContacts
+
+`buyerIntent.searchContacts`
+
+Given one or more topic IDs (from `/v1/buyer-intent/topics`), returns enriched contacts at companies showing intent for those topics. Results include contact details, company firmographics, and matched filter values. Uses cursor-based keyset pagination. Pass `next_cursor` from a previous response as `cursor` to fetch the next page. `since` window: omit `since` for the most recent 14 days. A `since` older than 30 days is clamped to 30 days; the response then includes `effective_since` and a `notice`. Page size: `page_size` (1-250, default 20). `limit` is also read as `page_size` (see "Common input variations"). Sending both with different values is a 400. Empty vs unavailable: zero matching contacts is a 200 with `contacts: []` and a `hint`. If the intent data backend fails, the response is a 503 `intent_backend_unavailable` with `Retry-After`, never an empty 200. A 503 is not charged. Credit cost: 1 per contact returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.buyerIntent.searchContacts({
+	topic_ids: ['b2b_2990'],
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `topic_ids` | `string[]` | Yes | Topic IDs to find contacts for (1-10) |
+| `since` | `string` | No | Lower bound on `signal_date` (`YYYY-MM-DD`). Defaults to the most recent 14 days when omitted. A `since` older than 30 days is clamped to 30 days; the response then includes `effective_since` and `notice`. |
+| `seniority` | `(Staff \| Manager \| Director \| Vp \| Cxo)[]` | No | Filter by seniority level |
+| `department` | `(Administrative \| Community And Social Services \| Education \| Engineering \| Executive \| Finance \| Government \| Health Services \| Human Resources \| Information Technology \| Legal \| Marketing \| Media And Communications \| Military And Protective Services \| Operations \| Product Management \| Real Estate \| Sales)[]` | No | Filter by department |
+| `job_title` | `string` | No | Substring match on job title (case-insensitive) |
+| `industry` | `string` | No | Substring match on industry (case-insensitive) |
+| `company_revenue_min` | `string` | No | Minimum revenue bucket. Returns contacts at companies in this bucket or higher. Use `/v1/buyer-intent/filters` for valid values. |
+| `company_size_min` | `string` | No | Minimum employee-count bucket. Returns contacts at companies in this bucket or higher. Use `/v1/buyer-intent/filters` for valid values. |
+| `company_revenue` | `string[]` | No | Exact revenue buckets. Returns contacts at companies in any of these buckets, such as `["10 Million to 25 Million", "25 Million to 50 Million"]`. Use `/v1/buyer-intent/filters` (`revenue_buckets`) for valid values. Ignored when `company_revenue_min` is also sent. |
+| `company_size` | `string[]` | No | Exact employee-count buckets. Returns contacts at companies in any of these buckets. Use `/v1/buyer-intent/filters` (`size_buckets`) for valid values. Ignored when `company_size_min` is also sent. |
+| `country` | `string[]` | No | Filter by **company** country (matches the contact's company location, not a contact-level country). Legacy spelling — `company_country` is the explicit alias for the same filter. When both are supplied, their values are unioned. |
+| `company_country` | `string[]` | No | Filter by company country. Explicit alias for `country` (same predicate). When both are supplied, their values are unioned. |
+| `company_domain` | `string` | No | Filter to one company. Matched on the registrable domain: case, scheme, a leading `www.`, path, port and subdomains are ignored (`https://www.Acme.com/about` and `jobs.acme.com` both match `acme.com`). Hosting-platform hosts (for example `acme.myshopify.com`, `x.github.io`) match only that host. |
+| `has_email` | `boolean` | No | Only return contacts with a business email |
+| `has_linkedin` | `boolean` | No | Only return contacts with a LinkedIn URL |
+| `has_mobile` | `boolean` | No | Only return contacts with a mobile phone number |
+| `email_validated` | `boolean` | No | Only return contacts with a validated email address |
+| `page_size` | `number` | No | Results per page. `limit` is also read as `page_size`, with a note in `warnings`. Both with different values is a 400. |
+| `cursor` | `string` | No | Cursor from a previous response's `next_cursor` for keyset pagination |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contacts?: {
+    topic_id?: string | null,
+    topic?: {
+      id?: string | null,
+      name?: string | null,
+      category?: string | null | null,
+      subcategory?: string | null | null,
+      is_product?: boolean | null
+    } | null,
+    intent_score?: number | null | null,
+    contact?: {
+      up_id?: string | null | null,
+      first_name?: string | null | null,
+      last_name?: string | null | null,
+      email?: string | null | null,
+      email_validation_status?: string | null | null,
+      job_title?: string | null | null,
+      linkedin_url?: string | null | null,
+      mobile_phone?: string | null | null,
+      direct_number?: string | null | null,
+      personal_email?: string | null | null,
+      linkedin_headline?: string | null | null,
+      skills?: string | null | null,
+      interests?: string | null | null,
+      education?: string | null | null,
+      job_start_date?: string | null | null,
+      country?: string | null | null,
+      opted_out?: boolean | null
+    } | null,
+    company?: {
+      name?: string | null | null,
+      domain?: string | null | null,
+      linkedin_url?: string | null | null,
+      description?: string | null | null,
+      country?: string | null | null,
+      industry?: string | null | null,
+      revenue?: string | null | null,
+      employee_count?: string | null | null
+    } | null,
+    filters?: {
+      seniority?: string | null | null,
+      department?: string | null | null
+    } | null
+  }[] | null,
+  count?: number | null,
+  page_size?: number | null,
+  next_cursor?: string | null | null,
+  query_time_ms?: number | null,
+  effective_since?: string | null,
+  notice?: string | null,
+  warnings?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
