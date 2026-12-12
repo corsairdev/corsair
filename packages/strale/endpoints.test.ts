@@ -308,3 +308,15 @@ it('masks account numbers from execution results at any depth', async () => {
 	expect(value).toMatchObject({ result: { output: { valid: true } } });
 	expect(value).not.toHaveProperty('result.output.bban');
 });
+
+it('accepts a fractional per-item time budget for a batch', async () => {
+	reply(200, { status: 'completed', batch_id: 'mock-batch' });
+	await expect(
+		endpointFor('capabilities.executeBatch')(ctx(), {
+			capability_slug: 'iban-validate',
+			inputs: [{}],
+			max_total_price_cents: 5,
+			timeout_seconds: 5.5555,
+		}),
+	).resolves.toMatchObject({ batch_id: 'mock-batch' });
+});

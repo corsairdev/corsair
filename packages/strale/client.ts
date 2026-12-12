@@ -87,7 +87,7 @@ export async function makeStraleRequest(
 				body:
 					options.body === undefined ? undefined : JSON.stringify(options.body),
 				redirect: 'error',
-				signal: AbortSignal.timeout(options.timeoutMs ?? 75_000),
+				signal: AbortSignal.timeout(Math.ceil(options.timeoutMs ?? 75_000)),
 			});
 		} catch {
 			throw new Error('Strale request could not reach the API.');
