@@ -1,4 +1,4 @@
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { scrubErrorText, scrubOutput } from './client';
 import { feedbin, feedbinEndpointSchemas } from './index';
 
@@ -145,7 +145,28 @@ describe('Feedbin API v2', () => {
 			{ number: 123456, echo: '[REDACTED]' },
 		);
 	});
-	it('prefers stored paired credentials and never shares default credentials with a named account', async () => {
+	it.each([
+		['saved@example.com', ''],
+		['', 'saved password'],
+	])(
+		'rejects incomplete stored credentials (case %#)',
+		async (savedEmail, savedPassword) => {
+			const build = plugin.keyBuilder;
+			if (!build) throw new Error('Missing key builder');
+			// Only the two getters used by the key builder are needed in this fixture.
+			const ctx = {
+				tenantId: 'default',
+				keys: {
+					get_api_email: async () => savedEmail,
+					get_api_key: async () => savedPassword,
+				},
+			} as unknown as Parameters<typeof build>[0];
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+		},
+	);
+	it('prefers stored paired credentials and never shares default credentials with a named tenant', async () => {
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		type Context = Parameters<typeof build>[0];

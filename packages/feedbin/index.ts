@@ -24,7 +24,7 @@ export const feedbinAuthConfig = {
 
 export type FeedbinPluginOptions = {
 	authType?: 'api_key';
-	/** An Feedbin administrator API key. */
+	/** Feedbin account password for HTTP Basic authentication. */
 	key?: string;
 	/** Feedbin account email for the default tenant. */
 	email?: string;
@@ -86,13 +86,18 @@ export function feedbin<const T extends FeedbinPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			const defaults =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
-			const email =
-				(await storedValue(() => ctx.keys?.get_api_email?.())) ||
-				defaults?.email;
-			const password =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) || defaults?.key;
+			// Read the pair together so core uses one account snapshot. Never
+			// combine a saved login with the password of a configured account.
+			const [savedEmail, savedPassword] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_email?.()),
+				storedValue(() => ctx.keys?.get_api_key?.()),
+			]);
+			const useOptions =
+				!savedEmail &&
+				!savedPassword &&
+				(ctx.tenantId ?? 'default') === 'default';
+			const email = useOptions ? options.email : savedEmail;
+			const password = useOptions ? options.key : savedPassword;
 			if (
 				!email ||
 				!password ||
