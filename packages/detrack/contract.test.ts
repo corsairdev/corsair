@@ -278,3 +278,97 @@ it('downloads PDF bytes and sends an explicit format', async () => {
 		'https://app.detrack.com/api/v2/dn/jobs/export?do_number=DELIVERY-102&format=pdf',
 	);
 });
+
+it('rejects incomplete route settings before replacing a plan', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const plan = createDetrackOperation('routes.plan');
+	const base = {
+		name: 'Sample route',
+		date: '2026-12-14',
+		vehicles: ['Vehicle 1'],
+		job_ids: ['parcel-1'],
+	};
+	await expect(
+		plan(ctx, { data: { ...base, manual_time_windows: true } }),
+	).rejects.toThrow('time_window_from');
+	await expect(
+		plan(ctx, { data: { ...base, manual_depot: true } }),
+	).rejects.toThrow('depot_location');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('rejects a malformed completed route envelope', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ data: 'unexpected' }));
+	await expect(
+		createDetrackOperation('routes.plan')(ctx, {
+			data: {
+				name: 'Sample route',
+				date: '2026-12-14',
+				vehicles: ['Vehicle 1'],
+				job_ids: ['parcel-1'],
+			},
+		}),
+	).rejects.toThrow('Detrack routes.plan response did not match');
+});
+
+it('allows clearing a contractor group and returns customer reference numbers', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response({ data: { id: 'job-1', account_number: 'customer-ref' } }),
+		);
+	const job = await createDetrackOperation('jobs.update')(ctx, {
+		do_number: 'DELIVERY-102',
+		data: { pick_up_contractor_group: null, delivery_contractor_group: null },
+	});
+	expect(job).toMatchObject({ data: { account_number: 'customer-ref' } });
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+		data: { pick_up_contractor_group: null, delivery_contractor_group: null },
+	});
+});
+
+it('clamps contact and vehicle-check limit to the documented maximum', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ data: [] }))
+		.mockResolvedValueOnce(response({ data: [] }));
+	await createDetrackOperation('contacts.list')(ctx, { limit: 101 });
+	await createDetrackOperation('vehicleChecks.list')(ctx, { limit: 200 });
+	expect(
+		fetch.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('limit'),
+		),
+	).toEqual(['100', '100']);
+});
+
+it('redacts a short recipient name and preserves HTTP status for malformed Unicode', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				message: 'Rejected recipient Li on aisle A\ud800B',
+			},
+			422,
+		),
+	);
+	await expect(
+		createDetrackOperation('contacts.create')(ctx, {
+			data: { deliver_to_collect_from: 'Li', address: 'aisle A\ud800B' },
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message: 'Detrack HTTP 422: Rejected recipient [REDACTED] on [REDACTED]',
+	});
+});
+
+it('bounds traversal through deeply nested vendor diagnostics', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('['.repeat(4000) + '"inner"' + ']'.repeat(4000), {
+			status: 422,
+		}),
+	);
+	await expect(
+		createDetrackOperation('contacts.list')(ctx, {}),
+	).rejects.toMatchObject({ status: 422, message: 'Detrack HTTP 422' });
+});

@@ -62,9 +62,17 @@ function string(value: unknown) {
 		: undefined;
 }
 
-function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
+function diagnostics(
+	value: unknown,
+	echoes: readonly Echo[],
+	budget = { remaining: 32 },
+): string[] {
+	if (budget.remaining <= 0) return [];
+	budget.remaining -= 1;
 	if (Array.isArray(value))
-		return value.slice(0, 5).flatMap((entry) => diagnostics(entry, echoes));
+		return value
+			.slice(0, 5)
+			.flatMap((entry) => diagnostics(entry, echoes, budget));
 	const info = asRecord(value);
 	const message =
 		string(
@@ -96,11 +104,13 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 	return [
 		...(text ? [scrubText(text, echoes)] : []),
 		...(Array.isArray(nested)
-			? nested.slice(0, 5).flatMap((entry) => diagnostics(entry, echoes))
+			? nested
+					.slice(0, 5)
+					.flatMap((entry) => diagnostics(entry, echoes, budget))
 			: Object.entries(asRecord(nested))
 					.slice(0, 5)
 					.flatMap(([name, entry]) =>
-						diagnostics(entry, echoes).map(
+						diagnostics(entry, echoes, budget).map(
 							(reason) => `${scrubText(name, echoes)}: ${reason}`,
 						),
 					)),

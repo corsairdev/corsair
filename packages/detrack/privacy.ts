@@ -53,7 +53,8 @@ export function maskOutput(value: unknown, token: string): unknown {
 		Object.entries(object)
 			.filter(
 				([key]) =>
-					!isCredentialField(key) &&
+					(!isCredentialField(key) ||
+						normalized(key).toLowerCase() === 'accountnumber') &&
 					!PRIVATE_FIELD.test(normalized(key)) &&
 					!(token && key.includes(token)),
 			)
@@ -64,7 +65,8 @@ export function maskOutput(value: unknown, token: string): unknown {
 export type Echo = { text: string; exact: boolean };
 const STRUCTURAL_SUFFIX =
 	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;
-const PERSON_NAME = /^(?:first|last|middle|preferred|priorlast)name$/i;
+const PERSON_NAME =
+	/^(?:(?:first|last|middle|preferred|priorlast|recipient|sender)name|delivertocollectfrom)$/i;
 
 export function collectEcho(
 	value: unknown,
@@ -147,7 +149,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {

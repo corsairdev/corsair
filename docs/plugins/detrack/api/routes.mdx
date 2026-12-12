@@ -24,7 +24,7 @@ await corsair.detrack.api.routes.get({ name: 'sample_run' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | Yes | Exact name of the route plan, URL-encoded. |
+| `name` | `string` | Yes | The exact name as it appears in Detrack. The client URL-encodes it. |
 | `page` | `number` | No | Page number. |
 | `limit` | `number` | No | Records per page. The API doesn't cap it, but keep it to 100 or fewer. |
 
@@ -394,7 +394,7 @@ await corsair.detrack.api.routes.list({ date: '2026-09-15' });
 
 `routes.plan`
 
-Creates a route plan, or replaces the plan with the same name and date, then optimizes it. The existing plan is currently deleted before the request is validated, so a 422 still removes it (DTR-6207). Returns 200 with the plan in data when optimization has finished, or 202 with the plan unwrapped while it's still running.
+Create or replace a named route plan for a date. For manual time windows supply both time boundaries. For a manual depot supply a saved depot ID or a name and address. An existing plan can be removed before vendor validation finishes. A 202 result is still optimizing.
 
 **Risk:** `destructive`
 
@@ -476,7 +476,7 @@ await corsair.detrack.api.routes.plan({
 
 ```text
 {
-  data?: {
+  data: {
     id?: string | null,
     name?: string | null,
     date?: string | null,
@@ -612,7 +612,7 @@ await corsair.detrack.api.routes.plan({
       geocoded_lng?: number | null,
       has_latlng?: boolean | null
     }[] | null
-  } | null
+  }
 } | {
   id?: string | null,
   name?: string | null,

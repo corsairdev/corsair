@@ -445,7 +445,28 @@ export function detrackOperationFor(id: string): DetrackOperationDefinition {
 }
 
 function buildInputSchema(operation: DetrackOperationDefinition): z.ZodType {
-	return schemaFromOpenApi(operation.input, 'request', new Map());
+	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id !== 'routes.plan') return schema;
+	return schema.superRefine((input, ctx) => {
+		if (!isRecord(input) || !isRecord(input.data)) return;
+		const { data } = input;
+		if (data.manual_time_windows === true) {
+			for (const field of ['time_window_from', 'time_window_to']) {
+				if (typeof data[field] !== 'string' || !data[field].trim())
+					ctx.addIssue({
+						code: 'custom',
+						path: ['data', field],
+						message: 'Required for manual time windows',
+					});
+			}
+		}
+		if (data.manual_depot === true && !isRecord(data.depot_location))
+			ctx.addIssue({
+				code: 'custom',
+				path: ['data', 'depot_location'],
+				message: 'Required for a manual depot',
+			});
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -471,6 +492,21 @@ function buildOutputSchema(operation: DetrackOperationDefinition): z.ZodType {
 			status: z.number().int(),
 			body: z.unknown().optional(),
 		});
+	if (operation.id === 'routes.plan') {
+		const envelope = z.looseObject({
+			data: schemaFromOpenApi(
+				{ $ref: 'RoutePlan' },
+				'response',
+				definitionCache,
+			),
+		});
+		const bare = schemaFromOpenApi(
+			{ $ref: 'RoutePlan' },
+			'response',
+			definitionCache,
+		).refine((value) => isRecord(value) && !Object.hasOwn(value, 'data'));
+		return z.union([envelope, bare]);
+	}
 	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 

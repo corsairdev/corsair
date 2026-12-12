@@ -224,7 +224,7 @@ export const detrackEndpointMeta = {
 	'routes.plan': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a route plan, or replaces the plan with the same name and date, then optimizes it. The existing plan is currently deleted before the request is validated, so a 422 still removes it (DTR-6207). Returns 200 with the plan in data when optimization has finished, or 202 with the plan unwrapped while it's still running.",
+			'Create or replace a named route plan for a date. For manual time windows supply both time boundaries. For a manual depot supply a saved depot ID or a name and address. An existing plan can be removed before vendor validation finishes. A 202 result is still optimizing.',
 	},
 	'vehicleChecks.get': {
 		riskLevel: 'read',

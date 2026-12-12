@@ -40,7 +40,7 @@ pnpm add @corsair-dev/detrack
 | `jobs.updateMany` | `detrack.api.jobs.updateMany` | `destructive` | Updates up to 100 jobs. The items you send replace each job's existing items. Jobs that are no longer editable, such as completed ones, are only updated when overwrite is true. |
 | `routes.get` | `detrack.api.routes.get` | `read` | Returns route plans with this name across all dates, newest first. This endpoint doesn't filter by date. |
 | `routes.list` | `detrack.api.routes.list` | `read` | Returns the route plans for a date, newest first. |
-| `routes.plan` | `detrack.api.routes.plan` | `destructive` | Creates a route plan, or replaces the plan with the same name and date, then optimizes it. The existing plan is currently deleted before the request is validated, so a 422 still removes it (DTR-6207). Returns 200 with the plan in data when optimization has finished, or 202 with the plan unwrapped while it's still running. |
+| `routes.plan` | `detrack.api.routes.plan` | `destructive` | Create or replace a named route plan for a date. For manual time windows supply both time boundaries. For a manual depot supply a saved depot ID or a name and address. An existing plan can be removed before vendor validation finishes. A 202 result is still optimizing. |
 | `vehicleChecks.get` | `detrack.api.vehicleChecks.get` | `read` | Retrieve a vehicle check submission |
 | `vehicleChecks.list` | `detrack.api.vehicleChecks.list` | `read` | Returns a paginated list of the vehicle checks your drivers submitted, newest first. |
 

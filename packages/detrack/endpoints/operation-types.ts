@@ -416,11 +416,11 @@ export type DetrackJobInputInput = {
 	/** Pick-up jobs only, when your account has contractor groups on. Contractor group doing the pick-up, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it. */
 	pick_up_contractor_group?: {
 		id?: string;
-	};
+	} | null;
 	/** Pick-up jobs only, when your account has contractor groups on. Contractor group doing the delivery, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it. */
 	delivery_contractor_group?: {
 		id?: string;
-	};
+	} | null;
 	/** Line items. Which item fields are required depends on your account's mandatory item field settings. On update, the items you send replace the existing ones. */
 	items?: Array<DetrackItemInputInput>;
 };
@@ -1173,7 +1173,7 @@ export type DetrackOperationInputs = {
 	'contacts.list': {
 		/** Page number. */
 		page?: number;
-		/** Records per page, up to 100. A larger value returns 100 records. */
+		/** Records per page. Values above 100 are clamped to 100. */
 		limit?: number;
 		/** Search text. Matches `deliver_to_collect_from`, `last_name`, or `company_name` (partial, case-insensitive). */
 		q?: string;
@@ -1199,7 +1199,7 @@ export type DetrackOperationInputs = {
 		}>;
 	};
 	'depots.get': {
-		/** Exact depot name, URL-encoded. */
+		/** The exact name as it appears in Detrack. The client URL-encodes it. */
 		name: string;
 	};
 	'depots.list': {
@@ -1355,7 +1355,7 @@ export type DetrackOperationInputs = {
 		>;
 	};
 	'routes.get': {
-		/** Exact name of the route plan, URL-encoded. */
+		/** The exact name as it appears in Detrack. The client URL-encodes it. */
 		name: string;
 		/** Page number. */
 		page?: number;
@@ -1428,7 +1428,7 @@ export type DetrackOperationInputs = {
 		id?: string;
 		/** Page number. */
 		page?: number;
-		/** Records per page. Values over 100 are treated as 100. */
+		/** Records per page. Values above 100 are clamped to 100. */
 		limit?: number;
 	};
 };

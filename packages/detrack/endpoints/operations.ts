@@ -72,9 +72,15 @@ export function createDetrackOperation<Id extends DetrackOperationId>(
 					throw new Error('Invalid path parameter');
 				path = path.replace(`{${wire}}`, encodeURIComponent(segment));
 			} else if (location === 'query') {
+				const clamped =
+					wire === 'limit' &&
+					typeof value === 'number' &&
+					(id === 'contacts.list' || id === 'vehicleChecks.list')
+						? Math.min(value, 100)
+						: value;
 				query.append(
 					wire,
-					Array.isArray(value) ? value.join(',') : String(value),
+					Array.isArray(clamped) ? clamped.join(',') : String(clamped),
 				);
 			} else body[wire] = value;
 		}
