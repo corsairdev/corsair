@@ -58,13 +58,15 @@ export const bugbugEndpointSchemas = Object.fromEntries(
 
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
-const write = (description: string) =>
-	({ riskLevel: 'write', description }) as const;
+const destructive = (description: string) =>
+	({ riskLevel: 'destructive', description }) as const;
 
 export const bugbugEndpointMeta = {
 	'tests.list': read('List BugBug tests'),
 	'suites.list': read('List BugBug suites'),
-	'runs.create': write('Start a BugBug test run'),
+	'runs.create': destructive(
+		'Start a BugBug cloud test run (runs the recorded steps on the live site)',
+	),
 	'runs.get': read('Read a BugBug test run'),
 } as const satisfies RequiredPluginEndpointMeta<typeof bugbugEndpointsNested>;
 

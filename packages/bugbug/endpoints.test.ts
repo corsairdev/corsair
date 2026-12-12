@@ -1,5 +1,5 @@
 import { ApiError, request } from 'corsair/http';
-import { bugbug } from '.';
+import { bugbug, bugbugEndpointMeta } from '.';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -132,5 +132,16 @@ describe('bugbug endpoints', () => {
 		expect(api.url).toBe('');
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
+	});
+
+	it('rejects a key with control characters before sending it', async () => {
+		await expect(
+			calls().tests.list({ key: 'test-key\u0000', options: {} } as never, {}),
+		).rejects.toThrow('api_key');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('marks starting a cloud run as destructive', () => {
+		expect(bugbugEndpointMeta['runs.create'].riskLevel).toBe('destructive');
 	});
 });
