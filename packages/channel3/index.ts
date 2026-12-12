@@ -28,6 +28,7 @@ import {
 	channel3WebhookSchemas,
 	channel3Webhooks,
 } from './webhooks';
+import { guardChannel3Hooks } from './webhooks/guard-hooks';
 
 export type Channel3PluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -111,7 +112,7 @@ export function channel3<const T extends Channel3PluginOptions>(
 		endpoints: channel3EndpointsNested,
 		webhooks: channel3Webhooks,
 		webhookSchemas: channel3WebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: guardChannel3Hooks(options.webhookHooks),
 		authConfig: channel3AuthConfig,
 		endpointMeta: channel3EndpointMeta,
 		endpointSchemas: channel3EndpointSchemas,

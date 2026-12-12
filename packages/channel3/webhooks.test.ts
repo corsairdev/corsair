@@ -150,3 +150,24 @@ it('binds the endpoint secret to the selected tenant, including shared product I
 		db.cleanup();
 	}
 });
+
+it('runs a caller hook only after verifying the Svix signature', async () => {
+	const before = jest.fn().mockImplementation((ctx, args) => ({ ctx, args }));
+	const corsair = createCorsair({
+		plugins: [
+			channel3({
+				webhookSecret: secret,
+				webhookHooks: { prices: { changed: { before } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify(legacy);
+	await expect(
+		processWebhook(corsair, signed(raw, Buffer.alloc(32, 8)), raw),
+	).resolves.toMatchObject({ response: { statusCode: 401 } });
+	expect(before).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, signed(raw), raw),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+});
