@@ -527,6 +527,7 @@ export const BaseProviders = [
 	'getprospect',
 	'getresponse',
 	'gettyimages',
+	'getxapi',
 	'ghost',
 	'giftup',
 	'gigasheet',
@@ -1914,6 +1915,7 @@ export const ProviderDisplayNames = {
 	getprospect: 'GetProspect',
 	getresponse: 'GetResponse',
 	gettyimages: 'Getty Images',
+	getxapi: 'Getxapi',
 	ghost: 'Ghost',
 	giftup: 'Gift Up!',
 	gigasheet: 'Gigasheet',
@@ -3308,6 +3310,7 @@ export type AllProviders =
 	| 'getprospect'
 	| 'getresponse'
 	| 'gettyimages'
+	| 'getxapi'
 	| 'ghost'
 	| 'giftup'
 	| 'gigasheet'

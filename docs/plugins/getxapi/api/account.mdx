@@ -1,0 +1,88 @@
+---
+title: "GetXAPI API: Account"
+sidebarTitle: "Account"
+description: "GetXAPI API reference for Account: 2 `getxapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetXAPI API reference](/plugins/getxapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Get your GetXAPI account details, credit balance, and usage summary via API. Free endpoint, 30 requests/min.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Account email. |
+| `name` | `string \| null` | No | Account name. |
+| `credits_remaining` | `number \| null` | No | Permanent top-up wallet balance in USD. Never expires. |
+| `credits_used` | `number \| null` | No | Total credits spent ($). |
+| `total_requests` | `number \| null` | No | Total API calls made. |
+| `created_at` | `string \| null` | No | Account registration date (ISO 8601). |
+| `plan_name` | `string \| null \| null` | No | Active subscription plan id, or null when there is no plan. |
+| `plan_credits_total` | `number \| null` | No | OPENING plan-credit balance for the current cycle. A renewal stacks unused credits under the new grant, so this can exceed the plan's advertised allowance; plan_credits_total - plan_credits_remaining is spend this cycle. |
+| `plan_credits_remaining` | `number \| null` | No | Plan credits left this cycle, in USD. Spent BEFORE the wallet. |
+| `plan_credits_expires_at` | `string \| null \| null` | No | Date the plan credits lapse. Null when there is no plan. |
+| `plan_credits_expired` | `boolean \| null` | No | True when plan credits are past expiry and no longer spendable. |
+| `balance_total` | `number \| null` | No | credits_remaining plus UNEXPIRED plan_credits_remaining — what can actually be spent right now. |
+
+
+
+---
+
+## listPayments
+
+`account.listPayments`
+
+Get your GetXAPI payment and top-up history via API. Free endpoint, 30 requests/min.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.account.listPayments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount?: number | null,
+  credits_added?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  plan?: string | null | null,
+  plan_credits_added?: number | null | null,
+  plan_credits_added_estimated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
