@@ -413,3 +413,27 @@ it('scrubs a numeric API key and ordinary empty inputs cannot garble failure rea
 		body: { details: ['[REDACTED]', 52] },
 	});
 });
+
+it('scrubs numeric and keyed customer data echoed from record cells', async () => {
+	const label = 'Confidential Project Label';
+	const latitude = 37.774929;
+	reply(422, {
+		message: `Cell ${label} has an invalid coordinate ${latitude}`,
+		details: [latitude, 271],
+		[label]: latitude,
+	});
+	const result = await anydbEndpointsNested.records
+		.create(ctx(), {
+			teamid: 'team-1',
+			adbid: 'workspace-1',
+			name: 'Project notes',
+			content: { A1: { pos: 'A1', value: { [label]: latitude } } },
+		})
+		.catch((error) => error);
+	expect(result).toMatchObject({
+		status: 422,
+		message: 'AnyDB 422: Cell [REDACTED] has an invalid coordinate [REDACTED]',
+		body: { details: ['[REDACTED]', 271] },
+	});
+	expect(JSON.stringify(result.body)).not.toContain(label);
+});

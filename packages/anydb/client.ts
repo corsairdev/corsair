@@ -584,7 +584,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		wholeWord = false,
 		numeric = false,
 	) => {
-		if (text.length < (secret ? 1 : 2)) return;
+		if (text.length < (secret || numeric ? 1 : 2)) return;
 		const existing = found.get(text);
 		if (
 			!existing ||
@@ -663,8 +663,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			add(value, secret);
 			return;
 		}
-		if (typeof value === 'number' && numericCredential) {
-			add(String(value), true, true, true);
+		if (typeof value === 'number' && (numericCredential || callerMap)) {
+			add(String(value), numericCredential, true, true);
 			return;
 		}
 		if (Array.isArray(value)) {
@@ -733,12 +733,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
+			const cellValue =
+				(operation?.id === 'records.create' ||
+					operation?.id === 'records.update') &&
+				depth === 2 &&
+				key === 'value' &&
+				matching.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, 'pos'),
+				);
 			visit(
 				inner,
 				child,
 				depth + 1,
 				secret || SECRET_KEY.test(key),
-				false,
+				callerMap || cellValue,
 				numericCredential || NUMERIC_CREDENTIAL_KEY.test(key),
 			);
 		}
