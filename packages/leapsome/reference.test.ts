@@ -311,7 +311,9 @@ it('redacts a clipped candidate field echoed in a provider error', async () => {
 	const fetch = reply(
 		token('fixture-clipped-echo-token'),
 		Response.json(
-			{ message: `Invalid candidate employer: ${currentCompany.slice(0, 42)}` },
+			{
+				message: `Invalid candidate employer: ${currentCompany.slice(0, 42)}...`,
+			},
 			{ status: 422 },
 		),
 	);
@@ -320,6 +322,6 @@ it('redacts a clipped candidate field echoed in a provider error', async () => {
 			candidateId: goalId,
 			currentCompany,
 		}),
-	).rejects.toThrow('Invalid candidate employer: [REDACTED]');
+	).rejects.toThrow('Invalid candidate employer: [REDACTED]...');
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
