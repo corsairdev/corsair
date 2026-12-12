@@ -93,9 +93,12 @@ export function baseUrlOf(
 			? ctx.options.baseUrl?.trim()
 			: undefined);
 	if (!configured) return FUNDMOMENTUM_API_BASE;
-	const url = URL.parse(configured);
-	if (!url)
+	let url: URL;
+	try {
+		url = new URL(configured);
+	} catch {
 		throw new Error('Fund Momentum baseUrl must be a valid HTTP or HTTPS URL');
+	}
 	if (
 		url.username ||
 		url.password ||

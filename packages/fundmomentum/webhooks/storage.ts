@@ -42,11 +42,17 @@ export async function readSubscriptions(
 }
 
 export function callbackSlot(address: string, tenant: string) {
-	const url = URL.parse(address);
-	const hooks = url?.searchParams.getAll('hook') ?? [];
+	let url: URL;
+	try {
+		url = new URL(address);
+	} catch {
+		throw new Error(
+			'Use an HTTPS callback URL with tenantId for this connection and a unique hook value',
+		);
+	}
+	const hooks = url.searchParams.getAll('hook');
 	const hook = hooks[0];
 	if (
-		!url ||
 		url.protocol !== 'https:' ||
 		url.username ||
 		url.password ||
