@@ -1,0 +1,274 @@
+{
+  "source": "https://docs.scrubby.io/scrubby-openapi.json",
+  "fetched": "1.0.0",
+  "operations": [
+    {
+      "id": "batches.getResults",
+      "method": "POST",
+      "path": "/fetch_bulk_results",
+      "tag": "Quick Verification",
+      "summary": "Bulk Email: Fetch results (step 2 of 2)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier returned by the submit endpoint. The API generates this; you do not create it."
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "$ref": "FetchResultResponse"
+      }
+    },
+    {
+      "id": "batches.submit",
+      "method": "POST",
+      "path": "/validate_bulk_emails",
+      "tag": "Quick Verification",
+      "summary": "Bulk Email: Submit batch (step 1 of 2)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "array",
+            "minItems": 1,
+            "description": "List of email addresses to validate.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "BulkEmailResponse"
+      }
+    },
+    {
+      "id": "deepBatches.getResults",
+      "method": "POST",
+      "path": "/fetch_bulk_results/deep",
+      "tag": "Deep Verification",
+      "summary": "Fetch deep verification results (step 2 of 2)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier returned by the submit endpoint. The API generates this; you do not create it."
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "$ref": "FetchResultResponse"
+      }
+    },
+    {
+      "id": "deepBatches.submit",
+      "method": "POST",
+      "path": "/validate_bulk_emails/deep/",
+      "tag": "Deep Verification",
+      "summary": "Submit batch for deep verification (step 1 of 2)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "array",
+            "minItems": 1,
+            "description": "List of email addresses to validate.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "DeepBulkEmailResponse"
+      }
+    },
+    {
+      "id": "emails.validate",
+      "method": "POST",
+      "path": "/validate_email",
+      "tag": "Quick Verification",
+      "summary": "Single Email: Validate instantly",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address to validate."
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "SingleEmailResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "BulkEmailResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Always `processing`: the batch is queued, not done yet."
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Unique batch ID. Save this to use with /fetch_bulk_results."
+        },
+        "fetch_result_endpoint": {
+          "type": "string",
+          "description": "The endpoint to call for results."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Number of emails in this batch."
+        },
+        "credits_used": {
+          "type": "integer",
+          "description": "Credits consumed for this batch."
+        },
+        "remaining_credits": {
+          "type": "integer",
+          "description": "Credits left in your account."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Wait this many seconds before your first call to /fetch_bulk_results."
+        }
+      }
+    },
+    "BulkResultItem": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "description": "`pending` = still processing. Once completed: `Valid`, `Invalid`, `Risky`, or `Unknown`.",
+          "enum": ["Valid", "Invalid", "Risky", "Unknown", "pending"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Detailed status code (e.g. OK, HARD_BOUNCE, PROCESSING)."
+        },
+        "quick_status": {
+          "type": "string",
+          "description": "Simplified deliverability label. `PROCESSING` means still pending."
+        }
+      }
+    },
+    "DeepBulkEmailResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Always `processing`: the batch is queued."
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Unique batch ID. Save this to use with /fetch_bulk_results/deep."
+        },
+        "fetch_result_endpoint": {
+          "type": "string",
+          "description": "The endpoint to call for results."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Number of emails in this batch."
+        },
+        "credits_used": {
+          "type": "integer",
+          "description": "Credits consumed. Deep verification uses more credits per email."
+        },
+        "remaining_credits": {
+          "type": "integer",
+          "description": "Credits left in your account."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Max wait in seconds before polling. Deep verification can take up to 86400s (24 hours)."
+        },
+        "verification_type": {
+          "type": "string",
+          "description": "Always `Deep` for this endpoint."
+        }
+      }
+    },
+    "FetchResultResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "`processing` = still running, poll again. `completed` = all results are final, stop polling.",
+          "enum": ["completed", "processing"]
+        },
+        "identifier": {
+          "type": "string",
+          "description": "The batch identifier you submitted."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Suggested seconds to wait before polling again."
+        },
+        "results": {
+          "type": "object",
+          "description": "Each email mapped to its result. Shows `pending` until the batch is `completed`.",
+          "additionalProperties": {
+            "$ref": "BulkResultItem"
+          }
+        }
+      }
+    },
+    "SingleEmailResponse": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "The email that was validated."
+        },
+        "result": {
+          "type": "string",
+          "description": "`Valid` = safe to send. `Invalid` = do not send. `Risky` = deliverable but risky. `Unknown` = could not be determined.",
+          "enum": ["Valid", "Invalid", "Risky", "Unknown"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Detailed status code (e.g. OK, HARD_BOUNCE, SOFT_BOUNCE)."
+        },
+        "quick_status": {
+          "type": "string",
+          "description": "`OK` = safe. `HARD_BOUNCE` = invalid. `SOFT_BOUNCE` = temporarily undeliverable. `UNKNOWN` = undetermined.",
+          "enum": ["OK", "HARD_BOUNCE", "SOFT_BOUNCE", "UNKNOWN"]
+        },
+        "credits_used": {
+          "type": "integer",
+          "description": "Credits consumed by this request."
+        },
+        "remaining_credits": {
+          "type": "integer",
+          "description": "Credits left in your account."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Seconds to wait before retrying. `0` means no retry needed."
+        }
+      }
+    }
+  }
+}
