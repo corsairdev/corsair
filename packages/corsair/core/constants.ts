@@ -361,6 +361,7 @@ export const BaseProviders = [
 	'debounce',
 	'deel',
 	'deepgram',
+	'deepimage',
 	'deepl',
 	'deepline',
 	'deepseek',
@@ -1816,6 +1817,7 @@ export const ProviderDisplayNames = {
 	debounce: 'DeBounce',
 	deel: 'Deel',
 	deepgram: 'Deepgram',
+	deepimage: 'DeepImage',
 	deepl: 'DeepL',
 	deepline: 'Deepline',
 	deepseek: 'DeepSeek',
@@ -3278,6 +3280,7 @@ export type AllProviders =
 	| 'debounce'
 	| 'deel'
 	| 'deepgram'
+	| 'deepimage'
 	| 'deepl'
 	| 'deepline'
 	| 'deepseek'
