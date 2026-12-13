@@ -137,7 +137,17 @@ it('routes verified raw events to the owning shop only', async () => {
 					data: {
 						shop_id: shop,
 						action: 'create',
-						publish_details: { title: true },
+						publish_details: {
+							title: true,
+							images: false,
+							variants: true,
+							description: false,
+							tags: true,
+							key_features: false,
+							shipping_template: true,
+							private: 'omit',
+						},
+						unknown: 'private',
 					},
 				},
 			});
@@ -145,6 +155,16 @@ it('routes verified raw events to the owning shop only', async () => {
 				processWebhook(app, sign(publish, 'mock-' + tenant), publish),
 			).resolves.toMatchObject({ response: { success: true } });
 			expect(after.mock.calls[1][1].data.resource.data).toEqual({
+				action: 'create',
+				publish_details: {
+					title: true,
+					images: false,
+					variants: true,
+					description: false,
+					tags: true,
+					key_features: false,
+					shipping_template: true,
+				},
 				shop_id: shop,
 			});
 			after.mockClear();

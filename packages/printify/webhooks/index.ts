@@ -24,6 +24,18 @@ const event = z.object({
 		type: z.string().min(1),
 		data: z.object({
 			shop_id: z.int().positive(),
+			action: z.string().min(1).optional(),
+			publish_details: z
+				.object({
+					title: z.boolean().optional(),
+					description: z.boolean().optional(),
+					images: z.boolean().optional(),
+					variants: z.boolean().optional(),
+					tags: z.boolean().optional(),
+					key_features: z.boolean().optional(),
+					shipping_template: z.boolean().optional(),
+				})
+				.optional(),
 			status: z.string().optional(),
 		}),
 	}),
