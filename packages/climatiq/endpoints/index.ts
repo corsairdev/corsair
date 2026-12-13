@@ -101,6 +101,7 @@ const parameters = z.union([
 			'GJ',
 			'TJ',
 			'BTU',
+			'MMBTU',
 			'therm',
 		]),
 	}),

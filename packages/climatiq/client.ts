@@ -12,6 +12,8 @@ function diagnosis(body: unknown, status: number) {
 				'no_emission_factors_found',
 				'invalid_input',
 				'rate_limit_exceeded',
+				'temporarily_rate_limited',
+				'quota_exceeded',
 				'invalid_request',
 			]),
 		})
@@ -62,39 +64,53 @@ export async function send(
 		}
 	} else headers.set('Content-Type', 'application/json');
 	headers.set('Authorization', 'Bearer ' + key);
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(30000),
-			body: method === 'POST' ? JSON.stringify(args) : undefined,
-		});
-	} catch {
-		throw new Error('Climatiq connection failed or timed out');
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30000),
+				body: method === 'POST' ? JSON.stringify(args) : undefined,
+			});
+		} catch {
+			throw new Error('Climatiq connection failed or timed out');
+		}
+		const body = await read(response).catch(() => undefined);
+		if (!response.ok) {
+			const retry = response.headers.get('Retry-After');
+			const delay = retry
+				? /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry) - Date.now()
+				: NaN;
+			const reason = diagnosis(body, response.status);
+			// Only the explicit transient error can be retried. A project quota may last a month.
+			if (
+				attempt === 0 &&
+				response.status === 429 &&
+				reason === 'temporarily_rate_limited'
+			) {
+				const wait = retry === null ? 1000 : delay;
+				if (wait > 0 && wait <= 30000) {
+					await new Promise((resolve) => setTimeout(resolve, wait));
+					continue;
+				}
+			}
+			throw new ApiError(
+				{ method, url: path },
+				{
+					url: path,
+					ok: false,
+					status: response.status,
+					statusText: reason,
+					body: { error: reason },
+				},
+				`Climatiq ${response.status}: ${reason}`,
+				{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			);
+		}
+		return body;
 	}
-	const body = await read(response).catch(() => undefined);
-	if (!response.ok) {
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
-		const reason = diagnosis(body, response.status);
-		throw new ApiError(
-			{ method, url: path },
-			{
-				url: path,
-				ok: false,
-				status: response.status,
-				statusText: reason,
-				body: { error: reason },
-			},
-			`Climatiq ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
-		);
-	}
-	return body;
 }

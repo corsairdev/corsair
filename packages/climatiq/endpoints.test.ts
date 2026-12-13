@@ -192,3 +192,58 @@ it('never replays an ambiguous estimate', async () => {
 	).rejects.toMatchObject({ status: 503 });
 	expect(wire).toHaveBeenCalledTimes(1);
 });
+
+it('retries a temporary rate limit once and keeps quota exhaustion terminal', async () => {
+	const limited = (error_code: string) =>
+		Response.json(
+			{ error_code },
+			{ status: 429, headers: { 'Retry-After': '1' } },
+		);
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limited('temporarily_rate_limited'))
+		.mockResolvedValueOnce(Response.json(fixture));
+	await expect(api.versions.get({})).resolves.toEqual(fixture);
+	expect(wire).toHaveBeenCalledTimes(2);
+	wire.mockResolvedValueOnce(limited('quota_exceeded'));
+	await expect(api.versions.get({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 1000,
+	});
+	expect(wire).toHaveBeenCalledTimes(3);
+	wire
+		.mockResolvedValueOnce(limited('temporarily_rate_limited'))
+		.mockResolvedValueOnce(limited('temporarily_rate_limited'));
+	await expect(api.versions.get({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 1000,
+	});
+	expect(wire).toHaveBeenCalledTimes(5);
+});
+it('uses MMBTU discovered by units.list for an energy estimate', async () => {
+	const units = {
+		unit_types: [{ unit_type: 'Energy', units: { energy_unit: ['MMBTU'] } }],
+	};
+	const result = {
+		co2e: 55,
+		co2e_unit: 'kg',
+		emission_factor: { activity_id: 'gas', name: 'Gas' },
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(units))
+		.mockResolvedValueOnce(Response.json(result));
+	const [energy] = (await api.units.list({})).unit_types;
+	const unit = energy?.units.energy_unit?.[0];
+	if (unit !== 'MMBTU') throw new Error('Missing energy unit');
+	const parameters = { energy: 1, energy_unit: unit } as const;
+	await expect(
+		api.emissions.estimate({
+			emission_factor: { activity_id: 'gas', data_version: '^33' },
+			parameters,
+		}),
+	).resolves.toEqual(result);
+	expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toMatchObject({
+		parameters,
+	});
+});
