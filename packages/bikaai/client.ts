@@ -1,20 +1,21 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type { z } from 'zod';
 
 // Do not surface error bodies or headers that may echo credentials or personal data.
+const diagnostics: Partial<Record<number, string>> = {
+	400: 'Invalid request',
+	401: 'Invalid credentials',
+	403: 'Access denied',
+	404: 'Resource not found',
+	429: 'Rate limit or quota exceeded',
+};
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	return diagnostics[status] ?? 'Unexpected HTTP response';
 }
+
+// JSON can be any value, including an error envelope. Only the endpoint schema
+// can establish the success shape after the transport checks.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -33,11 +34,45 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+type AccountScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: { get_api_key: () => Promise<string | null> };
+};
+
+export async function resolveApiKey(ctx: AccountScope, configuredKey?: string) {
+	let saved: string | null | undefined;
+	try {
+		saved = await ctx.keys?.get_api_key?.();
+	} catch (error) {
+		if (!(error instanceof Error && /no dek found/i.test(error.message)))
+			throw error;
+	}
+	// Older SDKs cannot confirm that an unnamed account wasn't selected.
+	const key =
+		saved ||
+		(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false
+			? configuredKey
+			: undefined);
+	if (!key?.trim() || /[\r\n\x00]/.test(key))
+		throw new AuthMissingError('bikaai', 'api_key');
+	return key;
+}
+
+export type RequestArgs = Record<
+	string,
+	| string
+	| number
+	| boolean
+	| { fields: Record<string, z.core.util.JSONType> }[]
+	| undefined
+>;
+
 export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('bikaai', 'api_key');
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
