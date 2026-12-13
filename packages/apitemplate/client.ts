@@ -32,7 +32,13 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+	const text = Buffer.concat(chunks).toString('utf8');
+	if (!response.ok) return text;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return;
+	}
 }
 export async function send(
 	key: string,
@@ -60,46 +66,71 @@ export async function send(
 				? (args.data as Record<string, unknown>)
 				: content;
 	}
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(method === 'POST' ? 150000 : 30000),
-			body: method === 'POST' ? JSON.stringify(payload) : undefined,
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(method === 'POST' ? 150000 : 30000),
+				body: method === 'POST' ? JSON.stringify(payload) : undefined,
+			});
+		} catch {
+			throw new Error('APITemplate connection failed or timed out');
+		}
+		const body = await read(response).catch(() => {
+			if (response.ok)
+				throw new Error('APITemplate connection failed or timed out');
+			// A failed diagnostic read must not hide the HTTP status or Retry-After.
+			return undefined;
 		});
-	} catch {
-		throw new Error('APITemplate connection failed or timed out');
+		const failed =
+			body !== null &&
+			typeof body === 'object' &&
+			(('error' in body && Boolean(body.error)) ||
+				('success' in body && body.success === false));
+		if (response.ok && failed)
+			throw new Error(
+				'APITemplate API response: ' + diagnosis(response.status),
+			);
+		if (!response.ok) {
+			const retry = response.headers.get('Retry-After');
+			const delay = retry
+				? /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry) - Date.now()
+				: NaN;
+			// Retry one short read throttle. Never replay a submission or a quota error.
+			if (
+				method === 'GET' &&
+				attempt === 0 &&
+				response.status === 429 &&
+				typeof body === 'string' &&
+				!/quota|daily|monthly|exhausted|credits|per day|per month/i.test(
+					body,
+				) &&
+				(retry === null || (Number.isFinite(delay) && delay <= 5000))
+			) {
+				await new Promise((resolve) =>
+					setTimeout(resolve, retry === null ? 1000 : Math.max(0, delay)),
+				);
+				continue;
+			}
+			const reason = diagnosis(response.status);
+			throw new ApiError(
+				{ method, url: path },
+				{
+					url: path,
+					ok: false,
+					status: response.status,
+					statusText: reason,
+					body: { error: reason },
+				},
+				`APITemplate ${response.status}: ${reason}`,
+				{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			);
+		}
+		return body;
 	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		(('error' in body && Boolean(body.error)) ||
-			('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error('APITemplate API response: ' + diagnosis(response.status));
-	if (!response.ok) {
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
-		const reason = diagnosis(response.status);
-		throw new ApiError(
-			{ method, url: path },
-			{
-				url: path,
-				ok: false,
-				status: response.status,
-				statusText: reason,
-				body: { error: reason },
-			},
-			`APITemplate ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
-		);
-	}
-	return body;
 }

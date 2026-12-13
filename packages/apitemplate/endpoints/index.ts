@@ -3,6 +3,22 @@ import { z } from 'zod';
 import { send } from '../client';
 import type { APITemplateContext } from '../index';
 
+// Zod drops own __proto__ keys in records and catchalls. Reject the request
+// before parsing so a paid render cannot silently omit template data.
+function hasUnsupportedKey(
+	value: unknown,
+	ancestors = new Set<object>(),
+): boolean {
+	if (!value || typeof value !== 'object') return false;
+	if (ancestors.has(value) || Object.hasOwn(value, '__proto__')) return true;
+	ancestors.add(value);
+	const unsupported = Object.values(value).some((child) =>
+		hasUnsupportedKey(child, ancestors),
+	);
+	ancestors.delete(value);
+	return unsupported;
+}
+
 function operation<
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
@@ -19,6 +35,8 @@ function operation<
 		z.input<I>,
 		z.output<O>
 	> = async (ctx, raw) => {
+		if (method === 'POST' && hasUnsupportedKey(raw))
+			throw new Error('Invalid APITemplate input: unsupported JSON key');
 		const parsed = input.safeParse(raw);
 		if (!parsed.success) {
 			const issue = parsed.error.issues[0];
@@ -72,7 +90,9 @@ const render = z.object({
 });
 const markup = z.strictObject({
 	expiration,
-	body: required,
+	body: z
+		.string()
+		.refine((value) => value.trim().length > 0, 'Expected non-empty content'),
 	css: z.string().optional(),
 	data: fields.optional(),
 });

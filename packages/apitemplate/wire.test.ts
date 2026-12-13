@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { apitemplate } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [apitemplate({ key })] }).apitemplate.api;
+const api = createCorsair({
+	plugins: [apitemplate({ key, permissions: { mode: 'open' } })],
+}).apitemplate.api;
 
 it('account.get sends the documented GET request', async () => {
 	const fixture = {
@@ -249,7 +251,7 @@ it('pdf.fromMarkdown sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.pdf.fromMarkdown({ body: '# Receipt', expiration: 60 }),
+		await api.pdf.fromMarkdown({ body: '    echo hello\n', expiration: 60 }),
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -263,12 +265,12 @@ it('pdf.fromMarkdown sends the documented POST request', async () => {
 	expect(url.toString()).not.toContain(encodeURIComponent(key));
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({ expiration: '60' });
-	expect(JSON.parse(String(init?.body))).toEqual({ body: '# Receipt' });
+	expect(JSON.parse(String(init?.body))).toEqual({ body: '    echo hello\n' });
 });
 it('pdf.fromMarkdown rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.pdf.fromMarkdown({ body: '# Receipt', expiration: 60 }),
+		api.pdf.fromMarkdown({ body: '    echo hello\n', expiration: 60 }),
 	).rejects.toThrow(/response/);
 });
 

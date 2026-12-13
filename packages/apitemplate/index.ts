@@ -53,12 +53,27 @@ export type APITemplatePlugin<T extends APITemplatePluginOptions> =
 
 export { apitemplateEndpointSchemas };
 
+const paidOperations = new Set(
+	Object.entries(apitemplateEndpointMeta)
+		.filter(([, meta]) => meta.riskLevel === 'destructive')
+		.map(([path]) => path),
+);
+
 export function apitemplate<const T extends APITemplatePluginOptions>(
 	incoming: APITemplatePluginOptions & T = {} as APITemplatePluginOptions & T,
 ): APITemplatePlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? ('cautious' as const),
+		},
+		authType: 'api_key' as const,
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
+	let guardName = 'APITEMPLATE_PAID_SUBMISSION';
+	while (Object.hasOwn(caller, guardName)) guardName += '_';
 	return {
 		id: 'apitemplate',
 		authConfig: apitemplateAuthConfig,
@@ -73,6 +88,18 @@ export function apitemplate<const T extends APITemplatePluginOptions>(
 		endpointSchemas: apitemplateEndpointSchemas,
 		pluginWebhookMatcher: () => false,
 		errorHandlers: {
+			// Core retries the entire operation. Run the caller's error callback for
+			// paid submissions, but never use its retry count to repeat a charge.
+			[guardName]: {
+				match: (_, ctx) => paidOperations.has(ctx.operation),
+				handler: async (error, ctx) => {
+					const matched = Object.values(caller as CorsairErrorHandler).find(
+						(entry) => entry?.match(error, ctx),
+					);
+					await (matched ?? callerDefault)?.handler(error, ctx);
+					return { maxRetries: 0 };
+				},
+			},
 			...caller,
 			...Object.fromEntries(
 				Object.entries(specific).filter(
