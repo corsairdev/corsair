@@ -336,30 +336,28 @@ export const braintrustEndpoints = {
 		summarize: operations['experiments.summarize'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+// Object.fromEntries loses literal keys. Each projection below keeps the original
+// operation name paired with fields taken only from that operation.
+function projectField<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const braintrustEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const braintrustEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const braintrustEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const braintrustEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const braintrustEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const braintrustEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const braintrustEndpointInputSchemas = projectField('input');
+export const braintrustEndpointOutputSchemas = projectField('output');

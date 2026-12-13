@@ -12,6 +12,7 @@ function resolve(
 	flag: boolean | undefined,
 	saved: string | null | undefined,
 ) {
+	// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 	const builder = plugin.keyBuilder;
 	if (!builder) throw Error('Missing key builder');
 	return builder(
@@ -46,6 +47,7 @@ it.each(Object.entries(cases))(
 	'%s sends documented arguments once',
 	async (name, fixture) => {
 		const [group, action] = name.split('.');
+		// Fixture names select different signatures at runtime. The cases check the wire request and result.
 		const endpoints = braintrustEndpoints as unknown as Record<
 			string,
 			Record<
