@@ -3,20 +3,19 @@ import { ApiError } from 'corsair/http';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(_body: unknown, status: number) {
-	if (status === 402) return 'Credit limit exceeded';
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+const diagnostics: Partial<Record<number, string>> = {
+	400: 'Invalid request',
+	401: 'Invalid credentials',
+	403: 'Access denied',
+	404: 'Resource not found',
+	429: 'Rate limit or quota exceeded',
+};
+function diagnosis(status: number) {
+	return diagnostics[status] ?? 'Unexpected HTTP response';
 }
+
+// JSON can be any value, including an error envelope. Only the endpoint schema
+// can establish the success shape after the transport checks.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -35,11 +34,38 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+type AccountScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: { get_api_key: () => Promise<string | null> };
+};
+
+export async function resolveApiKey(ctx: AccountScope, configuredKey?: string) {
+	let saved: string | null | undefined;
+	try {
+		saved = await ctx.keys?.get_api_key?.();
+	} catch (error) {
+		if (!(error instanceof Error && /no dek found/i.test(error.message)))
+			throw error;
+	}
+	// Older SDKs cannot confirm that an unnamed account wasn't selected.
+	const key =
+		saved ||
+		(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false
+			? configuredKey
+			: undefined);
+	if (!key?.trim() || /[\r\n\x00]/.test(key))
+		throw new AuthMissingError('leadboxer', 'api_key');
+	return key;
+}
+
+export type RequestArgs = Record<string, string | undefined>;
+
 export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
 		throw new AuthMissingError('leadboxer', 'api_key');
@@ -75,9 +101,7 @@ export async function send(
 		typeof body === 'object' &&
 		('error' in body || ('success' in body && body.success === false));
 	if (response.ok && failed)
-		throw new Error(
-			'LeadBoxer API response: ' + diagnosis(body, response.status),
-		);
+		throw new Error('LeadBoxer API response: ' + diagnosis(response.status));
 	if (!response.ok) {
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
@@ -85,7 +109,7 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{
