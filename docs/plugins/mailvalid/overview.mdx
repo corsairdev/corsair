@@ -1,0 +1,129 @@
+---
+title: "MailValid plugin"
+sidebarTitle: "Overview"
+description: "Verify email addresses with MailValid, run bulk jobs and receive signed job notifications."
+---
+
+Use **MailValid** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an account key under Dashboard → API Keys and verify only authorized data. [MailValid](https://mailvalid.io/docs) reserves one credit per unique address and releases unused credits when the job ends. Free accounts can submit 100 addresses per job, paid accounts up to 100,000. Poll every 5 to 10 seconds and use limit and offset for large result sets.
+For self-hosted processWebhook, store the dashboard webhook secret as webhook_signature. Submit a distinct HTTPS webhook_url per tenant and account. Bind that route to the account server-side. Pass the original JSON string, reject duplicate signature headers and use only verified after-hook data. Deduplicate deliveries by job ID and event. Fetch results with jobs.get using the signed job ID.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 6 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mailvalid better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mailvalid better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mailvalid better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mailvalid better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mailvalid } from '@corsair-dev/mailvalid';
+
+export const corsair = createCorsair({
+	plugins: [
+		mailvalid(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `mailvalid({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mailvalid',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read remaining and lifetime credits for free**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailvalid.api.account.credits({});
+```
+
+
+**`jobs.cancel`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailvalid.api.jobs.cancel({});
+```
+
+
+See the full list on the [API](/plugins/mailvalid/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mailvalid/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mailvalid/api">
+    Every `mailvalid.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mailvalid/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

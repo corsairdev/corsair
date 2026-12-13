@@ -812,6 +812,7 @@ export const BaseProviders = [
 	'mailgun',
 	'mailsso',
 	'mailtrap',
+	'mailvalid',
 	'maintainx',
 	'make',
 	'malwarebytes',
@@ -2267,6 +2268,7 @@ export const ProviderDisplayNames = {
 	mailgun: 'Mailgun',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
+	mailvalid: 'MailValid',
 	maintainx: 'MaintainX',
 	make: 'Make',
 	malwarebytes: 'Malwarebytes',
@@ -3729,6 +3731,7 @@ export type AllProviders =
 	| 'mailgun'
 	| 'mailsso'
 	| 'mailtrap'
+	| 'mailvalid'
 	| 'maintainx'
 	| 'make'
 	| 'malwarebytes'
