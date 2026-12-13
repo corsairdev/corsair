@@ -396,6 +396,7 @@ export const BaseProviders = [
 	'documenso',
 	'documentero',
 	'documint',
+	'docupotion',
 	'docuware',
 	'docupilot',
 	'docupost',
@@ -1852,6 +1853,7 @@ export const ProviderDisplayNames = {
 	documenso: 'Documenso',
 	documentero: 'Documentero',
 	documint: 'Documint',
+	docupotion: 'DocuPotion',
 	docuware: 'DocuWare',
 	docupilot: 'Docupilot',
 	docupost: 'Docupost',
@@ -3315,6 +3317,7 @@ export type AllProviders =
 	| 'documenso'
 	| 'documentero'
 	| 'documint'
+	| 'docupotion'
 	| 'docuware'
 	| 'docupilot'
 	| 'docupost'
