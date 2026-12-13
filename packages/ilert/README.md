@@ -36,7 +36,11 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up at [ilert](https://www.ilert.com/). In Actions, create a Webhook for Alerts or Incidents. Keep the standard JSON template and add the custom field `corsairAccount` with a unique public account label. Set that label with `set_webhook_id`. Choose API Key authentication and set the header name to `X-Ilert-Token`. See [Webhook actions](https://docs.ilert.com/integrations/actions/templates/webhook.md).
+
+`events.received` returns the public label, IDs, timestamp and event type. Supported events are `alert-created`, `alert-acknowledged`, `alert-assigned`, `alert-auto-escalated`, `alert-escalation-ended`, `alert-raised`, `alert-not-resolved`, `alert-resolved`, `alert-auto-resolved`, `alert-responder-added`, `alert-responder-removed`, `alert-channel-attached`, `alert-channel-detached`, `op-incident-opened`, `op-incident-updated`, `op-incident-status-changed`, `op-incident-resolved`, `op-incident-not-resolved`, `op-incident-deleted`, `op-incident-comment-added`, `op-incident-responder-added`, `op-incident-responder-removed`, `op-incident-responder-updated`, `op-incident-channel-attached`, `op-incident-channel-detached`, `op-incident-postmortem-linked`. Deduplicate by eventId. Legacy Alert actions and custom templates are outside this contract.
+
+Use an HTTPS endpoint and a fresh random alphanumeric header value per account. Save it with `set_webhook_secret`, separately from the API key. Reject duplicate headers before SDK normalization. This static token authenticates the sender without signing the body or preventing replay. Hub strips the credential header on retries. Trusted deliveries still require the matching account and a valid payload.
 
 ## Reference
 
