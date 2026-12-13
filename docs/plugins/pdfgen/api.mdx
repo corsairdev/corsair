@@ -1,0 +1,369 @@
+---
+title: "PDFgen API reference"
+sidebarTitle: "API"
+description: "API reference for the PDFgen plugin in Corsair: every `pdfgen.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Check plan and credit usage without returning personal details.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfgen.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  plan: string,
+  usage: {
+    used: number,
+    limit: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Logs
+
+### list
+
+`logs.list`
+
+Audit recent calls and their billing status by offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfgen.api.logs.list({ limit: 50, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  endpoint: string,
+  method: string,
+  statusCode: number,
+  durationMs?: number | null,
+  billed: boolean,
+  templateId?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pdf
+
+### fromHtml
+
+`pdf.fromHtml`
+
+Render HTML with optional data and engine selection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfgen.api.pdf.fromHtml({
+	html: '<h1>{{title}}</h1>',
+	data: { title: 'Receipt' },
+	export_type: 'url',
+	expiry_time: 60,
+	format: 'Letter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_type` | `url` | Yes | — |
+| `expiry_time` | `number` | Yes | — |
+| `format` | `A4 \| Letter \| Legal \| A3 \| A5 \| Tabloid` | No | — |
+| `orientation` | `portrait \| landscape` | No | — |
+| `file_name` | `string` | No | — |
+| `html` | `string` | Yes | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+| `engine` | `handlebars \| legacy` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+### fromMarkdown
+
+`pdf.fromMarkdown`
+
+Render a Markdown document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfgen.api.pdf.fromMarkdown({
+	markdown: '# Report',
+	export_type: 'url',
+	expiry_time: 60,
+	format: 'Letter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_type` | `url` | Yes | — |
+| `expiry_time` | `number` | Yes | — |
+| `format` | `A4 \| Letter \| Legal \| A3 \| A5 \| Tabloid` | No | — |
+| `orientation` | `portrait \| landscape` | No | — |
+| `file_name` | `string` | No | — |
+| `markdown` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+### fromPrompt
+
+`pdf.fromPrompt`
+
+Generate a document from a prompt at twice the standard page rate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfgen.api.pdf.fromPrompt({
+	prompt: 'A short product announcement for a new bicycle.',
+	export_type: 'url',
+	expiry_time: 60,
+	format: 'Letter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_type` | `url` | Yes | — |
+| `expiry_time` | `number` | Yes | — |
+| `format` | `A4 \| Letter \| Legal \| A3 \| A5 \| Tabloid` | No | — |
+| `orientation` | `portrait \| landscape` | No | — |
+| `file_name` | `string` | No | — |
+| `prompt` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+### fromTemplate
+
+`pdf.fromTemplate`
+
+Fill a saved template with JSON fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfgen.api.pdf.fromTemplate({
+	template_id: 'clx123',
+	data: { title: 'Invoice' },
+	export_type: 'url',
+	expiry_time: 60,
+	format: 'Letter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_type` | `url` | Yes | — |
+| `expiry_time` | `number` | Yes | — |
+| `format` | `A4 \| Letter \| Legal \| A3 \| A5 \| Tabloid` | No | — |
+| `orientation` | `portrait \| landscape` | No | — |
+| `file_name` | `string` | No | — |
+| `template_id` | `string` | Yes | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## Templates
+
+### get
+
+`templates.get`
+
+Read template content and engine by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfgen.api.templates.get({ id: 'clx123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  engine: string,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+Page through saved templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfgen.api.templates.list({ limit: 50, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  engine: string,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
