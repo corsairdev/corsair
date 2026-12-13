@@ -17,9 +17,10 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { TeamtailorSchema } from './schema';
+import { matchWebhook, webhookSchemas, webhooks } from './webhooks';
 
 export const teamtailorAuthConfig = {
-	api_key: { account: ['api_region'] as const },
+	api_key: { account: ['api_region', 'webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type TeamtailorPluginOptions = {
@@ -28,6 +29,7 @@ export type TeamtailorPluginOptions = {
 	key?: string;
 	/** Set region to eu or na and store api_region with api_key. */
 	region?: string;
+	webhookHooks?: TeamtailorPlugin<TeamtailorPluginOptions>['webhookHooks'];
 	hooks?: TeamtailorPlugin<TeamtailorPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof teamtailorEndpoints>;
@@ -47,7 +49,7 @@ export type TeamtailorPlugin<T extends TeamtailorPluginOptions> = CorsairPlugin<
 	'teamtailor',
 	typeof TeamtailorSchema,
 	typeof teamtailorEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof teamtailorAuthConfig
@@ -68,12 +70,14 @@ export function teamtailor<const T extends TeamtailorPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: teamtailorEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: teamtailorEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof teamtailorEndpoints
 		>,
 		endpointSchemas: teamtailorEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -90,6 +94,8 @@ export function teamtailor<const T extends TeamtailorPluginOptions>(
 			>,
 			source,
 		) => {
+			const secret = await storedValue(() => ctx.keys?.get_webhook_secret?.());
+			if (source === 'webhook') return secret ?? '';
 			if (source !== 'endpoint') return '';
 			// Read the pair together so core uses one account snapshot. Never
 			// combine a saved setting with the key of a configured account.
@@ -103,6 +109,7 @@ export function teamtailor<const T extends TeamtailorPluginOptions>(
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false &&
+				!secret &&
 				!savedRegion &&
 				!savedPassword;
 			const region = useOptions ? options.region : savedRegion;

@@ -55,7 +55,13 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+
+In Teamtailor Settings → Integrations → [Webhooks](https://partner.teamtailor.com/company_webhooks/), add an HTTPS company webhook, select events and choose signature v2. Store the generated signature key with `keys.set_webhook_secret(secret)` on the matching account. Use a separate key per account. The deprecated ID-only v1 format and partner callbacks are excluded. Attributes are discarded. Check transparent_recruiting_visible_at before any rejection notice.
+
+Use `events.companyEvent`. Receive company webhook event names and IDs for candidate, job and job_application create, update and destroy, plus audit_event.create.
+
+Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data. The plugin allows five minutes of clock skew.
 
 ## Reference
 
