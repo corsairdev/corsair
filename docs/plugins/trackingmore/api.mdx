@@ -1,0 +1,726 @@
+---
+title: "TrackingMore API reference"
+sidebarTitle: "API"
+description: "API reference for the TrackingMore plugin in Corsair: every `trackingmore.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Airlines
+
+### list
+
+`airlines.list`
+
+List airlines and cargo prefixes.
+
+**Risk:** `read`
+
+```ts
+await corsair.trackingmore.api.airlines.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  airline_name: string,
+  airline_three_digit_code: string,
+  airline_IATA_code?: string | null,
+  airline_country_iso2?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Couriers
+
+### detect
+
+`couriers.detect`
+
+Find couriers matching a tracking number.
+
+**Risk:** `read`
+
+```ts
+await corsair.trackingmore.api.couriers.detect({
+	body: { tracking_number: '9400111899562537624656' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_number: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  courier_name: string,
+  courier_code: string,
+  courier_country_iso2?: string | null,
+  tracking_required_fields?: string[] | null,
+  optional_fields?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`couriers.list`
+
+List supported couriers and required tracking fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.trackingmore.api.couriers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  courier_name: string,
+  courier_code: string,
+  courier_country_iso2?: string | null,
+  tracking_required_fields?: string[] | null,
+  optional_fields?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Trackings
+
+### batch
+
+`trackings.batch`
+
+Register up to 40 packages at one credit per new pair. Inspect the error array for partial failures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trackingmore.api.trackings.batch({
+	body: [{ tracking_number: '9400111899562537624656', courier_code: 'usps' }, { tracking_number: 'LX123456789CN', courier_code: 'china-post' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_number: string,
+  courier_code: string,
+  order_number?: string,
+  title?: string,
+  origin_country_iso2?: string,
+  destination_country_iso2?: string,
+  recipient_postcode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  success: {
+    id: string,
+    tracking_number: string,
+    courier_code: string,
+    delivery_status?: string | null,
+    order_number?: string | null,
+    created_at?: string,
+    updating?: boolean
+  }[],
+  error: {
+    tracking_number: string,
+    courier_code: string,
+    errorCode: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`trackings.create`
+
+Start tracking a package. Costs one credit per new tracking number and courier combination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trackingmore.api.trackings.create({
+	body: { tracking_number: '9400111899562537624656', courier_code: 'usps' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_number: string,
+  courier_code: string,
+  order_number?: string,
+  title?: string,
+  origin_country_iso2?: string,
+  destination_country_iso2?: string,
+  recipient_postcode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  courier_code: string,
+  delivery_status?: string | null,
+  order_number?: string | null,
+  created_at?: string,
+  updating?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`trackings.delete`
+
+Permanently delete a tracking. Re-registering costs one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trackingmore.api.trackings.delete({ id: 'a12bc3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  courier_code: string,
+  delivery_status?: string | null,
+  order_number?: string | null,
+  created_at?: string,
+  updating?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`trackings.list`
+
+List tracking results. Separate up to 40 tracking numbers with commas.
+
+**Risk:** `read`
+
+```ts
+await corsair.trackingmore.api.trackings.list({ tracking_numbers: '9400111899562537624656', items_amount: 20, pages_amount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_numbers` | `string` | No | — |
+| `courier_code` | `string` | No | — |
+| `archived_status` | `boolean` | No | — |
+| `items_amount` | `number` | No | — |
+| `pages_amount` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  courier_code: string,
+  delivery_status?: string | null,
+  order_number?: string | null,
+  created_at?: string,
+  updating?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### retrack
+
+`trackings.retrack`
+
+Resume an expired tracking. Check your credit balance before resubmitting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trackingmore.api.trackings.retrack({ id: 'a12bc3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  courier_code: string,
+  delivery_status?: string | null,
+  order_number?: string | null,
+  created_at?: string,
+  updating?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`trackings.update`
+
+Update order metadata for a tracking.
+
+**Risk:** `write`
+
+```ts
+await corsair.trackingmore.api.trackings.update({
+	id: 'a12bc3',
+	body: { order_number: 'ORD-21' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_number?: string,
+  title?: string,
+  origin_country_iso2?: string,
+  destination_country_iso2?: string,
+  recipient_postcode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  courier_code: string,
+  delivery_status?: string | null,
+  order_number?: string | null,
+  created_at?: string,
+  updating?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Waybills
+
+### create
+
+`waybills.create`
+
+Create and track an air waybill for 50 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trackingmore.api.waybills.create({
+	body: { awb_number: '071-32830041' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  awb_number: string,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  awb_number: string,
+  awb_status?: string | null,
+  awb_substatus?: string | null,
+  origin?: string | null,
+  destination?: string | null,
+  last_event?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`waybills.get`
+
+Look up a registered air waybill.
+
+**Risk:** `read`
+
+```ts
+await corsair.trackingmore.api.waybills.get({ awb_numbers: '071-32830041' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awb_numbers` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  code: 200 | 201 | 200 | 201
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  success: {
+    awb_number: string,
+    awb_status?: string | null,
+    awb_substatus?: string | null,
+    origin?: string | null,
+    destination?: string | null,
+    last_event?: string | null
+  }[],
+  error: {
+    awb_number: string,
+    errorcode?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
