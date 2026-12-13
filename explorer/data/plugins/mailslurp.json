@@ -1,0 +1,517 @@
+{
+  "id": "mailslurp",
+  "displayName": "MailSlurp",
+  "description": "Inspect MailSlurp test inboxes, search messages, check email content and receive verified new-email notifications.",
+  "npmPackageName": "@corsair-dev/mailslurp",
+  "authTypes": [],
+  "counts": {
+    "api": 10,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [],
+  "api": [
+    {
+      "path": "mailslurp.api.emails.get",
+      "shortPath": "emails.get",
+      "description": "Read parsed message content. This may mark the message as read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inboxId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "read",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "(string | null)[]"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.emails.list",
+      "shortPath": "emails.list",
+      "description": "Search email summaries by inbox, date or text with zero-based pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inboxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unreadOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "searchFilter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "plusAddressId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalElements",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "totalPages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id: string, inboxId: string, read: boolean, subject?: string | null, createdAt: string, attachments?: (string | null)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.emails.listAttachments",
+      "shortPath": "emails.listAttachments",
+      "description": "Inspect attachment IDs, content types and sizes without downloading files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, contentType: string, name: string, contentLength: number }[]"
+      }
+    },
+    {
+      "path": "mailslurp.api.emails.queryHtml",
+      "shortPath": "emails.queryHtml",
+      "description": "Check rendered HTML content with a CSS selector.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "htmlSelector",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.emails.textLines",
+      "shortPath": "emails.textLines",
+      "description": "Read email text as separate lines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "decodeHtmlEntities",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "lineSeparator",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.emails.unreadCount",
+      "shortPath": "emails.unreadCount",
+      "description": "Count unread messages across the account or in one inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inboxId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.inboxes.count",
+      "shortPath": "inboxes.count",
+      "description": "Check how many inboxes belong to this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalElements",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.inboxes.countEmails",
+      "shortPath": "inboxes.countEmails",
+      "description": "Count messages in one inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inboxId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalElements",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.inboxes.get",
+      "shortPath": "inboxes.get",
+      "description": "Check the address and status of a test inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inboxId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emailAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "virtualInbox",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "inboxType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailslurp.api.inboxes.list",
+      "shortPath": "inboxes.list",
+      "description": "Find inboxes by tag, search text or domain using zero-based pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "favourite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "domainId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalElements",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "totalPages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id: string, emailAddress: string, name?: string | null, createdAt: string, virtualInbox?: boolean | null, inboxType?: string | null, expiresAt?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "mailslurp.webhooks.emails.receive",
+      "shortPath": "emails.receive",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ eventName: NEW_EMAIL, messageId: string, webhookId: string, emailId: string, inboxId: string }",
+      "usageExample": "mailslurp({\n    webhookHooks: {\n        emails: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

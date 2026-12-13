@@ -1,0 +1,401 @@
+{
+  "id": "statuspal",
+  "displayName": "StatusPal",
+  "description": "Check StatusPal Next service health, investigate incident timelines and track recurring maintenance.",
+  "npmPackageName": "@corsair-dev/statuspal",
+  "authTypes": [],
+  "counts": {
+    "api": 12,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [],
+  "api": [
+    {
+      "path": "statuspal.api.containers.get",
+      "shortPath": "containers.get",
+      "description": "Read a container.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "container_slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, name: string, services?: { slug: string, name: string, status?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.containers.list",
+      "shortPath": "containers.list",
+      "description": "List containers for a status page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, name: string, services?: { slug: string, name: string, status?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read a service group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service_group_slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, name: string, status: string, services?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List service groups for a status page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, name: string, status: string, services?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.maintenance.get",
+      "shortPath": "maintenance.get",
+      "description": "Read a recurring maintenance schedule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recurring_maintenance_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ rule?: { unit: week, every: number, weekdays: number[] } | { unit: month, every: number, by: day, days: number[] } | { unit: month, every: number, by: weekday, ordinal: number, weekday: number }, id: string, paused?: boolean | null, starts_on?: string | null, start_time?: string | null, duration_minutes?: number | null, timezone?: string | null, scheduled_occurrence?: { id: string, starts_at: string } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.maintenance.list",
+      "shortPath": "maintenance.list",
+      "description": "List recurring maintenance schedules for a status page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ rule?: { unit: week, every: number, weekdays: number[] } | { unit: month, every: number, by: day, days: number[] } | { unit: month, every: number, by: weekday, ordinal: number, weekday: number }, id: string, paused?: boolean | null, starts_on?: string | null, start_time?: string | null, duration_minutes?: number | null, timezone?: string | null, scheduled_occurrence?: { id: string, starts_at: string } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.notices.get",
+      "shortPath": "notices.get",
+      "description": "Read a notice and its update history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notice_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title: string, notice_type: string, status: string, severity?: string | null, lifecycle?: string | null, starts_at?: string | null, ends_at?: string | null, published?: boolean | null, updates?: { id: string, status: string, body: string, posted_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.notices.list",
+      "shortPath": "notices.list",
+      "description": "List notices by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "notice_type",
+            "optional": true,
+            "type": "incident | maintenance | info"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title: string, notice_type: string, status: string, severity?: string | null, lifecycle?: string | null, starts_at?: string | null, ends_at?: string | null, published?: boolean | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page: number, per_page: number, total_count: number, total_pages: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.pages.get",
+      "shortPath": "pages.get",
+      "description": "Read a status page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, subdomain: string, current_status?: string | null, timezone?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "List status pages by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, subdomain: string, current_status?: string | null, timezone?: string | null, website_url?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page: number, per_page: number, total_count: number, total_pages: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.services.get",
+      "shortPath": "services.get",
+      "description": "Read a service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service_slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, name: string, status: string, scope?: string | null, group?: string | null, description?: string | null, private?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "statuspal.api.services.list",
+      "shortPath": "services.list",
+      "description": "List services for a status page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, name: string, status: string, scope?: string | null, group?: string | null, description?: string | null, private?: boolean | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "statuspal.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Receive signed service status changes, notice creation, edits and posted updates.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ occurred_at: string, status_page: { subdomain: string }, event: service.status_changed, data: { service: { slug: string }, container: { slug: string } | null, old_status: ok | minor | major | critical | maintenance, new_status: ok | minor | major | critical | maintenance } } | { occurred_at: string, status_page: { subdomain: string }, event: notice.created, data: { notice: { id: string, type: incident | maintenance | info, status: string } } } | { occurred_at: string, status_page: { subdomain: string }, event: notice.updated, data: { notice: { id: string, type: incident | maintenance | info, status: string } } } | { occurred_at: string, status_page: { subdomain: string }, event: notice.update_posted, data: { notice: { id: string, type: incident | maintenance | info, status: string }, update: { id: string, status: string }, service_statuses: { service: { slug: string }, container: { slug: string } | null, status: ok | minor | major | critical | maintenance }[] } }"
+      },
+      "usageExample": "statuspal({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,370 @@
+{
+  "id": "pdfgen",
+  "displayName": "PDFgen",
+  "description": "Check PDFgen usage, inspect templates and logs, and render expiring PDFs from templates, HTML, Markdown or prompts.",
+  "npmPackageName": "@corsair-dev/pdfgen",
+  "authTypes": [],
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [],
+  "api": [
+    {
+      "path": "pdfgen.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check plan and credit usage without returning personal details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, plan: string, usage: { used: number, limit: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.logs.list",
+      "shortPath": "logs.list",
+      "description": "Audit recent calls and their billing status by offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, endpoint: string, method: string, statusCode: number, durationMs?: number | null, billed: boolean, templateId?: string | null, createdAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.pdf.fromHtml",
+      "shortPath": "pdf.fromHtml",
+      "description": "Render HTML with optional data and engine selection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_type",
+            "optional": false,
+            "type": "url"
+          },
+          {
+            "key": "expiry_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "A4 | Letter | Legal | A3 | A5 | Tabloid"
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "portrait | landscape"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "engine",
+            "optional": true,
+            "type": "handlebars | legacy"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.pdf.fromMarkdown",
+      "shortPath": "pdf.fromMarkdown",
+      "description": "Render a Markdown document.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_type",
+            "optional": false,
+            "type": "url"
+          },
+          {
+            "key": "expiry_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "A4 | Letter | Legal | A3 | A5 | Tabloid"
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "portrait | landscape"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "markdown",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.pdf.fromPrompt",
+      "shortPath": "pdf.fromPrompt",
+      "description": "Generate a document from a prompt at twice the standard page rate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_type",
+            "optional": false,
+            "type": "url"
+          },
+          {
+            "key": "expiry_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "A4 | Letter | Legal | A3 | A5 | Tabloid"
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "portrait | landscape"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.pdf.fromTemplate",
+      "shortPath": "pdf.fromTemplate",
+      "description": "Fill a saved template with JSON fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_type",
+            "optional": false,
+            "type": "url"
+          },
+          {
+            "key": "expiry_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "A4 | Letter | Legal | A3 | A5 | Tabloid"
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "portrait | landscape"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read template content and engine by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, engine: string, createdAt?: string | null, updatedAt?: string | null, content: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfgen.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Page through saved templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, engine: string, createdAt?: string | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

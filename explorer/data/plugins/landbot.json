@@ -1,0 +1,348 @@
+{
+  "id": "landbot",
+  "displayName": "Landbot",
+  "description": "Browse Landbot channels, customers and conversation history and receive authenticated message events.",
+  "npmPackageName": "@corsair-dev/landbot",
+  "authTypes": [],
+  "counts": {
+    "api": 8,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [],
+  "api": [
+    {
+      "path": "landbot.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Get a channel without returning its token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "{ id: number, name: string, type: string, active?: boolean | null, created_at?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List channels by type or active state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "facebook | apichat | landbot | whatsapi"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "channels",
+            "optional": false,
+            "type": "{ id: number, name: string, type: string, active?: boolean | null, created_at?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.channels.listTemplates",
+      "shortPath": "channels.listTemplates",
+      "description": "List WhatsApp templates for a channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id: number, params_number?: number | null, text: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Get a customer and conversation status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "customer",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, channel_id?: number | null, last_message?: number | null, unread?: boolean | null, archived?: boolean | null, agent_id?: number | null, register_date?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "Search customers by channel, agent and conversation state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search_by",
+            "optional": true,
+            "type": "name | email | phone"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "opt_in",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "customers",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, channel_id?: number | null, last_message?: number | null, unread?: boolean | null, archived?: boolean | null, agent_id?: number | null, register_date?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.customers.listMessages",
+      "shortPath": "customers.listMessages",
+      "description": "Read a conversation transcript.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ url?: string | null, type: string, message?: JsonValue, message_datetime?: string | null, sender?: string | null, title?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.widgets.get",
+      "shortPath": "widgets.get",
+      "description": "Get one opt-in widget.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "widget_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "widget",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, channel_id?: number | null, language?: string | null, template_id?: number | null, text?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "landbot.api.widgets.list",
+      "shortPath": "widgets.list",
+      "description": "List channel opt-in widgets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "widgets",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, channel_id?: number | null, language?: string | null, template_id?: number | null, text?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "landbot.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Receive Platform message metadata after token and channel checks.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "[{ type: string, timestamp: number, channel: { id: number }, customer: { id: number }, _raw?: { uuid?: string | null } | null }]"
+          }
+        ]
+      },
+      "usageExample": "landbot({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

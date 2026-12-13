@@ -1,0 +1,402 @@
+{
+  "id": "mailvalid",
+  "displayName": "MailValid",
+  "description": "Verify email addresses with MailValid, run bulk jobs and receive signed job notifications.",
+  "npmPackageName": "@corsair-dev/mailvalid",
+  "authTypes": [],
+  "counts": {
+    "api": 6,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [],
+  "api": [
+    {
+      "path": "mailvalid.api.account.credits",
+      "shortPath": "account.credits",
+      "description": "Read remaining and lifetime credits for free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "lifetime_used",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailvalid.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify one address for up to one credit. Unknown results cost nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "credits_used",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ email: string, status: valid | invalid | catch_all | unknown | do_not_mail, is_valid: boolean, status_reason?: string | null, confidence_score?: number | null, syntax_valid?: boolean | null, domain?: string | null, domain_valid?: boolean | null, has_mx?: boolean | null, mx_records?: { priority: number, host: string }[] | null, smtp_checked?: boolean | null, smtp_response_code?: number | null, is_disposable?: boolean | null, is_role_based?: boolean | null, is_catch_all?: boolean | null, is_free_provider?: boolean | null, provider?: string | null, verification_time_ms?: number | null, cached?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailvalid.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Stop an unfinished job. Completed checks stay billed and unused reservations are released. Requires approval in the default cautious mode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailvalid.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Poll a job and page through results. Set limit up to 1,000 and increase offset until the page is empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | processing | completed | failed | cancelled"
+          },
+          {
+            "key": "total_emails",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "processed_emails",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "valid_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "invalid_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "progress_percentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhook_delivered",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ email: string, status: valid | invalid | catch_all | unknown | do_not_mail, is_valid: boolean, status_reason?: string | null, confidence_score?: number | null, syntax_valid?: boolean | null, domain?: string | null, domain_valid?: boolean | null, has_mx?: boolean | null, mx_records?: { priority: number, host: string }[] | null, smtp_checked?: boolean | null, smtp_response_code?: number | null, is_disposable?: boolean | null, is_role_based?: boolean | null, is_catch_all?: boolean | null, is_free_provider?: boolean | null, provider?: string | null, verification_time_ms?: number | null, cached?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailvalid.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Page through jobs and their credit usage. Follow has_more to the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | processing | completed | failed | cancelled"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created_at | completed_at"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ job_id: string, status: pending | processing | completed | failed | cancelled, total_emails: number, processed_emails?: number | null, valid_count?: number | null, invalid_count?: number | null, progress_percentage?: number | null, credits_used?: number | null, filename?: string | null, created_at?: string | null, completed_at?: string | null, started_at?: string | null, webhook_delivered?: boolean | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailvalid.api.jobs.submit",
+      "shortPath": "jobs.submit",
+      "description": "Submit a job and reserve one credit per unique address. Requires approval in the default cautious mode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | processing | completed | failed | cancelled"
+          },
+          {
+            "key": "total_emails",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "credits_reserved",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "mailvalid.webhooks.jobs.cancelled",
+      "shortPath": "jobs.cancelled",
+      "description": "A bulk verification job was cancelled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "job.cancelled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ job_id: string, total_emails?: number | null, processed_emails?: number | null, valid_count?: number | null, invalid_count?: number | null, credits_used?: number | null, status: cancelled }"
+          }
+        ]
+      },
+      "usageExample": "mailvalid({\n    webhookHooks: {\n        jobs: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mailvalid.webhooks.jobs.completed",
+      "shortPath": "jobs.completed",
+      "description": "A bulk verification job completed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "job.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ job_id: string, total_emails?: number | null, processed_emails?: number | null, valid_count?: number | null, invalid_count?: number | null, credits_used?: number | null, status: completed }"
+          }
+        ]
+      },
+      "usageExample": "mailvalid({\n    webhookHooks: {\n        jobs: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mailvalid.webhooks.jobs.failed",
+      "shortPath": "jobs.failed",
+      "description": "A bulk verification job failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "job.failed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ job_id: string, total_emails?: number | null, processed_emails?: number | null, valid_count?: number | null, invalid_count?: number | null, credits_used?: number | null, status: failed }"
+          }
+        ]
+      },
+      "usageExample": "mailvalid({\n    webhookHooks: {\n        jobs: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
