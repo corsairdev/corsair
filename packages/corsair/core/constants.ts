@@ -964,6 +964,7 @@ export const BaseProviders = [
 	'opensea',
 	'openseo',
 	'openweathermap',
+	'opik',
 	'opnform',
 	'opoint',
 	'optimoroute',
@@ -2458,6 +2459,7 @@ export const ProviderDisplayNames = {
 	opensea: 'OpenSea',
 	openseo: 'OpenSEO',
 	openweathermap: 'OpenWeatherMap',
+	opik: 'Opik',
 	opnform: 'OpnForm',
 	opoint: 'Opoint',
 	optimoroute: 'OptimoRoute',
@@ -3959,6 +3961,7 @@ export type AllProviders =
 	| 'opensea'
 	| 'openseo'
 	| 'openweathermap'
+	| 'opik'
 	| 'opnform'
 	| 'opoint'
 	| 'optimoroute'
