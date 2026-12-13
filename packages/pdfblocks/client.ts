@@ -4,19 +4,18 @@ import { ApiError } from 'corsair/http';
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const messages: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return messages[status] ?? 'Unexpected HTTP response';
 }
-async function read(response: Response): Promise<unknown> {
+async function read(
+	response: Response,
+): Promise<{ base64: string } | undefined> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
 	const chunks: Uint8Array[] = [];
@@ -40,20 +39,24 @@ async function read(response: Response): Promise<unknown> {
 		return;
 	return { base64: data.toString('base64') };
 }
+export type RequestArgs =
+	| { files: string[] }
+	| { file: string; pages?: string; angle?: number };
+
 export async function send(
 	key: string,
 	method: 'POST',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('pdfblocks', 'api_key');
 	const url = new URL('https://api.pdfblocks.com' + path);
 	const headers = new Headers({ Accept: 'application/pdf' });
 	const form = new FormData();
-	const files = Array.isArray(args.files) ? args.files : [args.file];
+	const files = 'files' in args ? args.files : [args.file];
 	let bytes = 0;
 	for (const item of files) {
-		const data = Buffer.from(String(item), 'base64');
+		const data = Buffer.from(item, 'base64');
 		bytes += data.length;
 		if (bytes > 25 * 1024 * 1024)
 			throw new Error('Invalid PDF Blocks request size');
@@ -63,8 +66,10 @@ export async function send(
 			'input.pdf',
 		);
 	}
-	if (args.pages !== undefined) form.set('pages', String(args.pages));
-	if (args.angle !== undefined) form.set('angle', String(args.angle));
+	if ('pages' in args && args.pages !== undefined)
+		form.set('pages', String(args.pages));
+	if ('angle' in args && args.angle !== undefined)
+		form.set('angle', String(args.angle));
 	headers.set('X-API-Key', '' + key);
 	let response: Response;
 	try {
@@ -101,4 +106,37 @@ export async function send(
 		);
 	}
 	return read(response).catch(() => undefined);
+}
+
+// Older SDKs can omit the key manager or account selection flag.
+type AccountScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: {
+		get_api_key?: () => Promise<string | null | undefined>;
+	};
+};
+
+export function createKeyBuilder(options: { key?: string }) {
+	return async (ctx: AccountScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+		let saved: string | null | undefined;
+		try {
+			saved = await ctx.keys?.get_api_key?.();
+		} catch (error) {
+			if (!(error instanceof Error && /no dek found/i.test(error.message)))
+				throw error;
+		}
+		// Older SDKs cannot confirm that an unnamed account wasn't selected.
+		const key =
+			saved ||
+			(ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false
+				? options.key
+				: undefined);
+		if (!key?.trim() || /[\r\n\x00]/.test(key))
+			throw new AuthMissingError('pdfblocks', 'api_key');
+		return key;
+	};
 }

@@ -1,7 +1,13 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { pdfblocks } from './index';
 import { smoke } from './smoke';
+
+// A promise can reject with any value. Keep it untyped until the matcher verifies it.
+function rejection(reason: unknown) {
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = {
@@ -86,23 +92,19 @@ it.each([
 	{ get_api_key: async () => null },
 	{ get_api_key: async () => '' },
 ])('fails closed on older SDKs and other tenants', async (keys) => {
-	const build = pdfblocks({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key });
 	const scope = { tenantId: 'default', keys };
 	for (const ctx of [
 		scope,
 		{ ...scope, hasExplicitAccount: true },
 		{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 	]) {
-		await expect(
-			build(ctx as unknown as Context, 'endpoint'),
-		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
 	}
 	await expect(
-		build(
-			{ ...scope, hasExplicitAccount: false } as unknown as Context,
-			'endpoint',
-		),
+		build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 	).resolves.toBe(key);
 });
 it.each(['123', '!?%', 'secret+/?&'])(
@@ -126,7 +128,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 				file: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAxMDAgMTAwXSAvUmVzb3VyY2VzIDw8ID4+ID4+CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNCAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMjAzCiUlRU9GCg==',
 				pages: '1',
 			})
-			.catch((e: unknown) => e);
+			.catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -205,7 +207,7 @@ it('rejects a JSON envelope in place of a PDF', async () => {
 			file: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAxMDAgMTAwXSAvUmVzb3VyY2VzIDw8ID4+ID4+CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNCAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMjAzCiUlRU9GCg==',
 			pages: '1',
 		})
-		.catch((e: unknown) => e);
+		.catch(rejection);
 	expect(String(error)).toContain('response');
 	expect(String(error)).not.toContain(key);
 });
@@ -226,15 +228,14 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = pdfblocks({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key });
 	await expect(
 		build(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe('stored');
@@ -303,7 +304,11 @@ it('accepts all pages for extract and rotate and a single PDF for merge', async 
 	await api.pages.extract({ file, pages: '' });
 	await api.pages.rotate({ file, pages: '', angle: 90 });
 	await api.documents.merge({ files: [file] });
-	const bodies = wire.mock.calls.map(([, init]) => init?.body as FormData);
+	const bodies = wire.mock.calls.map(([, init]) => {
+		if (!(init?.body instanceof FormData))
+			throw new Error('Expected a multipart upload');
+		return init.body;
+	});
 	expect(bodies[0]?.get('pages')).toBe('');
 	expect(bodies[1]?.get('pages')).toBe('');
 	expect(bodies[2]?.getAll('file')).toHaveLength(1);
