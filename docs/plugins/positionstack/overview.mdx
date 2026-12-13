@@ -1,0 +1,123 @@
+---
+title: "Positionstack plugin"
+sidebarTitle: "Overview"
+description: "Geocode addresses and reverse geocode coordinates with Positionstack."
+---
+
+Use **Positionstack** through Corsair: one client, typed API calls.
+
+Use latitude,longitude in that order. Single lookups support optional country, time zone, sun and bounding box data. Batch requests consume quota per query and require approval. Only submit locations you have permission to process. Use an HTTPS-enabled key from [your Positionstack account](https://positionstack.com/dashboard). Check the [provider terms](https://positionstack.com/terms) before storing or sharing results.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 4 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/positionstack better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/positionstack better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/positionstack better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/positionstack better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { positionstack } from '@corsair-dev/positionstack';
+
+export const corsair = createCorsair({
+	plugins: [
+		positionstack(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `positionstack({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'positionstack',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find coordinates and matching addresses for a place**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.positionstack.api.geocoding.forward({
+	query: 'London',
+	country: 'GB',
+	limit: 1,
+	timezone_module: 1,
+});
+```
+
+
+**`geocoding.forwardBatch`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.positionstack.api.geocoding.forwardBatch({});
+```
+
+
+See the full list on the [API](/plugins/positionstack/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/positionstack/api">
+    Every `positionstack.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
