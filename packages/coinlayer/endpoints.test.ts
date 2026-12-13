@@ -100,7 +100,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				Response.json(
-					{ error: echo, message: echo },
+					{ error: { code: 104, info: echo }, message: echo },
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
@@ -225,4 +225,80 @@ it('rejects invalid date windows before transport', async () => {
 			api.rates.timeframe({ start_date: '2024-01-01', end_date }),
 		).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it.each([200, 429])(
+	'diagnoses numeric quota errors without retries or vendor text at HTTP %i',
+	async (status) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ success: false, error: { code: 104, info: key } },
+					{ status },
+				),
+			);
+		const error = await api.rates.live({}).catch((e: unknown) => e);
+		expect(String(error)).toContain('usage_limit_reached');
+		expect(String(error) + JSON.stringify(error)).not.toContain(key);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('waits for Retry-After before retrying a transient throttle', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '17' } }),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const pending = expect(api.rates.live({})).resolves.toEqual(fixture);
+		await jest.advanceTimersByTimeAsync(16999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await pending;
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+it('stops after three retries and preserves the final delay', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(api.rates.live({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
+});
+
+it('accepts starred assets on rates and conversion routes', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ ...fixture, rates: { 'ACT*': 2, 'BTM*': 3 } }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				success: true,
+				query: { from: 'ACT*', to: 'USD', amount: 1 },
+				info: { timestamp: 123, rate: 2 },
+				result: 2,
+			}),
+		);
+	expect((await api.rates.live({ symbols: 'ACT*,BTM*' })).rates).toEqual({
+		'ACT*': 2,
+		'BTM*': 3,
+	});
+	expect(
+		(await api.rates.convert({ from: 'ACT*', to: 'USD', amount: 1 })).result,
+	).toBe(2);
+	expect(
+		new URL(String(wire.mock.calls[0]![0])).searchParams.get('symbols'),
+	).toBe('ACT*,BTM*');
 });

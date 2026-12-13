@@ -15,6 +15,7 @@ function diagnosis(body: unknown, status: number) {
 		.safeParse(body);
 	if (error.success) {
 		const { code, type } = error.data.error;
+		if (code === 104 || code === '104') return 'usage_limit_reached';
 		const label = type ?? code;
 		if (
 			typeof label === 'string' &&
@@ -89,46 +90,62 @@ export async function send(
 	}
 
 	url.searchParams.set('access_key', key);
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(30000),
-		});
-	} catch {
-		throw new Error('Coinlayer connection failed or timed out');
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30000),
+			});
+		} catch {
+			throw new Error('Coinlayer connection failed or timed out');
+		}
+		const body = await read(response).catch(() => undefined);
+		const failed =
+			body !== null &&
+			typeof body === 'object' &&
+			('error' in body || ('success' in body && body.success === false));
+		if (response.ok && failed)
+			throw new Error(
+				'Coinlayer API response: ' + diagnosis(body, response.status),
+			);
+		if (!response.ok) {
+			const retry = response.headers.get('Retry-After');
+			const delay = retry
+				? /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry) - Date.now()
+				: NaN;
+			const reason = diagnosis(body, response.status);
+			// Retry only refused reads. Monthly quota errors need account action.
+			if (
+				response.status === 429 &&
+				attempt < 3 &&
+				reason !== 'usage_limit_reached'
+			) {
+				const wait = Number.isFinite(delay)
+					? Math.max(0, delay)
+					: 1000 * 2 ** attempt;
+				if (wait <= 30000) {
+					await new Promise((resolve) => setTimeout(resolve, wait));
+					continue;
+				}
+			}
+			throw new ApiError(
+				{ method, url: path },
+				{
+					url: path,
+					ok: false,
+					status: response.status,
+					statusText: reason,
+					body: { error: reason },
+				},
+				`Coinlayer ${response.status}: ${reason}`,
+				{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			);
+		}
+		return body;
 	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error(
-			'Coinlayer API response: ' + diagnosis(body, response.status),
-		);
-	if (!response.ok) {
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
-		const reason = diagnosis(body, response.status);
-		throw new ApiError(
-			{ method, url: path },
-			{
-				url: path,
-				ok: false,
-				status: response.status,
-				statusText: reason,
-				body: { error: reason },
-			},
-			`Coinlayer ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
-		);
-	}
-	return body;
 }

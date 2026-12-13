@@ -37,13 +37,13 @@ function operation<
 	return { endpoint, input, output, description, riskLevel: 'read' as const };
 }
 
-const code = z.string().regex(/^[a-zA-Z0-9._-]+$/);
+const code = z.string().regex(/^[a-zA-Z0-9._-]+\*?$/);
 const date = z.iso.date();
 const filters = {
 	target: code.optional(),
 	symbols: z
 		.string()
-		.regex(/^[a-zA-Z0-9._-]+(,[a-zA-Z0-9._-]+)*$/)
+		.regex(/^[a-zA-Z0-9._-]+\*?(,[a-zA-Z0-9._-]+\*?)*$/)
 		.optional(),
 };
 const expand = z.union([z.literal(0), z.literal(1)]).optional();
