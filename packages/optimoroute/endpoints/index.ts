@@ -129,12 +129,27 @@ const order = z.object({
 		})
 		.nullish(),
 });
-const event = z.object({
-	id: z.string().nullish(),
-	event: text,
+const eventTime = z.object({
 	unixTimestamp: z.int(),
 	utcTime: z.string(),
 	localTime: z.string(),
+});
+const event = z.object({
+	id: z.string().nullish(),
+	event: text,
+	...eventTime.shape,
+	plannedStartTime: eventTime.nullish(),
+	position: z
+		.object({
+			timestamp: z.int(),
+			latitude: z.number(),
+			longitude: z.number(),
+			distanceToLocation: z.number().nullish(),
+			accuracy: z.number().nullish(),
+			speed: z.number().nullish(),
+			heading: z.number().nullish(),
+		})
+		.nullish(),
 	orderNo: z.string().nullish(),
 	orderId: z.string().nullish(),
 	driverSerial: z.string().nullish(),

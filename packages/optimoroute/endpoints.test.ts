@@ -289,3 +289,30 @@ it('preserves id on position events', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
 	expect(await api.events.list({})).toEqual(result);
 });
+
+it('retains planned route times and order event positions', async () => {
+	const time = {
+		unixTimestamp: 1704103200,
+		utcTime: '2024-01-01T10:00:00',
+		localTime: '2024-01-01T11:00:00',
+	};
+	const position = {
+		timestamp: 1704103200,
+		latitude: 0,
+		longitude: -1.3,
+		distanceToLocation: 2.75,
+		accuracy: 0.1,
+		speed: 0,
+		heading: 45,
+	};
+	const payload = {
+		success: true,
+		tag: 'cursor',
+		events: [
+			{ ...time, event: 'start_time_changed', plannedStartTime: time },
+			{ ...time, event: 'order_success', orderNo: '42', position },
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(payload));
+	expect(await api.events.list({})).toEqual(payload);
+});
