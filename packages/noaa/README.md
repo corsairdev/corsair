@@ -1,6 +1,6 @@
 # @corsair-dev/noaa
 
-Find stations by dataset, location or extent in south, west, north, east order.
+Find NOAA Climate Data Online datasets, stations and locations and retrieve historical weather observations.
 
 ## Install
 
