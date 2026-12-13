@@ -220,13 +220,10 @@ it('cancels an oversized PDF and reports the limit without replaying generation'
 		},
 		cancel,
 	});
-	const wire = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response(stream, {
-				headers: { 'Content-Type': 'application/pdf; version=1.7' },
-			}),
-		);
+	const pdf = new Response(stream, {
+		headers: { 'Content-Type': 'application/pdf; version=1.7' },
+	});
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(pdf);
 	await expect(
 		api.documents.generate({ templateId: 'invoice', file: null }),
 	).rejects.toThrow(
