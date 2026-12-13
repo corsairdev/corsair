@@ -1,12 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestArgs } from '../client';
 import { send } from '../client';
 import type { ClerkContext } from '../index';
 
-function operation<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	id: string,
 	method: 'GET',
 	path: string,
@@ -216,6 +214,8 @@ export const clerkEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the relationship between each ID and its field.
+// Each projection keeps the original ID and reads only from that operation.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),
@@ -223,12 +223,14 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 		[Id in OperationId]: Operations[Id][K];
 	};
 }
+// Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
 export const clerkEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// The same one-to-one projection preserves the risk and description for each ID.
 export const clerkEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([name, { riskLevel, description }]) => [
 		name,
