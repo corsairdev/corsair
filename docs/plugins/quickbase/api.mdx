@@ -1,0 +1,398 @@
+---
+title: "Quickbase API reference"
+sidebarTitle: "API"
+description: "API reference for the Quickbase plugin in Corsair: every `quickbase.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Apps
+
+### get
+
+`apps.get`
+
+Read an application by its database ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.apps.get({ appId: 'bexample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `dateFormat` | `string \| null` | No | — |
+
+
+
+---
+
+## Fields
+
+### get
+
+`fields.get`
+
+Read one field definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.fields.get({ tableId: 'borders', fieldId: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | — |
+| `fieldId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `fieldType` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `unique` | `boolean \| null` | No | — |
+| `fieldHelp` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`fields.list`
+
+List field IDs, labels and types for a table.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.fields.list({ tableId: 'borders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  label?: string | null,
+  fieldType?: string | null,
+  mode?: string | null,
+  required?: boolean | null,
+  unique?: boolean | null,
+  fieldHelp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Records
+
+### query
+
+`records.query`
+
+Select and filter records using Quickbase field IDs. Page with options.skip and options.top.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.records.query({
+	from: 'borders',
+	select: [6],
+	where: '{6.GT.0}',
+	options: { skip: 5, top: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `select` | `number[]` | No | — |
+| `where` | `string \| number[]` | No | — |
+| `sortBy` | `false \| object[]` | No | — |
+| `groupBy` | `object[]` | No | — |
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+false | {
+  fieldId: number,
+  order: ASC | DESC | equal-values
+}[]
+```
+</Accordion>
+
+<Accordion title="groupBy full type">
+
+```text
+{
+  fieldId: number,
+  grouping: ASC | DESC | equal-values
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  skip?: number,
+  top?: number,
+  compareWithAppLocalTime?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: number,
+  label?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  value: JsonValue
+}>[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  skip?: number | null,
+  top?: number | null,
+  numFields?: number | null,
+  numRecords: number,
+  totalRecords: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### get
+
+`reports.get`
+
+Read one saved report definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.reports.get({ tableId: 'borders', reportId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | — |
+| `reportId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `usedCount` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`reports.list`
+
+List saved reports in a table.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.reports.list({ tableId: 'borders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null,
+  usedCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tables
+
+### get
+
+`tables.get`
+
+Read one table and identify its key field.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.tables.get({ tableId: 'borders', appId: 'bexample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `alias` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `keyFieldId` | `number \| null` | No | — |
+| `singleRecordName` | `string \| null` | No | — |
+| `pluralRecordName` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tables.list`
+
+List all tables in an application.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbase.api.tables.list({ appId: 'bexample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  alias?: string | null,
+  description?: string | null,
+  keyFieldId?: number | null,
+  singleRecordName?: string | null,
+  pluralRecordName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
