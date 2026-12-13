@@ -31,6 +31,7 @@ type Fixture = {
 const cases = require('./wire-cases.json') as Fixture[];
 function invoke(test: Fixture) {
 	const [group, name] = test.id.split('.');
+	// Fixture names select different signatures at runtime. The cases check the wire request and result.
 	const api = account.api as unknown as Record<
 		string,
 		Record<string, (args: object) => Promise<unknown>>
@@ -94,6 +95,7 @@ it.each(cases)(
 it.each([true, false])(
 	'isolates unnamed and legacy accounts with storage %s',
 	async (storage) => {
+		// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 		const build = provider.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		const resolve = (
@@ -257,4 +259,46 @@ it('returns a ready job with an explicit credit error and rejects malformed fail
 	await expect(poll()).resolves.toEqual(status);
 	await expect(poll()).rejects.toThrow('unexpected response');
 	await expect(poll()).rejects.toThrow('unexpected response');
+});
+
+it('requires approval before upload, start and deletion when cautious mode is enabled', async () => {
+	await db.schema
+		.createTable('corsair_permissions')
+		.ifNotExists()
+		.addColumn('id', 'text', (c) => c.primaryKey())
+		.addColumn('created_at', 'integer', (c) => c.notNull())
+		.addColumn('updated_at', 'integer', (c) => c.notNull())
+		.addColumn('token', 'text', (c) => c.notNull())
+		.addColumn('plugin', 'text', (c) => c.notNull())
+		.addColumn('endpoint', 'text', (c) => c.notNull())
+		.addColumn('args', 'text', (c) => c.notNull())
+		.addColumn('tenant_id', 'text', (c) => c.notNull())
+		.addColumn('status', 'text', (c) => c.notNull())
+		.addColumn('expires_at', 'text', (c) => c.notNull())
+		.addColumn('error', 'text')
+		.execute();
+	const scoped = createCorsair({
+		plugins: [bouncify({ permissions: { mode: 'cautious' } })],
+		database: db,
+		kek: Buffer.alloc(32, 7).toString('base64'),
+	});
+	const lists = scoped.bouncify.api.lists;
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const action of [
+		() => lists.upload({ emails: [{ email: 'reader@example.org' }] }),
+		() => lists.start({ job_id: 'batch123' }),
+		() => lists.delete({ job_id: 'batch123' }),
+	]) {
+		await expect(action()).rejects.toMatchObject({ reason: 'pending' });
+	}
+	expect(wire).not.toHaveBeenCalled();
+	const records = await db
+		.selectFrom('corsair_permissions')
+		.selectAll()
+		.execute();
+	expect(records.map((r) => r.endpoint).sort()).toEqual([
+		'lists.delete',
+		'lists.start',
+		'lists.upload',
+	]);
 });
