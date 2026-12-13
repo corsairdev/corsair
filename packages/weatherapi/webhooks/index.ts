@@ -1,0 +1,123 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+} from 'corsair/core';
+import { z } from 'zod';
+import type { WeatherAPIContext } from '../index';
+
+const delivery = z.object({
+	id: z.string().regex(/^evt_[a-zA-Z0-9_-]{1,100}$/),
+	type: z.enum([
+		'weather.alert',
+		'weather.condition',
+		'weather.condition.cleared',
+		'ping',
+	]),
+	created: z.iso.datetime({ offset: true }),
+	webhook: z.object({ id: z.int().positive() }),
+});
+type Event = z.infer<typeof delivery>;
+function parse(input: unknown) {
+	try {
+		const body = typeof input === 'string' ? JSON.parse(input) : input;
+		return delivery.safeParse(body).data;
+	} catch {
+		return undefined;
+	}
+}
+export function matches({ body, headers }: RawWebhookRequest) {
+	return (
+		Object.keys(headers).some(
+			(name) => name.toLowerCase() === 'x-weatherapi-signature',
+		) && !!parse(body)
+	);
+}
+
+// https://www.weatherapi.com/docs/webhooks/
+function verify(request: WebhookRequest, secret: string) {
+	const headers = Object.entries(request.headers).filter(
+		([name]) => name.toLowerCase() === 'x-weatherapi-signature',
+	);
+	const value = headers[0]?.[1];
+	if (
+		headers.length !== 1 ||
+		typeof value !== 'string' ||
+		!request.rawBody ||
+		!secret.trim()
+	)
+		return false;
+	const parts = /^t=(\d{10}),v1=([a-fA-F0-9]{64})$/.exec(value);
+	if (!parts?.[1] || !parts[2]) return false;
+	const timestamp = parts[1];
+	if (Math.abs(Date.now() / 1000 - Number(timestamp)) >= 300) return false;
+	const expected = createHmac('sha256', secret)
+		.update(timestamp + '.' + request.rawBody)
+		.digest();
+	return timingSafeEqual(expected, Buffer.from(parts[2], 'hex'));
+}
+
+function event(
+	type: Event['type'],
+): CorsairWebhook<WeatherAPIContext, unknown, Event> {
+	return {
+		match: ({ body }) => parse(body)?.type === type,
+		handler: async (ctx, request) => {
+			const denied = {
+				success: false,
+				statusCode: 401,
+				error: 'Webhook authentication failed',
+			};
+			try {
+				const id = await ctx.keys?.get_webhook_id();
+				if (!id) return denied;
+				if (request.hubVerified !== true) {
+					const secret = await ctx.keys?.get_webhook_secret();
+					if (!secret || !verify(request, secret)) return denied;
+				}
+				const data = parse(request.rawBody ?? request.payload);
+				if (
+					!data ||
+					data.type !== type ||
+					JSON.stringify(data) !== JSON.stringify(parse(request.payload))
+				)
+					return {
+						success: false,
+						statusCode: 400,
+						error: 'Invalid webhook event',
+					};
+				if (String(data.webhook.id) !== id) return denied;
+				return { success: true, data };
+			} catch {
+				return denied;
+			}
+		},
+	};
+}
+export const webhooks = {
+	weather: {
+		alert: event('weather.alert'),
+		condition: event('weather.condition'),
+		cleared: event('weather.condition.cleared'),
+		ping: event('ping'),
+	},
+};
+export const webhookSchemas = {
+	'weather.alert': {
+		payload: delivery,
+		description: 'Receive weather.alert notifications.',
+	},
+	'weather.condition': {
+		payload: delivery,
+		description: 'Receive weather.condition notifications.',
+	},
+	'weather.cleared': {
+		payload: delivery,
+		description: 'Receive weather.condition.cleared notifications.',
+	},
+	'weather.ping': {
+		payload: delivery,
+		description: 'Receive ping notifications.',
+	},
+};

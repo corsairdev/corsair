@@ -9,7 +9,6 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-
 import {
 	weatherapiEndpointMeta,
 	weatherapiEndpointSchemas,
@@ -17,14 +16,32 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { WeatherAPISchema } from './schema';
+import { matches, webhookSchemas, webhooks } from './webhooks';
 
 export const weatherapiAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_id', 'webhook_secret'] },
 } as const satisfies PluginAuthConfig;
 
 export type WeatherAPIPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: {
+		weather?: Partial<
+			Record<
+				keyof typeof webhooks.weather,
+				Pick<
+					NonNullable<
+						NonNullable<
+							NonNullable<
+								WeatherAPIPlugin<WeatherAPIPluginOptions>['webhookHooks']
+							>['weather']
+						>['alert']
+					>,
+					'after'
+				>
+			>
+		>;
+	};
 	hooks?: WeatherAPIPlugin<WeatherAPIPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof weatherapiEndpoints>;
@@ -44,7 +61,7 @@ export type WeatherAPIPlugin<T extends WeatherAPIPluginOptions> = CorsairPlugin<
 	'weatherapi',
 	typeof WeatherAPISchema,
 	typeof weatherapiEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof weatherapiAuthConfig
@@ -65,12 +82,21 @@ export function weatherapi<const T extends WeatherAPIPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: weatherapiEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: {
+			weather: {
+				alert: { after: options.webhookHooks?.weather?.alert?.after },
+				condition: { after: options.webhookHooks?.weather?.condition?.after },
+				cleared: { after: options.webhookHooks?.weather?.cleared?.after },
+				ping: { after: options.webhookHooks?.weather?.ping?.after },
+			},
+		},
 		endpointMeta: weatherapiEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof weatherapiEndpoints
 		>,
 		endpointSchemas: weatherapiEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -91,11 +117,17 @@ export function weatherapi<const T extends WeatherAPIPluginOptions>(
 			let saved: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();
+				if (
+					!saved &&
+					((await ctx.keys?.get_webhook_id?.()) ||
+						(await ctx.keys?.get_webhook_secret?.()))
+				)
+					throw new AuthMissingError('weatherapi', 'api_key');
 			} catch (error) {
 				if (!(error instanceof Error && /no dek found/i.test(error.message)))
 					throw error;
 			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
+			// Older SDKs cannot distinguish an unnamed selection from default scope.
 			const key =
 				saved ||
 				(ctx.tenantId === 'default' &&

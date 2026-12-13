@@ -28,7 +28,9 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 4 webhook events. See the reference for payloads and `webhookHooks`.
+
+Sign up for WeatherAPI.com Pro+ or higher. In Dashboard → Webhooks, add the public HTTPS receiver and select the location and trigger. Use the numeric webhook ID and signing secret. The event omits locations, names, trigger text and measurements. [Provider setup](https://www.weatherapi.com/docs/webhooks/). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. Pass the original UTF-8 body to processWebhook with an explicit tenant and account. Reject duplicate signature headers before SDK normalization. Use after hooks for weather.alert, weather.condition, weather.condition.cleared, ping. Never log the SDK’s raw body.
 
 ## Reference
 
