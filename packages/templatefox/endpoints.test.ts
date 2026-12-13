@@ -30,6 +30,7 @@ type Fixture = {
 const cases = require('./wire-cases.json') as Fixture[];
 function call(c: Fixture) {
 	const [group = '', name = ''] = c.id.split('.');
+	// Fixture names select different signatures at runtime. The cases check the wire request and result.
 	const api = account.api as unknown as Record<
 		string,
 		Record<string, (input: unknown) => Promise<unknown>>
@@ -138,6 +139,7 @@ it.each([200, 302, 503])(
 it.each([true, false])(
 	'isolates explicit and legacy accounts with storage %s',
 	async (storage) => {
+		// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		const keys = storage ? { get_api_key: async () => null } : undefined;
@@ -159,3 +161,71 @@ it.each([true, false])(
 			await expect(resolve(scope)).rejects.toBeInstanceOf(AuthMissingError);
 	},
 );
+
+const renderImage = (format: 'jpeg' | 'webp' | 'png') =>
+	account.api.images.create({ template_id: 'HMQywVpZxqAM', format });
+it.each([
+	['jpeg', 'ffd8ffe0'],
+	['webp', '524946460400000057454250'],
+] as const)(
+	'preserves %s bytes and checks content type',
+	async (format, hex) => {
+		const bytes = Buffer.from(hex, 'hex');
+		const contentType = 'image/' + format;
+		const file = () =>
+			new Response(bytes, { headers: { 'content-type': contentType } });
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(file())
+			.mockResolvedValueOnce(file());
+		await expect(renderImage(format)).resolves.toEqual({
+			contentType,
+			base64: bytes.toString('base64'),
+		});
+		await expect(renderImage('png')).rejects.toThrow(/invalid/);
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	},
+);
+it('accepts exactly 25 MiB and cancels an oversized stream without replay', async () => {
+	const limit = 25 * 1024 * 1024;
+	const bytes = Buffer.alloc(limit);
+	bytes.write('89504e470d0a1a0a', 0, 'hex');
+	const headers = { 'content-type': 'image/png' };
+	const cancel = jest.fn();
+	const tooLarge = new ReadableStream({
+		start(controller) {
+			controller.enqueue(bytes);
+			controller.enqueue(new Uint8Array(1));
+		},
+		cancel,
+	});
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(bytes, { headers }))
+		.mockResolvedValueOnce(new Response(tooLarge, { headers }));
+	expect((await renderImage('png')).base64.length).toBe(
+		Math.ceil(limit / 3) * 4,
+	);
+	await expect(renderImage('png')).rejects.toThrow(/oversized/);
+	expect(cancel).toHaveBeenCalledTimes(1);
+	expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it('rejects interrupted file reads without exposing the stream error or replaying', async () => {
+	const stream = new ReadableStream({
+		start(controller) {
+			controller.enqueue(Buffer.from('89504e470d0a1a0a', 'hex'));
+		},
+		pull() {
+			throw new Error('private detail');
+		},
+	});
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(stream, { headers: { 'content-type': 'image/png' } }),
+		);
+	await expect(renderImage('png')).rejects.toThrow(
+		/^TemplateFox .* returned an empty, invalid or oversized response. Verify before retrying\.$/,
+	);
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
