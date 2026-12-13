@@ -1,6 +1,6 @@
 # @corsair-dev/fred
 
-Discover series matching all specified tags.
+Search economic series, read historical observations and track releases with the FRED® API. This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 
 ## Install
 

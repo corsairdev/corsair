@@ -232,3 +232,11 @@ it('rejects inverted observation and vintage windows locally', async () => {
 	).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
 });
+it('keeps the provider spelling for a search page and handles no matches', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ count: 0, seriess: [] }));
+	const page = await api.series.search({ search_text: 'sample', limit: 1 });
+	expect(page.seriess).toEqual([]);
+	expect(page.count).toBe(0);
+});
