@@ -1,0 +1,523 @@
+---
+title: "Activepieces API reference"
+sidebarTitle: "API"
+description: "API reference for the Activepieces plugin in Corsair: every `activepieces.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Connections
+
+### get
+
+`connections.get`
+
+Inspect one connection by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.connections.get({ id: 'ccccccccccccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `displayName` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `pieceName` | `string` | Yes | — |
+| `pieceVersion` | `string` | Yes | — |
+| `scope` | `string` | Yes | — |
+| `projectIds` | `string[]` | No | — |
+
+
+
+---
+
+### list
+
+`connections.list`
+
+Page through connections using the next cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.connections.list({ limit: 10, projectId: 'aaaaaaaaaaaaaaaaaaaaa', scope: 'PROJECT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `scope` | `PLATFORM \| PROJECT` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created?: string | null,
+  updated?: string | null,
+  displayName: string,
+  status: string,
+  pieceName: string,
+  pieceVersion: string,
+  scope: string,
+  projectIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Flows
+
+### get
+
+`flows.get`
+
+Inspect one flow by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.flows.get({ id: 'bbbbbbbbbbbbbbbbbbbbb', versionId: 'ddddddddddddddddddddd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `versionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `projectId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `publishedVersionId` | `string \| null` | No | — |
+| `version` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id: string,
+  displayName: string,
+  state: string,
+  valid?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`flows.list`
+
+Page through flows using the next cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.flows.list({ limit: 10, projectId: 'aaaaaaaaaaaaaaaaaaaaa', versionState: 'LOCKED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+| `folderId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `versionState` | `LOCKED \| DRAFT` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created?: string | null,
+  updated?: string | null,
+  projectId: string,
+  status: string,
+  publishedVersionId?: string | null,
+  version: {
+    id: string,
+    displayName: string,
+    state: string,
+    valid?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### list
+
+`projects.list`
+
+Page through projects using the next cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.projects.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `displayName` | `string` | No | — |
+| `externalId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created?: string | null,
+  updated?: string | null,
+  displayName: string,
+  type: string,
+  externalId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Runs
+
+### countByStatus
+
+`runs.countByStatus`
+
+Count project runs by status in a time window.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.runs.countByStatus({ projectId: 'aaaaaaaaaaaaaaaaaaaaa', createdAfter: '2026-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`runs.get`
+
+Inspect one run by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.runs.get({ id: 'ccccccccccccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `projectId` | `string` | Yes | — |
+| `flowId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `flowVersionId` | `string` | Yes | — |
+| `startTime` | `string \| null` | No | — |
+| `finishTime` | `string \| null` | No | — |
+| `failedStep` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failedStep full type">
+
+```text
+{
+  name: string,
+  displayName: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`runs.list`
+
+Page through runs using the next cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.runs.list({
+	limit: 10,
+	projectId: 'aaaaaaaaaaaaaaaaaaaaa',
+	includeArchived: false,
+	failedStepName: 'step_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+| `includeArchived` | `boolean` | Yes | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+| `failedStepName` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created?: string | null,
+  updated?: string | null,
+  projectId: string,
+  flowId: string,
+  status: string,
+  environment: string,
+  flowVersionId: string,
+  startTime?: string | null,
+  finishTime?: string | null,
+  failedStep?: {
+    name: string,
+    displayName: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tables
+
+### get
+
+`tables.get`
+
+Inspect one table by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.tables.get({ id: 'ccccccccccccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `folderId` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tables.list`
+
+Page through tables using the next cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.activepieces.api.tables.list({ limit: 10, projectId: 'aaaaaaaaaaaaaaaaaaaaa', cursor: 'next+/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+| `folderId` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created?: string | null,
+  updated?: string | null,
+  projectId: string,
+  name: string,
+  folderId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
