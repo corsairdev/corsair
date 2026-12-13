@@ -4,13 +4,14 @@ sidebarTitle: "Overview"
 description: "Inspect forms and submission metadata, list workspaces and download form files."
 ---
 
-Use **Formcrafts** through Corsair: one client, typed API calls.
+Use **Formcrafts** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create a key in Organization settings. Use before or after with a creation date or timestamp and pass limit up to 100. Response metadata excludes visitor data and raw answers. File downloads return private bytes as base64, up to 25 MiB. Treat downloaded files as untrusted. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account.
+Create a key in Organization settings. Use before or after with a creation date or timestamp and pass limit up to 100. Response metadata excludes visitor data and raw answers. File downloads return private bytes as base64, up to 25 MiB. Treat downloaded files as untrusted. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account. In the [Formcrafts workflow editor](https://formcrafts.com/help/workflows/webhooks), add a webhook action on submission. Choose Standard, POST and JSON. Set the HTTPS receiver URL and enable request signing. Store the same unique request signature key on the account with `keys.set_webhook_secret(secret)`. Ignore test deliveries for production actions and deduplicate by workspace_id, form_id and response_id. Form-encoded and arbitrary custom payloads are outside this contract. Answers and page URLs are discarded. Use `events.responseReceived`. Receive response, form and workspace IDs and the test flag for standard JSON response webhooks. Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data.
 
 **What you get:**
 
 - 6 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -99,11 +100,20 @@ _No write-style endpoint inferred; pick any operation from the [API](/plugins/fo
 
 See the full list on the [API](/plugins/formcrafts/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/formcrafts/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/formcrafts/api">
     Every `formcrafts.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/formcrafts/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

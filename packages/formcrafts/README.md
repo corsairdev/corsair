@@ -25,7 +25,13 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+
+In the [Formcrafts workflow editor](https://formcrafts.com/help/workflows/webhooks), add a webhook action on submission. Choose Standard, POST and JSON. Set the HTTPS receiver URL and enable request signing. Store the same unique request signature key on the account with `keys.set_webhook_secret(secret)`. Ignore test deliveries for production actions and deduplicate by workspace_id, form_id and response_id. Form-encoded and arbitrary custom payloads are outside this contract. Answers and page URLs are discarded.
+
+Use `events.responseReceived`. Receive response, form and workspace IDs and the test flag for standard JSON response webhooks.
+
+Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data.
 
 ## Reference
 

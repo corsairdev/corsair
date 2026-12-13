@@ -17,15 +17,17 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { FormcraftsSchema } from './schema';
+import { matchWebhook, webhookSchemas, webhooks } from './webhooks';
 
 export const formcraftsAuthConfig = {
-	api_key: { account: [] as const },
+	api_key: { account: ['webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type FormcraftsPluginOptions = {
 	authType?: 'api_key';
 	/** Formcrafts API key for the default tenant. */
 	key?: string;
+	webhookHooks?: FormcraftsPlugin<FormcraftsPluginOptions>['webhookHooks'];
 	hooks?: FormcraftsPlugin<FormcraftsPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof formcraftsEndpoints>;
@@ -45,7 +47,7 @@ export type FormcraftsPlugin<T extends FormcraftsPluginOptions> = CorsairPlugin<
 	'formcrafts',
 	typeof FormcraftsSchema,
 	typeof formcraftsEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof formcraftsAuthConfig
@@ -66,12 +68,14 @@ export function formcrafts<const T extends FormcraftsPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: formcraftsEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: formcraftsEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof formcraftsEndpoints
 		>,
 		endpointSchemas: formcraftsEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -88,13 +92,16 @@ export function formcrafts<const T extends FormcraftsPluginOptions>(
 			>,
 			source,
 		) => {
+			const secret = await storedValue(() => ctx.keys?.get_webhook_secret?.());
+			if (source === 'webhook') return secret ?? '';
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 			const key =
 				saved ??
 				(ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
+				ctx.hasExplicitAccount === false &&
+				!secret
 					? options.key
 					: undefined);
 			if (!key || !/^[!-~]+$/.test(key))
