@@ -3,13 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-
+import { createKeyBuilder } from './client';
 import {
 	processstreetEndpointMeta,
 	processstreetEndpointSchemas,
@@ -53,6 +51,8 @@ export type ProcessStreetPlugin<T extends ProcessStreetPluginOptions> =
 
 export { processstreetEndpointSchemas };
 
+// All plugin options are optional. TypeScript cannot infer the caller’s narrower
+// option type from an omitted argument, so only the empty default needs a cast.
 export function processstreet<const T extends ProcessStreetPluginOptions>(
 	incoming: ProcessStreetPluginOptions & T = {} as ProcessStreetPluginOptions &
 		T,
@@ -83,33 +83,7 @@ export function processstreet<const T extends ProcessStreetPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				ProcessStreetPluginOptions,
-				typeof processstreetAuthConfig
-			>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('processstreet', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
