@@ -222,6 +222,7 @@ export const BaseProviders = [
 	'carbone',
 	'cardly',
 	'carta',
+	'cartesia',
 	'castingwords',
 	'cdrplatform',
 	'celigo',
@@ -1645,6 +1646,7 @@ export const ProviderDisplayNames = {
 	carbone: 'Carbone',
 	cardly: 'Cardly',
 	carta: 'Carta',
+	cartesia: 'Cartesia',
 	castingwords: 'CastingWords',
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
@@ -3075,6 +3077,7 @@ export type AllProviders =
 	| 'carbone'
 	| 'cardly'
 	| 'carta'
+	| 'cartesia'
 	| 'castingwords'
 	| 'cdrplatform'
 	| 'celigo'
