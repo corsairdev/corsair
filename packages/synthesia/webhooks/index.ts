@@ -27,6 +27,7 @@ const failed = z.object({
 const event = z.discriminatedUnion('type', [completed, failed]);
 type Event = z.infer<typeof event>;
 
+// Adapters may supply raw text or unvalidated JSON. Check the shape before dispatch.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
