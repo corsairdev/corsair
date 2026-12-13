@@ -606,6 +606,7 @@ export const BaseProviders = [
 	'googletasks',
 	'gorgias',
 	'gosquared',
+	'gradium',
 	'grafana',
 	'grain',
 	'granola',
@@ -2061,6 +2062,7 @@ export const ProviderDisplayNames = {
 	googletasks: 'Google Tasks',
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
+	gradium: 'Gradium',
 	grafana: 'Grafana',
 	grain: 'Grain',
 	granola: 'Granola',
@@ -3523,6 +3525,7 @@ export type AllProviders =
 	| 'googletasks'
 	| 'gorgias'
 	| 'gosquared'
+	| 'gradium'
 	| 'grafana'
 	| 'grain'
 	| 'granola'
