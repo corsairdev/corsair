@@ -1,0 +1,407 @@
+---
+title: "Landbot API reference"
+sidebarTitle: "API"
+description: "API reference for the Landbot plugin in Corsair: every `landbot.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Channels
+
+### get
+
+`channels.get`
+
+Get a channel without returning its token.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.channels.get({ channel_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `channel` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string,
+  active?: boolean | null,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`channels.list`
+
+List channels by type or active state.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.channels.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `type` | `facebook \| apichat \| landbot \| whatsapi` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `total` | `number` | Yes | — |
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string,
+  active?: boolean | null,
+  created_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTemplates
+
+`channels.listTemplates`
+
+List WhatsApp templates for a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.channels.listTemplates({ channel_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: number,
+  params_number?: number | null,
+  text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Customers
+
+### get
+
+`customers.get`
+
+Get a customer and conversation status.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.customers.get({ customer_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `customer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  channel_id?: number | null,
+  last_message?: number | null,
+  unread?: boolean | null,
+  archived?: boolean | null,
+  agent_id?: number | null,
+  register_date?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+Search customers by channel, agent and conversation state.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.customers.list({
+	channel_id: 42,
+	limit: 10,
+	offset: 5,
+	archived: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `channel_id` | `number` | No | — |
+| `agent_id` | `number` | No | — |
+| `search_by` | `name \| email \| phone` | No | — |
+| `search` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+| `opt_in` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `total` | `number` | Yes | — |
+| `customers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  channel_id?: number | null,
+  last_message?: number | null,
+  unread?: boolean | null,
+  archived?: boolean | null,
+  agent_id?: number | null,
+  register_date?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMessages
+
+`customers.listMessages`
+
+Read a conversation transcript.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.customers.listMessages({ customer_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  type: string,
+  message?: JsonValue,
+  message_datetime?: string | null,
+  sender?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Widgets
+
+### get
+
+`widgets.get`
+
+Get one opt-in widget.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.widgets.get({ channel_id: 42, widget_id: 11 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | — |
+| `widget_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `widget` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  channel_id?: number | null,
+  language?: string | null,
+  template_id?: number | null,
+  text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`widgets.list`
+
+List channel opt-in widgets.
+
+**Risk:** `read`
+
+```ts
+await corsair.landbot.api.widgets.list({ channel_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `widgets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  channel_id?: number | null,
+  language?: string | null,
+  template_id?: number | null,
+  text?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
