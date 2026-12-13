@@ -1,7 +1,15 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { statuspal } from './index';
 import { smoke } from './smoke';
+
+// A rejected promise can carry a non-Error value. Require an Error before
+// checking its status or whether its message leaked request data.
+function captureError(reason: unknown) {
+	if (!(reason instanceof Error)) throw reason;
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = {
@@ -76,23 +84,19 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = statuspal({ key }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
+		const build = createKeyBuilder({ key });
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 		).resolves.toBe(key);
 	},
 );
@@ -113,7 +117,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			);
 		const error = await api.pages
 			.list({ page: 1, per_page: 10 })
-			.catch((e: unknown) => e);
+			.catch(captureError);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -175,7 +179,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 	);
 	const error = await api.pages
 		.list({ page: 1, per_page: 10 })
-		.catch((e: unknown) => e);
+		.catch(captureError);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -193,15 +197,14 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = statuspal({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key });
 	await expect(
 		build(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe('stored');
@@ -348,7 +351,7 @@ it.each(['oversize', 'interrupted'])(
 			.mockResolvedValueOnce(Response.json(fixture));
 		const error = await api.pages
 			.list({ page: 1, per_page: 10 })
-			.catch((e: unknown) => e);
+			.catch(captureError);
 		expect(error).toMatchObject({ status: 429, retryAfter: 0 });
 		expect(wire).toHaveBeenCalledTimes(1);
 		expect(String(error) + JSON.stringify(error)).not.toContain(key);

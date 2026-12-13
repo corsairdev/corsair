@@ -3,13 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { createKeyBuilder } from './client';
 import {
 	statuspalEndpointMeta,
 	statuspalEndpointSchemas,
@@ -52,6 +50,8 @@ export type StatusPalPlugin<T extends StatusPalPluginOptions> = CorsairPlugin<
 
 export { statuspalEndpointSchemas };
 
+// All plugin options are optional. TypeScript cannot infer the caller’s narrower
+// option type from an omitted argument, so only the empty default needs a cast.
 export function statuspal<const T extends StatusPalPluginOptions>(
 	incoming: StatusPalPluginOptions & T = {} as StatusPalPluginOptions & T,
 ): StatusPalPlugin<T> {
@@ -83,32 +83,7 @@ export function statuspal<const T extends StatusPalPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				StatusPalPluginOptions,
-				typeof statuspalAuthConfig
-			>,
-			source,
-		) => {
-			const local =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
-				);
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const allowOption =
-				!saved &&
-				local &&
-				!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
-				!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
-			const key = saved || (allowOption ? options.key : undefined);
-			if (!key || !/^[!-~]+(?: [!-~]+)*$/.test(key))
-				throw new AuthMissingError('statuspal', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 

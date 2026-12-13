@@ -1,16 +1,14 @@
 import { createHmac } from 'node:crypto';
-import type { StatusPalContext } from './index';
-import { statuspal } from './index';
-import { matchTenant, webhooks } from './webhooks';
+import { createKeyBuilder } from './client';
+import { handle, matchTenant } from './webhooks';
 
 const key = 'test-only';
 const ctx = {
 	key,
 	keys: { get_webhook_id: async () => 'demo' },
-} as unknown as StatusPalContext;
+};
 const notice = { id: 'item', type: 'incident', status: 'investigating' };
-const handle = webhooks.events.received.handler;
-function request(event: string, data: unknown, seconds = 0) {
+function request(event: string, data: object, seconds = 0) {
 	const payload = {
 		event,
 		data,
@@ -57,7 +55,7 @@ it.each([
 				{
 					...ctx,
 					keys: { get_webhook_id: async () => 'other' },
-				} as unknown as StatusPalContext,
+				},
 				req,
 			)
 		).success,
@@ -80,12 +78,12 @@ it('rejects replay outside the window, duplicates, tampering and malformed event
 });
 
 it('prevents option fallback when only the webhook secret is stored', async () => {
-	const build = statuspal({ key: 'option' }).keyBuilder!;
+	const build = createKeyBuilder({ key: 'option' });
 	const scope = {
 		tenantId: 'default',
 		hasExplicitAccount: false,
 		keys: { get_webhook_secret: async () => 'only-secret' },
-	} as unknown as Parameters<typeof build>[0];
+	};
 	await expect(build(scope, 'endpoint')).rejects.toThrow();
 	await expect(build(scope, 'webhook')).resolves.toBe('only-secret');
 });
@@ -105,7 +103,7 @@ it('accepts authenticated Hub payloads without a secret and still checks routing
 	const wrong = {
 		...local,
 		keys: { get_webhook_id: async () => 'other' },
-	} as unknown as StatusPalContext;
+	};
 	expect(await handle(wrong, delivery)).toMatchObject({
 		success: false,
 		statusCode: 401,
