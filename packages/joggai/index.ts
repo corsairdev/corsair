@@ -3,13 +3,12 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { createKeyBuilder } from './client';
+
 import {
 	joggaiEndpointMeta,
 	joggaiEndpointSchemas,
@@ -61,8 +60,11 @@ export type JoggAIPlugin<T extends JoggAIPluginOptions> = CorsairPlugin<
 export { joggaiEndpointSchemas };
 
 export function joggai<const T extends JoggAIPluginOptions>(
-	incoming: JoggAIPluginOptions & T = {} as JoggAIPluginOptions & T,
-): JoggAIPlugin<T> {
+	incoming?: JoggAIPluginOptions & T,
+): JoggAIPlugin<T>;
+export function joggai(
+	incoming: JoggAIPluginOptions = {},
+): JoggAIPlugin<JoggAIPluginOptions> {
 	const options = {
 		...incoming,
 		authType: 'api_key' as const,
@@ -103,30 +105,7 @@ export function joggai<const T extends JoggAIPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<JoggAIPluginOptions, typeof joggaiAuthConfig>,
-			source,
-		) => {
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
-				);
-			if (source !== 'endpoint') return '';
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			// A partially configured account must never inherit the factory API key.
-			if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
-				throw new AuthMissingError('joggai', 'api_key');
-			const key =
-				saved ??
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key || !key.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('joggai', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 export {

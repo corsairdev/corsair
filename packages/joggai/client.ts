@@ -1,8 +1,11 @@
+import type { KeyBuilderContext } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type { JoggAIPluginOptions, joggaiAuthConfig } from './index';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
+// Error bodies bypass the success schema, so check their shape before reading a code.
 function diagnosis(_body: unknown, status: number) {
 	if (_body && typeof _body === 'object' && 'code' in _body) {
 		switch (_body.code) {
@@ -20,18 +23,16 @@ function diagnosis(_body: unknown, status: number) {
 				return 'System error';
 		}
 	}
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -54,6 +55,7 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
+	// Each endpoint validates its own fields, including nested request bodies. The transport only serializes them.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('joggai', 'api_key');
@@ -124,4 +126,33 @@ export async function storedValue(
 			return undefined;
 		throw new Error('Could not read stored JoggAI credentials');
 	}
+}
+
+type Context = KeyBuilderContext<JoggAIPluginOptions, typeof joggaiAuthConfig>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<Pick<Context['keys'], 'get_api_key' | 'get_webhook_secret'>>;
+};
+
+export function createKeyBuilder(options: JoggAIPluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source === 'webhook')
+			return (await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? '';
+		if (source !== 'endpoint') return '';
+		const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+		// A partially configured account must never inherit the factory API key.
+		if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
+			throw new AuthMissingError('joggai', 'api_key');
+		const key =
+			saved ??
+			(ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false
+				? options.key
+				: undefined);
+		if (!key || !key.trim() || /[\r\n\x00]/.test(key))
+			throw new AuthMissingError('joggai', 'api_key');
+		return key;
+	};
 }

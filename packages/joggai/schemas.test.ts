@@ -19,6 +19,7 @@ it('retains operation-specific schema types for videos.create', () => {
 		caption: true,
 	};
 	const data = { code: 0, data: { video_id: 'video_123456' } };
+	// Test against the top type so a schema that loses its output type fails compilation.
 	type IsSpecific<T> = 0 extends 1 & T
 		? false
 		: unknown extends T

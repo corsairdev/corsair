@@ -29,7 +29,7 @@ const failed = z.object({
 const event = z.discriminatedUnion('event', [completed, failed]);
 type Event = z.infer<typeof event>;
 
-// Adapters may supply raw text or unvalidated JSON. Check the shape before dispatch.
+// Adapters may supply raw text or unvalidated JSON. Only the event schema can establish its shape.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
@@ -58,6 +58,7 @@ export const webhookContract: PluginWebhookContract = {
 export function matches({ headers, body }: RawWebhookRequest) {
 	return Boolean(header(headers, 'x-webhook-signature') && parse(body));
 }
+// The adapter supplies an unvalidated payload. Each event parser checks its own shape.
 function receive(
 	type: Event['event'],
 ): CorsairWebhook<JoggAIContext, unknown, Event> {

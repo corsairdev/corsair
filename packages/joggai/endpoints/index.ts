@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { JoggAIContext } from '../index';
 
 function operation<
+	// Operations have different nested inputs. I retains each concrete schema while the transport needs named fields.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -230,6 +231,8 @@ export const joggaiEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between an operation ID and its value.
+// Each projection below keeps every ID and selects only fields from that same operation.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),

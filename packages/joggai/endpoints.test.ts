@@ -1,7 +1,13 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { joggai } from './index';
 import { smoke } from './smoke';
+
+// A promise can reject with any value. Keep it untrusted for the redaction assertions.
+function rejection(reason: unknown) {
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = { code: 0, data: { remaining_quota: 1000 } };
@@ -66,23 +72,19 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = joggai({ key }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
+		const build = createKeyBuilder({ key });
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 		).resolves.toBe(key);
 	},
 );
@@ -101,7 +103,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
-		const error = await api.account.quota({}).catch((e: unknown) => e);
+		const error = await api.account.quota({}).catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -153,7 +155,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 			error: { code: 400, type: 'request_failed', info: key },
 		}),
 	);
-	const error = await api.account.quota({}).catch((e: unknown) => e);
+	const error = await api.account.quota({}).catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -169,15 +171,14 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = joggai({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key });
 	await expect(
 		build(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe('stored');
