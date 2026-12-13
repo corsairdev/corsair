@@ -129,19 +129,30 @@ const operations = {
 		'read',
 		'Check progress and delivery counts for a job',
 		job,
-		z.object({
-			job_id,
-			success: ok,
-			status: z.string().min(1),
-			created_at: z.string().optional(),
-			total: count.optional(),
-			verified: count.optional(),
-			pending: count.optional(),
-			analysis: metrics.optional(),
-			results: totals.optional(),
-			credit_error: z.string().optional(),
-			message: z.string().optional(),
-		}),
+		z
+			.object({
+				job_id,
+				success: ok,
+				status: z.string().min(1),
+				created_at: z.string().optional(),
+				total: count.optional(),
+				verified: count.optional(),
+				pending: count.optional(),
+				analysis: metrics.optional(),
+				results: totals.optional(),
+				message: z.string().optional(),
+			})
+			.or(
+				z.object({
+					job_id,
+					success: z.literal(false),
+					status: z.literal('ready'),
+					credit_error: z.string().trim().min(1),
+					created_at: z.string().optional(),
+					total: count.optional(),
+					message: z.string().optional(),
+				}),
+			),
 		({ job_id }) => ({ url: base + 'bulk/' + job_id }),
 	),
 	'lists.download': operation(

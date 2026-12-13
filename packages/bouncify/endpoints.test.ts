@@ -163,11 +163,14 @@ it.each(['123', '!?+'])(
 		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response(secret + 'a'.repeat(80000), {
 				status: 429,
-				headers: { 'Retry-After': '3' },
+				headers: { 'Retry-After': '86400' },
 			}),
 		);
 		const task = smoke(secret);
-		await expect(task).rejects.toMatchObject({ status: 429, retryAfter: 3000 });
+		await expect(task).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 86400000,
+		});
 		await expect(task).rejects.not.toThrow(secret);
 		expect(wire).toHaveBeenCalledTimes(1);
 	},
@@ -197,3 +200,61 @@ it.each(['123', '!?+'])(
 		);
 	},
 );
+
+it('retries a transient rate limit once after the provider delay', async () => {
+	const fixture = cases[0]!;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(reply(fixture.response));
+	const start = Date.now();
+	await expect(account.api.account.getBalance({})).resolves.toEqual(
+		fixture.response,
+	);
+	expect(Date.now() - start).toBeGreaterThanOrEqual(950);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('stops after one retry and preserves the final rate limit', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		);
+	await expect(account.api.account.getBalance({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 1000,
+	});
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('does not replay a bulk verification start on temporary rate limits', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		);
+	await expect(
+		account.api.lists.start({ job_id: 'batch123' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 1000 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('returns a ready job with an explicit credit error and rejects malformed failures', async () => {
+	const status = {
+		job_id: 'batch123',
+		status: 'ready',
+		success: false,
+		total: 5000,
+		credit_error: 'Insufficient verification credits. Please order a plan.',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(status))
+		.mockResolvedValueOnce(Response.json({ ...status, credit_error: '  ' }))
+		.mockResolvedValueOnce(Response.json({ ...status, status: 'verifying' }));
+	const poll = () => account.api.lists.getStatus({ job_id: 'batch123' });
+	await expect(poll()).resolves.toEqual(status);
+	await expect(poll()).rejects.toThrow('unexpected response');
+	await expect(poll()).rejects.toThrow('unexpected response');
+});
