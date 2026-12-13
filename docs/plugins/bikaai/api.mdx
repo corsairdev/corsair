@@ -1,0 +1,407 @@
+---
+title: "Bika.ai API reference"
+sidebarTitle: "API"
+description: "API reference for the Bika.ai plugin in Corsair: every `bikaai.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Records
+
+### create
+
+`records.create`
+
+Create records in a database. This may run automations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bikaai.api.records.create({
+	spaceId: 'spcOperations',
+	databaseId: 'datIntake',
+	fieldKey: 'name',
+	records: [{
+		fields: { Stage: 'Review' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `databaseId` | `string` | Yes | — |
+| `fieldKey` | `id \| name` | No | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  fields: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records: {
+    id: string,
+    fields: Record<string, JsonValue>,
+    createdAt: string,
+    updatedAt?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`records.get`
+
+Read one record by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bikaai.api.records.get({
+	spaceId: 'spcOperations',
+	databaseId: 'datIntake',
+	recordId: 'recExample',
+	fieldKey: 'name',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `databaseId` | `string` | Yes | — |
+| `fieldKey` | `id \| name` | No | — |
+| `cellFormat` | `json \| string` | No | — |
+| `timeZone` | `string` | No | — |
+| `userLocale` | `en \| zh-CN \| zh-TW \| ja \| pt \| de` | No | — |
+| `recordId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fields: Record<string, JsonValue>,
+  createdAt: string,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`records.list`
+
+Filter records with an unencoded expression and follow the returned offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.bikaai.api.records.list({
+	spaceId: 'spcOperations',
+	databaseId: 'datIntake',
+	pageSize: 20,
+	filter: 'Stage=="Review"',
+	offset: 'opaque+/=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `databaseId` | `string` | Yes | — |
+| `fieldKey` | `id \| name` | No | — |
+| `cellFormat` | `json \| string` | No | — |
+| `timeZone` | `string` | No | — |
+| `userLocale` | `en \| zh-CN \| zh-TW \| ja \| pt \| de` | No | — |
+| `offset` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `maxRecords` | `number` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hasMore: boolean,
+  offset?: string | null,
+  records: {
+    id: string,
+    fields: Record<string, JsonValue>,
+    createdAt: string,
+    updatedAt?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Roles
+
+### list
+
+`roles.list`
+
+List roles in a space by page number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bikaai.api.roles.list({ spaceId: 'spcOperations', pageNo: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pageNo` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pageNo: number,
+  pageSize: number,
+  total: number,
+  roles: {
+    id: string,
+    name: string,
+    type?: string | null,
+    memberCount?: number | null,
+    parentId?: string | null,
+    manageSpace?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Spaces
+
+### get
+
+`spaces.get`
+
+Look up a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.bikaai.api.spaces.get({ spaceId: 'spcOperations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  createdAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`spaces.list`
+
+List accessible spaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.bikaai.api.spaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### list
+
+`teams.list`
+
+List teams in a space by page number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bikaai.api.teams.list({ spaceId: 'spcOperations', pageNo: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pageNo` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `parentTeamId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `code` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pageNo: number,
+  pageSize: number,
+  total: number,
+  teams: {
+    id: string,
+    name: string,
+    type?: string | null,
+    memberCount?: number | null,
+    parentId?: string | null,
+    manageSpace?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
