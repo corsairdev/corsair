@@ -40,6 +40,10 @@ function operation<
 const text = z.string().trim().min(1);
 const opt = text.optional();
 const count = z.int().nonnegative();
+const coordinateValue = z.union([
+	z.string().regex(/^-?\d+(?:\.\d+)?$/),
+	z.number(),
+]);
 const coordinate = z
 	.string()
 	.regex(/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/)
@@ -200,7 +204,7 @@ const operations = {
 		z.object({
 			radius: z.number(),
 			radius_unit: text,
-			location: z.object({ lat: z.number(), lon: z.number() }),
+			location: z.object({ lat: coordinateValue, lon: coordinateValue }),
 		}),
 		'Estimate an industry-specific search radius for a coordinate.',
 	),

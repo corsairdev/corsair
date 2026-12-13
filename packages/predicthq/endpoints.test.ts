@@ -236,3 +236,15 @@ it('drops pagination URLs while preserving the overflow flag', async () => {
 		results: [],
 	});
 });
+
+it('retains coordinate strings from the suggested radius service', async () => {
+	const answer = {
+		radius: 3,
+		radius_unit: 'km',
+		location: { lat: '37.7749', lon: '-122.4194' },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(answer));
+	expect(
+		await api.places.radius({ 'location.origin': '37.7749,-122.4194' }),
+	).toEqual(answer);
+});
