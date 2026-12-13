@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	mailslurpEndpointMeta,
@@ -53,8 +52,11 @@ export type MailSlurpPlugin<T extends MailSlurpPluginOptions> = CorsairPlugin<
 export { mailslurpEndpointSchemas };
 
 export function mailslurp<const T extends MailSlurpPluginOptions>(
-	incoming: MailSlurpPluginOptions & T = {} as MailSlurpPluginOptions & T,
-): MailSlurpPlugin<T> {
+	incoming?: MailSlurpPluginOptions & T,
+): MailSlurpPlugin<T>;
+export function mailslurp(
+	incoming: MailSlurpPluginOptions = {},
+): MailSlurpPlugin<MailSlurpPluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -82,40 +84,7 @@ export function mailslurp<const T extends MailSlurpPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				MailSlurpPluginOptions,
-				typeof mailslurpAuthConfig
-			>,
-			source,
-		) => {
-			if (source === 'webhook') {
-				try {
-					return (await ctx.keys?.get_api_key?.()) ?? '';
-				} catch {
-					return '';
-				}
-			}
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('mailslurp', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 

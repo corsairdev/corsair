@@ -1,21 +1,23 @@
+import type { KeyBuilderContext } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type { MailSlurpPluginOptions, mailslurpAuthConfig } from './index';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+export type RequestArgs = Record<string, string | number | boolean | undefined>;
+
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -38,7 +40,7 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('mailslurp', 'api_key');
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
@@ -107,4 +109,45 @@ export async function send(
 		}
 		return body;
 	}
+}
+
+type Context = KeyBuilderContext<
+	MailSlurpPluginOptions,
+	typeof mailslurpAuthConfig
+>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<Pick<Context['keys'], 'get_api_key'>>;
+};
+
+export function createKeyBuilder(options: MailSlurpPluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source === 'webhook') {
+			try {
+				return (await ctx.keys?.get_api_key?.()) ?? '';
+			} catch {
+				return '';
+			}
+		}
+		if (source !== 'endpoint') return '';
+		let saved: string | null | undefined;
+		try {
+			saved = await ctx.keys?.get_api_key?.();
+		} catch (error) {
+			if (!(error instanceof Error && /no dek found/i.test(error.message)))
+				throw error;
+		}
+		// Older SDKs cannot confirm that an unnamed account wasn't selected.
+		const key =
+			saved ||
+			(ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false
+				? options.key
+				: undefined);
+		if (!key?.trim() || /[\r\n\x00]/.test(key))
+			throw new AuthMissingError('mailslurp', 'api_key');
+		return key;
+	};
 }

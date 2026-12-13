@@ -293,6 +293,24 @@ it('emails.textLines sends the documented GET request', async () => {
 	});
 	expect(init?.body).toBeUndefined();
 });
+it.each(['\n', '\r\n', ' ', ' | '])(
+	'preserves the exact textLines separator %j in the query string',
+	async (lineSeparator) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ body: 'Thanks', lines: ['Thanks'] }),
+			);
+		await api.emails.textLines({
+			emailId: '804ac929-7c46-404f-a166-72c6b3cea049',
+			lineSeparator,
+		});
+		const [target] = wire.mock.calls[0]!;
+		expect(new URL(String(target)).searchParams.get('lineSeparator')).toBe(
+			lineSeparator,
+		);
+	},
+);
 it('emails.textLines rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(

@@ -32,6 +32,7 @@ export function match(req: RawWebhookRequest) {
 	);
 }
 const verified = z.object({ isValid: z.literal(true) });
+// A delivery has no trusted payload type until the handler validates it against the event schema.
 const receive: CorsairWebhook<
 	MailSlurpContext,
 	unknown,

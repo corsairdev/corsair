@@ -1,12 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestArgs } from '../client';
 import { send } from '../client';
 import type { MailSlurpContext } from '../index';
 
-function operation<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	id: string,
 	method: 'GET' | 'POST',
 	path: string,
@@ -156,7 +154,7 @@ const operations = {
 		z.strictObject({
 			emailId: uuid,
 			decodeHtmlEntities: z.boolean().optional(),
-			lineSeparator: filter.optional(),
+			lineSeparator: z.string().optional(),
 		}),
 		lines,
 		'Read email text as separate lines.',
@@ -203,6 +201,8 @@ export const mailslurpEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between an operation ID and its value.
+// Each projection below keeps every ID and selects only fields from that same operation.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),
