@@ -17,7 +17,7 @@ pnpm add @corsair-dev/openexchangerates
 | `rates.convert` | `openexchangerates.api.rates.convert` | `read` | Calculate the converted amount and return the rate used. |
 | `rates.getHistorical` | `openexchangerates.api.rates.getHistorical` | `read` | Get rates for a single UTC date. |
 | `rates.getLatest` | `openexchangerates.api.rates.getLatest` | `read` | Read current rates relative to the base currency. |
-| `rates.getSeries` | `openexchangerates.api.rates.getSeries` | `destructive` | Read one inclusive date range. Each requested day consumes one API request, up to 31 per call. |
+| `rates.getSeries` | `openexchangerates.api.rates.getSeries` | `read` | Read one inclusive date range. Each requested day consumes one API request, up to 31 per call. |
 
 ## Auth
 

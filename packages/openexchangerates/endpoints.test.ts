@@ -188,9 +188,9 @@ it('strips the echoed App ID without touching identical usage counts', async () 
 	expect(result.data).not.toHaveProperty('app_id');
 	expect(result.data.usage.requests).toBe(123);
 });
-it('marks per-day quota use destructive', () => {
+it('treats metered time-series queries as reads', () => {
 	expect(openexchangerates().endpointMeta?.['rates.getSeries']?.riskLevel).toBe(
-		'destructive',
+		'read',
 	);
 });
 it('keeps monetary amounts out of HTTP errors', async () => {
@@ -208,3 +208,34 @@ it('keeps monetary amounts out of HTTP errors', async () => {
 	expect(error).toMatchObject({ status: 400 });
 	expect(JSON.stringify(error)).not.toContain('19999.95');
 });
+
+it('accepts alternative symbols for names, rates and explicit filters', async () => {
+	const names = {
+		EUR: 'Euro',
+		DOGE: 'Dogecoin',
+		VEF_DIPRO: 'Venezuelan bolivar',
+	};
+	const rates = { EUR: 0.91, DOGE: 3.5, VEF_DIPRO: 10 };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(names))
+		.mockResolvedValueOnce(Response.json({ ...fixture, rates }));
+	await expect(
+		api.currencies.list({ show_alternative: true }),
+	).resolves.toEqual(names);
+	const symbols = 'EUR,DOGE,VEF_DIPRO';
+	await expect(
+		api.rates.getLatest({ show_alternative: true, symbols }),
+	).resolves.toMatchObject({ rates });
+	expect(
+		new URL(String(wire.mock.calls[1]?.[0])).searchParams.get('symbols'),
+	).toBe(symbols);
+});
+it.each(['EUR,,USD', 'EUR,', 'eur', 'EUR,../USD', 'USD_'])(
+	'rejects malformed filter %s locally',
+	async (symbols) => {
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(api.rates.getLatest({ symbols })).rejects.toThrow(/Invalid/);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);

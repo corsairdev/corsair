@@ -40,24 +40,31 @@ function operation<
 		input,
 		output,
 		description,
-		riskLevel:
-			id === 'rates.getSeries' ? ('destructive' as const) : ('read' as const),
+		riskLevel: 'read' as const,
 	};
 }
 
 const code = z.string().regex(/^[A-Z]{3}$/);
+const symbol = z
+	.string()
+	.max(32)
+	.regex(/^[A-Z]{3,}(?:_[A-Z0-9]+)*$/);
 const flag = z.boolean().optional();
 const query = z.strictObject({
 	base: code.optional(),
 	symbols: z
 		.string()
-		.regex(/^[A-Z]{3}(,[A-Z]{3})*$/)
+		.refine(
+			(value) =>
+				value.split(',').every((part) => symbol.safeParse(part).success),
+			'Use comma-separated currency symbols',
+		)
 		.optional(),
 	show_alternative: flag,
 	prettyprint: flag,
 });
 const rates = z
-	.record(code, z.number())
+	.record(symbol, z.number())
 	.refine((x) => Object.keys(x).length > 0);
 const info = {
 	license: z.string().optional(),
@@ -134,7 +141,9 @@ const operations = {
 			show_inactive: flag,
 			prettyprint: flag,
 		}),
-		z.record(code, z.string().min(1)).refine((x) => Object.keys(x).length > 0),
+		z
+			.record(symbol, z.string().min(1))
+			.refine((x) => Object.keys(x).length > 0),
 		'List currency codes and names, optionally including inactive currencies.',
 	),
 	'rates.convert': operation(
