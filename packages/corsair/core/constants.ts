@@ -1011,6 +1011,7 @@ export const BaseProviders = [
 	'proabono',
 	'posthog',
 	'postman',
+	'printify',
 	'prisma',
 	'procore',
 	'productboard',
@@ -2430,6 +2431,7 @@ export const ProviderDisplayNames = {
 	proabono: 'ProAbono',
 	posthog: 'PostHog',
 	postman: 'Postman',
+	printify: 'Printify',
 	prisma: 'Prisma',
 	procore: 'Procore',
 	productboard: 'Productboard',
@@ -3856,6 +3858,7 @@ export type AllProviders =
 	| 'proabono'
 	| 'posthog'
 	| 'postman'
+	| 'printify'
 	| 'prisma'
 	| 'procore'
 	| 'productboard'
