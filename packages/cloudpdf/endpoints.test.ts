@@ -252,16 +252,43 @@ it('requires approval before any destructive request by default', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it('updates metadata without renaming a document and rejects empty updates', async () => {
+it('updates tags without renaming a document or inheriting organization settings', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
 			Response.json({ id: 'doc', name: 'draft.pdf', tags: ['draft'] }),
 		);
-	await expect(api.documents.update({ id: 'doc' })).rejects.toThrow(/Invalid/);
-	await api.documents.update({ id: 'doc', tags: ['draft'] });
+	const defaultPermissions = { public: false, download: 'NotAllowed' as const };
+	await api.documents.update({
+		id: 'doc',
+		tags: ['draft'],
+		defaultPermissions,
+	});
 	expect(wire).toHaveBeenCalledTimes(1);
 	expect(JSON.parse(String(wire.mock.calls[0]![1]?.body))).toEqual({
 		tags: ['draft'],
+		defaultPermissions,
 	});
+});
+
+it('does not submit metadata without explicit sharing settings', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ id: 'doc', name: 'draft.pdf' }));
+	const update = api.documents.update;
+	for (const defaultPermissions of [
+		undefined,
+		{},
+		{ public: false },
+		{ download: 'NotAllowed' },
+	]) {
+		// A caller using JSON may omit fields required by TypeScript.
+		const input = {
+			id: 'doc',
+			tags: ['draft'],
+			defaultPermissions,
+		} as unknown as Parameters<typeof update>[0];
+		await expect(update(input)).rejects.toThrow(/Invalid/);
+	}
+	expect(wire).not.toHaveBeenCalled();
 });
