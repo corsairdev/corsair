@@ -249,3 +249,11 @@ it('accepts the flat workday fields in the return property table', async () => {
 		await api.workdays.offset({ country: 'US', start: '2025-01-06', days: -1 }),
 	).toEqual({ status: 200, workday });
 });
+
+it('returns informational warnings alongside successful responses', async () => {
+	const payload = { status: 200, holidays: [], warning: 'Partial coverage' };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(payload));
+	expect(await api.holidays.list({ country: 'GB', year: 2026 })).toEqual(
+		payload,
+	);
+});

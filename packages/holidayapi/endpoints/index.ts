@@ -70,6 +70,7 @@ const query = z
 		);
 	}, 'Use a complete valid date for previous or upcoming, and select only one direction');
 const status = {
+	warning: z.string().optional(),
 	status: z.literal(200),
 	requests: z
 		.object({ available: z.number(), used: z.number(), resets: z.string() })
