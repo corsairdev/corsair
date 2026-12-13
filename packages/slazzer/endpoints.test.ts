@@ -9,7 +9,9 @@ const fixture = {
 		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
 	mediaType: 'image/png',
 };
-const api = createCorsair({ plugins: [slazzer({ key })] }).slazzer.api;
+const api = createCorsair({
+	plugins: [slazzer({ key, permissions: { mode: 'open' } })],
+}).slazzer.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response(Buffer.from(fixture.base64, 'base64'), {
@@ -32,7 +34,10 @@ it.each([false, true])(
 		const db = storage ? createTestDatabase() : undefined;
 		try {
 			if (db) await createIntegrationAndAccount(db.db, 'slazzer');
-			const plugin = slazzer({ key: 'configured' });
+			const plugin = slazzer({
+				key: 'configured',
+				permissions: { mode: 'open' },
+			});
 			const client = createCorsair({
 				plugins: [plugin],
 				multiTenancy: true,
@@ -107,8 +112,9 @@ it.each([undefined, { get_api_key: async () => '' }])(
 it.each(['123', '!?%', 'secret+/?&'])(
 	'keeps status and Retry-After without echoing the URL or location (%#)',
 	async (secret) => {
-		const api = createCorsair({ plugins: [slazzer({ key: secret })] }).slazzer
-			.api;
+		const api = createCorsair({
+			plugins: [slazzer({ key: secret, permissions: { mode: 'open' } })],
+		}).slazzer.api;
 		const echo =
 			secret + ' ' + encodeURIComponent(secret) + ' 40.71281,-74.00602';
 		const wire = jest

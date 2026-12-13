@@ -2,7 +2,58 @@ import { createCorsair } from 'corsair/core';
 import { slazzer } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [slazzer({ key })] }).slazzer.api;
+const api = createCorsair({
+	plugins: [slazzer({ key, permissions: { mode: 'open' } })],
+}).slazzer.api;
+
+const defaultApi = createCorsair({ plugins: [slazzer({ key })] }).slazzer.api;
+
+it('blocks images.removeBackground before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.removeBackground({
+			source_image_url: 'https://example.com/image.png',
+			preview: true,
+			crop: true,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('blocks images.enhance before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.enhance({
+			base64:
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('blocks images.upscale before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.upscale({
+			base64:
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+			scale: 4,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('blocks images.colorize before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.colorize({
+			base64:
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+			render_factor: 20,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
 
 it('images.removeBackground sends the documented POST request', async () => {
 	const fixture = {
@@ -204,7 +255,7 @@ it('images.colorize rejects a response with no result fields', async () => {
 	).rejects.toThrow(/response/);
 });
 
-it('requires approval for images.removeBackground and never repeats an ambiguous request', async () => {
+it('does not retry images.removeBackground after an ambiguous error', async () => {
 	expect(slazzer().endpointMeta?.['images.removeBackground']?.riskLevel).toBe(
 		'destructive',
 	);

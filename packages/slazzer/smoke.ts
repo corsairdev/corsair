@@ -7,7 +7,7 @@ export async function smoke(key: string, source: string) {
 	try {
 		await createIntegrationAndAccount(db, 'slazzer');
 		const { slazzer: account } = createCorsair({
-			plugins: [slazzer()],
+			plugins: [slazzer({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});

@@ -53,7 +53,14 @@ export { slazzerEndpointSchemas };
 export function slazzer<const T extends SlazzerPluginOptions>(
 	incoming: SlazzerPluginOptions & T = {} as SlazzerPluginOptions & T,
 ): SlazzerPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: 'api_key' as const,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? 'cautious',
+		},
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
