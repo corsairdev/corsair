@@ -8,7 +8,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	exceptionlessEndpointMeta,
@@ -53,6 +53,8 @@ export type ExceptionlessPlugin<T extends ExceptionlessPluginOptions> =
 
 export { exceptionlessEndpointSchemas };
 
+// All plugin options are optional. The empty default needs the same generic
+// type as supplied options so callers keep their inferred hook types.
 export function exceptionless<const T extends ExceptionlessPluginOptions>(
 	incoming: ExceptionlessPluginOptions & T = {} as ExceptionlessPluginOptions &
 		T,
@@ -91,24 +93,7 @@ export function exceptionless<const T extends ExceptionlessPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key || !/^[\x21-\x7e]+(?: [\x21-\x7e]+)*$/.test(key))
-				throw new AuthMissingError('exceptionless', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }
