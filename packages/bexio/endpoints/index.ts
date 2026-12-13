@@ -55,12 +55,27 @@ const contact = z.object({
 	contact_type_id: id,
 	name_1: z.string(),
 	name_2: z.string().nullish(),
+	salutation_id: z.int().nullish(),
+	salutation_form: z.int().nullish(),
+	title_id: z.int().nullish(),
+	birthday: z.string().nullish(),
+	address: z.string().nullish(),
 	mail: z.string().nullish(),
+	mail_second: z.string().nullish(),
+	phone_fixed: z.string().nullish(),
+	phone_fixed_second: z.string().nullish(),
+	phone_mobile: z.string().nullish(),
+	fax: z.string().nullish(),
+	url: z.string().nullish(),
+	skype_name: z.string().nullish(),
+	remarks: z.string().nullish(),
+	contact_group_ids: z.string().nullish(),
+	contact_branch_ids: z.string().nullish(),
 	language_id: z.int().nullish(),
-	owner_id: z.int().nullish(),
-	user_id: z.int().nullish(),
-	updated_at: z.string().nullish(),
-	is_lead: z.boolean().nullish(),
+	owner_id: z.int(),
+	user_id: z.int(),
+	updated_at: z.string().optional(),
+	is_lead: z.boolean().optional(),
 });
 const additional = z.object({
 	...address,
@@ -70,10 +85,10 @@ const additional = z.object({
 });
 const relation = z.object({
 	id,
-	contact_id: id,
-	contact_sub_id: id,
+	contact_id: id.nullable(),
+	contact_sub_id: id.nullable(),
 	description: z.string().nullish(),
-	updated_at: z.string().nullish(),
+	updated_at: z.string().optional(),
 });
 
 const operations = {
@@ -99,7 +114,7 @@ const operations = {
 		'GET',
 		'/2.0/contact/{contact_id}',
 		z.strictObject({ contact_id: id, show_archived: z.boolean().optional() }),
-		contact,
+		contact.extend({ profile_image: z.string().optional() }),
 		'Read one contact by numeric ID.',
 	),
 	'addresses.list': operation(

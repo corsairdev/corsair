@@ -4,6 +4,7 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
@@ -25,7 +26,7 @@ export const bexioAuthConfig = {
 } as const satisfies PluginAuthConfig;
 
 export type BexioPluginOptions = {
-	authType?: 'api_key' | 'oauth_2';
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	hooks?: BexioPlugin<BexioPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;

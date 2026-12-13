@@ -103,7 +103,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				Response.json(
-					{ error: echo, message: echo },
+					{ error: echo, message: 'Monthly quota exceeded ' + echo },
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
@@ -221,4 +221,129 @@ it('rejects a relationship missing the linked contact', async () => {
 	await expect(api.relations.get({ contact_relation_id: 5 })).rejects.toThrow(
 		/response/,
 	);
+});
+
+it('waits for Retry-After before replaying a rate-limited read', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Too many requests' },
+					{ status: 429, headers: { 'Retry-After': '2' } },
+				),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const pending = api.contacts.list({
+			limit: 10,
+			offset: 0,
+			order_by: 'name_1',
+		});
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		expect(await pending).toEqual(fixture);
+		expect(wire).toHaveBeenCalledTimes(2);
+		expect(String(wire.mock.calls[1]?.[0])).toBe(
+			String(wire.mock.calls[0]?.[0]),
+		);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+it('stops after three retries and returns the final rate limit', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(
+		api.contacts.list({ limit: 10, offset: 0, order_by: 'name_1' }),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
+});
+it.each([
+	['Daily limit reached', '0'],
+	['Too many requests', '90'],
+	['x'.repeat(17000), '0'],
+])(
+	'does not retry exhausted, long or unclassified limits (%#)',
+	async (message, wait) => {
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(message, {
+				status: 429,
+				headers: { 'Retry-After': wait },
+			}),
+		);
+		await expect(
+			api.contacts.list({ limit: 10, offset: 0, order_by: 'name_1' }),
+		).rejects.toMatchObject({
+			status: 429,
+			retryAfter: Number(wait) * 1000,
+		});
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('keeps timeout classification without exposing the transport error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new DOMException(key, 'TimeoutError'));
+	const error = await api.contacts.list({}).catch(rejection);
+	expect(error).toMatchObject({
+		name: 'TimeoutError',
+		message: 'Bexio connection failed or timed out',
+	});
+	expect(String(error)).not.toContain(key);
+});
+it('keeps documented contact details and strips unrecognized fields', async () => {
+	const contact = {
+		...fixture[0],
+		phone_fixed: '044 123',
+		phone_fixed_second: null,
+		phone_mobile: '079 123',
+		mail_second: 'second@example.test',
+		salutation_form: 1,
+		title_id: null,
+		contact_group_ids: '1,2',
+		birthday: null,
+		remarks: '',
+	};
+	const detail = { ...contact, profile_image: 'YWJj' };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([{ ...contact, unknown_field: true }]))
+		.mockResolvedValueOnce(Response.json(detail));
+	expect(await api.contacts.list({})).toEqual([contact]);
+	expect(await api.contacts.get({ contact_id: 41 })).toEqual(detail);
+});
+it('rejects malformed phone fields', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...fixture[0], phone_mobile: 123 }));
+	await expect(api.contacts.get({ contact_id: 41 })).rejects.toThrow(
+		/response/,
+	);
+});
+it('accepts either null contact reference on list and get', async () => {
+	const left = { id: 8, contact_id: null, contact_sub_id: 41 };
+	const right = { id: 9, contact_id: 41, contact_sub_id: null };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([left, right]))
+		.mockResolvedValueOnce(Response.json(right));
+	expect(await api.relations.list({})).toEqual([left, right]);
+	expect(await api.relations.get({ contact_relation_id: 9 })).toEqual(right);
+});
+it('requires positive relationship request IDs', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(api.relations.get({ contact_relation_id: 0 })).rejects.toThrow(
+		/Invalid/,
+	);
+	expect(wire).not.toHaveBeenCalled();
 });

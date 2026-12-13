@@ -21,7 +21,7 @@ pnpm add @corsair-dev/bexio
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
