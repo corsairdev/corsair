@@ -176,3 +176,36 @@ it('rejects path traversal and invalid date filters', async () => {
 		'Invalid Formcrafts',
 	);
 });
+
+it('recovers from a temporary 429 and caps consecutive retries', async () => {
+	const limited = () =>
+		new Response(null, { status: 429, headers: { 'Retry-After': '1' } });
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limited())
+		.mockResolvedValueOnce(mock(cases[0]!.response));
+	const list = () =>
+		account.api.workspaces.list({ limit: 5, after: '2024-02-01' });
+	await expect(list()).resolves.toEqual(cases[0]!.expected);
+	expect(wire).toHaveBeenCalledTimes(2);
+	wire.mockImplementation(async () => limited());
+	await expect(list()).rejects.toMatchObject({ status: 429, retryAfter: 1000 });
+	expect(wire).toHaveBeenCalledTimes(6);
+}, 10000);
+it.each(['daily quota exceeded', 'monthly_limit_reached'])(
+	'stops at %s',
+	async (error) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error },
+					{ status: 429, headers: { 'Retry-After': '1' } },
+				),
+			);
+		await expect(account.api.workspaces.list({})).rejects.toMatchObject({
+			status: 429,
+		});
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);

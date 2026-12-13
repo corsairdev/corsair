@@ -21,6 +21,31 @@ function retryAfter(response: Response): number | undefined {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
+// Inspect a bounded diagnostic only for retry decisions. Never surface vendor text.
+async function canRetry(response: Response) {
+	const reader = response.body?.getReader();
+	if (!reader) return true;
+	try {
+		const decoder = new TextDecoder();
+		let text = '';
+		let bytes = 0;
+		for (;;) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			bytes += value.byteLength;
+			if (bytes > 16384) return false;
+			text += decoder.decode(value, { stream: true });
+		}
+		return !/quota|daily|monthly|per[ _-]?(day|month)/i.test(
+			text + decoder.decode(),
+		);
+	} catch {
+		return false;
+	} finally {
+		void reader.cancel().catch(() => {});
+	}
+}
+
 export type RequestSpec = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
@@ -44,21 +69,31 @@ export async function send(
 	};
 	if (spec.body !== undefined) headers['Content-Type'] = 'application/json';
 	let response: Response;
-	try {
-		response = await fetch(url.toString(), {
-			method: spec.method,
-			headers,
-			body: JSON.stringify(spec.body),
-			redirect: 'manual',
-			credentials: 'omit',
-			signal: AbortSignal.timeout(spec.binary ? 180000 : 30000),
-		});
-	} catch {
-		throw new Error(
-			'Formcrafts ' +
-				route +
-				' transport failed. Check the operation before retrying.',
-		);
+	let budget = 30000;
+	for (let attempt = 0; ; attempt++) {
+		try {
+			response = await fetch(url.toString(), {
+				method: spec.method,
+				headers,
+				body: JSON.stringify(spec.body),
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(spec.binary ? 180000 : 30000),
+			});
+		} catch {
+			throw new Error(
+				'Formcrafts ' +
+					route +
+					' transport failed. Check the operation before retrying.',
+			);
+		}
+		if (response.status !== 429 || spec.method !== 'GET' || attempt >= 3) break;
+		const wait = response.headers.has('Retry-After')
+			? retryAfter(response)
+			: 1000 * 2 ** attempt;
+		if (!wait || wait > budget || !(await canRetry(response))) break;
+		budget -= wait;
+		await new Promise((resolve) => setTimeout(resolve, wait));
 	}
 	if (!response.ok) {
 		// Discard arbitrary vendor text, request URLs and customer data.
