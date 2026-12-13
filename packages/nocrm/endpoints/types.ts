@@ -55,23 +55,38 @@ export type NocrmFileInput = {
 	base64: string;
 };
 
+import { syncHelpSchema } from './mailbox';
 import type { NocrmOperationName } from './operations';
 import { NOCRM_OPERATIONS } from './operations';
 
 type Ops = typeof NOCRM_OPERATIONS;
 const operationNames = Object.keys(NOCRM_OPERATIONS) as NocrmOperationName[];
 
-export const EndpointInputSchemas = Object.fromEntries(
+const routeInputs = Object.fromEntries(
 	operationNames.map((name) => [name, NOCRM_OPERATIONS[name].input]),
 ) as { [K in NocrmOperationName]: Ops[K]['input'] };
 
-export const EndpointOutputSchemas = Object.fromEntries(
+const routeOutputs = Object.fromEntries(
 	operationNames.map((name) => [name, NOCRM_OPERATIONS[name].output]),
 ) as { [K in NocrmOperationName]: Ops[K]['output'] };
 
-export type NocrmEndpointInputs = {
-	[K in NocrmOperationName]: z.input<Ops[K]['input']>;
+export const EndpointInputSchemas = {
+	...routeInputs,
+	'mailbox.getSyncHelp': syncHelpSchema.input,
 };
+
+export type NocrmEndpointInputs = {
+	[K in keyof typeof EndpointInputSchemas]: z.input<
+		(typeof EndpointInputSchemas)[K]
+	>;
+};
+export const EndpointOutputSchemas = {
+	...routeOutputs,
+	'mailbox.getSyncHelp': syncHelpSchema.output,
+};
+
 export type NocrmEndpointOutputs = {
-	[K in NocrmOperationName]: z.infer<Ops[K]['output']>;
+	[K in keyof typeof EndpointOutputSchemas]: z.output<
+		(typeof EndpointOutputSchemas)[K]
+	>;
 };

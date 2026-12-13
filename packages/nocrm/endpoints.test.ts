@@ -1,6 +1,7 @@
 import { ApiError, request } from 'corsair/http';
 import { normalizeSubdomain } from './client';
 import type { NocrmContext } from './context';
+import { getSyncHelp, syncHelpSchema } from './endpoints/mailbox';
 import { NOCRM_OPERATIONS } from './endpoints/operations';
 import { buildCall, runOperation } from './endpoints/run';
 import type { NocrmOperation } from './endpoints/types';
@@ -371,5 +372,72 @@ describe('runOperation', () => {
 				userId: '261909',
 			},
 		);
+	});
+});
+
+describe('mailbox.getSyncHelp', () => {
+	beforeEach(() => jest.resetAllMocks());
+
+	it('gives setup steps without reading a mailbox or sending mail', async () => {
+		const { ctx } = context();
+		const result = await getSyncHelp(ctx, {});
+		expect(result.setup).toMatch(/Dream.*Email synchronization/);
+		expect(result.alternative).toContain('Pending Bcc emails');
+		expect(result.lead).toBeUndefined();
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('lists only attached email summaries, newest comments first', async () => {
+		const { ctx, db } = context();
+		const email = {
+			subject: 'Re: Proposal',
+			sent_at: '2026-12-12T12:00:00Z',
+			content: 'private',
+			bcc: 'hidden@example.com',
+		};
+		mockRequest.mockResolvedValue([
+			{ id: 22, content: 'note' },
+			{ id: 21, action_item: { type: 'email', email } },
+			{ id: 20, action_item: { type: 'call' } },
+			{ id: 19, action_item: null },
+		]);
+		const result = await getSyncHelp(ctx, { leadId: 42 });
+		expect(mockRequest).toHaveBeenCalledTimes(1);
+		expect(sent().options).toEqual({
+			method: 'GET',
+			url: '/api/v2/leads/42/comments',
+			query: { direction: 'desc' },
+		});
+		expect(result.lead?.emailCount).toBe(1);
+		expect(result.lead?.recentEmails).toEqual([
+			{ commentId: 21, subject: email.subject, sentAt: email.sent_at },
+		]);
+		expect(JSON.stringify(result)).not.toMatch(/private|hidden@example/);
+		expect(db.leads.upsertByEntityId).not.toHaveBeenCalled();
+		expect(syncHelpSchema.output.parse(result)).toEqual(result);
+	});
+
+	it('limits the summary to ten messages while counting every attached email', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValue(
+			Array.from({ length: 12 }, (_, id) => ({
+				id,
+				action_item: { type: 'email', email: { subject: 'Reply' } },
+			})),
+		);
+		const result = await getSyncHelp(ctx, { leadId: 42 });
+		expect(result.lead?.emailCount).toBe(12);
+		expect(result.lead?.recentEmails).toHaveLength(10);
+		expect(result.lead?.recentEmails[9]?.commentId).toBe(9);
+	});
+
+	it('reports zero records without diagnosing sync as off and rejects invalid ids', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValue([]);
+		const result = await getSyncHelp(ctx, { leadId: 42 });
+		expect(result.lead?.emailCount).toBe(0);
+		expect(result.lead?.note).toContain('cannot establish');
+		await expect(getSyncHelp(ctx, { leadId: -1 })).rejects.toThrow();
+		expect(mockRequest).toHaveBeenCalledTimes(1);
 	});
 });

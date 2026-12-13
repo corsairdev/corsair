@@ -64,6 +64,7 @@ pnpm add @corsair-dev/nocrm
 | `leads.setStandby` | `nocrm.api.leads.setStandby` | `write` | Change the lead's status to Standby and schedule the next reminder to be due in a specified number of days in the future. |
 | `leads.update` | `nocrm.api.leads.update` | `write` | Update a lead previously created. |
 | `leads.updateField` | `nocrm.api.leads.updateField` | `write` | Update a field's lead into description. |
+| `mailbox.getSyncHelp` | `nocrm.api.mailbox.getSyncHelp` | `read` | Get mailbox synchronization instructions for sent email replies in noCRM. Optionally check a lead for attached emails. Only the user can connect the mailbox in noCRM. This action cannot read or change sync settings. |
 | `pipelines.list` | `nocrm.api.pipelines.list` | `read` | Return the list of pipelines, previously created in your account. |
 | `postSalesTasks.createFromTemplate` | `nocrm.api.postSalesTasks.createFromTemplate` | `write` | Create a post-sales process on a lead from a template |
 | `postSalesTasks.list` | `nocrm.api.postSalesTasks.list` | `read` | Get list of post-sales tasks |

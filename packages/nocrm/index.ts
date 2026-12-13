@@ -12,7 +12,8 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import { nocrmAuthConfig } from './auth';
 import type { NocrmContext } from './context';
-import { endpointsNested } from './endpoints';
+import { endpointsNested as routes } from './endpoints';
+import { getSyncHelp, syncHelpMeta, syncHelpSchema } from './endpoints/mailbox';
 import type { NocrmOperationName } from './endpoints/operations';
 import { NOCRM_OPERATIONS } from './endpoints/operations';
 import { EndpointInputSchemas, EndpointOutputSchemas } from './endpoints/types';
@@ -42,11 +43,13 @@ export {
 	verifyNocrmSignature,
 } from './webhooks';
 
+const endpointsNested = { ...routes, mailbox: { getSyncHelp } };
+
 type Ops = typeof NOCRM_OPERATIONS;
 
 const names = Object.keys(NOCRM_OPERATIONS) as NocrmOperationName[];
 
-export const endpointSchemas = Object.fromEntries(
+const routeSchemas = Object.fromEntries(
 	names.map((name) => [
 		name,
 		{ input: EndpointInputSchemas[name], output: EndpointOutputSchemas[name] },
@@ -56,9 +59,14 @@ export const endpointSchemas = Object.fromEntries(
 		input: Ops[K]['input'];
 		output: Ops[K]['output'];
 	};
+};
+
+export const endpointSchemas = {
+	...routeSchemas,
+	'mailbox.getSyncHelp': syncHelpSchema,
 } satisfies RequiredPluginEndpointSchemas<typeof endpointsNested>;
 
-const endpointMeta = Object.fromEntries(
+const routeMeta = Object.fromEntries(
 	names.map((name) => [
 		name,
 		{
@@ -71,6 +79,11 @@ const endpointMeta = Object.fromEntries(
 		riskLevel: Ops[K]['riskLevel'];
 		description: string;
 	};
+};
+
+const endpointMeta = {
+	...routeMeta,
+	'mailbox.getSyncHelp': syncHelpMeta,
 } satisfies RequiredPluginEndpointMeta<typeof endpointsNested>;
 
 const webhookSchemas =

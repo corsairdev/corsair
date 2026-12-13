@@ -1,9 +1,11 @@
 displayName: noCRM
-description: noCRM.io leads, pipeline steps, client folders, comments, attachments, prospecting lists and prospects, users, teams, post-sales tasks and webhooks, plus the one-call lead actions of noCRM's simplified API.
+description: noCRM.io leads, pipeline steps, client folders, comments, mailbox sync help, attachments, prospecting lists and prospects, users, teams, post-sales tasks and webhooks, plus the one-call lead actions of noCRM's simplified API.
 domain: nocrm.io
 recommendedAuth: api_key
 overviewNote: |
   Create a key under Admin panel → Integrations → API & automations → API Keys; noCRM shows it once. Connect with the key and the account subdomain (the <subdomain> in https://<subdomain>.nocrm.io; a full URL works too). The key goes in the X-API-KEY header and acts with admin rights: a lead created without userId is unassigned. A trial account allows 2,000 requests a day. A 429 is not retried, since it can mean the day's quota is used up; the error carries retryAfter from API-RETRY-AFTER.
+
+  To file replies sent from your inbox automatically, connect it in [noCRM's Email synchronization settings](https://help.nocrm.io/en/articles/51-connect-your-inbox-to-nocrm) on the Dream plan. For individual leads, you can [Bcc your noCRM address](https://help.nocrm.io/en/articles/61-emails-bcc). The public API does not expose mailbox settings. Use `mailbox.getSyncHelp` for setup steps and optionally check a lead for attached messages.
 
   Four routes are for registered noCRM partner integrations only and need the partnerKey option (sent as X-API-PARTNER-KEY): calls.listContacts, emailSignatures.set, leads.logCall and prospects.logCall (both call routes are deprecated by noCRM). The simplified API routes (leads.markWon, leads.assignRoundRobin, ...) change data even though noCRM serves them as GET.
 
@@ -27,6 +29,8 @@ examples:
       userId: "sales@yourcompany.example"
       tags: ["inbound"]
 apiNotes:
+  mailbox.getSyncHelp: |
+    Omit leadId for setup instructions only. With a leadId, reads the lead's comments and returns the number of email records and up to ten recent subjects, sent times and comment IDs. Messages attached through Bcc can appear here too. An empty list does not prove that sync is off. Use leads.list with email to find the lead first. To record a past reply manually, leadComments.create can save a note without sending another email.
   leads.list: |
     GET /api/v2/leads. Paged with limit (default 100) and offset; the total is in the X-TOTAL-COUNT header, which the plugin does not return. status, step and tags take lists (sent comma-separated). Unassigned leads are left out unless includeUnassigned is true.
   leads.update: |
@@ -48,6 +52,8 @@ apiNotes:
   webhooks.disable: |
     DELETE /api/v2/webhooks/{id}. webhooks.activate turns it back on.
 apiExamples:
+  mailbox.getSyncHelp:
+    call: "{ leadId: 40379412 }"
   leads.markWon:
     call: "{ leadId: 40379412, amount: 1500 }"
   leads.assignRoundRobin:

@@ -1,0 +1,63 @@
+---
+title: "noCRM API: Mailbox"
+sidebarTitle: "Mailbox"
+description: "noCRM API reference for Mailbox: 1 `nocrm.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSyncHelp
+
+`mailbox.getSyncHelp`
+
+Get mailbox synchronization instructions for sent email replies in noCRM. Optionally check a lead for attached emails. Only the user can connect the mailbox in noCRM. This action cannot read or change sync settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.mailbox.getSyncHelp({ leadId: 40379412 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | No | Check email records attached to this lead. Omit for setup instructions only. |
+
+Omit leadId for setup instructions only. With a leadId, reads the lead's comments and returns the number of email records and up to ten recent subjects, sent times and comment IDs. Messages attached through Bcc can appear here too. An empty list does not prove that sync is off. Use leads.list with email to find the lead first. To record a past reply manually, leadComments.create can save a note without sending another email.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup` | `string` | Yes | — |
+| `alternative` | `string` | Yes | — |
+| `guideUrl` | `string` | Yes | — |
+| `bccGuideUrl` | `string` | Yes | — |
+| `lead` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead full type">
+
+```text
+{
+  id: number,
+  emailCount: number,
+  recentEmails: {
+    commentId: number | string | null,
+    subject: string | null,
+    sentAt: string | null
+  }[],
+  note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

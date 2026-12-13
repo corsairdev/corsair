@@ -19,10 +19,12 @@ describe('nocrm plugin', () => {
 	const plugin = nocrm();
 	const ops = names(plugin.endpoints as unknown as Record<string, unknown>);
 
-	it('has 93 operations, one per route', () => {
+	it('has 93 distinct API routes plus the mailbox helper', () => {
 		expect(plugin.id).toBe('nocrm');
-		expect(ops).toHaveLength(93);
-		expect(ops.sort()).toEqual(Object.keys(NOCRM_OPERATIONS).sort());
+		expect(ops).toHaveLength(94);
+		expect(ops.sort()).toEqual(
+			[...Object.keys(NOCRM_OPERATIONS), 'mailbox.getSyncHelp'].sort(),
+		);
 		const routes = Object.values(NOCRM_OPERATIONS).map(
 			(o) => `${o.method} ${o.path}`,
 		);
