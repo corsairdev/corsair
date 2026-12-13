@@ -77,7 +77,26 @@ const container = resource.extend({
 		.array(z.object({ slug: text, name: text, status: text.nullish() }))
 		.nullish(),
 });
+const every = z.int().min(1).max(99);
+const weekday = z.int().min(1).max(7);
+const rule = z.union([
+	z.object({ unit: z.literal('week'), every, weekdays: z.array(weekday) }),
+	z.object({
+		unit: z.literal('month'),
+		every,
+		by: z.literal('day'),
+		days: z.array(z.int().min(1).max(31)),
+	}),
+	z.object({
+		unit: z.literal('month'),
+		every,
+		by: z.literal('weekday'),
+		ordinal: z.int().min(1).max(5),
+		weekday,
+	}),
+]);
 const maintenance = z.object({
+	rule: rule.optional(),
 	id: text,
 	paused: z.boolean().nullish(),
 	starts_on: text.nullish(),

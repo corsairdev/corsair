@@ -89,3 +89,42 @@ it('prevents option fallback when only the webhook secret is stored', async () =
 	await expect(build(scope, 'endpoint')).rejects.toThrow();
 	await expect(build(scope, 'webhook')).resolves.toBe('only-secret');
 });
+
+it('accepts authenticated Hub payloads without a secret and still checks routing and shape', async () => {
+	const { payload } = request('notice.created', { notice });
+	const delivery = { headers: {}, payload, hubVerified: true };
+	const local = { ...ctx, key: '' };
+	expect(await handle(local, delivery)).toMatchObject({
+		success: true,
+		statusCode: 200,
+	});
+	expect(await handle(local, { ...delivery, payload: {} })).toMatchObject({
+		success: false,
+		statusCode: 400,
+	});
+	const wrong = {
+		...local,
+		keys: { get_webhook_id: async () => 'other' },
+	} as unknown as StatusPalContext;
+	expect(await handle(wrong, delivery)).toMatchObject({
+		success: false,
+		statusCode: 401,
+	});
+});
+it('uses only the signed bytes for direct delivery and ignores untrusted verification claims', async () => {
+	const req = request('notice.created', { notice });
+	expect(await handle(ctx, { ...req, payload: {} })).toMatchObject({
+		success: true,
+	});
+	const claimed = {
+		headers: { hubVerified: 'true' },
+		payload: { ...req.payload, hubVerified: true },
+	};
+	expect(await handle(ctx, claimed)).toMatchObject({
+		success: false,
+		statusCode: 401,
+	});
+	expect(
+		await handle(ctx, { ...claimed, hubVerified: false, rawBody: req.rawBody }),
+	).toMatchObject({ success: false, statusCode: 401 });
+});
