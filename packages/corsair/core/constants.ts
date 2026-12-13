@@ -1049,6 +1049,7 @@ export const BaseProviders = [
 	'reapi',
 	'rebrandly',
 	'recallai',
+	'recruitcrm',
 	'recruitee',
 	'redcircle',
 	'reddit',
@@ -2468,6 +2469,7 @@ export const ProviderDisplayNames = {
 	reapi: 'Reapi',
 	rebrandly: 'Rebrandly',
 	recallai: 'Recall.ai',
+	recruitcrm: 'Recruit CRM',
 	recruitee: 'Recruitee',
 	redcircle: 'RedCircle API',
 	reddit: 'Reddit',
@@ -3894,6 +3896,7 @@ export type AllProviders =
 	| 'reapi'
 	| 'rebrandly'
 	| 'recallai'
+	| 'recruitcrm'
 	| 'recruitee'
 	| 'redcircle'
 	| 'reddit'
