@@ -1,0 +1,39 @@
+displayName: AfterShip
+description: "Identify couriers and create, monitor, update and complete AfterShip shipments."
+category: commerce
+domain: aftership.com
+recommendedAuth: api_key
+overviewNote: |
+  Use a Tracking API key with courier read access for the smoke test. Pass pagination.next_cursor as cursor. Creating or restarting tracking may consume shipment quota. Store a separate webhook_signing_secret on each account, use the tenant-specific callback URL and pass the raw body to processWebhook. Deduplicate signed updates by event_id. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+examples:
+  read:
+    path: couriers.list
+    title: "List couriers and their required tracking fields"
+    args: {"active": true}
+  write:
+    path: trackings.create
+    title: "Start tracking a shipment"
+    args: {"body": {"tracking_number": "1Z999AA10123456784", "slug": "ups"}}
+apiExamples:
+  couriers.list:
+    args: {"active": true}
+  couriers.detect:
+    args: {"body": {"tracking_number": "1Z999AA10123456784"}}
+  trackings.list:
+    args: {"limit": 10, "slug": "ups"}
+  trackings.create:
+    args: {"body": {"tracking_number": "1Z999AA10123456784", "slug": "ups"}}
+  trackings.get:
+    args: {"id": "abc123456"}
+  trackings.delete:
+    args: {"id": "abc123456"}
+  trackings.retrack:
+    args: {"id": "abc123456"}
+  trackings.complete:
+    args: {"id": "abc123456", "body": {"reason": "DELIVERED"}}
+  trackings.update:
+    args: {"id": "abc123456", "body": {"note": ""}}
+  connections.list:
+    args: {"limit": 10}
+  connections.get:
+    args: {"id": "connection123"}
