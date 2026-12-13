@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	unleashEndpointMeta,
@@ -52,8 +51,11 @@ export type UnleashPlugin<T extends UnleashPluginOptions> = CorsairPlugin<
 export { unleashEndpointSchemas };
 
 export function unleash<const T extends UnleashPluginOptions>(
-	incoming: UnleashPluginOptions & T = {} as UnleashPluginOptions & T,
-): UnleashPlugin<T> {
+	incoming?: UnleashPluginOptions & T,
+): UnleashPlugin<T>;
+export function unleash(
+	incoming: UnleashPluginOptions = {},
+): UnleashPlugin<UnleashPluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -79,36 +81,7 @@ export function unleash<const T extends UnleashPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<UnleashPluginOptions, typeof unleashAuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-
-			// Concurrent getters share the key manager's in-flight account read.
-			const [saved, setting] = await Promise.all([
-				storedValue(() => ctx.keys?.get_api_key?.()),
-				storedValue(() => ctx.keys?.get_instance?.()),
-			]);
-			const local =
-				!saved &&
-				!setting &&
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			const token = local ? options.key : saved;
-			const instance = local ? options.instance : setting;
-			if (
-				!token ||
-				!/^[!-~]+(?: [!-~]+)*$/.test(token) ||
-				!instance ||
-				!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\/[a-zA-Z0-9_-]{1,128})?$/.test(
-					instance,
-				)
-			)
-				throw new AuthMissingError('unleash', 'api_key');
-			return JSON.stringify({ token, instance });
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
@@ -116,15 +89,3 @@ export {
 	unleashEndpointInputSchemas,
 	unleashEndpointOutputSchemas,
 } from './endpoints/types';
-
-async function storedValue(
-	get: () => Promise<string | null | undefined> | undefined,
-): Promise<string | undefined> {
-	try {
-		return (await get()) || undefined;
-	} catch (error) {
-		if (error instanceof Error && /no dek found/i.test(error.message))
-			return undefined;
-		throw error;
-	}
-}
