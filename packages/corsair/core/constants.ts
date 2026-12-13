@@ -538,6 +538,7 @@ export const BaseProviders = [
 	'foursquare',
 	'frameio',
 	'fraudlabspro',
+	'fred',
 	'freeagent',
 	'freshbooks',
 	'freshdesk',
@@ -2022,6 +2023,7 @@ export const ProviderDisplayNames = {
 	foursquare: 'Foursquare',
 	frameio: 'Frame.io',
 	fraudlabspro: 'FraudLabs Pro',
+	fred: 'FRED',
 	freeagent: 'FreeAgent',
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
@@ -3513,6 +3515,7 @@ export type AllProviders =
 	| 'foursquare'
 	| 'frameio'
 	| 'fraudlabspro'
+	| 'fred'
 	| 'freeagent'
 	| 'freshbooks'
 	| 'freshdesk'
