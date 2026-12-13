@@ -28,6 +28,7 @@ function signed(type: string, payload: unknown, secret = SECRET) {
 	};
 }
 
+// `unknown`: the fake vendor records whatever the contract was called with, for the tests to compare.
 const seen: { key: unknown; request?: unknown }[] = [];
 let mode: 'ok' | 'scope' | 'boom' = 'ok';
 
@@ -130,9 +131,7 @@ describe('webhook.subscribe tunnel', () => {
 		const api = (corsair.withTenant('t1') as unknown as Record<string, object>)
 			.vendor!;
 		expect(Object.keys(api)).not.toContain('webhookSubscription');
-		expect(
-			(api as Record<string, unknown>).webhookSubscription,
-		).toBeUndefined();
+		expect(Object.getOwnPropertySymbols(api)).toEqual([]);
 	});
 
 	it('refuses an unsigned envelope', async () => {

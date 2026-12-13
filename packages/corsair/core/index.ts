@@ -512,7 +512,11 @@ export type {
 	WebhookTenantMatch,
 	WebhookTree,
 } from './webhooks';
-export { WEBHOOK_SUBSCRIPTION, WebhookSubscribeError } from './webhooks';
+export {
+	getWebhookSubscription,
+	setWebhookSubscription,
+	WebhookSubscribeError,
+} from './webhooks';
 export type {
 	ApplyChangesResult,
 	EntityChange,

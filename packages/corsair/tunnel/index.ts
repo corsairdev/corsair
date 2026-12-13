@@ -6,9 +6,12 @@ import {
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import type {
 	WebhookSubscribeRequest,
-	WebhookSubscription,
+	WebhookSubscriptionHandle,
 } from '../core/webhooks';
-import { WEBHOOK_SUBSCRIPTION, WebhookSubscribeError } from '../core/webhooks';
+import {
+	getWebhookSubscription,
+	WebhookSubscribeError,
+} from '../core/webhooks';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
 	isConnectionsSyncRetryableError,
@@ -133,16 +136,6 @@ export type WebhookUnsubscribeTunnelPayload = {
 	subscription: { vendorId: string; resource: string };
 };
 
-type WebhookSubscriptionClient = {
-	subscribe?: (
-		request: WebhookSubscribeRequest,
-	) => Promise<WebhookSubscription>;
-	unsubscribe?: (subscription: {
-		vendorId: string;
-		resource: string;
-	}) => Promise<void>;
-};
-
 /**
  * The plugin's subscribe/unsubscribe bound to exactly the account the envelope
  * names, or the ack to return instead.
@@ -150,7 +143,7 @@ type WebhookSubscriptionClient = {
 async function subscriptionClientFor(
 	corsair: unknown,
 	payload: { plugin: string; tenantId: string; account?: { id: string } },
-): Promise<{ client: WebhookSubscriptionClient } | { ack: TunnelAck }> {
+): Promise<{ client: WebhookSubscriptionHandle } | { ack: TunnelAck }> {
 	const ref = payload.account?.id;
 	if (!payload.plugin || !payload.tenantId || !ref) {
 		return noAccount('This delivery needs a plugin, tenant and account', false);
@@ -199,12 +192,9 @@ async function subscriptionClientFor(
 			);
 		}
 	}
-	const client = (
-		scoped as unknown as Record<
-			string,
-			Record<symbol, WebhookSubscriptionClient | undefined> | undefined
-		>
-	)[payload.plugin]?.[WEBHOOK_SUBSCRIPTION];
+	const client = getWebhookSubscription(
+		(scoped as unknown as Record<string, object | undefined>)[payload.plugin],
+	);
 	return client ? { client } : { ack: notSupported(payload.plugin) };
 }
 
@@ -215,6 +205,7 @@ const notSupported = (plugin: string): TunnelAck => ({
 	error: `${plugin} does not support webhook subscription`,
 });
 
+// `error` is whatever the plugin threw; only a WebhookSubscribeError carries a typed refusal.
 function subscribeFailure(error: unknown, fallback: string): TunnelAck {
 	if (error instanceof WebhookSubscribeError) {
 		return {

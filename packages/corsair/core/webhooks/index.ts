@@ -144,12 +144,35 @@ export type WebhookSubscribeErrorCode =
 	| 'limit'
 	| 'not_supported';
 
+export type WebhookSubscriptionHandle = {
+	subscribe?: (
+		request: WebhookSubscribeRequest,
+	) => Promise<WebhookSubscription>;
+	unsubscribe?: (subscription: {
+		vendorId: string;
+		resource: string;
+	}) => Promise<void>;
+};
+
 /**
- * Where a plugin's subscribe/unsubscribe hang on its client object. A symbol, not a
- * name: scripts and probes reach the client by property name, and arming a vendor
+ * A plugin's subscribe/unsubscribe, kept beside its client object and not on it:
+ * nothing a script or probe can enumerate or index reaches them, and arming a vendor
  * webhook is the hub's call alone.
  */
-export const WEBHOOK_SUBSCRIPTION = Symbol('corsair.webhookSubscription');
+const subscriptionHandles = new WeakMap<object, WebhookSubscriptionHandle>();
+
+export function setWebhookSubscription(
+	pluginApi: object,
+	handle: WebhookSubscriptionHandle,
+): void {
+	subscriptionHandles.set(pluginApi, handle);
+}
+
+export function getWebhookSubscription(
+	pluginApi: object | undefined,
+): WebhookSubscriptionHandle | undefined {
+	return pluginApi ? subscriptionHandles.get(pluginApi) : undefined;
+}
 
 export class WebhookSubscribeError extends Error {
 	constructor(
