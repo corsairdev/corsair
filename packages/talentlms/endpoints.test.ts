@@ -198,3 +198,30 @@ it.each(['x.example.com', 'example@host', 'host/path', 'host?x', '-bad'])(
 		}
 	},
 );
+
+it('retains courses with null, omitted and boolean catalog flags', async () => {
+	const data = {
+		_data: [
+			{ id: 5, name: 'Course', is_hidden_from_catalog: null },
+			{ id: 6, name: 'Private', is_hidden_from_catalog: true },
+			{ id: 7, name: 'Public' },
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(mock(data));
+	await expect(
+		call(cases.find((c) => c.id === 'courses.list')!),
+	).resolves.toEqual(data);
+});
+it('accepts null status for test results only', async () => {
+	const data = { _data: { status: null, score: null } };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(mock(data))
+		.mockResolvedValueOnce(mock(data));
+	await expect(
+		call(cases.find((c) => c.id === 'progress.testResult')!),
+	).resolves.toEqual(data);
+	await expect(
+		call(cases.find((c) => c.id === 'progress.unit')!),
+	).rejects.toThrow(/Unexpected/);
+});

@@ -69,7 +69,7 @@ const course = named.extend({
 	code: z.string().nullish(),
 	status: z.string().nullish(),
 	capacity: z.int().nullish(),
-	is_hidden_from_catalog: z.boolean().optional(),
+	is_hidden_from_catalog: z.boolean().nullish(),
 });
 const user = z.object({
 	id,
@@ -481,7 +481,7 @@ const operations = {
 		'read',
 		'Read unit progress and scores.',
 		z.strictObject({ user_id: id, unit_id: id }),
-		z.object({ _data: outcome }),
+		z.object({ _data: outcome.extend({ status: text.nullable() }) }),
 		(a) => ({ method: 'GET', path: `/api/v2/results`, query: a }),
 	),
 	'groups.create': operation(
