@@ -26,7 +26,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up for Cartesia and open [Playground Webhooks](https://play.cartesia.ai/webhooks). Create an HTTPS post-call webhook on port 443, attach it to an agent and save the one-time `whsec_` signing secret as `webhook_secret`. The [call_ended](https://docs.cartesia.ai/agents/webhooks) receiver checks Standard Webhooks signatures within five minutes. Deduplicate by webhook-id. For an existing legacy webhook use a separate account with its own X-Webhook-Secret value (visible ASCII without commas or a whsec_ prefix). Legacy events are call_started, call_turn, call_completed, call_failed and post_call_analysis. Hub retries strip that fixed header. After hooks expose only type, IDs and the post-call status. Pre-call call_initiation requires a synchronous dynamic variables response and is outside this notification receiver. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
 
 ## Reference
 

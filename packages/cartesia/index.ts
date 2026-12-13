@@ -17,15 +17,24 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { CartesiaSchema } from './schema';
+import { matches, webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 export const cartesiaAuthConfig = {
-	api_key: { account: [] as const },
+	api_key: { account: ['webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
+type EventHooks = NonNullable<
+	NonNullable<CartesiaPlugin<{}>['webhookHooks']>['calls']
+>;
 export type CartesiaPluginOptions = {
 	authType?: 'api_key';
 	/** API key for the default tenant. */
 	key?: string;
+	webhookHooks?: {
+		calls?: {
+			[K in keyof EventHooks]: Pick<NonNullable<EventHooks[K]>, 'after'>;
+		};
+	};
 	hooks?: CartesiaPlugin<CartesiaPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof cartesiaEndpoints>;
@@ -43,7 +52,7 @@ export type CartesiaPlugin<T extends CartesiaPluginOptions> = CorsairPlugin<
 	'cartesia',
 	typeof CartesiaSchema,
 	typeof cartesiaEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof cartesiaAuthConfig
@@ -64,12 +73,24 @@ export function cartesia<const T extends CartesiaPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: cartesiaEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: {
+			calls: {
+				ended: { after: options.webhookHooks?.calls?.ended?.after },
+				started: { after: options.webhookHooks?.calls?.started?.after },
+				turn: { after: options.webhookHooks?.calls?.turn?.after },
+				completed: { after: options.webhookHooks?.calls?.completed?.after },
+				failed: { after: options.webhookHooks?.calls?.failed?.after },
+				analysis: { after: options.webhookHooks?.calls?.analysis?.after },
+			},
+		},
 		endpointMeta: cartesiaEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof cartesiaEndpoints
 		>,
 		endpointSchemas: cartesiaEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,8 +104,15 @@ export function cartesia<const T extends CartesiaPluginOptions>(
 			ctx: KeyBuilderContext<CartesiaPluginOptions, typeof cartesiaAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook')
+				return (
+					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
+				);
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+			// A partially configured account must never inherit the factory API key.
+			if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
+				throw new AuthMissingError('cartesia', 'api_key');
 			const key =
 				saved ??
 				(ctx.tenantId === 'default' &&
