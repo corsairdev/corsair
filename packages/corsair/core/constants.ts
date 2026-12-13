@@ -290,6 +290,7 @@ export const BaseProviders = [
 	'cohere',
 	'coinbase',
 	'coingecko',
+	'coinlayer',
 	'coinmarketcal',
 	'coinmarketcap',
 	'coinranking',
@@ -1745,6 +1746,7 @@ export const ProviderDisplayNames = {
 	cohere: 'Cohere',
 	coinbase: 'Coinbase',
 	coingecko: 'CoinGecko',
+	coinlayer: 'Coinlayer',
 	coinmarketcal: 'Coinmarketcal',
 	coinmarketcap: 'CoinMarketCap',
 	coinranking: 'Coinranking',
@@ -3207,6 +3209,7 @@ export type AllProviders =
 	| 'cohere'
 	| 'coinbase'
 	| 'coingecko'
+	| 'coinlayer'
 	| 'coinmarketcal'
 	| 'coinmarketcap'
 	| 'coinranking'
