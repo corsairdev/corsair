@@ -82,7 +82,58 @@ const edit = {
 	negative_prompt: text.optional(),
 	n,
 };
+// Exact raster sizes from Recraft v1 Generate image. Vector models only accept ratios.
+const raster1K = z.enum([
+	'1024x1024',
+	'1536x768',
+	'768x1536',
+	'1280x832',
+	'832x1280',
+	'1216x896',
+	'896x1216',
+	'1152x896',
+	'896x1152',
+	'832x1344',
+	'1280x896',
+	'896x1280',
+	'1344x768',
+	'768x1344',
+]);
+const raster2K = z.enum([
+	'2048x2048',
+	'3072x1536',
+	'1536x3072',
+	'2560x1664',
+	'1664x2560',
+	'2432x1792',
+	'1792x2432',
+	'2304x1792',
+	'1792x2304',
+	'1664x2688',
+	'2560x1792',
+	'1792x2560',
+	'2688x1536',
+	'1536x2688',
+]);
+const legacyRaster = z.enum([
+	'1024x1024',
+	'2048x1024',
+	'1024x2048',
+	'1536x1024',
+	'1024x1536',
+	'1365x1024',
+	'1024x1365',
+	'1280x1024',
+	'1024x1280',
+	'1024x1707',
+	'1434x1024',
+	'1024x1434',
+	'1820x1024',
+	'1024x1820',
+]);
 const model = z.enum([
+	'recraftv4_styles',
+	'recraftv4_styles_pro',
 	'recraftv4_1',
 	'recraftv4_1_vector',
 	'recraftv4_1_pro',
@@ -101,7 +152,7 @@ const generate = z
 	.strictObject({
 		model,
 		prompt: text.max(10000),
-		size: size.optional(),
+		size: z.union([size, raster1K, raster2K, legacyRaster]).optional(),
 		n,
 		random_seed: z.int().optional(),
 		style_id: z.uuid().optional(),
@@ -109,7 +160,31 @@ const generate = z
 		...output,
 	})
 	.refine((a) => !/^recraftv[23]/.test(a.model) || a.prompt.length <= 1000)
-	.refine((a) => !(a.style_id && a.model === 'recraftv4_1_flash_v2'));
+	.refine((a) => !(a.style_id && a.model === 'recraftv4_1_flash_v2'))
+	.refine(
+		({ model, style_id }) =>
+			!model.startsWith('recraftv4_styles') || !!style_id,
+		{
+			path: ['style_id'],
+			message: 'Supply the style ID created with this model',
+		},
+	)
+	.refine(
+		({ model, size: requested }) => {
+			if (!requested || requested.includes(':')) return true;
+			if (model.endsWith('_vector')) return false;
+			const allowed = /^recraftv[23]$/.test(model)
+				? legacyRaster
+				: model.endsWith('_pro')
+					? raster2K
+					: raster1K;
+			return allowed.safeParse(requested).success;
+		},
+		{
+			path: ['size'],
+			message: 'Choose a supported aspect ratio or a pixel size for this model',
+		},
+	);
 
 const operations = {
 	'account.balance': operation(

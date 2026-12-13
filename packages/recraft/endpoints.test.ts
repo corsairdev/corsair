@@ -178,3 +178,72 @@ it('preserves numeric credits equal to a credential and drops account identity',
 		credits: 7234,
 	});
 });
+
+it.each([
+	['recraftv3', '1024x1024'],
+	['recraftv2', '2048x1024'],
+	['recraftv4_1', '1280x832'],
+	['recraftv4_pro', '2560x1664'],
+	['recraftv4_1_flash_v2', '1536x768'],
+	['recraftv4_vector', '16:9'],
+])('forwards a supported size for %s (%s)', async (model, size) => {
+	const job = cases.find((c) => c.id === 'images.generate')!;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(job.response));
+	const args = { model, size, prompt: 'A blue sailboat' };
+	await expect(invoke({ ...job, args })).resolves.toEqual(job.response);
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(args);
+});
+it.each(['recraftv4_styles', 'recraftv4_styles_pro'] as const)(
+	'uses the style created for %s',
+	async (model) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				reply(cases.find((c) => c.id === 'styles.create')!.response),
+			)
+			.mockResolvedValueOnce(
+				reply(cases.find((c) => c.id === 'images.generate')!.response),
+			);
+		const style = await api.styles.create({
+			model,
+			image_urls: ['https://example.org/style.png'],
+		});
+		const size = model === 'recraftv4_styles' ? '1024x1024' : '2048x2048';
+		await api.images.generate({
+			model,
+			style_id: style.id,
+			prompt: 'A blue sailboat',
+			size,
+		});
+		expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toEqual({
+			model,
+			style_id: style.id,
+			prompt: 'A blue sailboat',
+			size,
+		});
+	},
+);
+it.each([
+	['recraftv4_styles', '1:1'],
+	['recraftv4_styles_pro', '1:1'],
+	['recraftv3_vector', '1024x1024'],
+	['recraftv4_1_pro_vector', '2048x2048'],
+	['recraftv4_1', '2048x2048'],
+	['recraftv4_pro', '1024x1024'],
+	['recraftv3', '1280x832'],
+	['recraftv3', '999x999'],
+])(
+	'rejects missing style IDs and incompatible sizes before billing (%s, %s)',
+	async (model, size) => {
+		const job = cases.find((c) => c.id === 'images.generate')!;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(job.response));
+		await expect(
+			invoke({ ...job, args: { model, size, prompt: 'A blue sailboat' } }),
+		).rejects.toThrow('Invalid Recraft input');
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
