@@ -6,6 +6,7 @@ description: "Check DocuPotion usage, find templates and generate PDF or PNG doc
 
 Use **DocuPotion** through Corsair: one client, typed API calls.
 
+The default cautious mode requires approval for document generation. Set permissions.mode to "open" only if you want to allow these operations without approval.
 Generate a key under API Integration in the dashboard. Check the current billing period with account.get and choose a template with templates.list. Generation consumes quota. Prefer base64 for direct use (responses up to 25 MiB). For a private link choose url and set expiration in minutes. Protect the returned URL until it expires. Connect a bucket first if you select S3.
 See the [API reference](https://docupotion.com/api-docs) and [terms](https://docupotion.com/terms-and-conditions).
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
@@ -94,11 +95,17 @@ await tenant.docupotion.api.account.get({});
 ```
 
 
-**`documents.create`**
+**Generate a PDF from a template**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.docupotion.api.documents.create({});
+await tenant.docupotion.api.documents.create({
+	templateId: 'h2h5rsap2rb3opc',
+	data: { number: 'INV-001' },
+	format: 'pdf',
+	output: 'url',
+	expiration: 60,
+});
 ```
 
 

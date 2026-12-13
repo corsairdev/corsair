@@ -55,7 +55,14 @@ export { docupotionEndpointSchemas };
 export function docupotion<const T extends DocuPotionPluginOptions>(
 	incoming: DocuPotionPluginOptions & T = {} as DocuPotionPluginOptions & T,
 ): DocuPotionPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? ('cautious' as const),
+		},
+		authType: 'api_key' as const,
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {

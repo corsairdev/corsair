@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { docupotion } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [docupotion({ key })] }).docupotion.api;
+const api = createCorsair({
+	plugins: [docupotion({ key, permissions: { mode: 'open' } })],
+}).docupotion.api;
 
 it('account.get sends the documented GET request', async () => {
 	const fixture = { success: true, documents_used: 108, documents_limit: 1500 };

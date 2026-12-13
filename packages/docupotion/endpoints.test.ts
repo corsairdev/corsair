@@ -5,7 +5,9 @@ import { smoke } from './smoke';
 
 const key = 'stored+/?&';
 const fixture = { success: true, documents_used: 108, documents_limit: 1500 };
-const api = createCorsair({ plugins: [docupotion({ key })] }).docupotion.api;
+const api = createCorsair({
+	plugins: [docupotion({ key, permissions: { mode: 'open' } })],
+}).docupotion.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -227,4 +229,16 @@ it('checks output mode and keeps S3 fields out of inline requests', async () => 
 		api.documents.create({ templateId: 'invoice', output: 'url' }),
 	).rejects.toThrow(/response/);
 	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('requires approval before any destructive request by default', async () => {
+	const client = createCorsair({ plugins: [docupotion({ key })] }).docupotion
+		.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected HTTP request'));
+	await expect(
+		client.documents.create({ templateId: 'invoice', output: 'base64' }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
 });
