@@ -37,6 +37,17 @@ function operation<
 	return { endpoint, input, output, description, riskLevel: 'read' as const };
 }
 
+const timestamp = z
+	.string()
+	.regex(/^\d{8}(?:[01]\d|2[0-3])[0-5]\d$/)
+	.refine(
+		(s) =>
+			z.iso
+				.date()
+				.safeParse(s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8))
+				.success,
+		'Invalid timestamp',
+	);
 const text = z.string().trim().min(1);
 const opt = text.optional();
 const date = z.iso.date();
@@ -153,6 +164,10 @@ const operations = {
 				exclude_tag_names: text.optional(),
 			})
 			.refine(
+				(q) => !q.exclude_tag_names || !!q.tag_names,
+				'Include tag_names when excluding tags',
+			)
+			.refine(
 				(q) =>
 					!q.realtime_start ||
 					!q.realtime_end ||
@@ -243,9 +258,13 @@ const operations = {
 				limit: z.int().positive().max(1000).optional(),
 				offset: integer.optional(),
 				filter_value: text.optional(),
-				start_time: text.optional(),
-				end_time: text.optional(),
+				start_time: timestamp.optional(),
+				end_time: timestamp.optional(),
 			})
+			.refine(
+				(q) => !!q.start_time === !!q.end_time,
+				'Supply start_time and end_time together',
+			)
 			.refine(
 				(q) =>
 					!q.realtime_start ||
@@ -253,7 +272,7 @@ const operations = {
 					q.realtime_start <= q.realtime_end,
 				'Invalid realtime range',
 			),
-		z.object({ ...page, seriess }),
+		z.object({ ...page, filter_variable: opt, filter_value: opt, seriess }),
 		'Page through recently updated series.',
 	),
 	'series.categories': operation(
@@ -407,7 +426,7 @@ const operations = {
 		'/fred/category/related',
 		z
 			.strictObject({
-				category_id: integer.optional(),
+				category_id: integer,
 				realtime_start: date.optional(),
 				realtime_end: date.optional(),
 			})
@@ -427,7 +446,7 @@ const operations = {
 		'/fred/category/series',
 		z
 			.strictObject({
-				category_id: integer.optional(),
+				category_id: integer,
 				realtime_start: date.optional(),
 				realtime_end: date.optional(),
 				limit: z.int().positive().max(1000).optional(),
@@ -439,6 +458,10 @@ const operations = {
 				tag_names: text.optional(),
 				exclude_tag_names: text.optional(),
 			})
+			.refine(
+				(q) => !q.exclude_tag_names || !!q.tag_names,
+				'Include tag_names when excluding tags',
+			)
 			.refine(
 				(q) =>
 					!q.realtime_start ||
@@ -455,7 +478,7 @@ const operations = {
 		'/fred/category/tags',
 		z
 			.strictObject({
-				category_id: integer.optional(),
+				category_id: integer,
 				realtime_start: date.optional(),
 				realtime_end: date.optional(),
 				tag_names: text.optional(),
@@ -482,7 +505,7 @@ const operations = {
 		'/fred/category/related_tags',
 		z
 			.strictObject({
-				category_id: integer.optional(),
+				category_id: integer,
 				realtime_start: date.optional(),
 				realtime_end: date.optional(),
 				tag_names: text,
@@ -633,6 +656,10 @@ const operations = {
 				tag_names: text.optional(),
 				exclude_tag_names: text.optional(),
 			})
+			.refine(
+				(q) => !q.exclude_tag_names || !!q.tag_names,
+				'Include tag_names when excluding tags',
+			)
 			.refine(
 				(q) =>
 					!q.realtime_start ||

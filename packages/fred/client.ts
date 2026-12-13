@@ -1,10 +1,9 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { z } from 'zod';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(body: unknown, status: number) {
+function diagnosis(status: number) {
 	return (
 		(
 			{
@@ -22,7 +21,7 @@ async function read(response: Response): Promise<unknown> {
 	if (!reader) return;
 	const chunks: Uint8Array[] = [];
 	let size = 0;
-	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
+	const limit = 25 * 1024 * 1024;
 	for (;;) {
 		const { done, value } = await reader.read();
 		if (done) break;
@@ -62,21 +61,17 @@ export async function send(
 	} catch {
 		throw new Error('FRED connection failed or timed out');
 	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error('FRED API response: ' + diagnosis(body, response.status));
 	if (!response.ok) {
+		// Only status and Retry-After are needed. The body may stall or echo the URL.
+		void response.body?.cancel().catch(() => undefined);
+
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
 			? /^\d+$/.test(retry)
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{
@@ -90,5 +85,12 @@ export async function send(
 			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
 		);
 	}
+	const body = await read(response).catch(() => undefined);
+	const failed =
+		body !== null &&
+		typeof body === 'object' &&
+		('error' in body || ('success' in body && body.success === false));
+	if (failed)
+		throw new Error('FRED API response: ' + diagnosis(response.status));
 	return body;
 }

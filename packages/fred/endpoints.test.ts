@@ -1,6 +1,6 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { fred } from './index';
+import { fred, fredEndpointInputSchemas } from './index';
 import { smoke } from './smoke';
 
 const key = 'stored+/?&';
@@ -143,11 +143,11 @@ it('bounds diagnostics and hides transport exceptions', async () => {
 	await expect(api.series.get({ series_id: 'GNPCA' })).rejects.toThrow(
 		'connection failed',
 	);
-	const start = performance.now();
+
 	await expect(api.series.get({ series_id: 'GNPCA' })).rejects.toThrow(
 		'Invalid request',
 	);
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(wire).toHaveBeenCalledTimes(2);
 });
 it('rejects invalid fields before sending requests', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
@@ -239,4 +239,76 @@ it('keeps the provider spelling for a search page and handles no matches', async
 	const page = await api.series.search({ search_text: 'sample', limit: 1 });
 	expect(page.seriess).toEqual([]);
 	expect(page.count).toBe(0);
+});
+
+it('requires category IDs only on the routes without a root default', () => {
+	for (const op of [
+		'categories.related',
+		'categories.series',
+		'categories.tags',
+		'categories.relatedTags',
+	] as const) {
+		const schema = fredEndpointInputSchemas[op];
+		const query =
+			op === 'categories.relatedTags' ? { tag_names: 'annual' } : {};
+		expect(schema.safeParse(query).success).toBe(false);
+		expect(schema.safeParse({ ...query, category_id: 0 }).success).toBe(true);
+	}
+	for (const op of ['categories.get', 'categories.children'] as const)
+		expect(fredEndpointInputSchemas[op].safeParse({}).success).toBe(true);
+});
+it('requires included tags alongside exclusions', () => {
+	for (const [name, params] of [
+		['series.search', { search_text: 'GDP' }],
+		['categories.series', { category_id: 125 }],
+		['releases.series', { release_id: 53 }],
+	] as const) {
+		const query = { ...params, exclude_tag_names: 'discontinued' };
+		expect(fredEndpointInputSchemas[name].safeParse(query).success).toBe(false);
+		expect(
+			fredEndpointInputSchemas[name].safeParse({
+				...query,
+				tag_names: 'annual',
+			}).success,
+		).toBe(true);
+	}
+});
+it('checks both window boundaries and returns the applied geography filters', async () => {
+	const start_time = '202612081420',
+		end_time = '202612081430';
+	for (const query of [
+		{ start_time },
+		{ end_time },
+		{ start_time: 'short', end_time },
+	])
+		expect(
+			fredEndpointInputSchemas['series.updates'].safeParse(query).success,
+		).toBe(false);
+	const response = {
+		filter_variable: 'geography',
+		filter_value: 'all',
+		seriess: [],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	expect(await api.series.updates({ start_time, end_time })).toEqual(response);
+});
+it('cancels error bodies without waiting for bytes or cancellation', async () => {
+	const cancel = jest.fn(() => new Promise<void>(() => {}));
+	const body = new ReadableStream({ cancel });
+	const read = jest.spyOn(body, 'getReader');
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(body, { status: 429, headers: { 'Retry-After': '61' } }),
+		);
+	const pending = expect(
+		api.series.get({ series_id: 'GNPCA' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 61000 });
+	// If the implementation starts reading the stream, fail promptly.
+	await new Promise<void>((resolve) => setImmediate(resolve));
+	expect(read).not.toHaveBeenCalled();
+	expect(cancel).toHaveBeenCalledTimes(1);
+	await pending;
 });
