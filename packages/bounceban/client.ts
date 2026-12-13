@@ -38,18 +38,36 @@ export async function send(key: string, args: RequestSpec): Promise<unknown> {
 		headers.set('Content-Type', 'application/json');
 	const method = args.method ?? 'GET';
 	const path = url.origin;
+	// Single verification and syntax checks spend credits even though they use GET.
+	const safeRead =
+		method === 'GET' &&
+		[
+			'/v1/account',
+			'/v1/verify/single/status',
+			'/v1/verify/bulk/status',
+			'/v1/verify/bulk/dump',
+		].includes(url.pathname);
 	let response: Response;
-	try {
-		response = await fetch(url.href, {
-			method,
-			headers,
-			body: args.body,
-			credentials: 'omit',
-			redirect: 'manual',
-			signal: AbortSignal.timeout(195_000),
-		});
-	} catch {
-		throw new Error('BounceBan request failed before a response was received');
+	for (let attempt = 0; ; attempt++) {
+		try {
+			response = await fetch(url.href, {
+				method,
+				headers,
+				body: args.body,
+				credentials: 'omit',
+				redirect: 'manual',
+				signal: AbortSignal.timeout(195_000),
+			});
+		} catch {
+			throw new Error(
+				'BounceBan request failed before a response was received',
+			);
+		}
+		if (response.status !== 429 || !safeRead || attempt > 0) break;
+		const wait = retryAfter(response);
+		if (!wait || wait > 30000) break;
+		void response.body?.cancel().catch(() => undefined);
+		await new Promise((resolve) => setTimeout(resolve, wait));
 	}
 	if (!response.ok) {
 		// Vendor errors may echo the full request. Keep the status and retry hint only.

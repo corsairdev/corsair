@@ -174,11 +174,14 @@ it.each(['123', '!?+'])(
 		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response(secret + 'a'.repeat(80000), {
 				status: 429,
-				headers: { 'Retry-After': '3' },
+				headers: { 'Retry-After': '31' },
 			}),
 		);
 		const task = smoke(secret);
-		await expect(task).rejects.toMatchObject({ status: 429, retryAfter: 3000 });
+		await expect(task).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 31000,
+		});
 		await expect(task).rejects.not.toThrow(secret);
 		expect(wire).toHaveBeenCalledTimes(1);
 	},
@@ -206,3 +209,68 @@ it.each(['123', '!?+'])(
 		);
 	},
 );
+
+it('accepts pagination options ignored by retrieve_all', async () => {
+	const fixture = cases.find((c) => c.id === 'bulk.listResults')!;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(fixture.response));
+	await account.api.bulk.listResults({
+		id: 'batch123',
+		retrieve_all: '1',
+		cursor: 'page+2',
+		page_size: 100,
+	});
+	const url = new URL(String(wire.mock.calls[0]?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toEqual({
+		id: 'batch123',
+		retrieve_all: '1',
+		cursor: 'page+2',
+		page_size: '100',
+	});
+});
+it('retries account reads once and preserves the final failure', async () => {
+	const limited = () =>
+		new Response(null, { status: 429, headers: { 'Retry-After': '1' } });
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limited())
+		.mockResolvedValueOnce(reply(cases[0]!.response));
+	await expect(account.api.account.get({})).resolves.toEqual(
+		cases[0]!.response,
+	);
+	wire.mockResolvedValueOnce(limited()).mockResolvedValueOnce(limited());
+	await expect(account.api.account.get({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 1000,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
+});
+it.each(['bulk.create', 'email.verify', 'email.check'])(
+	'does not replay a metered %s',
+	async (id) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+			);
+		await expect(invoke(cases.find((c) => c.id === id)!)).rejects.toMatchObject(
+			{ status: 429 },
+		);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('does not retry an exhausted credit quota', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'api_key_quota_exceeded' },
+				{ status: 403, headers: { 'Retry-After': '1' } },
+			),
+		);
+	await expect(account.api.account.get({})).rejects.toMatchObject({
+		status: 403,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});

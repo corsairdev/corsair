@@ -206,15 +206,13 @@ const operations = {
 	'bulk.listResults': operation(
 		'read',
 		'Read a page of verified rows and pass the cursor back until null',
-		z
-			.strictObject({
-				id,
-				state: verdict.optional(),
-				cursor: text.optional(),
-				page_size: z.int().min(100).max(3000).optional(),
-				retrieve_all: z.literal('1').optional(),
-			})
-			.refine((v) => !v.retrieve_all || (!v.cursor && !v.page_size)),
+		z.strictObject({
+			id,
+			state: verdict.optional(),
+			cursor: text.optional(),
+			page_size: z.int().min(100).max(3000).optional(),
+			retrieve_all: z.literal('1').optional(),
+		}),
 		results.extend({ cursor: text.nullable() }),
 		(input) => get('verify/bulk/dump', input),
 	),
