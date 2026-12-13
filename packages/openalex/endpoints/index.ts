@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { OpenAlexContext } from '../index';
 
 function operation<
+	// Only the schema supplied by the individual operation knows the field types.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
