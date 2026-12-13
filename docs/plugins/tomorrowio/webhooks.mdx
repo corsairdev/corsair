@@ -1,0 +1,90 @@
+---
+title: "Tomorrow.io webhooks"
+sidebarTitle: "Webhooks"
+description: "Tomorrow.io incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Tomorrow.io plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tomorrowio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `alerts`
+  - `received` (`alerts.received`)
+
+## HTTP handler setup
+
+Enable `multiTenancy` and `multiAccount` on the server. This route handles one subscription at `/api/webhook?tenantId=harbor&account=coastal`. Replace `harbor` with your tenant ID and `coastal` with the public webhook ID stored by `keys.set_webhook_id`. Store the signing secret on that same account.
+
+Set `TOMORROWIO_RECEIVER_ACCOUNT_ID` to the Corsair account row ID saved during setup. The public webhook ID only identifies the subscription. For multiple subscriptions, look up the account row ID in a trusted server-side mapping for each tenant and webhook pair.
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const receiver = { tenantId: "harbor", account: "coastal" };
+    const params = new URL(request.url).searchParams;
+    for (const [key, expected] of Object.entries(receiver)) {
+        const values = params.getAll(key);
+        if (values.length !== 1 || values[0] !== expected) {
+            return Response.json({ success: false }, { status: 404 });
+        }
+    }
+    const accountId = process.env.TOMORROWIO_RECEIVER_ACCOUNT_ID?.trim();
+    if (!accountId) {
+        return Response.json({ success: false }, { status: 503 });
+    }
+    const result = await processWebhook(
+        corsair,
+        Object.fromEntries(request.headers),
+        await request.text(),
+        receiver,
+        { accountId, accountRequired: true },
+    );
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    const success = result.response?.success === true;
+    const status = success ? 200 : (result.response?.statusCode ?? 400);
+    return Response.json({ success }, { status });
+}
+```
+
+## Events
+
+## Alerts
+
+### Received
+
+`alerts.received`
+
+Tomorrow.io signs only the timestamp. Use the constant `alert.received` notification to trigger a separate check of the alert. Treat the incoming body as unverified and avoid logging it.
+
+**After-hook response data**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `alert.received` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tomorrowio({
+    webhookHooks: {
+        alerts: {
+            received: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
