@@ -23,7 +23,9 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+
+Sign up for Tomorrow.io with Alerts access. In Development → Webhooks, enable Alerts at a public HTTPS receiver with a unique public query parameter such as `?tenantId=harbor&account=coastal` and copy the generated secret. Use the account value as the webhook ID. Tomorrow.io signs only the timestamp. A valid delivery can be replayed with changed content. The plugin accepts Unix seconds or milliseconds and limits clock skew to under five minutes as a local precaution. Only a constant alert.received signal is emitted. Recheck alert details independently before acting. [Provider setup](https://docs.tomorrow.io/reference/api-webhooks). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. Pass the original UTF-8 body to processWebhook with an explicit tenant and account. Reject duplicate signature headers before SDK normalization. Use `webhookHooks.alerts.received.after` for [alert notifications](https://docs.tomorrow.io/reference/overview-alerts). Never log the SDK’s raw body.
 
 ## Reference
 

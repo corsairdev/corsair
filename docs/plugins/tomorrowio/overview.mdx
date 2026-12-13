@@ -4,14 +4,17 @@ sidebarTitle: "Overview"
 description: "Read real-time weather, forecasts and recent history or request a custom weather timeline from Tomorrow.io."
 ---
 
-Use **Tomorrow.io** through Corsair: one client, typed API calls.
+Use **Tomorrow.io** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Use a private Tomorrow.io access key on the server. Check your plan before commercial use or requesting premium fields. A weather lookup accepts a city, postal code or coordinate pair. Timelines use a saved location ID or latitude and longitude. The weather endpoints return time windows without page tokens.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
+Sign up for Tomorrow.io with Alerts access. In Development → Webhooks, enable Alerts at a public HTTPS receiver with a unique public query parameter such as `?tenantId=harbor&account=coastal` and copy the generated secret. Use the account value as the webhook ID. Tomorrow.io signs only the timestamp. A valid delivery can be replayed with changed content. The plugin accepts Unix seconds or milliseconds and limits clock skew to under five minutes as a local precaution. Only a constant alert.received signal is emitted. Recheck alert details independently before acting. [Provider setup](https://docs.tomorrow.io/reference/api-webhooks). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. Pass the original UTF-8 body to processWebhook with an explicit tenant and account. Reject duplicate signature headers before SDK normalization. Use `webhookHooks.alerts.received.after` for [alert notifications](https://docs.tomorrow.io/reference/overview-alerts). Never log the SDK’s raw body.
+
 **What you get:**
 
 - 4 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -100,11 +103,20 @@ _No write-style endpoint inferred; pick any operation from the [API](/plugins/to
 
 See the full list on the [API](/plugins/tomorrowio/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/tomorrowio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/tomorrowio/api">
     Every `tomorrowio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/tomorrowio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
