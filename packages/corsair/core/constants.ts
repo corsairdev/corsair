@@ -1206,6 +1206,7 @@ export const BaseProviders = [
 	'smtp2go',
 	'smugmug',
 	'snapchat',
+	'snipeit',
 	'snowflake',
 	'snyk',
 	'sophoscentral',
@@ -2661,6 +2662,7 @@ export const ProviderDisplayNames = {
 	smtp2go: 'SMTP2GO',
 	smugmug: 'SmugMug',
 	snapchat: 'Snapchat',
+	snipeit: 'Snipe-IT',
 	snowflake: 'Snowflake',
 	snyk: 'Snyk',
 	sophoscentral: 'Sophos Central',
@@ -4123,6 +4125,7 @@ export type AllProviders =
 	| 'smtp2go'
 	| 'smugmug'
 	| 'snapchat'
+	| 'snipeit'
 	| 'snowflake'
 	| 'snyk'
 	| 'sophoscentral'

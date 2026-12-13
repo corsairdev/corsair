@@ -1,0 +1,115 @@
+---
+title: "Snipe-IT plugin"
+sidebarTitle: "Overview"
+description: "Look up Snipe-IT assets by tag or serial number, then review models, locations and deployment status."
+---
+
+Use **Snipe-IT** through Corsair: one client, typed API calls.
+
+Use a personal access token with asset read permissions. Save only the hosted subdomain with set_subdomain. For demo.snipe-it.io use demo. Custom domains and self-hosted instances are excluded. Pass offset and limit to browse inventory. Asset tag lookup can return one asset or a collection for duplicate tags. See the [API reference](https://snipe-it.readme.io/reference/api-overview) and [provider terms](https://snipeitapp.com/acceptable-use).
+Store both the API key and subdomain on each account. The key and subdomain options work together only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 12 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/snipeit better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/snipeit better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/snipeit better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/snipeit better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { snipeit } from '@corsair-dev/snipeit';
+
+export const corsair = createCorsair({
+	plugins: [
+		snipeit(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `snipeit({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'snipeit',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search assets by offset and limit**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.snipeit.api.assets.list({ offset: 0, limit: 10 });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/snipeit/api) reference._
+
+
+See the full list on the [API](/plugins/snipeit/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/snipeit/api">
+    Every `snipeit.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
