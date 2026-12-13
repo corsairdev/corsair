@@ -17,14 +17,16 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { BraintrustSchema } from './schema';
+import { matchTenant, webhookSchemas, webhooks } from './webhooks';
 
 export const braintrustAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_id', 'webhook_secret'] },
 } as const satisfies PluginAuthConfig;
 
 export type BraintrustPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: BraintrustPlugin<BraintrustPluginOptions>['webhookHooks'];
 	hooks?: BraintrustPlugin<BraintrustPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof braintrustEndpoints>;
@@ -44,7 +46,7 @@ export type BraintrustPlugin<T extends BraintrustPluginOptions> = CorsairPlugin<
 	'braintrust',
 	typeof BraintrustSchema,
 	typeof braintrustEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof braintrustAuthConfig
@@ -65,12 +67,15 @@ export function braintrust<const T extends BraintrustPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: braintrustEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: braintrustEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof braintrustEndpoints
 		>,
 		endpointSchemas: braintrustEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: webhooks.events.received.match,
+		pluginTenantWebhookMatcher: matchTenant,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -91,9 +96,17 @@ export function braintrust<const T extends BraintrustPluginOptions>(
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
+			if (source === 'webhook')
+				return (
+					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
+				);
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			if (source !== 'endpoint') return '';
-			const key = saved || (local ? options.key : undefined);
+			const allowOption =
+				!saved &&
+				local &&
+				!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
+				!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
+			const key = saved || (allowOption ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('braintrust', 'api_key');
 			return key;

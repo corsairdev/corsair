@@ -4,13 +4,20 @@ sidebarTitle: "Overview"
 description: "Manage Braintrust projects, datasets and experiments and compare evaluation summaries."
 ---
 
-Use **Braintrust** through Corsair: one client, typed API calls.
+Use **Braintrust** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Use an organization API key. For pagination pass the last object ID as starting_after or the first as ending_before. Experiment creation requires a visibility choice. No model calls are made. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.
+
+Sign up at [Braintrust](https://www.braintrust.dev/). In the project's Alerts settings, select Webhook, open Webhook settings and add an encrypted `X-Braintrust-Token` header. Store the public project ID with `set_webhook_id` on the corresponding Corsair account. See [alert payloads and headers](https://docs.braintrust.dev/observe/alerts.md).
+
+`events.received` accepts `logs` (including tests), version 1 `windowed` (scheduled, firing, recovery, renotify, evaluation_failed and evaluation_recovered), and `environment_update` (prompt or dataset update and delete). Results include IDs, event type and limited counts, times or state. Messages, queries and links are dropped. Loop runs using the windowed envelope omit output and failure details. For [Pattern alerts](https://docs.braintrust.dev/observe/patterns.md), configure the same destination under Patterns. Supported pattern_alert events are created, reactivated and severity_raised. Deduplicate these using Idempotency-Key.
+
+Use an HTTPS endpoint and a fresh random alphanumeric header value per account. Save it with `set_webhook_secret`, separately from the API key. Reject duplicate headers before SDK normalization. This static token authenticates the sender without signing the body or preventing replay. Hub strips the credential header on retries. Trusted deliveries still require the matching account and a valid payload.
 
 **What you get:**
 
 - 17 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -105,11 +112,20 @@ await tenant.braintrust.api.projects.create({ name: 'Sample' });
 
 See the full list on the [API](/plugins/braintrust/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/braintrust/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/braintrust/api">
     Every `braintrust.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/braintrust/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
