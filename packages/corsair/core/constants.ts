@@ -666,6 +666,7 @@ export const BaseProviders = [
 	'hypeauditor',
 	'hyperbrowser',
 	'hystruct',
+	'icons8',
 	'icypeas',
 	'idealpostcodes',
 	'identitycheck',
@@ -2121,6 +2122,7 @@ export const ProviderDisplayNames = {
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
 	hystruct: 'Hystruct',
+	icons8: 'Icons8',
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
@@ -3583,6 +3585,7 @@ export type AllProviders =
 	| 'hypeauditor'
 	| 'hyperbrowser'
 	| 'hystruct'
+	| 'icons8'
 	| 'icypeas'
 	| 'idealpostcodes'
 	| 'identitycheck'
