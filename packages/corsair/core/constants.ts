@@ -741,6 +741,7 @@ export const BaseProviders = [
 	'kaggle',
 	'kalshi',
 	'kanbanize',
+	'kanbantool',
 	'keap',
 	'keen',
 	'keenable',
@@ -2234,6 +2235,7 @@ export const ProviderDisplayNames = {
 	kaggle: 'Kaggle',
 	kalshi: 'Kalshi',
 	kanbanize: 'Kanbanize',
+	kanbantool: 'Kanban Tool',
 	keap: 'Keap',
 	keen: 'Keen',
 	keenable: 'Keenable',
@@ -3734,6 +3736,7 @@ export type AllProviders =
 	| 'kaggle'
 	| 'kalshi'
 	| 'kanbanize'
+	| 'kanbantool'
 	| 'keap'
 	| 'keen'
 	| 'keenable'
