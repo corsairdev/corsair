@@ -1,7 +1,7 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { createKeyBuilder } from './auth';
-import { slazzer } from './index';
+import { slazzer, slazzerEndpointInputSchemas } from './index';
 import { smoke } from './smoke';
 
 // Promise rejection values can be arbitrary. Assert the public error shape
@@ -294,4 +294,49 @@ it('rejects malformed URLs without exposing input or contacting the provider', a
 	expect(String(error)).toContain('Invalid');
 	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it.each(['url', 'upload'])(
+	'omits cleared Studio fields when switching to %s',
+	async (choice) => {
+		const url = 'https://example.org/image.png';
+		const upload = choice === 'upload';
+		const input = slazzerEndpointInputSchemas['images.removeBackground'].parse({
+			source_image_url: upload ? '' : url,
+			base64: upload ? fixture.base64 : '',
+			bg_image_url: '',
+			bg_color_code: '',
+		});
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(Buffer.from(fixture.base64, 'base64')),
+			);
+		await api.images.removeBackground(input);
+		expect(wire).toHaveBeenCalledTimes(1);
+		const form = wire.mock.calls[0]?.[1]?.body;
+		if (!(form instanceof FormData))
+			throw new Error('Expected multipart request');
+		expect([...form.keys()]).toEqual([
+			upload ? 'source_image_file' : 'source_image_url',
+		]);
+		if (upload) expect(form.get('source_image_file')).toBeInstanceOf(Blob);
+		else expect(form.get('source_image_url')).toBe(url);
+	},
+);
+it('rejects a cleared pair or invalid nonempty alternative', () => {
+	const schema = slazzerEndpointInputSchemas['images.removeBackground'];
+	expect(schema.safeParse({ source_image_url: '', base64: '' }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({
+			source_image_url: 'https://example.org/image.png',
+			base64: ' ',
+		}).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({ source_image_url: 'bad url', base64: fixture.base64 })
+			.success,
+	).toBe(false);
 });

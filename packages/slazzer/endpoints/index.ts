@@ -56,15 +56,21 @@ const file = z
 	.min(12)
 	.max(48 * 1024 * 1024)
 	.refine((value) => imageType(Buffer.from(value, 'base64')) !== undefined);
+// Studio submits an empty string when a user clears an optional field.
+// Treat only that exact value as absent and validate every nonempty entry.
+function optionalField(schema: z.ZodType<string, string>) {
+	return z
+		.string()
+		.transform((value) => (value === '' ? undefined : value))
+		.pipe(schema.optional())
+		.optional();
+}
 const cutout = {
 	preview: z.boolean().optional(),
 	crop: z.boolean().optional(),
 	channel: z.enum(['rgba', 'alpha']).optional(),
-	bg_color_code: z
-		.string()
-		.regex(/^#[0-9A-Fa-f]{6}$/)
-		.optional(),
-	bg_image_url: source.optional(),
+	bg_color_code: optionalField(z.string().regex(/^#[0-9A-Fa-f]{6}$/)),
+	bg_image_url: optionalField(source),
 };
 const output = z.object({
 	base64: z.base64().min(12),
@@ -75,12 +81,12 @@ const output = z.object({
 const backgroundForm = z
 	.strictObject({
 		...cutout,
-		source_image_url: source
-			.optional()
-			.describe('HTTPS image URL. Omit when uploading base64.'),
-		base64: file
-			.optional()
-			.describe('Base64 image. Omit when supplying a URL.'),
+		source_image_url: optionalField(source).describe(
+			'HTTPS image URL. Omit when uploading base64.',
+		),
+		base64: optionalField(file).describe(
+			'Base64 image. Omit when supplying a URL.',
+		),
 	})
 	.refine(
 		(v) => (v.source_image_url !== undefined) !== (v.base64 !== undefined),
