@@ -6,7 +6,8 @@ description: "Find Layerre templates, inspect layers and render customized varia
 
 Use **Layerre** through Corsair: one client, typed API calls.
 
-Use a [Layerre API key](https://layerre.com/docs/). Find a template and read its layers before supplying override IDs. Creating a variant can spend credits. Treat the returned URL as private and fetch the variant again to refresh an expired link. Use only designs and assets you have rights to process.
+Use a [Layerre API key](https://layerre.com/docs/). Find a template and read its layers before supplying override IDs. Creating a variant can spend credits. For image overrides, supply a public HTTPS link or a base64 image data URI up to 512,000 characters. Treat the returned URL as private and fetch the variant again to refresh an expired link. Use only designs and assets you have rights to process.
+The default `cautious` mode requires approval for `variants.create`. Set `permissions.mode` to `open` only if you authorize these calls without approval.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
@@ -93,11 +94,19 @@ await tenant.layerre.api.templates.tags({});
 ```
 
 
-**`variants.create`**
+**Render a variant after approval**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.layerre.api.variants.create({});
+await tenant.layerre.api.variants.create({
+	template_id: '51029694-bf30-45ae-8654-896007029561',
+	export_type: 'png',
+	page_number: 0,
+	overrides: [{
+		layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+		properties: { text: 'Autumn' },
+	}],
+});
 ```
 
 

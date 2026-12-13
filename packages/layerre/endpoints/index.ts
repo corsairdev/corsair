@@ -56,6 +56,47 @@ const page = {
 const dim = z.int().min(1).max(10000);
 const offset = z.number().min(-10000).max(10000);
 const time = { created_at: z.string(), updated_at: z.string() };
+const layerProperties = z.object({
+	text: z.string().nullish(),
+	color: z.string().nullish(),
+	font_name: z.string().nullish(),
+	font_size: z.number().nullish(),
+	font_style: z
+		.object({
+			weight: z.string().nullish(),
+			italic: z.boolean().nullish(),
+			underline: z.boolean().nullish(),
+		})
+		.nullish(),
+	text_align: z.enum(['left', 'center', 'right', 'justify']).nullish(),
+	text_direction: z.literal('rtl').nullish(),
+	letter_spacing: z.number().nullish(),
+	line_spacing: z.number().nullish(),
+	vertical_align: z.string().nullish(),
+	uppercase: z.boolean().nullish(),
+	img_url: z.string().max(512000).nullish(),
+	image_fit: z.enum(['cover', 'contain']).nullish(),
+	image_position: z
+		.enum([
+			'top-left',
+			'top-center',
+			'top-right',
+			'center-left',
+			'center',
+			'center-right',
+			'bottom-left',
+			'bottom-center',
+			'bottom-right',
+		])
+		.nullish(),
+	signed_url_expiry: z.string().nullish(),
+	width: z.number().nullish(),
+	height: z.number().nullish(),
+	rotation: z.number().nullish(),
+	opacity: z.number().nullish(),
+	flip_horizontal: z.boolean().nullish(),
+	flip_vertical: z.boolean().nullish(),
+});
 const layer = z.object({
 	id,
 	template_id: id,
@@ -65,14 +106,7 @@ const layer = z.object({
 	y: z.number().optional(),
 	page_number: z.int().optional(),
 	position: z.int().optional(),
-	properties: z.object({
-		text: z.string().nullish(),
-		color: z.string().nullish(),
-		font_name: z.string().nullish(),
-		font_size: z.number().nullish(),
-		width: z.number().nullish(),
-		height: z.number().nullish(),
-	}),
+	properties: layerProperties,
 });
 const template = z.object({
 	id,
@@ -94,9 +128,28 @@ const variant = z.object({
 	height: z.int(),
 	page_number: z.int().optional(),
 	signed_url_expiry: z.string().nullish(),
-	overrides: z.array(z.object({ layer_id: id })),
+	overrides: z.array(
+		z.object({
+			layer_id: id,
+			x: offset.nullish(),
+			y: offset.nullish(),
+			properties: layerProperties.nullish(),
+		}),
+	),
 	...time,
 });
+const imageSource = z.union([
+	z.url({ protocol: /^https$/ }).max(512000),
+	z
+		.string()
+		.max(512000)
+		.refine((value) => {
+			const prefix = /^data:image\/[a-z0-9.+-]+;base64,/i.exec(value);
+			if (!prefix || value.length > 512000) return false;
+			const payload = value.slice(prefix[0].length);
+			return payload.length > 0 && z.base64().safeParse(payload).success;
+		}),
+]);
 const update = z.strictObject({
 	layer_id: id,
 	x: offset.optional(),
@@ -108,10 +161,7 @@ const update = z.strictObject({
 				.string()
 				.regex(/^#[0-9a-fA-F]{6}$/)
 				.optional(),
-			img_url: z
-				.url({ protocol: /^https$/ })
-				.max(512000)
-				.optional(),
+			img_url: imageSource.optional(),
 		})
 		.optional(),
 });

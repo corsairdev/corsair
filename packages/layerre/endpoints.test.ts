@@ -5,7 +5,9 @@ import { smoke } from './smoke';
 
 const key = 'stored+/?&';
 const fixture = [{ name: 'Promo', count: 2 }];
-const api = createCorsair({ plugins: [layerre({ key })] }).layerre.api;
+const api = createCorsair({
+	plugins: [layerre({ key, permissions: { mode: 'open' } })],
+}).layerre.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')

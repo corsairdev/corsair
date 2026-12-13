@@ -2,7 +2,29 @@ import { createCorsair } from 'corsair/core';
 import { layerre } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [layerre({ key })] }).layerre.api;
+const api = createCorsair({
+	plugins: [layerre({ key, permissions: { mode: 'open' } })],
+}).layerre.api;
+
+const defaultApi = createCorsair({ plugins: [layerre({ key })] }).layerre.api;
+
+it('blocks variants.create before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.variants.create({
+			template_id: '51029694-bf30-45ae-8654-896007029561',
+			export_type: 'png',
+			page_number: 0,
+			overrides: [
+				{
+					layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+					properties: { text: 'Autumn' },
+				},
+			],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
 
 it('templates.tags sends the documented GET request', async () => {
 	const fixture = [{ name: 'Promo', count: 2 }];
@@ -107,8 +129,12 @@ it('templates.get sends the documented GET request', async () => {
 				id: '34ef8170-9647-4c16-94e7-d4654a62435d',
 				template_id: '51029694-bf30-45ae-8654-896007029561',
 				name: 'Title',
-				layer_type: 'text',
-				properties: { text: 'Summer' },
+				layer_type: 'image',
+				properties: {
+					img_url: 'https://example.org/summer.png',
+					image_fit: 'cover',
+					image_position: 'top-left',
+				},
 			},
 		],
 		created_at: '2026-07-01T00:00:00Z',
@@ -147,9 +173,15 @@ it('layers.get sends the documented GET request', async () => {
 	const fixture = {
 		id: '34ef8170-9647-4c16-94e7-d4654a62435d',
 		template_id: '51029694-bf30-45ae-8654-896007029561',
-		name: 'Title',
-		layer_type: 'text',
-		properties: { text: 'Summer' },
+		name: 'Logo',
+		layer_type: 'image',
+		properties: {
+			img_url: 'https://example.org/logo.png',
+			image_fit: 'contain',
+			image_position: 'center',
+			flip_horizontal: false,
+			opacity: 0.8,
+		},
 		created_at: '2026-07-01T00:00:00Z',
 		updated_at: '2026-07-01T00:00:00Z',
 	};
@@ -194,7 +226,14 @@ it('variants.list sends the documented GET request', async () => {
 			width: 900,
 			height: 500,
 			url: 'https://example.org/render.png',
-			overrides: [{ layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d' }],
+			overrides: [
+				{
+					layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+					x: 0,
+					y: -5,
+					properties: { text: 'Autumn', font_style: { italic: true } },
+				},
+			],
 			created_at: '2026-07-01T00:00:00Z',
 			updated_at: '2026-07-01T00:00:00Z',
 		},
@@ -244,7 +283,14 @@ it('variants.get sends the documented GET request', async () => {
 		width: 900,
 		height: 500,
 		url: 'https://example.org/render.png',
-		overrides: [{ layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d' }],
+		overrides: [
+			{
+				layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+				x: 0,
+				y: -5,
+				properties: { text: 'Autumn', font_style: { italic: true } },
+			},
+		],
 		created_at: '2026-07-01T00:00:00Z',
 		updated_at: '2026-07-01T00:00:00Z',
 	};
@@ -288,7 +334,14 @@ it('variants.create sends the documented POST request', async () => {
 		width: 900,
 		height: 500,
 		url: 'https://example.org/render.png',
-		overrides: [{ layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d' }],
+		overrides: [
+			{
+				layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+				x: 0,
+				y: -5,
+				properties: { text: 'Autumn', font_style: { italic: true } },
+			},
+		],
 		created_at: '2026-07-01T00:00:00Z',
 		updated_at: '2026-07-01T00:00:00Z',
 	};
@@ -348,7 +401,7 @@ it('variants.create rejects a response with no result fields', async () => {
 	).rejects.toThrow(/response/);
 });
 
-it('requires approval for variants.create and never repeats an ambiguous request', async () => {
+it('does not retry variants.create after an ambiguous error', async () => {
 	expect(layerre().endpointMeta?.['variants.create']?.riskLevel).toBe(
 		'destructive',
 	);
@@ -369,4 +422,61 @@ it('requires approval for variants.create and never repeats an ambiguous request
 		}),
 	).rejects.toMatchObject({ status: 503 });
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+	'https://drive.google.com/file/d/example/view',
+])(
+	'passes a supported image source through to the render request (%#)',
+	async (img_url) => {
+		const template_id = '51029694-bf30-45ae-8654-896007029561';
+		const overrides = [
+			{
+				layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+				properties: { img_url },
+			},
+		];
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				id: '48a5827e-1e48-416b-b7ad-f5707c5592f6',
+				template_id,
+				overrides,
+				width: 900,
+				height: 500,
+				url: 'https://example.org/render.png',
+				created_at: '2026-07-01T00:00:00Z',
+				updated_at: '2026-07-01T00:00:00Z',
+			}),
+		);
+		await expect(
+			api.variants.create({ template_id, overrides }),
+		).resolves.toMatchObject({ overrides });
+		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual({
+			overrides,
+		});
+	},
+);
+it('rejects non-image, malformed and oversized sources before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const img_url of [
+		'http://example.org/logo.png',
+		'data:text/plain;base64,YQ==',
+		'data:image/png;base64,',
+		'data:image/png;base64,%%%',
+		'data:image/png;base64,' + 'A'.repeat(512000),
+	]) {
+		await expect(
+			api.variants.create({
+				template_id: '51029694-bf30-45ae-8654-896007029561',
+				overrides: [
+					{
+						layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+						properties: { img_url },
+					},
+				],
+			}),
+		).rejects.toThrow(/Invalid/);
+	}
+	expect(wire).not.toHaveBeenCalled();
 });
