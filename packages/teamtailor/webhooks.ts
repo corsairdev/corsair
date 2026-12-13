@@ -71,6 +71,7 @@ function verify(request: WebhookRequest, secret: string) {
 	);
 }
 
+// The request payload is untrusted. Only the validated event has a known shape.
 const companyEvent: CorsairWebhook<
 	TeamtailorContext,
 	unknown,
