@@ -345,6 +345,7 @@ export const BaseProviders = [
 	'daily',
 	'dailybot',
 	'dart',
+	'data247',
 	'databox',
 	'databricks',
 	'databuddy',
@@ -397,6 +398,7 @@ export const BaseProviders = [
 	'documentero',
 	'documint',
 	'docupipe',
+	'docupotion',
 	'docuware',
 	'docupilot',
 	'docupost',
@@ -648,6 +650,7 @@ export const BaseProviders = [
 	'hitpay',
 	'hive',
 	'holded',
+	'holidayapi',
 	'honeybadger',
 	'honeycomb',
 	'honeyhive',
@@ -753,6 +756,7 @@ export const BaseProviders = [
 	'laposta',
 	'lark',
 	'launchdarkly',
+	'leadboxer',
 	'leadfeeder',
 	'leadmagic',
 	'leadocean',
@@ -1801,6 +1805,7 @@ export const ProviderDisplayNames = {
 	daily: 'Daily',
 	dailybot: 'Dailybot',
 	dart: 'Dart',
+	data247: 'Data247',
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
@@ -1853,6 +1858,7 @@ export const ProviderDisplayNames = {
 	documentero: 'Documentero',
 	documint: 'Documint',
 	docupipe: 'DocuPipe',
+	docupotion: 'DocuPotion',
 	docuware: 'DocuWare',
 	docupilot: 'Docupilot',
 	docupost: 'Docupost',
@@ -2104,6 +2110,7 @@ export const ProviderDisplayNames = {
 	hitpay: 'HitPay',
 	hive: 'Hive',
 	holded: 'Holded',
+	holidayapi: 'HolidayAPI',
 	honeybadger: 'Honeybadger',
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
@@ -2209,6 +2216,7 @@ export const ProviderDisplayNames = {
 	laposta: 'Laposta',
 	lark: 'Lark',
 	launchdarkly: 'LaunchDarkly',
+	leadboxer: 'LeadBoxer',
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
 	leadocean: 'LeadOcean',
@@ -3264,6 +3272,7 @@ export type AllProviders =
 	| 'daily'
 	| 'dailybot'
 	| 'dart'
+	| 'data247'
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'
@@ -3316,6 +3325,7 @@ export type AllProviders =
 	| 'documentero'
 	| 'documint'
 	| 'docupipe'
+	| 'docupotion'
 	| 'docuware'
 	| 'docupilot'
 	| 'docupost'
@@ -3567,6 +3577,7 @@ export type AllProviders =
 	| 'hitpay'
 	| 'hive'
 	| 'holded'
+	| 'holidayapi'
 	| 'honeybadger'
 	| 'honeycomb'
 	| 'honeyhive'
@@ -3672,6 +3683,7 @@ export type AllProviders =
 	| 'laposta'
 	| 'lark'
 	| 'launchdarkly'
+	| 'leadboxer'
 	| 'leadfeeder'
 	| 'leadmagic'
 	| 'leadocean'
