@@ -27,6 +27,7 @@ export type RequestSpec = {
 	body?: string | FormData;
 	public?: boolean;
 };
+// Decoding only removes the wire encoding. The selected endpoint validates the result.
 function decode(text: string): unknown {
 	return /^[\s]*[\[{]/.test(text) ? JSON.parse(text) : text.trim();
 }
@@ -75,7 +76,8 @@ export async function send(key: string, args: RequestSpec): Promise<unknown> {
 	}
 	try {
 		const text = await response.text();
-		if (text.trim()) return decode(text);
+		if (text.trim())
+			return url.searchParams.get('format') === 'csv' ? text : decode(text);
 	} catch {
 		throw new Error('EmailListVerify returned an unreadable response');
 	}

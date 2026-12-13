@@ -129,6 +129,7 @@ it('authenticates scoped deliveries and forwards only the allowed fields', async
 it('does not borrow the option API key for a partially stored account', async () => {
 	const build = emaillistverify({ key: 'configured' }).keyBuilder!;
 	for (const field of ['get_webhook_secret', 'get_webhook_id']) {
+		// Supply only the fields read by the handler so missing credentials can be tested in isolation.
 		const ctx = {
 			tenantId: 'default',
 			hasExplicitAccount: false,
@@ -200,3 +201,48 @@ it('binds the receiver to its configured account and refuses cross-tenant rows',
 		cleanup();
 	}
 });
+it.each(['get_webhook_id', 'get_webhook_secret'] as const)(
+	'returns a sanitized retryable response if %s fails',
+	async (field) => {
+		const { webhooks } = await import('./webhooks');
+		const keys = {
+			get_webhook_id: async () => '12',
+			get_webhook_secret: async () => 'mock-harbor',
+			[field]: async () => {
+				throw new Error('private storage error');
+			},
+		};
+		// Inject only the key readers to reproduce an outage without breaking the test database.
+		const handler = webhooks.schedules.completed.handler;
+		const request = { headers: sign(), rawBody: raw, payload: body, query };
+		await expect(
+			handler({ keys } as unknown as Parameters<typeof handler>[0], request),
+		).resolves.toEqual({
+			success: false,
+			statusCode: 503,
+			error: 'Webhook credentials unavailable',
+		});
+	},
+);
+it.each([undefined, 'uninitialized'])(
+	'keeps missing credentials non-retryable %#',
+	async (state) => {
+		const { webhooks } = await import('./webhooks');
+		const keys = {
+			get_webhook_id: async () => {
+				if (state) throw new Error('No DEK found for account');
+				return undefined;
+			},
+		};
+		// Inject only the key readers to reproduce an outage without breaking the test database.
+		const handler = webhooks.schedules.completed.handler;
+		await expect(
+			handler({ keys } as unknown as Parameters<typeof handler>[0], {
+				headers: sign(),
+				rawBody: raw,
+				payload: body,
+				query,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	},
+);
