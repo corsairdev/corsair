@@ -65,6 +65,7 @@ const tracking = z.object({
 	id: text,
 	tracking_number: text,
 	courier_code: text,
+	title: z.string().nullish(),
 	delivery_status: z.string().nullish(),
 	order_number: z.string().nullish(),
 	created_at: z.string().optional(),
