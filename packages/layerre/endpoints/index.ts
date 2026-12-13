@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { LayerreContext } from '../index';
 
 function operation<
+	// Constrain the parsed input to an object while preserving each schema’s own field types.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -250,6 +251,8 @@ export const layerreEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between each operation ID and its value.
+// All three projections below preserve every ID and select fields from that same entry.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),
