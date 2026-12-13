@@ -277,6 +277,7 @@ export const BaseProviders = [
 	'cloudflarebrowserrendering',
 	'cloudinary',
 	'cloudlayer',
+	'cloudpdf',
 	'cloudsmith',
 	'cloudtalk',
 	'clover',
@@ -1732,6 +1733,7 @@ export const ProviderDisplayNames = {
 	cloudflarebrowserrendering: 'Cloudflare Browser Run',
 	cloudinary: 'Cloudinary',
 	cloudlayer: 'Cloudlayer',
+	cloudpdf: 'CloudPDF',
 	cloudsmith: 'Cloudsmith',
 	cloudtalk: 'CloudTalk',
 	clover: 'Clover',
@@ -3194,6 +3196,7 @@ export type AllProviders =
 	| 'cloudflarebrowserrendering'
 	| 'cloudinary'
 	| 'cloudlayer'
+	| 'cloudpdf'
 	| 'cloudsmith'
 	| 'cloudtalk'
 	| 'clover'
