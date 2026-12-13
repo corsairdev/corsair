@@ -4,13 +4,14 @@ sidebarTitle: "Overview"
 description: "Inspect templates and credits, render documents and images, and merge, extract or rotate PDF pages."
 ---
 
-Use **TemplateFox** through Corsair: one client, typed API calls.
+Use **TemplateFox** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Use a team API key from the TemplateFox dashboard. Paid operations return base64 files up to 25 MiB. Check account transactions before repeating an interrupted generation. Job listings omit signed links. S3, asynchronous submission and callbacks are excluded. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account.
+Use a team API key from the TemplateFox dashboard. Paid operations return base64 files up to 25 MiB. Check account transactions before repeating an interrupted generation. Job listings omit signed links. S3 and async submission are outside the endpoint set. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account. In the TemplateFox dashboard, obtain a team API key. For [async PDF jobs](https://templatefox.com/docs/api-reference/create-pdf-async), generate a separate random secret per account (32 random bytes encoded as hex). Store it with `keys.set_webhook_secret(secret)`. From your server, POST to `https://api.templatefox.com/v1/pdf/create-async` with the team key in `x-api-key` and JSON fields `template_id`, `data`, `webhook_url` and `webhook_secret`. Use the same secret and a fixed HTTPS receiver you control. Never take the callback URL from a caller. Submission costs one credit and runs outside this plugin. Keep the returned job_id for reconciliation with jobs.list. Signed download links and error details are discarded. Use `events.jobResolved`. Receive the job ID, event and status for pdf.completed or pdf.failed. Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature and timestamp headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data. The plugin allows five minutes of clock skew.
 
 **What you get:**
 
 - 11 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -105,11 +106,20 @@ await tenant.templatefox.api.pdf.create({
 
 See the full list on the [API](/plugins/templatefox/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/templatefox/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/templatefox/api">
     Every `templatefox.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/templatefox/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

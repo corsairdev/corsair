@@ -17,15 +17,17 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { TemplateFoxSchema } from './schema';
+import { matchWebhook, webhookSchemas, webhooks } from './webhooks';
 
 export const templatefoxAuthConfig = {
-	api_key: { account: [] as const },
+	api_key: { account: ['webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type TemplateFoxPluginOptions = {
 	authType?: 'api_key';
 	/** TemplateFox API key for the default tenant. */
 	key?: string;
+	webhookHooks?: TemplateFoxPlugin<TemplateFoxPluginOptions>['webhookHooks'];
 	hooks?: TemplateFoxPlugin<TemplateFoxPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof templatefoxEndpoints>;
@@ -46,7 +48,7 @@ export type TemplateFoxPlugin<T extends TemplateFoxPluginOptions> =
 		'templatefox',
 		typeof TemplateFoxSchema,
 		typeof templatefoxEndpoints,
-		{},
+		typeof webhooks,
 		T,
 		'api_key',
 		typeof templatefoxAuthConfig
@@ -67,12 +69,14 @@ export function templatefox<const T extends TemplateFoxPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: templatefoxEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: templatefoxEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof templatefoxEndpoints
 		>,
 		endpointSchemas: templatefoxEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -89,13 +93,16 @@ export function templatefox<const T extends TemplateFoxPluginOptions>(
 			>,
 			source,
 		) => {
+			const secret = await storedValue(() => ctx.keys?.get_webhook_secret?.());
+			if (source === 'webhook') return secret ?? '';
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 			const key =
 				saved ??
 				(ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
+				ctx.hasExplicitAccount === false &&
+				!secret
 					? options.key
 					: undefined);
 			if (!key || !/^[!-~]+$/.test(key))
