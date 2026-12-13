@@ -243,15 +243,17 @@ export type GarminBodyBatteryDailyReportDTO = {
 	/** Amount of Body Battery drained during the day, on the 0-100 Body Battery scale. */
 	drained?: number | null;
 	/** Start of the reporting window, in UTC */
-	startTimestampGMT?: string | null;
+	startTimestampGMT?: string | number | null;
 	/** End of the reporting window, in UTC. */
-	endTimestampGMT?: string | null;
+	endTimestampGMT?: string | number | null;
 	/** Start of the reporting window, in the user's local timezone. */
-	startTimestampLocal?: string | null;
+	startTimestampLocal?: string | number | null;
 	/** End of the reporting window, in the user's local timezone. */
-	endTimestampLocal?: string | null;
+	endTimestampLocal?: string | number | null;
 	/** Raw Body Battery readings for the day. */
-	bodyBatteryValuesArray?: Array<Array<Record<string, GarminJsonValue>>> | null;
+	bodyBatteryValuesArray?: Array<
+		Array<number | string | boolean | null>
+	> | null;
 	/** Column descriptors (index + key) describing the layout of each row in bodyBatteryValuesArray. */
 	bodyBatteryValueDescriptorDTOList?: Array<GarminBodyBatteryValueDescriptorDTO> | null;
 	bodyBatteryDynamicFeedbackEvent?: GarminBodyBatteryDynamicFeedbackEventDTO | null;
@@ -261,7 +263,7 @@ export type GarminBodyBatteryDailyReportDTO = {
 };
 
 export type GarminBodyBatteryDynamicFeedbackEventDTO = {
-	eventTimestampGmt?: string | null;
+	eventTimestampGmt?: string | number | null;
 	/** Body Battery level (0-100). */
 	bodyBatteryLevel?: string | null;
 	feedbackShortType?: string | null;
@@ -324,19 +326,27 @@ export type GarminCaloriesV2DTO = {
 	consumedRemaining?: number | null;
 };
 
-export type GarminConnectDate = {
-	/** UTC date-time representation. */
-	date?: string | null;
-	/** User-local calendar date. */
-	localDate?: string | null;
-};
+/** Garmin documents an object; the API sends a date string or an epoch-millisecond number. */
+export type GarminConnectDate =
+	| string
+	| number
+	| {
+			/** UTC date-time representation. */
+			date?: string | null;
+			/** User-local calendar date. */
+			localDate?: string | null;
+	  };
 
-export type GarminConnectTimestamp = {
-	/** UTC timestamp. */
-	date?: string | null;
-	/** User-local calendar date corresponding to the timestamp. */
-	localDate?: string | null;
-};
+/** Garmin documents an object; the API sends a date string or an epoch-millisecond number. */
+export type GarminConnectTimestamp =
+	| string
+	| number
+	| {
+			/** UTC timestamp. */
+			date?: string | null;
+			/** User-local calendar date corresponding to the timestamp. */
+			localDate?: string | null;
+	  };
 
 /** Analysis of the user's menstrual cycle type */
 export type GarminCycleTypeAnalysisDTO = {
@@ -385,9 +395,9 @@ export type GarminDailyHeartRateDTO = {
 	/** Low heart rate threshold, below which readings are flagged as abnormal. */
 	lowAbnormalHrThresholdValue?: number | null;
 	/** Raw heart rate readings flagged as abnormal (above/below the configured thresholds). */
-	abnormalHRValuesArray?: Array<Array<Record<string, GarminJsonValue>>> | null;
+	abnormalHRValuesArray?: Array<Array<number | string | boolean | null>> | null;
 	heartRateValueDescriptors?: Array<GarminHeartRateValueDescriptorDTO> | null;
-	heartRateValues?: Array<Array<Record<string, GarminJsonValue>>> | null;
+	heartRateValues?: Array<Array<number | string | boolean | null>> | null;
 };
 
 /** The user's self-reported menstrual cycle log data for a single calendar day. */
@@ -425,9 +435,9 @@ export type GarminDailyNapDTO = {
 	calendarDate?: string | null;
 	napTimeSec?: number | null;
 	/** Start of the nap, in UTC. */
-	napStartTimestampGMT?: string | null;
+	napStartTimestampGMT?: string | number | null;
 	/** End of the nap, in UTC. */
-	napEndTimestampGMT?: string | null;
+	napEndTimestampGMT?: string | number | null;
 	napFeedback?: string | null;
 	/** Numeric code identifying how the nap was recorded: 0=AUTOMATIC (auto-detected by the device), 1=MANUAL_DEVICE (confirmed manually on the device), 2 = MANUAL_GC. */
 	napSource?: number | null;
@@ -435,8 +445,8 @@ export type GarminDailyNapDTO = {
 	napStartTimeOffset?: number | null;
 	/** Timezone offset from UTC in minutes. */
 	napEndTimeOffset?: number | null;
-	createTimestampGMT?: string | null;
-	updateTimestampGMT?: string | null;
+	createTimestampGMT?: string | number | null;
+	updateTimestampGMT?: string | number | null;
 };
 
 /** Summary of goals, nutrients consumed, and discrete events by a user on a given day. */
@@ -467,17 +477,17 @@ export type GarminDailySleepDTO = {
 	/** Type of the sleep window was confirmed. One of: unconfirmed, device_confirmed, manually_confirmed, auto_confirmed, auto_confirmed_final, off_wrist, enhanced_confirmed, enhanced_confirmed_final. */
 	sleepWindowConfirmationType?: string | null;
 	/** Start of the confirmed/final sleep window, in UTC, in ms. */
-	sleepStartTimestampGMT?: string | null;
+	sleepStartTimestampGMT?: string | number | null;
 	/** End of the confirmed/final sleep window, in UTC, in ms. */
-	sleepEndTimestampGMT?: string | null;
+	sleepEndTimestampGMT?: string | number | null;
 	/** Start of the confirmed/final sleep window, in user's local timezone offset, in ms. */
-	sleepStartTimestampLocal?: string | null;
+	sleepStartTimestampLocal?: string | number | null;
 	/** End of the confirmed/final sleep window, in user's local timezone offset, in ms. */
-	sleepEndTimestampLocal?: string | null;
+	sleepEndTimestampLocal?: string | number | null;
 	/** Start of the auto-detected sleep window. */
-	autoSleepStartTimestampGMT?: string | null;
+	autoSleepStartTimestampGMT?: string | number | null;
 	/** End of the auto-detected sleep window. */
-	autoSleepEndTimestampGMT?: string | null;
+	autoSleepEndTimestampGMT?: string | number | null;
 	/** Sleep quality classification key (poor, average, good, excellent). */
 	sleepQualityTypePK?: string | null;
 	/** Sleep result classification key: 'bad', 'ok', or 'great'. */
@@ -541,29 +551,29 @@ export type GarminDailySpO2AndAcclimationDTO = {
 	userProfilePK?: number | null;
 	calendarDate?: string | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	startTimestampGMT?: string | null;
+	startTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	endTimestampGMT?: string | null;
+	endTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	startTimestampLocal?: string | null;
+	startTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	endTimestampLocal?: string | null;
+	endTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepStartTimestampGMT?: string | null;
+	sleepStartTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepEndTimestampGMT?: string | null;
+	sleepEndTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepStartTimestampLocal?: string | null;
+	sleepStartTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepEndTimestampLocal?: string | null;
+	sleepEndTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	tomorrowSleepStartTimestampGMT?: string | null;
+	tomorrowSleepStartTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	tomorrowSleepEndTimestampGMT?: string | null;
+	tomorrowSleepEndTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	tomorrowSleepStartTimestampLocal?: string | null;
+	tomorrowSleepStartTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	tomorrowSleepEndTimestampLocal?: string | null;
+	tomorrowSleepEndTimestampLocal?: string | number | null;
 	/** Average blood oxygen saturation (SpO2) percentage measured during the reporting window. */
 	averageSpO2?: number | null;
 	/** Lowest blood oxygen saturation (SpO2) percentage measured during the reporting window. */
@@ -573,23 +583,23 @@ export type GarminDailySpO2AndAcclimationDTO = {
 	/** Most recent SpO2 reading percentage. */
 	latestSpO2?: number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in UTC, of the most recent SpO2 reading. */
-	latestSpO2TimestampGMT?: string | null;
+	latestSpO2TimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in the user's local timezone, of the most recent SpO2 reading. */
-	latestSpO2TimestampLocal?: string | null;
+	latestSpO2TimestampLocal?: string | number | null;
 	avgSleepSpO2?: number | null;
 	avgTomorrowSleepSpO2?: number | null;
 	spO2SingleValuesDescriptorList?: Array<GarminSPO2ValueDescriptorDTO> | null;
 	/** Raw individual SpO2 readings for the day; each inner array is a row described by spO2SingleValuesDescriptorList. */
-	spO2SingleValues?: Array<Array<Record<string, GarminJsonValue>>> | null;
+	spO2SingleValues?: Array<Array<number | string | boolean | null>> | null;
 	/** Column descriptors (index + key) describing the layout of each row in spO2HourlyAverages (timestamp, spo2Level, monitoringEnvironmentLevel). */
 	spO2HourlyAveragesDescriptorList?: Array<GarminSPO2AcclimationValueDescriptorDTO> | null;
 	/** Hourly-averaged SpO2 acclimation readings; each inner array is a row described by spO2HourlyAveragesDescriptorList. */
-	spO2HourlyAverages?: Array<Array<Record<string, GarminJsonValue>>> | null;
+	spO2HourlyAverages?: Array<Array<number | string | boolean | null>> | null;
 	/** Column descriptors (index + key) describing the layout of each row in monitoringEnvironmentValues (timestamp, monitoringEnvironmentLevel). */
 	monitoringEnvironmentValuesDescriptorList?: Array<GarminMonitoringEnvironmentValueDescriptorDTO> | null;
 	/** Raw monitoring-environment level readings; each inner array is a row described by monitoringEnvironmentValuesDescriptorList. */
 	monitoringEnvironmentValues?: Array<
-		Array<Record<string, GarminJsonValue>>
+		Array<number | string | boolean | null>
 	> | null;
 };
 
@@ -935,21 +945,21 @@ export type GarminHrvChartDTO = {
 	/** The list of individual HRV readings */
 	hrvReadings?: Array<GarminHrvReadingDTO> | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	startTimestampGMT?: string | null;
+	startTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	endTimestampGMT?: string | null;
+	endTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	startTimestampLocal?: string | null;
+	startTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	endTimestampLocal?: string | null;
+	endTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepStartTimestampGMT?: string | null;
+	sleepStartTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepEndTimestampGMT?: string | null;
+	sleepEndTimestampGMT?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepStartTimestampLocal?: string | null;
+	sleepStartTimestampLocal?: string | number | null;
 	/** iso 8601 timestamp without GMT offset or 'Z' indicator! */
-	sleepEndTimestampLocal?: string | null;
+	sleepEndTimestampLocal?: string | number | null;
 };
 
 export type GarminHrvDailySummaryDTO = {
@@ -1041,7 +1051,7 @@ export type GarminLoggedFoodDTO = {
 	/** Source for this food event. */
 	logSource?: string | null;
 	/** Timestamp for the initiation/firing of this event; always given as an ISO-8601 timestamp and in the UTC timezone. This timestamp does not need to match the mealDate for this event, as users can update food logs for past and future dates. */
-	logTimestamp?: string | null;
+	logTimestamp?: string | number | null;
 	/** Time (with date and timezone offset) user picked when user logged the food. */
 	mealDateTimeWithOffset?: string | null;
 	/** ID of the meal for which this food was logged. */
@@ -1393,9 +1403,9 @@ export type GarminPulseOxV2DTO = {
 	/** Latest pulse ox value for the day. */
 	latestValue?: number | null;
 	/** UTC/GMT timestamp of the latest reading. */
-	latestTimestampGmt?: string | null;
+	latestTimestampGmt?: string | number | null;
 	/** User's local timestamp of the latest reading. */
-	latestTimestampLocal?: string | null;
+	latestTimestampLocal?: string | number | null;
 	/** Average monitoring environment altitude for the day. Given as meters above mean sea level. */
 	avgAltitudeInMeters?: number | null;
 };
@@ -1411,7 +1421,7 @@ export type GarminRespirationV2DTO = {
 	/** Latest respiration rate for the day. */
 	latestValue?: number | null;
 	/** UTC/GMT timestamp of the latest reading (no local equivalent is available). */
-	latestTimestampGmt?: string | null;
+	latestTimestampGmt?: string | number | null;
 	/** Respiration algorithm used. */
 	algorithmVersion?: number | null;
 };
@@ -1490,7 +1500,7 @@ export type GarminSleepNeedDTO = {
 	userProfilePk?: number | null;
 	calendarDate?: string | null;
 	deviceId?: number | null;
-	timestampGmt?: string | null;
+	timestampGmt?: string | number | null;
 	/** Baseline sleep need. */
 	baseline?: number | null;
 	/** Actual/recommended sleep need. */
@@ -3112,7 +3122,7 @@ export type GarminUserDailySummaryDto = {
 	measurableAwakeDuration?: number | null;
 	/** Measured asleep time, in seconds. */
 	measurableAsleepDuration?: number | null;
-	lastSyncTimestampGMT?: string | null;
+	lastSyncTimestampGMT?: string | number | null;
 	/** Minimum average heart rate for the day, measured over a 2-minute period. */
 	minAvgHeartRate?: number | null;
 	/** Maximum average heart rate for the day, measured over a 2-minute period. */
@@ -3390,13 +3400,13 @@ export type GarminWellnessActivitySummaryDTO = {
 /** Contains chronological metadata about the daily summary */
 export type GarminWellnessChronologyV2DTO = {
 	/** UTC/GMT timestamp of the first wellness data. */
-	startTimestampGmt?: string | null;
+	startTimestampGmt?: string | number | null;
 	/** User's local timestamp of the first wellness data. */
-	startTimestampLocal?: string | null;
+	startTimestampLocal?: string | number | null;
 	/** UTC/GMT timestamp of the last wellness data. */
-	endTimestampGmt?: string | null;
+	endTimestampGmt?: string | number | null;
 	/** User's local timestamp of the last wellness data. */
-	endTimestampLocal?: string | null;
+	endTimestampLocal?: string | number | null;
 	/** Total duration of wellness data. */
 	totalDurationInMillis?: number | null;
 };
@@ -3637,7 +3647,7 @@ export type GarminOperationOutputs = {
 	'activities.search': GarminOrNoData<Array<GarminSummarizedActivityDTO>>;
 	'heartRateZones.get': GarminOrNoData<Array<GarminHeartRateZonesDTO>>;
 	'activities.download': FileOutput;
-	'fitnessAge.get': GarminOrNoData<Array<GarminFitnessAgeDTO>>;
+	'fitnessAge.get': GarminOrNoData<GarminFitnessAgeDTO>;
 	'weightGoals.list': GarminOrNoData<GarminUserGoalsRangeDTO>;
 	'hrv.get': GarminOrNoData<GarminHrvChartDTO>;
 	'hrv.listDaily': GarminOrNoData<GarminHrvDailySummaryDTO>;
