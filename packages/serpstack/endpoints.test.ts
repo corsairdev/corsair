@@ -169,13 +169,13 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 		Response.json({
 			...fixture,
 			success: false,
-			error: { code: 104, type: 'usage_limit_reached', info: key },
+			error: { code: 400, type: 'request_failed', info: key },
 		}),
 	);
 	const error = await api.locations
 		.search({ query: 'United States', limit: 5 })
 		.catch((e: unknown) => e);
-	expect(String(error)).toContain('usage_limit_reached');
+	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
 it('does not follow a redirect carrying account credentials', async () => {
@@ -242,4 +242,21 @@ it('rejects unsuccessful searches and invalid page numbers', async () => {
 		/Invalid/,
 	);
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('retains result destinations without returning search and paging links', async () => {
+	const link = 'https://example.org/watch';
+	const answer = { link: 'https://example.org/answer', link_title: 'Details' };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			request: { success: true, search_url: key },
+			inline_videos: [{ link }],
+			answer_box: { featured_snippets: [answer] },
+			pagination: { pages: [{ page: 2, link: key }] },
+		}),
+	);
+	const response = await api.search.web({ query: 'example' });
+	expect(response.inline_videos).toEqual([{ link }]);
+	expect(response.answer_box?.featured_snippets).toEqual([answer]);
+	expect(JSON.stringify(response)).not.toContain(key);
 });

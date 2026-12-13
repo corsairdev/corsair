@@ -191,6 +191,7 @@ const webResponse = z.object({
 	inline_videos: z
 		.array(
 			z.object({
+				link: z.string().nullish(),
 				duration: z.string().nullish(),
 				duration_sec: z.number().nullish(),
 				title: z.string().nullish(),
@@ -272,6 +273,7 @@ const webResponse = z.object({
 						type: z.string().nullish(),
 						display_link: z.string().nullish(),
 						link_title: z.string().nullish(),
+						link: z.string().nullish(),
 						value: z.object({ text: z.string().nullish() }).nullish(),
 						rank: z.number().nullish(),
 						global_rank: z.number().nullish(),
