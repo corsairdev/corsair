@@ -33,23 +33,39 @@ function signed(body = raw, offset = 0) {
 }
 const headers = signed();
 it('honors clock skew and overlapping signatures during rotation', () => {
-	const req = { headers, rawBody: raw, query, url: '' };
-	for (const offset of [-301, 301])
+	const now = jest.spyOn(Date, 'now').mockReturnValue(1700000000000);
+	try {
+		const headers = signed();
+		for (const offset of [-300, 300])
+			expect(
+				webhookContract.verify(
+					{ headers: signed(raw, offset), rawBody: raw, query, url: '' },
+					secret,
+				),
+			).toBe(true);
+		const req = { headers, rawBody: raw, query, url: '' };
+		for (const offset of [-301, 301])
+			expect(
+				webhookContract.verify(
+					{ ...req, headers: signed(raw, offset) },
+					secret,
+				),
+			).toBe(false);
 		expect(
-			webhookContract.verify({ ...req, headers: signed(raw, offset) }, secret),
-		).toBe(false);
-	expect(
-		webhookContract.verify(
-			{
-				...req,
-				headers: {
-					...headers,
-					[credential]: 'v1=' + '0'.repeat(64) + ', ' + headers[credential],
+			webhookContract.verify(
+				{
+					...req,
+					headers: {
+						...headers,
+						[credential]: 'v1=' + '0'.repeat(64) + ', ' + headers[credential],
+					},
 				},
-			},
-			secret,
-		),
-	).toBe(true);
+				secret,
+			),
+		).toBe(true);
+	} finally {
+		now.mockRestore();
+	}
 });
 
 const invalidQuery = {};

@@ -237,3 +237,26 @@ it('rejects malformed URLs without exposing input or contacting the provider', a
 	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it.each(['height', 'pages'])(
+	'preserves PDF truncation by %s in get and list',
+	async (pdf_truncated) => {
+		const job = {
+			job_id: '631442883836252160',
+			status: 'completed',
+			format: 'pdf',
+			sandbox: true,
+			quota: {},
+			links: {},
+			result: { pdf_truncated },
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(job))
+			.mockResolvedValueOnce(Response.json({ data: [job], has_more: false }));
+		expect((await api.jobs.get({ job_id: job.job_id })).result).toEqual(
+			job.result,
+		);
+		expect((await api.jobs.list({})).data[0]?.result).toEqual(job.result);
+	},
+);

@@ -68,6 +68,7 @@ const job = z.object({
 		.object({
 			url: https.optional(),
 			content_type: z.string().optional(),
+			pdf_truncated: z.enum(['pages', 'height']).optional(),
 			bytes: z.int().optional(),
 		})
 		.nullish(),
