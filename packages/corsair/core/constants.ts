@@ -508,6 +508,7 @@ export const BaseProviders = [
 	'forcemanager',
 	'formbricks',
 	'formcarry',
+	'formcrafts',
 	'formdesk',
 	'formsite',
 	'formstackdocuments',
@@ -1927,6 +1928,7 @@ export const ProviderDisplayNames = {
 	forcemanager: 'ForceManager',
 	formbricks: 'Formbricks',
 	formcarry: 'Formcarry',
+	formcrafts: 'Formcrafts',
 	formdesk: 'Formdesk',
 	formsite: 'Formsite',
 	formstackdocuments: 'Formstack Documents',
@@ -3353,6 +3355,7 @@ export type AllProviders =
 	| 'forcemanager'
 	| 'formbricks'
 	| 'formcarry'
+	| 'formcrafts'
 	| 'formdesk'
 	| 'formsite'
 	| 'formstackdocuments'
