@@ -20,7 +20,8 @@ it('retains operation-specific schema types for icons.metadata', () => {
 	};
 	type IsSpecific<T> = 0 extends 1 & T
 		? false
-		: unknown extends T
+		: // Only the top type detects a schema widened to accept every value.
+			unknown extends T
 			? false
 			: true;
 	const typed: IsSpecific<

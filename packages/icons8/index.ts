@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	icons8EndpointMeta,
@@ -51,8 +50,11 @@ export type Icons8Plugin<T extends Icons8PluginOptions> = CorsairPlugin<
 export { icons8EndpointSchemas };
 
 export function icons8<const T extends Icons8PluginOptions>(
-	incoming: Icons8PluginOptions & T = {} as Icons8PluginOptions & T,
-): Icons8Plugin<T> {
+	incoming?: Icons8PluginOptions & T,
+): Icons8Plugin<T>;
+export function icons8(
+	incoming: Icons8PluginOptions = {},
+): Icons8Plugin<Icons8PluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -78,30 +80,7 @@ export function icons8<const T extends Icons8PluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<Icons8PluginOptions, typeof icons8AuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('icons8', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
