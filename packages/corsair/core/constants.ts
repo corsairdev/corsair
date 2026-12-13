@@ -720,6 +720,7 @@ export const BaseProviders = [
 	'ipstack',
 	'iqair',
 	'ironclad',
+	'iterable',
 	'itglue',
 	'jamf',
 	'jazzhr',
@@ -2231,6 +2232,7 @@ export const ProviderDisplayNames = {
 	ipstack: 'IPstack',
 	iqair: 'IQAir',
 	ironclad: 'Ironclad',
+	iterable: 'Iterable',
 	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
 	jazzhr: 'JazzHR',
@@ -3749,6 +3751,7 @@ export type AllProviders =
 	| 'ipstack'
 	| 'iqair'
 	| 'ironclad'
+	| 'iterable'
 	| 'itglue'
 	| 'jamf'
 	| 'jazzhr'
