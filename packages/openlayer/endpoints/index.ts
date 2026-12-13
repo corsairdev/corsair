@@ -51,7 +51,7 @@ const status = z
 	.optional();
 const projectInfo = z.object({
 	id,
-	workspaceId: id,
+	workspaceId: id.nullable(),
 	name: text,
 	taskType: text,
 	versionCount: z.int().nullish(),

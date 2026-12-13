@@ -118,9 +118,12 @@ const received: CorsairWebhook<
 > = {
 	match: (request) => !!matchTenant(request),
 	handler: async (ctx, request) => {
-		if (!authorized(request.headers, ctx.key, request.rawBody))
+		const verified = request.hubVerified === true;
+		if (!verified && !authorized(request.headers, ctx.key, request.rawBody))
 			return { success: false, statusCode: 401 };
-		const event = payload.safeParse(decode(request.rawBody ?? request.payload));
+		const event = payload.safeParse(
+			decode(verified ? request.payload : request.rawBody),
+		);
 		if (!event.success) return { success: false, statusCode: 400 };
 		if (projectId(event.data) !== (await ctx.keys?.get_webhook_id?.()))
 			return { success: false, statusCode: 401 };
