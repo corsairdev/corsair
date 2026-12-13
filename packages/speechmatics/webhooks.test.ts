@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 const secret = 'batch-notification-token';
-const event = { id: 'a1b2c3de45', status: 'done' };
+const event = { id: 'a1b2c3de45', status: 'success' };
 const raw = '';
 const query = { ...event, ignored: 'private' };
 const credential = 'x-speechmatics-token';
@@ -13,7 +13,7 @@ it('accepts only status notifications and never forwards credentials to input UR
 	expect(
 		webhookContract.eventName({
 			...req,
-			query: { ...query, status: 'rejected' },
+			query: { ...query, status: 'error' },
 		}),
 	).toBe('jobs.rejected');
 	expect(
@@ -39,7 +39,7 @@ it('accepts only status notifications and never forwards credentials to input UR
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { speechmatics } from './index';
-import { webhookContract } from './webhooks';
+import { webhookContract, webhookSchemas } from './webhooks';
 
 // Load the same SDK source as the package's Jest mappings, including this PR's provider registration.
 const { processWebhook } =
@@ -49,11 +49,14 @@ it('dispatches only the authenticated account and exposes minimal data', async (
 	try {
 		await createIntegrationAndAccount(db, 'speechmatics');
 		const after = jest.fn();
+		const rejected = jest.fn();
 		const client = createCorsair({
 			plugins: [
 				speechmatics({
 					key: 'fallback',
-					webhookHooks: { jobs: { done: { after } } },
+					webhookHooks: {
+						jobs: { done: { after }, rejected: { after: rejected } },
+					},
 				}),
 			],
 			database: db,
@@ -113,6 +116,32 @@ it('dispatches only the authenticated account and exposes minimal data', async (
 			response: { success: true },
 		});
 		expect(after.mock.calls[0]?.[1].data).toEqual(event);
+		for (const status of ['error', 'fetch_error', 'trim_error']) {
+			const failed = { ...query, status };
+			expect(
+				webhookContract.eventName({
+					headers,
+					rawBody: raw,
+					query: failed,
+					url: '',
+				}),
+			).toBe('jobs.rejected');
+			const result = await processWebhook(client, headers, raw, failed);
+			expect(result).toMatchObject({
+				action: 'jobs.rejected',
+				response: { success: true },
+			});
+			expect(rejected.mock.calls.at(-1)?.[1].data).toEqual({
+				id: event.id,
+				status,
+			});
+			const hub = await processWebhook(client, {}, raw, failed, {
+				plugin: 'speechmatics',
+				hubVerified: true,
+			});
+			expect(hub.action).toBe('jobs.rejected');
+		}
+		expect(rejected).toHaveBeenCalledTimes(6);
 		await account.keys.set_webhook_secret('unrelated-account');
 		expect((await deliver()).response?.success).toBe(false);
 		expect(
@@ -167,5 +196,30 @@ it('binds a delivery to the explicitly selected account', async () => {
 		}
 	} finally {
 		cleanup();
+	}
+});
+
+it.each(['done', 'rejected', 'running', 'unknown'])(
+	'rejects non-notification status %s',
+	(status) => {
+		expect(
+			webhookContract.eventName({
+				headers,
+				rawBody: raw,
+				query: { ...query, status },
+				url: '',
+			}),
+		).toBeNull();
+	},
+);
+it('describes empty requests separately from query-derived after-hook data', () => {
+	for (const name of ['jobs.done', 'jobs.rejected'] as const) {
+		const schema = webhookSchemas[name];
+		expect(schema.payload.safeParse({}).success).toBe(true);
+		expect(schema.payload.safeParse(event).success).toBe(false);
+		expect(schema.response.safeParse(event).success).toBe(name === 'jobs.done');
+		expect(
+			schema.response.safeParse({ ...event, status: 'trim_error' }).success,
+		).toBe(name === 'jobs.rejected');
 	}
 });

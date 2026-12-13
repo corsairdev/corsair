@@ -15,12 +15,15 @@ function header(headers: Headers, name: string) {
 	const value = fields.length === 1 ? fields[0]?.[1] : undefined;
 	return typeof value === 'string' && value.length <= 1024 ? value : '';
 }
-// https://docs.speechmatics.com/api-ref/batch/create-a-new-job (notification_config)
-const event = z.object({
-	id: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/),
-	status: z.enum(['done', 'rejected']),
+// https://beta-docs.speechmatics.com/speech-to-text/batch/notifications
+const id = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/);
+const done = z.object({ id, status: z.literal('success') });
+const rejected = z.object({
+	id,
+	status: z.enum(['error', 'fetch_error', 'trim_error']),
 });
-type Event = z.infer<typeof event>;
+const event = z.discriminatedUnion('status', [done, rejected]);
+const payload = z.strictObject({});
 function verify(headers: Headers, secret: string) {
 	const token = header(headers, 'x-speechmatics-token');
 	if (
@@ -44,7 +47,8 @@ export const webhookContract: PluginWebhookContract = {
 	verify: ({ headers }, secret) => verify(headers, secret),
 	eventName: ({ query, rawBody }) => {
 		const data = event.safeParse(query).data;
-		return data && empty(rawBody) ? 'jobs.' + data.status : null;
+		if (!data || !empty(rawBody)) return null;
+		return data.status === 'success' ? 'jobs.done' : 'jobs.rejected';
 	},
 };
 export function matches({ headers, query, body }: RawWebhookRequest) {
@@ -54,12 +58,11 @@ export function matches({ headers, query, body }: RawWebhookRequest) {
 			event.safeParse(query).success,
 	);
 }
-function receive(
-	status: Event['status'],
-): CorsairWebhook<SpeechmaticsContext, unknown, Event> {
+function receive<T extends z.infer<typeof event>>(
+	schema: z.ZodType<T>,
+): CorsairWebhook<SpeechmaticsContext, unknown, T> {
 	return {
-		match: ({ query, body }) =>
-			empty(body) && event.safeParse(query).data?.status === status,
+		match: ({ query, body }) => empty(body) && schema.safeParse(query).success,
 		handler: async (ctx, request) => {
 			if (
 				request.hubVerified !== true &&
@@ -70,8 +73,8 @@ function receive(
 					statusCode: 401,
 					error: 'Invalid Speechmatics token',
 				};
-			const data = event.safeParse(request.query).data;
-			if (!empty(request.rawBody ?? request.payload) || data?.status !== status)
+			const data = schema.safeParse(request.query).data;
+			if (!empty(request.rawBody ?? request.payload) || !data)
 				return {
 					success: false,
 					statusCode: 400,
@@ -82,17 +85,19 @@ function receive(
 	};
 }
 export const webhooks = {
-	jobs: { done: receive('done'), rejected: receive('rejected') },
+	jobs: { done: receive(done), rejected: receive(rejected) },
 };
 export const webhookSchemas = {
 	'jobs.done': {
-		payload: event.extend({ status: z.literal('done') }),
+		payload,
+		response: done,
 		description:
-			'Batch job finished. ID and status come from the query. The POST body is empty.',
+			'Successful batch notification (success). ID and status come from the query. The POST body is empty.',
 	},
 	'jobs.rejected': {
-		payload: event.extend({ status: z.literal('rejected') }),
+		payload,
+		response: rejected,
 		description:
-			'Batch job rejected. ID and status come from the query. The POST body is empty.',
+			'Failed batch notification (error, fetch_error or trim_error). ID and status come from the query. The POST body is empty.',
 	},
 };

@@ -188,3 +188,40 @@ it('sends local bytes and never adds a fetch URL for file jobs', async () => {
 		transcription_config: { language: 'en' },
 	});
 });
+
+it('preserves spoken and written word timings for enhanced entities', async () => {
+	const fixture = cases.find((c) => c.id === 'transcripts.get')!;
+	const word = (content: string, start_time: number, end_time: number) => ({
+		type: 'word',
+		start_time,
+		end_time,
+		alternatives: [
+			{ content, confidence: 0.95, language: 'en', speaker: 'S1' },
+		],
+	});
+	const entity = {
+		type: 'entity',
+		start_time: 0,
+		end_time: 1,
+		entity_class: 'number',
+		spoken_form: [word('twenty', 0, 0.6), word('two', 0.6, 1)],
+		written_form: [word('22', 0, 1)],
+	};
+	const transcript = { ...fixture.response, results: [entity] };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(transcript));
+	await expect(invoke(fixture)).resolves.toEqual(transcript);
+	wire.mockResolvedValueOnce(
+		reply({
+			...fixture.response,
+			results: [
+				{
+					...entity,
+					spoken_form: [{ ...word('two', 0, 1), start_time: 'invalid' }],
+				},
+			],
+		}),
+	);
+	await expect(invoke(fixture)).rejects.toThrow();
+});

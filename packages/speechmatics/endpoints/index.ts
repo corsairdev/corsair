@@ -62,6 +62,21 @@ const config = z.strictObject({
 		)
 		.optional(),
 });
+const alternative = z.object({
+	content: z.string(),
+	confidence: z.number(),
+	language: text,
+	speaker: text.optional(),
+	display: z.object({ direction: z.enum(['ltr', 'rtl']) }).optional(),
+	tags: z.array(z.string()).optional(),
+});
+const timedWord = z.object({
+	type: z.literal('word'),
+	start_time: z.number(),
+	end_time: z.number(),
+	alternatives: z.array(alternative),
+});
+const spokenToken = timedWord.extend({ type: z.enum(['word', 'punctuation']) });
 const transcript = z.object({
 	format: text,
 	job: z.object({ id, duration: z.number(), created_at: text }),
@@ -72,16 +87,10 @@ const transcript = z.object({
 			end_time: z.number(),
 			channel: text.optional(),
 			is_eos: z.boolean().optional(),
-			alternatives: z
-				.array(
-					z.object({
-						content: z.string(),
-						confidence: z.number(),
-						language: text,
-						speaker: text.optional(),
-					}),
-				)
-				.optional(),
+			alternatives: z.array(alternative).optional(),
+			entity_class: text.optional(),
+			spoken_form: z.array(spokenToken).optional(),
+			written_form: z.array(timedWord).optional(),
 		}),
 	),
 });
