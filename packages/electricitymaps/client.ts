@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
+// Error bodies can be arbitrary JSON, including a scalar or null.
 function diagnosis(body: unknown, status: number) {
 	const parsed = z
 		.object({
@@ -30,7 +31,8 @@ function diagnosis(body: unknown, status: number) {
 		)[status] ?? 'Unexpected HTTP response'
 	);
 }
-async function read(response: Response) {
+// Both error and success responses pass through here before their schemas are known.
+async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
 	const chunks: Uint8Array[] = [];
@@ -46,12 +48,14 @@ async function read(response: Response) {
 		}
 		chunks.push(value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+// The response shape depends on the operation. Its output schema validates the decoded value.
 export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
+	// The selected operation already validated its own query or body fields.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('electricitymaps', 'api_key');
