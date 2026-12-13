@@ -57,7 +57,7 @@ export const getSyncHelp: CorsairEndpoint<
 			'https://help.nocrm.io/en/articles/51-connect-your-inbox-to-nocrm',
 		bccGuideUrl: 'https://help.nocrm.io/en/articles/61-emails-bcc',
 	};
-	if (leadId === undefined) return guide;
+	if (leadId === undefined) return syncHelpSchema.output.parse(guide);
 
 	// The comments endpoint includes ordinary notes and full email bodies.
 	// Only return the fields needed to recognize an attached message.
@@ -77,7 +77,7 @@ export const getSyncHelp: CorsairEndpoint<
 				]
 			: [];
 	});
-	return {
+	return syncHelpSchema.output.parse({
 		...guide,
 		lead: {
 			id: leadId,
@@ -85,5 +85,5 @@ export const getSyncHelp: CorsairEndpoint<
 			recentEmails: emails.slice(0, 10),
 			note: 'These are email records on this lead, newest comments first. Their presence or absence cannot establish mailbox sync status or how a message was attached.',
 		},
-	};
+	});
 };
