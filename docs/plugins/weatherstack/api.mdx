@@ -1,0 +1,877 @@
+---
+title: "Weatherstack API reference"
+sidebarTitle: "API"
+description: "API reference for the Weatherstack plugin in Corsair: every `weatherstack.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Locations
+
+### search
+
+`locations.search`
+
+Find matching locations by name, postal code or coordinates.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.locations.search({ query: 'Lond', results: 5, major: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `results` | `number` | No | — |
+| `major` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name: string,
+  country?: string | null,
+  region?: string | null,
+  lon?: string | number | null,
+  lat?: string | number | null,
+  timezone_id?: string | null,
+  utc_offset?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Marine
+
+### forecast
+
+`marine.forecast`
+
+Get marine conditions and optional tide predictions by coordinates.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.marine.forecast({
+	latitude: 50.4,
+	longitude: -1.3,
+	tide: 'yes',
+	hourly: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `tide` | `yes \| no` | No | — |
+| `units` | `m \| f \| s` | No | — |
+| `language` | `string` | No | — |
+| `hourly` | `0 \| 1` | No | — |
+| `interval` | `1 \| 3 \| 6 \| 12 \| 24` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forecast` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="forecast full type">
+
+```text
+{
+  date: string,
+  date_epoch?: number | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  mintemp?: number | null,
+  maxtemp?: number | null,
+  avgtemp?: number | null,
+  tides?: {
+    tideTime?: string | null,
+    tideHeight_mt?: string | number | null,
+    tideDateTime?: string | null,
+    tide_type?: string | null
+  }[] | null,
+  uv_index?: number | null,
+  hourly?: {
+    time: string | number,
+    temperature?: number | null,
+    wind_speed?: number | null,
+    wind_degree?: number | null,
+    wind_dir?: string | null,
+    weather_code?: number | null,
+    weather_icons?: string[] | null,
+    weather_descriptions?: string[] | null,
+    precip?: number | null,
+    humidity?: number | null,
+    visibility?: number | null,
+    pressure?: number | null,
+    cloudcover?: number | null,
+    heatindex?: number | null,
+    dewpoint?: number | null,
+    windchill?: number | null,
+    windgust?: number | null,
+    feelslike?: number | null,
+    sig_height_m?: number | null,
+    swell_height?: number | null,
+    swell_dir?: number | null,
+    swell_dir_16_point?: string | null,
+    swell_period_secs?: number | null,
+    water_temp?: number | null,
+    uv_index?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### history
+
+`marine.history`
+
+Read historical marine conditions for one day or a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.marine.history({
+	latitude: 50.4,
+	longitude: -1.3,
+	historical_date_start: '2025-01-01',
+	historical_date_end: '2025-01-01',
+	tide: 'yes',
+	hourly: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `tide` | `yes \| no` | No | — |
+| `units` | `m \| f \| s` | No | — |
+| `language` | `string` | No | — |
+| `hourly` | `0 \| 1` | No | — |
+| `interval` | `1 \| 3 \| 6 \| 12 \| 24` | No | — |
+| `historical_date_start` | `string` | Yes | — |
+| `historical_date_end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historical` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="historical full type">
+
+```text
+Record<string, {
+  date: string,
+  date_epoch?: number | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  mintemp?: number | null,
+  maxtemp?: number | null,
+  avgtemp?: number | null,
+  tides?: {
+    tideTime?: string | null,
+    tideHeight_mt?: string | number | null,
+    tideDateTime?: string | null,
+    tide_type?: string | null
+  }[] | null,
+  uv_index?: number | null,
+  hourly?: {
+    time: string | number,
+    temperature?: number | null,
+    wind_speed?: number | null,
+    wind_degree?: number | null,
+    wind_dir?: string | null,
+    weather_code?: number | null,
+    weather_icons?: string[] | null,
+    weather_descriptions?: string[] | null,
+    precip?: number | null,
+    humidity?: number | null,
+    visibility?: number | null,
+    pressure?: number | null,
+    cloudcover?: number | null,
+    heatindex?: number | null,
+    dewpoint?: number | null,
+    windchill?: number | null,
+    windgust?: number | null,
+    feelslike?: number | null,
+    sig_height_m?: number | null,
+    swell_height?: number | null,
+    swell_dir?: number | null,
+    swell_dir_16_point?: string | null,
+    swell_period_secs?: number | null,
+    water_temp?: number | null,
+    uv_index?: number | null
+  }[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Weather
+
+### current
+
+`weather.current`
+
+Read current conditions for one location.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.weather.current({ query: 'London', units: 'm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `units` | `m \| f \| s` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `current` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  country?: string | null,
+  region?: string | null,
+  lat?: string | number | null,
+  lon?: string | number | null,
+  timezone_id?: string | null,
+  localtime?: string | null,
+  localtime_epoch?: number | null,
+  utc_offset?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  observation_time?: string | null,
+  temperature: number,
+  weather_code?: number | null,
+  weather_icons?: string[] | null,
+  weather_descriptions?: string[] | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  wind_speed?: number | null,
+  wind_degree?: number | null,
+  wind_dir?: string | null,
+  pressure?: number | null,
+  precip?: number | null,
+  humidity?: number | null,
+  cloudcover?: number | null,
+  feelslike?: number | null,
+  uv_index?: number | null,
+  visibility?: number | null,
+  is_day?: string | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forecast
+
+`weather.forecast`
+
+Read up to fourteen forecast days, optionally with hourly conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.weather.forecast({
+	query: 'London',
+	forecast_days: 1,
+	hourly: 1,
+	interval: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `units` | `m \| f \| s` | No | — |
+| `language` | `string` | No | — |
+| `hourly` | `0 \| 1` | No | — |
+| `interval` | `1 \| 3 \| 6 \| 12 \| 24` | No | — |
+| `forecast_days` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `current` | `object` | Yes | — |
+| `forecast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  country?: string | null,
+  region?: string | null,
+  lat?: string | number | null,
+  lon?: string | number | null,
+  timezone_id?: string | null,
+  localtime?: string | null,
+  localtime_epoch?: number | null,
+  utc_offset?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  observation_time?: string | null,
+  temperature: number,
+  weather_code?: number | null,
+  weather_icons?: string[] | null,
+  weather_descriptions?: string[] | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  wind_speed?: number | null,
+  wind_degree?: number | null,
+  wind_dir?: string | null,
+  pressure?: number | null,
+  precip?: number | null,
+  humidity?: number | null,
+  cloudcover?: number | null,
+  feelslike?: number | null,
+  uv_index?: number | null,
+  visibility?: number | null,
+  is_day?: string | boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="forecast full type">
+
+```text
+Record<string, {
+  date: string,
+  date_epoch?: number | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  maxtemp?: number | null,
+  mintemp?: number | null,
+  avgtemp?: number | null,
+  totalprecip?: number | null,
+  totalsnow?: number | null,
+  sunhour?: number | null,
+  uv_index?: number | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  hourly?: {
+    time: string | number,
+    temperature?: number | null,
+    weather_code?: number | null,
+    weather_icons?: string[] | null,
+    weather_descriptions?: string[] | null,
+    precip?: number | null,
+    humidity?: number | null,
+    visibility?: number | null,
+    pressure?: number | null,
+    cloudcover?: number | null,
+    heatindex?: number | null,
+    dewpoint?: number | null,
+    windchill?: number | null,
+    windgust?: number | null,
+    feelslike?: number | null,
+    uv_index?: number | null,
+    chanceofrain?: number | null,
+    chanceofremdry?: number | null,
+    chanceofwindy?: number | null,
+    chanceofovercast?: number | null,
+    chanceofsunshine?: number | null,
+    chanceoffrost?: number | null,
+    chanceofhightemp?: number | null,
+    chanceoffog?: number | null,
+    chanceofsnow?: number | null,
+    chanceofthunder?: number | null,
+    air_quality?: {
+      co?: string | number | null,
+      no2?: string | number | null,
+      o3?: string | number | null,
+      so2?: string | number | null,
+      pm2_5?: string | number | null,
+      pm10?: string | number | null,
+      us-epa-index?: string | number | null,
+      gb-defra-index?: string | number | null
+    } | null
+  }[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### historical
+
+`weather.historical`
+
+Read historical weather for one date.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.weather.historical({ query: 'London', historical_date: '2025-01-01', hourly: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `units` | `m \| f \| s` | No | — |
+| `language` | `string` | No | — |
+| `hourly` | `0 \| 1` | No | — |
+| `interval` | `1 \| 3 \| 6 \| 12 \| 24` | No | — |
+| `historical_date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `current` | `object` | No | — |
+| `historical` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  country?: string | null,
+  region?: string | null,
+  lat?: string | number | null,
+  lon?: string | number | null,
+  timezone_id?: string | null,
+  localtime?: string | null,
+  localtime_epoch?: number | null,
+  utc_offset?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  observation_time?: string | null,
+  temperature: number,
+  weather_code?: number | null,
+  weather_icons?: string[] | null,
+  weather_descriptions?: string[] | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  wind_speed?: number | null,
+  wind_degree?: number | null,
+  wind_dir?: string | null,
+  pressure?: number | null,
+  precip?: number | null,
+  humidity?: number | null,
+  cloudcover?: number | null,
+  feelslike?: number | null,
+  uv_index?: number | null,
+  visibility?: number | null,
+  is_day?: string | boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="historical full type">
+
+```text
+Record<string, {
+  date: string,
+  date_epoch?: number | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  maxtemp?: number | null,
+  mintemp?: number | null,
+  avgtemp?: number | null,
+  totalprecip?: number | null,
+  totalsnow?: number | null,
+  sunhour?: number | null,
+  uv_index?: number | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  hourly?: {
+    time: string | number,
+    temperature?: number | null,
+    weather_code?: number | null,
+    weather_icons?: string[] | null,
+    weather_descriptions?: string[] | null,
+    precip?: number | null,
+    humidity?: number | null,
+    visibility?: number | null,
+    pressure?: number | null,
+    cloudcover?: number | null,
+    heatindex?: number | null,
+    dewpoint?: number | null,
+    windchill?: number | null,
+    windgust?: number | null,
+    feelslike?: number | null,
+    uv_index?: number | null,
+    chanceofrain?: number | null,
+    chanceofremdry?: number | null,
+    chanceofwindy?: number | null,
+    chanceofovercast?: number | null,
+    chanceofsunshine?: number | null,
+    chanceoffrost?: number | null,
+    chanceofhightemp?: number | null,
+    chanceoffog?: number | null,
+    chanceofsnow?: number | null,
+    chanceofthunder?: number | null,
+    air_quality?: {
+      co?: string | number | null,
+      no2?: string | number | null,
+      o3?: string | number | null,
+      so2?: string | number | null,
+      pm2_5?: string | number | null,
+      pm10?: string | number | null,
+      us-epa-index?: string | number | null,
+      gb-defra-index?: string | number | null
+    } | null
+  }[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### historyRange
+
+`weather.historyRange`
+
+Read historical weather for an inclusive date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherstack.api.weather.historyRange({ query: 'London', historical_date_start: '2025-01-01', historical_date_end: '2025-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `units` | `m \| f \| s` | No | — |
+| `language` | `string` | No | — |
+| `hourly` | `0 \| 1` | No | — |
+| `interval` | `1 \| 3 \| 6 \| 12 \| 24` | No | — |
+| `historical_date_start` | `string` | Yes | — |
+| `historical_date_end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `current` | `object` | No | — |
+| `historical` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  country?: string | null,
+  region?: string | null,
+  lat?: string | number | null,
+  lon?: string | number | null,
+  timezone_id?: string | null,
+  localtime?: string | null,
+  localtime_epoch?: number | null,
+  utc_offset?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  observation_time?: string | null,
+  temperature: number,
+  weather_code?: number | null,
+  weather_icons?: string[] | null,
+  weather_descriptions?: string[] | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  wind_speed?: number | null,
+  wind_degree?: number | null,
+  wind_dir?: string | null,
+  pressure?: number | null,
+  precip?: number | null,
+  humidity?: number | null,
+  cloudcover?: number | null,
+  feelslike?: number | null,
+  uv_index?: number | null,
+  visibility?: number | null,
+  is_day?: string | boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="historical full type">
+
+```text
+Record<string, {
+  date: string,
+  date_epoch?: number | null,
+  astro?: {
+    sunrise?: string | null,
+    sunset?: string | null,
+    moonrise?: string | null,
+    moonset?: string | null,
+    moon_phase?: string | null,
+    moon_illumination?: string | number | null
+  } | null,
+  maxtemp?: number | null,
+  mintemp?: number | null,
+  avgtemp?: number | null,
+  totalprecip?: number | null,
+  totalsnow?: number | null,
+  sunhour?: number | null,
+  uv_index?: number | null,
+  air_quality?: {
+    co?: string | number | null,
+    no2?: string | number | null,
+    o3?: string | number | null,
+    so2?: string | number | null,
+    pm2_5?: string | number | null,
+    pm10?: string | number | null,
+    us-epa-index?: string | number | null,
+    gb-defra-index?: string | number | null
+  } | null,
+  hourly?: {
+    time: string | number,
+    temperature?: number | null,
+    weather_code?: number | null,
+    weather_icons?: string[] | null,
+    weather_descriptions?: string[] | null,
+    precip?: number | null,
+    humidity?: number | null,
+    visibility?: number | null,
+    pressure?: number | null,
+    cloudcover?: number | null,
+    heatindex?: number | null,
+    dewpoint?: number | null,
+    windchill?: number | null,
+    windgust?: number | null,
+    feelslike?: number | null,
+    uv_index?: number | null,
+    chanceofrain?: number | null,
+    chanceofremdry?: number | null,
+    chanceofwindy?: number | null,
+    chanceofovercast?: number | null,
+    chanceofsunshine?: number | null,
+    chanceoffrost?: number | null,
+    chanceofhightemp?: number | null,
+    chanceoffog?: number | null,
+    chanceofsnow?: number | null,
+    chanceofthunder?: number | null,
+    air_quality?: {
+      co?: string | number | null,
+      no2?: string | number | null,
+      o3?: string | number | null,
+      so2?: string | number | null,
+      pm2_5?: string | number | null,
+      pm10?: string | number | null,
+      us-epa-index?: string | number | null,
+      gb-defra-index?: string | number | null
+    } | null
+  }[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
