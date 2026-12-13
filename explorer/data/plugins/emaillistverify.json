@@ -1,0 +1,849 @@
+{
+  "id": "emaillistverify",
+  "displayName": "EmailListVerify",
+  "description": "Verify addresses, find contacts and manage EmailListVerify bulk jobs and recurring checks.",
+  "npmPackageName": "@corsair-dev/emaillistverify",
+  "authTypes": [],
+  "counts": {
+    "api": 17,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [],
+  "api": [
+    {
+      "path": "emaillistverify.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Read on-demand and subscription credit balances",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "onDemand",
+            "optional": false,
+            "type": "{ available: number }"
+          },
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ available: number, expiresAt: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.contacts.find",
+      "shortPath": "contacts.find",
+      "description": "Find candidate addresses for five credits with a name or ten for domain only",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email: string, result?: ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap, internalResult?: string | null, mxServer?: string | null, mxServerIp?: string | null, esp?: string | null, account?: string | null, tag?: string | null, isRole?: boolean | true | false | null, isFree?: boolean | true | false | null, isNoReply?: boolean | true | false | null, firstName?: string | null, lastName?: string | null, gender?: string | null, confidence: unknown | low | medium | high }[]"
+      }
+    },
+    {
+      "path": "emaillistverify.api.domains.checkBlocklists",
+      "shortPath": "domains.checkBlocklists",
+      "description": "Check sender reputation for up to ten credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "IPv4 | IPv6 | Domain"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blacklists",
+            "optional": false,
+            "type": "{ name: string, url: string, domain: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.domains.checkDisposable",
+      "shortPath": "domains.checkDisposable",
+      "description": "Check a domain for disposable addresses for one credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "ok | disposable | dead_server | invalid_mx | unknown"
+          },
+          {
+            "key": "internalResult",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mxServer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mxServerIp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.email.getDetails",
+      "shortPath": "email.getDetails",
+      "description": "Get deliverability and mailbox metadata for one credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap"
+          },
+          {
+            "key": "internalResult",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mxServer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mxServerIp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "esp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isRole",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "isFree",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "isNoReply",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.email.verify",
+      "shortPath": "email.verify",
+      "description": "Get a deliverability verdict for one credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap"
+      }
+    },
+    {
+      "path": "emaillistverify.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Queue verification of one address for one credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "standard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quality",
+            "optional": false,
+            "type": "standard | high"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Poll a single-address job for its verdict",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quality",
+            "optional": false,
+            "type": "standard | high"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "processing | finished"
+          },
+          {
+            "key": "hasGreylist",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "finishedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ email: string, result: ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap, internalResult?: string | null, mxServer?: string | null, mxServerIp?: string | null, esp?: string | null, account?: string | null, tag?: string | null, isRole?: boolean | true | false | null, isFree?: boolean | true | false | null, isNoReply?: boolean | true | false | null, firstName?: string | null, lastName?: string | null, gender?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Permanently delete a verified list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.lists.download",
+      "shortPath": "lists.download",
+      "description": "Download the default CSV result columns for a completed list",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "(ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "emaillistverify.api.lists.getProgress",
+      "shortPath": "lists.getProgress",
+      "description": "Poll verification progress and credits charged",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "uploaded | processing | finished | inQueue | starting | error"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "quality",
+            "optional": false,
+            "type": "standard | high"
+          },
+          {
+            "key": "deepScan",
+            "optional": false,
+            "type": "{ scheduled: boolean, applied: boolean }"
+          },
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "{ charged: number | null, returned: number | null }"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.lists.reverify",
+      "shortPath": "lists.reverify",
+      "description": "Start Deep Scan for up to three credits per unresolved address",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "starting | inQueue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.lists.upload",
+      "shortPath": "lists.upload",
+      "description": "Verify a CSV or TXT list for one credit per unique valid address plus up to three per Deep Scan retry",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "standard"
+          },
+          {
+            "key": "deepScan",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "emaillistverify.api.schedules.delete",
+      "shortPath": "schedules.delete",
+      "description": "Permanently remove a recurring verification schedule",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.schedules.get",
+      "shortPath": "schedules.get",
+      "description": "Get one verification schedule",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | active | paused"
+          },
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "frequency",
+            "optional": false,
+            "type": "daily | weekly | monthly"
+          },
+          {
+            "key": "dayOfWeek",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "dayOfMonth",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "hour",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quality",
+            "optional": false,
+            "type": "standard | high"
+          },
+          {
+            "key": "deepScan",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "nextRunAt",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.schedules.list",
+      "shortPath": "schedules.list",
+      "description": "List recurring verification schedules without webhook URLs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedules",
+            "optional": false,
+            "type": "{ id: number, name: string, status: pending | active | paused, listId: number, frequency: daily | weekly | monthly, dayOfWeek: number | null, dayOfMonth: number | null, hour: number, timezone: string, quality: standard | high, deepScan: boolean, nextRunAt: string | null, createdAt: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "emaillistverify.api.schedules.listRuns",
+      "shortPath": "schedules.listRuns",
+      "description": "Read run history and credit charges",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runs",
+            "optional": false,
+            "type": "{ id: number, scheduledFor: string, status: string, listId: number | null, counts?: { total: number, valid: number, invalid: number, risky: number, unknown: number } | null, credits?: { charged?: number | null, needed?: number | null } | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "emaillistverify.webhooks.schedules.completed",
+      "shortPath": "schedules.completed",
+      "description": "Receive scheduled_verification.completed notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "scheduled_verification.completed | scheduled_verification.skipped | scheduled_verification.failed | scheduled_verification.test"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "{ id: number }"
+          },
+          {
+            "key": "run",
+            "optional": false,
+            "type": "{ id: number, listId?: number | null } | null"
+          }
+        ]
+      },
+      "usageExample": "emaillistverify({\n    webhookHooks: {\n        schedules: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "emaillistverify.webhooks.schedules.failed",
+      "shortPath": "schedules.failed",
+      "description": "Receive scheduled_verification.failed notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "scheduled_verification.completed | scheduled_verification.skipped | scheduled_verification.failed | scheduled_verification.test"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "{ id: number }"
+          },
+          {
+            "key": "run",
+            "optional": false,
+            "type": "{ id: number, listId?: number | null } | null"
+          }
+        ]
+      },
+      "usageExample": "emaillistverify({\n    webhookHooks: {\n        schedules: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "emaillistverify.webhooks.schedules.skipped",
+      "shortPath": "schedules.skipped",
+      "description": "Receive scheduled_verification.skipped notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "scheduled_verification.completed | scheduled_verification.skipped | scheduled_verification.failed | scheduled_verification.test"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "{ id: number }"
+          },
+          {
+            "key": "run",
+            "optional": false,
+            "type": "{ id: number, listId?: number | null } | null"
+          }
+        ]
+      },
+      "usageExample": "emaillistverify({\n    webhookHooks: {\n        schedules: {\n            skipped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "emaillistverify.webhooks.schedules.test",
+      "shortPath": "schedules.test",
+      "description": "Receive scheduled_verification.test notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "scheduled_verification.completed | scheduled_verification.skipped | scheduled_verification.failed | scheduled_verification.test"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "{ id: number }"
+          },
+          {
+            "key": "run",
+            "optional": false,
+            "type": "{ id: number, listId?: number | null } | null"
+          }
+        ]
+      },
+      "usageExample": "emaillistverify({\n    webhookHooks: {\n        schedules: {\n            test: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

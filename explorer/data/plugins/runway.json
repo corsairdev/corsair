@@ -1,0 +1,528 @@
+{
+  "id": "runway",
+  "displayName": "Runway",
+  "description": "Check Runway credits and submit video, image and audio generation tasks.",
+  "npmPackageName": "@corsair-dev/runway",
+  "authTypes": [],
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [],
+  "api": [
+    {
+      "path": "runway.api.audio.fromVideo",
+      "shortPath": "audio.fromVideo",
+      "description": "Generate audio synchronized to a video. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "mirelo_sfx_2_0"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "videoUri",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "promptText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "mp3 | wav | flac"
+          },
+          {
+            "key": "preserveSpeech",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.audio.isolateVoice",
+      "shortPath": "audio.isolateVoice",
+      "description": "Separate speech from background noise. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "eleven_voice_isolation"
+          },
+          {
+            "key": "audioUri",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.audio.soundEffect",
+      "shortPath": "audio.soundEffect",
+      "description": "Generate a sound effect from text. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "eleven_text_to_sound_v2"
+          },
+          {
+            "key": "promptText",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "loop",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.images.generate",
+      "shortPath": "images.generate",
+      "description": "Generate an image with Gen-4. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "gen4_image"
+          },
+          {
+            "key": "promptText",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ratio",
+            "optional": false,
+            "type": "1024:1024 | 1080:1080 | 1168:880 | 1360:768 | 1440:1080 | 1080:1440 | 1808:768 | 1920:1080 | 1080:1920 | 2112:912 | 1280:720 | 720:1280 | 720:720 | 960:720 | 720:960 | 1680:720"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "referenceImages",
+            "optional": true,
+            "type": "{ uri: string, tag?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.images.upscale",
+      "shortPath": "images.upscale",
+      "description": "Enlarge an image with Magnific. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "magnific_precision_upscaler_v2"
+          },
+          {
+            "key": "imageUri",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scaleFactor",
+            "optional": true,
+            "type": "2 | 4 | 8 | 16"
+          },
+          {
+            "key": "flavor",
+            "optional": true,
+            "type": "sublime | photo | photo_denoiser"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.organization.balance",
+      "shortPath": "organization.balance",
+      "description": "Check available generation credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "creditBalance",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Check progress or terminal status without exposing private URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "PENDING | THROTTLED | RUNNING | CANCELLED | FAILED | SUCCEEDED"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "failureCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.tasks.outputLinks",
+      "shortPath": "tasks.outputLinks",
+      "description": "Reveal private temporary output URLs after success.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "SUCCEEDED"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.videos.fromImage",
+      "shortPath": "videos.fromImage",
+      "description": "Animate one image with Gen-4.5. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "gen4.5"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "promptText",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "promptImage",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ratio",
+            "optional": false,
+            "type": "1280:720 | 720:1280 | 1104:832 | 960:960 | 832:1104 | 1584:672"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.videos.fromText",
+      "shortPath": "videos.fromText",
+      "description": "Generate a 2 to 10 second clip with Gen-4.5. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "gen4.5"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "promptText",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ratio",
+            "optional": false,
+            "type": "1280:720 | 720:1280"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runway.api.videos.upscale",
+      "shortPath": "videos.upscale",
+      "description": "Upscale a video with Magnific. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "magnific_video_upscaler_creative"
+          },
+          {
+            "key": "videoUri",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "720p | 1k | 2k | 4k"
+          },
+          {
+            "key": "fpsBoost",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "flavor",
+            "optional": true,
+            "type": "vivid | natural"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimatedCost",
+            "optional": true,
+            "type": "{ credits: number }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

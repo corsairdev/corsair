@@ -1,0 +1,218 @@
+{
+  "id": "debounce",
+  "displayName": "DeBounce",
+  "description": "Verify email addresses, monitor credits and track bulk validation jobs with DeBounce.",
+  "npmPackageName": "@corsair-dev/debounce",
+  "authTypes": [],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [],
+  "api": [
+    {
+      "path": "debounce.api.account.getBalance",
+      "shortPath": "account.getBalance",
+      "description": "Check remaining validation credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "debounce.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Count API calls between two dates in YY-MM-DD format",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "1"
+          },
+          {
+            "key": "debounce",
+            "optional": false,
+            "type": "{ start: string, end: string, calls: string | number }"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "debounce.api.email.checkDisposable",
+      "shortPath": "email.checkDisposable",
+      "description": "Check for a disposable address without sending a key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "disposable",
+            "optional": false,
+            "type": "boolean | true | false"
+          }
+        ]
+      }
+    },
+    {
+      "path": "debounce.api.email.verify",
+      "shortPath": "email.verify",
+      "description": "Verify one address using validation credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "gsuite",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "1"
+          },
+          {
+            "key": "debounce",
+            "optional": false,
+            "type": "{ email: string, code?: string | number, result: string, reason?: string, role?: boolean | true | false, free_email?: boolean | true | false, send_transactional?: 0 | 1 | 0 | 1, did_you_mean?: string }"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "debounce.api.lists.getStatus",
+      "shortPath": "lists.getStatus",
+      "description": "Poll a validation job without exposing the private report URL",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "1"
+          },
+          {
+            "key": "debounce",
+            "optional": false,
+            "type": "{ list_id: string, status: processing | completed, percentage: number }"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "debounce.api.lists.upload",
+      "shortPath": "lists.upload",
+      "description": "Start bulk validation from an HTTPS file and spend credits for the list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "1"
+          },
+          {
+            "key": "debounce",
+            "optional": false,
+            "type": "{ list_id: string, list_name?: string }"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

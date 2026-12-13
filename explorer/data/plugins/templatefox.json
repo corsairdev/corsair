@@ -1,0 +1,432 @@
+{
+  "id": "templatefox",
+  "displayName": "TemplateFox",
+  "description": "Inspect templates and credits, render documents and images, and merge, extract or rotate PDF pages.",
+  "npmPackageName": "@corsair-dev/templatefox",
+  "authTypes": [],
+  "counts": {
+    "api": 11,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [],
+  "api": [
+    {
+      "path": "templatefox.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check the available credit balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.account.transactions",
+      "shortPath": "account.transactions",
+      "description": "Page through credit transactions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactions",
+            "optional": false,
+            "type": "{ transaction_ref: string, transaction_type: string, credits: number, template_id?: string | null, exec_tm?: number | null, created_at: string }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.images.create",
+      "shortPath": "images.create",
+      "description": "Render an image with optional layer changes. Costs one credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "png | jpeg | webp"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "modifications",
+            "optional": true,
+            "type": "{ name: string, text?: string, image_url?: string, color?: string, background?: string, hidden?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Inspect PDF job status without download links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | processing | completed | failed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, status: pending | processing | completed | failed, template_id: string, filename?: string | null, created_at: string, completed_at?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.pdf.create",
+      "shortPath": "pdf.create",
+      "description": "Render a PDF from template data. Costs one credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "pdf_variant",
+            "optional": true,
+            "type": "pdf/a-1b | pdf/a-2b | pdf/a-3b"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.pdf.extractPages",
+      "shortPath": "pdf.extractPages",
+      "description": "Extract pages in the specified order. Costs one credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ pdf_url: string } | { pdf_base64: string }"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.pdf.merge",
+      "shortPath": "pdf.merge",
+      "description": "Join PDFs in input order. Costs one credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdfs",
+            "optional": false,
+            "type": "({ pdf_url: string } | { pdf_base64: string })[]"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.pdf.rotate",
+      "shortPath": "pdf.rotate",
+      "description": "Rotate all pages or selected pages in degrees. Costs one credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ pdf_url: string } | { pdf_base64: string }"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "angles",
+            "optional": false,
+            "type": "0 | 90 | 180 | 270 | Record<string, 0 | 90 | 180 | 270>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.templates.fields",
+      "shortPath": "templates.fields",
+      "description": "Inspect template variables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key: string, label: string, type: string, required: boolean, helpText?: string | null }[]"
+      }
+    },
+    {
+      "path": "templatefox.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List team templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id: string, name: string, created_at?: string, updated_at?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "templatefox.api.templates.versions",
+      "shortPath": "templates.versions",
+      "description": "List saved template versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ id: string, tag?: string | null, created_at: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "templatefox.webhooks.events.jobResolved",
+      "shortPath": "events.jobResolved",
+      "description": "Receive the job ID, event and status for pdf.completed or pdf.failed.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ event: pdf.completed, job_id: string, status: completed } | { event: pdf.failed, job_id: string, status: failed }"
+      },
+      "usageExample": "templatefox({\n    webhookHooks: {\n        events: {\n            jobResolved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
