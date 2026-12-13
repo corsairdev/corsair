@@ -1,0 +1,883 @@
+---
+title: "Serpstack API reference"
+sidebarTitle: "API"
+description: "API reference for the Serpstack plugin in Corsair: every `serpstack.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Locations
+
+### search
+
+`locations.search`
+
+Look up matching canonical search locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstack.api.locations.search({ query: 'United States', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  google_id?: number | null,
+  google_parent_id?: number | null,
+  name: string,
+  canonical_name?: string | null,
+  country_code?: string | null,
+  target_type?: string | null,
+  reach?: number | null,
+  gps_lat?: number | null,
+  gps_lon?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Search
+
+### images
+
+`search.images`
+
+Search images results by query and location.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstack.api.search.images({ query: 'example', type: 'images', images_page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `engine` | `string` | No | — |
+| `device` | `desktop \| mobile \| tablet` | No | — |
+| `location` | `string` | No | — |
+| `auto_location` | `0 \| 1` | No | — |
+| `google_domain` | `string` | No | — |
+| `gl` | `string` | No | — |
+| `hl` | `string` | No | — |
+| `safe` | `0 \| 1` | No | — |
+| `period` | `last_hour \| last_day \| last_week \| last_month \| last_year \| custom` | No | — |
+| `period_start` | `string` | No | — |
+| `period_end` | `string` | No | — |
+| `news_type` | `blogs \| all` | No | — |
+| `exclude_autocorrected_results` | `0 \| 1` | No | — |
+| `images_page` | `number` | No | — |
+| `images_color` | `any \| black_and_white \| transparent \| red \| orange \| yellow \| green \| teal \| blue \| purple \| pink \| white \| gray \| black \| brown` | No | — |
+| `images_size` | `large \| medium \| small` | No | — |
+| `images_type` | `clipart \| line_drawing \| gif` | No | — |
+| `images_usage` | `reuse_with_modification \| reuse \| non_commercial_reuse_with_modification \| non_commercial_reuse` | No | — |
+| `sort` | `relevance \| date` | No | — |
+| `page` | `number` | No | — |
+| `type` | `images` | No | Defaults to "images". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+| `search_information` | `object \| null` | No | — |
+| `image_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  success: true,
+  total_time_taken?: number | null,
+  processed_timestamp?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null,
+  time_taken_displayed?: number | null,
+  detected_location?: string | null,
+  did_you_mean?: string | null,
+  no_results_for_original_query?: boolean | null,
+  query_displayed?: string | null,
+  showing_results_for?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  width?: number | null,
+  height?: number | null,
+  image_url?: string | null,
+  type?: string | null,
+  url?: string | null,
+  source_name?: string | null,
+  source_url?: string | null,
+  source_domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### news
+
+`search.news`
+
+Search news results by query and location.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstack.api.search.news({ query: 'example', type: 'news', page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `engine` | `string` | No | — |
+| `device` | `desktop \| mobile \| tablet` | No | — |
+| `location` | `string` | No | — |
+| `auto_location` | `0 \| 1` | No | — |
+| `google_domain` | `string` | No | — |
+| `gl` | `string` | No | — |
+| `hl` | `string` | No | — |
+| `safe` | `0 \| 1` | No | — |
+| `period` | `last_hour \| last_day \| last_week \| last_month \| last_year \| custom` | No | — |
+| `period_start` | `string` | No | — |
+| `period_end` | `string` | No | — |
+| `news_type` | `blogs \| all` | No | — |
+| `exclude_autocorrected_results` | `0 \| 1` | No | — |
+| `images_page` | `number` | No | — |
+| `images_color` | `any \| black_and_white \| transparent \| red \| orange \| yellow \| green \| teal \| blue \| purple \| pink \| white \| gray \| black \| brown` | No | — |
+| `images_size` | `large \| medium \| small` | No | — |
+| `images_type` | `clipart \| line_drawing \| gif` | No | — |
+| `images_usage` | `reuse_with_modification \| reuse \| non_commercial_reuse_with_modification \| non_commercial_reuse` | No | — |
+| `sort` | `relevance \| date` | No | — |
+| `page` | `number` | No | — |
+| `type` | `news` | No | Defaults to "news". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+| `search_information` | `object \| null` | No | — |
+| `news_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  success: true,
+  total_time_taken?: number | null,
+  processed_timestamp?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null,
+  time_taken_displayed?: number | null,
+  detected_location?: string | null,
+  did_you_mean?: string | null,
+  no_results_for_original_query?: boolean | null,
+  query_displayed?: string | null,
+  showing_results_for?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="news_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  url?: string | null,
+  source_name?: string | null,
+  uploaded?: string | null,
+  uploaded_utc?: string | null,
+  snippet?: string | null,
+  thumbnail_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  next_page?: number | null,
+  next_page_start?: number | null,
+  pages?: {
+    page?: number | null,
+    start?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### shopping
+
+`search.shopping`
+
+Search shopping results by query and location.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstack.api.search.shopping({ query: 'example', type: 'shopping', page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `engine` | `string` | No | — |
+| `device` | `desktop \| mobile \| tablet` | No | — |
+| `location` | `string` | No | — |
+| `auto_location` | `0 \| 1` | No | — |
+| `google_domain` | `string` | No | — |
+| `gl` | `string` | No | — |
+| `hl` | `string` | No | — |
+| `safe` | `0 \| 1` | No | — |
+| `period` | `last_hour \| last_day \| last_week \| last_month \| last_year \| custom` | No | — |
+| `period_start` | `string` | No | — |
+| `period_end` | `string` | No | — |
+| `news_type` | `blogs \| all` | No | — |
+| `exclude_autocorrected_results` | `0 \| 1` | No | — |
+| `images_page` | `number` | No | — |
+| `images_color` | `any \| black_and_white \| transparent \| red \| orange \| yellow \| green \| teal \| blue \| purple \| pink \| white \| gray \| black \| brown` | No | — |
+| `images_size` | `large \| medium \| small` | No | — |
+| `images_type` | `clipart \| line_drawing \| gif` | No | — |
+| `images_usage` | `reuse_with_modification \| reuse \| non_commercial_reuse_with_modification \| non_commercial_reuse` | No | — |
+| `sort` | `relevance \| date` | No | — |
+| `page` | `number` | No | — |
+| `type` | `shopping` | No | Defaults to "shopping". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+| `search_information` | `object \| null` | No | — |
+| `shopping_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  success: true,
+  total_time_taken?: number | null,
+  processed_timestamp?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null,
+  time_taken_displayed?: number | null,
+  detected_location?: string | null,
+  did_you_mean?: string | null,
+  no_results_for_original_query?: boolean | null,
+  query_displayed?: string | null,
+  showing_results_for?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shopping_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  url?: string | null,
+  price?: string | null,
+  seller?: string | null,
+  snippet?: string | null,
+  extensions?: string | null,
+  rating?: number | null,
+  reviews?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  next_page?: number | null,
+  next_page_start?: number | null,
+  pages?: {
+    page?: number | null,
+    start?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### videos
+
+`search.videos`
+
+Search videos results by query and location.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstack.api.search.videos({ query: 'example', type: 'videos', page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `engine` | `string` | No | — |
+| `device` | `desktop \| mobile \| tablet` | No | — |
+| `location` | `string` | No | — |
+| `auto_location` | `0 \| 1` | No | — |
+| `google_domain` | `string` | No | — |
+| `gl` | `string` | No | — |
+| `hl` | `string` | No | — |
+| `safe` | `0 \| 1` | No | — |
+| `period` | `last_hour \| last_day \| last_week \| last_month \| last_year \| custom` | No | — |
+| `period_start` | `string` | No | — |
+| `period_end` | `string` | No | — |
+| `news_type` | `blogs \| all` | No | — |
+| `exclude_autocorrected_results` | `0 \| 1` | No | — |
+| `images_page` | `number` | No | — |
+| `images_color` | `any \| black_and_white \| transparent \| red \| orange \| yellow \| green \| teal \| blue \| purple \| pink \| white \| gray \| black \| brown` | No | — |
+| `images_size` | `large \| medium \| small` | No | — |
+| `images_type` | `clipart \| line_drawing \| gif` | No | — |
+| `images_usage` | `reuse_with_modification \| reuse \| non_commercial_reuse_with_modification \| non_commercial_reuse` | No | — |
+| `sort` | `relevance \| date` | No | — |
+| `page` | `number` | No | — |
+| `type` | `videos` | No | Defaults to "videos". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+| `search_information` | `object \| null` | No | — |
+| `video_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `related_searches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  success: true,
+  total_time_taken?: number | null,
+  processed_timestamp?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null,
+  time_taken_displayed?: number | null,
+  detected_location?: string | null,
+  did_you_mean?: string | null,
+  no_results_for_original_query?: boolean | null,
+  query_displayed?: string | null,
+  showing_results_for?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  url?: string | null,
+  displayed_url?: string | null,
+  uploaded?: string | null,
+  snippet?: string | null,
+  length?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  next_page?: number | null,
+  next_page_start?: number | null,
+  pages?: {
+    page?: number | null,
+    start?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_searches full type">
+
+```text
+{
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### web
+
+`search.web`
+
+Search web results by query and location.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstack.api.search.web({ query: 'example', type: 'web', page: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `engine` | `string` | No | — |
+| `device` | `desktop \| mobile \| tablet` | No | — |
+| `location` | `string` | No | — |
+| `auto_location` | `0 \| 1` | No | — |
+| `google_domain` | `string` | No | — |
+| `gl` | `string` | No | — |
+| `hl` | `string` | No | — |
+| `safe` | `0 \| 1` | No | — |
+| `period` | `last_hour \| last_day \| last_week \| last_month \| last_year \| custom` | No | — |
+| `period_start` | `string` | No | — |
+| `period_end` | `string` | No | — |
+| `news_type` | `blogs \| all` | No | — |
+| `exclude_autocorrected_results` | `0 \| 1` | No | — |
+| `images_page` | `number` | No | — |
+| `images_color` | `any \| black_and_white \| transparent \| red \| orange \| yellow \| green \| teal \| blue \| purple \| pink \| white \| gray \| black \| brown` | No | — |
+| `images_size` | `large \| medium \| small` | No | — |
+| `images_type` | `clipart \| line_drawing \| gif` | No | — |
+| `images_usage` | `reuse_with_modification \| reuse \| non_commercial_reuse_with_modification \| non_commercial_reuse` | No | — |
+| `sort` | `relevance \| date` | No | — |
+| `page` | `number` | No | — |
+| `type` | `web` | No | Defaults to "web". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+| `search_information` | `object \| null` | No | — |
+| `organic_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `ads` | `object[] \| null` | No | — |
+| `inline_images` | `object[] \| null` | No | — |
+| `inline_videos` | `object[] \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `inline_shopping` | `object[] \| null` | No | — |
+| `local_map` | `object \| null` | No | — |
+| `local_results` | `object[] \| null` | No | — |
+| `answer_box` | `object \| null` | No | — |
+| `weather_box` | `object \| null` | No | — |
+| `top_carousel` | `object \| null` | No | — |
+| `top_stories` | `object[] \| null` | No | — |
+| `related_searches` | `object[] \| null` | No | — |
+| `related_questions` | `object[] \| null` | No | — |
+| `related_places` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  success: true,
+  total_time_taken?: number | null,
+  processed_timestamp?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null,
+  time_taken_displayed?: number | null,
+  detected_location?: string | null,
+  did_you_mean?: string | null,
+  no_results_for_original_query?: boolean | null,
+  query_displayed?: string | null,
+  showing_results_for?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organic_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  url?: string | null,
+  domain?: string | null,
+  displayed_url?: string | null,
+  snippet?: string | null,
+  sitelinks?: {
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  prerender?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  next_page?: number | null,
+  next_page_start?: number | null,
+  pages?: {
+    page?: number | null,
+    start?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ads full type">
+
+```text
+{
+  position?: number | null,
+  block_position?: string | null,
+  title?: string | null,
+  url?: string | null,
+  displayed_url?: string | null,
+  description?: string | null,
+  sitelinks?: {
+    title?: string | null,
+    url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inline_images full type">
+
+```text
+{
+  block_position?: number | null,
+  image_url?: string | null,
+  url?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inline_videos full type">
+
+```text
+{
+  duration?: string | null,
+  duration_sec?: number | null,
+  title?: string | null,
+  source?: string | null,
+  author?: string | null,
+  date?: string | null,
+  image?: string | null,
+  image_url?: string | null,
+  rank?: number | null,
+  global_rank?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  date?: {
+    day?: number | null,
+    month?: string | null,
+    display?: string | null
+  } | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null
+  } | null,
+  image_url?: string | null,
+  block_position?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inline_shopping full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  url?: string | null,
+  price?: string | null,
+  merchant?: string | null,
+  rating?: number | null,
+  reviews?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="local_map full type">
+
+```text
+{
+  url?: string | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  image_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="local_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  image_url?: string | null,
+  address?: string | null,
+  extensions?: string | null,
+  rating?: number | null,
+  reviews?: number | null,
+  price?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="answer_box full type">
+
+```text
+{
+  featured_snippets?: {
+    type?: string | null,
+    display_link?: string | null,
+    link_title?: string | null,
+    value?: {
+      text?: string | null
+    } | null,
+    rank?: number | null,
+    global_rank?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weather_box full type">
+
+```text
+{
+  location?: string | null,
+  time?: string | null,
+  description?: string | null,
+  current?: {
+    weather_image?: string | null,
+    precipitation?: {
+      display?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      type?: string | null
+    } | null,
+    humidity?: {
+      display?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      type?: string | null
+    } | null,
+    temperature?: {
+      display?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      type?: string | null
+    }[] | null,
+    wind?: {
+      display?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  forecast?: {
+    day?: string | null,
+    description?: string | null,
+    weather_image?: string | null,
+    temperature?: {
+      display?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      type?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="top_carousel full type">
+
+```text
+{
+  block_position?: number | null,
+  topic?: string | null,
+  sub_topic?: string | null,
+  results?: {
+    title?: string | null,
+    url?: string | null,
+    image_url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="top_stories full type">
+
+```text
+{
+  block_position?: number | null,
+  title?: string | null,
+  url?: string | null,
+  source?: string | null,
+  uploaded?: string | null,
+  uploaded_utc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="related_searches full type">
+
+```text
+{
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="related_questions full type">
+
+```text
+{
+  question?: string | null,
+  answer?: string | null,
+  title?: string | null,
+  url?: string | null,
+  displayed_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="related_places full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  places?: string | null,
+  image_urls?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
