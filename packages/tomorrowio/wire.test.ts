@@ -159,3 +159,34 @@ it('timelines.retrieve sends the documented POST request', async () => {
 		endTime: 'nowPlus6h',
 	});
 });
+
+it('requests a current timeline for selected fields without a time window', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: {
+				timelines: [
+					{
+						timestep: 'current',
+						startTime: '2026-12-13T04:00:00Z',
+						endTime: '2026-12-13T04:00:00Z',
+						intervals: [
+							{ startTime: '2026-12-13T04:00:00Z', values: { humidity: 85 } },
+						],
+					},
+				],
+			},
+		}),
+	);
+	const result = await api.timelines.retrieve({
+		location: '42.3478, -71.0466',
+		fields: ['humidity'],
+		timesteps: ['current'],
+	});
+	expect(result.data.timelines[0]?.timestep).toBe('current');
+	expect(wire).toHaveBeenCalledTimes(1);
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual({
+		location: '42.3478, -71.0466',
+		fields: ['humidity'],
+		timesteps: ['current'],
+	});
+});

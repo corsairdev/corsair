@@ -70,7 +70,7 @@ const timelineInput = z.strictObject({
 	units,
 	fields: z.array(z.string().trim().min(1)).min(1),
 	timesteps: z
-		.array(z.enum(['1m', '5m', '15m', '30m', '1h', '1d']))
+		.array(z.enum(['1m', '5m', '15m', '30m', '1h', '1d', 'current']))
 		.min(1)
 		.optional(),
 	startTime: time.optional(),
