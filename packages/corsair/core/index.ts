@@ -487,6 +487,7 @@ export type {
 	WorkflowRunStatus,
 	WorkflowRunStep,
 } from './runs';
+// Utility types
 export type { Bivariant, UnionToIntersection } from './utils';
 // Webhook types
 export type {
@@ -511,7 +512,6 @@ export type {
 	WebhookTenantMatch,
 	WebhookTree,
 } from './webhooks';
-// Utility types
 export { WebhookSubscribeError } from './webhooks';
 export type {
 	ApplyChangesResult,
