@@ -63,7 +63,14 @@ export { joggaiEndpointSchemas };
 export function joggai<const T extends JoggAIPluginOptions>(
 	incoming: JoggAIPluginOptions & T = {} as JoggAIPluginOptions & T,
 ): JoggAIPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: 'api_key' as const,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? 'cautious',
+		},
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {

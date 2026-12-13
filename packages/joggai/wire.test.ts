@@ -2,7 +2,41 @@ import { createCorsair } from 'corsair/core';
 import { joggai } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [joggai({ key })] }).joggai.api;
+const api = createCorsair({
+	plugins: [joggai({ key, permissions: { mode: 'open' } })],
+}).joggai.api;
+
+const defaultApi = createCorsair({ plugins: [joggai({ key })] }).joggai.api;
+
+it('blocks videos.create before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.videos.create({
+			avatar: { avatar_type: 0, avatar_id: 123 },
+			voice: {
+				type: 'script',
+				voice_id: 'en-US-ChristopherNeural',
+				script: 'Welcome to the studio.',
+			},
+			aspect_ratio: 'portrait',
+			screen_style: 1,
+			caption: true,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('blocks translations.create before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.translations.create({
+			video_url: 'https://example.com/video.mp4',
+			output_language: 'spanish',
+			add_subtitles: true,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
 
 it('account.quota sends the documented GET request', async () => {
 	const fixture = { code: 0, data: { remaining_quota: 1000 } };
@@ -301,7 +335,7 @@ it('translations.get rejects a response with no result fields', async () => {
 	).rejects.toThrow(/response/);
 });
 
-it('requires approval for videos.create and never repeats an ambiguous request', async () => {
+it('does not retry videos.create after an ambiguous error', async () => {
 	expect(joggai().endpointMeta?.['videos.create']?.riskLevel).toBe(
 		'destructive',
 	);

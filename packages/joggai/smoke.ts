@@ -7,7 +7,7 @@ export async function smoke(key: string) {
 	try {
 		await createIntegrationAndAccount(db, 'joggai');
 		const { joggai: account } = createCorsair({
-			plugins: [joggai()],
+			plugins: [joggai({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});

@@ -5,7 +5,9 @@ import { smoke } from './smoke';
 
 const key = 'stored+/?&';
 const fixture = { code: 0, data: { remaining_quota: 1000 } };
-const api = createCorsair({ plugins: [joggai({ key })] }).joggai.api;
+const api = createCorsair({
+	plugins: [joggai({ key, permissions: { mode: 'open' } })],
+}).joggai.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
