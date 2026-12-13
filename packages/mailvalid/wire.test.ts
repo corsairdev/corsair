@@ -3,6 +3,9 @@ import { mailvalid } from './index';
 
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [mailvalid({ key })] }).mailvalid.api;
+const openApi = createCorsair({
+	plugins: [mailvalid({ permissions: { mode: 'open' }, key })],
+}).mailvalid.api;
 
 it('account.credits sends the documented GET request', async () => {
 	const fixture = { balance: 69372, lifetime_used: 1631 };
@@ -80,7 +83,7 @@ it('jobs.submit sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.jobs.submit({
+		await openApi.jobs.submit({
 			emails: ['john@example.com', 'jane@example.org'],
 			filename: 'leads.csv',
 			webhook_url: 'https://example.com/hooks/account-a',
@@ -107,7 +110,7 @@ it('jobs.submit sends the documented POST request', async () => {
 it('jobs.submit rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.jobs.submit({
+		openApi.jobs.submit({
 			emails: ['john@example.com', 'jane@example.org'],
 			filename: 'leads.csv',
 			webhook_url: 'https://example.com/hooks/account-a',
@@ -246,7 +249,9 @@ it('jobs.cancel sends the documented DELETE request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.jobs.cancel({ job_id: '03fb2d9c-39c7-4ac0-9081-8778faf5c05c' }),
+		await openApi.jobs.cancel({
+			job_id: '03fb2d9c-39c7-4ac0-9081-8778faf5c05c',
+		}),
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -265,6 +270,6 @@ it('jobs.cancel sends the documented DELETE request', async () => {
 it('jobs.cancel rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.jobs.cancel({ job_id: '03fb2d9c-39c7-4ac0-9081-8778faf5c05c' }),
+		openApi.jobs.cancel({ job_id: '03fb2d9c-39c7-4ac0-9081-8778faf5c05c' }),
 	).rejects.toThrow(/response/);
 });

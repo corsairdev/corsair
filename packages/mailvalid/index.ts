@@ -63,7 +63,14 @@ export { mailvalidEndpointSchemas };
 export function mailvalid<const T extends MailValidPluginOptions>(
 	incoming: MailValidPluginOptions & T = {} as MailValidPluginOptions & T,
 ): MailValidPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: 'api_key' as const,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? 'cautious',
+		},
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {

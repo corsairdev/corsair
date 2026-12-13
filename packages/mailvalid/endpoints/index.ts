@@ -135,7 +135,7 @@ const operations = {
 			total_emails: count,
 			credits_reserved: count,
 		}),
-		'Submit a job and reserve one credit per unique address. Requires approval.',
+		'Submit a job and reserve one credit per unique address. Requires approval in the default cautious mode.',
 	),
 	'jobs.list': operation(
 		'jobs.list',
@@ -174,7 +174,7 @@ const operations = {
 		'/api/v1/verify/bulk/{job_id}',
 		z.strictObject({ job_id: jobId }),
 		z.object({ success: z.literal(true), job_id: jobId }),
-		'Stop an unfinished job. Completed checks stay billed and unused reservations are released. Requires approval.',
+		'Stop an unfinished job. Completed checks stay billed and unused reservations are released. Requires approval in the default cautious mode.',
 	),
 };
 export const mailvalidEndpoints = {

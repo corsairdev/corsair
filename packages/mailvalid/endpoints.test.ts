@@ -6,6 +6,9 @@ import { smoke } from './smoke';
 const key = 'stored+/?&';
 const fixture = { balance: 69372, lifetime_used: 1631 };
 const api = createCorsair({ plugins: [mailvalid({ key })] }).mailvalid.api;
+const openApi = createCorsair({
+	plugins: [mailvalid({ permissions: { mode: 'open' }, key })],
+}).mailvalid.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -140,7 +143,7 @@ it('bounds diagnostics and hides transport exceptions', async () => {
 it('rejects invalid fields before sending requests', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
 	await expect(
-		api.jobs.submit({
+		openApi.jobs.submit({
 			emails: ['test@example.com'],
 			webhook_url: 'http://example.com/',
 		}),
@@ -209,7 +212,32 @@ it('does not replay a job on ambiguous server errors', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 503 }));
 	await expect(
-		api.jobs.submit({ emails: ['test@example.com'] }),
+		openApi.jobs.submit({ emails: ['test@example.com'] }),
 	).rejects.toMatchObject({ status: 503 });
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('requires approval for jobs.submit by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.jobs.submit({ emails: ['john@example.com', 'jane@example.org'] }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval for jobs.cancel by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.jobs.cancel({ job_id: '03fb2d9c-39c7-4ac0-9081-8778faf5c05c' }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'jobs.submit': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(mailvalid({ permissions }).options?.permissions).toEqual(permissions);
 });
