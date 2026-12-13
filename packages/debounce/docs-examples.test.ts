@@ -3,6 +3,7 @@ import { debounceEndpointSchemas } from './index';
 type Operation = keyof typeof debounceEndpointSchemas;
 type Example = { args: Record<string, unknown> };
 const docs = require('./plugin-docs.yaml') as {
+	examples: { write: Example & { path: Operation } };
 	apiExamples: Record<Operation, Example>;
 };
 
@@ -18,4 +19,13 @@ describe('DeBounce API documentation examples', () => {
 			).toBe(true);
 		}
 	});
+});
+
+it('provides valid arguments for the overview write example', () => {
+	const example = docs.examples.write;
+	expect(example.path).toBe('lists.upload');
+	expect(
+		debounceEndpointSchemas['lists.upload'].input.safeParse(example.args)
+			.success,
+	).toBe(true);
 });

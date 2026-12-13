@@ -119,9 +119,11 @@ const operations = {
 		'destructive',
 		'Start bulk validation from an HTTPS file and spend credits for the list',
 		z.strictObject({
-			url: z
-				.url({ protocol: /^https$/ })
-				.refine((v) => !new URL(v).username && !new URL(v).password),
+			url: z.url({ protocol: /^https$/ }).refine((v) => {
+				if (!URL.canParse(v)) return false;
+				const url = new URL(v);
+				return !url.username && !url.password;
+			}),
 		}),
 		envelope(z.object({ list_id: digits, list_name: z.string().optional() })),
 		({ url }) => ({

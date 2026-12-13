@@ -197,3 +197,25 @@ it.each(['123', '!?+'])(
 		);
 	},
 );
+
+it.each([
+	'not a URL person@example.org',
+	'https://person:password@example.org/list.csv',
+])(
+	'rejects malformed and credential-bearing upload URLs without exposing the input',
+	async (url) => {
+		const upload = cases.find((c) => c.id === 'lists.upload')!;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('unexpected request'));
+		const error = await invoke({ ...upload, args: { url } }).catch(
+			(cause: unknown) => cause,
+		);
+		expect(error).toBeInstanceOf(Error);
+		expect(error).toMatchObject({
+			message: expect.stringMatching(/^Invalid DeBounce input/),
+		});
+		expect(error).not.toHaveProperty('input');
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
