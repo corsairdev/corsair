@@ -1,0 +1,117 @@
+---
+title: "ilert plugin"
+sidebarTitle: "Overview"
+description: "Review ilert incidents, services and on-call schedules, then accept or resolve an alert."
+---
+
+Use **ilert** through Corsair: one client, typed API calls.
+
+Use a user API key with access to the relevant teams. Pagination starts at zero. Accepting an alert changes its escalation state and resolving one can notify responders. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.
+
+**What you get:**
+
+- 17 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ilert better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ilert better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ilert better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ilert better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ilert } from '@corsair-dev/ilert';
+
+export const corsair = createCorsair({
+	plugins: [
+		ilert(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `ilert({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ilert',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List teams**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ilert.api.teams.list({ 'start-index': 0, 'max-results': 5 });
+```
+
+
+**Accept an alert**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ilert.api.alerts.accept({ id: 12 });
+```
+
+
+See the full list on the [API](/plugins/ilert/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ilert/api">
+    Every `ilert.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

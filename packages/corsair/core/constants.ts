@@ -656,6 +656,7 @@ export const BaseProviders = [
 	'idealpostcodes',
 	'identitycheck',
 	'ignisign',
+	'ilert',
 	'ilovepdf',
 	'imagekit',
 	'imagior',
@@ -2075,6 +2076,7 @@ export const ProviderDisplayNames = {
 	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
 	ignisign: 'Ignisign',
+	ilert: 'ilert',
 	ilovepdf: 'iLovePDF',
 	imagekit: 'ImageKit',
 	imagior: 'Imagior',
@@ -3501,6 +3503,7 @@ export type AllProviders =
 	| 'idealpostcodes'
 	| 'identitycheck'
 	| 'ignisign'
+	| 'ilert'
 	| 'ilovepdf'
 	| 'imagekit'
 	| 'imagior'
