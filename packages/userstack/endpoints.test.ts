@@ -219,7 +219,7 @@ it('prefers stored credentials in the default scope', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it('requires approval for batches and validates their size', async () => {
+it('flags batches as destructive and validates their size', async () => {
 	expect(userstack().endpointMeta?.['agents.detectBatch']?.riskLevel).toBe(
 		'destructive',
 	);
