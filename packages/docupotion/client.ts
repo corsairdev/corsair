@@ -4,18 +4,18 @@ import { ApiError } from 'corsair/http';
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const messages: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return messages[status] ?? 'Unexpected HTTP response';
 }
+
+// JSON.parse accepts arbitrary JSON. Only the operation’s output schema can
+// establish the response shape.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -34,11 +34,16 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+
+// Operations accept different JSON fields, including nested values. Each input
+// schema validates its fields before the transport serializes them.
+export type RequestFields = Record<string, unknown>;
+
 export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestFields,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('docupotion', 'api_key');
 	const url = new URL('https://api.docupotion.com' + path);
@@ -98,4 +103,37 @@ export async function send(
 	)
 		throw new Error('Invalid DocuPotion output mode in response');
 	return body;
+}
+
+// Older SDKs may omit the account flag or the key manager entirely.
+type KeyScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: {
+		get_api_key?: () => Promise<string | null>;
+	};
+};
+
+export function createKeyBuilder(options: { key?: string }) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+		let saved: string | null | undefined;
+		try {
+			saved = await ctx.keys?.get_api_key?.();
+		} catch (error) {
+			if (!(error instanceof Error && /no dek found/i.test(error.message)))
+				throw error;
+		}
+		// Older SDKs cannot confirm that an unnamed account wasn't selected.
+		const key =
+			saved ||
+			(ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false
+				? options.key
+				: undefined);
+		if (!key?.trim() || /[\r\n\x00]/.test(key))
+			throw new AuthMissingError('docupotion', 'api_key');
+		return key;
+	};
 }
