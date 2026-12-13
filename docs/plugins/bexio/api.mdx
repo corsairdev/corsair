@@ -1,0 +1,279 @@
+---
+title: "bexio API reference"
+sidebarTitle: "API"
+description: "API reference for the bexio plugin in Corsair: every `bexio.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Addresses
+
+### get
+
+`addresses.get`
+
+Read an additional address by contact and address ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bexio.api.addresses.get({ contact_id: 41, additional_address_id: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | — |
+| `additional_address_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `street_name` | `string \| null` | No | — |
+| `house_number` | `string \| null` | No | — |
+| `address_addition` | `string \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country_id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_addition` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`addresses.list`
+
+List additional addresses for a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.bexio.api.addresses.list({ contact_id: 41, limit: 20, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  street_name?: string | null,
+  house_number?: string | null,
+  address_addition?: string | null,
+  postcode?: string | null,
+  city?: string | null,
+  country_id?: number | null,
+  name?: string | null,
+  name_addition?: string | null,
+  subject?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Contacts
+
+### get
+
+`contacts.get`
+
+Read one contact by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bexio.api.contacts.get({ contact_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | — |
+| `show_archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `street_name` | `string \| null` | No | — |
+| `house_number` | `string \| null` | No | — |
+| `address_addition` | `string \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country_id` | `number \| null` | No | — |
+| `nr` | `string \| null` | No | — |
+| `contact_type_id` | `number` | Yes | — |
+| `name_1` | `string` | Yes | — |
+| `name_2` | `string \| null` | No | — |
+| `mail` | `string \| null` | No | — |
+| `language_id` | `number \| null` | No | — |
+| `owner_id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `is_lead` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List contacts by offset or select archived contacts only.
+
+**Risk:** `read`
+
+```ts
+await corsair.bexio.api.contacts.list({ limit: 10, offset: 0, order_by: 'name_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `show_archived` | `boolean` | No | — |
+| `order_by` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  street_name?: string | null,
+  house_number?: string | null,
+  address_addition?: string | null,
+  postcode?: string | null,
+  city?: string | null,
+  country_id?: number | null,
+  nr?: string | null,
+  contact_type_id: number,
+  name_1: string,
+  name_2?: string | null,
+  mail?: string | null,
+  language_id?: number | null,
+  owner_id?: number | null,
+  user_id?: number | null,
+  updated_at?: string | null,
+  is_lead?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Relations
+
+### get
+
+`relations.get`
+
+Read the two contact IDs in a relationship.
+
+**Risk:** `read`
+
+```ts
+await corsair.bexio.api.relations.get({ contact_relation_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_relation_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact_id` | `number` | Yes | — |
+| `contact_sub_id` | `number` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`relations.list`
+
+Page through relationships between contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bexio.api.relations.list({ limit: 10, offset: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  contact_id: number,
+  contact_sub_id: number,
+  description?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
