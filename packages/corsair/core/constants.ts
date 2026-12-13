@@ -93,6 +93,7 @@ export const BaseProviders = [
 	'apininjas',
 	'apipie',
 	'apisports',
+	'apitemplate',
 	'apollo',
 	'appointo',
 	'appveyor',
@@ -1576,6 +1577,7 @@ export const ProviderDisplayNames = {
 	apininjas: 'API Ninjas',
 	apipie: 'APIpie AI',
 	apisports: 'API-Sports',
+	apitemplate: 'APITemplate',
 	apollo: 'Apollo',
 	appointo: 'Appointo',
 	appveyor: 'AppVeyor',
@@ -3066,6 +3068,7 @@ export type AllProviders =
 	| 'apininjas'
 	| 'apipie'
 	| 'apisports'
+	| 'apitemplate'
 	| 'apollo'
 	| 'appointo'
 	| 'appveyor'
