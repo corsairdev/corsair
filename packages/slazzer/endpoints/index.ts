@@ -70,17 +70,41 @@ const output = z.object({
 	mediaType: z.enum(['image/png', 'image/jpeg']),
 });
 
+// Studio needs one object shape. Keep the SDK's source choice exclusive too.
+const backgroundForm = z
+	.strictObject({
+		...cutout,
+		source_image_url: source
+			.optional()
+			.describe('HTTPS image URL. Omit when uploading base64.'),
+		base64: file
+			.optional()
+			.describe('Base64 image. Omit when supplying a URL.'),
+	})
+	.refine(
+		(v) => (v.source_image_url !== undefined) !== (v.base64 !== undefined),
+		'Provide one image URL or one base64 upload.',
+	)
+	.refine((v) => !(v.bg_color_code && v.bg_image_url));
+type BackgroundInput = Omit<
+	z.input<typeof backgroundForm>,
+	'source_image_url' | 'base64'
+> &
+	(
+		| { source_image_url: string; base64?: never }
+		| { base64: string; source_image_url?: never }
+	);
+const backgroundInput = backgroundForm as z.ZodType<
+	BackgroundInput,
+	BackgroundInput
+>;
+
 const operations = {
 	'images.removeBackground': operation(
 		'images.removeBackground',
 		'POST',
 		'/v2.0/remove_image_background',
-		z
-			.union([
-				z.strictObject({ ...cutout, source_image_url: source }),
-				z.strictObject({ ...cutout, base64: file }),
-			])
-			.refine((v) => !(v.bg_color_code && v.bg_image_url)),
+		backgroundInput,
 		output,
 		'Spend credits to remove or replace the background or extract an alpha mask.',
 	),

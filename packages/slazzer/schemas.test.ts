@@ -39,3 +39,26 @@ it('retains operation-specific schema types for images.upscale', () => {
 		slazzerEndpointOutputSchemas['images.upscale'].parse(data).mediaType,
 	).toBe('image/png');
 });
+
+it('offers both optional source controls while requiring exactly one', () => {
+	const schema = slazzerEndpointInputSchemas['images.removeBackground'];
+	expect(schema).toHaveProperty('shape.source_image_url');
+	expect(schema).toHaveProperty('shape.base64');
+	const base64 =
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+	const source_image_url = 'https://example.org/logo.png';
+	expect(schema.safeParse({ base64 }).success).toBe(true);
+	expect(schema.safeParse({ source_image_url }).success).toBe(true);
+	expect(schema.safeParse({ base64, source_image_url }).success).toBe(false);
+	expect(schema.safeParse({}).success).toBe(false);
+});
+
+it('keeps the source choice exclusive in the SDK', () => {
+	type Input = z.input<
+		(typeof slazzerEndpointInputSchemas)['images.removeBackground']
+	>;
+	type Both = { source_image_url: string; base64: string };
+	const missing: {} extends Input ? true : false = false;
+	const duplicate: Both extends Input ? true : false = false;
+	expect([missing, duplicate]).toEqual([false, false]);
+});
