@@ -262,6 +262,7 @@ export const BaseProviders = [
 	'classmarker',
 	'clay',
 	'clearout',
+	'clerk',
 	'cleverreach',
 	'clickfunnels',
 	'clickhouse',
@@ -1773,6 +1774,7 @@ export const ProviderDisplayNames = {
 	classmarker: 'ClassMarker',
 	clay: 'Clay',
 	clearout: 'Clearout',
+	clerk: 'Clerk',
 	cleverreach: 'CleverReach',
 	clickfunnels: 'ClickFunnels',
 	clickhouse: 'Clickhouse',
@@ -3291,6 +3293,7 @@ export type AllProviders =
 	| 'classmarker'
 	| 'clay'
 	| 'clearout'
+	| 'clerk'
 	| 'cleverreach'
 	| 'clickfunnels'
 	| 'clickhouse'
