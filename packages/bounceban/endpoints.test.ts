@@ -32,6 +32,7 @@ type Fixture = {
 const cases = require('./wire-cases.json') as Fixture[];
 function invoke(test: Fixture) {
 	const [group, name] = test.id.split('.');
+	// Fixture names select different signatures at runtime. The cases check the wire request and result.
 	const api = account.api as unknown as Record<
 		string,
 		Record<string, (args: object) => Promise<unknown>>
@@ -105,6 +106,7 @@ it.each(cases)(
 it.each([true, false])(
 	'isolates unnamed and legacy accounts with storage %s',
 	async (storage) => {
+		// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 		const build = provider.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		const resolve = (
