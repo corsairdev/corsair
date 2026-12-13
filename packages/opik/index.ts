@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	opikEndpointMeta,
@@ -52,8 +51,11 @@ export type OpikPlugin<T extends OpikPluginOptions> = CorsairPlugin<
 export { opikEndpointSchemas };
 
 export function opik<const T extends OpikPluginOptions>(
-	incoming: OpikPluginOptions & T = {} as OpikPluginOptions & T,
-): OpikPlugin<T> {
+	incoming?: OpikPluginOptions & T,
+): OpikPlugin<T>;
+export function opik(
+	incoming: OpikPluginOptions = {},
+): OpikPlugin<OpikPluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -79,34 +81,7 @@ export function opik<const T extends OpikPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<OpikPluginOptions, typeof opikAuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-
-			// Concurrent getters share the key manager's in-flight account read.
-			const [saved, setting] = await Promise.all([
-				storedValue(() => ctx.keys?.get_api_key?.()),
-				storedValue(() => ctx.keys?.get_workspace?.()),
-			]);
-			const local =
-				!saved &&
-				!setting &&
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			const token = local ? options.key : saved;
-			const workspace = local ? options.workspace : setting;
-			if (
-				!token ||
-				!/^[!-~]+(?: [!-~]+)*$/.test(token) ||
-				!workspace ||
-				!/^[a-zA-Z0-9_.-]{1,128}$/.test(workspace)
-			)
-				throw new AuthMissingError('opik', 'api_key');
-			return JSON.stringify({ token, workspace });
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
@@ -114,15 +89,3 @@ export {
 	opikEndpointInputSchemas,
 	opikEndpointOutputSchemas,
 } from './endpoints/types';
-
-async function storedValue(
-	get: () => Promise<string | null | undefined> | undefined,
-): Promise<string | undefined> {
-	try {
-		return (await get()) || undefined;
-	} catch (error) {
-		if (error instanceof Error && /no dek found/i.test(error.message))
-			return undefined;
-		throw error;
-	}
-}
