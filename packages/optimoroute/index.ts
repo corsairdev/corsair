@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './auth';
 
 import {
 	optimorouteEndpointMeta,
@@ -53,6 +52,8 @@ export type OptimoRoutePlugin<T extends OptimoRoutePluginOptions> =
 
 export { optimorouteEndpointSchemas };
 
+// All factory settings are optional. The empty default needs the generic
+// type because callers can narrow individual settings to literal values.
 export function optimoroute<const T extends OptimoRoutePluginOptions>(
 	incoming: OptimoRoutePluginOptions & T = {} as OptimoRoutePluginOptions & T,
 ): OptimoRoutePlugin<T> {
@@ -81,33 +82,7 @@ export function optimoroute<const T extends OptimoRoutePluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				OptimoRoutePluginOptions,
-				typeof optimorouteAuthConfig
-			>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('optimoroute', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options.key),
 	};
 }
 

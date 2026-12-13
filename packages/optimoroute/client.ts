@@ -3,18 +3,17 @@ import { ApiError } from 'corsair/http';
 
 // Do not surface error bodies or headers that may echo credentials or personal data.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The response can contain success data or an error envelope. The operation
+// schema determines the result type after decoding.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -37,6 +36,7 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
+	// Each operation validates different fields before calling this shared transport.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('optimoroute', 'api_key');
