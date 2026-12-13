@@ -1,12 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestArgs } from '../client';
 import { send } from '../client';
 import type { CloudPDFContext } from '../index';
 
-function operation<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	id: string,
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH',
 	path: string,
@@ -188,18 +186,21 @@ export const cloudpdfEndpoints = {
 type Operations = typeof operations;
 type OperationId = keyof Operations;
 function project<K extends keyof Operations[OperationId]>(field: K) {
+	// fromEntries loses literal keys. Every operation contributes its own field once.
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),
 	) as {
 		[Id in OperationId]: Operations[Id][K];
 	};
 }
+// fromEntries cannot tie each ID to its schema pair. Both come from the same entry.
 export const cloudpdfEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// Keep each ID's exact risk level. fromEntries widens the values across operations.
 export const cloudpdfEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([name, { riskLevel, description }]) => [
 		name,

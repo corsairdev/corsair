@@ -1,7 +1,13 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { cloudpdf } from './index';
 import { smoke } from './smoke';
+
+// A promise can reject with any value. Keep it untyped until the matcher verifies it.
+function rejection(reason: unknown) {
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = { message: 'Authorized', organizationName: 'Acme' };
@@ -70,23 +76,19 @@ it.each([
 	{ get_api_key: async () => null },
 	{ get_api_key: async () => '' },
 ])('fails closed on older SDKs and other tenants', async (keys) => {
-	const build = cloudpdf({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key });
 	const scope = { tenantId: 'default', keys };
 	for (const ctx of [
 		scope,
 		{ ...scope, hasExplicitAccount: true },
 		{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 	]) {
-		await expect(
-			build(ctx as unknown as Context, 'endpoint'),
-		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
 	}
 	await expect(
-		build(
-			{ ...scope, hasExplicitAccount: false } as unknown as Context,
-			'endpoint',
-		),
+		build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 	).resolves.toBe(key);
 });
 it.each(['123', '!?%', 'secret+/?&'])(
@@ -104,7 +106,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
-		const error = await api.account.verify({}).catch((e: unknown) => e);
+		const error = await api.account.verify({}).catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -158,7 +160,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 			error: { code: 400, type: 'request_failed', info: key },
 		}),
 	);
-	const error = await api.account.verify({}).catch((e: unknown) => e);
+	const error = await api.account.verify({}).catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -174,15 +176,14 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = cloudpdf({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key });
 	await expect(
 		build(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe('stored');
@@ -276,18 +277,19 @@ it('does not submit metadata without explicit sharing settings', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json({ id: 'doc', name: 'draft.pdf' }));
 	const update = api.documents.update;
-	for (const defaultPermissions of [
-		undefined,
-		{},
-		{ public: false },
-		{ download: 'NotAllowed' },
-	]) {
-		// A caller using JSON may omit fields required by TypeScript.
-		const input = {
+	for (const missing of ['defaultPermissions', 'both', 'public', 'download']) {
+		const input: Parameters<typeof update>[0] = {
 			id: 'doc',
 			tags: ['draft'],
-			defaultPermissions,
-		} as unknown as Parameters<typeof update>[0];
+			defaultPermissions: { public: false, download: 'NotAllowed' },
+		};
+		// Simulate a JSON caller omitting required fields after typed construction.
+		if (missing === 'defaultPermissions')
+			Reflect.deleteProperty(input, missing);
+		else if (missing === 'both') {
+			Reflect.deleteProperty(input.defaultPermissions, 'public');
+			Reflect.deleteProperty(input.defaultPermissions, 'download');
+		} else Reflect.deleteProperty(input.defaultPermissions, missing);
 		await expect(update(input)).rejects.toThrow(/Invalid/);
 	}
 	expect(wire).not.toHaveBeenCalled();

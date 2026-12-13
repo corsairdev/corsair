@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	cloudpdfEndpointMeta,
@@ -51,8 +50,11 @@ export type CloudPDFPlugin<T extends CloudPDFPluginOptions> = CorsairPlugin<
 export { cloudpdfEndpointSchemas };
 
 export function cloudpdf<const T extends CloudPDFPluginOptions>(
-	incoming: CloudPDFPluginOptions & T = {} as CloudPDFPluginOptions & T,
-): CloudPDFPlugin<T> {
+	incoming?: CloudPDFPluginOptions & T,
+): CloudPDFPlugin<T>;
+export function cloudpdf(
+	incoming: CloudPDFPluginOptions = {},
+): CloudPDFPlugin<CloudPDFPluginOptions> {
 	const options = {
 		...incoming,
 		permissions: {
@@ -85,30 +87,7 @@ export function cloudpdf<const T extends CloudPDFPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<CloudPDFPluginOptions, typeof cloudpdfAuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('cloudpdf', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
