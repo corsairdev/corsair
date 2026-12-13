@@ -940,6 +940,7 @@ export const BaseProviders = [
 	'newsapi',
 	'nextdns',
 	'nmbrs',
+	'noaa',
 	'nocodb',
 	'nocrm',
 	'northflank',
@@ -2451,6 +2452,7 @@ export const ProviderDisplayNames = {
 	newsapi: 'NewsAPI',
 	nextdns: 'NextDNS',
 	nmbrs: 'Nmbrs',
+	noaa: 'NOAA Climate Data Online',
 	nocodb: 'NocoDB',
 	nocrm: 'noCRM',
 	northflank: 'Northflank',
@@ -3969,6 +3971,7 @@ export type AllProviders =
 	| 'newsapi'
 	| 'nextdns'
 	| 'nmbrs'
+	| 'noaa'
 	| 'nocodb'
 	| 'nocrm'
 	| 'northflank'
