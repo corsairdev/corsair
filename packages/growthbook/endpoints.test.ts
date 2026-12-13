@@ -217,30 +217,36 @@ it('prefers stored credentials in the default scope', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it('keeps the environment switch and omits rules and SDK payloads', async () => {
-	const flag = {
-		id: 'checkout.cart',
-		project: 'prj_example',
-		valueType: 'boolean',
-		tags: ['cart'],
-		archived: false,
-		environments: { production: { enabled: true } },
-		revision: { version: 1, date: '2026-01-01T00:00:00Z' },
-		dateCreated: '2026-01-01T00:00:00Z',
-		dateUpdated: '2026-01-01T00:00:00Z',
-	};
-	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		Response.json({
-			feature: {
-				...flag,
-				rules: [{ value: key }],
-				defaultValue: key,
-				environments: { production: { enabled: true, definition: key } },
-			},
-		}),
-	);
-	expect(await api.features.get({ id: flag.id })).toEqual({ feature: flag });
-});
+it.each(['checkout.cart', 'checkout|cart'])(
+	'reads feature %s and omits rules and SDK payloads',
+	async (id) => {
+		const flag = {
+			id,
+			project: 'prj_example',
+			valueType: 'boolean',
+			tags: ['cart'],
+			archived: false,
+			environments: { production: { enabled: true } },
+			revision: { version: 1, date: '2026-01-01T00:00:00Z' },
+			dateCreated: '2026-01-01T00:00:00Z',
+			dateUpdated: '2026-01-01T00:00:00Z',
+		};
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				feature: {
+					...flag,
+					rules: [{ value: key }],
+					defaultValue: key,
+					environments: { production: { enabled: true, definition: key } },
+				},
+			}),
+		);
+		expect(await api.features.get({ id })).toEqual({ feature: flag });
+		expect(new URL(String(wire.mock.calls[0]?.[0])).pathname).toBe(
+			'/api/v2/features/' + encodeURIComponent(id),
+		);
+	},
+);
 it('retains a continuation offset and rejects oversized pages', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')

@@ -150,7 +150,7 @@ const operations = {
 		'features.get',
 		'GET',
 		'/api/v2/features/{id}',
-		z.strictObject({ id: z.string().regex(/^(?!\.{1,2}$)[A-Za-z0-9_.:-]+$/) }),
+		z.strictObject({ id: z.string().regex(/^(?!\.{1,2}$)[A-Za-z0-9_.:|-]+$/) }),
 		z.object({ feature }),
 		'Inspect one flag by key, including the active revision date.',
 	),
