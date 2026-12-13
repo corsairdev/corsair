@@ -196,3 +196,13 @@ it('keeps numeric IDs matching a numeric key without exposing delivery URLs', as
 		);
 	expect(await api.events.list({ daysHistory: 1 })).toEqual([{ id: 123 }]);
 });
+
+it('defaults omitted webhook history to a single day', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([]));
+	expect(await api.events.list({})).toEqual([]);
+	expect(new URL(String(wire.mock.calls[0]![0])).pathname).toBe(
+		'/api/webhooks/list/1',
+	);
+});

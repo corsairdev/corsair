@@ -461,7 +461,7 @@ const operations = {
 		'events.list',
 		'GET',
 		'/api/webhooks/list/{daysHistory}',
-		z.strictObject({ daysHistory: z.int().positive().max(30).optional() }),
+		z.strictObject({ daysHistory: z.int().positive().max(30).default(1) }),
 		z.array(schemaTimetasticCoreModelsWebhookEvent),
 		'List webhook delivery states for the last 1 to 30 days.',
 	),
