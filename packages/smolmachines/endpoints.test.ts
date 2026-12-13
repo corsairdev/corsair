@@ -232,3 +232,26 @@ it('does not expose signed checkpoint downloads', async () => {
 		'downloadUrl',
 	);
 });
+
+it.each(['fetch', 'body'])(
+	'keeps the timeout name while redacting %s failures',
+	async (stage) => {
+		const timeout = new DOMException(key, 'TimeoutError');
+		const wire = jest.spyOn(globalThis, 'fetch');
+		if (stage === 'fetch') wire.mockRejectedValueOnce(timeout);
+		else
+			wire.mockResolvedValueOnce(
+				new Response(
+					new ReadableStream({
+						start(c) {
+							c.error(timeout);
+						},
+					}),
+				),
+			);
+		const error = await api.account.usage({}).catch((err: unknown) => err);
+		expect(error).toMatchObject({ name: 'TimeoutError' });
+		expect(String(error) + JSON.stringify(error)).not.toContain(key);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);

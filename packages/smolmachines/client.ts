@@ -70,6 +70,16 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+function checkTimeout(error: unknown) {
+	if (
+		error &&
+		typeof error === 'object' &&
+		'name' in error &&
+		error.name === 'TimeoutError'
+	) {
+		throw new DOMException('SmolMachines request timed out', 'TimeoutError');
+	}
+}
 export async function send(
 	key: string,
 	method: 'GET',
@@ -100,10 +110,14 @@ export async function send(
 			redirect: 'manual',
 			signal: AbortSignal.timeout(30000),
 		});
-	} catch {
-		throw new Error('SmolMachines connection failed or timed out');
+	} catch (error) {
+		checkTimeout(error);
+		throw new Error('SmolMachines connection failed');
 	}
-	const body = await read(response).catch(() => undefined);
+	const body = await read(response).catch((error) => {
+		checkTimeout(error);
+		return undefined;
+	});
 	const failed =
 		body !== null &&
 		typeof body === 'object' &&
