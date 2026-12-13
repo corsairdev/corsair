@@ -915,6 +915,7 @@ export const BaseProviders = [
 	'onesignal',
 	'openai',
 	'opencage',
+	'openexchangerates',
 	'opengraph',
 	'openrouter',
 	'opensea',
@@ -2334,6 +2335,7 @@ export const ProviderDisplayNames = {
 	onesignal: 'OneSignal',
 	openai: 'OpenAI',
 	opencage: 'OpenCage',
+	openexchangerates: 'OpenExchangeRates',
 	opengraph: 'OpenGraph.io',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
@@ -3760,6 +3762,7 @@ export type AllProviders =
 	| 'onesignal'
 	| 'openai'
 	| 'opencage'
+	| 'openexchangerates'
 	| 'opengraph'
 	| 'openrouter'
 	| 'opensea'
