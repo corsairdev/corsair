@@ -1,0 +1,128 @@
+---
+title: "JoggAI plugin"
+sidebarTitle: "Overview"
+description: "Browse JoggAI avatars and voices, render scripted videos and translate existing videos."
+---
+
+Use **JoggAI** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a JoggAI API key and check quota before submitting paid work. Use only authorized media. Choose a public avatar and a voice, then poll the video ID. For translations, use a target language from the catalog and poll the translation ID. For signed avatar success and failure notifications, register an HTTPS endpoint in JoggAI and save its secret as webhook_secret on the matching account. Pass the exact raw body to self-hosted processWebhook. Route from trusted configuration using query.tenantId, options.accountId and accountRequired enabled. Reject duplicate signature headers before dispatch. Use a distinct secret per account and deduplicate by event_id because JoggAI signs the body without a separate freshness check.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 8 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/joggai better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/joggai better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/joggai better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/joggai better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { joggai } from '@corsair-dev/joggai';
+
+export const corsair = createCorsair({
+	plugins: [
+		joggai(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `joggai({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'joggai',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the current API quota**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.joggai.api.account.quota({});
+```
+
+
+**`translations.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.joggai.api.translations.create({});
+```
+
+
+See the full list on the [API](/plugins/joggai/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/joggai/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/joggai/api">
+    Every `joggai.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/joggai/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
