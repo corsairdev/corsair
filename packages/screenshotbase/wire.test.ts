@@ -2,8 +2,26 @@ import { createCorsair } from 'corsair/core';
 import { screenshotbase } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [screenshotbase({ key })] }).screenshotbase
-	.api;
+const api = createCorsair({
+	plugins: [screenshotbase({ key, permissions: { mode: 'open' } })],
+}).screenshotbase.api;
+
+const defaultApi = createCorsair({ plugins: [screenshotbase({ key })] })
+	.screenshotbase.api;
+
+it('blocks jobs.createHosted before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.jobs.createHosted({
+			url: 'https://example.org/',
+			format: 'png',
+			full_page: true,
+			viewport_device: 'iphone-15-pro',
+			idempotencyKey: 'catalog-shot-1',
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
 
 it('account.quota sends the documented GET request', async () => {
 	const fixture = {
@@ -261,7 +279,7 @@ it('jobs.result rejects a response with no result fields', async () => {
 	).rejects.toThrow(/response/);
 });
 
-it('requires approval for jobs.createHosted and never repeats an ambiguous request', async () => {
+it('does not retry jobs.createHosted after an ambiguous error', async () => {
 	expect(screenshotbase().endpointMeta?.['jobs.createHosted']?.riskLevel).toBe(
 		'destructive',
 	);

@@ -67,7 +67,14 @@ export function screenshotbase<const T extends ScreenshotbasePluginOptions>(
 	incoming: ScreenshotbasePluginOptions &
 		T = {} as ScreenshotbasePluginOptions & T,
 ): ScreenshotbasePlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: 'api_key' as const,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? 'cautious',
+		},
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {

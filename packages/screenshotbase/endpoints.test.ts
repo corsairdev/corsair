@@ -8,8 +8,9 @@ const fixture = {
 	quotas: { month: { total: 300, used: 72, remaining: 228 } },
 	plan: { name: 'free', status: 'active' },
 };
-const api = createCorsair({ plugins: [screenshotbase({ key })] }).screenshotbase
-	.api;
+const api = createCorsair({
+	plugins: [screenshotbase({ key, permissions: { mode: 'open' } })],
+}).screenshotbase.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')

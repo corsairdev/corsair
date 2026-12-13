@@ -7,7 +7,7 @@ export async function smoke(key: string) {
 	try {
 		await createIntegrationAndAccount(db, 'screenshotbase');
 		const { screenshotbase: account } = createCorsair({
-			plugins: [screenshotbase()],
+			plugins: [screenshotbase({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});
