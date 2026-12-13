@@ -201,3 +201,15 @@ it('does not treat truncated images as completed edits', async () => {
 		api.images.edit({ imageUrl: 'https://example.org/product.jpg' }),
 	).rejects.toThrow(/response/);
 });
+
+it('rejects malformed URLs without exposing input or contacting the provider', async () => {
+	const url = 'https://[private-input';
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const error = await api.images
+		.edit({ imageUrl: url })
+		.catch((reason: unknown) => reason);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).toContain('Invalid');
+	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');
+	expect(wire).not.toHaveBeenCalled();
+});

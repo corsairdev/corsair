@@ -49,6 +49,7 @@ function operation<
 
 const plan = z.string().min(1);
 const source = z.url({ protocol: /^https$/ }).refine((value) => {
+	if (!URL.canParse(value)) return false;
 	const url = new URL(value);
 	return !url.username && !url.password;
 });
