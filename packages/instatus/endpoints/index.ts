@@ -69,7 +69,7 @@ const maintenance = z.object({
 	name: z.string(),
 	status: z.string(),
 	start: z.string(),
-	duration: z.number(),
+	duration: z.number().nullable(),
 	updates: z.array(update).optional(),
 });
 const metric = z.object({
@@ -242,19 +242,24 @@ const operations = {
 	'updates.create': operation(
 		'destructive',
 		'Post an incident update or resolution',
-		z.strictObject({
-			pageId: id,
-			incidentId: id,
-			message: z.string().min(1),
-			status: state,
-			started: z.iso.datetime({ offset: true }),
-			notify: z.boolean(),
-			components: z.array(id),
-			statuses: z.array(impact).optional(),
-			translations: z
-				.strictObject({ message: localized.optional() })
-				.optional(),
-		}),
+		z
+			.strictObject({
+				pageId: id,
+				incidentId: id,
+				message: z.string().min(1),
+				status: state,
+				started: z.iso.datetime({ offset: true }),
+				notify: z.boolean(),
+				components: z.array(id),
+				statuses: z.array(impact),
+				translations: z
+					.strictObject({ message: localized.optional() })
+					.optional(),
+			})
+			.refine(({ components, statuses }) => {
+				const included = new Set(components);
+				return statuses.every((entry) => included.has(entry.id));
+			}, 'Each status must refer to a listed component'),
 		update,
 		({ pageId, incidentId, ...fields }) => ({
 			method: 'POST',

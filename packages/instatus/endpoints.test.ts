@@ -152,3 +152,69 @@ it('requires publication choices and preserves numeric output', async () => {
 		),
 	).resolves.toEqual(cases['components.get'].reply);
 });
+
+it('accepts ongoing maintenance with null duration on list and get', async () => {
+	const fixture = cases['maintenances.get'];
+	const ongoing = { ...fixture.reply, duration: null };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([ongoing, fixture.reply]))
+		.mockResolvedValueOnce(Response.json(ongoing));
+	await expect(
+		instatusEndpoints.maintenances.list(ctx, cases['maintenances.list'].input),
+	).resolves.toEqual([ongoing, fixture.reply]);
+	await expect(
+		instatusEndpoints.maintenances.get(ctx, fixture.input),
+	).resolves.toEqual(ongoing);
+});
+it('rejects updates without statuses or with unlisted component IDs before posting', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(cases['updates.create'].reply));
+	const input = {
+		...cases['updates.create'].input,
+		status: 'INVESTIGATING' as const,
+	};
+	for (const statuses of [
+		undefined,
+		[{ id: 'unlisted', status: 'OPERATIONAL' as const }],
+	]) {
+		await expect(
+			instatusEndpoints.updates.create(ctx, {
+				...input,
+				statuses,
+			} as Parameters<typeof instatusEndpoints.updates.create>[1]),
+		).rejects.toThrow('Invalid');
+	}
+	expect(wire).not.toHaveBeenCalled();
+});
+it('honors short Retry-After once for rate-limited reads', async () => {
+	const api = createCorsair({ plugins: [plugin] }).instatus.api;
+	const fixture = cases['pages.list'];
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(fixture.reply));
+	await expect(api.pages.list(fixture.input)).resolves.toEqual(fixture.reply);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('keeps long quota waits and writes non-retryable', async () => {
+	const api = createCorsair({ plugins: [plugin] }).instatus.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '86400' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		);
+	await expect(api.pages.list(cases['pages.list'].input)).rejects.toMatchObject(
+		{ status: 429, retryAfter: 86400000 },
+	);
+	await expect(
+		api.updates.delete(cases['updates.delete'].input),
+	).rejects.toMatchObject({ status: 429, retryAfter: 1000 });
+	expect(wire).toHaveBeenCalledTimes(2);
+});
