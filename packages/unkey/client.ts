@@ -22,6 +22,7 @@ function retryAfter(response: Response): number | undefined {
 }
 
 export type RequestSpec = { method: 'POST'; path: string; fields: object };
+// The response shape depends on the operation. Its output schema validates the decoded value.
 export async function send(
 	key: string,
 	{ method, path, fields }: RequestSpec,
