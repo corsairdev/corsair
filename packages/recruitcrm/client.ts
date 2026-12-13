@@ -24,7 +24,7 @@ function retryAfter(response: Response): number | undefined {
 export type RequestSpec = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
-	body?: unknown;
+	body?: object;
 	query?: Record<string, string | boolean | number | undefined>;
 };
 

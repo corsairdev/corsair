@@ -3,7 +3,7 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { recruitcrm, recruitcrmEndpointSchemas } from './index';
 
 const key = '123';
-const options = { key: 'configured' };
+const options = { authType: 'api_key' as const, key: 'configured' };
 const plugin = recruitcrm(options);
 const { db, cleanup } = createTestDatabase();
 const { recruitcrm: account } = createCorsair({
@@ -17,9 +17,13 @@ beforeAll(async () => {
 	await account.keys.set_api_key(key);
 });
 afterAll(cleanup);
+type Schemas = typeof recruitcrmEndpointSchemas;
 type Fixture = {
-	id: keyof typeof recruitcrmEndpointSchemas;
-	args: Record<string, unknown>;
+	[K in keyof Schemas]: {
+		id: K;
+		args: import('zod').input<Schemas[K]['input']>;
+	};
+}[keyof Schemas] & {
 	method: string;
 	path: string;
 	body: unknown;
@@ -27,16 +31,20 @@ type Fixture = {
 	expected: unknown;
 	risk: string;
 };
-const cases = require('./wire-cases.json') as Fixture[];
-function call(c: Fixture) {
-	const [group = '', name = ''] = c.id.split('.');
-	const api = account.api as unknown as Record<
-		string,
-		Record<string, (input: unknown) => Promise<unknown>>
-	>;
-	const run = api[group]?.[name];
-	if (!run) throw new Error('Unknown operation');
-	return run(c.args);
+const cases: Fixture[] = require('./wire-cases.json');
+function call(test: Fixture, api = account.api) {
+	switch (test.id) {
+		case 'jobs.list':
+			return api.jobs.list(test.args);
+		case 'jobs.search':
+			return api.jobs.search(test.args);
+		case 'candidates.create':
+			return api.candidates.create(test.args);
+		case 'candidates.apply':
+			return api.candidates.apply(test.args);
+		default:
+			throw new Error('Unknown fixture operation');
+	}
 }
 function mock(body: unknown) {
 	return Response.json(body);
@@ -136,14 +144,24 @@ it.each([true, false])(
 	async (storage) => {
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
-		const keys = storage ? { get_api_key: async () => null } : undefined;
-		const resolve = (scope: object) =>
-			build(
-				{ tenantId: 'default', keys, ...scope } as unknown as Parameters<
-					typeof build
-				>[0],
-				'endpoint',
-			);
+		const resolve = (scope: {
+			tenantId?: string;
+			hasExplicitAccount?: boolean;
+		}) => {
+			const ctx = {
+				authType: 'api_key' as const,
+				options: plugin.options!,
+				tenantId: 'default',
+				...scope,
+			};
+			if (storage)
+				return build(
+					{ ...ctx, keys: { ...account.keys, get_api_key: async () => null } },
+					'endpoint',
+				);
+			// @ts-expect-error Older runtimes can omit storage despite the current SDK type.
+			return build(ctx, 'endpoint');
+		};
 		await expect(resolve({ hasExplicitAccount: false })).resolves.toBe(
 			'configured',
 		);
