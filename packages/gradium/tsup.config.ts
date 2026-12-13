@@ -2,7 +2,8 @@ import { defineConfig } from 'tsup';
 
 export default defineConfig({
 	clean: false,
-	dts: false,
+	// Bundle declarations so NodeNext consumers never resolve extensionless internal imports.
+	dts: { compilerOptions: { composite: false, incremental: false } },
 	format: ['esm'],
 	target: 'esnext',
 	platform: 'node',
