@@ -21,6 +21,7 @@ export function match(req: RawWebhookRequest) {
 		(k) => k.toLowerCase() === 'aftership-hmac-sha256',
 	);
 }
+// The request payload is untrusted. Only the validated event has a known shape.
 const receive: CorsairWebhook<
 	AfterShipContext,
 	unknown,
