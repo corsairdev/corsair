@@ -38,11 +38,16 @@ function operation<
 }
 
 const id = z.int().positive();
+// send encodes each value as one path component. URL normalizes dot
+// segments even when passed through encodeURIComponent.
 const lookup = z
 	.string()
 	.min(1)
 	.max(255)
-	.regex(/^[a-zA-Z0-9_-][a-zA-Z0-9_. -]*$/);
+	.refine(
+		(value) => value.trim().length > 0 && value !== '.' && value !== '..',
+		'Invalid asset lookup',
+	);
 const paging = {
 	offset: z.int().nonnegative().optional(),
 	limit: z.int().positive().optional(),
@@ -73,6 +78,10 @@ const model = named.extend({
 	category: named.nullish(),
 	assets_count: z.int().nullish(),
 });
+const assetStatus = named.extend({
+	status_type: z.string().nullish(),
+	status_meta: z.string().nullish(),
+});
 const asset = z.object({
 	id,
 	asset_tag: z.string(),
@@ -82,8 +91,8 @@ const asset = z.object({
 	model_number: z.string().nullish(),
 	category: named.nullish(),
 	manufacturer: named.nullish(),
-	status_label: named.nullish(),
-	status: named.nullish(),
+	status_label: assetStatus.nullish(),
+	status: assetStatus.nullish(),
 	location: named.nullish(),
 	requestable: z.boolean().nullish(),
 });

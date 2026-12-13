@@ -85,8 +85,11 @@ export function snipeit<const T extends SnipeITPluginOptions>(
 		) => {
 			if (source !== 'endpoint') return '';
 
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const setting = await storedValue(() => ctx.keys?.get_subdomain?.());
+			// Concurrent getters share the key manager's in-flight account read.
+			const [saved, setting] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_subdomain?.()),
+			]);
 			const local =
 				!saved &&
 				!setting &&
