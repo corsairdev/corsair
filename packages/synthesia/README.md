@@ -26,7 +26,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up for Synthesia API access and create a [v2 webhook](https://developers.synthesia.io/docs/video-api-reference/webhooks/create-a-webhook) for `video.completed` and `video.failed` at your HTTPS receiver. Save its signing secret as `webhook_secret` on the matching account. Direct delivery checks Synthesia-Signature over the timestamp and exact body with a ten-minute tolerance. Events contain only type, video ID and status. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
 
 ## Reference
 

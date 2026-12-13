@@ -17,15 +17,24 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { SynthesiaSchema } from './schema';
+import { matches, webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 export const synthesiaAuthConfig = {
-	api_key: { account: [] as const },
+	api_key: { account: ['webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
+type EventHooks = NonNullable<
+	NonNullable<SynthesiaPlugin<{}>['webhookHooks']>['video']
+>;
 export type SynthesiaPluginOptions = {
 	authType?: 'api_key';
 	/** API key for the default tenant. */
 	key?: string;
+	webhookHooks?: {
+		video?: {
+			[K in keyof EventHooks]: Pick<NonNullable<EventHooks[K]>, 'after'>;
+		};
+	};
 	hooks?: SynthesiaPlugin<SynthesiaPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof synthesiaEndpoints>;
@@ -43,7 +52,7 @@ export type SynthesiaPlugin<T extends SynthesiaPluginOptions> = CorsairPlugin<
 	'synthesia',
 	typeof SynthesiaSchema,
 	typeof synthesiaEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof synthesiaAuthConfig
@@ -64,12 +73,20 @@ export function synthesia<const T extends SynthesiaPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: synthesiaEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: {
+			video: {
+				completed: { after: options.webhookHooks?.video?.completed?.after },
+				failed: { after: options.webhookHooks?.video?.failed?.after },
+			},
+		},
 		endpointMeta: synthesiaEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof synthesiaEndpoints
 		>,
 		endpointSchemas: synthesiaEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -86,8 +103,15 @@ export function synthesia<const T extends SynthesiaPluginOptions>(
 			>,
 			source,
 		) => {
+			if (source === 'webhook')
+				return (
+					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
+				);
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+			// A partially configured account must never inherit the factory API key.
+			if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
+				throw new AuthMissingError('synthesia', 'api_key');
 			const key =
 				saved ??
 				(ctx.tenantId === 'default' &&
