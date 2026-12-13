@@ -107,11 +107,11 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.mockResolvedValueOnce(
 				Response.json(
 					{ error: echo, message: echo },
-					{ status: 429, headers: { 'Retry-After': '17' } },
+					{ status: 429, headers: { 'Retry-After': '61' } },
 				),
 			);
 		const error = await api.workflows.list({}).catch((e: unknown) => e);
-		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
+		expect(error).toMatchObject({ status: 429, retryAfter: 61000 });
 		for (const value of [
 			secret,
 			encodeURIComponent(secret),
@@ -193,4 +193,37 @@ it('prefers stored credentials in the default scope', async () => {
 		),
 	).resolves.toBe('stored');
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('honors a transient rate limit before retrying the read', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '2' } }),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const pending = expect(api.workflows.list({})).resolves.toEqual(fixture);
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await pending;
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+it('caps retries of refused requests', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(api.workflows.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
 });
