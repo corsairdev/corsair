@@ -345,6 +345,7 @@ export const BaseProviders = [
 	'daily',
 	'dailybot',
 	'dart',
+	'data247',
 	'databox',
 	'databricks',
 	'databuddy',
@@ -396,6 +397,7 @@ export const BaseProviders = [
 	'documenso',
 	'documentero',
 	'documint',
+	'docupotion',
 	'docuware',
 	'docupilot',
 	'docupost',
@@ -648,6 +650,7 @@ export const BaseProviders = [
 	'hive',
 	'hlrlookup',
 	'holded',
+	'holidayapi',
 	'honeybadger',
 	'honeycomb',
 	'honeyhive',
@@ -753,6 +756,7 @@ export const BaseProviders = [
 	'laposta',
 	'lark',
 	'launchdarkly',
+	'leadboxer',
 	'leadfeeder',
 	'leadmagic',
 	'leadocean',
@@ -1801,6 +1805,7 @@ export const ProviderDisplayNames = {
 	daily: 'Daily',
 	dailybot: 'Dailybot',
 	dart: 'Dart',
+	data247: 'Data247',
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
@@ -1852,6 +1857,7 @@ export const ProviderDisplayNames = {
 	documenso: 'Documenso',
 	documentero: 'Documentero',
 	documint: 'Documint',
+	docupotion: 'DocuPotion',
 	docuware: 'DocuWare',
 	docupilot: 'Docupilot',
 	docupost: 'Docupost',
@@ -2104,6 +2110,7 @@ export const ProviderDisplayNames = {
 	hive: 'Hive',
 	hlrlookup: 'HLRLookup',
 	holded: 'Holded',
+	holidayapi: 'HolidayAPI',
 	honeybadger: 'Honeybadger',
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
@@ -2209,6 +2216,7 @@ export const ProviderDisplayNames = {
 	laposta: 'Laposta',
 	lark: 'Lark',
 	launchdarkly: 'LaunchDarkly',
+	leadboxer: 'LeadBoxer',
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
 	leadocean: 'LeadOcean',
@@ -3264,6 +3272,7 @@ export type AllProviders =
 	| 'daily'
 	| 'dailybot'
 	| 'dart'
+	| 'data247'
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'
@@ -3315,6 +3324,7 @@ export type AllProviders =
 	| 'documenso'
 	| 'documentero'
 	| 'documint'
+	| 'docupotion'
 	| 'docuware'
 	| 'docupilot'
 	| 'docupost'
@@ -3567,6 +3577,7 @@ export type AllProviders =
 	| 'hive'
 	| 'hlrlookup'
 	| 'holded'
+	| 'holidayapi'
 	| 'honeybadger'
 	| 'honeycomb'
 	| 'honeyhive'
@@ -3672,6 +3683,7 @@ export type AllProviders =
 	| 'laposta'
 	| 'lark'
 	| 'launchdarkly'
+	| 'leadboxer'
 	| 'leadfeeder'
 	| 'leadmagic'
 	| 'leadocean'
