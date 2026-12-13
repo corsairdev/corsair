@@ -1,0 +1,833 @@
+---
+title: "DEV Community API reference"
+sidebarTitle: "API"
+description: "API reference for the DEV Community plugin in Corsair: every `devto.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Articles
+
+### byPath
+
+`articles.byPath`
+
+Read a post by username and slug
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.byPath({ username: 'author', slug: 'tests-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `published` | `boolean` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `tag_list` | `string[] \| string` | No | — |
+| `comments_count` | `number` | No | — |
+| `public_reactions_count` | `number` | No | — |
+| `body_markdown` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `user` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`articles.create`
+
+Create a draft or publish an article
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devto.api.articles.create({
+	article: { title: 'Testing APIs', body_markdown: 'Unit tests', published: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  title: string,
+  body_markdown: string,
+  published: boolean,
+  tags?: string,
+  series?: string | null,
+  main_image?: string | null,
+  canonical_url?: string | null,
+  description?: string,
+  organization_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `published` | `boolean` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `tag_list` | `string[] \| string` | No | — |
+| `comments_count` | `number` | No | — |
+| `public_reactions_count` | `number` | No | — |
+| `body_markdown` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `user` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### drafts
+
+`articles.drafts`
+
+List my drafts
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.drafts({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`articles.get`
+
+Read one article
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `published` | `boolean` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `tag_list` | `string[] \| string` | No | — |
+| `comments_count` | `number` | No | — |
+| `public_reactions_count` | `number` | No | — |
+| `body_markdown` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `user` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### latest
+
+`articles.latest`
+
+List the latest posts
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.latest({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`articles.list`
+
+List published articles by tag or author
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.list({ page: 1, per_page: 5, tag: 'testing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `tag` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `tags_exclude` | `string` | No | — |
+| `username` | `string` | No | — |
+| `state` | `fresh \| rising \| all` | No | — |
+| `top` | `number` | No | — |
+| `collection_id` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### mine
+
+`articles.mine`
+
+List my drafts and public posts
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.mine({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### published
+
+`articles.published`
+
+List my published posts
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.published({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`articles.search`
+
+Search article titles, tags and content
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.articles.search({ q: 'api tests', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `top` | `number` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`articles.update`
+
+Replace article content and set publication status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devto.api.articles.update({
+	id: 42,
+	article: { title: 'Testing APIs', body_markdown: 'Unit tests', published: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `article` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  title: string,
+  body_markdown: string,
+  published: boolean,
+  tags?: string,
+  series?: string | null,
+  main_image?: string | null,
+  canonical_url?: string | null,
+  description?: string,
+  organization_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `published` | `boolean` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `tag_list` | `string[] \| string` | No | — |
+| `comments_count` | `number` | No | — |
+| `public_reactions_count` | `number` | No | — |
+| `body_markdown` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `user` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Comments
+
+### get
+
+`comments.get`
+
+Get a comment
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.comments.get({ id: 'a1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_code` | `string` | Yes | — |
+| `body_html` | `string` | Yes | — |
+| `created_at` | `string` | No | — |
+| `children` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="children full type">
+
+```text
+{
+  id_code: string,
+  body_html: string,
+  created_at?: string,
+  children?: (recursive)
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`comments.list`
+
+Read comments on an article
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.comments.list({ a_id: 42, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `a_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id_code: string,
+  body_html: string,
+  created_at?: string,
+  children?: {
+    id_code: string,
+    body_html: string,
+    created_at?: string,
+    children?: (recursive)
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reading List
+
+### list
+
+`readingList.list`
+
+Read saved posts
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.readingList.list({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  title: string,
+  description?: string | null,
+  url?: string | null,
+  slug?: string | null,
+  published?: boolean,
+  published_at?: string | null,
+  tag_list?: string[] | string,
+  comments_count?: number,
+  public_reactions_count?: number,
+  body_markdown?: string | null,
+  body_html?: string | null,
+  user?: {
+    username: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+List tags
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.tags.list({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Get a user by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.users.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `username` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+
+
+
+---
+
+### me
+
+`users.me`
+
+Read the authenticated profile
+
+**Risk:** `read`
+
+```ts
+await corsair.devto.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `username` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+
+
+
+---

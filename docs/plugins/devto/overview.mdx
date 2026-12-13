@@ -1,0 +1,121 @@
+---
+title: "DEV Community plugin"
+sidebarTitle: "Overview"
+description: "Search DEV posts, manage drafts, publish articles and read comments through Forem API v1."
+---
+
+Use **DEV Community** through Corsair: one client, typed API calls.
+
+Use a DEV API key from Settings → Extensions. Article writes require an explicit published value and reject YAML front matter to keep publication choices unambiguous. Pass comma-separated tags. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.
+
+Sign up at [DEV](https://dev.to/), then create an API key under Settings → Extensions. There are no inbound events to configure. [Forem removed its webhook implementation](https://github.com/forem/forem/commit/06d6b68d9d51bc293c57bce3e0758c5341303dae), and the [current v1 API](https://developers.forem.com/api/v1) documents no authenticated callback for articles or comments. Use the read endpoints to check for changes.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/devto better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/devto better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/devto better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/devto better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { devto } from '@corsair-dev/devto';
+
+export const corsair = createCorsair({
+	plugins: [
+		devto(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `devto({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'devto',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the authenticated profile**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.devto.api.users.me({});
+```
+
+
+**Create a draft or publish an article**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.devto.api.articles.create({
+	article: { title: 'Testing APIs', body_markdown: 'Unit tests', published: false },
+});
+```
+
+
+See the full list on the [API](/plugins/devto/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/devto/api">
+    Every `devto.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
