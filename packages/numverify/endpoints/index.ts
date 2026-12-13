@@ -97,30 +97,26 @@ export const numverifyEndpoints = {
 	countries: { list: operations['countries.list'].endpoint },
 	numbers: { validate: operations['numbers.validate'].endpoint },
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const numverifyEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const numverifyEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const numverifyEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const numverifyEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const numverifyEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const numverifyEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const numverifyEndpointInputSchemas = project('input');
+export const numverifyEndpointOutputSchemas = project('output');
