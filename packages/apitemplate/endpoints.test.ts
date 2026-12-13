@@ -338,3 +338,26 @@ it.each(['DEFAULT', 'SERVER_ERROR'])(
 		expect(handler).toHaveBeenCalledTimes(2);
 	},
 );
+
+it('checks shared objects once before rejecting unknown fields', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const read = jest.fn(() => 1);
+	const leaf = Object.defineProperty({}, 'value', {
+		get: read,
+		enumerable: true,
+	});
+	let extra: object = leaf;
+	for (let i = 0; i < 8; i++) extra = { left: extra, right: extra };
+	const args = { url: 'https://example.org', expiration: 60, extra };
+	await expect(api.pdf.fromUrl(args)).rejects.toThrow(/unknown fields/);
+	expect(read).toHaveBeenCalledTimes(1);
+	expect(wire).not.toHaveBeenCalled();
+});
+it('rejects a cycle before a render', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const extra: Record<string, unknown> = {};
+	extra.self = extra;
+	const args = { url: 'https://example.org', expiration: 60, extra };
+	await expect(api.pdf.fromUrl(args)).rejects.toThrow(/unsupported JSON key/);
+	expect(wire).not.toHaveBeenCalled();
+});

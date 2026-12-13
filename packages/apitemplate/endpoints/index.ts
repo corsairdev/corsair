@@ -8,14 +8,17 @@ import type { APITemplateContext } from '../index';
 function hasUnsupportedKey(
 	value: unknown,
 	ancestors = new Set<object>(),
+	checked = new WeakSet<object>(),
 ): boolean {
 	if (!value || typeof value !== 'object') return false;
+	if (checked.has(value)) return false;
 	if (ancestors.has(value) || Object.hasOwn(value, '__proto__')) return true;
 	ancestors.add(value);
 	const unsupported = Object.values(value).some((child) =>
-		hasUnsupportedKey(child, ancestors),
+		hasUnsupportedKey(child, ancestors, checked),
 	);
 	ancestors.delete(value);
+	if (!unsupported) checked.add(value);
 	return unsupported;
 }
 
