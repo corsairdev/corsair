@@ -1,0 +1,539 @@
+---
+title: "HLR Lookup API reference"
+sidebarTitle: "API"
+description: "API reference for the HLR Lookup plugin in Corsair: every `hlrlookup.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### balance
+
+`account.balance`
+
+Check remaining credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.hlrlookup.api.account.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `OK` | Yes | — |
+| `Credits` | `number` | Yes | — |
+
+
+
+---
+
+## Numbers
+
+### hlr
+
+`numbers.hlr`
+
+Check live network status for one number. The account rate applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.hlrlookup.api.numbers.hlr({ telephone_number: '12025550123', save_to_cache: 'NO', output_format: 'PLUS_E164' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `telephone_number` | `string` | Yes | — |
+| `input_format` | `string` | No | — |
+| `output_format` | `E164 \| PLUS_E164 \| NATIONAL \| string` | No | — |
+| `cache_days_global` | `number` | No | — |
+| `cache_days_private` | `number` | No | — |
+| `save_to_cache` | `YES \| NO \| PRIVATE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    error: NONE,
+    uuid: string,
+    credits_spent: number,
+    detected_telephone_number: string,
+    formatted_telephone_number: string,
+    telephone_number_type?: string | null,
+    original_network: string,
+    original_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    timestamp: string,
+    live_status: string,
+    current_network: string,
+    current_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    is_ported: string,
+    sms_email?: string | null,
+    mms_email?: string | null,
+    disposable_number?: string | null
+  } | {
+    error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### hlrBatch
+
+`numbers.hlrBatch`
+
+Check live network status for up to 80 numbers. Charges apply per number and require approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hlrlookup.api.numbers.hlrBatch({
+	requests: [{ telephone_number: '12025550123', save_to_cache: 'NO', output_format: 'PLUS_E164' }, {
+		telephone_number: '2025550124',
+		input_format: 'USA',
+		cache_days_private: 0,
+		cache_days_global: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  telephone_number: string,
+  input_format?: string,
+  output_format?: E164 | PLUS_E164 | NATIONAL | string,
+  cache_days_global?: number,
+  cache_days_private?: number,
+  save_to_cache?: YES | NO | PRIVATE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    error: NONE,
+    uuid: string,
+    credits_spent: number,
+    detected_telephone_number: string,
+    formatted_telephone_number: string,
+    telephone_number_type?: string | null,
+    original_network: string,
+    original_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    timestamp: string,
+    live_status: string,
+    current_network: string,
+    current_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    is_ported: string,
+    sms_email?: string | null,
+    mms_email?: string | null,
+    disposable_number?: string | null
+  } | {
+    error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mnp
+
+`numbers.mnp`
+
+Check mobile number portability for one number. The account rate applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.hlrlookup.api.numbers.mnp({ telephone_number: '12025550123', save_to_cache: 'NO', output_format: 'PLUS_E164' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `telephone_number` | `string` | Yes | — |
+| `input_format` | `string` | No | — |
+| `output_format` | `E164 \| PLUS_E164 \| NATIONAL \| string` | No | — |
+| `cache_days_global` | `number` | No | — |
+| `cache_days_private` | `number` | No | — |
+| `save_to_cache` | `YES \| NO \| PRIVATE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    error: NONE,
+    uuid: string,
+    credits_spent: number,
+    detected_telephone_number: string,
+    formatted_telephone_number: string,
+    telephone_number_type?: string | null,
+    original_network: string,
+    original_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    timestamp: string,
+    live_status: string,
+    current_network: string,
+    current_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    is_ported: string,
+    sms_email?: string | null,
+    mms_email?: string | null,
+    disposable_number?: string | null
+  } | {
+    error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mnpBatch
+
+`numbers.mnpBatch`
+
+Check mobile number portability for up to 80 numbers. Charges apply per number and require approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hlrlookup.api.numbers.mnpBatch({
+	requests: [{ telephone_number: '12025550123', save_to_cache: 'NO', output_format: 'PLUS_E164' }, {
+		telephone_number: '2025550124',
+		input_format: 'USA',
+		cache_days_private: 0,
+		cache_days_global: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  telephone_number: string,
+  input_format?: string,
+  output_format?: E164 | PLUS_E164 | NATIONAL | string,
+  cache_days_global?: number,
+  cache_days_private?: number,
+  save_to_cache?: YES | NO | PRIVATE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    error: NONE,
+    uuid: string,
+    credits_spent: number,
+    detected_telephone_number: string,
+    formatted_telephone_number: string,
+    telephone_number_type?: string | null,
+    original_network: string,
+    original_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    timestamp: string,
+    live_status: string,
+    current_network: string,
+    current_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    is_ported: string,
+    sms_email?: string | null,
+    mms_email?: string | null,
+    disposable_number?: string | null
+  } | {
+    error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validate
+
+`numbers.validate`
+
+Validate format and issuing network for one number. The account rate applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.hlrlookup.api.numbers.validate({ telephone_number: '12025550123', save_to_cache: 'NO', output_format: 'PLUS_E164' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `telephone_number` | `string` | Yes | — |
+| `input_format` | `string` | No | — |
+| `output_format` | `E164 \| PLUS_E164 \| NATIONAL \| string` | No | — |
+| `cache_days_global` | `number` | No | — |
+| `cache_days_private` | `number` | No | — |
+| `save_to_cache` | `YES \| NO \| PRIVATE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    error: NONE,
+    uuid: string,
+    credits_spent: number,
+    detected_telephone_number: string,
+    formatted_telephone_number: string,
+    telephone_number_type: string,
+    original_network: string,
+    original_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    timestamp: string
+  } | {
+    error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validateBatch
+
+`numbers.validateBatch`
+
+Validate format and issuing network for up to 80 numbers. Charges apply per number and require approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hlrlookup.api.numbers.validateBatch({
+	requests: [{ telephone_number: '12025550123', save_to_cache: 'NO', output_format: 'PLUS_E164' }, {
+		telephone_number: '2025550124',
+		input_format: 'USA',
+		cache_days_private: 0,
+		cache_days_global: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  telephone_number: string,
+  input_format?: string,
+  output_format?: E164 | PLUS_E164 | NATIONAL | string,
+  cache_days_global?: number,
+  cache_days_private?: number,
+  save_to_cache?: YES | NO | PRIVATE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    error: NONE,
+    uuid: string,
+    credits_spent: number,
+    detected_telephone_number: string,
+    formatted_telephone_number: string,
+    telephone_number_type: string,
+    original_network: string,
+    original_network_details?: {
+      name?: string | null,
+      mccmnc?: string | null,
+      country_name?: string | null,
+      country_iso3?: string | null,
+      area?: string | null,
+      country_prefix?: string | null
+    } | null,
+    timestamp: string
+  } | {
+    error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
