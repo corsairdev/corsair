@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { docamatic } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [docamatic({ key })] }).docamatic.api;
+const api = createCorsair({
+	plugins: [docamatic({ key, permissions: { mode: 'open' } })],
+}).docamatic.api;
 
 it('credits.get sends the documented GET request', async () => {
 	const fixture = {
@@ -44,7 +46,7 @@ it('documents.generate sends the documented POST request', async () => {
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
 		await api.documents.generate({
-			source: '<h1>Invoice</h1>',
+			source: '  <h1>Invoice</h1>\n',
 			media: 'print',
 			format: 'A4',
 			margin_top: 2,
@@ -62,7 +64,7 @@ it('documents.generate sends the documented POST request', async () => {
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(JSON.parse(String(init?.body))).toEqual({
-		source: '<h1>Invoice</h1>',
+		source: '  <h1>Invoice</h1>\n',
 		media: 'print',
 		format: 'A4',
 		margin_top: 2,
@@ -73,7 +75,7 @@ it('documents.generate rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
 		api.documents.generate({
-			source: '<h1>Invoice</h1>',
+			source: '  <h1>Invoice</h1>\n',
 			media: 'print',
 			format: 'A4',
 			margin_top: 2,
@@ -191,7 +193,9 @@ it('documents.writeText sends the documented POST request', async () => {
 	expect(
 		await api.documents.writeText({
 			source: 'https://example.org/form.pdf',
-			text: [{ text_value: 'Draft', text_x: 18, text_y: 100, font_size: 24 }],
+			text: [
+				{ text_value: '  Draft  ', text_x: 18, text_y: 100, font_size: 24 },
+			],
 			test: true,
 		}),
 	).toMatchObject(fixture);
@@ -207,7 +211,7 @@ it('documents.writeText sends the documented POST request', async () => {
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(JSON.parse(String(init?.body))).toEqual({
 		source: 'https://example.org/form.pdf',
-		text: [{ text_value: 'Draft', text_x: 18, text_y: 100, font_size: 24 }],
+		text: [{ text_value: '  Draft  ', text_x: 18, text_y: 100, font_size: 24 }],
 		test: true,
 	});
 });
@@ -216,7 +220,9 @@ it('documents.writeText rejects a response with no result fields', async () => {
 	await expect(
 		api.documents.writeText({
 			source: 'https://example.org/form.pdf',
-			text: [{ text_value: 'Draft', text_x: 18, text_y: 100, font_size: 24 }],
+			text: [
+				{ text_value: '  Draft  ', text_x: 18, text_y: 100, font_size: 24 },
+			],
 			test: true,
 		}),
 	).rejects.toThrow(/response/);

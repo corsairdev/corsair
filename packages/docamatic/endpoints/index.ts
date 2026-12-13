@@ -53,6 +53,9 @@ function operation<
 
 const credits = z.object({ limit: z.int(), used: z.int(), remaining: z.int() });
 const string = z.string().trim().min(1);
+const content = z
+	.string()
+	.refine((value) => value.trim().length > 0, 'Expected non-empty content');
 const options = {
 	test: z.boolean().optional(),
 	encode: z.boolean().optional(),
@@ -113,7 +116,7 @@ const operations = {
 		'/api/v1/pdf',
 		z.strictObject({
 			...paper,
-			source: string,
+			source: content,
 			media,
 			margin_top: z.number().optional(),
 			margin_left: z.number().optional(),
@@ -131,7 +134,7 @@ const operations = {
 		'/api/v1/image',
 		z.strictObject({
 			...layout,
-			source: string,
+			source: content,
 			media,
 			file_type: image.optional(),
 			quality: z.number().min(1).max(3).optional(),
@@ -172,7 +175,7 @@ const operations = {
 			text: z
 				.array(
 					z.strictObject({
-						text_value: string,
+						text_value: content,
 						text_x: z.number(),
 						text_y: z.number(),
 						text_color: z
