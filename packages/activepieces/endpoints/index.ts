@@ -57,7 +57,7 @@ const page = z.object({
 	previous: z.string().nullish(),
 });
 const projectInfo = base.extend({
-	displayName: text,
+	displayName: z.string(),
 	type: text,
 	externalId: z.string().nullish(),
 });
@@ -67,7 +67,7 @@ const flow = base.extend({
 	publishedVersionId: text.nullish(),
 	version: z.object({
 		id: text,
-		displayName: text,
+		displayName: z.string(),
 		state: text,
 		valid: z.boolean().optional(),
 	}),
@@ -83,7 +83,7 @@ const run = base.extend({
 	failedStep: z.object({ name: text, displayName: z.string() }).nullish(),
 });
 const connection = base.extend({
-	displayName: text,
+	displayName: z.string(),
 	status: text,
 	pieceName: text,
 	pieceVersion: text,

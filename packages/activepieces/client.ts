@@ -32,7 +32,28 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+	const text = Buffer.concat(chunks).toString('utf8');
+	return response.ok ? JSON.parse(text) : text;
+}
+
+// The provider may return a JSON error code or a plain-text quota notice.
+// Only inspect the bounded body locally. Never expose it in an ApiError.
+function exhaustedQuota(body: unknown) {
+	return (
+		typeof body === 'string' &&
+		/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota[ _-]?(?:exceeded|exhausted)|insufficient[ _-]?credits/i.test(
+			body,
+		)
+	);
+}
+
+function retryAfter(response: Response) {
+	const value = response.headers.get('Retry-After');
+	if (!value) return;
+	const ms = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 export async function send(
 	key: string,
@@ -53,32 +74,46 @@ export async function send(
 	}
 
 	headers.set('Authorization', 'Bearer ' + key);
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(30000),
-		});
-	} catch {
-		throw new Error('Activepieces connection failed or timed out');
-	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		(('error' in body && body.error != null && body.error !== false) ||
-			('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error('Activepieces API response: ' + diagnosis(response.status));
-	if (!response.ok) {
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
+	// These endpoints are GET-only. Keep retries here so the error handler
+	// never starts a second retry loop or retries an exhausted quota.
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30000),
+			});
+		} catch {
+			throw new Error('Activepieces connection failed or timed out');
+		}
+		const body = await read(response).catch(() => undefined);
+		if (response.ok) {
+			const failed =
+				body !== null &&
+				typeof body === 'object' &&
+				(('error' in body && body.error != null && body.error !== false) ||
+					('success' in body && body.success === false));
+			if (failed)
+				throw new Error(
+					'Activepieces API response: ' + diagnosis(response.status),
+				);
+			return body;
+		}
+		const delay = retryAfter(response);
+		// Return long waits to the caller instead of retrying before the deadline.
+		if (
+			response.status === 429 &&
+			attempt < 3 &&
+			(delay === undefined || delay <= 30000) &&
+			!exhaustedQuota(body)
+		) {
+			await new Promise((resolve) =>
+				setTimeout(resolve, delay ?? 1000 * 2 ** attempt),
+			);
+			continue;
+		}
 		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
@@ -90,8 +125,7 @@ export async function send(
 				body: { error: reason },
 			},
 			`Activepieces ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			{ retryAfter: delay },
 		);
 	}
-	return body;
 }
