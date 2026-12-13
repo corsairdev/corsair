@@ -114,7 +114,14 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const retryAfter = Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+		// Mitti reports the reset as seconds remaining, not a Unix timestamp.
+		const reset = response.headers.get('x-ratelimit-reset');
+		const resetMs = reset && /^\d+$/.test(reset) ? Number(reset) * 1000 : NaN;
+		const retryAfter = Number.isFinite(delay)
+			? Math.max(0, delay)
+			: response.status === 429 && Number.isFinite(resetMs)
+				? resetMs
+				: undefined;
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
 		// Only inspect complete, bounded error bodies. Never retry an exhausted quota.
 		if (

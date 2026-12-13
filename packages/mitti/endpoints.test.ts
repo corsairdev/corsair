@@ -242,34 +242,42 @@ it('rejects oversized pages before making a request', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it('waits for Retry-After before replaying a rate-limited read', async () => {
-	jest.useFakeTimers();
-	try {
-		const wire = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json(
-					{ message: 'Too many requests' },
-					{ status: 429, headers: { 'Retry-After': '2' } },
-				),
-			)
-			.mockResolvedValueOnce(Response.json(fixture));
-		const pending = api.assets.list({ page_size: 5 });
-		await jest.advanceTimersByTimeAsync(1999);
-		expect(wire).toHaveBeenCalledTimes(1);
-		await jest.advanceTimersByTimeAsync(1);
-		expect(await pending).toEqual(fixture);
-		expect(wire.mock.calls[1]?.[1]?.body).toBe(
-			JSON.stringify({ page_size: 5 }),
-		);
-		expect(wire).toHaveBeenCalledTimes(2);
-		expect(String(wire.mock.calls[1]?.[0])).toBe(
-			String(wire.mock.calls[0]?.[0]),
-		);
-	} finally {
-		jest.useRealTimers();
-	}
-});
+it.each([
+	[{ 'Retry-After': '2', 'x-ratelimit-reset': '28' }, 2000],
+	[{ 'x-ratelimit-reset': '20' }, 20000],
+	[{ 'x-ratelimit-reset': '-2' }, 1000],
+	[{ 'x-ratelimit-reset': '1.5' }, 1000],
+] as const)(
+	'waits for the effective rate limit before retrying (%#)',
+	async (headers, delay) => {
+		jest.useFakeTimers();
+		try {
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json(
+						{ message: 'Too many requests' },
+						{ status: 429, headers },
+					),
+				)
+				.mockResolvedValueOnce(Response.json(fixture));
+			const pending = api.assets.list({ page_size: 5 });
+			await jest.advanceTimersByTimeAsync(delay - 1);
+			expect(wire).toHaveBeenCalledTimes(1);
+			await jest.advanceTimersByTimeAsync(1);
+			expect(await pending).toEqual(fixture);
+			expect(wire.mock.calls[1]?.[1]?.body).toBe(
+				JSON.stringify({ page_size: 5 }),
+			);
+			expect(wire).toHaveBeenCalledTimes(2);
+			expect(String(wire.mock.calls[1]?.[0])).toBe(
+				String(wire.mock.calls[0]?.[0]),
+			);
+		} finally {
+			jest.useRealTimers();
+		}
+	},
+);
 it('stops after three retries and returns the final rate limit', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -303,3 +311,17 @@ it.each([
 		expect(wire).toHaveBeenCalledTimes(1);
 	},
 );
+
+it('returns the reset delay without waiting beyond the retry budget', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: { 'x-ratelimit-reset': '45' },
+		}),
+	);
+	await expect(api.assets.list({ page_size: 5 })).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 45000,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});
