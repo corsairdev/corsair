@@ -822,6 +822,7 @@ export const BaseProviders = [
 	'matterport',
 	'maximizer',
 	'maxio',
+	'mediastack',
 	'meetgeek',
 	'meistertask',
 	'melo',
@@ -2277,6 +2278,7 @@ export const ProviderDisplayNames = {
 	matterport: 'Matterport',
 	maximizer: 'Maximizer',
 	maxio: 'Maxio',
+	mediastack: 'Mediastack',
 	meetgeek: 'MeetGeek',
 	meistertask: 'MeisterTask',
 	melo: 'Melo',
@@ -3739,6 +3741,7 @@ export type AllProviders =
 	| 'matterport'
 	| 'maximizer'
 	| 'maxio'
+	| 'mediastack'
 	| 'meetgeek'
 	| 'meistertask'
 	| 'melo'
