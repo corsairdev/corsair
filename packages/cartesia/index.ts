@@ -20,7 +20,7 @@ import { CartesiaSchema } from './schema';
 import { matches, webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 export const cartesiaAuthConfig = {
-	api_key: { account: ['webhook_secret'] as const },
+	api_key: {},
 } as const satisfies PluginAuthConfig;
 
 type EventHooks = NonNullable<
@@ -106,12 +106,15 @@ export function cartesia<const T extends CartesiaPluginOptions>(
 		) => {
 			if (source === 'webhook')
 				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
+					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ?? ''
 				);
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 			// A partially configured account must never inherit the factory API key.
-			if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
+			if (
+				!saved &&
+				(await storedValue(() => ctx.keys?.get_webhook_signature?.()))
+			)
 				throw new AuthMissingError('cartesia', 'api_key');
 			const key =
 				saved ??

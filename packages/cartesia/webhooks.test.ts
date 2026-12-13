@@ -126,9 +126,9 @@ it('dispatches only the authenticated account and exposes minimal data', async (
 		const deliver = () => processWebhook(client, headers, raw, query);
 		await account.keys.issue_new_dek();
 		expect((await deliver()).response?.success).toBe(false);
-		await account.keys.set_webhook_secret('unrelated-account');
+		await account.keys.set_webhook_signature('unrelated-account');
 		expect((await deliver()).response?.success).toBe(false);
-		await account.keys.set_webhook_secret(secret);
+		await account.keys.set_webhook_signature(secret);
 		await expect(
 			account.api.models.list({ capability: 'tts' }),
 		).rejects.toBeInstanceOf(AuthMissingError);
@@ -176,7 +176,7 @@ it('dispatches only the authenticated account and exposes minimal data', async (
 			response: { success: true },
 		});
 		expect(after.mock.calls[0]?.[1].data).toEqual(event);
-		await account.keys.set_webhook_secret('unrelated-account');
+		await account.keys.set_webhook_signature('unrelated-account');
 		expect((await deliver()).response?.success).toBe(false);
 		expect(
 			await processWebhook(client, {}, raw, query, {
@@ -216,7 +216,7 @@ it('binds a delivery to the explicitly selected account', async () => {
 				accounts: { cartesia: accountId },
 			}).cartesia;
 			await account.keys.issue_new_dek();
-			await account.keys.set_webhook_secret(value);
+			await account.keys.set_webhook_signature(value);
 		}
 		for (const accountId of [row.id, 'second-account']) {
 			const result = await processWebhook(
@@ -236,14 +236,15 @@ it('dispatches a legacy account without accepting duplicate credentials', async 
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'cartesia');
+		const after = jest.fn();
 		const client = createCorsair({
-			plugins: [cartesia()],
+			plugins: [cartesia({ webhookHooks: { calls: { started: { after } } } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});
 		const account = client.cartesia;
 		await account.keys.issue_new_dek();
-		await account.keys.set_webhook_secret('legacy-token');
+		await account.keys.set_webhook_signature('legacy-token');
 		const payload = {
 			type: 'call_started',
 			call_id: event.data.id,
@@ -259,8 +260,11 @@ it('dispatches a legacy account without accepting duplicate credentials', async 
 		);
 		expect(result).toMatchObject({
 			action: 'calls.started',
-			response: { success: true },
+			response: {
+				success: true,
+			},
 		});
+		expect(after.mock.calls[0]?.[1].data).toEqual(payload);
 		for (const token of [
 			'wrong',
 			'legacy-token,legacy-token',

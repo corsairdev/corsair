@@ -181,3 +181,34 @@ it('sends a voice object with only its ID without adding a mode', async () => {
 		voice,
 	);
 });
+
+it('reports an API-only account as ready without a signing secret', async () => {
+	const { createIntegrationAndAccount, createTestDatabase } =
+		require('corsair/tests') as typeof import('corsair/tests');
+	const {
+		getPluginAuthStatus,
+	} = require('../corsair/core/auth/plugin-auth-status');
+	const {
+		getCorsairInternal,
+	} = require('../corsair/core/utils/corsair-instance');
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'cartesia');
+		const client = createCorsair({
+			plugins: [plugin],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+		});
+		await client.cartesia.keys.issue_new_dek();
+		await client.cartesia.keys.set_api_key('stored');
+		await expect(
+			getPluginAuthStatus(getCorsairInternal(client), plugin, 'default'),
+		).resolves.toMatchObject({
+			status: 'ready',
+			connected: true,
+			missingRequiredFields: [],
+		});
+	} finally {
+		cleanup();
+	}
+});
