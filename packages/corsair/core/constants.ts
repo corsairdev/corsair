@@ -810,6 +810,7 @@ export const BaseProviders = [
 	'mailerlite',
 	'mailersend',
 	'mailgun',
+	'mailslurp',
 	'mailsso',
 	'mailtrap',
 	'maintainx',
@@ -2265,6 +2266,7 @@ export const ProviderDisplayNames = {
 	mailerlite: 'MailerLite',
 	mailersend: 'MailerSend',
 	mailgun: 'Mailgun',
+	mailslurp: 'MailSlurp',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
 	maintainx: 'MaintainX',
@@ -3727,6 +3729,7 @@ export type AllProviders =
 	| 'mailerlite'
 	| 'mailersend'
 	| 'mailgun'
+	| 'mailslurp'
 	| 'mailsso'
 	| 'mailtrap'
 	| 'maintainx'
