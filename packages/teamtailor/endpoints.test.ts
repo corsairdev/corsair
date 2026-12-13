@@ -202,3 +202,34 @@ it('rejects an arbitrary region before fetch', async () => {
 		await account.keys.set_api_region('na');
 	}
 });
+
+it.each([
+	['locations.list', 'division'],
+	['users.list', 'division'],
+	['users.list', 'location'],
+] as const)(
+	'serializes %s %s selections without widening path IDs',
+	async (id, filter) => {
+		const fixture = cases.find((c) => c.id === id)!;
+		const spy = jest.spyOn(globalThis, 'fetch');
+		for (const value of ['null', '12', '12,34', '34,null']) {
+			spy.mockResolvedValueOnce(mock(fixture.response));
+			await call({ ...fixture, args: { [filter]: value } });
+			const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+			expect(url.searchParams.get('filter[' + filter + ']')).toBe(value);
+		}
+		for (const value of ['0', '12,', '12,,34', 'invalid', null]) {
+			expect(
+				teamtailorEndpointSchemas[id].input.safeParse({ [filter]: value })
+					.success,
+			).toBe(false);
+		}
+		for (const value of ['null', '12,null']) {
+			for (const op of ['locations.get', 'users.get'] as const) {
+				expect(
+					teamtailorEndpointSchemas[op].input.safeParse({ id: value }).success,
+				).toBe(false);
+			}
+		}
+	},
+);

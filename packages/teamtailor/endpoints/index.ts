@@ -47,6 +47,9 @@ function operation<
 
 const text = z.string().min(1);
 const id = z.string().regex(/^[1-9]\d*$/);
+const selection = z
+	.string()
+	.regex(/^(?:[1-9]\d*|null)(?:,(?:[1-9]\d*|null))*$/);
 const cursor = text.max(1024).regex(/^[a-zA-Z0-9_+=/-]+$/);
 const paging = {
 	size: z.int().min(1).max(30).optional(),
@@ -306,8 +309,10 @@ const operations = {
 	'locations.list': operation(
 		'locations.list',
 		'read',
-		'List locations.',
-		z.strictObject({ ...paging, division: id.optional() }).refine(onePage),
+		'List locations. Filter by comma-separated division IDs or use null for the Main Company.',
+		z
+			.strictObject({ ...paging, division: selection.optional() })
+			.refine(onePage),
 		list(locationsRow),
 		(a) => ({
 			method: 'GET',
@@ -572,13 +577,13 @@ const operations = {
 	'users.list': operation(
 		'users.list',
 		'read',
-		'List users.',
+		'List users. Admin keys can filter by comma-separated division or location IDs. Use null for the Main Company or users without a location, respectively.',
 		z
 			.strictObject({
 				...paging,
 				department: id.optional(),
-				division: id.optional(),
-				location: id.optional(),
+				division: selection.optional(),
+				location: selection.optional(),
 			})
 			.refine(onePage),
 		list(usersRow),

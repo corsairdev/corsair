@@ -29,7 +29,7 @@ pnpm add @corsair-dev/teamtailor
 | `jobs.get` | `teamtailor.api.jobs.get` | `read` | Get a record from jobs. |
 | `jobs.list` | `teamtailor.api.jobs.list` | `read` | List jobs. |
 | `locations.get` | `teamtailor.api.locations.get` | `read` | Get a record from locations. |
-| `locations.list` | `teamtailor.api.locations.list` | `read` | List locations. |
+| `locations.list` | `teamtailor.api.locations.list` | `read` | List locations. Filter by comma-separated division IDs or use null for the Main Company. |
 | `regions.get` | `teamtailor.api.regions.get` | `read` | Get a record from regions. |
 | `regions.list` | `teamtailor.api.regions.list` | `read` | List regions. |
 | `rejectReasons.get` | `teamtailor.api.rejectReasons.get` | `read` | Get a record from reject reasons. |
@@ -47,7 +47,7 @@ pnpm add @corsair-dev/teamtailor
 | `todos.get` | `teamtailor.api.todos.get` | `read` | Get a record from todos. |
 | `todos.list` | `teamtailor.api.todos.list` | `read` | List todos. |
 | `users.get` | `teamtailor.api.users.get` | `read` | Get a record from users. |
-| `users.list` | `teamtailor.api.users.list` | `read` | List users. |
+| `users.list` | `teamtailor.api.users.list` | `read` | List users. Admin keys can filter by comma-separated division or location IDs. Use null for the Main Company or users without a location, respectively. |
 
 ## Auth
 
