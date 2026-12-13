@@ -131,3 +131,34 @@ it('runs the smoke read through a temporary stored account', async () => {
 		cleanup();
 	}
 });
+
+it('honors a short Retry-After once on a bound GET', async () => {
+	const api = createCorsair({ plugins: [plugin] }).ilert.api;
+	const fixture = cases['teams.list'];
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(fixture.reply));
+	await expect(api.teams.list(fixture.input)).resolves.toEqual(fixture.reply);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('does not replay a write or wait out an extended quota', async () => {
+	const api = createCorsair({ plugins: [plugin] }).ilert.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '86400' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		);
+	await expect(api.teams.list(cases['teams.list'].input)).rejects.toMatchObject(
+		{ status: 429, retryAfter: 86400000 },
+	);
+	await expect(api.alerts.accept({ id: 12 })).rejects.toMatchObject({
+		status: 429,
+	});
+	expect(wire).toHaveBeenCalledTimes(2);
+});
