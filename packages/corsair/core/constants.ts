@@ -173,6 +173,7 @@ export const BaseProviders = [
 	'botpress',
 	'botsonic',
 	'bouncer',
+	'bouncify',
 	'box',
 	'boxd',
 	'boxhero',
@@ -1592,6 +1593,7 @@ export const ProviderDisplayNames = {
 	botpress: 'Botpress',
 	botsonic: 'Botsonic',
 	bouncer: 'Bouncer',
+	bouncify: 'Bouncify',
 	box: 'Box',
 	boxd: 'boxd',
 	boxhero: 'BoxHero',
@@ -3018,6 +3020,7 @@ export type AllProviders =
 	| 'botpress'
 	| 'botsonic'
 	| 'bouncer'
+	| 'bouncify'
 	| 'box'
 	| 'boxd'
 	| 'boxhero'

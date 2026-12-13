@@ -1,0 +1,127 @@
+[
+  {
+    "id": "account.getBalance",
+    "args": {},
+    "url": "https://api.bouncify.io/v1/info?apikey=stored-fixture",
+    "response": {
+      "success": true,
+      "credits_info": {
+        "credits_remaining": 123
+      }
+    }
+  },
+  {
+    "id": "email.verify",
+    "args": {
+      "email": "reader@example.org",
+      "timeout": 60000
+    },
+    "url": "https://api.bouncify.io/v1/verify?email=reader%40example.org&timeout=60000&apikey=stored-fixture",
+    "response": {
+      "success": true,
+      "email": "reader@example.org",
+      "result": "deliverable",
+      "message": "Deliverable",
+      "user": "reader",
+      "domain": "example.org",
+      "accept_all": 2,
+      "role": 0,
+      "free_email": 1,
+      "disposable": 0,
+      "spamtrap": 0
+    }
+  },
+  {
+    "id": "lists.upload",
+    "args": {
+      "auto_verify": "true",
+      "emails": [
+        {
+          "email": "reader@example.org",
+          "firstname": "River"
+        }
+      ]
+    },
+    "url": "https://api.bouncify.io/v1/bulk?apikey=stored-fixture",
+    "response": {
+      "job_id": "batch123",
+      "success": true,
+      "message": "Bulk email verification list has been created"
+    },
+    "risk": "destructive",
+    "method": "POST",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"auto_verify\":\"true\",\"emails\":[{\"email\":\"reader@example.org\",\"firstname\":\"River\"}]}"
+  },
+  {
+    "id": "lists.start",
+    "args": {
+      "job_id": "batch123"
+    },
+    "url": "https://api.bouncify.io/v1/bulk/batch123?apikey=stored-fixture",
+    "response": {
+      "job_id": "batch123",
+      "success": true,
+      "message": "Job verification will be attempted shortly."
+    },
+    "risk": "destructive",
+    "method": "PATCH",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"action\":\"start\"}"
+  },
+  {
+    "id": "lists.getStatus",
+    "args": {
+      "job_id": "batch123"
+    },
+    "url": "https://api.bouncify.io/v1/bulk/batch123?apikey=stored-fixture",
+    "response": {
+      "job_id": "batch123",
+      "success": true,
+      "message": "Verification completed",
+      "status": "completed",
+      "total": 1,
+      "verified": 1,
+      "pending": 0,
+      "results": {
+        "deliverable": 1,
+        "undeliverable": 0,
+        "accept_all": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "id": "lists.download",
+    "args": {
+      "jobId": "batch123",
+      "filterResult": ["deliverable"]
+    },
+    "url": "https://api.bouncify.io/v1/download?jobId=batch123&apikey=stored-fixture",
+    "response": "\"Email\",\"Verification Result\",\"Syntax Error\",\"ISP\",\"Role\",\"Disposable\",\"Trap\",\"Verified At\"\n\"reader@example.org\",\"deliverable\",\"N\",\"Y\",\"N\",\"N\",\"N\",\"2026-01-15T06:49:39.280Z\"",
+    "method": "POST",
+    "headers": {
+      "content-type": "application/json",
+      "accept": "text/csv"
+    },
+    "body": "{\"filterResult\":[\"deliverable\"]}"
+  },
+  {
+    "id": "lists.delete",
+    "args": {
+      "job_id": "batch123"
+    },
+    "url": "https://api.bouncify.io/v1/bulk/batch123?apikey=stored-fixture",
+    "response": {
+      "job_id": "batch123",
+      "success": true,
+      "message": "List will be deleted"
+    },
+    "risk": "destructive",
+    "method": "DELETE"
+  }
+]
