@@ -1,4 +1,7 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import type { InstatusContext } from './index';
 import { matchTenant, webhooks } from './webhooks';
 
@@ -61,4 +64,66 @@ it('keeps partial webhook storage separate from a default API key', async () => 
 	} as unknown as Parameters<typeof build>[0];
 	await expect(build(scope, 'endpoint')).rejects.toThrow();
 	await expect(build(scope, 'webhook')).resolves.toBe('');
+});
+
+it('dispatches Hub-verified events without a provider header but still checks the account page', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'instatus');
+		const client = createCorsair({
+			plugins: [instatus()],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await client.instatus.keys.issue_new_dek();
+		await client.instatus.keys.set_page_id('ours');
+		const payload = {
+			page: { id: 'ours' },
+			component: { id: 'part', status: 'OPERATIONAL' },
+		};
+		const options = { plugin: 'instatus', hubVerified: true };
+		await expect(
+			processWebhook(client, {}, payload, undefined, options),
+		).resolves.toMatchObject({
+			plugin: 'instatus',
+			action: 'pages.changed',
+			response: { success: true },
+		});
+		await expect(
+			processWebhook(
+				client,
+				{},
+				{ ...payload, page: { id: 'other' } },
+				undefined,
+				options,
+			),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		await expect(
+			processWebhook(client, {}, { page: { id: 'ours' } }, undefined, options),
+		).resolves.toMatchObject({ plugin: null });
+		const forged = { ...payload, hubVerified: true };
+		await expect(
+			processWebhook(client, { hubVerified: 'true' }, forged, undefined, {
+				plugin: 'instatus',
+			}),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		await expect(processWebhook(client, {}, forged)).resolves.toMatchObject({
+			plugin: null,
+		});
+		await client.instatus.keys.set_hook_secret('fixture');
+		const signed = (body: typeof payload) => ({
+			'x-instatus-webhook-signature': createHmac('sha256', 'fixture')
+				.update(JSON.stringify(body))
+				.digest('hex'),
+		});
+		await expect(
+			processWebhook(client, signed(payload), payload),
+		).resolves.toMatchObject({ response: { success: true } });
+		const other = { ...payload, page: { id: 'other' } };
+		await expect(
+			processWebhook(client, signed(other), other),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	} finally {
+		cleanup();
+	}
 });

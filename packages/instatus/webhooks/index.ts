@@ -44,18 +44,21 @@ const changed: CorsairWebhook<
 	unknown,
 	z.infer<typeof payload>
 > = {
-	match: matchWebhook,
+	// Hub names the plugin and may omit the original signature header.
+	// The plugin-level matcher still requires that header for discovery.
+	match: (request) => !!parse(request.body),
 	handler: async (ctx, request) => {
 		const data = parse(request.rawBody ?? request.payload);
 		const signed = signature(request.headers);
 		if (
 			!data ||
-			!signed ||
-			!ctx.key ||
-			!timingSafeEqual(
-				Buffer.from(signed, 'hex'),
-				createHmac('sha256', ctx.key).update(data.serialized).digest(),
-			) ||
+			(request.hubVerified !== true &&
+				(!signed ||
+					!ctx.key ||
+					!timingSafeEqual(
+						Buffer.from(signed, 'hex'),
+						createHmac('sha256', ctx.key).update(data.serialized).digest(),
+					))) ||
 			data.event.page.id !== (await ctx.keys?.get_page_id?.())
 		)
 			return {
