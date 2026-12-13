@@ -531,6 +531,7 @@ export const BaseProviders = [
 	'folk',
 	'followupboss',
 	'fomo',
+	'fooddatacentral',
 	'forcemanager',
 	'formbricks',
 	'formcarry',
@@ -2042,6 +2043,7 @@ export const ProviderDisplayNames = {
 	folk: 'Folk',
 	followupboss: 'Follow Up Boss',
 	fomo: 'Fomo',
+	fooddatacentral: 'FoodDataCentral',
 	forcemanager: 'ForceManager',
 	formbricks: 'Formbricks',
 	formcarry: 'Formcarry',
@@ -3560,6 +3562,7 @@ export type AllProviders =
 	| 'folk'
 	| 'followupboss'
 	| 'fomo'
+	| 'fooddatacentral'
 	| 'forcemanager'
 	| 'formbricks'
 	| 'formcarry'
