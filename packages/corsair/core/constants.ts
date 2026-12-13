@@ -929,6 +929,7 @@ export const BaseProviders = [
 	'openai',
 	'openalex',
 	'opencage',
+	'openexchangerates',
 	'opengraph',
 	'openrouter',
 	'opensea',
@@ -2373,6 +2374,7 @@ export const ProviderDisplayNames = {
 	openai: 'OpenAI',
 	openalex: 'OpenAlex',
 	opencage: 'OpenCage',
+	openexchangerates: 'OpenExchangeRates',
 	opengraph: 'OpenGraph.io',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
@@ -3824,6 +3826,7 @@ export type AllProviders =
 	| 'openai'
 	| 'openalex'
 	| 'opencage'
+	| 'openexchangerates'
 	| 'opengraph'
 	| 'openrouter'
 	| 'opensea'
