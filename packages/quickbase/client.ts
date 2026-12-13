@@ -1,20 +1,21 @@
+import type { KeyBuilderContext } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import type { QuickbasePluginOptions, quickbaseAuthConfig } from './index';
 
 // Do not surface error bodies or headers that may echo credentials or personal data.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -37,12 +38,12 @@ export async function send(
 	credentials: string,
 	method: 'GET' | 'POST',
 	path: string,
+	// Each endpoint validates its own fields, including nested request bodies. The transport only serializes them.
 	args: Record<string, unknown>,
 ) {
-	const { key, subdomain } = JSON.parse(credentials) as {
-		key: string;
-		subdomain: string;
-	};
+	const { key, subdomain } = z
+		.object({ key: z.string(), subdomain: z.string() })
+		.parse(JSON.parse(credentials));
 	if (
 		!key?.trim() ||
 		!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)
@@ -105,4 +106,50 @@ export async function send(
 		);
 	}
 	return body;
+}
+
+type Context = KeyBuilderContext<
+	QuickbasePluginOptions,
+	typeof quickbaseAuthConfig
+>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<Pick<Context['keys'], 'get_api_key' | 'get_subdomain'>>;
+};
+
+export function createKeyBuilder(options: QuickbasePluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+
+		async function stored(
+			get: () => Promise<string | null | undefined> | undefined,
+		) {
+			try {
+				return await get();
+			} catch (error) {
+				if (error instanceof Error && /no dek found/i.test(error.message))
+					return undefined;
+				throw error;
+			}
+		}
+		const token = await stored(() => ctx.keys?.get_api_key?.());
+		const domain = await stored(() => ctx.keys?.get_subdomain?.());
+		const local =
+			!token &&
+			!domain &&
+			ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false;
+		const key = local ? options.key : token;
+		const subdomain = local ? options.subdomain : domain;
+		if (
+			!key?.trim() ||
+			/[\r\n\x00]/.test(key) ||
+			!subdomain ||
+			!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)
+		)
+			throw new AuthMissingError('quickbase', 'api_key');
+		return JSON.stringify({ key, subdomain });
+	};
 }

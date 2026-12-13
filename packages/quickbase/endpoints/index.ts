@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { QuickbaseContext } from '../index';
 
 function operation<
+	// Operations have different nested inputs. I retains each concrete schema while the transport needs named fields.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -102,6 +103,7 @@ const field = z.object({
 			startField: z.int().nullish(),
 			defaultDomain: z.string().nullish(),
 			defaultValue: z.string().nullish(),
+			// Quickbase specifies an array without a stable choice item schema.
 			choicesLuid: z.array(z.unknown()).nullish(),
 			abbreviate: z.boolean().nullish(),
 			xmlTag: z.string().nullish(),
@@ -117,6 +119,7 @@ const field = z.object({
 			choices: z.array(z.string()).nullish(),
 			targetTableId: z.string().nullish(),
 			displayRelative: z.boolean().nullish(),
+			// Composite parts vary by field type. Preserve them without assuming one part shape.
 			compositeFields: z.array(z.unknown()).nullish(),
 			displayCheckboxAsText: z.boolean().nullish(),
 			versionMode: z.string().nullish(),
@@ -163,6 +166,7 @@ const report = z.object({
 				.nullish(),
 		})
 		.nullish(),
+	// Each report type defines its own property values, so only the property names are shared.
 	properties: z.record(z.string(), z.unknown()).nullish(),
 	id: z.union([z.string(), z.int()]),
 	name: z.string().nullish(),
@@ -292,6 +296,8 @@ export const quickbaseEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between an operation ID and its value.
+// Each projection below keeps every ID and selects only fields from that same operation.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),
