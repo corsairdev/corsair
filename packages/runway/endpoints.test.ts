@@ -19,6 +19,7 @@ type Case = {
 const cases = require('./wire-cases.json') as Case[];
 function invoke(test: Case) {
 	const [group = '', action = ''] = test.id.split('.');
+	// Fixture names select different signatures at runtime. The cases check the wire request and result.
 	const fn = (
 		api as unknown as Record<
 			string,
@@ -91,6 +92,7 @@ for (const storage of [true, false]) {
 	] as const)(
 		'isolates %s explicit=%s with storage ' + storage,
 		async (tenantId, hasExplicitAccount) => {
+			// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 			const build = plugin.keyBuilder!;
 			const ctx = {
 				tenantId,
