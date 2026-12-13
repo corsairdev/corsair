@@ -421,6 +421,7 @@ export const BaseProviders = [
 	'egnyte',
 	'elasticemail',
 	'elasticsearch',
+	'electricitymaps',
 	'elevenlabs',
 	'elorus',
 	'emailable',
@@ -1840,6 +1841,7 @@ export const ProviderDisplayNames = {
 	egnyte: 'Egnyte',
 	elasticemail: 'Elastic Email',
 	elasticsearch: 'Elasticsearch',
+	electricitymaps: 'ElectricityMaps',
 	elevenlabs: 'ElevenLabs',
 	elorus: 'Elorus',
 	emailable: 'Emailable',
@@ -3266,6 +3268,7 @@ export type AllProviders =
 	| 'egnyte'
 	| 'elasticemail'
 	| 'elasticsearch'
+	| 'electricitymaps'
 	| 'elevenlabs'
 	| 'elorus'
 	| 'emailable'
