@@ -178,6 +178,7 @@ export const BaseProviders = [
 	'boxd',
 	'boxhero',
 	'braintree',
+	'braintrust',
 	'brandfetch',
 	'bravesearch',
 	'braze',
@@ -1615,6 +1616,7 @@ export const ProviderDisplayNames = {
 	boxd: 'boxd',
 	boxhero: 'BoxHero',
 	braintree: 'Braintree',
+	braintrust: 'Braintrust',
 	brandfetch: 'Brandfetch',
 	bravesearch: 'Brave Search',
 	braze: 'Braze',
@@ -3059,6 +3061,7 @@ export type AllProviders =
 	| 'boxd'
 	| 'boxhero'
 	| 'braintree'
+	| 'braintrust'
 	| 'brandfetch'
 	| 'bravesearch'
 	| 'braze'
