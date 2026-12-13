@@ -126,5 +126,22 @@ export async function send(
 			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
 		);
 	}
+	// The property table lists date and weekday at the top level, while
+	// the sample nests both under workday. Keep one public result shape.
+	if (
+		path === '/v1/workday' &&
+		body &&
+		typeof body === 'object' &&
+		!('workday' in body) &&
+		'date' in body
+	) {
+		return {
+			...body,
+			workday: {
+				date: body.date,
+				weekday: 'weekday' in body ? body.weekday : undefined,
+			},
+		};
+	}
 	return body;
 }

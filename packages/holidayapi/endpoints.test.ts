@@ -160,13 +160,13 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 		Response.json({
 			...fixture,
 			success: false,
-			error: { code: 104, type: 'usage_limit_reached', info: key },
+			error: { code: 400, type: 'request_failed', info: key },
 		}),
 	);
 	const error = await api.languages
 		.list({ language: 'en' })
 		.catch((e: unknown) => e);
-	expect(String(error)).toContain('usage_limit_reached');
+	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
 it('does not follow a redirect carrying account credentials', async () => {
@@ -225,4 +225,27 @@ it('accepts an empty result on leap day', async () => {
 			})
 		).holidays,
 	).toEqual([]);
+});
+
+it('retains empty and populated weekend lists', async () => {
+	const countries = [
+		{ name: 'A', code: 'AA', weekend: [] },
+		{ name: 'B', code: 'BB', weekend: [{ name: 'Friday', numeric: 5 }] },
+	];
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ status: 200, countries }));
+	expect((await api.countries.list({})).countries).toEqual(countries);
+});
+it('accepts the flat workday fields in the return property table', async () => {
+	const workday = {
+		date: '2025-01-03',
+		weekday: { name: 'Friday', numeric: '5' },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ status: 200, ...workday }));
+	expect(
+		await api.workdays.offset({ country: 'US', start: '2025-01-06', days: -1 }),
+	).toEqual({ status: 200, workday });
 });

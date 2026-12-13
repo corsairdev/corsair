@@ -92,6 +92,7 @@ const holiday = z.object({
 const named = z.object({ code: z.string(), name: z.string() });
 const region = named.extend({ languages: z.array(z.string()).optional() });
 const country = region.extend({
+	weekend: z.array(day).optional(),
 	codes: z
 		.object({
 			'alpha-2': z.string(),
