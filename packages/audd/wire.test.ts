@@ -19,12 +19,13 @@ it('streams.list sends the documented POST request', async () => {
 	expect(url.origin + url.pathname).toBe('https://api.audd.io/getStreams/');
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
-	expect(init?.body).toBeInstanceOf(FormData);
-	expect((init?.body as FormData).getAll('api_token')).toEqual([key]);
+	if (!(init?.body instanceof FormData))
+		throw new Error('Expected multipart form data');
+	expect(init.body.getAll('api_token')).toEqual([key]);
 	expect(url.search).toBe('');
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
-	const data = init?.body as FormData;
+	const data = init.body;
 	data.delete('api_token');
 	expect(Object.fromEntries(data)).toEqual({});
 });
@@ -64,12 +65,13 @@ it('music.recognize sends the documented POST request', async () => {
 	expect(url.origin + url.pathname).toBe('https://api.audd.io/');
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
-	expect(init?.body).toBeInstanceOf(FormData);
-	expect((init?.body as FormData).getAll('api_token')).toEqual([key]);
+	if (!(init?.body instanceof FormData))
+		throw new Error('Expected multipart form data');
+	expect(init.body.getAll('api_token')).toEqual([key]);
 	expect(url.search).toBe('');
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
-	const data = init?.body as FormData;
+	const data = init.body;
 	data.delete('api_token');
 	expect(Object.fromEntries(data)).toEqual({
 		url: 'https://audd.tech/example.mp3',

@@ -26,6 +26,7 @@ it('retains operation-specific schema types for music.recognize', () => {
 			spotify: { name: 'Warriors' },
 		},
 	};
+	// Only a top type accepts unknown. A concrete fixture alone would also fit a widened schema.
 	type IsSpecific<T> = 0 extends 1 & T
 		? false
 		: unknown extends T
