@@ -1,7 +1,13 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { snipeit } from './index';
 import { smoke } from './smoke';
+
+// A promise can reject with any value. Keep it untrusted for the redaction assertions.
+function rejection(reason: unknown) {
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = {
@@ -91,23 +97,19 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = snipeit({ key, subdomain: 'demo' }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
+		const build = createKeyBuilder({ key, subdomain: 'demo' });
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 		).resolves.toBe(JSON.stringify({ token: key, subdomain: 'demo' }));
 	},
 );
@@ -129,7 +131,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			);
 		const error = await api.assets
 			.list({ offset: 0, limit: 10 })
-			.catch((e: unknown) => e);
+			.catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -191,7 +193,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 	);
 	const error = await api.assets
 		.list({ offset: 0, limit: 10 })
-		.catch((e: unknown) => e);
+		.catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -209,8 +211,7 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = snipeit({ key, subdomain: 'demo' }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key, subdomain: 'demo' });
 	await expect(
 		build(
 			{
@@ -220,7 +221,7 @@ it('prefers stored credentials in the default scope', async () => {
 					get_api_key: async () => 'stored',
 					get_subdomain: async () => 'storedvalue',
 				},
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe(
@@ -266,17 +267,16 @@ it('accepts duplicate tags and rejects an HTTP 200 failure', async () => {
 });
 
 it('never mixes a partial account with options or accepts invalid routing data', async () => {
-	const build = snipeit({ key, subdomain: 'demo' }).keyBuilder!;
-	type Ctx = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key, subdomain: 'demo' });
 	const local = { tenantId: 'default', hasExplicitAccount: false };
 	for (const keys of [
 		{ get_api_key: async () => key },
 		{ get_subdomain: async () => 'saved' },
 		{ get_api_key: async () => key, get_subdomain: async () => 'bad/../host' },
 	])
-		await expect(
-			build({ ...local, keys } as unknown as Ctx, 'endpoint'),
-		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(build({ ...local, keys }, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
 });
 
 describe('rate limits on reads', () => {
@@ -347,13 +347,11 @@ describe('rate limits on reads', () => {
 });
 
 it('starts both credential reads on the same account snapshot', async () => {
-	const build = snipeit({}).keyBuilder!;
+	const build = createKeyBuilder({});
 	const get_api_key = jest.fn(async () => key);
 	const get_subdomain = jest.fn(async () => 'demo');
 	const pending = build(
-		{ keys: { get_api_key, get_subdomain } } as unknown as Parameters<
-			typeof build
-		>[0],
+		{ tenantId: 'default', keys: { get_api_key, get_subdomain } },
 		'endpoint',
 	);
 	expect(get_api_key).toHaveBeenCalledTimes(1);
@@ -426,7 +424,7 @@ it.each(['oversize', 'interrupted'])(
 			.mockResolvedValueOnce(Response.json(fixture));
 		const error = await api.assets
 			.list({ offset: 0, limit: 10 })
-			.catch((e: unknown) => e);
+			.catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 0 });
 		expect(wire).toHaveBeenCalledTimes(1);
 		expect(String(error) + JSON.stringify(error)).not.toContain(key);

@@ -1,20 +1,24 @@
+import type { KeyBuilderContext } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import type { SnipeITPluginOptions, snipeitAuthConfig } from './index';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+export type RequestArgs = Record<string, string | number | boolean | undefined>;
+
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	// An absent body is a complete empty response. An interrupted or oversized
@@ -39,12 +43,9 @@ async function read(response: Response): Promise<unknown> {
 
 // The provider may return a JSON error code or a plain-text quota notice.
 // Only inspect the bounded body locally. Never expose it in an ApiError.
-function exhaustedQuota(body: unknown) {
-	return (
-		typeof body === 'string' &&
-		/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota[ _-]?(?:exceeded|exhausted)|insufficient[ _-]?credits/i.test(
-			body,
-		)
+function exhaustedQuota(body: string) {
+	return /daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota[ _-]?(?:exceeded|exhausted)|insufficient[ _-]?credits/i.test(
+		body,
 	);
 }
 
@@ -60,12 +61,11 @@ export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
-	const { token, subdomain } = JSON.parse(key) as {
-		token: string;
-		subdomain: string;
-	};
+	const { token, subdomain } = z
+		.object({ token: z.string(), subdomain: z.string() })
+		.parse(JSON.parse(key));
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
@@ -143,4 +143,54 @@ function hostedUrl(subdomain: string, path: string) {
 	)
 		throw new Error('Invalid Snipe-IT subdomain');
 	return new URL('https://' + subdomain + '.snipe-it.io/api/v1' + path);
+}
+
+type Context = KeyBuilderContext<
+	SnipeITPluginOptions,
+	typeof snipeitAuthConfig
+>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<Pick<Context['keys'], 'get_api_key' | 'get_subdomain'>>;
+};
+
+export function createKeyBuilder(options: SnipeITPluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+
+		// Concurrent getters share the key manager's in-flight account read.
+		const [saved, setting] = await Promise.all([
+			storedValue(() => ctx.keys?.get_api_key?.()),
+			storedValue(() => ctx.keys?.get_subdomain?.()),
+		]);
+		const local =
+			!saved &&
+			!setting &&
+			ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false;
+		const token = local ? options.key : saved;
+		const subdomain = local ? options.subdomain : setting;
+		if (
+			!token ||
+			!/^[!-~]+(?: [!-~]+)*$/.test(token) ||
+			!subdomain ||
+			!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain)
+		)
+			throw new AuthMissingError('snipeit', 'api_key');
+		return JSON.stringify({ token, subdomain });
+	};
+}
+
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+): Promise<string | undefined> {
+	try {
+		return (await get()) || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
 }
