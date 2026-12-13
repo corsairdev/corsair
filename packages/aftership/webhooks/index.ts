@@ -17,10 +17,8 @@ const event = z.object({
 	}),
 });
 export function match(req: RawWebhookRequest) {
-	return (
-		Object.keys(req.headers).some(
-			(k) => k.toLowerCase() === 'aftership-hmac-sha256',
-		) && event.safeParse(readBodyRecord(req)).success
+	return Object.keys(req.headers).some(
+		(k) => k.toLowerCase() === 'aftership-hmac-sha256',
 	);
 }
 const receive: CorsairWebhook<
@@ -28,36 +26,42 @@ const receive: CorsairWebhook<
 	unknown,
 	z.output<typeof event>
 > = {
-	match,
+	match: (req) => event.safeParse(readBodyRecord(req)).success,
 	handler: async (ctx, req) => {
 		const secret = ctx.key;
-		const signature = Object.entries(req.headers).find(
-			([name]) => name.toLowerCase() === 'aftership-hmac-sha256',
-		)?.[1];
 		const invalid = {
 			success: false,
 			statusCode: 401,
 			error: 'Invalid AfterShip signature',
 		};
-		if (
-			!secret ||
-			!req.rawBody ||
-			typeof signature !== 'string' ||
-			!/^[a-zA-Z0-9+/]{43}=$/.test(signature)
-		)
-			return invalid;
-		const mac = createHmac('sha256', secret)
-			.update(req.rawBody)
-			.digest('base64');
-		if (!timingSafeEqual(Buffer.from(mac), Buffer.from(signature)))
-			return invalid;
-		try {
-			const data = event.safeParse(JSON.parse(req.rawBody));
-			if (!data.success) return invalid;
-			return { success: true, data: data.data };
-		} catch {
-			return invalid;
+		let payload = req.payload;
+		if (req.hubVerified !== true) {
+			const signatures = Object.entries(req.headers).filter(
+				([name]) => name.toLowerCase() === 'aftership-hmac-sha256',
+			);
+			const signature =
+				signatures.length === 1 ? signatures[0]?.[1] : undefined;
+			if (
+				!secret ||
+				!req.rawBody ||
+				typeof signature !== 'string' ||
+				!/^[a-zA-Z0-9+/]{43}=$/.test(signature)
+			)
+				return invalid;
+			const mac = createHmac('sha256', secret)
+				.update(req.rawBody)
+				.digest('base64');
+			if (!timingSafeEqual(Buffer.from(mac), Buffer.from(signature)))
+				return invalid;
+			try {
+				payload = JSON.parse(req.rawBody);
+			} catch {
+				return invalid;
+			}
 		}
+		const data = event.safeParse(payload);
+		if (!data.success) return invalid;
+		return { success: true, data: data.data };
 	},
 };
 export const webhooks = { events: { receive } };

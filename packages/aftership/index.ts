@@ -27,6 +27,7 @@ export type AfterShipPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
 	hooks?: AfterShipPlugin<AfterShipPluginOptions>['hooks'];
+	webhookHooks?: AfterShipPlugin<AfterShipPluginOptions>['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof aftershipEndpoints>;
 };
@@ -63,6 +64,7 @@ export function aftership<const T extends AfterShipPluginOptions>(
 		schema: AfterShipSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: aftershipEndpoints,
 		webhooks,
 		webhookSchemas,

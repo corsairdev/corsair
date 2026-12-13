@@ -4,7 +4,13 @@ category: commerce
 domain: aftership.com
 recommendedAuth: api_key
 overviewNote: |
-  Use a Tracking API key with courier read access for the smoke test. Pass pagination.next_cursor as cursor. Creating or restarting tracking may consume shipment quota. Store a separate webhook_signing_secret on each account, use the tenant-specific callback URL and pass the raw body to processWebhook. Deduplicate signed updates by event_id. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+  Use a Tracking API key with courier read access for the smoke test. Pass pagination.next_cursor as cursor. Creating or restarting tracking may consume shipment quota. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+  Create an AfterShip Tracking account and add a tenant-specific webhook URL in the dashboard. Store that account's webhook secret with `set_webhook_signing_secret`. Pass the original body and `aftership-hmac-sha256` to `processWebhook` for direct verification. Deduplicate by `event_id`.
+
+  `events.receive` accepts `tracking_update`, `edd_revise` and `tracking_pending_time` with a shipment ID and tracking number.
+
+  Reject duplicate signature headers before SDK normalization. Only the verified Hub adapter may set `hubVerified` with a trusted plugin ID, tenant and selected account. It skips local HMAC verification. Use `webhookHooks.events.receive.after` for the validated event.
 examples:
   read:
     path: couriers.list

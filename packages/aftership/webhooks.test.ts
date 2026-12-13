@@ -28,8 +28,11 @@ it('routes verified raw events to the owning tenant only', async () => {
 				dek: undefined,
 			} as never)
 			.execute();
+		const after = jest.fn();
 		const app = createCorsair({
-			plugins: [aftership()],
+			plugins: [
+				aftership({ webhookHooks: { events: { receive: { after } } } }),
+			],
 			database: db,
 			kek: Buffer.alloc(32, 8).toString('base64'),
 			multiTenancy: true,
@@ -39,7 +42,6 @@ it('routes verified raw events to the owning tenant only', async () => {
 			const keys = app.withTenant(tenant).aftership.keys;
 			await keys.issue_new_dek();
 
-			await keys.set_webhook_signing_secret('mock-' + tenant);
 			const body = JSON.stringify(
 				{
 					event_id: '653b6be8-2ff7-4ab5-a7a6-6889a8b3bbf5',
@@ -50,12 +52,78 @@ it('routes verified raw events to the owning tenant only', async () => {
 				null,
 				2,
 			);
+			const scope = { tenantId: tenant };
+			const accountId =
+				tenant === 'east' ? 'aftership-account-east' : 'aftership-account';
+			const trusted = {
+				plugin: 'aftership',
+				accountId,
+				accountRequired: true,
+				hubVerified: true,
+			};
+			const payload = JSON.parse(body);
+			const enriched = {
+				...payload,
+				msg: { ...payload.msg, customer_email: 'private@example.invalid' },
+			};
+			after.mockClear();
+			await expect(
+				processWebhook(app, {}, enriched, scope, trusted),
+			).resolves.toMatchObject({
+				plugin: 'aftership',
+				action: 'events.receive',
+				response: { success: true },
+			});
+			expect(after).toHaveBeenCalledTimes(1);
+			expect(after.mock.calls[0][0]).toMatchObject({
+				tenantId: tenant,
+				hasExplicitAccount: true,
+			});
+			expect(after.mock.calls[0][1].data).toEqual(payload);
+			after.mockClear();
+			await expect(
+				processWebhook(app, {}, { ...payload, msg: null }, scope, trusted),
+			).resolves.toMatchObject({ plugin: null });
+			await expect(
+				processWebhook(
+					app,
+					{},
+					payload,
+					{ tenantId: tenant === 'east' ? 'west' : 'east' },
+					trusted,
+				),
+			).resolves.toMatchObject({ response: { statusCode: 503 } });
+			await expect(
+				processWebhook(app, sign(body, 'mock-' + tenant), body, scope),
+			).resolves.toMatchObject({ response: { statusCode: 401 } });
+			await expect(
+				processWebhook(
+					app,
+					{ hubVerified: 'true' },
+					{ ...payload, hubVerified: true },
+					scope,
+					{ plugin: 'aftership' },
+				),
+			).resolves.toMatchObject({ response: { statusCode: 401 } });
+			await expect(
+				processWebhook(app, {}, payload, scope),
+			).resolves.toMatchObject({ plugin: null });
+
+			expect(after).not.toHaveBeenCalled();
+			await keys.set_webhook_signing_secret('mock-' + tenant);
 			await expect(
 				processWebhook(app, sign(body, 'mock-' + tenant), body, {
 					tenantId: tenant,
 				}),
 			).resolves.toMatchObject({ response: { success: true } });
+			expect(after).toHaveBeenCalledTimes(1);
+			after.mockClear();
 			for (const headers of [
+				{
+					'aftership-hmac-sha256':
+						sign(body, 'mock-' + tenant)['aftership-hmac-sha256'] +
+						',duplicate',
+				},
 				sign(body, tenant === 'east' ? 'mock-west' : 'mock-east'),
 				sign(body + ' ', 'mock-' + tenant),
 				{ 'aftership-hmac-sha256': 'invalid' },
@@ -64,6 +132,7 @@ it('routes verified raw events to the owning tenant only', async () => {
 					processWebhook(app, headers, body, { tenantId: tenant }),
 				).resolves.toMatchObject({ response: { statusCode: 401 } });
 			}
+			expect(after).not.toHaveBeenCalled();
 		}
 	} finally {
 		cleanup();

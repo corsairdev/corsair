@@ -30,7 +30,11 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+Create an AfterShip Tracking account and add a tenant-specific webhook URL in the dashboard. Store that account's webhook secret with `set_webhook_signing_secret`. Pass the original body and `aftership-hmac-sha256` to `processWebhook` for direct verification. Deduplicate by `event_id`.
+
+`events.receive` accepts `tracking_update`, `edd_revise` and `tracking_pending_time` with a shipment ID and tracking number.
+
+Reject duplicate signature headers before SDK normalization. Only the verified Hub adapter may set `hubVerified` with a trusted plugin ID, tenant and selected account. It skips local HMAC verification. Use `webhookHooks.events.receive.after` for the validated event.
 
 ## Reference
 
