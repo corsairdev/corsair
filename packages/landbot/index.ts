@@ -3,13 +3,12 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { createKeyBuilder } from './client';
+
 import {
 	landbotEndpointMeta,
 	landbotEndpointSchemas,
@@ -53,8 +52,11 @@ export type LandbotPlugin<T extends LandbotPluginOptions> = CorsairPlugin<
 export { landbotEndpointSchemas };
 
 export function landbot<const T extends LandbotPluginOptions>(
-	incoming: LandbotPluginOptions & T = {} as LandbotPluginOptions & T,
-): LandbotPlugin<T> {
+	incoming?: LandbotPluginOptions & T,
+): LandbotPlugin<T>;
+export function landbot(
+	incoming: LandbotPluginOptions = {},
+): LandbotPlugin<LandbotPluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -83,29 +85,7 @@ export function landbot<const T extends LandbotPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<LandbotPluginOptions, typeof landbotAuthConfig>,
-			source,
-		) => {
-			const local =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
-				);
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const allowOption =
-				!saved &&
-				local &&
-				!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
-				!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
-			const key = saved || (allowOption ? options.key : undefined);
-			if (!key || !key.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('landbot', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
