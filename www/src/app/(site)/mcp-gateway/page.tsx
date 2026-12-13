@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/gateway/gateway-ui';
 import { AppLogo } from '@/components/site/catalog/app-logo';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
-import { CLAIM_HREF } from '@/lib/site-links';
+import { CLAIM_HREF, GLAMA_URL } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
 import { ClientTabs } from './client-tabs';
@@ -270,7 +270,10 @@ export default function McpGatewayPage() {
 						</p>
 						<ClientTabs clients={CLIENTS} />
 						<p className="mg-p">
-							<Link href="/connect">Setup for every client →</Link>
+							<Link href="/connect">Setup for every client →</Link> ·{' '}
+							<a href={GLAMA_URL} target="_blank" rel="noopener noreferrer">
+								Corsair on Glama →
+							</a>
 						</p>
 					</div>
 				</section>
