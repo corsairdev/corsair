@@ -121,6 +121,7 @@ export async function subscribePolar(
 		return { vendorId: id };
 	}
 
+	// Polar shows a secret only when it is made, so an adopted endpoint gets a new one; the URL is ours, so nothing else reads the old one.
 	const adopted = await findByUrl(ctx, request.target);
 	if (!adopted?.id) return create(ctx, request.target);
 	const reset = await call<Endpoint>(
