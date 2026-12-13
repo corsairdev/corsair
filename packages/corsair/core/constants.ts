@@ -332,6 +332,7 @@ export const BaseProviders = [
 	'crustdata',
 	'curated',
 	'currencyapi',
+	'currencylayer',
 	'currencyscoop',
 	'currentsapi',
 	'cursor',
@@ -1787,6 +1788,7 @@ export const ProviderDisplayNames = {
 	crustdata: 'Crustdata',
 	curated: 'Curated',
 	currencyapi: 'currencyapi',
+	currencylayer: 'Currencylayer',
 	currencyscoop: 'CurrencyScoop',
 	currentsapi: 'CurrentsApi',
 	cursor: 'Cursor',
@@ -3249,6 +3251,7 @@ export type AllProviders =
 	| 'crustdata'
 	| 'curated'
 	| 'currencyapi'
+	| 'currencylayer'
 	| 'currencyscoop'
 	| 'currentsapi'
 	| 'cursor'
