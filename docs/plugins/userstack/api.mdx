@@ -1,0 +1,175 @@
+---
+title: "Userstack API reference"
+sidebarTitle: "API"
+description: "API reference for the Userstack plugin in Corsair: every `userstack.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Agents
+
+### detect
+
+`agents.detect`
+
+Identify one user agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.userstack.api.agents.detect({ ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ua` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ua` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `brand` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `os` | `object \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `browser` | `object \| null` | No | — |
+| `crawler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="os full type">
+
+```text
+{
+  name?: string | null,
+  code?: string | null,
+  url?: string | null,
+  family?: string | null,
+  family_code?: string | null,
+  family_vendor?: string | null,
+  icon?: string | null,
+  icon_large?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  is_mobile_device: boolean,
+  type: string,
+  brand?: string | null,
+  brand_code?: string | null,
+  brand_url?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="browser full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  version_major?: string | null,
+  engine?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="crawler full type">
+
+```text
+{
+  is_crawler: boolean,
+  category?: string | null,
+  last_seen?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### detectBatch
+
+`agents.detectBatch`
+
+Identify up to 100 user agents in request order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.userstack.api.agents.detectBatch({
+	ua_batch: ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15', 'curl/8.0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ua_batch` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ua: string,
+  type: string,
+  brand?: string | null,
+  name?: string | null,
+  url?: string | null,
+  os?: {
+    name?: string | null,
+    code?: string | null,
+    url?: string | null,
+    family?: string | null,
+    family_code?: string | null,
+    family_vendor?: string | null,
+    icon?: string | null,
+    icon_large?: string | null
+  } | null,
+  device?: {
+    is_mobile_device: boolean,
+    type: string,
+    brand?: string | null,
+    brand_code?: string | null,
+    brand_url?: string | null,
+    name?: string | null
+  } | null,
+  browser?: {
+    name?: string | null,
+    version?: string | null,
+    version_major?: string | null,
+    engine?: string | null
+  } | null,
+  crawler?: {
+    is_crawler: boolean,
+    category?: string | null,
+    last_seen?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
