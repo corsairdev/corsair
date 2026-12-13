@@ -220,3 +220,27 @@ it.each(['123', '!?+'])(
 		);
 	},
 );
+
+it.each([
+	{ charged: null, returned: null },
+	{ charged: 123, returned: null },
+	{ charged: null, returned: 0 },
+])('keeps pending credit amounts in list progress %#', async (credits) => {
+	const fixture = cases.find((t) => t.id === 'lists.getProgress')!;
+	const result = { ...(fixture.response as object), credits };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(result));
+	await expect(invoke(fixture)).resolves.toEqual(result);
+	expect(wire.mock.calls[0]?.[0]).toBe(fixture.url);
+});
+it('rejects negative or missing credit amounts', async () => {
+	const fixture = cases.find((t) => t.id === 'lists.getProgress')!;
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const credits of [{ charged: -1, returned: null }, { charged: null }]) {
+		wire.mockResolvedValueOnce(
+			reply({ ...(fixture.response as object), credits }),
+		);
+		await expect(invoke(fixture)).rejects.toThrow('unexpected response');
+	}
+});

@@ -246,7 +246,10 @@ const operations = {
 			progress: z.number().min(0).max(100),
 			quality,
 			deepScan: z.object({ scheduled: z.boolean(), applied: z.boolean() }),
-			credits: z.object({ charged: count, returned: count }),
+			credits: z.object({
+				charged: count.nullable(),
+				returned: count.nullable(),
+			}),
 			name: text,
 			createdAt: date,
 			updatedAt: date,
