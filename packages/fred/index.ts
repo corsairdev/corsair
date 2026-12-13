@@ -8,7 +8,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	fredEndpointMeta,
@@ -50,6 +50,8 @@ export type FREDPlugin<T extends FREDPluginOptions> = CorsairPlugin<
 
 export { fredEndpointSchemas };
 
+// All plugin options are optional. The empty default needs the same generic
+// type as supplied options so callers keep their inferred hook types.
 export function fred<const T extends FREDPluginOptions>(
 	incoming: FREDPluginOptions & T = {} as FREDPluginOptions & T,
 ): FREDPlugin<T> {
@@ -83,24 +85,7 @@ export function fred<const T extends FREDPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('fred', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }
