@@ -284,7 +284,7 @@ it('validates page limits, search terms and date ordering', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it.each([
+const periods = [
 	'today',
 	'thisweek',
 	'thismonth',
@@ -292,7 +292,8 @@ it.each([
 	'last30days',
 	'last3months',
 	'yeartodate',
-])('sends the named news period %s unchanged', async (date) => {
+];
+it.each(periods)('sends the named news period %s unchanged', async (date) => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
@@ -305,5 +306,13 @@ it('rejects unsupported periods and mixed ranges before fetching', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
 	for (const date of ['yesterday', 'today,2026-01-01', 'last7days,today'])
 		await expect(api.news.list({ date })).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('lists every supported period when a date fails validation', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(api.news.list({ date: 'yesterday' })).rejects.toThrow(
+		periods.join(', '),
+	);
 	expect(wire).not.toHaveBeenCalled();
 });

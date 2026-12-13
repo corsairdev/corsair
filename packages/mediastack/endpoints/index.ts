@@ -55,15 +55,18 @@ const namedPeriod = z.enum([
 	'last3months',
 	'yeartodate',
 ]);
-const date = text.refine((value) => {
-	if (namedPeriod.safeParse(value).success) return true;
-	const parts = value.split(',');
-	return (
-		parts.length <= 2 &&
-		parts.every((day) => z.iso.date().safeParse(day).success) &&
-		(!parts[1] || parts[0]! <= parts[1])
-	);
-}, 'Use a named period, YYYY-MM-DD or two ordered dates separated by a comma');
+const date = text.refine(
+	(value) => {
+		if (namedPeriod.safeParse(value).success) return true;
+		const parts = value.split(',');
+		return (
+			parts.length <= 2 &&
+			parts.every((day) => z.iso.date().safeParse(day).success) &&
+			(!parts[1] || parts[0]! <= parts[1])
+		);
+	},
+	`Use YYYY-MM-DD, two ordered dates separated by a comma, or one of these periods: ${namedPeriod.options.join(', ')}`,
+);
 const news = z.strictObject({
 	...filters,
 	sources: text.optional(),
