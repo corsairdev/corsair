@@ -886,6 +886,7 @@ export const BaseProviders = [
 	'myob',
 	'n8n',
 	'namely',
+	'namsor',
 	'nango',
 	'nanonets',
 	'nasa',
@@ -2341,6 +2342,7 @@ export const ProviderDisplayNames = {
 	myob: 'MYOB',
 	n8n: 'n8n',
 	namely: 'Namely',
+	namsor: 'Namsor',
 	nango: 'Nango',
 	nanonets: 'Nanonets',
 	nasa: 'NASA',
@@ -3803,6 +3805,7 @@ export type AllProviders =
 	| 'myob'
 	| 'n8n'
 	| 'namely'
+	| 'namsor'
 	| 'nango'
 	| 'nanonets'
 	| 'nasa'

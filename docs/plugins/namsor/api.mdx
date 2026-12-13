@@ -1,0 +1,273 @@
+---
+title: "Namsor API reference"
+sidebarTitle: "API"
+description: "API reference for the Namsor plugin in Corsair: every `namsor.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Names
+
+### split
+
+`names.split`
+
+Parse a full name for one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.namsor.api.names.split({ name: 'John Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `script` | `string \| null` | No | — |
+| `nameParserType` | `string \| null` | No | — |
+| `nameParserTypeAlt` | `string \| null` | No | — |
+| `firstLastName` | `object` | Yes | — |
+| `score` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="firstLastName full type">
+
+```text
+{
+  firstName: string | null,
+  lastName: string | null,
+  script?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### splitBatch
+
+`names.splitBatch`
+
+Parse up to 100 names for one credit each. Requires approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.namsor.api.names.splitBatch({
+	personalNames: [{ name: 'John Smith' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalNames` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="personalNames full type">
+
+```text
+{
+  id?: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalNames` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="personalNames full type">
+
+```text
+{
+  name: string,
+  id?: string | null,
+  script?: string | null,
+  nameParserType?: string | null,
+  nameParserTypeAlt?: string | null,
+  firstLastName: {
+    firstName: string | null,
+    lastName: string | null,
+    script?: string | null,
+    id?: string | null
+  },
+  score?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### splitGeo
+
+`names.splitGeo`
+
+Parse a full name with country context for one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.namsor.api.names.splitGeo({ name: 'Ricardo Darín', countryIso2: 'AR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `countryIso2` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `script` | `string \| null` | No | — |
+| `nameParserType` | `string \| null` | No | — |
+| `nameParserTypeAlt` | `string \| null` | No | — |
+| `firstLastName` | `object` | Yes | — |
+| `score` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="firstLastName full type">
+
+```text
+{
+  firstName: string | null,
+  lastName: string | null,
+  script?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### splitGeoBatch
+
+`names.splitGeoBatch`
+
+Parse up to 100 names with country context for one credit each. Requires approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.namsor.api.names.splitGeoBatch({
+	personalNames: [{ name: 'Ricardo Darín', countryIso2: 'AR' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalNames` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="personalNames full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  countryIso2: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalNames` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="personalNames full type">
+
+```text
+{
+  name: string,
+  id?: string | null,
+  script?: string | null,
+  nameParserType?: string | null,
+  nameParserTypeAlt?: string | null,
+  firstLastName: {
+    firstName: string | null,
+    lastName: string | null,
+    script?: string | null,
+    id?: string | null
+  },
+  score?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Service
+
+### version
+
+`service.version`
+
+Read the current Namsor software version.
+
+**Risk:** `read`
+
+```ts
+await corsair.namsor.api.service.version({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `softwareNameAndVersion` | `string` | Yes | — |
+| `softwareVersion` | `number[]` | Yes | — |
+
+
+
+---
