@@ -1,0 +1,43 @@
+displayName: TidyCal
+description: "Find TidyCal time slots, check upcoming bookings and follow schedule changes."
+category: calendar
+domain: tidycal.com
+recommendedAuth: oauth_2
+overviewNote: |
+  In [TidyCal](https://tidycal.com/developer/docs/), subscribe your HTTPS endpoint to booking.created, booking.cancelled, booking.rescheduled and booking.approved. Save the entire signing secret including whsec_ as webhook_signature on the account. Preserve the TidyCal-Signature header and original body bytes. Each delivery signature must be within five minutes of your clock. Deduplicate on the signed event id across retries and resends. Events can arrive out of order. Handlers return identifiers and timestamps only.
+  Register an [OAuth client](https://tidycal.com/integrations/advanced) with your callback URL and select oauth_2 for third-party connections. Use a REST client, since MCP tokens only work with the MCP server. Start at page 1 and advance until current_page reaches last_page at the top level or in meta. Use UTC windows of up to 90 days for time slots.
+  For personal use, select api_key and store your own personal token on the account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: bookingTypes.list
+    title: List personal booking types and durations
+    args: {"page": 1}
+apiExamples:
+  bookingTypes.list:
+    args: {"page": 1}
+  bookingTypes.get:
+    args: {"bookingType": 7}
+  bookingTypes.timeslots:
+    args: {"bookingType": 7, "starts_at": "2026-11-05T09:00:00Z", "ends_at": "2026-11-05T09:30:00Z"}
+  bookings.list:
+    args: {"starts_at": "2026-11-05T09:00:00Z", "include_teams": true, "order_by": "starts_at asc", "page": 1}
+  bookings.get:
+    args: {"booking": 23}
+  bookings.reschedules:
+    args: {"page": 1}
+  schedules.list:
+    args: {}
+  schedules.get:
+    args: {"schedule": 1}
+  teams.list:
+    args: {"page": 1}
+  teams.get:
+    args: {"team": 11}
+  teams.users:
+    args: {"team": 11, "page": 1}
+  teams.bookings:
+    args: {"team": 11, "page": 1, "start_date": "2026-11-01", "host_id": 13, "cancelled": false}
+  teams.bookingTypes:
+    args: {"team": 11, "page": 1}
+  teams.bookingType:
+    args: {"team": 11, "bookingType": 7}
