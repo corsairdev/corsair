@@ -1,0 +1,141 @@
+import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { emaillistverify } from './index';
+
+const body = {
+	id: '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
+	createdAt: '2026-12-04T05:41:12Z',
+	schedule: { id: 12, name: 'Private' },
+	run: { id: 77, listId: 2324475 },
+	downloadUrl: 'https://private.invalid',
+	type: 'scheduled_verification.completed',
+};
+const raw = JSON.stringify(body, null, 2);
+const header = 'elv-signature';
+const query = { tenantId: 'harbor', account: '12' };
+function sign(secret = 'mock-harbor', time = Math.floor(Date.now() / 1000)) {
+	const digest = createHmac('sha256', secret)
+		.update(time + '.' + raw)
+		.digest('hex');
+	return { [header]: 't=' + time + ',v1=' + digest };
+}
+it('authenticates scoped deliveries and forwards only the allowed fields', async () => {
+	const db = createTestDatabase();
+	try {
+		const after = jest.fn();
+		const client = createCorsair({
+			plugins: [
+				emaillistverify({
+					webhookHooks: { schedules: { completed: { after } } },
+				}),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			multiTenancy: true,
+		});
+		for (const tenant of ['harbor', 'ridge', 'empty']) {
+			if (tenant === 'harbor')
+				await createIntegrationAndAccount(db.db, 'emaillistverify', tenant);
+			const keys = client.withTenant(tenant).emaillistverify.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_id(tenant === 'ridge' ? '13' : '12');
+			if (tenant !== 'empty') await keys.set_webhook_secret('mock-' + tenant);
+		}
+		const failed = { response: { success: false } };
+		for (const headers of [
+			sign('wrong'),
+			sign('mock-harbor', Math.floor(Date.now() / 1000) - 301),
+			{ [header]: sign()[header] + ',t=1' },
+			{ hubVerified: 'true' },
+		]) {
+			await expect(
+				processWebhook(client, headers, raw, query, {
+					plugin: 'emaillistverify',
+				}),
+			).resolves.toMatchObject(failed);
+		}
+		await expect(
+			processWebhook(client, sign(), raw + ' ', query, {
+				plugin: 'emaillistverify',
+			}),
+		).resolves.toMatchObject(failed);
+		for (const tenantId of ['empty', 'ridge']) {
+			await expect(
+				processWebhook(client, sign(), raw, { ...query, tenantId }),
+			).resolves.toMatchObject(failed);
+		}
+		const trusted = { plugin: 'emaillistverify', hubVerified: true };
+		await expect(
+			processWebhook(client, {}, raw, { ...query, tenantId: 'ridge' }, trusted),
+		).resolves.toMatchObject(failed);
+		expect(after).not.toHaveBeenCalled();
+		await expect(
+			processWebhook(client, sign(), raw, query),
+		).resolves.toMatchObject({
+			action: 'schedules.completed',
+			response: { success: true },
+		});
+		expect(after.mock.calls[0][1].data).toEqual({
+			id: body.id,
+			type: body.type,
+			createdAt: body.createdAt,
+			schedule: { id: 12 },
+			run: body.run,
+		});
+		for (const [action, type] of Object.entries({
+			completed: 'scheduled_verification.completed',
+			skipped: 'scheduled_verification.skipped',
+			failed: 'scheduled_verification.failed',
+			test: 'scheduled_verification.test',
+		})) {
+			const payload = {
+				...body,
+				type,
+				run: action === 'test' ? null : body.run,
+			};
+			await expect(
+				processWebhook(
+					client,
+					{},
+					payload,
+					{ ...query, tenantId: 'empty' },
+					trusted,
+				),
+			).resolves.toMatchObject({
+				action: 'schedules.' + action,
+				response: { success: true },
+			});
+		}
+		const handler =
+			client.withTenant('harbor').emaillistverify.webhooks.schedules.completed
+				.handler;
+		for (const headers of [
+			{ [header]: [sign()[header], sign()[header]] },
+			{ ...sign(), [header.toUpperCase()]: sign()[header] },
+		]) {
+			await expect(
+				handler({ headers, rawBody: raw, payload: body, query }),
+			).resolves.toMatchObject({ success: false });
+		}
+		await expect(
+			handler({ headers: {}, payload: {}, hubVerified: true, query }),
+		).resolves.toMatchObject({ success: false });
+	} finally {
+		db.cleanup();
+	}
+});
+it('does not borrow the option API key for a partially stored account', async () => {
+	const build = emaillistverify({ key: 'configured' }).keyBuilder!;
+	for (const field of ['get_webhook_secret', 'get_webhook_id']) {
+		const ctx = {
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			keys: { [field]: async () => 'partial' },
+		};
+		await expect(
+			build(ctx as unknown as Parameters<typeof build>[0], 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	}
+});

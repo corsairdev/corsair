@@ -17,15 +17,33 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { EmailListVerifySchema } from './schema';
+import { matches, webhookSchemas, webhooks } from './webhooks';
 
 export const emaillistverifyAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_id', 'webhook_secret'] },
 } as const satisfies PluginAuthConfig;
 
 export type EmailListVerifyPluginOptions = {
 	authType?: 'api_key';
 	/** API key for the unselected default account. */
 	key?: string;
+	webhookHooks?: {
+		schedules?: Partial<
+			Record<
+				keyof typeof webhooks.schedules,
+				Pick<
+					NonNullable<
+						NonNullable<
+							NonNullable<
+								EmailListVerifyPlugin<EmailListVerifyPluginOptions>['webhookHooks']
+							>['schedules']
+						>['completed']
+					>,
+					'after'
+				>
+			>
+		>;
+	};
 	hooks?: EmailListVerifyPlugin<EmailListVerifyPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof emaillistverifyEndpoints>;
@@ -46,7 +64,7 @@ export type EmailListVerifyPlugin<T extends EmailListVerifyPluginOptions> =
 		'emaillistverify',
 		typeof EmailListVerifySchema,
 		typeof emaillistverifyEndpoints,
-		{},
+		typeof webhooks,
 		T,
 		'api_key',
 		typeof emaillistverifyAuthConfig
@@ -68,13 +86,22 @@ export function emaillistverify<const T extends EmailListVerifyPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: emaillistverifyEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: {
+			schedules: {
+				completed: { after: options.webhookHooks?.schedules?.completed?.after },
+				skipped: { after: options.webhookHooks?.schedules?.skipped?.after },
+				failed: { after: options.webhookHooks?.schedules?.failed?.after },
+				test: { after: options.webhookHooks?.schedules?.test?.after },
+			},
+		},
 		endpointMeta:
 			emaillistverifyEndpointMeta satisfies RequiredPluginEndpointMeta<
 				typeof emaillistverifyEndpoints
 			>,
 		endpointSchemas: emaillistverifyEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -93,6 +120,12 @@ export function emaillistverify<const T extends EmailListVerifyPluginOptions>(
 		) => {
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+			if (
+				!saved &&
+				((await storedValue(() => ctx.keys?.get_webhook_id?.())) ||
+					(await storedValue(() => ctx.keys?.get_webhook_secret?.())))
+			)
+				throw new AuthMissingError('emaillistverify', 'api_key');
 			// Older SDKs cannot distinguish an unnamed selection from default scope.
 			const key =
 				saved ??
