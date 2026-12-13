@@ -941,6 +941,7 @@ export const BaseProviders = [
 	'openweathermap',
 	'opnform',
 	'opoint',
+	'optimoroute',
 	'orbit',
 	'orderdesk',
 	'ordinal',
@@ -2396,6 +2397,7 @@ export const ProviderDisplayNames = {
 	openweathermap: 'OpenWeatherMap',
 	opnform: 'OpnForm',
 	opoint: 'Opoint',
+	optimoroute: 'OptimoRoute',
 	orbit: 'Orbit',
 	orderdesk: 'Order Desk',
 	ordinal: 'Ordinal',
@@ -3858,6 +3860,7 @@ export type AllProviders =
 	| 'openweathermap'
 	| 'opnform'
 	| 'opoint'
+	| 'optimoroute'
 	| 'orbit'
 	| 'orderdesk'
 	| 'ordinal'
