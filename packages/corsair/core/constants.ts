@@ -352,6 +352,7 @@ export const BaseProviders = [
 	'dayforce',
 	'daytona',
 	'dbtcloud',
+	'debounce',
 	'deel',
 	'deepgram',
 	'deepl',
@@ -1772,6 +1773,7 @@ export const ProviderDisplayNames = {
 	dayforce: 'Dayforce',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
+	debounce: 'DeBounce',
 	deel: 'Deel',
 	deepgram: 'Deepgram',
 	deepl: 'DeepL',
@@ -3199,6 +3201,7 @@ export type AllProviders =
 	| 'dayforce'
 	| 'daytona'
 	| 'dbtcloud'
+	| 'debounce'
 	| 'deel'
 	| 'deepgram'
 	| 'deepl'

@@ -1,0 +1,256 @@
+---
+title: "DeBounce API reference"
+sidebarTitle: "API"
+description: "API reference for the DeBounce plugin in Corsair: every `debounce.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getBalance
+
+`account.getBalance`
+
+Check remaining validation credits
+
+**Risk:** `read`
+
+```ts
+await corsair.debounce.api.account.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `string \| number` | Yes | — |
+
+
+
+---
+
+### getUsage
+
+`account.getUsage`
+
+Count API calls between two dates in YY-MM-DD format
+
+**Risk:** `read`
+
+```ts
+await corsair.debounce.api.account.getUsage({ start: '24-01-01', end: '24-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `1` | Yes | — |
+| `debounce` | `object` | Yes | — |
+| `balance` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="debounce full type">
+
+```text
+{
+  start: string,
+  end: string,
+  calls: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Email
+
+### checkDisposable
+
+`email.checkDisposable`
+
+Check for a disposable address without sending a key
+
+**Risk:** `read`
+
+```ts
+await corsair.debounce.api.email.checkDisposable({ email: 'reader@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disposable` | `boolean \| true \| false` | Yes | — |
+
+
+
+---
+
+### verify
+
+`email.verify`
+
+Verify one address using validation credits
+
+**Risk:** `read`
+
+```ts
+await corsair.debounce.api.email.verify({ email: 'reader@example.com', gsuite: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `gsuite` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `1` | Yes | — |
+| `debounce` | `object` | Yes | — |
+| `balance` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="debounce full type">
+
+```text
+{
+  email: string,
+  code?: string | number,
+  result: string,
+  reason?: string,
+  role?: boolean | true | false,
+  free_email?: boolean | true | false,
+  send_transactional?: 0 | 1 | 0 | 1,
+  did_you_mean?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### getStatus
+
+`lists.getStatus`
+
+Poll a validation job without exposing the private report URL
+
+**Risk:** `read`
+
+```ts
+await corsair.debounce.api.lists.getStatus({ list_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `1` | Yes | — |
+| `debounce` | `object` | Yes | — |
+| `balance` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="debounce full type">
+
+```text
+{
+  list_id: string,
+  status: processing | completed,
+  percentage: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`lists.upload`
+
+Start bulk validation from an HTTPS file and spend credits for the list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.debounce.api.lists.upload({ url: 'https://example.org/list.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `1` | Yes | — |
+| `debounce` | `object` | Yes | — |
+| `balance` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="debounce full type">
+
+```text
+{
+  list_id: string,
+  list_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
