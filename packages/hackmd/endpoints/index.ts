@@ -43,7 +43,7 @@ const note = z.object({
 	publishedAt: z.number().nullish(),
 	readPermission: permission,
 	writePermission: permission,
-	revision: z.number().optional(),
+	revision: z.number().nullish(),
 });
 const created = z.union([
 	note,

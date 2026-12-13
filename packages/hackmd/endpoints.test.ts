@@ -146,3 +146,12 @@ it('reports partial creation without returning provider error text', async () =>
 	).resolves.toEqual({ note: fixture.reply, error: true });
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('accepts a null revision on a note requested with includeRevision', async () => {
+	const fixture = cases['notes.get'];
+	const reply = { ...fixture.reply, revision: null };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(reply));
+	await expect(hackmdEndpoints.notes.get(ctx, fixture.input)).resolves.toEqual(
+		reply,
+	);
+});
