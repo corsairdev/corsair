@@ -2,7 +2,26 @@ import { createCorsair } from 'corsair/core';
 import { photoroom } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [photoroom({ key })] }).photoroom.api;
+const api = createCorsair({
+	plugins: [photoroom({ key, permissions: { mode: 'open' } })],
+}).photoroom.api;
+
+const defaultApi = createCorsair({ plugins: [photoroom({ key })] }).photoroom
+	.api;
+
+it('blocks images.edit before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.edit({
+			imageUrl: 'https://example.org/item.png',
+			removeBackground: true,
+			'background.color': 'FFFFFF',
+			padding: 0.1,
+			outputSize: '800x800',
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
 
 it('account.get sends the documented GET request', async () => {
 	const fixture = {
@@ -85,7 +104,7 @@ it('images.edit rejects a response with no result fields', async () => {
 	).rejects.toThrow(/response/);
 });
 
-it('requires approval for images.edit and never repeats an ambiguous request', async () => {
+it('does not retry images.edit after an ambiguous error', async () => {
 	expect(photoroom().endpointMeta?.['images.edit']?.riskLevel).toBe(
 		'destructive',
 	);

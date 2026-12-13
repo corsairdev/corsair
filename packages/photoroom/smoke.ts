@@ -7,7 +7,7 @@ export async function smoke(key: string) {
 	try {
 		await createIntegrationAndAccount(db, 'photoroom');
 		const { photoroom: account } = createCorsair({
-			plugins: [photoroom()],
+			plugins: [photoroom({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});

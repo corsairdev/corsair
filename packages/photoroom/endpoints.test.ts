@@ -5,7 +5,9 @@ import { smoke } from './smoke';
 
 const key = 'stored+/?&';
 const fixture = { plan: 'Plus', images: { available: 123, subscription: 500 } };
-const api = createCorsair({ plugins: [photoroom({ key })] }).photoroom.api;
+const api = createCorsair({
+	plugins: [photoroom({ key, permissions: { mode: 'open' } })],
+}).photoroom.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
