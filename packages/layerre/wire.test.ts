@@ -462,6 +462,7 @@ it('rejects non-image, malformed and oversized sources before HTTP', async () =>
 	for (const img_url of [
 		'http://example.org/logo.png',
 		'data:text/plain;base64,YQ==',
+		'data:image/svg+xml;charset=utf-8;base64,PHN2Zz48L3N2Zz4=',
 		'data:image/png;base64,',
 		'data:image/png;base64,%%%',
 		'data:image/png;base64,' + 'A'.repeat(512000),
