@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { eledopdf } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [eledopdf({ key })] }).eledopdf.api;
+const api = createCorsair({
+	plugins: [eledopdf({ key, permissions: { mode: 'open' } })],
+}).eledopdf.api;
 
 it('templates.list sends the documented GET request', async () => {
 	const fixture = {

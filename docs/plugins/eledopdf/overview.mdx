@@ -6,6 +6,7 @@ description: "Find Eledo templates, inspect their fields and generate PDF docume
 
 Use **Eledo** through Corsair: one client, typed API calls.
 
+The default cautious mode requires approval for PDF generation and file creation. Set permissions.mode to "open" only if you want to allow these operations without approval.
 Get an API key from Eledo. List templates, then request the schema for the selected version before submitting a file. Generate returns PDF bytes as base64 (25 MiB response limit). Create File stores data at Eledo and returns a private download link. Open the link outside Corsair and protect it like the document. Both submissions can use your plan allowance.
 See the [API reference](https://eledo.online/documentation/api) and [terms](https://eledo.online/policies/terms).
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
@@ -94,11 +95,11 @@ await tenant.eledopdf.api.templates.list({ scope: 'Mine', page: 1, limit: 10 });
 ```
 
 
-**`documents.createFile`**
+**Store a temporary file**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.eledopdf.api.documents.createFile({});
+await tenant.eledopdf.api.documents.createFile({ templateId: 'invoice', file: null, temporary: true });
 ```
 
 

@@ -8,7 +8,9 @@ const fixture = {
 	templates: [{ id: 'invoice', name: 'Invoice', version: 1 }],
 	total: 1,
 };
-const api = createCorsair({ plugins: [eledopdf({ key })] }).eledopdf.api;
+const api = createCorsair({
+	plugins: [eledopdf({ key, permissions: { mode: 'open' } })],
+}).eledopdf.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -238,4 +240,25 @@ it('rejects mislabeled data and Create File errors', async () => {
 	await expect(
 		api.documents.createFile({ templateId: 'invoice', file: null }),
 	).rejects.toThrow(/response/);
+});
+
+it('requires approval before any destructive request by default', async () => {
+	const client = createCorsair({ plugins: [eledopdf({ key })] }).eledopdf.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected HTTP request'));
+	await expect(
+		client.documents.generate({
+			templateId: 'invoice',
+			file: { name: 'Demo' },
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	await expect(
+		client.documents.createFile({
+			templateId: 'invoice',
+			file: null,
+			temporary: true,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
 });
