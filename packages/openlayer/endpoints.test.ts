@@ -304,3 +304,29 @@ it('accepts a null workspace and rejects malformed workspace IDs', async () => {
 	await expect(api.projects.list({})).resolves.toMatchObject({ items: [item] });
 	await expect(api.projects.list({})).rejects.toThrow(/response/);
 });
+
+it.each(['oversize', 'interrupted'])(
+	'does not replay after an %s throttle diagnostic',
+	async (kind) => {
+		const body =
+			kind === 'oversize'
+				? 'monthly_quota_exhausted' + key.repeat(2000)
+				: new ReadableStream({
+						start(c) {
+							c.error(new Error(key));
+						},
+					});
+		const response = new Response(body, {
+			status: 429,
+			headers: { 'Retry-After': '0' },
+		});
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const error = await api.projects.list({}).catch((e: unknown) => e);
+		expect(error).toMatchObject({ status: 429, retryAfter: 0 });
+		expect(wire).toHaveBeenCalledTimes(1);
+		expect(String(error) + JSON.stringify(error)).not.toContain(key);
+	},
+);
