@@ -205,3 +205,75 @@ if (mutation)
 		await expect(invoke(mutation)).rejects.toMatchObject({ status: 503 });
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+
+it.each(['orders.quote', 'orders.createDraft'] as const)(
+	'validates Brazilian recipients before sending %s',
+	async (id) => {
+		const fixture = cases.find((c) => c.id === id)!;
+		const field = id === 'orders.quote' ? 'recipient' : 'shippingAddress';
+		const base = JSON.parse(JSON.stringify(fixture.args));
+		const recipient = { ...base.body[field], country: 'BR', state: 'SP' };
+		const send = (extra: object) =>
+			invoke({
+				...fixture,
+				args: { body: { ...base.body, [field]: { ...recipient, ...extra } } },
+			});
+		const wire = jest.spyOn(globalThis, 'fetch');
+		const personal = { federalTaxId: 'mock-cpf' };
+		const business = {
+			federalTaxId: 'mock-cnpj',
+			isBusiness: true,
+			stateTaxId: 'mock-ie',
+			registrationStateCode: 'SP',
+		};
+		for (const input of [
+			{},
+			{ ...personal, isBusiness: true },
+			{ ...business, stateTaxId: undefined },
+			{ ...business, registrationStateCode: undefined },
+			{ ...business, isBusiness: undefined },
+		]) {
+			await expect(send(input)).rejects.toThrow(/Invalid Gelato/);
+		}
+		expect(wire).not.toHaveBeenCalled();
+		for (const input of [personal, business]) {
+			wire.mockResolvedValueOnce(
+				Response.json(fixture.response, { status: fixture.status }),
+			);
+			await expect(send(input)).resolves.toEqual(fixture.response);
+			expect(
+				JSON.parse(String(wire.mock.calls.at(-1)?.[1]?.body))[field],
+			).toEqual({ ...recipient, ...input });
+		}
+	},
+);
+it('redacts invalid filter keys and malformed artwork URLs before transport', async () => {
+	const secret = 'person@example.org';
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const id of ['products.search', 'orders.quote', 'orders.createDraft']) {
+		const fixture = cases.find((c) => c.id === id)!;
+		const args = JSON.parse(JSON.stringify(fixture.args));
+		if (id === 'products.search')
+			args.body.attributeFilters = { [secret]: ['hor'] };
+		else
+			(args.body.products ?? args.body.items)[0].files[0].url =
+				'not a URL ' + secret;
+		const error = await invoke({ ...fixture, args }).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(Error);
+		expect(String(error)).toContain('Invalid Gelato');
+		expect(String(error) + JSON.stringify(error)).not.toContain(secret);
+	}
+	expect(wire).not.toHaveBeenCalled();
+});
+it('reports a saved but unplaced order without allowing that status as input', async () => {
+	const c = cases.find((c) => c.id === 'orders.submit')!;
+	const result = { ...c.response, orderType: 'not_connected' };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(result));
+	await expect(invoke(c)).resolves.toEqual(result);
+	await expect(
+		invoke({ ...c, args: { ...c.args, body: { orderType: 'not_connected' } } }),
+	).rejects.toThrow(/Invalid/);
+	expect(wire).toHaveBeenCalledTimes(1);
+});

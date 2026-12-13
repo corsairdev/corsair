@@ -20,9 +20,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 		const parsed = input.safeParse(raw);
 		if (!parsed.success) {
 			const issue = parsed.error.issues[0];
-			throw new Error(
-				`Invalid Gelato ${id} input at ${issue?.path.join('.') || 'root'} (${issue?.code})`,
-			);
+			throw new Error(`Invalid Gelato ${id} input (${issue?.code})`);
 		}
 		const payload = await send(ctx.key, id, wire(parsed.data));
 		const result = output.safeParse(payload);
@@ -75,6 +73,10 @@ const recipient = z
 		addressLine1: text,
 		addressLine2: text.optional(),
 		companyName: text.optional(),
+		isBusiness: z.boolean().optional(),
+		federalTaxId: text.optional(),
+		stateTaxId: text.optional(),
+		registrationStateCode: text.optional(),
 		city: text,
 		postCode: text,
 		country,
@@ -82,10 +84,18 @@ const recipient = z
 		email: z.email(),
 		phone: text.optional(),
 	})
-	.refine((a) => !['US', 'AU', 'CA'].includes(a.country) || Boolean(a.state));
+	.refine((a) => !['US', 'AU', 'CA'].includes(a.country) || Boolean(a.state))
+	.refine((a) => {
+		if (a.country !== 'BR') return true;
+		if (!a.federalTaxId) return false;
+		return a.isBusiness
+			? Boolean(a.stateTaxId && a.registrationStateCode)
+			: !a.stateTaxId && !a.registrationStateCode;
+	}, 'Brazil requires a federal tax ID and state registration details for businesses');
 const artwork = z.strictObject({
 	type: z.enum(['default', 'back']),
 	url: z.url({ protocol: /^https$/ }).refine((s) => {
+		if (!URL.canParse(s)) return false;
 		const u = new URL(s);
 		return !u.username && !u.password && !u.search && !u.hash;
 	}),
@@ -100,7 +110,7 @@ const orderType = z.enum(['draft', 'order']);
 const summary = z.object({
 	id: text,
 	orderReferenceId: text,
-	orderType,
+	orderType: orderType.or(z.literal('not_connected')),
 	fulfillmentStatus: z.string().nullish(),
 	financialStatus: z.string().nullish(),
 	currency: text.optional(),
