@@ -8,7 +8,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	typecastEndpointMeta,
@@ -51,6 +51,8 @@ export type TypecastPlugin<T extends TypecastPluginOptions> = CorsairPlugin<
 export { typecastEndpointSchemas };
 
 export function typecast<const T extends TypecastPluginOptions>(
+	// All options are optional. The empty default needs an assertion because
+	// TypeScript cannot infer the caller's literal options type T from {}.
 	incoming: TypecastPluginOptions & T = {} as TypecastPluginOptions & T,
 ): TypecastPlugin<T> {
 	const options = { ...incoming, authType: 'api_key' as const };
@@ -83,24 +85,7 @@ export function typecast<const T extends TypecastPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('typecast', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }

@@ -1,22 +1,19 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { z } from 'zod';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(body: unknown, status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+function diagnosis(status: number) {
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The response is untrusted until the operation's output schema validates it.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -35,11 +32,40 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+type KeyScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: { get_api_key(): Promise<string | null | undefined> };
+};
+
+export async function resolveApiKey(ctx: KeyScope, configured?: string) {
+	let saved: string | null | undefined;
+	try {
+		saved = await ctx.keys?.get_api_key?.();
+	} catch (error) {
+		if (!(error instanceof Error && /no dek found/i.test(error.message)))
+			throw error;
+	}
+	// Older SDKs cannot confirm that an unnamed account wasn't selected.
+	const key =
+		saved ||
+		(ctx.tenantId === 'default' &&
+		'hasExplicitAccount' in ctx &&
+		ctx.hasExplicitAccount === false
+			? configured
+			: undefined);
+	if (!key?.trim() || /[\r\n\x00]/.test(key))
+		throw new AuthMissingError('typecast', 'api_key');
+	return key;
+}
+
+export type RequestArgs = Record<string, string | number | boolean | undefined>;
+
 export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('typecast', 'api_key');
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
@@ -79,9 +105,7 @@ export async function send(
 			)) ||
 			('success' in body && body.success === false));
 	if (response.ok && failed)
-		throw new Error(
-			'Typecast API response: ' + diagnosis(body, response.status),
-		);
+		throw new Error('Typecast API response: ' + diagnosis(response.status));
 	if (!response.ok) {
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
@@ -89,7 +113,7 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{
