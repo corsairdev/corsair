@@ -9,6 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	bexioEndpointMeta,
@@ -52,6 +53,7 @@ export type BexioPlugin<T extends BexioPluginOptions> = CorsairPlugin<
 export { bexioEndpointSchemas };
 
 export function bexio<const T extends BexioPluginOptions>(
+	// All options are optional. TypeScript cannot infer the caller's generic T from {}.
 	incoming: BexioPluginOptions & T = {} as BexioPluginOptions & T,
 ): BexioPlugin<T> {
 	const options = {
@@ -107,24 +109,7 @@ export function bexio<const T extends BexioPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('bexio', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }
