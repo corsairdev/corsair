@@ -11,16 +11,19 @@ export async function storedValue(
 		throw new Error('Could not read stored Cartesia credentials');
 	}
 }
+type AudioFormat = 'wav' | 'mp3';
 export type Request = {
 	path: string;
-	method?: 'POST' | 'DELETE' | 'PATCH' | 'PUT';
 	query?: Record<string, string | boolean | number | undefined>;
-	body?: unknown;
-	binary?: boolean;
-};
-function audio(bytes: Buffer, body: unknown) {
-	const format = (body as { output_format: { container: string } })
-		.output_format.container;
+} & (
+	| { method?: 'GET'; binary?: false; body?: never }
+	| {
+			method: 'POST';
+			binary: true;
+			body: { output_format: { container: AudioFormat } };
+	  }
+);
+function audio(bytes: Buffer, format: AudioFormat) {
 	const valid =
 		format === 'wav'
 			? bytes.length > 44 &&
@@ -32,6 +35,7 @@ function audio(bytes: Buffer, body: unknown) {
 	if (!valid) throw new Error();
 	return { audioBase64: bytes.toString('base64') };
 }
+// Each endpoint validates the untrusted response against its own output schema.
 export async function send(key: string, request: Request): Promise<unknown> {
 	if (!key || !/^[!-~]+$/.test(key))
 		throw new AuthMissingError('cartesia', 'api_key');
@@ -110,7 +114,7 @@ export async function send(key: string, request: Request): Promise<unknown> {
 		const bytes = Buffer.concat(chunks);
 		if (!size) throw new Error();
 		return request.binary
-			? audio(bytes, request.body)
+			? audio(bytes, request.body.output_format.container)
 			: JSON.parse(bytes.toString('utf8'));
 	} catch (error) {
 		if (error instanceof ApiError) throw error;

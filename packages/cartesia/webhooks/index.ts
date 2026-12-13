@@ -43,6 +43,7 @@ const paths = {
 	call_failed: 'calls.failed',
 	post_call_analysis: 'calls.analysis',
 } as const;
+// Adapters can supply raw JSON or an unvalidated parsed value.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
@@ -122,6 +123,7 @@ export function matches({ headers, body }: RawWebhookRequest) {
 			),
 	);
 }
+// Only the verified response is an Event. The incoming payload is untrusted.
 function receive(
 	type: Event['type'],
 ): CorsairWebhook<CartesiaContext, unknown, Event> {

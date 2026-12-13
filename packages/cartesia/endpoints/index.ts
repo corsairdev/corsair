@@ -4,9 +4,13 @@ import type { Request } from '../client';
 import { send } from '../client';
 import type { CartesiaContext } from '../index';
 
-function operation<I extends z.ZodType, O extends z.ZodType>(
+function operation<
+	I extends z.ZodType,
+	O extends z.ZodType,
+	R extends 'read' | 'destructive' | 'write',
+>(
 	description: string,
-	riskLevel: 'read' | 'destructive' | 'write',
+	riskLevel: R,
 	input: I,
 	output: O,
 	wire: (args: z.output<I>) => Request,
@@ -204,30 +208,26 @@ export const cartesiaEndpoints = {
 	},
 	speech: { generate: operations['speech.generate'].endpoint },
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const cartesiaEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const cartesiaEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const cartesiaEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const cartesiaEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const cartesiaEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const cartesiaEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const cartesiaEndpointInputSchemas = project('input');
+export const cartesiaEndpointOutputSchemas = project('output');

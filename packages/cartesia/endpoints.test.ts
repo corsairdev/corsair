@@ -1,5 +1,11 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
-import { cartesia, cartesiaEndpointSchemas } from './index';
+import type { z } from 'zod';
+import type { cartesiaEndpointInputSchemas } from './index';
+import {
+	cartesia,
+	cartesiaEndpointOutputSchemas,
+	cartesiaEndpointSchemas,
+} from './index';
 import { smoke } from './smoke';
 
 const key = 'fixture';
@@ -19,6 +25,7 @@ type Case = {
 const cases = require('./wire-cases.json') as Case[];
 function invoke(test: Case) {
 	const [group = '', action = ''] = test.id.split('.');
+	// Fixture IDs select heterogeneous methods at runtime. Each case checks its own result.
 	const fn = (
 		api as unknown as Record<
 			string,
@@ -97,6 +104,7 @@ for (const storage of [true, false]) {
 				...(hasExplicitAccount === undefined ? {} : { hasExplicitAccount }),
 				keys: storage ? { get_api_key: async () => '' } : undefined,
 			};
+			// Simulate older contexts where account metadata or storage can be absent.
 			const result = build(
 				ctx as unknown as Parameters<typeof build>[0],
 				'endpoint',
@@ -111,6 +119,7 @@ it.each([true, false])(
 	'prefers stored credentials with explicit=%s',
 	async (hasExplicitAccount) => {
 		const build = plugin.keyBuilder!;
+		// This partial context supplies only the stored API key reader used by the endpoint.
 		await expect(
 			build(
 				{
@@ -136,6 +145,7 @@ it.each(['7234', '!@!!'])(
 				headers: { 'Retry-After': '7' },
 			}),
 		);
+		// Rejections can carry any value, so check the error shape before inspecting it.
 		const error = await client.models
 			.list({ capability: 'tts' })
 			.catch((e: unknown) => e);
@@ -211,4 +221,19 @@ it('reports an API-only account as ready without a signing secret', async () => 
 	} finally {
 		cleanup();
 	}
+});
+
+it('keeps input and result types specific to each operation', () => {
+	type GetVoice = z.input<(typeof cartesiaEndpointInputSchemas)['voices.get']>;
+	// @ts-expect-error Getting a voice requires its ID, unlike listing voices.
+	const missing: GetVoice = {};
+	expect(
+		cartesiaEndpointSchemas['voices.get'].input.safeParse(missing).success,
+	).toBe(false);
+	const models = { data: [{ id: 'sonic-3', capability: 'tts' }] };
+	const page = cartesiaEndpointOutputSchemas['models.list'].parse(models);
+	expect(page.data[0]?.id).toBe('sonic-3');
+	expect(
+		cartesiaEndpointSchemas['models.list'].output.parse(models).data,
+	).toEqual(models.data);
 });
