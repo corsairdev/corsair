@@ -274,3 +274,17 @@ it('does not retry an exhausted credit quota', async () => {
 	});
 	expect(wire).toHaveBeenCalledTimes(1);
 });
+
+it.each(['queue', 'verifying'])(
+	'preserves %s without a retry timestamp and does not resubmit',
+	async (status) => {
+		const c = cases.find((c) => c.id === 'email.getResult')!;
+		const pending = { id: 'single123', status };
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(pending));
+		await expect(invoke(c)).resolves.toEqual(pending);
+		expect(wire).toHaveBeenCalledTimes(1);
+		expect(wire.mock.calls[0]?.[0]).toBe(c.url);
+	},
+);
