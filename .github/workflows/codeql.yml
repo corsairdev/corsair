@@ -16,7 +16,12 @@ jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Allow a full scan to finish on main and on PRs with a cold cache.
+    timeout-minutes: 120
+    env:
+      # Opt in to CodeQL's managed cache. Main builds the base database and
+      # PRs reuse it when compatible, falling back to a full scan on a miss.
+      CODEQL_ACTION_OVERLAY_ANALYSIS: 'true'
     permissions:
       actions: read
       contents: read
@@ -34,11 +39,12 @@ jobs:
           persist-credentials: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
+          build-mode: none
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: '/language:${{matrix.language}}'
