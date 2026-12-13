@@ -274,3 +274,15 @@ it('sends an upload as the only source and preserves alpha requests', async () =
 	expect(data.get('source_image_file')).toBeInstanceOf(Blob);
 	expect(data.get('channel')).toBe('alpha');
 });
+
+it('rejects malformed URLs without exposing input or contacting the provider', async () => {
+	const url = 'https://[private-input';
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const error = await api.images
+		.removeBackground({ source_image_url: url })
+		.catch((reason: unknown) => reason);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).toContain('Invalid');
+	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');
+	expect(wire).not.toHaveBeenCalled();
+});
