@@ -4,18 +4,16 @@ import { ApiError } from 'corsair/http';
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const messages: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return messages[status] ?? 'Unexpected HTTP response';
 }
+// Only the operation's schema can establish the shape of untrusted response JSON.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	// An absent body is a complete empty response. An interrupted or oversized
@@ -40,12 +38,9 @@ async function read(response: Response): Promise<unknown> {
 
 // The provider may return a JSON error code or a plain-text quota notice.
 // Only inspect the bounded body locally. Never expose it in an ApiError.
-function exhaustedQuota(body: unknown) {
-	return (
-		typeof body === 'string' &&
-		/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota[ _-]?(?:exceeded|exhausted)|insufficient[ _-]?credits/i.test(
-			body,
-		)
+function exhaustedQuota(body: string) {
+	return /daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota[ _-]?(?:exceeded|exhausted)|insufficient[ _-]?credits/i.test(
+		body,
 	);
 }
 
@@ -57,11 +52,13 @@ function retryAfter(response: Response) {
 		: Date.parse(value) - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
+export type RequestArgs = Record<string, string | number | boolean | undefined>;
+
 export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('activepieces', 'api_key');
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
@@ -131,4 +128,37 @@ export async function send(
 			{ retryAfter: delay },
 		);
 	}
+}
+
+// Older SDKs can omit the key manager or account selection flag.
+type AccountScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: {
+		get_api_key?: () => Promise<string | null | undefined>;
+	};
+};
+
+export function createKeyBuilder(options: { key?: string }) {
+	return async (ctx: AccountScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+		let saved: string | null | undefined;
+		try {
+			saved = await ctx.keys?.get_api_key?.();
+		} catch (error) {
+			if (!(error instanceof Error && /no dek found/i.test(error.message)))
+				throw error;
+		}
+		// Older SDKs cannot confirm that an unnamed account wasn't selected.
+		const key =
+			saved ||
+			(ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false
+				? options.key
+				: undefined);
+		if (!key || !/^[\x21-\x7e]+(?: [\x21-\x7e]+)*$/.test(key))
+			throw new AuthMissingError('activepieces', 'api_key');
+		return key;
+	};
 }
