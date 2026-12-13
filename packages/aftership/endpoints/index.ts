@@ -87,7 +87,6 @@ const destination = {
 	destination_postal_code: text.optional(),
 	destination_country_region: text.regex(/^[A-Z]{3}$/).optional(),
 	origin_country_region: text.regex(/^[A-Z]{3}$/).optional(),
-	tracking_ship_date: z.iso.date().optional(),
 };
 
 const operations = {
@@ -100,7 +99,7 @@ const operations = {
 		(args) => ({
 			method: 'GET',
 			path: `/couriers`,
-			query: { active: args['active'] },
+			query: { active: args['active'], slug: args['slug'] },
 		}),
 	),
 	'couriers.detect': operation(
@@ -111,6 +110,23 @@ const operations = {
 			body: z.strictObject({
 				tracking_number: text,
 				slug: z.array(text).optional(),
+				tracking_ship_date: z
+					.string()
+					.regex(/^\d{8}$/)
+					.refine(
+						(value) =>
+							z.iso
+								.date()
+								.safeParse(
+									value.slice(0, 4) +
+										'-' +
+										value.slice(4, 6) +
+										'-' +
+										value.slice(6),
+								).success,
+						'Expected a valid YYYYMMDD date',
+					)
+					.optional(),
 				...destination,
 			}),
 		}),
@@ -165,6 +181,9 @@ const operations = {
 				order_number: text.optional(),
 				note: z.string().optional(),
 				shipment_tags: z.array(text).optional(),
+				tracking_ship_date: z
+					.union([z.iso.date(), z.iso.datetime({ local: true, offset: true })])
+					.optional(),
 				...destination,
 			}),
 		}),

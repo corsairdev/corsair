@@ -30,7 +30,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-Create an AfterShip Tracking account and add a tenant-specific webhook URL in the dashboard. Store that account's webhook secret with `set_webhook_signing_secret`. Pass the original body and `aftership-hmac-sha256` to `processWebhook` for direct verification. Deduplicate by `event_id`.
+Create an AfterShip Tracking account and add a tenant-specific webhook URL in the dashboard. Store that account's webhook secret with `set_webhook_signing_secret`. Pass the original body and `aftership-hmac-sha256` to `processWebhook` for direct verification. Deduplicate by `event_id`. With `multiTenancy` and `multiAccount` enabled, bind each receiver server-side to its tenant and Corsair account row ID. Pass the tenant as `query.tenantId` and set `options.accountId` and `options.accountRequired: true` in `processWebhook`. Never select an account from the payload or query string.
 
 `events.receive` accepts `tracking_update`, `edd_revise` and `tracking_pending_time` with a shipment ID and tracking number.
 

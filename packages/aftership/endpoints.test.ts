@@ -200,3 +200,40 @@ if (mutation)
 		await expect(invoke(mutation)).rejects.toMatchObject({ status: 503 });
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+
+it('forwards the courier slug alongside active', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(first.response));
+	await invoke({ ...first, args: { active: true, slug: 'ups' } });
+	const query = new URL(String(wire.mock.lastCall?.[0])).searchParams;
+	expect(Object.fromEntries(query)).toEqual({ active: 'true', slug: 'ups' });
+});
+it.each([
+	['couriers.detect', '20240229'],
+	['trackings.create', '2024-02-29'],
+	['trackings.create', '2024-02-29T12:13:14'],
+	['trackings.create', '2024-02-29T12:13:14Z'],
+])('preserves %s shipping date %s', async (id, tracking_ship_date) => {
+	const c = cases.find((c) => c.id === id)!;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(c.response, { status: c.status }));
+	const args = { body: { ...c.body, tracking_ship_date } };
+	await invoke({ ...c, args });
+	expect(JSON.parse(String(wire.mock.lastCall?.[1]?.body))).toEqual(args.body);
+});
+it.each([
+	['couriers.detect', '20230229'],
+	['couriers.detect', '2024-02-29'],
+	['trackings.create', '20240229'],
+])('rejects invalid %s shipping date %s', async (id, tracking_ship_date) => {
+	const c = cases.find((c) => c.id === id)!;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected'));
+	await expect(
+		invoke({ ...c, args: { body: { ...c.body, tracking_ship_date } } }),
+	).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});

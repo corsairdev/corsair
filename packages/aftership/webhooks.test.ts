@@ -138,3 +138,53 @@ it('routes verified raw events to the owning tenant only', async () => {
 		cleanup();
 	}
 });
+
+it('verifies direct deliveries against the selected account within a tenant', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'aftership', 'west');
+		const row = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...row, id: 'second-account' })
+			.execute();
+		const app = createCorsair({
+			plugins: [aftership()],
+			database: db,
+			kek: Buffer.alloc(32, 8).toString('base64'),
+			multiTenancy: true,
+			multiAccount: true,
+		});
+		for (const [accountId, value] of [
+			[row.id, 'wrong'],
+			['second-account', 'mock-west'],
+		] as const) {
+			const keys = app.withTenant('west', {
+				accounts: { aftership: accountId },
+			}).aftership.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_signing_secret(value);
+		}
+		const body = JSON.stringify({
+			event_id: '653b6be8-2ff7-4ab5-a7a6-6889a8b3bbf5',
+			ts: 1713000000,
+			event: 'tracking_update',
+			msg: { id: 'shipment', tracking_number: '1Z999AA10123456784' },
+		});
+		for (const accountId of [row.id, 'second-account', 'missing']) {
+			const result = await processWebhook(
+				app,
+				sign(body, 'mock-west'),
+				body,
+				{ tenantId: 'west' },
+				{ plugin: 'aftership', accountId, accountRequired: true },
+			);
+			expect(result.response?.success).toBe(accountId === 'second-account');
+		}
+	} finally {
+		cleanup();
+	}
+});
