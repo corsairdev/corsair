@@ -1,0 +1,47 @@
+# @corsair-dev/emaillistverify
+
+Verify addresses, find contacts and manage EmailListVerify bulk jobs and recurring checks.
+
+## Install
+
+```bash
+pnpm add @corsair-dev/emaillistverify
+```
+
+## Endpoints
+
+| Operation | Operation ID | Risk | Description |
+|-----------|--------------|------|-------------|
+| `account.getCredits` | `emaillistverify.api.account.getCredits` | `read` | Read on-demand and subscription credit balances |
+| `contacts.find` | `emaillistverify.api.contacts.find` | `read` | Find candidate addresses for five credits with a name or ten for domain only |
+| `domains.checkBlocklists` | `emaillistverify.api.domains.checkBlocklists` | `read` | Check sender reputation for up to ten credits |
+| `domains.checkDisposable` | `emaillistverify.api.domains.checkDisposable` | `read` | Check a domain for disposable addresses for one credit |
+| `email.getDetails` | `emaillistverify.api.email.getDetails` | `read` | Get deliverability and mailbox metadata for one credit |
+| `email.verify` | `emaillistverify.api.email.verify` | `read` | Get a deliverability verdict for one credit |
+| `jobs.create` | `emaillistverify.api.jobs.create` | `read` | Queue verification of one address for one credit |
+| `jobs.get` | `emaillistverify.api.jobs.get` | `read` | Poll a single-address job for its verdict |
+| `lists.delete` | `emaillistverify.api.lists.delete` | `destructive` | Permanently delete a verified list |
+| `lists.download` | `emaillistverify.api.lists.download` | `read` | Download the default CSV result columns for a completed list |
+| `lists.getProgress` | `emaillistverify.api.lists.getProgress` | `read` | Poll verification progress and credits charged |
+| `lists.reverify` | `emaillistverify.api.lists.reverify` | `destructive` | Start Deep Scan for up to three credits per unresolved address |
+| `lists.upload` | `emaillistverify.api.lists.upload` | `destructive` | Verify a CSV or TXT list for one credit per unique valid address plus up to three per Deep Scan retry |
+| `schedules.delete` | `emaillistverify.api.schedules.delete` | `destructive` | Permanently remove a recurring verification schedule |
+| `schedules.get` | `emaillistverify.api.schedules.get` | `read` | Get one verification schedule |
+| `schedules.list` | `emaillistverify.api.schedules.list` | `read` | List recurring verification schedules without webhook URLs |
+| `schedules.listRuns` | `emaillistverify.api.schedules.listRuns` | `read` | Read run history and credit charges |
+
+## Auth
+
+Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+
+## Webhooks
+
+No webhooks.
+
+## Reference
+
+Full docs, types, and examples: https://docs.corsair.dev/plugins/emaillistverify
+
+## License
+
+Apache-2.0

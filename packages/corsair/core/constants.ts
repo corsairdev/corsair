@@ -424,6 +424,7 @@ export const BaseProviders = [
 	'elevenlabs',
 	'elorus',
 	'emailable',
+	'emaillistverify',
 	'emailoctopus',
 	'emarsys',
 	'emelia',
@@ -1843,6 +1844,7 @@ export const ProviderDisplayNames = {
 	elevenlabs: 'ElevenLabs',
 	elorus: 'Elorus',
 	emailable: 'Emailable',
+	emaillistverify: 'EmailListVerify',
 	emailoctopus: 'EmailOctopus',
 	emarsys: 'SAP Emarsys',
 	emelia: 'Emelia',
@@ -3269,6 +3271,7 @@ export type AllProviders =
 	| 'elevenlabs'
 	| 'elorus'
 	| 'emailable'
+	| 'emaillistverify'
 	| 'emailoctopus'
 	| 'emarsys'
 	| 'emelia'
