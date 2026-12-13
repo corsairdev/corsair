@@ -1,12 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestArgs } from '../client';
 import { send } from '../client';
 import type { BulkEmailCheckerContext } from '../index';
 
-function operation<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	id: string,
 	method: 'GET',
 	path: string,
@@ -35,7 +33,7 @@ function operation<
 			throw new Error(`Invalid BulkEmailChecker ${id} response`);
 		return result.data;
 	};
-	return { endpoint, input, output, description, riskLevel: 'read' as const };
+	return { endpoint, input, output, description, riskLevel: 'write' as const };
 }
 
 const text = z.string().nullish();
@@ -98,26 +96,14 @@ const operations = {
 export const bulkemailcheckerEndpoints = {
 	emails: { verify: operations['emails.verify'].endpoint },
 };
-type Operations = typeof operations;
-type OperationId = keyof Operations;
-function project<K extends keyof Operations[OperationId]>(field: K) {
-	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, op[field]]),
-	) as {
-		[Id in OperationId]: Operations[Id][K];
-	};
-}
-export const bulkemailcheckerEndpointSchemas = Object.fromEntries(
-	Object.entries(operations).map(([name, { input, output }]) => [
-		name,
-		{ input, output },
-	]),
-) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
-export const bulkemailcheckerEndpointMeta = Object.fromEntries(
-	Object.entries(operations).map(([name, { riskLevel, description }]) => [
-		name,
-		{ riskLevel, description },
-	]),
-) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
-export const bulkemailcheckerEndpointInputSchemas = project('input');
-export const bulkemailcheckerEndpointOutputSchemas = project('output');
+const { input, output, riskLevel, description } = operations['emails.verify'];
+export const bulkemailcheckerEndpointSchemas = {
+	'emails.verify': { input, output },
+};
+export const bulkemailcheckerEndpointMeta = {
+	'emails.verify': { riskLevel, description },
+};
+export const bulkemailcheckerEndpointInputSchemas = { 'emails.verify': input };
+export const bulkemailcheckerEndpointOutputSchemas = {
+	'emails.verify': output,
+};

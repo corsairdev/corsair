@@ -6,7 +6,7 @@ if (!key)
 		'Skipping BulkEmailChecker live test. Set BULKEMAILCHECKER_API_KEY to enable it.\n',
 	);
 (key ? describe : describe.skip)('BulkEmailChecker live API', () => {
-	it('reads through a temporary stored account', async () => {
+	it('verifies an address through a temporary stored account', async () => {
 		if (!key) throw new Error('Missing BulkEmailChecker test key');
 		expect(await smoke(key)).toBeDefined();
 	}, 65000);

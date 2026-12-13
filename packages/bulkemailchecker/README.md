@@ -12,7 +12,7 @@ pnpm add @corsair-dev/bulkemailchecker
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `emails.verify` | `bulkemailchecker.api.emails.verify` | `read` | Check one email for up to one credit. Failed checks can add the address to the account blacklist. |
+| `emails.verify` | `bulkemailchecker.api.emails.verify` | `write` | Check one email for up to one credit. Failed checks can add the address to the account blacklist. |
 
 ## Auth
 

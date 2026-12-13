@@ -8,7 +8,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	bulkemailcheckerEndpointMeta,
@@ -53,11 +53,20 @@ export type BulkEmailCheckerPlugin<T extends BulkEmailCheckerPluginOptions> =
 
 export { bulkemailcheckerEndpointSchemas };
 
+// All plugin options are optional. The empty default needs the same generic
+// type as supplied options so callers keep their inferred hook types.
 export function bulkemailchecker<const T extends BulkEmailCheckerPluginOptions>(
 	incoming: BulkEmailCheckerPluginOptions &
 		T = {} as BulkEmailCheckerPluginOptions & T,
 ): BulkEmailCheckerPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: 'api_key' as const,
+		permissions: {
+			...incoming.permissions,
+			mode: incoming.permissions?.mode ?? 'strict',
+		},
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
@@ -91,24 +100,7 @@ export function bulkemailchecker<const T extends BulkEmailCheckerPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('bulkemailchecker', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }

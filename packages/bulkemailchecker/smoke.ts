@@ -7,7 +7,8 @@ export async function smoke(key: string) {
 	try {
 		await createIntegrationAndAccount(db, 'bulkemailchecker');
 		const { bulkemailchecker: account } = createCorsair({
-			plugins: [bulkemailchecker()],
+			// The opt-in smoke check can consume a credit and blacklist the test address.
+			plugins: [bulkemailchecker({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});

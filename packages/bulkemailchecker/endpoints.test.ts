@@ -1,7 +1,19 @@
-import { AuthMissingError, createCorsair } from 'corsair/core';
+import {
+	AuthMissingError,
+	createCorsair,
+	ReadonlyForbiddenError,
+	runReadonly,
+} from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { resolveApiKey } from './client';
 import { bulkemailchecker } from './index';
 import { smoke } from './smoke';
+
+// Promise rejections can be arbitrary values. Check the error before inspecting it.
+function rejectedError(reason: unknown) {
+	if (!(reason instanceof Error)) throw reason;
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = {
@@ -21,8 +33,9 @@ const fixture = {
 		mxAsn: 15169,
 	},
 };
-const api = createCorsair({ plugins: [bulkemailchecker({ key })] })
-	.bulkemailchecker.api;
+const api = createCorsair({
+	plugins: [bulkemailchecker({ key, permissions: { mode: 'open' } })],
+}).bulkemailchecker.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -40,7 +53,10 @@ it.each([false, true])(
 		const db = storage ? createTestDatabase() : undefined;
 		try {
 			if (db) await createIntegrationAndAccount(db.db, 'bulkemailchecker');
-			const plugin = bulkemailchecker({ key: 'configured' });
+			const plugin = bulkemailchecker({
+				key: 'configured',
+				permissions: { mode: 'open' },
+			});
 			const client = createCorsair({
 				plugins: [plugin],
 				multiTenancy: true,
@@ -87,31 +103,29 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = bulkemailchecker({ key }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(resolveApiKey(ctx, key)).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			resolveApiKey({ ...scope, hasExplicitAccount: false }, key),
 		).resolves.toBe(key);
 	},
 );
 it.each(['123', '!?%', 'secret+/?&'])(
 	'keeps status and Retry-After without echoing the URL or request data (%#)',
 	async (secret) => {
-		const api = createCorsair({ plugins: [bulkemailchecker({ key: secret })] })
-			.bulkemailchecker.api;
+		const api = createCorsair({
+			plugins: [
+				bulkemailchecker({ key: secret, permissions: { mode: 'open' } }),
+			],
+		}).bulkemailchecker.api;
 		const echo =
 			secret + ' ' + encodeURIComponent(secret) + ' private@example.org';
 		const wire = jest
@@ -124,7 +138,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			);
 		const error = await api.emails
 			.verify({ email: 'test+signup@example.com', label: 'Signup & checkout' })
-			.catch((e: unknown) => e);
+			.catch(rejectedError);
 		expect(error).toMatchObject({ status: 429, retryAfter: 61000 });
 		for (const value of [
 			secret,
@@ -199,7 +213,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 	);
 	const error = await api.emails
 		.verify({ email: 'test+signup@example.com', label: 'Signup & checkout' })
-		.catch((e: unknown) => e);
+		.catch(rejectedError);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -220,16 +234,15 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = bulkemailchecker({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+
 	await expect(
-		build(
+		resolveApiKey(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
-			'endpoint',
+			},
+			key,
 		),
 	).resolves.toBe('stored');
 	expect(wire).not.toHaveBeenCalled();
@@ -248,7 +261,9 @@ it.each([
 		emailSuggested: '',
 		mxEnrichment: null,
 	};
-	const client = createCorsair({ plugins: [bulkemailchecker({ key: '123' })] });
+	const client = createCorsair({
+		plugins: [bulkemailchecker({ key: '123', permissions: { mode: 'open' } })],
+	});
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(response));
@@ -289,4 +304,69 @@ it('caps retries of refused requests', async () => {
 		api.emails.verify({ email: 'demo@example.org' }),
 	).rejects.toMatchObject({ status: 429, retryAfter: 0 });
 	expect(wire).toHaveBeenCalledTimes(4);
+});
+
+it('requests approval by default before a failed verification can change the blacklist', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		// The SDK test database does not create the approval table.
+		await db.schema
+			.createTable('corsair_permissions')
+			.ifNotExists()
+			.addColumn('id', 'text', (c) => c.primaryKey())
+			.addColumn('created_at', 'integer')
+			.addColumn('updated_at', 'integer')
+			.addColumn('token', 'text')
+			.addColumn('plugin', 'text')
+			.addColumn('endpoint', 'text')
+			.addColumn('args', 'text')
+			.addColumn('tenant_id', 'text')
+			.addColumn('status', 'text')
+			.addColumn('expires_at', 'text')
+			.execute();
+		// Keep the temporary permission token out of test logs.
+		jest.spyOn(console, 'log').mockImplementation(() => {});
+		await createIntegrationAndAccount(db, 'bulkemailchecker');
+		const client = createCorsair({
+			plugins: [bulkemailchecker({ key })],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+		});
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client.bulkemailchecker.api.emails.verify({ email: fixture.email }),
+		).rejects.toMatchObject({
+			name: 'PermissionRequiredError',
+			reason: 'pending',
+		});
+		expect(wire).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
+});
+it.each(['strict', 'readonly'] as const)(
+	'blocks verification in %s mode without approval storage',
+	async (mode) => {
+		const client = createCorsair({
+			plugins: [bulkemailchecker({ key, permissions: { mode } })],
+		});
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client.bulkemailchecker.api.emails.verify({
+				email: fixture.email,
+				label: 'Signup',
+			}),
+		).rejects.toMatchObject({
+			name: 'PermissionRequiredError',
+			reason: 'policy',
+		});
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
+it('blocks verification in a read-only scope even when the plugin is open', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		runReadonly(() => api.emails.verify({ email: fixture.email })),
+	).rejects.toBeInstanceOf(ReadonlyForbiddenError);
+	expect(wire).not.toHaveBeenCalled();
 });

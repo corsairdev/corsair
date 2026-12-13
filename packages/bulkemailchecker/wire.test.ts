@@ -2,8 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { bulkemailchecker } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [bulkemailchecker({ key })] })
-	.bulkemailchecker.api;
+const api = createCorsair({
+	plugins: [bulkemailchecker({ key, permissions: { mode: 'open' } })],
+}).bulkemailchecker.api;
 
 it('emails.verify sends the documented GET request', async () => {
 	const fixture = {
