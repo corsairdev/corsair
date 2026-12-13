@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	data247EndpointMeta,
@@ -51,8 +50,11 @@ export type Data247Plugin<T extends Data247PluginOptions> = CorsairPlugin<
 export { data247EndpointSchemas };
 
 export function data247<const T extends Data247PluginOptions>(
-	incoming: Data247PluginOptions & T = {} as Data247PluginOptions & T,
-): Data247Plugin<T> {
+	incoming?: Data247PluginOptions & T,
+): Data247Plugin<T>;
+export function data247(
+	incoming: Data247PluginOptions = {},
+): Data247Plugin<Data247PluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -78,30 +80,7 @@ export function data247<const T extends Data247PluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<Data247PluginOptions, typeof data247AuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('data247', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
