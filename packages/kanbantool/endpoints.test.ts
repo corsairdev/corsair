@@ -12,6 +12,11 @@ const fixture = {
 const api = createCorsair({
 	plugins: [kanbantool({ key, subdomain: 'example' })],
 }).kanbantool.api;
+const openApi = createCorsair({
+	plugins: [
+		kanbantool({ permissions: { mode: 'open' }, key, subdomain: 'example' }),
+	],
+}).kanbantool.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -143,15 +148,19 @@ it('rejects empty and malformed successful responses', async () => {
 		await expect(api.users.current({})).rejects.toThrow(/response/);
 	}
 });
-it('bounds diagnostics and hides transport exceptions', async () => {
+it('cancels the error body without reading it and hides transport exceptions', async () => {
+	const response = new Response('x'.repeat(80000), { status: 400 });
+	const cancel = jest.spyOn(response.body!, 'cancel');
+	const reader = jest.spyOn(response.body!, 'getReader');
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(response);
 	await expect(api.users.current({})).rejects.toThrow('connection failed');
-	const start = performance.now();
+
 	await expect(api.users.current({})).rejects.toThrow('Invalid request');
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(cancel).toHaveBeenCalledTimes(1);
+	expect(reader).not.toHaveBeenCalled();
 });
 it('rejects invalid fields before sending requests', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
@@ -206,7 +215,7 @@ it('never replays a comment after an ambiguous transport failure', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error('lost'));
 	await expect(
-		api.comments.create({ taskId: 7, content: 'Reviewed' }),
+		openApi.comments.create({ taskId: 7, content: 'Reviewed' }),
 	).rejects.toThrow('connection failed');
 	expect(wire).toHaveBeenCalledTimes(1);
 });
@@ -236,3 +245,92 @@ it('rejects partial credentials and unsafe subdomains even with a configured def
 		).rejects.toBeInstanceOf(AuthMissingError);
 	}
 });
+
+it('requires approval for tasks.create by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.tasks.create({ board_id: 2, name: 'Check inventory' }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval for comments.create by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.comments.create({ taskId: 7, content: 'Reviewed' }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'tasks.create': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(kanbantool({ permissions }).options?.permissions).toEqual(permissions);
+});
+
+it('requires a changelog cursor before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.boards.listChanges({ boardId: 2, limit: 5 }),
+	).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('honors Retry-After on a temporary rate limit', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '2' } }),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const result = api.users.current({});
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(result).resolves.toMatchObject(fixture);
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('stops after three rate-limit retries', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 429 }));
+		const failure = expect(api.users.current({})).rejects.toMatchObject({
+			status: 429,
+		});
+		await jest.advanceTimersByTimeAsync(7000);
+		await failure;
+		expect(wire).toHaveBeenCalledTimes(4);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it.each(['daily limit reached', 'monthly quota exceeded'])(
+	'does not retry %s',
+	async (error) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error },
+					{ status: 429, headers: { 'Retry-After': '2' } },
+				),
+			);
+		await expect(api.users.current({})).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 2000,
+		});
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);

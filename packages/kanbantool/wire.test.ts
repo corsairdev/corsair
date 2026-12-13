@@ -5,6 +5,11 @@ const key = 'mock +/?&';
 const api = createCorsair({
 	plugins: [kanbantool({ key, subdomain: 'example' })],
 }).kanbantool.api;
+const openApi = createCorsair({
+	plugins: [
+		kanbantool({ permissions: { mode: 'open' }, key, subdomain: 'example' }),
+	],
+}).kanbantool.api;
 
 it('users.current sends the documented GET request', async () => {
 	const fixture = {
@@ -227,7 +232,7 @@ it('tasks.create sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.tasks.create({ board_id: 2, name: 'Check inventory' }),
+		await openApi.tasks.create({ board_id: 2, name: 'Check inventory' }),
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -250,7 +255,7 @@ it('tasks.create sends the documented POST request', async () => {
 it('tasks.create rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.tasks.create({ board_id: 2, name: 'Check inventory' }),
+		openApi.tasks.create({ board_id: 2, name: 'Check inventory' }),
 	).rejects.toThrow(/response/);
 });
 
@@ -260,7 +265,7 @@ it('comments.create sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.comments.create({ taskId: 7, content: 'Reviewed' }),
+		await openApi.comments.create({ taskId: 7, content: 'Reviewed' }),
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -280,6 +285,6 @@ it('comments.create sends the documented POST request', async () => {
 it('comments.create rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.comments.create({ taskId: 7, content: 'Reviewed' }),
+		openApi.comments.create({ taskId: 7, content: 'Reviewed' }),
 	).rejects.toThrow(/response/);
 });

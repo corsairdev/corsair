@@ -14,7 +14,7 @@ pnpm add @corsair-dev/kanbantool
 |-----------|--------------|------|-------------|
 | `boards.get` | `kanbantool.api.boards.get` | `read` | Read board settings and workflow stages without tasks. |
 | `boards.getDetails` | `kanbantool.api.boards.getDetails` | `read` | Load a board with its current tasks. |
-| `boards.listChanges` | `kanbantool.api.boards.listChanges` | `read` | List changes before or after a changelog ID. |
+| `boards.listChanges` | `kanbantool.api.boards.listChanges` | `read` | List changes by changelog ID. Supply at least one of before or after. |
 | `comments.create` | `kanbantool.api.comments.create` | `destructive` | Post a comment on a task. |
 | `tasks.create` | `kanbantool.api.tasks.create` | `destructive` | Create a card on a board. |
 | `tasks.get` | `kanbantool.api.tasks.get` | `read` | Get a task with comments. |

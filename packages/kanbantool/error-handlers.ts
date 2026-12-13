@@ -4,7 +4,20 @@ import { ApiError } from 'corsair/http';
 export const errorHandlers = {
 	RATE_LIMIT: {
 		match: (error: Error) => error instanceof ApiError && error.status === 429,
-		handler: async () => ({ maxRetries: 0 }),
+		// This transport uses fetch directly, so the binder owns the retry budget.
+		handler: async (error: Error) => {
+			if (
+				!(error instanceof ApiError) ||
+				error.statusText !== 'Temporary rate limit' ||
+				(error.retryAfter ?? 0) > 10000
+			)
+				return { maxRetries: 0 };
+			return {
+				maxRetries: 3,
+				headersRetryAfterMs: error.retryAfter,
+				retryStrategy: 'exponential_backoff' as const,
+			};
+		},
 	},
 	AUTH: {
 		match: (error: Error) =>

@@ -148,7 +148,7 @@ const operations = {
 			})
 			.refine((v) => !!(v.before || v.after)),
 		z.array(change),
-		'List changes before or after a changelog ID.',
+		'List changes by changelog ID. Supply at least one of before or after.',
 	),
 	'tasks.search': operation(
 		'tasks.search',

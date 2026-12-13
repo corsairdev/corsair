@@ -15,12 +15,12 @@ function diagnosis(status: number) {
 		)[status] ?? 'Unexpected HTTP response'
 	);
 }
-async function read(response: Response): Promise<unknown> {
+async function readText(response: Response, limit: number) {
 	const reader = response.body?.getReader();
-	if (!reader) return;
+	if (!reader) return '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
-	const limit = 25 * 1024 * 1024;
+
 	for (;;) {
 		const { done, value } = await reader.read();
 		if (done) break;
@@ -31,7 +31,7 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+	return Buffer.concat(chunks).toString('utf8');
 }
 export async function send(
 	credentials: string,
@@ -77,10 +77,22 @@ export async function send(
 	} catch {
 		throw new Error('KanbanTool connection failed or timed out');
 	}
-	const body = response.ok
-		? await read(response).catch(() => undefined)
-		: undefined;
-	if (!response.ok) await response.body?.cancel().catch(() => undefined);
+	const raw =
+		response.ok || response.status === 429
+			? await readText(response, response.ok ? 25 * 1024 * 1024 : 16384).catch(
+					() => undefined,
+				)
+			: undefined;
+	if (!response.ok && response.status !== 429)
+		await response.body?.cancel().catch(() => undefined);
+	let body: unknown;
+	if (response.ok && raw) {
+		try {
+			body = JSON.parse(raw);
+		} catch {
+			throw new Error('Invalid Kanban Tool response');
+		}
+	}
 	const failed =
 		body !== null &&
 		typeof body === 'object' &&
@@ -94,7 +106,14 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(response.status);
+		// Only retry confirmed rate limits. Do not expose the vendor message.
+		const transient =
+			response.status === 429 &&
+			raw !== undefined &&
+			!/daily|monthly|per[ _-]?(day|month)|quota|exhausted/i.test(raw);
+		const reason = transient
+			? 'Temporary rate limit'
+			: diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{
