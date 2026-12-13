@@ -1,7 +1,14 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { resolveApiKey } from './client';
 import { serpstack } from './index';
 import { smoke } from './smoke';
+
+// Promises can reject with any value. Require an Error before checking redaction.
+function rejection(reason: unknown) {
+	if (!(reason instanceof Error)) throw reason;
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = [
@@ -73,23 +80,18 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = serpstack({ key }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(resolveApiKey(ctx, key)).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			resolveApiKey({ ...scope, hasExplicitAccount: false }, key),
 		).resolves.toBe(key);
 	},
 );
@@ -110,7 +112,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			);
 		const error = await api.locations
 			.search({ query: 'United States', limit: 5 })
-			.catch((e: unknown) => e);
+			.catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -174,7 +176,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 	);
 	const error = await api.locations
 		.search({ query: 'United States', limit: 5 })
-		.catch((e: unknown) => e);
+		.catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -192,16 +194,14 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = serpstack({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
 	await expect(
-		build(
+		resolveApiKey(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
-			'endpoint',
+			},
+			key,
 		),
 	).resolves.toBe('stored');
 	expect(wire).not.toHaveBeenCalled();
