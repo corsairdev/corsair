@@ -1,0 +1,557 @@
+---
+title: "Kanban Tool API reference"
+sidebarTitle: "API"
+description: "API reference for the Kanban Tool plugin in Corsair: every `kanbantool.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Boards
+
+### get
+
+`boards.get`
+
+Read board settings and workflow stages without tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.boards.get({ boardId: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `permissions` | `string[] \| null` | No | — |
+| `last_activity_on` | `string \| null` | No | — |
+| `workflow_stages` | `object[] \| null` | No | — |
+| `swimlanes` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_stages full type">
+
+```text
+{
+  id: number,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="swimlanes full type">
+
+```text
+{
+  id: number,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id: number,
+  board_id: number,
+  name?: string | null,
+  workflow_stage_id?: number | null,
+  swimlane_id?: number | null,
+  description?: string | null,
+  tags?: string | null,
+  priority?: number | null,
+  archived_at?: string | null,
+  updated_at?: string | null,
+  comments?: {
+    id: number,
+    user_id?: number | null,
+    content: string,
+    created_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getDetails
+
+`boards.getDetails`
+
+Load a board with its current tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.boards.getDetails({ boardId: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `permissions` | `string[] \| null` | No | — |
+| `last_activity_on` | `string \| null` | No | — |
+| `workflow_stages` | `object[] \| null` | No | — |
+| `swimlanes` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_stages full type">
+
+```text
+{
+  id: number,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="swimlanes full type">
+
+```text
+{
+  id: number,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id: number,
+  board_id: number,
+  name?: string | null,
+  workflow_stage_id?: number | null,
+  swimlane_id?: number | null,
+  description?: string | null,
+  tags?: string | null,
+  priority?: number | null,
+  archived_at?: string | null,
+  updated_at?: string | null,
+  comments?: {
+    id: number,
+    user_id?: number | null,
+    content: string,
+    created_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChanges
+
+`boards.listChanges`
+
+List changes before or after a changelog ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.boards.listChanges({ boardId: 2, before: 30, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  board_id: number,
+  what: string,
+  description?: string | null,
+  created_at?: string | null,
+  changed_object_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Comments
+
+### create
+
+`comments.create`
+
+Post a comment on a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kanbantool.api.comments.create({ taskId: 7, content: 'Reviewed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id: number,
+  user_id?: number | null,
+  content: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Create a card on a board.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kanbantool.api.tasks.create({ board_id: 2, name: 'Check inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `board_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `workflow_stage_id` | `number` | No | — |
+| `swimlane_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `board_id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `workflow_stage_id` | `number \| null` | No | — |
+| `swimlane_id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `tags` | `string \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id: number,
+  user_id?: number | null,
+  content: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Get a task with comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.tasks.get({ taskId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `board_id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `workflow_stage_id` | `number \| null` | No | — |
+| `swimlane_id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `tags` | `string \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id: number,
+  user_id?: number | null,
+  content: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`tasks.search`
+
+Search tasks by query and comma-separated board IDs. Pass page for pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.tasks.search({
+	q: '',
+	board_id: '2,3',
+	page: 1,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `board_id` | `string` | No | — |
+| `archived` | `1` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  board_id: number,
+  name?: string | null,
+  workflow_stage_id?: number | null,
+  swimlane_id?: number | null,
+  description?: string | null,
+  tags?: string | null,
+  priority?: number | null,
+  archived_at?: string | null,
+  updated_at?: string | null,
+  comments?: {
+    id: number,
+    user_id?: number | null,
+    content: string,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  results: {
+    id: number,
+    board_id: number,
+    name?: string | null,
+    workflow_stage_id?: number | null,
+    swimlane_id?: number | null,
+    description?: string | null,
+    tags?: string | null,
+    priority?: number | null,
+    archived_at?: string | null,
+    updated_at?: string | null,
+    comments?: {
+      id: number,
+      user_id?: number | null,
+      content: string,
+      created_at?: string | null
+    }[] | null
+  }[],
+  pagination: {
+    results_count: number,
+    page: number,
+    pages_count: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### current
+
+`users.current`
+
+Identify the connected user and list accessible boards.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.users.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `initials` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `boards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="boards full type">
+
+```text
+{
+  id: number,
+  name: string,
+  permissions?: string[] | null,
+  last_activity_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`users.get`
+
+Get a collaborator by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kanbantool.api.users.get({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `initials` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `boards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="boards full type">
+
+```text
+{
+  id: number,
+  name: string,
+  permissions?: string[] | null,
+  last_activity_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
