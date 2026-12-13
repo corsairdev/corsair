@@ -107,7 +107,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				Response.json(
-					{ error: echo, message: echo },
+					{ error: echo, message: echo, code: 'daily_limit_exceeded' },
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
@@ -227,4 +227,71 @@ it('omits raw diagnostic context and preserves numeric event counts', async () =
 			Response.json([{ ...fixture[0], data: { identity: 'hidden' } }]),
 		);
 	expect(await api.projects.list({})).toEqual(fixture);
+});
+
+describe('rate limits on reads', () => {
+	const read = () => api.projects.list({ page: 1, limit: 10 });
+	const throttled = (value?: string) =>
+		new Response('too many requests', {
+			status: 429,
+			headers: value ? { 'Retry-After': value } : {},
+		});
+	beforeEach(() => {
+		jest.useFakeTimers({ now: Date.UTC(2026, 0, 1) });
+	});
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+	it('honors seconds and an HTTP date before retrying the same GET', async () => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(throttled('17'))
+			.mockResolvedValueOnce(
+				throttled(new Date(Date.now() + 20000).toUTCString()),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const result = read();
+		await jest.advanceTimersByTimeAsync(16999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(3000);
+		expect(wire).toHaveBeenCalledTimes(2);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(result).resolves.toMatchObject(fixture);
+		expect(wire).toHaveBeenCalledTimes(3);
+		for (const [url, options] of wire.mock.calls) {
+			expect(String(url)).toBe(String(wire.mock.calls[0]![0]));
+			expect(options).toMatchObject({ method: 'GET', redirect: 'manual' });
+		}
+	});
+	it('backs off three times and preserves the final rate limit', async () => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(throttled())
+			.mockResolvedValueOnce(throttled())
+			.mockResolvedValueOnce(throttled())
+			.mockResolvedValueOnce(throttled('5'));
+		const result = expect(read()).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 5000,
+		});
+		await jest.advanceTimersByTimeAsync(6999);
+		expect(wire).toHaveBeenCalledTimes(3);
+		await jest.advanceTimersByTimeAsync(1);
+		await result;
+		expect(wire).toHaveBeenCalledTimes(4);
+	});
+	it('surfaces monthly quotas and long waits immediately', async () => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response('Monthly quota exhausted', { status: 429 }),
+			)
+			.mockResolvedValueOnce(throttled('3600'));
+		await expect(read()).rejects.toMatchObject({ status: 429 });
+		await expect(read()).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 3600000,
+		});
+		expect(wire).toHaveBeenCalledTimes(2);
+	});
 });
