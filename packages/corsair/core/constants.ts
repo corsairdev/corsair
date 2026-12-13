@@ -630,6 +630,7 @@ export const BaseProviders = [
 	'griptape',
 	'grist',
 	'groqcloud',
+	'growthbook',
 	'gtmetrix',
 	'gumroad',
 	'guru',
@@ -2141,6 +2142,7 @@ export const ProviderDisplayNames = {
 	griptape: 'Griptape',
 	grist: 'Grist',
 	groqcloud: 'GroqCloud',
+	growthbook: 'GrowthBook',
 	gtmetrix: 'GTmetrix',
 	gumroad: 'Gumroad',
 	guru: 'Guru',
@@ -3659,6 +3661,7 @@ export type AllProviders =
 	| 'griptape'
 	| 'grist'
 	| 'groqcloud'
+	| 'growthbook'
 	| 'gtmetrix'
 	| 'gumroad'
 	| 'guru'
