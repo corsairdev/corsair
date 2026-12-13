@@ -1,0 +1,888 @@
+---
+title: "Timetastic API reference"
+sidebarTitle: "API"
+description: "API reference for the Timetastic plugin in Corsair: every `timetastic.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Absences
+
+### list
+
+`absences.list`
+
+Check daily absences over a range of up to 31 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.absences.list({ Start: '2026-01-01', End: '2026-01-05', AbsenceQueryType: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Start` | `string` | Yes | — |
+| `End` | `string` | Yes | — |
+| `AbsenceQueryType` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date: string,
+  absences?: {
+    absenceType?: string | null,
+    start?: string | null,
+    end?: string | null,
+    detail?: string | null,
+    entityId?: number | null,
+    userId: number | null,
+    userName?: string | null,
+    startUtc?: string | null,
+    endUtc?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Allowances
+
+### list
+
+`allowances.list`
+
+List current allowances by user.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.allowances.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId: number,
+  userAllowances?: {
+    year: number,
+    allowance?: number | null,
+    toils?: {
+      total?: number | null,
+      spent?: number | null,
+      remaining?: number | null
+    } | null,
+    carryForward?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listByUser
+
+`allowances.listByUser`
+
+List a user’s allowances.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.allowances.listByUser({ userId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  year: number,
+  allowance?: number | null,
+  toils?: {
+    total?: number | null,
+    spent?: number | null,
+    remaining?: number | null
+  } | null,
+  carryForward?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listByUserYear
+
+`allowances.listByUserYear`
+
+List a user’s allowances for one year.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.allowances.listByUserYear({ userId: 7, year: 2026 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `year` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  year: number,
+  allowance?: number | null,
+  toils?: {
+    total?: number | null,
+    spent?: number | null,
+    remaining?: number | null
+  } | null,
+  carryForward?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listByYear
+
+`allowances.listByYear`
+
+List allowances for the selected leave year.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.allowances.listByYear({ year: 2026 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId: number,
+  userAllowances?: {
+    year: number,
+    allowance?: number | null,
+    toils?: {
+      total?: number | null,
+      spent?: number | null,
+      remaining?: number | null
+    } | null,
+    carryForward?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Departments
+
+### get
+
+`departments.get`
+
+Get one department by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.departments.get({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `organisationId` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `managerId` | `number \| null` | No | — |
+| `bossId` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `userCount` | `number \| null` | No | — |
+| `maxOff` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`departments.list`
+
+List departments and staffing limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.departments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  organisationId?: number | null,
+  name?: string | null,
+  managerId?: number | null,
+  bossId?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  archived?: boolean | null,
+  userCount?: number | null,
+  maxOff?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Events
+
+### list
+
+`events.list`
+
+List webhook delivery states for the last 1 to 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.events.list({ daysHistory: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daysHistory` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  organisationId?: number | null,
+  recordId?: number | null,
+  userId?: number | null,
+  retryCount?: number | null,
+  eventType?: number | null,
+  expiresAt?: string | null,
+  timestamp?: string | null,
+  isProcessed?: boolean | null,
+  lastProcessedAt?: string | null,
+  lastResponseCode?: number | null,
+  nextAttempt?: string | null,
+  type?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Holidays
+
+### get
+
+`holidays.get`
+
+Get holiday request details.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.holidays.get({ id: 11 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `dateRangeString` | `string \| null` | No | — |
+| `startDateString` | `string \| null` | No | — |
+| `endDateString` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `adjustedStartDateUtc` | `string \| null` | No | — |
+| `startType` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `adjustedEndDateUtc` | `string \| null` | No | — |
+| `endType` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `requestedById` | `number \| null` | No | — |
+| `leaveTypeId` | `number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `deduction` | `number \| null` | No | — |
+| `actionerId` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `declineReason` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `autoApproved` | `boolean \| null` | No | — |
+| `bookingUnit` | `string \| null` | No | — |
+| `leaveType` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`holidays.list`
+
+Filter holiday requests by user, date or status. Increment PageNumber from 1.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.holidays.list({ DepartmentId: 4, PageNumber: 2, Status: 'Approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DepartmentId` | `number` | No | — |
+| `LeaveTypeId` | `number` | No | — |
+| `DepartmentManagersOnly` | `boolean` | No | — |
+| `MyTeamOnly` | `number` | No | — |
+| `MyFavouritesOnly` | `number` | No | — |
+| `UserIds` | `string` | No | — |
+| `ExclusionUserIds` | `string` | No | — |
+| `NonArchivedUsersOnly` | `boolean` | No | — |
+| `Start` | `string \| string` | No | — |
+| `TransactionYear` | `number` | No | — |
+| `End` | `string \| string` | No | — |
+| `Status` | `PendingOrApproved \| Pending \| Approved \| Cancelled \| Declined \| Any` | No | — |
+| `ApproverId` | `number` | No | — |
+| `PageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidays` | `object[] \| null` | Yes | — |
+| `totalRecords` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `nextPageLink` | `string \| null` | No | — |
+| `previousPageLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  id: number,
+  dateRangeString?: string | null,
+  startDateString?: string | null,
+  endDateString?: string | null,
+  startDate?: string | null,
+  adjustedStartDateUtc?: string | null,
+  startType?: string | null,
+  endDate?: string | null,
+  adjustedEndDateUtc?: string | null,
+  endType?: string | null,
+  userId?: number | null,
+  userName?: string | null,
+  requestedById?: number | null,
+  leaveTypeId?: number | null,
+  duration?: number | null,
+  deduction?: number | null,
+  actionerId?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  reason?: string | null,
+  declineReason?: string | null,
+  status?: string | null,
+  autoApproved?: boolean | null,
+  bookingUnit?: string | null,
+  leaveType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leave Types
+
+### get
+
+`leaveTypes.get`
+
+Get a leave type and its approval rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.leaveTypes.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `organisationId` | `number \| null` | No | — |
+| `deducted` | `boolean \| null` | No | — |
+| `linkedToToil` | `boolean \| null` | No | — |
+| `requiresApproval` | `boolean \| null` | No | — |
+| `includeMaxOff` | `boolean \| null` | No | — |
+| `isPrivate` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `isInUse` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `calendarVisibility` | `number \| null` | No | — |
+| `limitHours` | `number \| null` | No | — |
+| `limitDays` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`leaveTypes.list`
+
+List leave types with optional inactive entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.leaveTypes.list({ includeInactive: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeInactive` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  organisationId?: number | null,
+  deducted?: boolean | null,
+  linkedToToil?: boolean | null,
+  requiresApproval?: boolean | null,
+  includeMaxOff?: boolean | null,
+  isPrivate?: boolean | null,
+  active?: boolean | null,
+  isInUse?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  calendarVisibility?: number | null,
+  limitHours?: number | null,
+  limitDays?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Public Holidays
+
+### get
+
+`publicHolidays.get`
+
+Get one public holiday.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.publicHolidays.get({ id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `formattedDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `bankHolidaySetId` | `number \| null` | No | — |
+| `bankHolidaySetName` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`publicHolidays.list`
+
+List public holidays by year, country, user or calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.publicHolidays.list({ year: 2026, countryCode: 'GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | No | — |
+| `year` | `number` | No | — |
+| `userId` | `number` | No | — |
+| `bankHolidaySetId` | `number` | No | — |
+| `useOrgLeaveYear` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  date?: string | null,
+  formattedDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  countryCode?: string | null,
+  bankHolidaySetId?: number | null,
+  bankHolidaySetName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Get one user and their leave settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.users.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `firstname` | `string \| null` | No | — |
+| `surname` | `string \| null` | No | — |
+| `admin` | `boolean \| null` | No | — |
+| `director` | `boolean \| null` | No | — |
+| `accountOwner` | `boolean \| null` | No | — |
+| `organisationId` | `number \| null` | No | — |
+| `departmentId` | `number \| null` | No | — |
+| `allowanceUnit` | `string \| null` | No | — |
+| `managerOfDepartments` | `number[] \| null` | No | — |
+| `bossOfDepartments` | `number[] \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `departmentName` | `string \| null` | No | — |
+| `allowanceRemaining` | `number \| null` | No | — |
+| `hasLoggedOn` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `approverId` | `number \| null` | No | — |
+| `isApprover` | `boolean \| null` | No | — |
+| `deptManagerId` | `number \| null` | No | — |
+| `deptBossId` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `hasPublicHolidays` | `boolean \| null` | No | — |
+| `userInitials` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `currentYearAllowance` | `number \| null` | No | — |
+| `nextYearAllowance` | `number \| null` | No | — |
+| `userLinkedWithGoogle` | `boolean \| null` | No | — |
+| `userManagedExternally` | `boolean \| null` | No | — |
+| `mfaEnabled` | `boolean \| null` | No | — |
+| `inviteSentTimeUtc` | `string \| null` | No | — |
+| `inviteSentTimeHumanised` | `string \| null` | No | — |
+| `yearStart` | `number \| null` | No | — |
+| `accrualSystem` | `boolean \| null` | No | — |
+| `isEmailConfirmed` | `boolean \| null` | No | — |
+| `workingDays` | `object[] \| null` | No | — |
+| `workSchedules` | `object[] \| null` | No | — |
+| `allowances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workingDays full type">
+
+```text
+{
+  dayOfWeek?: string | null,
+  fromTimeAm?: number | null,
+  toTimeAm?: number | null,
+  fromTimePm?: number | null,
+  toTimePm?: number | null,
+  workingAm?: boolean | null,
+  workingPm?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workSchedules full type">
+
+```text
+{
+  start?: string | null,
+  repeat?: string | null,
+  days?: {
+    dayOfWeek?: string | null,
+    fromTimeAm?: number | null,
+    toTimeAm?: number | null,
+    fromTimePm?: number | null,
+    toTimePm?: number | null,
+    workingAm?: boolean | null,
+    workingPm?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowances full type">
+
+```text
+{
+  year: number,
+  allowance?: number | null,
+  remaining?: number | null,
+  used?: number | null,
+  toil?: {
+    separated?: boolean | null,
+    earned?: number | null,
+    broughtForward?: number | null,
+    spent?: number | null,
+    remaining?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users by department and archival state.
+
+**Risk:** `read`
+
+```ts
+await corsair.timetastic.api.users.list({ departmentId: 4, includeArchivedUsers: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `number` | No | — |
+| `includeArchivedUsers` | `boolean` | No | — |
+| `onlyShowArchivedUsers` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  firstname?: string | null,
+  surname?: string | null,
+  admin?: boolean | null,
+  director?: boolean | null,
+  accountOwner?: boolean | null,
+  organisationId?: number | null,
+  departmentId?: number | null,
+  allowanceUnit?: string | null,
+  managerOfDepartments?: number[] | null,
+  bossOfDepartments?: number[] | null,
+  endDate?: string | null,
+  departmentName?: string | null,
+  allowanceRemaining?: number | null,
+  hasLoggedOn?: boolean | null,
+  isArchived?: boolean | null,
+  approverId?: number | null,
+  isApprover?: boolean | null,
+  deptManagerId?: number | null,
+  deptBossId?: number | null,
+  startDate?: string | null,
+  hasPublicHolidays?: boolean | null,
+  userInitials?: string | null,
+  countryCode?: string | null,
+  currentYearAllowance?: number | null,
+  nextYearAllowance?: number | null,
+  userLinkedWithGoogle?: boolean | null,
+  userManagedExternally?: boolean | null,
+  mfaEnabled?: boolean | null,
+  inviteSentTimeUtc?: string | null,
+  inviteSentTimeHumanised?: string | null,
+  yearStart?: number | null,
+  accrualSystem?: boolean | null,
+  isEmailConfirmed?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
