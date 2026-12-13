@@ -17,7 +17,7 @@ function diagnosis(status: number) {
 // Only the endpoint schema can establish the shape of untrusted vendor JSON.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
-	if (!reader) return;
+	if (!reader) return response.ok ? undefined : '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
@@ -31,7 +31,8 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+	const text = Buffer.concat(chunks).toString('utf8');
+	return response.ok ? JSON.parse(text) : text;
 }
 type KeyScope = {
 	tenantId: string;
@@ -83,32 +84,52 @@ export async function send(
 		}
 	} else headers.set('Content-Type', 'application/json');
 	headers.set('Authorization', 'Bearer ' + key);
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(30000),
-			body: method === 'POST' ? JSON.stringify(args) : undefined,
-		});
-	} catch {
-		throw new Error('Mitti connection failed or timed out');
-	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error('Mitti API response: ' + diagnosis(response.status));
-	if (!response.ok) {
+	// The POST routes here are read-only list operations. Retry here so
+	// the shared handler cannot replay a whole round of requests.
+	let remainingWait = 30000;
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30000),
+				body: method === 'POST' ? JSON.stringify(args) : undefined,
+			});
+		} catch {
+			throw new Error('Mitti connection failed or timed out');
+		}
+		const body = await read(response).catch(() => undefined);
+		const failed =
+			body !== null &&
+			typeof body === 'object' &&
+			('error' in body || ('success' in body && body.success === false));
+		if (response.ok && failed)
+			throw new Error('Mitti API response: ' + diagnosis(response.status));
+		if (response.ok) return body;
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
 			? /^\d+$/.test(retry)
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
+		const retryAfter = Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+		const wait = retryAfter ?? 1000 * 2 ** attempt;
+		// Only inspect complete, bounded error bodies. Never retry an exhausted quota.
+		if (
+			response.status === 429 &&
+			attempt < 3 &&
+			wait <= remainingWait &&
+			typeof body === 'string' &&
+			!/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i.test(
+				body,
+			)
+		) {
+			remainingWait -= wait;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+			continue;
+		}
 		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
@@ -120,8 +141,7 @@ export async function send(
 				body: { error: reason },
 			},
 			`Mitti ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			{ retryAfter },
 		);
 	}
-	return body;
 }
