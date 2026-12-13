@@ -34,6 +34,7 @@ function verify(headers: Headers, secret: string) {
 		return false;
 	return timingSafeEqual(Buffer.from(token), Buffer.from(secret));
 }
+// Adapters may supply raw text or unvalidated JSON. Check the shape before dispatch.
 function empty(body: unknown) {
 	return (
 		body === '' ||
