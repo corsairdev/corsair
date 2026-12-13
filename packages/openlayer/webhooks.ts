@@ -111,24 +111,35 @@ export function matchTenant({ body }: RawWebhookRequest) {
 		? { linkType: 'webhook_id', externalId: projectId(event.data) }
 		: null;
 }
-const received: CorsairWebhook<
+type DeliveryContext = {
+	key: string;
+	keys?: { get_webhook_id?: () => Promise<string | null | undefined> };
+};
+type Received = CorsairWebhook<
 	OpenlayerContext,
+	// Direct deliveries and Hub payloads have no trusted shape until payload.safeParse succeeds.
 	unknown,
 	z.infer<typeof payload>
-> = {
+>;
+
+export async function handle(
+	ctx: DeliveryContext,
+	request: Parameters<Received['handler']>[1],
+): ReturnType<Received['handler']> {
+	const verified = request.hubVerified === true;
+	if (!verified && !authorized(request.headers, ctx.key, request.rawBody))
+		return { success: false, statusCode: 401 };
+	const event = payload.safeParse(
+		decode(verified ? request.payload : request.rawBody),
+	);
+	if (!event.success) return { success: false, statusCode: 400 };
+	if (projectId(event.data) !== (await ctx.keys?.get_webhook_id?.()))
+		return { success: false, statusCode: 401 };
+	return { success: true, statusCode: 200, data: event.data };
+}
+const received: Received = {
 	match: (request) => !!matchTenant(request),
-	handler: async (ctx, request) => {
-		const verified = request.hubVerified === true;
-		if (!verified && !authorized(request.headers, ctx.key, request.rawBody))
-			return { success: false, statusCode: 401 };
-		const event = payload.safeParse(
-			decode(verified ? request.payload : request.rawBody),
-		);
-		if (!event.success) return { success: false, statusCode: 400 };
-		if (projectId(event.data) !== (await ctx.keys?.get_webhook_id?.()))
-			return { success: false, statusCode: 401 };
-		return { success: true, statusCode: 200, data: event.data };
-	},
+	handler: handle,
 };
 export const webhooks = { events: { received } };
 export const webhookSchemas = {

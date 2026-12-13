@@ -1,16 +1,14 @@
 import { createHmac } from 'node:crypto';
-import type { OpenlayerContext } from './index';
-import { openlayer } from './index';
-import { matchTenant, webhooks } from './webhooks';
+import { createKeyBuilder } from './client';
+import { handle, matchTenant } from './webhooks';
 
 const id = '12345678-1234-4123-8123-123456789012';
 const secret = Buffer.alloc(32, 4);
 const ctx = {
 	key: 'whsec_' + secret.toString('base64'),
 	keys: { get_webhook_id: async () => id },
-} as unknown as OpenlayerContext;
-const handle = webhooks.events.received.handler;
-function request(type: string, data: unknown, offset = 0) {
+};
+function request(type: string, data: object, offset = 0) {
 	const payload = { type, data, timestamp: '2026-01-01T00:00:00Z' };
 	const rawBody = JSON.stringify(payload, null, 2);
 	const time = String(Math.floor(Date.now() / 1000) + offset);
@@ -66,7 +64,7 @@ it('binds suite results to the stored project', async () => {
 				{
 					...ctx,
 					keys: { get_webhook_id: async () => 'other' },
-				} as unknown as OpenlayerContext,
+				},
 				req,
 			)
 		).success,
@@ -90,12 +88,12 @@ it('rejects tampering, bad secrets, stale signatures and duplicate headers', asy
 });
 
 it('prevents option fallback when only the webhook secret is stored', async () => {
-	const build = openlayer({ key: 'option' }).keyBuilder!;
+	const build = createKeyBuilder({ key: 'option' });
 	const scope = {
 		tenantId: 'default',
 		hasExplicitAccount: false,
 		keys: { get_webhook_secret: async () => 'only-secret' },
-	} as unknown as Parameters<typeof build>[0];
+	};
 	await expect(build(scope, 'endpoint')).rejects.toThrow();
 	await expect(build(scope, 'webhook')).resolves.toBe('only-secret');
 });
@@ -115,7 +113,7 @@ it('accepts authenticated Hub payloads without a secret and still checks routing
 	const wrong = {
 		...local,
 		keys: { get_webhook_id: async () => 'other' },
-	} as unknown as OpenlayerContext;
+	};
 	expect(await handle(wrong, delivery)).toMatchObject({
 		success: false,
 		statusCode: 401,

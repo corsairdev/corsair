@@ -3,13 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { createKeyBuilder } from './client';
 import {
 	openlayerEndpointMeta,
 	openlayerEndpointSchemas,
@@ -53,8 +51,11 @@ export type OpenlayerPlugin<T extends OpenlayerPluginOptions> = CorsairPlugin<
 export { openlayerEndpointSchemas };
 
 export function openlayer<const T extends OpenlayerPluginOptions>(
-	incoming: OpenlayerPluginOptions & T = {} as OpenlayerPluginOptions & T,
-): OpenlayerPlugin<T> {
+	incoming?: OpenlayerPluginOptions & T,
+): OpenlayerPlugin<T>;
+export function openlayer(
+	incoming: OpenlayerPluginOptions = {},
+): OpenlayerPlugin<OpenlayerPluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -83,32 +84,7 @@ export function openlayer<const T extends OpenlayerPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				OpenlayerPluginOptions,
-				typeof openlayerAuthConfig
-			>,
-			source,
-		) => {
-			const local =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
-				);
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const allowOption =
-				!saved &&
-				local &&
-				!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
-				!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
-			const key = saved || (allowOption ? options.key : undefined);
-			if (!key || !/^[!-~]+(?: [!-~]+)*$/.test(key))
-				throw new AuthMissingError('openlayer', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
