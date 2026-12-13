@@ -1229,6 +1229,7 @@ export const BaseProviders = [
 	'suzanne',
 	'svix',
 	'sympla',
+	'synthesia',
 	'synthflowai',
 	'tableau',
 	'taggun',
@@ -2648,6 +2649,7 @@ export const ProviderDisplayNames = {
 	suzanne: 'Suzanne',
 	svix: 'Svix',
 	sympla: 'Sympla',
+	synthesia: 'Synthesia',
 	synthflowai: 'Synthflow AI',
 	tableau: 'Tableau',
 	taggun: 'Taggun',
@@ -4074,6 +4076,7 @@ export type AllProviders =
 	| 'suzanne'
 	| 'svix'
 	| 'sympla'
+	| 'synthesia'
 	| 'synthflowai'
 	| 'tableau'
 	| 'taggun'
