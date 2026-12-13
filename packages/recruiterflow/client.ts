@@ -53,10 +53,11 @@ async function temporaryLimit(response: Response) {
 export type RequestSpec = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
-	body?: unknown;
+	body?: object;
 	query?: Record<string, string | boolean | number | undefined>;
 };
 
+// The response shape depends on the operation. Its output schema validates the decoded value.
 export async function send(
 	credential: string,
 	route: string,
