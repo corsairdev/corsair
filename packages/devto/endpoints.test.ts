@@ -145,3 +145,22 @@ it('blocks publication overrides and requires an explicit choice', async () => {
 	}
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('preserves nested replies when listing and reading comment threads', async () => {
+	const leaf = { id_code: 'c3', body_html: 'third', children: [] };
+	const root = {
+		id_code: 'a1',
+		body_html: 'first',
+		children: [{ id_code: 'b2', body_html: 'second', children: [leaf] }],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([root]))
+		.mockResolvedValueOnce(Response.json(root));
+	await expect(
+		devtoEndpoints.comments.list(ctx, { a_id: 42 }),
+	).resolves.toEqual([root]);
+	await expect(devtoEndpoints.comments.get(ctx, { id: 'a1' })).resolves.toEqual(
+		root,
+	);
+});

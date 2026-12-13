@@ -56,10 +56,16 @@ const article = z.object({
 	body_html: z.string().nullish(),
 	user: z.object({ username: z.string() }).optional(),
 });
-const comment = z.object({
+const commentFields = z.object({
 	id_code: z.string().min(1),
 	body_html: z.string(),
 	created_at: z.string().optional(),
+});
+type CommentThread = z.infer<typeof commentFields> & {
+	children?: CommentThread[];
+};
+const comment: z.ZodType<CommentThread> = commentFields.extend({
+	children: z.lazy(() => z.array(comment)).optional(),
 });
 const post = z.strictObject({
 	title: z.string().trim().min(1),
@@ -217,7 +223,7 @@ const operations = {
 		'read',
 		'Read comments on an article',
 		z.strictObject({ a_id: numberId, page: numberId.optional() }),
-		z.array(comment.extend({ children: z.array(comment).optional() })),
+		z.array(comment),
 		(fields) => ({ method: 'GET', path: `/api/comments`, fields }),
 	),
 	'comments.get': operation(
