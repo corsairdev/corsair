@@ -85,8 +85,11 @@ export function unleash<const T extends UnleashPluginOptions>(
 		) => {
 			if (source !== 'endpoint') return '';
 
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const setting = await storedValue(() => ctx.keys?.get_instance?.());
+			// Concurrent getters share the key manager's in-flight account read.
+			const [saved, setting] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_instance?.()),
+			]);
 			const local =
 				!saved &&
 				!setting &&

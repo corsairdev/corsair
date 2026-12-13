@@ -62,9 +62,24 @@ const environments = z.object({
 	version: z.int(),
 	environments: z.array(environment),
 });
+// Unleash feature names must be unchanged by encodeURIComponent
+// and cannot be dot segments or reserved JavaScript properties.
+const featureName = z
+	.string()
+	.min(1)
+	.max(100)
+	.regex(/^[a-zA-Z0-9_.!~*'()-]+$/)
+	.refine(
+		(value) =>
+			value !== '.' &&
+			value !== '..' &&
+			value !== 'prototype' &&
+			!Object.hasOwn(Object.prototype, value),
+		'Invalid feature name',
+	);
 const target = {
 	projectId: identifier,
-	featureName: identifier,
+	featureName,
 	environment: identifier,
 };
 const flag = z.object({
@@ -165,7 +180,7 @@ const operations = {
 		'flags.tags',
 		'GET',
 		'/features/{featureName}/tags',
-		z.strictObject({ featureName: identifier }),
+		z.strictObject({ featureName }),
 		z.object({
 			version: z.int(),
 			tags: z.array(z.object({ type: text, value: text })),
