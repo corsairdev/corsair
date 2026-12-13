@@ -1,19 +1,17 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 
 // Do not surface error bodies or headers that may echo credentials or personal data.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const messages: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return messages[status] ?? 'Unexpected HTTP response';
 }
 async function readText(response: Response, limit: number) {
 	const reader = response.body?.getReader();
@@ -33,16 +31,17 @@ async function readText(response: Response, limit: number) {
 	}
 	return Buffer.concat(chunks).toString('utf8');
 }
+export type RequestArgs = Record<string, string | number | undefined>;
+
 export async function send(
 	credentials: string,
 	method: 'GET' | 'POST',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
-	const { key, subdomain } = JSON.parse(credentials) as {
-		key: string;
-		subdomain: string;
-	};
+	const { key, subdomain } = z
+		.object({ key: z.string(), subdomain: z.string() })
+		.parse(JSON.parse(credentials));
 	if (
 		!key?.trim() ||
 		!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)
@@ -85,6 +84,7 @@ export async function send(
 			: undefined;
 	if (!response.ok && response.status !== 429)
 		await response.body?.cancel().catch(() => undefined);
+	// Parsed JSON may be an error envelope or any of the operation-specific results.
 	let body: unknown;
 	if (response.ok && raw) {
 		try {
@@ -128,4 +128,53 @@ export async function send(
 		);
 	}
 	return body;
+}
+
+// Older SDKs can omit the key manager or account selection flag.
+type AccountScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: {
+		get_api_key?: () => Promise<string | null | undefined>;
+		get_subdomain?: () => Promise<string | null | undefined>;
+	};
+};
+
+export function createKeyBuilder(options: {
+	key?: string;
+	subdomain?: string;
+}) {
+	return async (ctx: AccountScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+
+		async function stored(
+			get: () => Promise<string | null | undefined> | undefined,
+		) {
+			try {
+				return await get();
+			} catch (error) {
+				if (error instanceof Error && /no dek found/i.test(error.message))
+					return undefined;
+				throw error;
+			}
+		}
+		const token = await stored(() => ctx.keys?.get_api_key?.());
+		const domain = await stored(() => ctx.keys?.get_subdomain?.());
+		const local =
+			!token &&
+			!domain &&
+			ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false;
+		const key = local ? options.key : token;
+		const subdomain = local ? options.subdomain : domain;
+		if (
+			!key?.trim() ||
+			/[\r\n\x00]/.test(key) ||
+			!subdomain ||
+			!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)
+		)
+			throw new AuthMissingError('kanbantool', 'api_key');
+		return JSON.stringify({ key, subdomain });
+	};
 }

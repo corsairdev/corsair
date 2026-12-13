@@ -1,7 +1,13 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { kanbantool } from './index';
 import { smoke } from './smoke';
+
+// A promise can reject with any value. Keep it untyped until the matcher verifies it.
+function rejection(reason: unknown) {
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = {
@@ -83,23 +89,19 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = kanbantool({ key, subdomain: 'example' }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
+		const build = createKeyBuilder({ key, subdomain: 'example' });
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 		).resolves.toBe(JSON.stringify({ key, subdomain: 'example' }));
 	},
 );
@@ -119,7 +121,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
-		const error = await api.users.current({}).catch((e: unknown) => e);
+		const error = await api.users.current({}).catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -175,7 +177,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 			error: { code: 400, type: 'request_failed', info: key },
 		}),
 	);
-	const error = await api.users.current({}).catch((e: unknown) => e);
+	const error = await api.users.current({}).catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -191,8 +193,7 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = kanbantool({ key, subdomain: 'example' }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key, subdomain: 'example' });
 	await expect(
 		build(
 			{
@@ -202,7 +203,7 @@ it('prefers stored credentials in the default scope', async () => {
 					get_api_key: async () => 'stored',
 					get_subdomain: async () => 'stored-domain',
 				},
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe(
@@ -220,8 +221,7 @@ it('never replays a comment after an ambiguous transport failure', async () => {
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('rejects partial credentials and unsafe subdomains even with a configured default', async () => {
-	const build = kanbantool({ key, subdomain: 'default' }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key, subdomain: 'default' });
 	for (const [token, domain] of [
 		['stored', ''],
 		['', 'stored'],
@@ -239,7 +239,7 @@ it('rejects partial credentials and unsafe subdomains even with a configured def
 					keys,
 					tenantId: 'default',
 					hasExplicitAccount: false,
-				} as unknown as Context,
+				},
 				'endpoint',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
