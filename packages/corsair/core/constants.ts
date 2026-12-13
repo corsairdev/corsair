@@ -923,6 +923,7 @@ export const BaseProviders = [
 	'opnform',
 	'opoint',
 	'orbit',
+	'orderdesk',
 	'ordinal',
 	'orshot',
 	'oura',
@@ -2342,6 +2343,7 @@ export const ProviderDisplayNames = {
 	opnform: 'OpnForm',
 	opoint: 'Opoint',
 	orbit: 'Orbit',
+	orderdesk: 'Order Desk',
 	ordinal: 'Ordinal',
 	orshot: 'Orshot',
 	oura: 'Oura',
@@ -3768,6 +3770,7 @@ export type AllProviders =
 	| 'opnform'
 	| 'opoint'
 	| 'orbit'
+	| 'orderdesk'
 	| 'ordinal'
 	| 'orshot'
 	| 'oura'

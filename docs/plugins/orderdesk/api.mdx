@@ -1,0 +1,1106 @@
+---
+title: "Order Desk API reference"
+sidebarTitle: "API"
+description: "API reference for the Order Desk plugin in Corsair: every `orderdesk.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Inventory
+
+### create
+
+`inventory.create`
+
+Create a SKU in inventory.
+
+**Risk:** `write`
+
+```ts
+await corsair.orderdesk.api.inventory.create({
+	body: { name: 'Mug', code: 'MUG', stock: 24 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  code: string,
+  stock?: number,
+  price?: number,
+  weight?: number,
+  manufacturer_sku?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `inventory_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inventory_item full type">
+
+```text
+{
+  id: number,
+  name: string,
+  code: string,
+  stock?: number,
+  price?: number,
+  manufacturer_sku?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`inventory.delete`
+
+Delete an inventory record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.inventory.delete({ id: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### get
+
+`inventory.get`
+
+Get a single inventory record.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.inventory.get({ id: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `inventory_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inventory_item full type">
+
+```text
+{
+  id: number,
+  name: string,
+  code: string,
+  stock?: number,
+  price?: number,
+  manufacturer_sku?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`inventory.list`
+
+Search inventory by SKU, location or keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.inventory.list({ limit: 20, offset: 0, code: 'MUG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | — |
+| `code` | `string` | No | — |
+| `manufacturer_sku` | `string` | No | — |
+| `location` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `total_records` | `number` | Yes | — |
+| `records_returned` | `number` | Yes | — |
+| `offset` | `number` | No | — |
+| `inventory_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inventory_items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  code: string,
+  stock?: number,
+  price?: number,
+  manufacturer_sku?: string,
+  location?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Items
+
+### create
+
+`items.create`
+
+Add an order item and recalculate totals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.items.create({
+	orderId: 123,
+	body: {
+		name: 'Mug',
+		code: 'MUG',
+		quantity: 1,
+		price: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  code: string,
+  quantity: number,
+  price: number,
+  weight?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### delete
+
+`items.delete`
+
+Delete a recorded item from the order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.items.delete({ orderId: 123, id: 51 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### get
+
+`items.get`
+
+Get one item for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.items.get({ orderId: 123, id: 51 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `order_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order_item full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  code?: string,
+  price?: number,
+  quantity?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`items.list`
+
+List items for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.items.list({ orderId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `total_records` | `number` | Yes | — |
+| `order_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order_items full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  code?: string,
+  price?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### addHistory
+
+`orders.addHistory`
+
+Append a permanent note to the order history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.orders.addHistory({
+	orderId: 123,
+	body: { note: 'Packed for pickup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note: string,
+  source_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: string,
+  source_id?: string,
+  source_name?: string,
+  folder_id?: number,
+  order_total?: number,
+  order_items?: {
+    id: number,
+    name?: string,
+    code?: string,
+    price?: number,
+    quantity?: number
+  }[],
+  shipments?: {
+    id: number,
+    order_id?: number,
+    carrier_code?: string,
+    tracking_number?: string,
+    status?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`orders.create`
+
+Create an order with shipping details. This may incur order fees and trigger fulfillment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.orders.create({
+	body: {
+		source_id: 'INV-51',
+		source_name: 'Storefront',
+		order_items: [{
+			name: 'Mug',
+			code: 'MUG',
+			quantity: 1,
+			price: 12,
+		}],
+		shipping: {
+			first_name: 'Alex',
+			last_name: 'Example',
+			address1: '101 Example St',
+			city: 'New York',
+			state: 'NY',
+			postal_code: '10001',
+			country: 'US',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_id: string,
+  source_name: string,
+  order_items: {
+    name: string,
+    code: string,
+    quantity: number,
+    price: number,
+    weight?: number
+  }[],
+  shipping: {
+    first_name: string,
+    last_name: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    state: string,
+    postal_code: string,
+    country: string
+  },
+  shipping_method?: string,
+  folder_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: string,
+  source_id?: string,
+  source_name?: string,
+  folder_id?: number,
+  order_total?: number,
+  order_items?: {
+    id: number,
+    name?: string,
+    code?: string,
+    price?: number,
+    quantity?: number
+  }[],
+  shipments?: {
+    id: number,
+    order_id?: number,
+    carrier_code?: string,
+    tracking_number?: string,
+    status?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`orders.delete`
+
+Delete an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.orders.delete({ orderId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### get
+
+`orders.get`
+
+Read an order by internal ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.orders.get({ orderId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: string,
+  source_id?: string,
+  source_name?: string,
+  folder_id?: number,
+  order_total?: number,
+  order_items?: {
+    id: number,
+    name?: string,
+    code?: string,
+    price?: number,
+    quantity?: number
+  }[],
+  shipments?: {
+    id: number,
+    order_id?: number,
+    carrier_code?: string,
+    tracking_number?: string,
+    status?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orders.list`
+
+Search orders by folder or external source.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.orders.list({ limit: 25, offset: 0, source_id: 'INV-51' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `folder_id` | `number` | No | — |
+| `folder_name` | `string` | No | — |
+| `source_id` | `string` | No | — |
+| `source_name` | `string` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `total_records` | `number` | Yes | — |
+| `records_returned` | `number` | Yes | — |
+| `offset` | `number` | No | — |
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id: string,
+  source_id?: string,
+  source_name?: string,
+  folder_id?: number,
+  order_total?: number,
+  order_items?: {
+    id: number,
+    name?: string,
+    code?: string,
+    price?: number,
+    quantity?: number
+  }[],
+  shipments?: {
+    id: number,
+    order_id?: number,
+    carrier_code?: string,
+    tracking_number?: string,
+    status?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`orders.move`
+
+Move orders to a folder and trigger its rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.orders.move({
+	body: {
+		order_id_list: [123],
+		destination_folder_id: 7,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id_list: number[],
+  destination_folder_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  order_id: number,
+  original_folder_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shipments
+
+### batch
+
+`shipments.batch`
+
+Record multiple shipments and potentially trigger notifications. Inspect each result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.shipments.batch({
+	body: [{ order_id: 123, carrier_code: 'UPS', tracking_number: '1Z999AA10123456784' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number,
+  tracking_number: string,
+  carrier_code: string,
+  shipment_method?: string,
+  cost?: number,
+  weight?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  order_id: number,
+  status: success | error
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`shipments.create`
+
+Record a shipment. This may trigger notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.shipments.create({
+	orderId: 123,
+	body: { carrier_code: 'UPS', tracking_number: '1Z999AA10123456784' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_number: string,
+  carrier_code: string,
+  shipment_method?: string,
+  cost?: number,
+  weight?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### delete
+
+`shipments.delete`
+
+Delete a recorded parcel from the order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orderdesk.api.shipments.delete({ orderId: 123, id: 51 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### get
+
+`shipments.get`
+
+Get one parcel for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.shipments.get({ orderId: 123, id: 51 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `shipment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  id: number,
+  order_id?: number,
+  carrier_code?: string,
+  tracking_number?: string,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`shipments.list`
+
+List shipments for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.shipments.list({ orderId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `total_records` | `number` | Yes | — |
+| `shipments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  id: number,
+  order_id?: number,
+  carrier_code?: string,
+  tracking_number?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Store
+
+### get
+
+`store.get`
+
+Read store identity and folder IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.store.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `store` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="store full type">
+
+```text
+{
+  id: string,
+  name: string,
+  folders?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`store.verify`
+
+Verify the connection and get the current server time.
+
+**Risk:** `read`
+
+```ts
+await corsair.orderdesk.api.store.verify({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `current_date_time` | `string` | Yes | — |
+
+
+
+---

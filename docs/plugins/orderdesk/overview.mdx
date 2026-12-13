@@ -1,0 +1,137 @@
+---
+title: "Order Desk plugin"
+sidebarTitle: "Overview"
+description: "Manage Order Desk orders, line items, shipments, folders and inventory."
+---
+
+Use **Order Desk** through Corsair: one client, typed API calls.
+
+Get the store ID and API key from Store Settings → API. Store both on the same account with set_store_id and set_api_key or configure storeId and key together. Use internal order IDs for paths and source_id to search by external reference. Creating and moving orders may trigger fulfillment rules. Inspect results for each batch entry. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+**What you get:**
+
+- 21 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/orderdesk better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/orderdesk better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/orderdesk better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/orderdesk better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { orderdesk } from '@corsair-dev/orderdesk';
+
+export const corsair = createCorsair({
+	plugins: [
+		orderdesk(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `orderdesk({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'orderdesk',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Verify the connection and get the current server time**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.orderdesk.api.store.verify({});
+```
+
+
+**Create an order with shipping details**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.orderdesk.api.orders.create({
+	body: {
+		source_id: 'INV-51',
+		source_name: 'Storefront',
+		order_items: [{
+			name: 'Mug',
+			code: 'MUG',
+			quantity: 1,
+			price: 12,
+		}],
+		shipping: {
+			first_name: 'Alex',
+			last_name: 'Example',
+			address1: '101 Example St',
+			city: 'New York',
+			state: 'NY',
+			postal_code: '10001',
+			country: 'US',
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/orderdesk/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/orderdesk/api">
+    Every `orderdesk.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

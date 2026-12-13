@@ -1,0 +1,59 @@
+displayName: Order Desk
+description: "Manage Order Desk orders, line items, shipments, folders and inventory."
+category: commerce
+domain: orderdesk.com
+recommendedAuth: api_key
+overviewNote: |
+  Get the store ID and API key from Store Settings → API. Store both on the same account with set_store_id and set_api_key or configure storeId and key together. Use internal order IDs for paths and source_id to search by external reference. Creating and moving orders may trigger fulfillment rules. Inspect results for each batch entry. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+examples:
+  read:
+    path: store.verify
+    title: "Verify the connection and get the current server time"
+    args: {}
+  write:
+    path: orders.create
+    title: "Create an order with shipping details"
+    args: {"body": {"source_id": "INV-51", "source_name": "Storefront", "order_items": [{"name": "Mug", "code": "MUG", "quantity": 1, "price": 12}], "shipping": {"first_name": "Alex", "last_name": "Example", "address1": "101 Example St", "city": "New York", "state": "NY", "postal_code": "10001", "country": "US"}}}
+apiExamples:
+  store.verify:
+    args: {}
+  store.get:
+    args: {}
+  orders.list:
+    args: {"limit": 25, "offset": 0, "source_id": "INV-51"}
+  orders.get:
+    args: {"orderId": 123}
+  orders.create:
+    args: {"body": {"source_id": "INV-51", "source_name": "Storefront", "order_items": [{"name": "Mug", "code": "MUG", "quantity": 1, "price": 12}], "shipping": {"first_name": "Alex", "last_name": "Example", "address1": "101 Example St", "city": "New York", "state": "NY", "postal_code": "10001", "country": "US"}}}
+  orders.addHistory:
+    args: {"orderId": 123, "body": {"note": "Packed for pickup"}}
+  orders.move:
+    args: {"body": {"order_id_list": [123], "destination_folder_id": 7}}
+  orders.delete:
+    args: {"orderId": 123}
+  items.list:
+    args: {"orderId": 123}
+  items.get:
+    args: {"orderId": 123, "id": 51}
+  items.create:
+    args: {"orderId": 123, "body": {"name": "Mug", "code": "MUG", "quantity": 1, "price": 12}}
+  items.delete:
+    args: {"orderId": 123, "id": 51}
+  shipments.list:
+    args: {"orderId": 123}
+  shipments.get:
+    args: {"orderId": 123, "id": 51}
+  shipments.create:
+    args: {"orderId": 123, "body": {"carrier_code": "UPS", "tracking_number": "1Z999AA10123456784"}}
+  shipments.delete:
+    args: {"orderId": 123, "id": 51}
+  shipments.batch:
+    args: {"body": [{"order_id": 123, "carrier_code": "UPS", "tracking_number": "1Z999AA10123456784"}]}
+  inventory.list:
+    args: {"limit": 20, "offset": 0, "code": "MUG"}
+  inventory.get:
+    args: {"id": 31}
+  inventory.create:
+    args: {"body": {"name": "Mug", "code": "MUG", "stock": 24}}
+  inventory.delete:
+    args: {"id": 31}
