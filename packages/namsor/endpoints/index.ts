@@ -1,12 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestFields } from '../client';
 import { send } from '../client';
 import type { NamsorContext } from '../index';
 
-function operation<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function operation<I extends z.ZodType<RequestFields>, O extends z.ZodType>(
 	id: string,
 	method: 'GET' | 'POST',
 	path: string,
@@ -137,18 +135,23 @@ export const namsorEndpoints = {
 type Operations = typeof operations;
 type OperationId = keyof Operations;
 function project<K extends keyof Operations[OperationId]>(field: K) {
+	// fromEntries loses the link between each ID and its field type. Every ID
+	// appears once and keeps the field from its own operation.
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),
 	) as {
 		[Id in OperationId]: Operations[Id][K];
 	};
 }
+// fromEntries widens schema pairs to a union. Both schemas come from the
+// same operation and we keep its ID unchanged.
 export const namsorEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// fromEntries erases per-ID types. Each ID retains its own risk and description.
 export const namsorEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([name, { riskLevel, description }]) => [
 		name,

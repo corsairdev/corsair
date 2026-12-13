@@ -3,13 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-
+import { createKeyBuilder } from './client';
 import {
 	namsorEndpointMeta,
 	namsorEndpointSchemas,
@@ -50,6 +48,8 @@ export type NamsorPlugin<T extends NamsorPluginOptions> = CorsairPlugin<
 
 export { namsorEndpointSchemas };
 
+// All plugin options are optional. TypeScript cannot infer the caller’s narrower
+// option type from an omitted argument, so only the empty default needs a cast.
 export function namsor<const T extends NamsorPluginOptions>(
 	incoming: NamsorPluginOptions & T = {} as NamsorPluginOptions & T,
 ): NamsorPlugin<T> {
@@ -85,30 +85,7 @@ export function namsor<const T extends NamsorPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<NamsorPluginOptions, typeof namsorAuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('namsor', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
