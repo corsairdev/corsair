@@ -105,6 +105,7 @@ async function onLightTile(bytes: Buffer): Promise<Buffer> {
 const PLUGIN_ICON_CLEAR_EDGE_WHITE = new Set([
 	'freshsales',
 	'griptape',
+	'openalex',
 	'recallai',
 	'taggun',
 ]);
@@ -147,6 +148,19 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	anrok: 'https://www.google.com/s2/favicons?domain=anrok.com&sz=128',
+	climatiq:
+		'https://cdn.prod.website-files.com/6059f5c21023d67f1f75b7bc/6a0efa5026389c2f1d1a29fc_Climatiq_logo_RGB_2026_Main%20logo%20-%20Symbol.png',
+	formcrafts: 'https://formcrafts.com/apple-touch-icon.png',
+	goodbits:
+		'https://cdn.zapier.com/storage/developer/533795a24d3ee0c4f7a866ab8bd364a3.png',
+	openalex: 'https://github.com/ourresearch.png?size=256',
+	openexchangerates:
+		'https://openexchangerates.org/favicon-32x32.png?v=chalkberry',
+	orderdesk:
+		'https://www.orderdesk.com/wp-content/uploads/2022/04/One-Color-light-blue-Logomark-150x150-1.png',
+	recruitcrm: 'https://recruitcrm.io/apple-icon.png?ffd3eacc5a8f058a',
+	weatherapi: 'https://cdn.weatherapi.com/v4/images/weatherapi_logo.png',
 	// Use the full site marks where small favicons blur or mask icons lose detail.
 	aiark: 'https://framerusercontent.com/images/dJI8UbuMnaAQmSRWnFGM7BW4x4.png',
 	fuseai: 'https://framerusercontent.com/images/EZBl8RXcBxRzXTJ1YEDht2nTM4.png',
@@ -523,6 +537,25 @@ async function fetchDirectIcon(url: string): Promise<FetchResult> {
 					'url-override returned no raster image (an SVG goes through pnpm import:plugin-icon)',
 			};
 		}
+		// Goodbits' Zapier listing preserves the original 1650px mark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.goodbits) {
+			bytes = await sharp(bytes)
+				.resize(256, 256, { fit: 'inside', withoutEnlargement: true })
+				.png()
+				.toBuffer();
+		}
+		// The WeatherAPI header logo has a standalone drop left of the wordmark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.weatherapi) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 107 && height === 50) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 35, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
+		}
 		// Kitt's header logo has the robot on the left and the wordmark on the right.
 		if (url === PLUGIN_ICON_URL_OVERRIDES.kittai) {
 			const image = sharp(bytes);
@@ -580,7 +613,20 @@ function curatedIds(): Set<string> {
 async function writeDarkVariant(iconsDir: string, pluginId: string) {
 	const png = readFileSync(join(iconsDir, `${pluginId}.png`));
 	const darkPath = join(iconsDir, `${pluginId}.dark.png`);
-	if (needsDarkVariant(await analyzeInk(png))) {
+	// These single-colour marks use a white silhouette on dark surfaces.
+	// Their saturated fills are intentionally excluded by the neutral ink test.
+	if (
+		pluginId === 'braintrust' ||
+		pluginId === 'speechmatics' ||
+		pluginId === 'debounce'
+	) {
+		const white = await sharp(png)
+			.ensureAlpha()
+			.linear([0, 0, 0, 1], [255, 255, 255, 0])
+			.png()
+			.toBuffer();
+		writeFileSync(darkPath, white);
+	} else if (needsDarkVariant(await analyzeInk(png))) {
 		writeFileSync(darkPath, await darkVariantPng(png));
 	} else {
 		rmSync(darkPath, { force: true });
