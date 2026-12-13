@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { pdfblocks } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [pdfblocks({ key })] }).pdfblocks.api;
+const api = createCorsair({
+	plugins: [pdfblocks({ key, permissions: { mode: 'open' } })],
+}).pdfblocks.api;
 
 it('pages.extract sends the documented POST request', async () => {
 	const fixture = {

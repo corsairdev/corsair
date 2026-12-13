@@ -7,7 +7,7 @@ export async function smoke(key: string) {
 	try {
 		await createIntegrationAndAccount(db, 'pdfblocks');
 		const { pdfblocks: account } = createCorsair({
-			plugins: [pdfblocks()],
+			plugins: [pdfblocks({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});

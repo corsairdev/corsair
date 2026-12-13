@@ -71,6 +71,7 @@ const pages = z
 				),
 		'Expected 1-based pages or ranges',
 	);
+const optionalPages = z.union([z.literal(''), pages]).optional();
 const result = z.object({ base64: file });
 
 const operations = {
@@ -78,7 +79,7 @@ const operations = {
 		'pages.extract',
 		'POST',
 		'/v1/extract_pages',
-		z.strictObject({ file, pages: pages.optional() }),
+		z.strictObject({ file, pages: optionalPages }),
 		result,
 		'Extract selected pages to a new PDF in document order.',
 	),
@@ -96,7 +97,7 @@ const operations = {
 		'/v1/rotate_pages',
 		z.strictObject({
 			file,
-			pages: pages.optional(),
+			pages: optionalPages,
 			angle: z.literal([0, 90, 180, 270, -90, -180, -270]),
 		}),
 		result,
@@ -114,7 +115,7 @@ const operations = {
 		'documents.merge',
 		'POST',
 		'/v1/merge_documents',
-		z.strictObject({ files: z.array(file).min(2) }),
+		z.strictObject({ files: z.array(file).min(1) }),
 		result,
 		'Combine PDFs in the supplied order using repeated file parts.',
 	),

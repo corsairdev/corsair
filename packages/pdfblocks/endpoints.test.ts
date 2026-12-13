@@ -8,7 +8,9 @@ const fixture = {
 	base64:
 		'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAxMDAgMTAwXSAvUmVzb3VyY2VzIDw8ID4+ID4+CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNCAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMjAzCiUlRU9GCg==',
 };
-const api = createCorsair({ plugins: [pdfblocks({ key })] }).pdfblocks.api;
+const api = createCorsair({
+	plugins: [pdfblocks({ key, permissions: { mode: 'open' } })],
+}).pdfblocks.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response(Buffer.from(fixture.base64, 'base64'), {
@@ -29,7 +31,10 @@ it.each([false, true])(
 		const db = storage ? createTestDatabase() : undefined;
 		try {
 			if (db) await createIntegrationAndAccount(db.db, 'pdfblocks');
-			const plugin = pdfblocks({ key: 'configured' });
+			const plugin = pdfblocks({
+				key: 'configured',
+				permissions: { mode: 'open' },
+			});
 			const client = createCorsair({
 				plugins: [plugin],
 				multiTenancy: true,
@@ -103,8 +108,9 @@ it.each([
 it.each(['123', '!?%', 'secret+/?&'])(
 	'keeps status and Retry-After without echoing the URL or location (%#)',
 	async (secret) => {
-		const api = createCorsair({ plugins: [pdfblocks({ key: secret })] })
-			.pdfblocks.api;
+		const api = createCorsair({
+			plugins: [pdfblocks({ key: secret, permissions: { mode: 'open' } })],
+		}).pdfblocks.api;
 		const echo =
 			secret + ' ' + encodeURIComponent(secret) + ' 40.71281,-74.00602';
 		const wire = jest
@@ -261,4 +267,52 @@ it('rejects invalid page ranges and non-PDF output', async () => {
 		/response/,
 	);
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('requires approval before any destructive request by default', async () => {
+	const client = createCorsair({ plugins: [pdfblocks({ key })] }).pdfblocks.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected HTTP request'));
+	await expect(client.pages.extract({ file: fixture.base64 })).rejects.toThrow(
+		/permission policy|approval/i,
+	);
+	await expect(
+		client.pages.remove({ file: fixture.base64, pages: '1' }),
+	).rejects.toThrow(/permission policy|approval/i);
+	await expect(
+		client.pages.rotate({ file: fixture.base64, angle: 90 }),
+	).rejects.toThrow(/permission policy|approval/i);
+	await expect(client.pages.reverse({ file: fixture.base64 })).rejects.toThrow(
+		/permission policy|approval/i,
+	);
+	await expect(
+		client.documents.merge({ files: [fixture.base64, fixture.base64] }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('accepts all pages for extract and rotate and a single PDF for merge', async () => {
+	const file = fixture.base64;
+	const wire = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response(Buffer.from(file, 'base64'), {
+				headers: { 'Content-Type': 'application/pdf' },
+			}),
+	);
+	await api.pages.extract({ file, pages: '' });
+	await api.pages.rotate({ file, pages: '', angle: 90 });
+	await api.documents.merge({ files: [file] });
+	const bodies = wire.mock.calls.map(([, init]) => init?.body as FormData);
+	expect(bodies[0]?.get('pages')).toBe('');
+	expect(bodies[1]?.get('pages')).toBe('');
+	expect(bodies[2]?.getAll('file')).toHaveLength(1);
+});
+it('still requires a page to remove and a file to merge', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.pages.remove({ file: fixture.base64, pages: '' }),
+	).rejects.toThrow(/Invalid/);
+	await expect(api.documents.merge({ files: [] })).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
 });
