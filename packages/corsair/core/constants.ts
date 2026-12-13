@@ -1142,6 +1142,7 @@ export const BaseProviders = [
 	'scrubby',
 	'search1api',
 	'searchapi',
+	'seatable',
 	'securitytrails',
 	'segment',
 	'segmetrics',
@@ -2597,6 +2598,7 @@ export const ProviderDisplayNames = {
 	scrubby: 'Scrubby',
 	search1api: 'Search1API',
 	searchapi: 'SearchAPI',
+	seatable: 'SeaTable',
 	securitytrails: 'SecurityTrails',
 	segment: 'Segment',
 	segmetrics: 'SegMetrics',
@@ -4059,6 +4061,7 @@ export type AllProviders =
 	| 'scrubby'
 	| 'search1api'
 	| 'searchapi'
+	| 'seatable'
 	| 'securitytrails'
 	| 'segment'
 	| 'segmetrics'
