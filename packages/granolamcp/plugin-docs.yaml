@@ -1,0 +1,23 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: "Granola MCP"
+description: Granola's official MCP server (https://mcp.granola.ai/mcp) with OAuth sign-in on any Granola plan - search, list and read meetings with their AI summaries and notes, ask Granola Chat about them, read and search transcripts, organize folders, edit notes and summaries, and import transcripts.
+domain: granola.ai
+category: calendar
+recommendedAuth: oauth_2
+overviewNote: |
+  Users sign in with their Granola account (OAuth with PKCE); there are no API keys. This works on every Granola plan, unlike the `granola` plugin's API keys, which need a Business or Enterprise plan. On the free plan Granola limits the MCP server to the last 30 days of notes, and transcripts, the agent brief and the editing operations need a paid plan; those calls fail with Granola's own upgrade message.
+  Granola has no developer console: register an OAuth client once by POSTing your redirect URI to https://mcp-auth.granola.ai/oauth2/register, then store the returned client_id and client_secret, and the same redirect URI as redirect_url:
+  ```bash
+  curl -X POST https://mcp-auth.granola.ai/oauth2/register -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["http://localhost:3000/api/oauth/callback"], "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "client_secret_post"}'
+  ```
+  Access tokens last six hours; Corsair refreshes them with the refresh token.
+  Results are Granola's MCP replies as returned: `content` holds text blocks. Meeting operations answer with tagged text written for a model to read; folders, templates and account operations answer with JSON text. Granola marks `meetings.list` and `meetings.query` as deprecated in favour of `meetings.search` and `meetings.get`, but still serves them.
+examples:
+  read:
+    path: meetings.search
+    title: Find this week's meetings about pricing
+    args: {"query": "pricing", "from_date": "2026-12-07"}
+  write:
+    path: folders.create
+    title: Create a private folder for customer calls
+    args: {"title": "Customer calls", "visibility": "private"}
