@@ -34,6 +34,7 @@ export const BaseProviders = [
 	'aeroleads',
 	'affinda',
 	'affinity',
+	'aftership',
 	'agencyzoom',
 	'agentline',
 	'agentmail',
@@ -1472,6 +1473,7 @@ export const ProviderDisplayNames = {
 	aeroleads: 'Aeroleads',
 	affinda: 'Affinda',
 	affinity: 'Affinity',
+	aftership: 'AfterShip',
 	agencyzoom: 'AgencyZoom',
 	agentline: 'Agentline',
 	agentmail: 'AgentMail',
@@ -2917,6 +2919,7 @@ export type AllProviders =
 	| 'aeroleads'
 	| 'affinda'
 	| 'affinity'
+	| 'aftership'
 	| 'agencyzoom'
 	| 'agentline'
 	| 'agentmail'
