@@ -43,6 +43,7 @@ function verify(request: WebhookRequest, secret: string) {
 	);
 }
 
+// The request payload is untrusted. Only the validated event has a known shape.
 const responseReceived: CorsairWebhook<
 	FormcraftsContext,
 	unknown,

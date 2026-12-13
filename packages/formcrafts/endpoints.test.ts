@@ -30,6 +30,7 @@ type Fixture = {
 const cases = require('./wire-cases.json') as Fixture[];
 function call(c: Fixture) {
 	const [group = '', name = ''] = c.id.split('.');
+	// Fixture names select different signatures at runtime. The cases check the wire request and result.
 	const api = account.api as unknown as Record<
 		string,
 		Record<string, (input: unknown) => Promise<unknown>>
@@ -136,6 +137,7 @@ it.each([200, 302, 503])(
 it.each([true, false])(
 	'isolates explicit and legacy accounts with storage %s',
 	async (storage) => {
+		// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		const keys = storage ? { get_api_key: async () => null } : undefined;
@@ -207,5 +209,24 @@ it.each(['daily quota exceeded', 'monthly_limit_reached'])(
 			status: 429,
 		});
 		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+
+it.each(['0', 'Wed, 21 Oct 2015 07:28:00 GMT'])(
+	'honors an immediate retry for %s',
+	async (retryAfter) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, {
+					status: 429,
+					headers: { 'Retry-After': retryAfter },
+				}),
+			)
+			.mockResolvedValueOnce(mock(cases[0]!.response));
+		await expect(account.api.workspaces.list({})).resolves.toEqual(
+			cases[0]!.expected,
+		);
+		expect(wire).toHaveBeenCalledTimes(2);
 	},
 );

@@ -14,6 +14,7 @@ export async function storedValue(
 function retryAfter(response: Response): number | undefined {
 	const value = response.headers.get('Retry-After');
 	if (!value) return undefined;
+	if (/^-/.test(value)) return undefined;
 	const seconds = Number(value);
 	const ms = Number.isFinite(seconds)
 		? seconds * 1000
@@ -49,11 +50,12 @@ async function canRetry(response: Response) {
 export type RequestSpec = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
-	body?: unknown;
+	body?: never;
 	query?: Record<string, string | boolean | number | undefined>;
 	binary?: boolean;
 };
 
+// The response shape depends on the operation. Its output schema validates the decoded value.
 export async function send(
 	credential: string,
 	route: string,
@@ -91,7 +93,8 @@ export async function send(
 		const wait = response.headers.has('Retry-After')
 			? retryAfter(response)
 			: 1000 * 2 ** attempt;
-		if (!wait || wait > budget || !(await canRetry(response))) break;
+		if (wait === undefined || wait > budget || !(await canRetry(response)))
+			break;
 		budget -= wait;
 		await new Promise((resolve) => setTimeout(resolve, wait));
 	}
