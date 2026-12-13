@@ -179,3 +179,76 @@ it('does not disclose note contents on an ambiguous write', async () => {
 	).rejects.toThrow('Unexpected Recruiterflow candidates.addNote response');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
+
+it.each(cases.filter((c) => 'items_per_page' in c.args))(
+	'$id accepts independent optional pagination fields',
+	async (c) => {
+		const required = c.id === 'deals.list' ? { user_id: 5 } : {};
+		const wire = jest.spyOn(globalThis, 'fetch');
+		for (const args of [
+			required,
+			{ ...required, current_page: 2 },
+			{ ...required, items_per_page: 5 },
+		]) {
+			wire.mockResolvedValueOnce(mock(c.response));
+			await expect(call({ ...c, args })).resolves.toEqual(c.expected);
+			const url = new URL(String(wire.mock.calls.at(-1)?.[0]));
+			expect(Object.fromEntries(url.searchParams)).toEqual(
+				Object.fromEntries(
+					Object.entries(args).map(([k, v]) => [k, String(v)]),
+				),
+			);
+		}
+		for (const field of ['items_per_page', 'current_page']) {
+			await expect(
+				call({ ...c, args: { ...required, [field]: 0 } }),
+			).rejects.toThrow('Invalid Recruiterflow');
+		}
+		expect(wire).toHaveBeenCalledTimes(3);
+	},
+);
+function limited(message = 'Too many requests', seconds = '1') {
+	return Response.json(
+		{ message },
+		{ status: 429, headers: { 'Retry-After': seconds } },
+	);
+}
+it('recovers from temporary throttling once and preserves final retry metadata', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limited())
+		.mockResolvedValueOnce(mock(cases[0]!.response));
+	const count = () => account.api.jobs.count({ only_open: 1 });
+	await expect(count()).resolves.toEqual(cases[0]!.expected);
+	expect(wire).toHaveBeenCalledTimes(2);
+	expect(wire.mock.calls[1]?.[0]).toBe(wire.mock.calls[0]?.[0]);
+	wire
+		.mockResolvedValueOnce(limited())
+		.mockResolvedValueOnce(limited('private@example.com', '7'));
+	const error = await count().catch((err: unknown) => err);
+	expect(error).toMatchObject({ status: 429, retryAfter: 7000 });
+	expect(JSON.stringify(error)).not.toContain('private@example.com');
+	expect(wire).toHaveBeenCalledTimes(4);
+});
+it.each([
+	['daily_limit_reached', '1'],
+	['monthly quota exhausted', '1'],
+	['requests per day exceeded', '1'],
+	['rate limited', '31'],
+	['rate limited', 'bad'],
+])('stops at %s with retry hint %s', async (message, hint) => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limited(message, hint));
+	await expect(account.api.jobs.count({})).rejects.toMatchObject({
+		status: 429,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('never replays a throttled write', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(limited());
+	await expect(
+		call(cases.find((c) => c.method === 'POST')!),
+	).rejects.toMatchObject({ status: 429 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});

@@ -21,6 +21,35 @@ function retryAfter(response: Response): number | undefined {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
+async function readBody(response: Response, limit: number) {
+	const reader = response.body?.getReader();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	if (reader)
+		while (true) {
+			const chunk = await reader.read();
+			if (chunk.done) break;
+			size += chunk.value.byteLength;
+			if (size > limit) {
+				await reader.cancel();
+				throw new Error();
+			}
+			chunks.push(chunk.value);
+		}
+	return Buffer.concat(chunks).toString('utf8');
+}
+
+async function temporaryLimit(response: Response) {
+	// Recruiterflow does not specify a quota error schema. Only inspect a
+	// bounded diagnostic and never expose vendor text in the thrown error.
+	try {
+		const detail = await readBody(response, 16384);
+		return !/quota|daily|monthly|per[ _-]?(day|month)/i.test(detail);
+	} catch {
+		return false;
+	}
+}
+
 export type RequestSpec = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
@@ -40,25 +69,31 @@ export async function send(
 	const headers: Record<string, string> = { 'RF-Api-Key': key };
 	if (spec.body !== undefined) headers['Content-Type'] = 'application/json';
 	let response: Response;
-	try {
-		response = await fetch(url.toString(), {
-			method: spec.method,
-			headers,
-			body: JSON.stringify(spec.body),
-			redirect: 'manual',
-			credentials: 'omit',
-			signal: AbortSignal.timeout(30000),
-		});
-	} catch {
-		throw new Error(
-			'Recruiterflow ' +
-				route +
-				' transport failed. Check the operation before retrying.',
-		);
+	for (let attempt = 0; ; attempt++) {
+		try {
+			response = await fetch(url.toString(), {
+				method: spec.method,
+				headers,
+				body: JSON.stringify(spec.body),
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(30000),
+			});
+		} catch {
+			throw new Error(
+				'Recruiterflow ' +
+					route +
+					' transport failed. Check the operation before retrying.',
+			);
+		}
+		if (response.status !== 429 || spec.method !== 'GET' || attempt > 0) break;
+		const wait = retryAfter(response);
+		if (!wait || wait > 30000 || !(await temporaryLimit(response))) break;
+		await new Promise((resolve) => setTimeout(resolve, wait));
 	}
 	if (!response.ok) {
 		// Discard arbitrary vendor text, request URLs and customer data.
-		void response.body?.cancel().catch(() => {});
+		if (!response.bodyUsed) void response.body?.cancel().catch(() => {});
 		const status = response.status;
 		const reason: Record<number, string> = {
 			400: 'Invalid request',
@@ -91,23 +126,8 @@ export async function send(
 		);
 	}
 	try {
-		const reader = response.body?.getReader();
-		const chunks: Uint8Array[] = [];
-		let size = 0;
-		if (reader)
-			while (true) {
-				const chunk = await reader.read();
-				if (chunk.done) break;
-				size += chunk.value.byteLength;
-				if (size > 25 * 1024 * 1024) {
-					await reader.cancel();
-					throw new Error();
-				}
-				chunks.push(chunk.value);
-			}
-		const bytes = Buffer.concat(chunks);
-
-		return JSON.parse(bytes.toString('utf8')) as unknown;
+		const text = await readBody(response, 25 * 1024 * 1024);
+		return JSON.parse(text) as unknown;
 	} catch {
 		throw new Error(
 			'Recruiterflow ' +
