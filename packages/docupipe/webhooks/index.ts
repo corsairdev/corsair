@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
 import type { DocuPipeContext } from '../index';
@@ -24,8 +25,12 @@ const EVENTS = {
 } as const;
 type EventName = keyof typeof EVENTS;
 
+function isEventName(name: string): name is EventName {
+	return Object.hasOwn(EVENTS, name);
+}
+
 function header(
-	headers: WebhookRequest<unknown>['headers'],
+	headers: RawWebhookRequest['headers'],
 	name: string,
 ): string | undefined {
 	const value = Object.entries(headers).find(
@@ -52,11 +57,9 @@ export function docupipeEventName(
 	const body = bodyOf(request);
 	const name =
 		typeof body === 'object' && body !== null && 'eventType' in body
-			? (body as { eventType?: unknown }).eventType
+			? body.eventType
 			: undefined;
-	return typeof name === 'string' && Object.hasOwn(EVENTS, name)
-		? (name as EventName)
-		: undefined;
+	return typeof name === 'string' && isEventName(name) ? name : undefined;
 }
 
 export function matchDocuPipeWebhook(request: RawWebhookRequest): boolean {
@@ -69,7 +72,7 @@ export function matchDocuPipeWebhook(request: RawWebhookRequest): boolean {
  * of `svix-signature`. Timestamps more than five minutes off are refused.
  */
 export function verifyDocuPipeSignature(
-	request: WebhookRequest<unknown>,
+	request: Pick<WebhookRequest, 'headers' | 'rawBody'>,
 	secret: string,
 	now: number = Date.now(),
 ): boolean {
@@ -99,17 +102,23 @@ export function verifyDocuPipeSignature(
 	});
 }
 
-function webhookFor<Name extends EventName>(
-	name: Name,
-): CorsairWebhook<
+type DocumentEvent<Name extends EventName> = z.infer<(typeof EVENTS)[Name]>;
+type DocumentWebhook<Name extends EventName> = CorsairWebhook<
 	DocuPipeContext,
-	z.infer<(typeof EVENTS)[Name]>,
-	z.infer<(typeof EVENTS)[Name]>
-> {
-	const schema = EVENTS[name];
+	DocumentEvent<Name>,
+	DocumentEvent<Name>
+>;
+
+function webhookFor<Payload extends { eventType: EventName }>(
+	schema: z.ZodType<Payload>,
+	name: Payload['eventType'],
+) {
 	return {
-		match: (request) => docupipeEventName(request) === name,
-		handler: async (ctx, request) => {
+		match: (request: RawWebhookRequest) => docupipeEventName(request) === name,
+		handler: async (
+			ctx: Pick<DocuPipeContext, 'key'>,
+			request: WebhookRequest,
+		): Promise<WebhookResponse<Payload>> => {
 			if (
 				request.hubVerified !== true &&
 				!verifyDocuPipeSignature(request, ctx.key)
@@ -130,7 +139,7 @@ function webhookFor<Name extends EventName>(
 							: undefined;
 				return {
 					success: true,
-					data: schema.parse(verified) as z.infer<(typeof EVENTS)[Name]>,
+					data: schema.parse(verified),
 				};
 			} catch {
 				return {
@@ -143,12 +152,18 @@ function webhookFor<Name extends EventName>(
 	};
 }
 
-export const docupipeWebhooks = {
-	documents: {
-		processed: webhookFor('document.processed.success'),
-		failed: webhookFor('document.processed.error'),
-	},
+export const documentHandlers = {
+	processed: webhookFor(success, 'document.processed.success'),
+	failed: webhookFor(failure, 'document.processed.error'),
 };
+
+// Keep the public payload types specific while accepting untrusted input at the boundary.
+export const docupipeWebhooks: {
+	documents: {
+		processed: DocumentWebhook<'document.processed.success'>;
+		failed: DocumentWebhook<'document.processed.error'>;
+	};
+} = { documents: documentHandlers };
 export const docupipeWebhookSchemas = {
 	'documents.processed': {
 		description: 'Document processing succeeded.',

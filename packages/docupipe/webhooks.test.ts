@@ -3,7 +3,7 @@ import type { RawWebhookRequest, WebhookRequest } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
 import { docupipe } from './index';
 import {
-	docupipeWebhooks,
+	documentHandlers,
 	matchDocuPipeWebhook,
 	verifyDocuPipeSignature,
 } from './webhooks';
@@ -14,11 +14,10 @@ const KEY = Buffer.from('docupipe-test-signing-key-0123456789').toString(
 );
 const SECRET = `whsec_${KEY}`;
 
-function signed(
-	// `unknown` because each case sends its own payload.
-	payload: unknown,
+function signed<T>(
+	payload: T,
 	options: { secret?: string; timestamp?: number; id?: string } = {},
-): WebhookRequest<unknown> & RawWebhookRequest {
+): WebhookRequest<T> & RawWebhookRequest {
 	const rawBody = JSON.stringify(payload);
 	const id = options.id ?? 'msg_2abc';
 	const timestamp = String(options.timestamp ?? Math.floor(Date.now() / 1000));
@@ -35,8 +34,8 @@ function signed(
 		},
 		body: payload,
 		rawBody,
-		// `unknown` because a test request fills only the fields the handler reads.
-	} as unknown as WebhookRequest<unknown> & RawWebhookRequest;
+		payload,
+	};
 }
 
 const payload = {
@@ -44,14 +43,14 @@ const payload = {
 	jobId: 'job',
 	eventType: 'document.processed.success',
 };
-const ctx = { key: SECRET } as never;
-const { processed, failed } = docupipeWebhooks.documents;
+const ctx = { key: SECRET };
+const { processed, failed } = documentHandlers;
 it('routes signed success and error notifications', async () => {
 	const event = signed(payload);
 	expect(matchDocuPipeWebhook(event)).toBe(true);
 	expect(processed.match(event)).toBe(true);
 	expect(failed.match(event)).toBe(false);
-	expect(await processed.handler(ctx, event as never)).toEqual({
+	expect(await processed.handler(ctx, event)).toEqual({
 		success: true,
 		data: payload,
 	});
@@ -60,7 +59,7 @@ it('routes signed success and error notifications', async () => {
 		eventType: 'document.processed.error',
 		errorMessage: 'Unreadable',
 	};
-	expect(await failed.handler(ctx, signed(error) as never)).toEqual({
+	expect(await failed.handler(ctx, signed(error))).toEqual({
 		success: true,
 		data: error,
 	});
@@ -69,11 +68,10 @@ it('trusts only the verified bytes', async () => {
 	const request = {
 		...signed(payload),
 		body: { ...payload, documentId: 'changed' },
+		payload: { ...payload, documentId: 'changed' },
 	};
-	expect((await processed.handler(ctx, request as never)).data).toEqual(
-		payload,
-	);
-	expect((await failed.handler(ctx, request as never)).success).toBe(false);
+	expect((await processed.handler(ctx, request)).data).toEqual(payload);
+	expect((await failed.handler(ctx, request)).success).toBe(false);
 });
 it('rejects tampering, expired deliveries, malformed events, and wrong secrets', async () => {
 	const event = signed(payload);
@@ -85,20 +83,29 @@ it('rejects tampering, expired deliveries, malformed events, and wrong secrets',
 		{ ...event, rawBody: undefined },
 		{ ...event, headers: {} },
 	]) {
-		expect((await processed.handler(ctx, req as never)).success).toBe(false);
+		expect((await processed.handler(ctx, req)).success).toBe(false);
 	}
 	expect(matchDocuPipeWebhook(signed({ eventType: 'constructor' }))).toBe(
 		false,
 	);
 });
 it('never substitutes the API key for the account webhook secret', async () => {
-	const build = docupipe({ key: 'configured' }).keyBuilder!;
-	const context = (v: string) =>
-		({
-			keys: { get_webhook_signature: async () => v },
-			tenantId: 'default',
-			hasExplicitAccount: false,
-		}) as unknown as Parameters<typeof build>[0];
+	const build = docupipe({ authType: 'api_key', key: 'configured' })
+		.keyBuilder!;
+	const context = (v: string): Parameters<typeof build>[0] => ({
+		authType: 'api_key',
+		options: { authType: 'api_key', key: 'configured' },
+		keys: {
+			get_dek: jest.fn(),
+			issue_new_dek: jest.fn(),
+			get_api_key: async () => 'configured',
+			set_api_key: jest.fn(),
+			get_webhook_signature: async () => v,
+			set_webhook_signature: jest.fn(),
+		},
+		tenantId: 'default',
+		hasExplicitAccount: false,
+	});
 	await expect(build(context(''), 'webhook')).rejects.toThrow();
 	await expect(build(context(SECRET), 'webhook')).resolves.toBe(SECRET);
 });
@@ -106,7 +113,7 @@ it('never substitutes the API key for the account webhook secret', async () => {
 it('accepts signed failure payloads without a diagnostic or with null', async () => {
 	const event = { ...payload, eventType: 'document.processed.error' };
 	for (const body of [event, { ...event, errorMessage: null }]) {
-		expect(await failed.handler(ctx, signed(body) as never)).toEqual({
+		expect(await failed.handler(ctx, signed(body))).toEqual({
 			success: true,
 			data: body,
 		});
@@ -115,20 +122,19 @@ it('accepts signed failure payloads without a diagnostic or with null', async ()
 it('accepts authenticated Hub deliveries only with a valid document payload', async () => {
 	const headers = {};
 	const trusted = { headers, payload, hubVerified: true };
-	expect(await processed.handler({} as never, trusted as never)).toEqual({
+	expect(await processed.handler({ key: '' }, trusted)).toEqual({
 		success: true,
 		data: payload,
 	});
 	expect(
-		(await processed.handler({} as never, { ...trusted, payload: {} } as never))
-			.success,
+		(await processed.handler({ key: '' }, { ...trusted, payload: {} })).success,
 	).toBe(false);
 	expect(
 		(
 			await processed.handler(ctx, {
 				headers,
 				payload: { ...payload, hubVerified: true },
-			} as never)
+			})
 		).success,
 	).toBe(false);
 });
