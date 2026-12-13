@@ -125,3 +125,67 @@ it('does not borrow the option API key for a partially stored account', async ()
 		).rejects.toBeInstanceOf(AuthMissingError);
 	}
 });
+
+it('selects a named account by row ID independently of the public webhook ID', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'tomorrowio', 'harbor');
+		const first = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		const savedAccountId = 'second-account';
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...first, id: savedAccountId })
+			.execute();
+		const after = jest.fn();
+		const client = createCorsair({
+			plugins: [
+				tomorrowio({ webhookHooks: { alerts: { received: { after } } } }),
+			],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			multiTenancy: true,
+			multiAccount: true,
+		});
+		for (const [accountId, secret] of [
+			[first.id, 'other-secret'],
+			[savedAccountId, 'mock-harbor'],
+		] as const) {
+			const keys = client.withTenant('harbor', {
+				accounts: { tomorrowio: accountId },
+			}).tomorrowio.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_id('coastal');
+			await keys.set_webhook_secret(secret);
+		}
+		const accounts = await client
+			.withTenant('harbor')
+			.tomorrowio.accounts.list();
+		const row = accounts.find((account) => account.id === savedAccountId);
+		if (!row) throw new Error('Unknown Tomorrow.io account');
+		const receiver = { tenantId: 'harbor', account: 'coastal' };
+		for (const accountId of [first.id, 'missing-account']) {
+			await expect(
+				processWebhook(client, sign(), raw, receiver, {
+					accountId,
+					accountRequired: true,
+				}),
+			).resolves.toMatchObject({ response: { success: false } });
+		}
+		expect(after).not.toHaveBeenCalled();
+		await expect(
+			processWebhook(client, sign(), raw, receiver, {
+				accountId: row.id,
+				accountRequired: true,
+			}),
+		).resolves.toMatchObject({
+			action: 'alerts.received',
+			response: { success: true },
+		});
+		expect(after).toHaveBeenCalledTimes(1);
+	} finally {
+		cleanup();
+	}
+});

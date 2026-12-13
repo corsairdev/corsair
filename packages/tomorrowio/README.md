@@ -25,7 +25,29 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
 
-Sign up for Tomorrow.io with Alerts access. In Development → Webhooks, enable Alerts at a public HTTPS receiver with a unique public query parameter such as `?tenantId=harbor&account=coastal` and copy the generated secret. Use the account value as the webhook ID. Tomorrow.io signs only the timestamp. A valid delivery can be replayed with changed content. The plugin accepts Unix seconds or milliseconds and limits clock skew to under five minutes as a local precaution. Only a constant alert.received signal is emitted. Recheck alert details independently before acting. [Provider setup](https://docs.tomorrow.io/reference/api-webhooks). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. Pass the original UTF-8 body to processWebhook with an explicit tenant and account. Reject duplicate signature headers before SDK normalization. Use `webhookHooks.alerts.received.after` for [alert notifications](https://docs.tomorrow.io/reference/overview-alerts). Never log the SDK’s raw body.
+Sign up for Tomorrow.io with Alerts access. In Development → Webhooks, enable Alerts at a public HTTPS receiver such as `?tenantId=harbor&account=coastal` and copy the generated secret. [Provider setup](https://docs.tomorrow.io/reference/api-webhooks).
+
+Store one subscription per Corsair account. On the intended account, use `keys.set_webhook_id('coastal')` and `keys.set_webhook_secret(secret)`. The public `account` query value identifies the webhook. Corsair selects the account by its database row ID, which you should save in the server’s receiver configuration during setup.
+
+For named accounts, enable `multiTenancy: true` and `multiAccount: true`. Load the expected tenant, webhook ID and `savedAccountId` from trusted server configuration. Reject duplicate signature headers before SDK normalization. Pass the original UTF-8 body to `processWebhook` and require the selected account so a stale binding cannot fall back to another account.
+
+```ts
+if (query.tenantId !== 'harbor' || query.account !== 'coastal') {
+  throw new Error('Unexpected Tomorrow.io receiver')
+}
+const accounts = await client.withTenant('harbor').tomorrowio.accounts.list()
+const row = accounts.find(account => account.id === savedAccountId)
+if (!row) throw new Error('Unknown Tomorrow.io account')
+const result = await processWebhook(
+  client,
+  headers,
+  rawBody,
+  { tenantId: 'harbor', account: query.account },
+  { accountId: row.id, accountRequired: true },
+)
+```
+
+Tomorrow.io signs only the timestamp. A valid delivery can be replayed with changed content. The plugin accepts Unix seconds or milliseconds and limits clock skew to under five minutes as a local precaution. Only a constant `alert.received` signal is emitted. Recheck alert details independently before acting. Use `webhookHooks.alerts.received.after` for [alert notifications](https://docs.tomorrow.io/reference/overview-alerts). Never log the SDK’s raw body.
 
 ## Reference
 
