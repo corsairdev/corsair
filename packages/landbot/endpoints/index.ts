@@ -61,6 +61,7 @@ const customer = z.object({
 	register_date: z.number().nullish(),
 });
 const message = z.object({
+	url: z.string().nullish(),
 	type: z.string(),
 	message: z.json().optional(),
 	message_datetime: z.string().nullish(),

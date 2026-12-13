@@ -215,3 +215,18 @@ it('drops channel credentials from successful reads', async () => {
 		channel: { id: 42, type: 'landbot', name: 'Help' },
 	});
 });
+
+it('retains the URL for an image transcript entry with no text', async () => {
+	const response = {
+		success: true,
+		messages: [
+			{ type: 'image', message: '', url: 'https://example.org/photo.png' },
+		],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	expect(await api.customers.listMessages({ customer_id: 7 })).toEqual(
+		response,
+	);
+});

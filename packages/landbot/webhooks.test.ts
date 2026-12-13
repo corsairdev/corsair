@@ -150,3 +150,13 @@ it('dispatches only to the linked tenant with a minimal after-hook result', asyn
 		db.cleanup();
 	}
 });
+
+it('matches a literal comma in the secret but rejects combined credentials', async () => {
+	const key = 'offline,north';
+	const attempt = (value: string) =>
+		handle({ ...ctx, key }, { ...request, headers: { Authorization: value } });
+	expect((await attempt('Token ' + key)).success).toBe(true);
+	expect((await attempt('Token ' + key + ', Token ' + key)).success).toBe(
+		false,
+	);
+});

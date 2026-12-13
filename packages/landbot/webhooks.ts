@@ -46,8 +46,7 @@ function authorized(
 	_raw?: string,
 ) {
 	const token = header(headers, 'authorization');
-	if (!secret || !token || token.includes(',') || !/^[!-~]+$/.test(secret))
-		return false;
+	if (!secret || !token || !/^[!-~]+$/.test(secret)) return false;
 	const actual = Buffer.from(token);
 	const expected = Buffer.from('Token ' + secret);
 	return actual.length === expected.length && timingSafeEqual(actual, expected);
