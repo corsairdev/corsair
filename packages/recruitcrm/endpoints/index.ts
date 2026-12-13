@@ -48,6 +48,7 @@ function operation<
 const text = z.string().min(1);
 const slug = z.string().regex(/^[a-zA-Z0-9_-]+$/);
 const id = z.int().positive();
+const jobStatusId = z.int().nonnegative();
 const identifier = z.union([slug, id]);
 const page = z.strictObject({ page: id.optional() });
 const job = z.object({
@@ -56,7 +57,9 @@ const job = z.object({
 	name: text,
 	company_slug: slug.nullish(),
 	job_code: z.string().nullish(),
-	job_status: z.object({ id: identifier, label: text }).nullish(),
+	job_status: z
+		.object({ id: z.union([slug, jobStatusId]), label: text })
+		.nullish(),
 	number_of_openings: z.number().nullish(),
 	minimum_experience: z.number().nullish(),
 	maximum_experience: z.number().nullish(),
@@ -104,8 +107,8 @@ const operations = {
 	'jobs.search': operation(
 		'jobs.search',
 		'read',
-		'Search by status ID and optional company name. Status 1 means open.',
-		page.extend({ job_status: id, company_name: text.optional() }),
+		'Search by status ID and optional company name. Use 0 for closed jobs and 1 for open jobs.',
+		page.extend({ job_status: jobStatusId, company_name: text.optional() }),
 		jobs,
 		(a) => ({ method: 'GET', path: '/v1/jobs/search', query: a }),
 	),

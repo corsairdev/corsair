@@ -217,3 +217,47 @@ it('keeps candidate details out of thrown errors and never repeats the submissio
 	);
 	expect(spy).toHaveBeenCalledTimes(1);
 });
+
+it('keeps closed jobs alongside open jobs and sends a zero status filter', async () => {
+	const closed = {
+		id: 42,
+		slug: 'closed',
+		name: 'Designer',
+		job_status: { id: 0, label: 'Closed' },
+	};
+	const open = {
+		id: 43,
+		slug: 'open',
+		name: 'Engineer',
+		job_status: { id: 1, label: 'Open' },
+	};
+	const page = { current_page: 1, per_page: 25 };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(mock({ ...page, data: [open, closed] }))
+		.mockResolvedValueOnce(mock({ ...page, data: [closed] }));
+	await expect(account.api.jobs.list({})).resolves.toMatchObject({
+		data: [open, closed],
+	});
+	await expect(
+		account.api.jobs.search({ job_status: 0 }),
+	).resolves.toMatchObject({ data: [closed] });
+	expect(wire.mock.calls[1]?.[0]).toBe(
+		'https://api.recruitcrm.io/v1/jobs/search?job_status=0',
+	);
+});
+it('keeps page and record IDs positive and rejects negative job statuses', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		mock({
+			current_page: 1,
+			per_page: 25,
+			data: [{ id: 0, slug: 'sample', name: 'Designer' }],
+		}),
+	);
+	await expect(account.api.jobs.list({ page: 0 })).rejects.toThrow();
+	await expect(account.api.jobs.search({ job_status: -1 })).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+	await expect(account.api.jobs.list({})).rejects.toThrow(
+		'Unexpected Recruit CRM',
+	);
+});

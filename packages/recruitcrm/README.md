@@ -15,7 +15,7 @@ pnpm add @corsair-dev/recruitcrm
 | `candidates.apply` | `recruitcrm.api.candidates.apply` | `destructive` | Move a candidate into the Applied stage for a job. This can trigger recruiting workflows. |
 | `candidates.create` | `recruitcrm.api.candidates.create` | `destructive` | Create a candidate from an authorized submission. Retain the returned slug to apply. |
 | `jobs.list` | `recruitcrm.api.jobs.list` | `read` | List jobs including archived and closed positions. |
-| `jobs.search` | `recruitcrm.api.jobs.search` | `read` | Search by status ID and optional company name. Status 1 means open. |
+| `jobs.search` | `recruitcrm.api.jobs.search` | `read` | Search by status ID and optional company name. Use 0 for closed jobs and 1 for open jobs. |
 
 ## Auth
 
