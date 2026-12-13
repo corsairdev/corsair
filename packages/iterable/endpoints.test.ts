@@ -114,7 +114,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				Response.json(
-					{ error: echo, message: echo },
+					{ error: echo, message: 'Monthly quota exceeded ' + echo },
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
@@ -246,3 +246,66 @@ it('requires pagination and caps campaign page size at 1000', async () => {
 		await expect(api.campaigns.list(input)).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('waits for Retry-After before replaying a rate-limited read', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Too many requests' },
+					{ status: 429, headers: { 'Retry-After': '2' } },
+				),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const pending = api.campaigns.list({ page: 1, pageSize: 5 });
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		expect(await pending).toEqual(fixture);
+		expect(wire).toHaveBeenCalledTimes(2);
+		expect(String(wire.mock.calls[1]?.[0])).toBe(
+			String(wire.mock.calls[0]?.[0]),
+		);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+it('stops after three retries and returns the final rate limit', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(
+		api.campaigns.list({ page: 1, pageSize: 5 }),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
+});
+it.each([
+	['Daily limit reached', '0'],
+	['Too many requests', '90'],
+	['x'.repeat(17000), '0'],
+])(
+	'does not retry exhausted, long or unclassified limits (%#)',
+	async (message, wait) => {
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(message, {
+				status: 429,
+				headers: { 'Retry-After': wait },
+			}),
+		);
+		await expect(
+			api.campaigns.list({ page: 1, pageSize: 5 }),
+		).rejects.toMatchObject({
+			status: 429,
+			retryAfter: Number(wait) * 1000,
+		});
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
