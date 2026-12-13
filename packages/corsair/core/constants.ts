@@ -209,6 +209,7 @@ export const BaseProviders = [
 	'builderio',
 	'buildkite',
 	'builtwith',
+	'bulkemailchecker',
 	'bullhorn',
 	'bunnycdn',
 	'businesscentral',
@@ -1694,6 +1695,7 @@ export const ProviderDisplayNames = {
 	builderio: 'Builder.io',
 	buildkite: 'Buildkite',
 	builtwith: 'BuiltWith',
+	bulkemailchecker: 'BulkEmailChecker',
 	bullhorn: 'Bullhorn',
 	bunnycdn: 'Bunnycdn',
 	businesscentral: 'Business Central',
@@ -3186,6 +3188,7 @@ export type AllProviders =
 	| 'builderio'
 	| 'buildkite'
 	| 'builtwith'
+	| 'bulkemailchecker'
 	| 'bullhorn'
 	| 'bunnycdn'
 	| 'businesscentral'
