@@ -1,0 +1,111 @@
+---
+title: "VerifiEmail API reference"
+sidebarTitle: "API"
+description: "API reference for the VerifiEmail plugin in Corsair: every `verifiemail.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Email
+
+### verify
+
+`email.verify`
+
+Validate one address against the account quota
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiemail.api.email.verify({ email: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  rfcCompliant: boolean,
+  validMxRecord: boolean,
+  spoofFree: boolean,
+  disposable: boolean,
+  deliverable?: boolean,
+  mx?: {
+    provider: string | null,
+    records: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verifyBulk
+
+`email.verifyBulk`
+
+Validate multiple candidates and spend quota for the batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.verifiemail.api.email.verifyBulk({
+	emails: ['reader@example.org', 'invalid-email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  valid: boolean,
+  details: {
+    rfcCompliant: boolean,
+    validMxRecord: boolean,
+    spoofFree: boolean,
+    disposable: boolean,
+    deliverable?: boolean,
+    mx?: {
+      provider: string | null,
+      records: string[]
+    }
+  },
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

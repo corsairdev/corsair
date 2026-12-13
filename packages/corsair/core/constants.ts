@@ -1331,6 +1331,7 @@ export const BaseProviders = [
 	'veed',
 	'veevavault',
 	'vercel',
+	'verifiemail',
 	'veriphone',
 	'vestaboard',
 	'vimeo',
@@ -2750,6 +2751,7 @@ export const ProviderDisplayNames = {
 	veed: 'VEED',
 	veevavault: 'Veeva Vault',
 	vercel: 'Vercel',
+	verifiemail: 'VerifiEmail',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
 	vimeo: 'Vimeo',
@@ -4176,6 +4178,7 @@ export type AllProviders =
 	| 'veed'
 	| 'veevavault'
 	| 'vercel'
+	| 'verifiemail'
 	| 'veriphone'
 	| 'vestaboard'
 	| 'vimeo'
