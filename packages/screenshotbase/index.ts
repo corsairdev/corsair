@@ -3,13 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { createKeyBuilder } from './auth';
 import {
 	screenshotbaseEndpointMeta,
 	screenshotbaseEndpointSchemas,
@@ -63,6 +61,8 @@ export type ScreenshotbasePlugin<T extends ScreenshotbasePluginOptions> =
 
 export { screenshotbaseEndpointSchemas };
 
+// All factory settings are optional. The empty default needs the generic
+// type because callers can narrow individual settings to literal values.
 export function screenshotbase<const T extends ScreenshotbasePluginOptions>(
 	incoming: ScreenshotbasePluginOptions &
 		T = {} as ScreenshotbasePluginOptions & T,
@@ -110,33 +110,7 @@ export function screenshotbase<const T extends ScreenshotbasePluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				ScreenshotbasePluginOptions,
-				typeof screenshotbaseAuthConfig
-			>,
-			source,
-		) => {
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
-				);
-			if (source !== 'endpoint') return '';
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			// A partially configured account must never inherit the factory API key.
-			if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
-				throw new AuthMissingError('screenshotbase', 'api_key');
-			const key =
-				saved ??
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key || !key.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('screenshotbase', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options.key),
 	};
 }
 export {

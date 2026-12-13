@@ -3,19 +3,18 @@ import { ApiError } from 'corsair/http';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(_body: unknown, status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+function diagnosis(status: number) {
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The response can contain success data or an error envelope. The operation
+// schema determines the result type after decoding.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -38,6 +37,7 @@ export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
+	// Each operation validates different fields before calling this shared transport.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('screenshotbase', 'api_key');
@@ -83,7 +83,7 @@ export async function send(
 			('success' in body && body.success === false));
 	if (response.ok && failed)
 		throw new Error(
-			'Screenshotbase API response: ' + diagnosis(body, response.status),
+			'Screenshotbase API response: ' + diagnosis(response.status),
 		);
 	if (!response.ok) {
 		const retry = response.headers.get('Retry-After');
@@ -92,7 +92,7 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{

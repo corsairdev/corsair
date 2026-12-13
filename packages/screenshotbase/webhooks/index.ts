@@ -82,6 +82,7 @@ export const webhookContract: PluginWebhookContract = {
 export function matches({ headers, body }: RawWebhookRequest) {
 	return Boolean(header(headers, 'x-screenshotbase-signature') && parse(body));
 }
+// Only the parsed event has a known type. The webhook adapter supplies unvalidated input.
 function receive(
 	type: Event['event'],
 ): CorsairWebhook<ScreenshotbaseContext, unknown, Event> {
