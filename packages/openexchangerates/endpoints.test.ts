@@ -69,6 +69,7 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
+		// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
 		const build = openexchangerates({ key }).keyBuilder!;
 		type Context = Parameters<typeof build>[0];
 		const scope = { tenantId: 'default', keys };
