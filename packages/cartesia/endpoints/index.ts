@@ -67,11 +67,17 @@ const dictionary = z.object({
 	id,
 	name: text,
 	items: z.array(
-		z.object({
-			text: z.string(),
-			alias: z.string(),
-			case_sensitive: z.boolean().optional(),
-		}),
+		// The 2026-08-14 REST reference uses pronunciation. The v6.1 SDK calls it alias.
+		z
+			.object({
+				text: z.string(),
+				pronunciation: z.string().optional(),
+				alias: z.string().optional(),
+				case_sensitive: z.boolean().optional(),
+			})
+			.refine(
+				(item) => item.pronunciation !== undefined || item.alias !== undefined,
+			),
 	),
 	pinned: z.boolean().optional(),
 });

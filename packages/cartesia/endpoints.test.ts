@@ -237,3 +237,16 @@ it('keeps input and result types specific to each operation', () => {
 		cartesiaEndpointSchemas['models.list'].output.parse(models).data,
 	).toEqual(models.data);
 });
+
+it('accepts SDK alias entries but requires a replacement for each dictionary item', () => {
+	const schema = cartesiaEndpointOutputSchemas['dictionaries.get'];
+	const dict = {
+		id: 'dict_1',
+		name: 'Names',
+		items: [{ text: 'acme', alias: 'ack me' }],
+	};
+	expect(schema.parse(dict)).toEqual(dict);
+	expect(schema.safeParse({ ...dict, items: [{ text: 'acme' }] }).success).toBe(
+		false,
+	);
+});
