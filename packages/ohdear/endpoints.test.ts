@@ -17,7 +17,6 @@ const fixture = {
 		{
 			id: 1,
 			type: 'http',
-			label: 'Demo',
 			summarized_check_result: 'succeeded',
 			checks: [
 				{

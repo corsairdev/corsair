@@ -11,7 +11,6 @@ it('retains operation-specific schema types for monitors.get', () => {
 	const data = {
 		id: 1,
 		type: 'http',
-		label: 'Demo',
 		summarized_check_result: 'succeeded',
 		checks: [
 			{ id: 10, type: 'uptime', enabled: true, latest_run_result: 'succeeded' },

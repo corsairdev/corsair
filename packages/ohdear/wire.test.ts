@@ -10,7 +10,6 @@ it('monitors.list sends the documented GET request', async () => {
 			{
 				id: 1,
 				type: 'http',
-				label: 'Demo',
 				summarized_check_result: 'succeeded',
 				checks: [
 					{
@@ -56,7 +55,6 @@ it('monitors.get sends the documented GET request', async () => {
 	const fixture = {
 		id: 1,
 		type: 'http',
-		label: 'Demo',
 		summarized_check_result: 'succeeded',
 		checks: [
 			{ id: 10, type: 'uptime', enabled: true, latest_run_result: 'succeeded' },
@@ -436,4 +434,21 @@ it('statusPages.updates rejects a response with no result fields', async () => {
 	await expect(
 		api.statusPages.updates({ statusPageId: 2, page: 1, pageSize: 20 }),
 	).rejects.toThrow(/response/);
+});
+
+it('excludes URL-derived labels and connection details from both monitor reads', async () => {
+	const safe = { id: 1, type: 'http', tags: ['production'] };
+	const address = 'user:secret@example.test/private?token=hidden';
+	const monitor = {
+		...safe,
+		url: 'https://' + address,
+		sort_url: address,
+		label: address,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [monitor] }))
+		.mockResolvedValueOnce(Response.json(monitor));
+	expect((await api.monitors.list({})).data).toEqual([safe]);
+	expect(await api.monitors.get({ monitorId: 1 })).toEqual(safe);
 });

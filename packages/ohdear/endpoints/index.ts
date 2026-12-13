@@ -72,11 +72,11 @@ const check = z.object({
 	latest_run_result: z.string().nullish(),
 	average_response_time_in_ms: z.number().nullish(),
 });
+// Oh Dear can derive the label from the URL, including credentials and query parameters.
 const monitor = z.object({
 	id: identifier,
 	team_id: identifier.nullish(),
 	type: z.string(),
-	label: z.string().nullish(),
 	tags: z.array(z.string()).nullish(),
 	latest_run_date: z.string().nullish(),
 	summarized_check_result: z.string().nullish(),
