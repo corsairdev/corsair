@@ -148,11 +148,19 @@ const model = z.enum([
 	'recraftv2_vector',
 	'recraftv4_1_flash_v2',
 ]);
+// One enum exposes the choices to schema inspection. The refinement below
+// still restricts pixel dimensions to the selected model.
+const generationSize = z.enum({
+	...size.enum,
+	...raster1K.enum,
+	...raster2K.enum,
+	...legacyRaster.enum,
+});
 const generate = z
 	.strictObject({
 		model,
 		prompt: text.max(10000),
-		size: z.union([size, raster1K, raster2K, legacyRaster]).optional(),
+		size: generationSize.optional(),
 		n,
 		random_seed: z.int().optional(),
 		style_id: z.uuid().optional(),

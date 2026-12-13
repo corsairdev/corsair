@@ -1,3 +1,4 @@
+import { getStructuredSchema } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { recraft, recraftEndpointSchemas } from './index';
 import { smoke } from './smoke';
@@ -247,3 +248,24 @@ it.each([
 		expect(wire).not.toHaveBeenCalled();
 	},
 );
+
+it('exposes generation sizes as a single optional string enum to tool consumers', () => {
+	const client = createCorsair({ plugins: [plugin] });
+	const input = getStructuredSchema(client, 'recraft.images.generate')?.input;
+	if (input?.kind !== 'object') throw new Error('Missing generation input');
+	const size = input.fields.size;
+	expect(size).toMatchObject({
+		kind: 'string',
+		optional: true,
+		enum: expect.arrayContaining([
+			'16:9',
+			'1280x832',
+			'2560x1664',
+			'2048x1024',
+			'1024x1024',
+		]),
+	});
+	if (size?.kind !== 'string') throw new Error('Missing size choices');
+	expect(size.enum).toHaveLength(55);
+	expect(new Set(size.enum).size).toBe(55);
+});
