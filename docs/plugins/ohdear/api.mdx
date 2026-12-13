@@ -1,0 +1,609 @@
+---
+title: "Oh Dear API reference"
+sidebarTitle: "API"
+description: "API reference for the Oh Dear plugin in Corsair: every `ohdear.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Availability
+
+### downtime
+
+`availability.downtime`
+
+List downtime intervals in UTC. Ongoing outages have a null end time.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.availability.downtime({
+	monitorId: 1,
+	startedAt: '20260101000000',
+	endedAt: '20260101235959',
+	page: 1,
+	pageSize: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `monitorId` | `number` | Yes | — |
+| `startedAt` | `string` | Yes | — |
+| `endedAt` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  started_at: string,
+  ended_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  last_page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uptime
+
+`availability.uptime`
+
+Read uptime percentages by UTC hour, day or month.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.availability.uptime({
+	monitorId: 1,
+	startedAt: '20260101000000',
+	endedAt: '20260101235959',
+	split: 'hour',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `number` | Yes | — |
+| `startedAt` | `string` | Yes | — |
+| `endedAt` | `string` | Yes | — |
+| `split` | `hour \| day \| month` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  datetime: string,
+  uptime_percentage: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Checks
+
+### runs
+
+`checks.runs`
+
+List check runs, optionally filtering by result and start time.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.checks.runs({
+	monitorId: 1,
+	checkType: 'uptime',
+	result: 'failed',
+	startedAfter: '20260101000000',
+	page: 1,
+	pageSize: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `monitorId` | `number` | Yes | — |
+| `checkType` | `uptime \| performance \| certificate_health \| broken_links \| mixed_content \| lighthouse \| cron \| application_health \| sitemap \| dns \| domain \| ai \| ports \| dns_blocklist` | Yes | — |
+| `result` | `succeeded \| warning \| failed` | No | — |
+| `startedAfter` | `string` | No | — |
+| `startedBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  check_id: number,
+  check_type: string,
+  result: string,
+  started_at?: string | null,
+  ended_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  last_page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summary
+
+`checks.summary`
+
+Read the latest result for a check. Disabled checks return null.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.checks.summary({ monitorId: 1, checkType: 'uptime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `number` | Yes | — |
+| `checkType` | `uptime \| performance \| certificate_health \| broken_links \| mixed_content \| lighthouse \| cron \| application_health \| sitemap \| dns \| domain \| ai \| ports \| dns_blocklist` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | Yes | — |
+
+
+
+---
+
+## Maintenance
+
+### list
+
+`maintenance.list`
+
+List maintenance windows in the team timezone.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.maintenance.list({ monitorId: 1, page: 1, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `monitorId` | `number` | Yes | — |
+| `startedAt` | `string` | No | — |
+| `endedAt` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  monitor_id?: number | string | null,
+  name?: string | null,
+  starts_at: string,
+  ends_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  last_page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Monitors
+
+### get
+
+`monitors.get`
+
+Read the latest monitor result and enabled checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.monitors.get({ monitorId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `team_id` | `number \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `latest_run_date` | `string \| null` | No | — |
+| `summarized_check_result` | `string \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id: number,
+  type: string,
+  enabled: boolean,
+  latest_run_ended_at?: string | null,
+  latest_run_result?: string | null,
+  average_response_time_in_ms?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`monitors.list`
+
+List visible monitors, optionally filtered by tag or comma-separated team IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.monitors.list({ page: 1, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `teams` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `sort` | `url \| -url \| created_at \| -created_at \| updated_at \| -updated_at` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null,
+  type: string,
+  label?: string | null,
+  tags?: string[] | null,
+  latest_run_date?: string | null,
+  summarized_check_result?: string | null,
+  checks?: {
+    id: number,
+    type: string,
+    enabled: boolean,
+    latest_run_ended_at?: string | null,
+    latest_run_result?: string | null,
+    average_response_time_in_ms?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  last_page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Status Pages
+
+### get
+
+`statusPages.get`
+
+Read the status and recent updates for one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.statusPages.get({ statusPageId: 2, locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `number` | Yes | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `timezone` | `string \| null` | No | — |
+| `summarized_status` | `string \| null` | No | — |
+| `updates` | `object[] \| null` | No | — |
+| `monitors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id: number,
+  title: string,
+  severity: string,
+  time: string,
+  pinned?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```text
+{
+  id: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`statusPages.list`
+
+List visible status pages and their current status.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.statusPages.list({ page: 1, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  title: string,
+  timezone?: string | null,
+  summarized_status?: string | null,
+  updates?: {
+    id: number,
+    title: string,
+    severity: string,
+    time: string,
+    pinned?: boolean | null
+  }[] | null,
+  monitors?: {
+    id: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  last_page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updates
+
+`statusPages.updates`
+
+List update titles, timestamps, severity and pinned state.
+
+**Risk:** `read`
+
+```ts
+await corsair.ohdear.api.statusPages.updates({ statusPageId: 2, page: 1, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `statusPageId` | `number` | Yes | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  title: string,
+  severity: string,
+  time: string,
+  pinned?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  last_page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
