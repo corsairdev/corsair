@@ -66,7 +66,7 @@ const CURATED_DIR = join(__dirname, 'plugin-icon-sources');
  * picker draws icons with no tile behind them). These are flattened onto a
  * white tile with some padding after fetching.
  */
-const PLUGIN_ICON_LIGHT_TILE = new Set(['attio']);
+const PLUGIN_ICON_LIGHT_TILE = new Set(['attio', 'optimoroute']);
 
 const LIGHT_TILE_SIZE = 256;
 const LIGHT_TILE_MARK = 200;
@@ -148,6 +148,8 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	optimoroute:
+		'https://optimoroute.com/wp-content/themes/optimoroute/apple-touch-icon-120x120.png',
 	anrok: 'https://www.google.com/s2/favicons?domain=anrok.com&sz=128',
 	climatiq:
 		'https://cdn.prod.website-files.com/6059f5c21023d67f1f75b7bc/6a0efa5026389c2f1d1a29fc_Climatiq_logo_RGB_2026_Main%20logo%20-%20Symbol.png',
