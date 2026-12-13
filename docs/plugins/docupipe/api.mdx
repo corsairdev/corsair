@@ -1,0 +1,703 @@
+---
+title: "DocuPipe API reference"
+sidebarTitle: "API"
+description: "API reference for the DocuPipe plugin in Corsair: every `docupipe.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read remaining credits and the plan renewal date.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planName` | `string` | Yes | — |
+| `remainingCredits` | `number` | Yes | — |
+| `overageCredits` | `number` | Yes | — |
+| `renewalDate` | `string \| null` | Yes | — |
+
+
+
+---
+
+## Classes
+
+### list
+
+`classes.list`
+
+List document classes including optional unknown classes.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.classes.list({ include_unknown: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_unknown` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  classId: string,
+  className: string,
+  description?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Datasets
+
+### list
+
+`datasets.list`
+
+List dataset names for document filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetNames` | `string[]` | Yes | — |
+
+
+
+---
+
+## Documents
+
+### get
+
+`documents.get`
+
+Retrieve one document by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.documents.get({ document_id: 'doc_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `filename` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `numPages` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text?: string | null,
+  language?: string | null,
+  numPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`documents.list`
+
+Page through documents with an optional compact response.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.documents.list({
+	limit: 5,
+	offset: 0,
+	dataset: 'receipts',
+	exclude_payload: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `exclude_payload` | `boolean` | No | — |
+| `dataset` | `string` | No | — |
+| `from_timestamp` | `string` | No | — |
+| `to_timestamp` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentId: string,
+  filename?: string | null,
+  dataset?: string | null,
+  numPages?: number | null,
+  status?: string | null,
+  timestamp?: string | null,
+  result?: {
+    text?: string | null,
+    language?: string | null,
+    numPages?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`documents.search`
+
+Search documents by query and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.documents.search({ limit: 5, offset: 0, query: 'Receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | Yes | — |
+| `dataset` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentId: string,
+  filename?: string | null,
+  dataset?: string | null,
+  numPages?: number | null,
+  status?: string | null,
+  timestamp?: string | null,
+  result?: {
+    text?: string | null,
+    language?: string | null,
+    numPages?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Inspect the status of a processing job.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.jobs.get({ job_id: 'job_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `jobType` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `documentId` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `credits` | `number \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+Filter jobs by date, status, type, schema or document.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.jobs.list({ limit: 5, offset: 0, status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `status` | `string` | No | — |
+| `job_type` | `string` | No | — |
+| `schema_id` | `string` | No | — |
+| `document_id` | `string` | No | — |
+| `new_document_id` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId: string,
+  jobType: string,
+  status: string,
+  documentId?: string | null,
+  filename?: string | null,
+  dataset?: string | null,
+  credits?: number | null,
+  timestamp?: string | null,
+  progress?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reviews
+
+### get
+
+`reviews.get`
+
+Read review state and data.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.reviews.get({ review_id: 'rev_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `standardizationId` | `string` | Yes | — |
+| `documentId` | `string` | Yes | — |
+| `schemaId` | `string \| null` | No | — |
+| `schemaName` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `reviewId` | `string \| null` | No | — |
+| `reviewState` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`reviews.list`
+
+Page through reviews and optionally include data.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.reviews.list({ limit: 5, offset: 0, include_data: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `include_data` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  standardizationId: string,
+  documentId: string,
+  schemaId?: string | null,
+  schemaName?: string | null,
+  dataset?: string | null,
+  filename?: string | null,
+  timestamp?: string | null,
+  data?: Record<string, any> | null,
+  reviewId?: string | null,
+  reviewState?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Schemas
+
+### get
+
+`schemas.get`
+
+Retrieve one schema by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.schemas.get({ schema_id: 'sch_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaId` | `string` | Yes | — |
+| `schemaName` | `string \| null` | No | — |
+| `jsonSchema` | `Record<string, any> \| null` | No | — |
+| `guidelines` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`schemas.list`
+
+Page through schemas with an optional compact response.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.schemas.list({ limit: 5, offset: 0, exclude_payload: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `exclude_payload` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schemaId: string,
+  schemaName?: string | null,
+  jsonSchema?: Record<string, any> | null,
+  guidelines?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`schemas.search`
+
+Search schemas by query and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.schemas.search({ limit: 5, offset: 0, query: 'Receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schemaId: string,
+  schemaName?: string | null,
+  jsonSchema?: Record<string, any> | null,
+  guidelines?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Standardizations
+
+### get
+
+`standardizations.get`
+
+Retrieve one standardization by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.standardizations.get({ standardization_id: 'std_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `standardization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `standardizationId` | `string` | Yes | — |
+| `documentId` | `string` | Yes | — |
+| `schemaId` | `string \| null` | No | — |
+| `schemaName` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+### list
+
+`standardizations.list`
+
+Page through standardizations with an optional compact response.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.standardizations.list({
+	limit: 5,
+	offset: 0,
+	document_id: 'doc_1',
+	exclude_payload: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `exclude_payload` | `boolean` | No | — |
+| `schema_id` | `string` | No | — |
+| `document_id` | `string` | No | — |
+| `dataset` | `string` | No | — |
+| `standardization_ids` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  standardizationId: string,
+  documentId: string,
+  schemaId?: string | null,
+  schemaName?: string | null,
+  dataset?: string | null,
+  filename?: string | null,
+  timestamp?: string | null,
+  data?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`standardizations.search`
+
+Search standardizations by query and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupipe.api.standardizations.search({ limit: 5, offset: 0, query: 'Receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | Yes | — |
+| `schema_id` | `string` | No | — |
+| `dataset` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  standardizationId: string,
+  documentId: string,
+  schemaId?: string | null,
+  schemaName?: string | null,
+  dataset?: string | null,
+  filename?: string | null,
+  timestamp?: string | null,
+  data?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
