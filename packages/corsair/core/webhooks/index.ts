@@ -144,6 +144,13 @@ export type WebhookSubscribeErrorCode =
 	| 'limit'
 	| 'not_supported';
 
+/**
+ * Where a plugin's subscribe/unsubscribe hang on its client object. A symbol, not a
+ * name: scripts and probes reach the client by property name, and arming a vendor
+ * webhook is the hub's call alone.
+ */
+export const WEBHOOK_SUBSCRIPTION = Symbol('corsair.webhookSubscription');
+
 export class WebhookSubscribeError extends Error {
 	constructor(
 		readonly code: WebhookSubscribeErrorCode,

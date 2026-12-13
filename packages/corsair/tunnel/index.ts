@@ -1,11 +1,14 @@
 import type { CorsairInternalConfig } from '../core';
-import { clientCanRunAs, listAccountSummaries } from '../core/account-lookup';
+import {
+	clientCanRunAsOrThrow,
+	listAccountSummaries,
+} from '../core/account-lookup';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import type {
 	WebhookSubscribeRequest,
 	WebhookSubscription,
 } from '../core/webhooks';
-import { WebhookSubscribeError } from '../core/webhooks';
+import { WEBHOOK_SUBSCRIPTION, WebhookSubscribeError } from '../core/webhooks';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
 	isConnectionsSyncRetryableError,
@@ -179,21 +182,29 @@ async function subscriptionClientFor(
 		scoped = scoped.withTenant!(payload.tenantId, {
 			accounts: { [payload.plugin]: accountId },
 		}) as typeof scoped;
-	} else if (
-		accountId &&
-		!(await clientCanRunAs(scoped, payload.plugin, accountId))
-	) {
-		return noAccount(
-			'This client runs as another account; choosing one needs multiTenancy',
-			false,
-		);
+	} else if (accountId) {
+		const can = await clientCanRunAsOrThrow(
+			scoped,
+			payload.plugin,
+			accountId,
+		).catch(() => null);
+		// A failed lookup is the database's trouble, not another account: try again.
+		if (can === null) {
+			return noAccount('Could not look up the account for this delivery', true);
+		}
+		if (!can) {
+			return noAccount(
+				'This client runs as another account; choosing one needs multiTenancy',
+				false,
+			);
+		}
 	}
 	const client = (
 		scoped as unknown as Record<
 			string,
-			{ webhookSubscription?: WebhookSubscriptionClient } | undefined
+			Record<symbol, WebhookSubscriptionClient | undefined> | undefined
 		>
-	)[payload.plugin]?.webhookSubscription;
+	)[payload.plugin]?.[WEBHOOK_SUBSCRIPTION];
 	return client ? { client } : { ack: notSupported(payload.plugin) };
 }
 

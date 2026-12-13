@@ -37,6 +37,7 @@ function deriveKey(signingSecret: string, salt: Buffer): Buffer {
 	return scryptSync(signingSecret.trim(), salt, KEY_LENGTH);
 }
 
+// `value` is any JSON-serialisable payload: the sealed shape belongs to each caller, and openJson hands it back for the caller to check.
 export function sealJson(value: unknown, signingSecret: string): string {
 	const secret = signingSecret.trim();
 	if (!secret) {
@@ -65,6 +66,7 @@ export function sealJson(value: unknown, signingSecret: string): string {
 	].join(':');
 }
 
+// Returns `unknown`: the shape is the caller's to validate (see decryptSyncManifest).
 export function openJson(ciphertext: string, signingSecret: string): unknown {
 	const secret = signingSecret.trim();
 	if (!secret) {

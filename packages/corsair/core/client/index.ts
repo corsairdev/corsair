@@ -61,6 +61,7 @@ import type {
 	WebhookSubscribeRequest,
 	WebhookTree,
 } from '../webhooks';
+import { WEBHOOK_SUBSCRIPTION } from '../webhooks';
 import { bindWebhooksRecursively } from '../webhooks/bind';
 import type { CorsairWorkflowsNamespace } from '../workflows';
 import { buildWorkflowsNamespace } from '../workflows';
@@ -838,16 +839,17 @@ export function buildCorsairClient<
 					? await keyBuilder(ctxForPlugin, 'endpoint')
 					: undefined,
 			});
-			apiUnsafe[plugin.id]!.webhookSubscription = {
-				subscribe: contract.subscribe
-					? async (request: WebhookSubscribeRequest) =>
-							contract.subscribe!(await withKey(), request)
-					: undefined,
-				unsubscribe: contract.unsubscribe
-					? async (subscription: { vendorId: string; resource: string }) =>
-							contract.unsubscribe!(await withKey(), subscription)
-					: undefined,
-			};
+			(apiUnsafe[plugin.id] as Record<symbol, unknown>)[WEBHOOK_SUBSCRIPTION] =
+				{
+					subscribe: contract.subscribe
+						? async (request: WebhookSubscribeRequest) =>
+								contract.subscribe!(await withKey(), request)
+						: undefined,
+					unsubscribe: contract.unsubscribe
+						? async (subscription: { vendorId: string; resource: string }) =>
+								contract.unsubscribe!(await withKey(), subscription)
+						: undefined,
+				};
 		}
 	}
 

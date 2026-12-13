@@ -759,12 +759,21 @@ export async function clientCanRunAs(
 	pluginId: string,
 	accountId: string,
 ): Promise<boolean> {
+	return clientCanRunAsOrThrow(corsair, pluginId, accountId).catch(() => false);
+}
+
+/** Like {@link clientCanRunAs}, but a failed lookup throws instead of reading as "another account". */
+export async function clientCanRunAsOrThrow(
+	corsair: { withTenant?: unknown },
+	pluginId: string,
+	accountId: string,
+): Promise<boolean> {
 	const database = tryGetCorsairInternal(corsair)?.database;
 	if (corsair.withTenant || !database) return true;
 	const first = await resolveIntegrationAccountIds({
 		database,
 		integrationName: pluginId,
 		tenantId: 'default',
-	}).catch(() => undefined);
+	});
 	return first?.accountId === accountId;
 }
