@@ -8,6 +8,7 @@ import { matchTenant, webhooks } from './webhooks';
 it.each(['incident', 'maintenance', 'component'])(
 	'checks signatures and page binding for %s',
 	async (kind) => {
+		// Supply only the fields read by the handler so missing credentials can be tested in isolation.
 		const ctx = {
 			key: 'fixture',
 			keys: { get_page_id: async () => 'p' },
@@ -70,8 +71,9 @@ it('dispatches Hub-verified events without a provider header but still checks th
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'instatus');
+		const after = jest.fn();
 		const client = createCorsair({
-			plugins: [instatus()],
+			plugins: [instatus({ webhookHooks: { pages: { changed: { after } } } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});
@@ -119,10 +121,16 @@ it('dispatches Hub-verified events without a provider header but still checks th
 		await expect(
 			processWebhook(client, signed(payload), payload),
 		).resolves.toMatchObject({ response: { success: true } });
+		expect(after).toHaveBeenCalledTimes(2);
+		expect(after.mock.calls.map(([, res]) => res.data)).toEqual([
+			payload,
+			payload,
+		]);
 		const other = { ...payload, page: { id: 'other' } };
 		await expect(
 			processWebhook(client, signed(other), other),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		expect(after).toHaveBeenCalledTimes(2);
 	} finally {
 		cleanup();
 	}

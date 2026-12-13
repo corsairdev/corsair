@@ -11,6 +11,7 @@ const payload = z.union([
 	z.object({ page, maintenance: item }),
 	z.object({ page, component: item }),
 ]);
+// Adapters may supply raw text or unvalidated JSON. Check the shape before dispatch.
 function parse(body: unknown) {
 	try {
 		const value = typeof body === 'string' ? JSON.parse(body) : body;

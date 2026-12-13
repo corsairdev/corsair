@@ -31,6 +31,19 @@ export const instatusAuthConfig = {
 export type InstatusPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	// Before hooks run before signature verification, so expose only authenticated results.
+	webhookHooks?: {
+		pages?: {
+			changed?: Pick<
+				NonNullable<
+					NonNullable<
+						NonNullable<InstatusPlugin<{}>['webhookHooks']>['pages']
+					>['changed']
+				>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InstatusPlugin<InstatusPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof instatusEndpoints>;
@@ -68,6 +81,11 @@ export function instatus<const T extends InstatusPluginOptions>(
 		schema: InstatusSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: {
+			pages: {
+				changed: { after: options.webhookHooks?.pages?.changed?.after },
+			},
+		},
 		endpoints: instatusEndpoints,
 		webhooks,
 		webhookSchemas,
