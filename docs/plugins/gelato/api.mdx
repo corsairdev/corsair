@@ -1,0 +1,937 @@
+---
+title: "Gelato API reference"
+sidebarTitle: "API"
+description: "API reference for the Gelato plugin in Corsair: every `gelato.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Catalogs
+
+### get
+
+`catalogs.get`
+
+Inspect supported attributes and values for a catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.catalogs.get({ uid: 'posters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalogUid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `productAttributes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="productAttributes full type">
+
+```text
+{
+  productAttributeUid: string,
+  title: string,
+  values: {
+    productAttributeValueUid: string,
+    title: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`catalogs.list`
+
+List available print catalogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.catalogs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalogUid: string,
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Orders
+
+### createDraft
+
+`orders.createDraft`
+
+Save an editable draft with public artwork URLs. This does not submit it for production.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.orders.createDraft({
+	body: {
+		orderReferenceId: 'print-51',
+		customerReferenceId: 'customer-21',
+		currency: 'USD',
+		orderType: 'draft',
+		shippingAddress: {
+			firstName: 'Alex',
+			lastName: 'Example',
+			addressLine1: '101 Example St',
+			city: 'New York',
+			state: 'NY',
+			postCode: '10001',
+			country: 'US',
+			email: 'buyer@example.com',
+			phone: '+12025550123',
+		},
+		shipmentMethodUid: 'ups_surepost',
+		items: [{
+			itemReferenceId: 'cards-1',
+			productUid: 'cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor',
+			quantity: 30,
+			files: [{ type: 'default', url: 'https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderReferenceId: string,
+  customerReferenceId: string,
+  currency: string,
+  orderType: draft,
+  shippingAddress: {
+    firstName: string,
+    lastName: string,
+    addressLine1: string,
+    addressLine2?: string,
+    companyName?: string,
+    isBusiness?: boolean,
+    federalTaxId?: string,
+    stateTaxId?: string,
+    registrationStateCode?: string,
+    city: string,
+    postCode: string,
+    country: string,
+    state?: string,
+    email: string,
+    phone?: string
+  },
+  shipmentMethodUid: string,
+  items: {
+    itemReferenceId: string,
+    productUid: string,
+    quantity: number,
+    pageCount?: number,
+    files: {
+      type: default | back,
+      url: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderReferenceId` | `string` | Yes | — |
+| `orderType` | `draft \| order \| not_connected` | Yes | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `financialStatus` | `string \| null` | No | — |
+| `currency` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `itemsCount` | `number` | No | — |
+| `totalInclVat` | `number \| string \| null` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId: string,
+  productUid: string,
+  quantity?: number,
+  fulfillmentStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`orders.get`
+
+Get print order status and item references.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.orders.get({ id: '37365096-6628-4538-a9c2-fbf9892deb85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderReferenceId` | `string` | Yes | — |
+| `orderType` | `draft \| order \| not_connected` | Yes | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `financialStatus` | `string \| null` | No | — |
+| `currency` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `itemsCount` | `number` | No | — |
+| `totalInclVat` | `number \| string \| null` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId: string,
+  productUid: string,
+  quantity?: number,
+  fulfillmentStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### quote
+
+`orders.quote`
+
+Quote shipment methods and prices without submitting an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.orders.quote({
+	body: {
+		orderReferenceId: 'print-51',
+		customerReferenceId: 'customer-21',
+		currency: 'USD',
+		recipient: {
+			firstName: 'Alex',
+			lastName: 'Example',
+			addressLine1: '101 Example St',
+			city: 'New York',
+			state: 'NY',
+			postCode: '10001',
+			country: 'US',
+			email: 'buyer@example.com',
+			phone: '+12025550123',
+		},
+		products: [{
+			itemReferenceId: 'cards-1',
+			productUid: 'cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor',
+			quantity: 30,
+			files: [{ type: 'default', url: 'https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderReferenceId: string,
+  customerReferenceId: string,
+  currency: string,
+  recipient: {
+    firstName: string,
+    lastName: string,
+    addressLine1: string,
+    addressLine2?: string,
+    companyName?: string,
+    isBusiness?: boolean,
+    federalTaxId?: string,
+    stateTaxId?: string,
+    registrationStateCode?: string,
+    city: string,
+    postCode: string,
+    country: string,
+    state?: string,
+    email: string,
+    phone?: string
+  },
+  allowMultipleQuotes?: boolean,
+  products: {
+    itemReferenceId: string,
+    productUid: string,
+    quantity: number,
+    pageCount?: number,
+    files?: {
+      type: default | back,
+      url: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderReferenceId` | `string` | Yes | — |
+| `quotes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+{
+  id: string,
+  itemReferenceIds: string[],
+  fulfillmentCountry?: string,
+  shipmentMethods: {
+    shipmentMethodUid: string,
+    name: string,
+    type?: string,
+    isBusiness?: boolean,
+    isPrivate?: boolean,
+    price: number,
+    currency: string,
+    minDeliveryDays?: number,
+    maxDeliveryDays?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`orders.search`
+
+Search orders by reference, type, store or destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.orders.search({
+	body: { orderReferenceId: 'print-51', limit: 10, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  orderTypes?: (draft | order)[],
+  orderReferenceId?: string,
+  orderReferenceIds?: string[],
+  ids?: string[],
+  countries?: string[],
+  currencies?: string[],
+  storeIds?: string[],
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id: string,
+  orderReferenceId: string,
+  orderType: draft | order | not_connected,
+  fulfillmentStatus?: string | null,
+  financialStatus?: string | null,
+  currency?: string,
+  createdAt?: string,
+  itemsCount?: number,
+  totalInclVat?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`orders.submit`
+
+Convert a draft to a live print order. Charges production, shipping and applicable taxes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.orders.submit({
+	id: '37365096-6628-4538-a9c2-fbf9892deb85',
+	body: { orderType: 'order' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderType: order
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderReferenceId` | `string` | Yes | — |
+| `orderType` | `draft \| order \| not_connected` | Yes | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `financialStatus` | `string \| null` | No | — |
+| `currency` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `itemsCount` | `number` | No | — |
+| `totalInclVat` | `number \| string \| null` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId: string,
+  productUid: string,
+  quantity?: number,
+  fulfillmentStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### availability
+
+`products.availability`
+
+Check regional inventory for up to 250 products.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.products.availability({
+	body: {
+		products: ['wall_hanger_product_whs_290-mm_whc_white_whm_wood_whp_w14xt20-mm'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productsAvailability` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="productsAvailability full type">
+
+```text
+{
+  productUid: string,
+  availability: {
+    stockRegionUid: string,
+    status: string,
+    replenishmentDate?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cover
+
+`products.cover`
+
+Calculate multipage cover dimensions for a page count.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.products.cover({ uid: 'photobooks-hardcover_pf_210x280-mm-8x11-inch_pt_170-gsm-65lb-coated-silk_cl_4-4_ccl_4-4_bt_glued-left_ct_matt-lamination_prt_1-0_cpt_130-gsm-65-lb-cover-coated-silk_ver', pageCount: 34 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `pageCount` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productUid` | `string` | Yes | — |
+| `pagesCount` | `number` | Yes | — |
+| `measureUnit` | `string` | Yes | — |
+| `wraparoundInsideSize` | `object \| null` | No | — |
+| `wraparoundEdgeSize` | `object \| null` | No | — |
+| `contentBackSize` | `object \| null` | No | — |
+| `jointBackSize` | `object \| null` | No | — |
+| `spineSize` | `object \| null` | No | — |
+| `jointFrontSize` | `object \| null` | No | — |
+| `contentFrontSize` | `object \| null` | No | — |
+| `bleedSize` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wraparoundInsideSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="wraparoundEdgeSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="contentBackSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="jointBackSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="spineSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="jointFrontSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="contentFrontSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="bleedSize full type">
+
+```text
+{
+  width: number | string,
+  height: number | string,
+  left: number | string,
+  top: number | string,
+  thickness?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`products.get`
+
+Get a product and its attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.products.get({ uid: 'cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productUid` | `string` | Yes | — |
+| `attributes` | `Record<string, string>` | Yes | — |
+| `weight` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="weight full type">
+
+```text
+{
+  value: number,
+  measureUnit: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prices
+
+`products.prices`
+
+List quantity prices. Include pageCount for multipage products.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.products.prices({ uid: 'cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor', country: 'US', currency: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `country` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `pageCount` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productUid: string,
+  country: string,
+  currency: string,
+  quantity: number,
+  price: number,
+  pageCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`products.search`
+
+Find products by catalog attributes with limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.products.search({
+	uid: 'cards',
+	body: {
+		attributeFilters: {
+			Orientation: ['hor'],
+		},
+		limit: 20,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  attributeFilters?: Record<string, string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  productUid: string,
+  attributes: Record<string, string>,
+  weight?: {
+    value: number,
+    measureUnit: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shipping
+
+### methods
+
+`shipping.methods`
+
+List international shipping methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.shipping.methods({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentMethods` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipmentMethods full type">
+
+```text
+{
+  shipmentMethodUid: string,
+  name: string,
+  type?: string,
+  isBusiness?: boolean,
+  isPrivate?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
