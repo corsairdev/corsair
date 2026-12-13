@@ -5472,3 +5472,163 @@ section.block.metrics > .wrap {
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
 }
+
+/* Page-load moment (packages/brand/DESIGN.md: Extrusion pattern, Block mark), the same comet → grid as the hub's
+   loader. The mark arrives from the bottom-left as a short comet, settles as the rust face of a 5 × 5 field, its
+   extrusion collapses and the other tiles fade in; the field waves once across and the overlay opens. The head script
+   marks <html data-intro> "play" or "seen"; without JS, on a later load in the visit, or with reduced motion it never shows. */
+.page-intro {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	place-items: center;
+	overflow: hidden;
+	pointer-events: none;
+	background: var(--background);
+	animation: page-intro-open 360ms cubic-bezier(0.65, 0, 0.35, 1) 2000ms
+		forwards;
+}
+html[data-intro="play"] .page-intro {
+	display: grid;
+}
+.page-intro-field {
+	display: grid;
+	grid-template-columns: repeat(5, 28px);
+	gap: 10px;
+}
+.page-intro-cell {
+	position: relative;
+	width: 28px;
+	height: 28px;
+	opacity: 0;
+	--wave-at: calc(1000ms + var(--step) * 60ms);
+	animation: page-intro-in 260ms cubic-bezier(0.2, 0, 0, 1)
+		calc(800ms + (var(--dist) - 1) * 60ms) forwards;
+}
+/* A block on a 28px footprint; the face stands off the footprint along 45° and the ink is the swept hexagon. */
+.page-intro-ink,
+.page-intro-face {
+	position: absolute;
+}
+.page-intro-ink {
+	left: 0;
+	top: -70px;
+	width: 98px;
+	height: 98px;
+	background: var(--foreground);
+	clip-path: polygon(0 70px, 0 98px, 28px 98px, 28px 98px, 0 98px, 0 70px);
+	animation: page-intro-wave-ink 1000ms ease-in-out var(--wave-at);
+}
+.page-intro-face {
+	inset: 0;
+	background: var(--secondary);
+	outline: 1px solid var(--border);
+	outline-offset: -1px;
+	animation: page-intro-wave-face 1000ms ease-in-out var(--wave-at);
+}
+.page-intro-cell[data-face="amber"] .page-intro-face {
+	background: var(--warning);
+}
+.page-intro-cell[data-face="cobalt"] .page-intro-face {
+	background: var(--info);
+}
+.page-intro-cell[data-face="rust"] .page-intro-face {
+	background: var(--primary);
+}
+.page-intro-cell[data-mark] {
+	z-index: 1;
+	opacity: 1;
+	animation: page-intro-arrive 640ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.page-intro-cell[data-mark] .page-intro-ink {
+	animation:
+		page-intro-mark-ink 1000ms linear both,
+		page-intro-wave-ink 1000ms ease-in-out var(--wave-at);
+}
+.page-intro-cell[data-mark] .page-intro-face {
+	outline-color: transparent;
+	animation:
+		page-intro-mark-face 1000ms linear both,
+		page-intro-wave-face 1000ms ease-in-out var(--wave-at);
+}
+@keyframes page-intro-arrive {
+	from {
+		transform: translate(-50vmax, 50vmax);
+	}
+}
+/* 70px of extrusion is the comet's tail; it shortens to the mark's own 24px, holds, then collapses to flat. */
+@keyframes page-intro-mark-ink {
+	0% {
+		clip-path: polygon(70px 0, 70px 28px, 98px 28px, 28px 98px, 0 98px, 0 70px);
+	}
+	64%,
+	68% {
+		clip-path: polygon(
+			24px 46px,
+			24px 74px,
+			52px 74px,
+			28px 98px,
+			0 98px,
+			0 70px
+		);
+		animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+	}
+	100% {
+		clip-path: polygon(0 70px, 0 98px, 28px 98px, 28px 98px, 0 98px, 0 70px);
+	}
+}
+@keyframes page-intro-mark-face {
+	0% {
+		transform: translate(70px, -70px);
+	}
+	64%,
+	68% {
+		transform: translate(24px, -24px);
+		animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+	}
+	100% {
+		transform: none;
+	}
+}
+@keyframes page-intro-wave-ink {
+	22% {
+		clip-path: polygon(
+			6px 64px,
+			6px 92px,
+			34px 92px,
+			28px 98px,
+			0 98px,
+			0 70px
+		);
+	}
+	44%,
+	100% {
+		clip-path: polygon(0 70px, 0 98px, 28px 98px, 28px 98px, 0 98px, 0 70px);
+	}
+}
+@keyframes page-intro-wave-face {
+	22% {
+		transform: translate(6px, -6px);
+	}
+	44%,
+	100% {
+		transform: none;
+	}
+}
+@keyframes page-intro-in {
+	to {
+		opacity: 1;
+	}
+}
+@keyframes page-intro-open {
+	to {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.page-intro {
+		display: none !important;
+	}
+}
