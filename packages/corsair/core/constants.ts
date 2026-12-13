@@ -311,6 +311,7 @@ export const BaseProviders = [
 	'conductorone',
 	'configcat',
 	'confluence',
+	'congressgov',
 	'connecteam',
 	'constantcontact',
 	'contactout',
@@ -1822,6 +1823,7 @@ export const ProviderDisplayNames = {
 	conductorone: 'ConductorOne',
 	configcat: 'ConfigCat',
 	confluence: 'Confluence',
+	congressgov: 'Congress.gov',
 	connecteam: 'Connecteam',
 	constantcontact: 'Constant Contact',
 	contactout: 'ContactOut',
@@ -3340,6 +3342,7 @@ export type AllProviders =
 	| 'conductorone'
 	| 'configcat'
 	| 'confluence'
+	| 'congressgov'
 	| 'connecteam'
 	| 'constantcontact'
 	| 'contactout'
