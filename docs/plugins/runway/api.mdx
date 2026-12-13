@@ -1,0 +1,521 @@
+---
+title: "Runway API reference"
+sidebarTitle: "API"
+description: "API reference for the Runway plugin in Corsair: every `runway.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Audio
+
+### fromVideo
+
+`audio.fromVideo`
+
+Generate audio synchronized to a video. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.audio.fromVideo({ model: 'mirelo_sfx_2_0', duration: 5, videoUri: 'https://example.org/sky.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `mirelo_sfx_2_0` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `videoUri` | `string` | Yes | — |
+| `promptText` | `string` | No | — |
+| `format` | `mp3 \| wav \| flac` | No | — |
+| `preserveSpeech` | `boolean` | No | — |
+| `seed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### isolateVoice
+
+`audio.isolateVoice`
+
+Separate speech from background noise. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.audio.isolateVoice({ model: 'eleven_voice_isolation', audioUri: 'https://example.org/voice.wav' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_voice_isolation` | Yes | — |
+| `audioUri` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### soundEffect
+
+`audio.soundEffect`
+
+Generate a sound effect from text. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.audio.soundEffect({ model: 'eleven_text_to_sound_v2', promptText: 'Rain on glass', duration: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_text_to_sound_v2` | Yes | — |
+| `promptText` | `string` | Yes | — |
+| `duration` | `number` | No | — |
+| `loop` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Images
+
+### generate
+
+`images.generate`
+
+Generate an image with Gen-4. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.images.generate({ model: 'gen4_image', promptText: 'Evening clouds', ratio: '1024:1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gen4_image` | Yes | — |
+| `promptText` | `string` | Yes | — |
+| `ratio` | `1024:1024 \| 1080:1080 \| 1168:880 \| 1360:768 \| 1440:1080 \| 1080:1440 \| 1808:768 \| 1920:1080 \| 1080:1920 \| 2112:912 \| 1280:720 \| 720:1280 \| 720:720 \| 960:720 \| 720:960 \| 1680:720` | Yes | — |
+| `seed` | `number` | No | — |
+| `referenceImages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="referenceImages full type">
+
+```text
+{
+  uri: string,
+  tag?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upscale
+
+`images.upscale`
+
+Enlarge an image with Magnific. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.images.upscale({ model: 'magnific_precision_upscaler_v2', imageUri: 'https://example.org/sky.png', scaleFactor: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `magnific_precision_upscaler_v2` | Yes | — |
+| `imageUri` | `string` | Yes | — |
+| `scaleFactor` | `2 \| 4 \| 8 \| 16` | No | — |
+| `flavor` | `sublime \| photo \| photo_denoiser` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organization
+
+### balance
+
+`organization.balance`
+
+Check available generation credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.runway.api.organization.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditBalance` | `number` | Yes | — |
+
+
+
+---
+
+## Tasks
+
+### get
+
+`tasks.get`
+
+Check progress or terminal status without exposing private URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.runway.api.tasks.get({ id: 'd2e3d1f4-1b3c-4b5c-8d46-1c1d7ee86892' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `status` | `PENDING \| THROTTLED \| RUNNING \| CANCELLED \| FAILED \| SUCCEEDED` | Yes | — |
+| `progress` | `number` | No | — |
+| `failureCode` | `string` | No | — |
+| `estimatedCost` | `object` | No | — |
+| `cost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### outputLinks
+
+`tasks.outputLinks`
+
+Reveal private temporary output URLs after success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.tasks.outputLinks({ id: 'd2e3d1f4-1b3c-4b5c-8d46-1c1d7ee86892' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `SUCCEEDED` | Yes | — |
+| `output` | `string[]` | Yes | — |
+
+
+
+---
+
+## Videos
+
+### fromImage
+
+`videos.fromImage`
+
+Animate one image with Gen-4.5. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.videos.fromImage({
+	model: 'gen4.5',
+	promptText: 'Clouds drift overhead',
+	duration: 5,
+	ratio: '1280:720',
+	promptImage: 'https://example.org/sky.png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gen4.5` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `promptText` | `string` | Yes | — |
+| `seed` | `number` | No | — |
+| `promptImage` | `string` | Yes | — |
+| `ratio` | `1280:720 \| 720:1280 \| 1104:832 \| 960:960 \| 832:1104 \| 1584:672` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fromText
+
+`videos.fromText`
+
+Generate a 2 to 10 second clip with Gen-4.5. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.videos.fromText({
+	model: 'gen4.5',
+	promptText: 'Clouds drift overhead',
+	duration: 5,
+	ratio: '1280:720',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gen4.5` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `promptText` | `string` | Yes | — |
+| `seed` | `number` | No | — |
+| `ratio` | `1280:720 \| 720:1280` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upscale
+
+`videos.upscale`
+
+Upscale a video with Magnific. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runway.api.videos.upscale({ model: 'magnific_video_upscaler_creative', videoUri: 'https://example.org/sky.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `magnific_video_upscaler_creative` | Yes | — |
+| `videoUri` | `string` | Yes | — |
+| `resolution` | `720p \| 1k \| 2k \| 4k` | No | — |
+| `fpsBoost` | `boolean` | No | — |
+| `flavor` | `vivid \| natural` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimatedCost` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
