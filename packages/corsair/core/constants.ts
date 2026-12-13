@@ -994,6 +994,7 @@ export const BaseProviders = [
 	'pdf4me',
 	'pdfapi',
 	'pdfco',
+	'pdfgen',
 	'pdfless',
 	'pdfmonkey',
 	'pdfvector',
@@ -2482,6 +2483,7 @@ export const ProviderDisplayNames = {
 	pdf4me: 'PDF4me',
 	pdfapi: 'PDF-API.io',
 	pdfco: 'PDF.co',
+	pdfgen: 'PDFgen',
 	pdfless: 'PDFLess',
 	pdfmonkey: 'PDFMonkey',
 	pdfvector: 'PDF Vector',
@@ -3977,6 +3979,7 @@ export type AllProviders =
 	| 'pdf4me'
 	| 'pdfapi'
 	| 'pdfco'
+	| 'pdfgen'
 	| 'pdfless'
 	| 'pdfmonkey'
 	| 'pdfvector'
