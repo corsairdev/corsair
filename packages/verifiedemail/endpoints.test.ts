@@ -12,6 +12,9 @@ const fixture = {
 };
 const api = createCorsair({ plugins: [verifiedemail({ key })] }).verifiedemail
 	.api;
+const openApi = createCorsair({
+	plugins: [verifiedemail({ permissions: { mode: 'open' }, key })],
+}).verifiedemail.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -152,7 +155,9 @@ it('bounds diagnostics and hides transport exceptions', async () => {
 it('rejects invalid fields before sending requests', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
 	await expect(
-		api.emails.verifyBatch({ email: Array(11).fill('example@example.com') }),
+		openApi.emails.verifyBatch({
+			email: Array(11).fill('example@example.com'),
+		}),
 	).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
 });
@@ -211,4 +216,30 @@ it('strips download links and accepts empty pages', async () => {
 		download: item,
 	});
 	await expect(api.lists.list({})).resolves.toEqual({ lists: [] });
+});
+
+it('requires approval for emails.verifyBatch by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.emails.verifyBatch({ email: ['test@example.com', 'user@example.org'] }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'emails.verifyBatch': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(verifiedemail({ permissions }).options?.permissions).toEqual(
+		permissions,
+	);
+});
+
+it('rejects oversized list and download pages before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(api.lists.list({ limit: 11 })).rejects.toThrow(/Invalid/);
+	await expect(api.downloads.list({ limit: 11 })).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
 });

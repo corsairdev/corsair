@@ -52,7 +52,7 @@ const id = z
 const lookup = z.strictObject({ id });
 const page = z.strictObject({
 	offset: z.int().nonnegative().optional(),
-	limit: z.int().positive().optional(),
+	limit: z.int().positive().max(10).optional(),
 	sortField: z.string().trim().min(1).optional(),
 	sortOrder: z.enum(['asc', 'desc']).optional(),
 });
@@ -208,7 +208,7 @@ const operations = {
 		'/v1/verifications',
 		z.strictObject({ email: z.array(z.email()).min(2).max(10) }),
 		verified,
-		'Verify two to ten addresses in one request. Uses credits per address and requires approval.',
+		'Verify two to ten addresses in one request. Uses credits per address and requires approval in the default cautious mode.',
 	),
 	'lists.list': operation(
 		'lists.list',
@@ -216,7 +216,7 @@ const operations = {
 		'/v1/lists',
 		page,
 		z.object({ lists: z.array(list), metadata: schemametadata.nullish() }),
-		'Page through lists with offset, limit and sorting.',
+		'Page through lists with offset, a limit of 1 to 10 and sorting.',
 	),
 	'lists.get': operation(
 		'lists.get',
@@ -235,7 +235,7 @@ const operations = {
 			downloads: z.array(download),
 			metadata: schemametadata.nullish(),
 		}),
-		'Page through downloads with offset, limit and sorting.',
+		'Page through downloads with offset, a limit of 1 to 10 and sorting.',
 	),
 	'downloads.get': operation(
 		'downloads.get',

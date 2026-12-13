@@ -4,6 +4,9 @@ import { verifiedemail } from './index';
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [verifiedemail({ key })] }).verifiedemail
 	.api;
+const openApi = createCorsair({
+	plugins: [verifiedemail({ permissions: { mode: 'open' }, key })],
+}).verifiedemail.api;
 
 it('account.entitlements sends the documented GET request', async () => {
 	const fixture = {
@@ -93,7 +96,7 @@ it('emails.verifyBatch sends the documented GET request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.emails.verifyBatch({
+		await openApi.emails.verifyBatch({
 			email: ['test@example.com', 'user@example.org'],
 		}),
 	).toMatchObject(fixture);
@@ -116,7 +119,9 @@ it('emails.verifyBatch sends the documented GET request', async () => {
 it('emails.verifyBatch rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.emails.verifyBatch({ email: ['test@example.com', 'user@example.org'] }),
+		openApi.emails.verifyBatch({
+			email: ['test@example.com', 'user@example.org'],
+		}),
 	).rejects.toThrow(/response/);
 });
 

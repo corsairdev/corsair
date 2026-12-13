@@ -14,11 +14,11 @@ pnpm add @corsair-dev/verifiedemail
 |-----------|--------------|------|-------------|
 | `account.entitlements` | `verifiedemail.api.account.entitlements` | `read` | Check standard verification credits and automatic verification allowances. |
 | `downloads.get` | `verifiedemail.api.downloads.get` | `read` | Read one download and its processing status. |
-| `downloads.list` | `verifiedemail.api.downloads.list` | `read` | Page through downloads with offset, limit and sorting. |
+| `downloads.list` | `verifiedemail.api.downloads.list` | `read` | Page through downloads with offset, a limit of 1 to 10 and sorting. |
 | `emails.verify` | `verifiedemail.api.emails.verify` | `read` | Verify one address using account credits. |
-| `emails.verifyBatch` | `verifiedemail.api.emails.verifyBatch` | `destructive` | Verify two to ten addresses in one request. Uses credits per address and requires approval. |
+| `emails.verifyBatch` | `verifiedemail.api.emails.verifyBatch` | `destructive` | Verify two to ten addresses in one request. Uses credits per address and requires approval in the default cautious mode. |
 | `lists.get` | `verifiedemail.api.lists.get` | `read` | Read one list and its processing status. |
-| `lists.list` | `verifiedemail.api.lists.list` | `read` | Page through lists with offset, limit and sorting. |
+| `lists.list` | `verifiedemail.api.lists.list` | `read` | Page through lists with offset, a limit of 1 to 10 and sorting. |
 
 ## Auth
 
