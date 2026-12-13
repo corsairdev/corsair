@@ -1317,6 +1317,7 @@ export const BaseProviders = [
 	'unipile',
 	'unisender',
 	'uniswapapi',
+	'unkey',
 	'unsplash',
 	'updownio',
 	'uploadcare',
@@ -2736,6 +2737,7 @@ export const ProviderDisplayNames = {
 	unipile: 'Unipile',
 	unisender: 'Unisender',
 	uniswapapi: 'Uniswap',
+	unkey: 'Unkey',
 	unsplash: 'Unsplash',
 	updownio: 'Updown.io',
 	uploadcare: 'Uploadcare',
@@ -4162,6 +4164,7 @@ export type AllProviders =
 	| 'unipile'
 	| 'unisender'
 	| 'uniswapapi'
+	| 'unkey'
 	| 'unsplash'
 	| 'updownio'
 	| 'uploadcare'
