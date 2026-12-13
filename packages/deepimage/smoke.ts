@@ -7,7 +7,7 @@ export async function smoke(key: string) {
 	try {
 		await createIntegrationAndAccount(db, 'deepimage');
 		const { deepimage: account } = createCorsair({
-			plugins: [deepimage()],
+			plugins: [deepimage({ permissions: { mode: 'open' } })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		});

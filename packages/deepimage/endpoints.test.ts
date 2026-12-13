@@ -5,7 +5,9 @@ import { smoke } from './smoke';
 
 const key = 'stored+/?&';
 const fixture = { credits: 3872 };
-const api = createCorsair({ plugins: [deepimage({ key })] }).deepimage.api;
+const api = createCorsair({
+	plugins: [deepimage({ key, permissions: { mode: 'open' } })],
+}).deepimage.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')

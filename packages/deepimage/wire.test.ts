@@ -2,7 +2,36 @@ import { createCorsair } from 'corsair/core';
 import { deepimage } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [deepimage({ key })] }).deepimage.api;
+const api = createCorsair({
+	plugins: [deepimage({ key, permissions: { mode: 'open' } })],
+}).deepimage.api;
+
+const defaultApi = createCorsair({ plugins: [deepimage({ key })] }).deepimage
+	.api;
+
+it('blocks images.submit before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.submit({
+			url: 'https://deep-image.ai/api-example.png',
+			background: { remove: 'auto' },
+			output_format: 'png',
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('blocks images.process before HTTP by default', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		defaultApi.images.process({
+			url: 'https://deep-image.ai/api-example.png',
+			width: 2000,
+			enhancements: ['denoise', 'deblur', 'light'],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
 
 it('account.credits sends the documented GET request', async () => {
 	const fixture = { credits: 3872 };
@@ -146,7 +175,7 @@ it('images.result rejects a response with no result fields', async () => {
 	).rejects.toThrow(/response/);
 });
 
-it('requires approval for images.submit and never repeats an ambiguous request', async () => {
+it('does not retry images.submit after an ambiguous error', async () => {
 	expect(deepimage().endpointMeta?.['images.submit']?.riskLevel).toBe(
 		'destructive',
 	);
