@@ -246,3 +246,50 @@ it('rejects partial credentials and unsafe subdomains even with a configured def
 		).rejects.toBeInstanceOf(AuthMissingError);
 	}
 });
+
+it('keeps formula and choice settings for field definitions', async () => {
+	const field = {
+		id: 6,
+		properties: {
+			formula: '[Quantity]*2',
+			choices: ['A', 'B'],
+			allowNewChoices: false,
+			decimalPlaces: 2,
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(field))
+		.mockResolvedValueOnce(Response.json([field]));
+	expect(await api.fields.get({ tableId: 'borders', fieldId: 6 })).toEqual(
+		field,
+	);
+	expect(await api.fields.list({ tableId: 'borders' })).toEqual([field]);
+});
+it('returns filters, formula fields and report-specific settings', async () => {
+	const report = {
+		id: 1,
+		query: {
+			tableId: 'borders',
+			filter: '{6.GT.0}',
+			formulaFields: [
+				{
+					id: 9,
+					label: 'Value',
+					fieldType: 'numeric',
+					formula: '[Price]*[Quantity]',
+					decimalPrecision: 2,
+				},
+			],
+		},
+		properties: { columns: [6, 9] },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(report))
+		.mockResolvedValueOnce(Response.json([report]));
+	expect(await api.reports.get({ tableId: 'borders', reportId: 1 })).toEqual(
+		report,
+	);
+	expect(await api.reports.list({ tableId: 'borders' })).toEqual([report]);
+});
