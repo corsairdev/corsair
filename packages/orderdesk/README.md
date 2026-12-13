@@ -40,7 +40,11 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Create an Order Desk store and enable its API key under Store Settings → API. Save the store ID and API key on the same Corsair account with `set_store_id` and `set_api_key`. In Rule Builder, choose a trigger such as shipment added or order moved to Closed and select [Post Order JSON](https://help.orderdesk.com/guided-walkthroughs/rules-and-automations/how-to-post-order-information-to-a-custom-script).
+
+For direct requests, require one `X-Order-Desk-Store-ID` and one `X-Order-Desk-Hash` before normalizing headers. Read exactly one string field with `(await request.formData()).getAll("order")`. Pass `{ order: value }` to `processWebhook` without parsing or reformatting the field. Order Desk signs that string with HMAC-SHA256 using the store API key. For verified Hub dispatch, only the trusted adapter may supply `hubVerified`, plugin, tenant and selected account. A supplied store header must still match.
+
+`webhookHooks.orders.posted.after` receives only the internal order `id` in the event data. The rule determines the trigger. Avoid logging the original form or SDK body, which can include customer details. Return HTTP 200 on success and handle retries idempotently.
 
 ## Reference
 

@@ -18,6 +18,8 @@ import {
 import { errorHandlers } from './error-handlers';
 import { OrderDeskSchema } from './schema';
 
+import { match, route, webhookSchemas, webhooks } from './webhooks';
+
 export const orderdeskAuthConfig = {
 	api_key: { account: ['store_id'] as const },
 } as const satisfies PluginAuthConfig;
@@ -26,6 +28,7 @@ export type OrderDeskPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
 	storeId?: string;
+	webhookHooks?: OrderDeskPlugin<OrderDeskPluginOptions>['webhookHooks'];
 	hooks?: OrderDeskPlugin<OrderDeskPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof orderdeskEndpoints>;
@@ -43,7 +46,7 @@ export type OrderDeskPlugin<T extends OrderDeskPluginOptions> = CorsairPlugin<
 	'orderdesk',
 	typeof OrderDeskSchema,
 	typeof orderdeskEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof orderdeskAuthConfig
@@ -64,12 +67,15 @@ export function orderdesk<const T extends OrderDeskPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: orderdeskEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: orderdeskEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof orderdeskEndpoints
 		>,
 		endpointSchemas: orderdeskEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: match,
+		pluginTenantWebhookMatcher: route,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -86,9 +92,13 @@ export function orderdesk<const T extends OrderDeskPluginOptions>(
 			>,
 			source,
 		) => {
-			if (source !== 'endpoint') return '';
+			if (source !== 'endpoint' && source !== 'webhook') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 			const store = await storedValue(() => ctx.keys?.get_store_id?.());
+			if (source === 'webhook') {
+				if (!store || !/^[1-9]\d*$/.test(store)) return '';
+				return saved && !/[\r\n]/.test(saved) ? store + '\n' + saved : store;
+			}
 			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&

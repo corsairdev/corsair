@@ -5,6 +5,12 @@ domain: orderdesk.com
 recommendedAuth: api_key
 overviewNote: |
   Get the store ID and API key from Store Settings → API. Store both on the same account with set_store_id and set_api_key or configure storeId and key together. Use internal order IDs for paths and source_id to search by external reference. Creating and moving orders may trigger fulfillment rules. Inspect results for each batch entry. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+  Create an Order Desk store and enable its API key under Store Settings → API. Save the store ID and API key on the same Corsair account with `set_store_id` and `set_api_key`. In Rule Builder, choose a trigger such as shipment added or order moved to Closed and select [Post Order JSON](https://help.orderdesk.com/guided-walkthroughs/rules-and-automations/how-to-post-order-information-to-a-custom-script).
+
+  For direct requests, require one `X-Order-Desk-Store-ID` and one `X-Order-Desk-Hash` before normalizing headers. Read exactly one string field with `(await request.formData()).getAll("order")`. Pass `{ order: value }` to `processWebhook` without parsing or reformatting the field. Order Desk signs that string with HMAC-SHA256 using the store API key. For verified Hub dispatch, only the trusted adapter may supply `hubVerified`, plugin, tenant and selected account. A supplied store header must still match.
+
+  `webhookHooks.orders.posted.after` receives only the internal order `id` in the event data. The rule determines the trigger. Avoid logging the original form or SDK body, which can include customer details. Return HTTP 200 on success and handle retries idempotently.
 examples:
   read:
     path: store.verify
