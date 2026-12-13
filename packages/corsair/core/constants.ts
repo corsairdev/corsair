@@ -732,6 +732,7 @@ export const BaseProviders = [
 	'jobber',
 	'jobdiva',
 	'jobnimbus',
+	'joggai',
 	'jotform',
 	'judgeme',
 	'jumpcloud',
@@ -2235,6 +2236,7 @@ export const ProviderDisplayNames = {
 	jobber: 'Jobber',
 	jobdiva: 'JobDiva',
 	jobnimbus: 'JobNimbus',
+	joggai: 'JoggAI',
 	jotform: 'Jotform',
 	judgeme: 'Judge.me',
 	jumpcloud: 'JumpCloud',
@@ -3745,6 +3747,7 @@ export type AllProviders =
 	| 'jobber'
 	| 'jobdiva'
 	| 'jobnimbus'
+	| 'joggai'
 	| 'jotform'
 	| 'judgeme'
 	| 'jumpcloud'
