@@ -430,6 +430,7 @@ export const BaseProviders = [
 	'elasticemail',
 	'elasticsearch',
 	'electricitymaps',
+	'eledopdf',
 	'elevenlabs',
 	'elorus',
 	'emailable',
@@ -1885,6 +1886,7 @@ export const ProviderDisplayNames = {
 	elasticemail: 'Elastic Email',
 	elasticsearch: 'Elasticsearch',
 	electricitymaps: 'ElectricityMaps',
+	eledopdf: 'Eledo',
 	elevenlabs: 'ElevenLabs',
 	elorus: 'Elorus',
 	emailable: 'Emailable',
@@ -3347,6 +3349,7 @@ export type AllProviders =
 	| 'elasticemail'
 	| 'elasticsearch'
 	| 'electricitymaps'
+	| 'eledopdf'
 	| 'elevenlabs'
 	| 'elorus'
 	| 'emailable'
