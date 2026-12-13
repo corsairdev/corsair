@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { INTRO_SEEN_KEY } from './page-intro-seen';
 
 const N = 5;
 // The Bauhaus primaries: amber where the wave starts, cobalt in the middle, rust (the mark) where the comet lands.
@@ -20,9 +19,6 @@ export function PageIntro() {
 	useEffect(() => {
 		if (document.documentElement.dataset.intro !== 'play') return setDone(true);
 		const t = setTimeout(() => {
-			try {
-				sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-			} catch {}
 			document.documentElement.dataset.intro = 'seen';
 			setDone(true);
 		}, TOTAL_MS);
