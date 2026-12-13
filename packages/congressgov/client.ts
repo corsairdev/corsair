@@ -3,19 +3,18 @@ import { ApiError } from 'corsair/http';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(_body: unknown, status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+function diagnosis(status: number) {
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		422: 'Invalid request',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// Only the endpoint schema can establish the shape of untrusted vendor JSON.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -34,11 +33,42 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+type KeyScope = {
+	tenantId: string;
+	hasExplicitAccount?: boolean;
+	keys?: { get_api_key(): Promise<string | null | undefined> };
+};
+
+export async function resolveApiKey(ctx: KeyScope, configured?: string) {
+	let saved: string | null | undefined;
+	try {
+		saved = await ctx.keys?.get_api_key?.();
+	} catch (error) {
+		if (!(error instanceof Error && /no dek found/i.test(error.message)))
+			throw error;
+	}
+	// Older SDKs cannot confirm that an unnamed account wasn't selected.
+	const key =
+		saved ||
+		(ctx.tenantId === 'default' &&
+		'hasExplicitAccount' in ctx &&
+		ctx.hasExplicitAccount === false
+			? configured
+			: undefined);
+	if (!key?.trim() || /[\r\n\x00]/.test(key))
+		throw new AuthMissingError('congressgov', 'api_key');
+	return key;
+}
+
+export type RequestArgs = Record<
+	string,
+	string | number | boolean | undefined | string[] | number[] | null
+>;
 export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('congressgov', 'api_key');
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
@@ -52,7 +82,7 @@ export async function send(
 			url.searchParams.set(field, String(value));
 	}
 
-	headers.set('X-Api-Key', '' + key);
+	headers.set('X-Api-Key', key);
 	url.searchParams.set('format', 'json');
 	let response: Response;
 	try {
@@ -63,7 +93,7 @@ export async function send(
 			signal: AbortSignal.timeout(30000),
 		});
 	} catch {
-		throw new Error('titles connection failed or timed out');
+		throw new Error('CongressGov connection failed or timed out');
 	}
 	const body = await read(response).catch(() => undefined);
 	const failed =
@@ -71,7 +101,7 @@ export async function send(
 		typeof body === 'object' &&
 		('error' in body || ('success' in body && body.success === false));
 	if (response.ok && failed)
-		throw new Error('titles API response: ' + diagnosis(body, response.status));
+		throw new Error('CongressGov API response: ' + diagnosis(response.status));
 	if (!response.ok) {
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
@@ -79,7 +109,7 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{
@@ -89,7 +119,7 @@ export async function send(
 				statusText: reason,
 				body: { error: reason },
 			},
-			`titles ${response.status}: ${reason}`,
+			`CongressGov ${response.status}: ${reason}`,
 			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
 		);
 	}

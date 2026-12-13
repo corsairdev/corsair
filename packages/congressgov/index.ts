@@ -8,7 +8,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	congressgovEndpointMeta,
@@ -16,50 +16,54 @@ import {
 	congressgovEndpoints,
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
-import { titlesSchema } from './schema';
+import { CongressGovSchema } from './schema';
 
 export const congressgovAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
 
-export type titlesPluginOptions = {
+export type CongressGovPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
-	hooks?: titlesPlugin<titlesPluginOptions>['hooks'];
+	hooks?: CongressGovPlugin<CongressGovPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof congressgovEndpoints>;
 };
 
-export type titlesContext = CorsairPluginContext<
-	typeof titlesSchema,
-	titlesPluginOptions,
+export type CongressGovContext = CorsairPluginContext<
+	typeof CongressGovSchema,
+	CongressGovPluginOptions,
 	undefined,
 	typeof congressgovAuthConfig
 >;
-export type titlesBoundEndpoints = BindEndpoints<typeof congressgovEndpoints>;
-
-export type titlesPlugin<T extends titlesPluginOptions> = CorsairPlugin<
-	'congressgov',
-	typeof titlesSchema,
-	typeof congressgovEndpoints,
-	{},
-	T,
-	'api_key',
-	typeof congressgovAuthConfig
+export type CongressGovBoundEndpoints = BindEndpoints<
+	typeof congressgovEndpoints
 >;
+
+export type CongressGovPlugin<T extends CongressGovPluginOptions> =
+	CorsairPlugin<
+		'congressgov',
+		typeof CongressGovSchema,
+		typeof congressgovEndpoints,
+		{},
+		T,
+		'api_key',
+		typeof congressgovAuthConfig
+	>;
 
 export { congressgovEndpointSchemas };
 
-export function congressgov<const T extends titlesPluginOptions>(
-	incoming: titlesPluginOptions & T = {} as titlesPluginOptions & T,
-): titlesPlugin<T> {
+export function congressgov<const T extends CongressGovPluginOptions>(
+	// All options are optional. TypeScript cannot infer the caller's generic T from {}.
+	incoming: CongressGovPluginOptions & T = {} as CongressGovPluginOptions & T,
+): CongressGovPlugin<T> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'congressgov',
 		authConfig: congressgovAuthConfig,
-		schema: titlesSchema,
+		schema: CongressGovSchema,
 		options,
 		hooks: options.hooks,
 		endpoints: congressgovEndpoints,
@@ -79,28 +83,14 @@ export function congressgov<const T extends titlesPluginOptions>(
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (
-			ctx: KeyBuilderContext<titlesPluginOptions, typeof congressgovAuthConfig>,
+			ctx: KeyBuilderContext<
+				CongressGovPluginOptions,
+				typeof congressgovAuthConfig
+			>,
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('congressgov', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }
