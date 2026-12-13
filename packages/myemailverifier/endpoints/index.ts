@@ -1,12 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestArgs } from '../client';
 import { send } from '../client';
 import type { MyEmailVerifierContext } from '../index';
 
-function operation<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	id: string,
 	method: 'GET',
 	path: string,
@@ -35,7 +33,13 @@ function operation<
 			throw new Error(`Invalid MyEmailVerifier ${id} response`);
 		return result.data;
 	};
-	return { endpoint, input, output, description, riskLevel: 'read' as const };
+	return {
+		endpoint,
+		input,
+		output,
+		schemas: { input, output },
+		meta: { description, riskLevel: 'read' as const },
+	};
 }
 
 const flag = z.enum(['true', 'false']).nullish();
@@ -73,25 +77,13 @@ export const myemailverifierEndpoints = {
 	emails: { verify: operations['emails.verify'].endpoint },
 };
 type Operations = typeof operations;
-type OperationId = keyof Operations;
-function project<K extends keyof Operations[OperationId]>(field: K) {
-	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, op[field]]),
-	) as {
-		[Id in OperationId]: Operations[Id][K];
-	};
+function project<K extends keyof Operations[keyof Operations]>(field: K) {
+	return {
+		'account.credits': operations['account.credits'][field],
+		'emails.verify': operations['emails.verify'][field],
+	} satisfies { [Id in keyof Operations]: Operations[Id][K] };
 }
-export const myemailverifierEndpointSchemas = Object.fromEntries(
-	Object.entries(operations).map(([name, { input, output }]) => [
-		name,
-		{ input, output },
-	]),
-) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
-export const myemailverifierEndpointMeta = Object.fromEntries(
-	Object.entries(operations).map(([name, { riskLevel, description }]) => [
-		name,
-		{ riskLevel, description },
-	]),
-) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const myemailverifierEndpointSchemas = project('schemas');
+export const myemailverifierEndpointMeta = project('meta');
 export const myemailverifierEndpointInputSchemas = project('input');
 export const myemailverifierEndpointOutputSchemas = project('output');
