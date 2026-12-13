@@ -31,7 +31,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up at [Unkey](https://www.unkey.com/) and create a root key with only the Compute permissions you need. There are no inbound events to configure. The [current API](https://api.unkey.com/openapi.json) and [documentation index](https://www.unkey.com/docs/llms.txt) specify no authenticated outbound callback for projects, apps, environments, deployments or domains. Use the Compute read endpoints to check for changes.
 
 ## Reference
 
