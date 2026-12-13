@@ -99,11 +99,11 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.mockResolvedValueOnce(
 				Response.json(
 					{ error: echo, message: echo },
-					{ status: 429, headers: { 'Retry-After': '17' } },
+					{ status: 429, headers: { 'Retry-After': '61' } },
 				),
 			);
 		const error = await api.dispatch.get({}).catch((e: unknown) => e);
-		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
+		expect(error).toMatchObject({ status: 429, retryAfter: 61000 });
 		for (const value of [
 			secret,
 			encodeURIComponent(secret),
@@ -192,4 +192,100 @@ it('rejects an inverted search window before transport', async () => {
 		api.orders.search({ dateRange: { from: '2026-10-02', to: '2026-10-01' } }),
 	).rejects.toThrow('Invalid');
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('honors a transient rate limit before retrying the read', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '2' } }),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const pending = expect(api.dispatch.get({})).resolves.toEqual(fixture);
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await pending;
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+it('caps retries of refused requests', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(api.dispatch.get({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
+});
+
+it('accepts an empty dispatch with no date', async () => {
+	const result = { ...fixture, date: null, live: false };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
+	expect(await api.dispatch.get({})).toEqual(result);
+});
+it('retains a live estimate and the requested order data', async () => {
+	const scheduleInformation = {
+		driverSerial: 'D1',
+		scheduledAt: '10:00',
+		stopNumber: 3,
+		liveEstimate: { arrivalTimeDt: null, startTimeDt: '2026-01-02 10:15:00' },
+	};
+	const data = {
+		id: 'o1',
+		notes: 'Example',
+		email: 'user@example.org',
+		phone: '',
+		load1: 0,
+		customField2: 'Blue',
+		location: { latitude: 37.1, longitude: -79.2, valid: true },
+		skills: ['A'],
+		vehicleFeatures: [],
+	};
+	const result = {
+		success: true,
+		orders: [{ id: 'o1', data, scheduleInformation }],
+	};
+	const other = {
+		success: true,
+		orderScheduled: true,
+		scheduleInformation: { ...scheduleInformation, liveEstimate: null },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(result))
+		.mockResolvedValueOnce(Response.json(other));
+	expect(
+		await api.orders.search({
+			orders: [{ id: 'o1' }],
+			includeOrderData: true,
+			includeScheduleInformation: true,
+		}),
+	).toEqual(result);
+	expect(await api.orders.getSchedule({ id: 'o1' })).toEqual(other);
+});
+it('preserves id on position events', async () => {
+	const result = {
+		success: true,
+		events: [
+			{
+				event: 'position',
+				id: 'o1',
+				unixTimestamp: 123,
+				utcTime: '10:15',
+				localTime: '11:15',
+			},
+		],
+		tag: 'next',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
+	expect(await api.events.list({})).toEqual(result);
 });

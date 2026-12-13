@@ -40,6 +40,12 @@ function operation<
 const ok = z.object({ success: z.literal(true) });
 const text = z.string().trim().min(1);
 const schedule = z.object({
+	liveEstimate: z
+		.object({
+			arrivalTimeDt: z.string().nullable(),
+			startTimeDt: z.string().nullable(),
+		})
+		.nullish(),
 	driverSerial: z.string(),
 	driverExternalId: z.string().nullish(),
 	vehicleRegistration: z.string().nullish(),
@@ -91,10 +97,40 @@ const order = z.object({
 			type: z.string().nullish(),
 			duration: z.number().nullish(),
 			priority: z.string().nullish(),
+			id: z.string().nullish(),
+			notes: z.string().nullish(),
+			email: z.string().nullish(),
+			phone: z.string().nullish(),
+			customField1: z.string().nullish(),
+			customField2: z.string().nullish(),
+			customField3: z.string().nullish(),
+			customField4: z.string().nullish(),
+			customField5: z.string().nullish(),
+			notificationPreference: z.string().nullish(),
+			load1: z.number().nullish(),
+			load2: z.number().nullish(),
+			load3: z.number().nullish(),
+			load4: z.number().nullish(),
+			location: z
+				.object({
+					locationNo: z.string().nullish(),
+					locationName: z.string().nullish(),
+					address: z.string().nullish(),
+					latitude: z.number().nullish(),
+					longitude: z.number().nullish(),
+					notes: z.string().nullish(),
+					valid: z.boolean().nullish(),
+					checkInTime: z.number().nullish(),
+				})
+				.nullish(),
+			skills: z.array(z.string()).nullish(),
+			vehicleFeatures: z.array(z.string()).nullish(),
+			allowedWeekdays: z.array(z.string()).nullish(),
 		})
 		.nullish(),
 });
 const event = z.object({
+	id: z.string().nullish(),
 	event: text,
 	unixTimestamp: z.int(),
 	utcTime: z.string(),
@@ -125,7 +161,7 @@ const operations = {
 			includeRouteChanges: z.boolean().optional(),
 		}),
 		ok.extend({
-			date: z.string(),
+			date: z.string().nullable(),
 			live: z.boolean(),
 			routes: state,
 			notifications: state.nullish(),
