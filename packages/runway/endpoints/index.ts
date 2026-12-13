@@ -170,7 +170,15 @@ const operations = {
 			]),
 			seed,
 			referenceImages: z
-				.array(z.strictObject({ uri: url, tag: z.string().min(1).optional() }))
+				.array(
+					z.strictObject({
+						uri: url,
+						tag: z
+							.string()
+							.regex(/^[a-zA-Z][a-zA-Z0-9_]{2,15}$/)
+							.optional(),
+					}),
+				)
 				.min(1)
 				.max(3)
 				.optional(),

@@ -185,3 +185,34 @@ it('keeps private links out of polling and requires successful output', async ()
 	await expect(api.tasks.get({ id })).resolves.toEqual(task);
 	await expect(api.tasks.outputLinks({ id })).rejects.toThrow();
 });
+
+it.each(['ab', 'x-y', '1ab', 'abcdefghijklmnopq'])(
+	'rejects invalid reference tag %s before a paid request',
+	async (tag) => {
+		const test = cases.find((c) => c.id === 'images.generate')!;
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(test.response));
+		const referenceImages = [{ uri: 'https://example.com/image.png', tag }];
+		await expect(
+			invoke({ ...test, args: { ...test.args, referenceImages } }),
+		).rejects.toThrow();
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
+it('preserves valid and omitted reference tags', async () => {
+	const test = cases.find((c) => c.id === 'images.generate')!;
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(test.response));
+	const referenceImages = [
+		{ uri: 'https://example.com/image.png', tag: 'image_1' },
+		{ uri: 'https://example.com/other.png' },
+	];
+	await expect(
+		invoke({ ...test, args: { ...test.args, referenceImages } }),
+	).resolves.toEqual(test.response);
+	expect(
+		JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).referenceImages,
+	).toEqual(referenceImages);
+});
