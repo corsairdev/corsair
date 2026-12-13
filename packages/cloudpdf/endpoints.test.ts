@@ -5,7 +5,9 @@ import { smoke } from './smoke';
 
 const key = 'stored+/?&';
 const fixture = { message: 'Authorized', organizationName: 'Acme' };
-const api = createCorsair({ plugins: [cloudpdf({ key })] }).cloudpdf.api;
+const api = createCorsair({
+	plugins: [cloudpdf({ key, permissions: { mode: 'open' } })],
+}).cloudpdf.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -212,5 +214,54 @@ it('limits private upload links to creation responses', async () => {
 	expect(await api.files.get({ id: 'doc', fileId: 'item' })).toEqual({
 		id: 'item',
 		status: 'Completed',
+	});
+});
+
+it('requires approval before any destructive request by default', async () => {
+	const client = createCorsair({ plugins: [cloudpdf({ key })] }).cloudpdf.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected HTTP request'));
+	await expect(
+		client.documents.create({
+			name: 'sales.pdf',
+			tags: ['sales'],
+			defaultPermissions: { public: false },
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	await expect(
+		client.documents.update({
+			id: '5e6665b0-c276-494f-abfc-01e7b1151461',
+			name: 'sales.pdf',
+			defaultPermissions: { download: 'NotAllowed', public: false },
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	await expect(
+		client.files.createVersion({
+			id: '5e6665b0-c276-494f-abfc-01e7b1151461',
+			name: 'sales.pdf',
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	await expect(
+		client.files.completeUpload({
+			id: '5e6665b0-c276-494f-abfc-01e7b1151461',
+			fileId: '804ac929-7c46-404f-a166-72c6b3cea049',
+			uploadCompleted: true,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('updates metadata without renaming a document and rejects empty updates', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: 'doc', name: 'draft.pdf', tags: ['draft'] }),
+		);
+	await expect(api.documents.update({ id: 'doc' })).rejects.toThrow(/Invalid/);
+	await api.documents.update({ id: 'doc', tags: ['draft'] });
+	expect(wire).toHaveBeenCalledTimes(1);
+	expect(JSON.parse(String(wire.mock.calls[0]![1]?.body))).toEqual({
+		tags: ['draft'],
 	});
 });

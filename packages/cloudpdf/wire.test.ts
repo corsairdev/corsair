@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { cloudpdf } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [cloudpdf({ key })] }).cloudpdf.api;
+const api = createCorsair({
+	plugins: [cloudpdf({ key, permissions: { mode: 'open' } })],
+}).cloudpdf.api;
 
 it('account.verify sends the documented GET request', async () => {
 	const fixture = { message: 'Authorized', organizationName: 'Acme' };

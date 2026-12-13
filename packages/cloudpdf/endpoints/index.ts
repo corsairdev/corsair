@@ -138,7 +138,13 @@ const operations = {
 		'documents.update',
 		'PUT',
 		'/v2/documents/{id}',
-		z.strictObject({ id, ...fields }),
+		z
+			.strictObject({ id, ...fields, name: name.optional() })
+			.refine(
+				({ id: _id, ...changes }) =>
+					Object.values(changes).some((value) => value !== undefined),
+				'Supply at least one document change',
+			),
 		document,
 		'Update the name, folder, tags or sharing settings of a document.',
 	),
