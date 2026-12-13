@@ -675,6 +675,7 @@ export const BaseProviders = [
 	'instacart',
 	'instagram',
 	'instantly',
+	'instatus',
 	'intercom',
 	'interzoid',
 	'ip2location',
@@ -2100,6 +2101,7 @@ export const ProviderDisplayNames = {
 	instacart: 'Instacart',
 	instagram: 'Instagram',
 	instantly: 'Instantly',
+	instatus: 'Instatus',
 	intercom: 'Intercom',
 	interzoid: 'Interzoid',
 	ip2location: 'IP2Location.io',
@@ -3532,6 +3534,7 @@ export type AllProviders =
 	| 'instacart'
 	| 'instagram'
 	| 'instantly'
+	| 'instatus'
 	| 'intercom'
 	| 'interzoid'
 	| 'ip2location'
