@@ -1070,6 +1070,7 @@ export const BaseProviders = [
 	'rebrandly',
 	'recallai',
 	'recraft',
+	'recruitcrm',
 	'recruitee',
 	'recruiterflow',
 	'redcircle',
@@ -2522,6 +2523,7 @@ export const ProviderDisplayNames = {
 	rebrandly: 'Rebrandly',
 	recallai: 'Recall.ai',
 	recraft: 'Recraft',
+	recruitcrm: 'Recruit CRM',
 	recruitee: 'Recruitee',
 	recruiterflow: 'Recruiterflow',
 	redcircle: 'RedCircle API',
@@ -3981,6 +3983,7 @@ export type AllProviders =
 	| 'rebrandly'
 	| 'recallai'
 	| 'recraft'
+	| 'recruitcrm'
 	| 'recruitee'
 	| 'recruiterflow'
 	| 'redcircle'
