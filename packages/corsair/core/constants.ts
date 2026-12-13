@@ -470,6 +470,7 @@ export const BaseProviders = [
 	'fairing',
 	'fal',
 	'faraday',
+	'fashn',
 	'fathom',
 	'fathomai',
 	'favro',
@@ -1916,6 +1917,7 @@ export const ProviderDisplayNames = {
 	fairing: 'Fairing',
 	fal: 'fal',
 	faraday: 'Faraday',
+	fashn: 'FASHN',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
 	favro: 'Favro',
@@ -3369,6 +3371,7 @@ export type AllProviders =
 	| 'fairing'
 	| 'fal'
 	| 'faraday'
+	| 'fashn'
 	| 'fathom'
 	| 'fathomai'
 	| 'favro'
