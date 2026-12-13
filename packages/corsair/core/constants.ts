@@ -1234,6 +1234,7 @@ export const BaseProviders = [
 	'taggun',
 	'tailscale',
 	'talenthr',
+	'talentlms',
 	'tapfiliate',
 	'tally',
 	'taskade',
@@ -2653,6 +2654,7 @@ export const ProviderDisplayNames = {
 	taggun: 'Taggun',
 	tailscale: 'Tailscale',
 	talenthr: 'TalentHR',
+	talentlms: 'TalentLMS',
 	tapfiliate: 'Tapfiliate',
 	tally: 'Tally',
 	taskade: 'Taskade',
@@ -4079,6 +4081,7 @@ export type AllProviders =
 	| 'taggun'
 	| 'tailscale'
 	| 'talenthr'
+	| 'talentlms'
 	| 'tapfiliate'
 	| 'tally'
 	| 'taskade'
