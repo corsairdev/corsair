@@ -115,8 +115,10 @@ function receiver<T extends { type: EventName }>(
 	type: T['type'],
 ) {
 	return {
+		// Hub identifies the plugin before dispatch and may strip the signature.
+		// The handler still authenticates every delivery without Hub verification.
 		match: (request: RawWebhookRequest) =>
-			!!signature(request.headers) && bookingEventName(request.body) === type,
+			bookingEventName(request.body) === type,
 		handler: async (
 			ctx: Pick<TidyCalContext, 'key'>,
 			request: WebhookRequest,

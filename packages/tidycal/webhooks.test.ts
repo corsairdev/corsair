@@ -1,5 +1,7 @@
 import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { tidycal } from './index';
 import {
 	bookingHandlers,
@@ -51,6 +53,19 @@ for (const [action, fields] of [
 			type: 'booking.' + action,
 			data: { ...data, ...fields },
 		};
+		const app = createCorsair({ plugins: [tidycal()] });
+		const forwarded = await processWebhook(
+			app,
+			{},
+			JSON.stringify(event),
+			undefined,
+			{ plugin: 'tidycal', hubVerified: true },
+		);
+		expect(forwarded).toMatchObject({
+			plugin: 'tidycal',
+			action: event.type,
+			response: { success: true },
+		});
 		const request = signed({
 			...event,
 			data: {
@@ -188,3 +203,26 @@ it.each(['api_key', 'oauth_2'] as const)(
 		).rejects.toBeInstanceOf(AuthMissingError);
 	},
 );
+
+it('rejects a missing signature without trusted Hub verification', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'tidycal');
+		const app = createCorsair({
+			plugins: [tidycal()],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+		});
+		await app.tidycal.keys.issue_new_dek();
+		await app.tidycal.keys.set_webhook_signature(ctx.key);
+		const body = JSON.stringify({ ...base, hubVerified: true });
+		expect(matchTidyCalWebhook({ headers: {}, body })).toBe(false);
+		expect(await processWebhook(app, {}, body)).toMatchObject({ plugin: null });
+		const hinted = await processWebhook(app, {}, body, undefined, {
+			plugin: 'tidycal',
+		});
+		expect(hinted.response).toMatchObject({ success: false, statusCode: 401 });
+	} finally {
+		cleanup();
+	}
+});
