@@ -394,6 +394,7 @@ export const BaseProviders = [
 	'digits',
 	'discord',
 	'discourse',
+	'dixa',
 	'dnsfilter',
 	'docamatic',
 	'dockerhub',
@@ -1905,6 +1906,7 @@ export const ProviderDisplayNames = {
 	digits: 'Digits',
 	discord: 'Discord',
 	discourse: 'Discourse',
+	dixa: 'Dixa',
 	dnsfilter: 'DNSFilter',
 	docamatic: 'Docamatic',
 	dockerhub: 'Docker Hub',
@@ -3423,6 +3425,7 @@ export type AllProviders =
 	| 'digits'
 	| 'discord'
 	| 'discourse'
+	| 'dixa'
 	| 'dnsfilter'
 	| 'docamatic'
 	| 'dockerhub'

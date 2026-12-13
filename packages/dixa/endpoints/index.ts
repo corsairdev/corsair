@@ -1,0 +1,242 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { z } from 'zod';
+import { send } from '../client';
+import type { DixaContext } from '../index';
+
+function operation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'GET',
+	path: string,
+	input: I,
+	output: O,
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		DixaContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const parsed = input.safeParse(raw);
+		if (!parsed.success) {
+			const issue = parsed.error.issues[0];
+			const field = issue?.path[0];
+			const detail =
+				issue?.code === 'unrecognized_keys' ? 'unknown fields' : issue?.message;
+			throw new Error(
+				`Invalid Dixa ${id} ${String(field ?? 'input')}: ${detail}`,
+			);
+		}
+		const response = await send(ctx.key, method, path, parsed.data);
+		const result = output.safeParse(response);
+		if (!result.success) throw new Error(`Invalid Dixa ${id} response`);
+		return result.data;
+	};
+	return { endpoint, input, output, description, riskLevel: 'read' as const };
+}
+
+const id = z.uuid();
+const team = z.object({ id: z.string(), name: z.string() });
+const member = z.object({ id: z.string(), name: z.string().nullish() });
+const agent = z.object({
+	id: z.string(),
+	displayName: z.string(),
+	createdAt: z.string(),
+	roles: z.array(z.string()).nullish(),
+});
+const presence = z.object({
+	userId: z.string(),
+	requestTime: z.string(),
+	lastSeen: z.string().nullish(),
+	presenceStatus: z.string().nullish(),
+	connectionStatus: z.string(),
+	activeChannels: z.array(z.string()).nullish(),
+});
+const queue = z.object({
+	id: z.string(),
+	name: z.string(),
+	isDefault: z.boolean(),
+	organizationId: z.string(),
+	slaCalculationMethod: z.string(),
+	offeringAlgorithm: z.string().nullish(),
+	memberListType: z.string().nullish(),
+	priority: z.int().nullish(),
+	offerTimeout: z.int().nullish(),
+	isRestricted: z.boolean().nullish(),
+});
+const page = {
+	pageLimit: z.int().positive().optional(),
+	pageKey: z.string().min(1).optional(),
+};
+const meta = z
+	.object({ next: z.string().nullish(), previous: z.string().nullish() })
+	.nullish();
+
+const operations = {
+	'teams.list': operation(
+		'teams.list',
+		'GET',
+		'/v1/teams',
+		z.strictObject({}),
+		z.object({ data: z.array(team) }),
+		'List all support teams.',
+	),
+	'teams.get': operation(
+		'teams.get',
+		'GET',
+		'/v1/teams/{teamId}',
+		z.strictObject({ teamId: id }),
+		z.object({ data: team }),
+		'Look up a team by ID.',
+	),
+	'teams.members': operation(
+		'teams.members',
+		'GET',
+		'/v1/teams/{teamId}/agents',
+		z.strictObject({ teamId: id }),
+		z.object({ data: z.array(member) }),
+		'List agents and administrators on the team.',
+	),
+	'teams.presence': operation(
+		'teams.presence',
+		'GET',
+		'/v1/teams/{teamId}/presence',
+		z.strictObject({ teamId: id, ...page }),
+		z.object({ data: z.array(presence), meta }),
+		'Check team availability and active channels by page.',
+	),
+	'agents.list': operation(
+		'agents.list',
+		'GET',
+		'/v1/agents',
+		z.strictObject({ ...page }),
+		z.object({ data: z.array(agent), meta }),
+		'List agents and their roles by page.',
+	),
+	'agents.get': operation(
+		'agents.get',
+		'GET',
+		'/v1/agents/{agentId}',
+		z.strictObject({ agentId: id }),
+		z.object({ data: agent }),
+		'Read an agent profile without contact details.',
+	),
+	'agents.teams': operation(
+		'agents.teams',
+		'GET',
+		'/v1/agents/{agentId}/teams',
+		z.strictObject({ agentId: id }),
+		z.object({ data: z.array(z.object({ id: z.string() })) }),
+		'Find the teams an agent belongs to.',
+	),
+	'agents.presence': operation(
+		'agents.presence',
+		'GET',
+		'/v1/agents/{agentId}/presence',
+		z.strictObject({ agentId: id }),
+		z.object({ data: presence }),
+		'Check one agent\u2019s current connection and active channels.',
+	),
+	'queues.list': operation(
+		'queues.list',
+		'GET',
+		'/v1/queues',
+		z.strictObject({}),
+		z.object({ data: z.array(queue) }),
+		'List support queues and routing priorities.',
+	),
+	'queues.get': operation(
+		'queues.get',
+		'GET',
+		'/v1/queues/{queueId}',
+		z.strictObject({ queueId: id }),
+		z.object({ data: queue }),
+		'Read a queue\u2019s routing settings.',
+	),
+	'queues.members': operation(
+		'queues.members',
+		'GET',
+		'/v1/queues/{queueId}/members',
+		z.strictObject({ queueId: id }),
+		z.object({
+			data: z.array(
+				z.object({ agentId: z.string(), priority: z.int().nullish() }),
+			),
+		}),
+		'List agents assigned to a queue with their priorities.',
+	),
+	'hours.list': operation(
+		'hours.list',
+		'GET',
+		'/v1/business-hours/schedules',
+		z.strictObject({}),
+		z.object({ data: z.object({ schedules: z.array(team).nullish() }) }),
+		'List the organization\u2019s business hours schedules.',
+	),
+	'hours.status': operation(
+		'hours.status',
+		'GET',
+		'/v1/business-hours/schedules/{scheduleId}/status',
+		z.strictObject({
+			scheduleId: id,
+			timestamp: z.iso.datetime({ offset: true }).optional(),
+		}),
+		z.object({
+			data: z.object({
+				isOpen: z.boolean(),
+				timestamp: z.string(),
+				opensAt: z.string().nullish(),
+				closesAt: z.string().nullish(),
+			}),
+		}),
+		'Check whether support is open now or at a specified timestamp.',
+	),
+};
+export const dixaEndpoints = {
+	teams: {
+		list: operations['teams.list'].endpoint,
+		get: operations['teams.get'].endpoint,
+		members: operations['teams.members'].endpoint,
+		presence: operations['teams.presence'].endpoint,
+	},
+	agents: {
+		list: operations['agents.list'].endpoint,
+		get: operations['agents.get'].endpoint,
+		teams: operations['agents.teams'].endpoint,
+		presence: operations['agents.presence'].endpoint,
+	},
+	queues: {
+		list: operations['queues.list'].endpoint,
+		get: operations['queues.get'].endpoint,
+		members: operations['queues.members'].endpoint,
+	},
+	hours: {
+		list: operations['hours.list'].endpoint,
+		status: operations['hours.status'].endpoint,
+	},
+};
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+function project<K extends keyof Operations[OperationId]>(field: K) {
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
+}
+export const dixaEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const dixaEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const dixaEndpointInputSchemas = project('input');
+export const dixaEndpointOutputSchemas = project('output');
