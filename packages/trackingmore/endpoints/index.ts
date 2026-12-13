@@ -141,7 +141,7 @@ const operations = {
 				)
 				.optional(),
 			courier_code: text.optional(),
-			archived_status: z.boolean().optional(),
+			archived_status: z.enum(['true', 'tracking']).optional(),
 			items_amount: positive.max(200).optional(),
 			pages_amount: positive.optional(),
 		}),

@@ -211,3 +211,30 @@ if (mutation)
 		await expect(invoke(mutation)).rejects.toMatchObject({ status: 503 });
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+
+it.each(['true', 'tracking'])(
+	'sends the archive selector %s unchanged',
+	async (archived_status) => {
+		const c = cases.find((c) => c.id === 'trackings.list')!;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(c.response));
+		await invoke({ ...c, args: { ...c.args, archived_status } });
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).searchParams.get(
+				'archived_status',
+			),
+		).toBe(archived_status);
+	},
+);
+it.each([true, false, 'false', 'archived'])(
+	'rejects invalid archive selectors (%#)',
+	async (archived_status) => {
+		const c = cases.find((c) => c.id === 'trackings.list')!;
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			invoke({ ...c, args: { ...c.args, archived_status } }),
+		).rejects.toThrow(/Invalid/);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
