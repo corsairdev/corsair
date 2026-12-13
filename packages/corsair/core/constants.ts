@@ -1324,6 +1324,7 @@ export const BaseProviders = [
 	'teltel',
 	'templatefox',
 	'tempo',
+	'terraform',
 	'thanksio',
 	'tavily',
 	'taxjar',
@@ -2835,6 +2836,7 @@ export const ProviderDisplayNames = {
 	teltel: 'TelTEL',
 	templatefox: 'TemplateFox',
 	tempo: 'Tempo Timesheets',
+	terraform: 'HCP Terraform',
 	thanksio: 'Thanks.io',
 	tavily: 'Tavily',
 	taxjar: 'TaxJar',
@@ -4353,6 +4355,7 @@ export type AllProviders =
 	| 'teltel'
 	| 'templatefox'
 	| 'tempo'
+	| 'terraform'
 	| 'thanksio'
 	| 'tavily'
 	| 'taxjar'
