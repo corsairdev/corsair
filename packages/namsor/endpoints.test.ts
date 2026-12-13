@@ -238,3 +238,15 @@ it('preserves the timeout classification without transport details', async () =>
 		message: 'Namsor request timed out',
 	});
 });
+
+it('preserves a timeout while reading the response without exposing transport details', async () => {
+	const body = new ReadableStream({
+		start(controller) {
+			controller.error(new DOMException(key, 'TimeoutError'));
+		},
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(body));
+	const error = await api.service.version({}).catch((e: unknown) => e);
+	expect(error).toMatchObject({ name: 'TimeoutError' });
+	expect(String(error) + JSON.stringify(error)).not.toContain(key);
+});

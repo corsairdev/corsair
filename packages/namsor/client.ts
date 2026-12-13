@@ -35,6 +35,15 @@ async function read(response: Response): Promise<unknown> {
 	}
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
+function checkTimeout(error: unknown) {
+	if (
+		typeof error === 'object' &&
+		error !== null &&
+		'name' in error &&
+		error.name === 'TimeoutError'
+	)
+		throw new DOMException('Namsor request timed out', 'TimeoutError');
+}
 export async function send(
 	key: string,
 	method: 'GET' | 'POST',
@@ -65,16 +74,13 @@ export async function send(
 			body: method === 'POST' ? JSON.stringify(args) : undefined,
 		});
 	} catch (error) {
-		if (
-			typeof error === 'object' &&
-			error !== null &&
-			'name' in error &&
-			error.name === 'TimeoutError'
-		)
-			throw new DOMException('Namsor request timed out', 'TimeoutError');
+		checkTimeout(error);
 		throw new Error('Namsor connection failed');
 	}
-	const body = await read(response).catch(() => undefined);
+	const body = await read(response).catch((error) => {
+		checkTimeout(error);
+		return undefined;
+	});
 	const failed =
 		body !== null &&
 		typeof body === 'object' &&
