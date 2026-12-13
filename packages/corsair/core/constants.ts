@@ -1249,6 +1249,7 @@ export const BaseProviders = [
 	'taskade',
 	'tave',
 	'teamleader',
+	'teamtailor',
 	'teamviewer',
 	'telnyx',
 	'teltel',
@@ -2680,6 +2681,7 @@ export const ProviderDisplayNames = {
 	taskade: 'Taskade',
 	tave: 'Tave',
 	teamleader: 'Teamleader Focus',
+	teamtailor: 'Teamtailor',
 	teamviewer: 'TeamViewer',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
@@ -4118,6 +4120,7 @@ export type AllProviders =
 	| 'taskade'
 	| 'tave'
 	| 'teamleader'
+	| 'teamtailor'
 	| 'teamviewer'
 	| 'telnyx'
 	| 'teltel'
