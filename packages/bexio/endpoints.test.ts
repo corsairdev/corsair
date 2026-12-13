@@ -223,35 +223,44 @@ it('rejects a relationship missing the linked contact', async () => {
 	);
 });
 
-it('waits for Retry-After before replaying a rate-limited read', async () => {
-	jest.useFakeTimers();
-	try {
-		const wire = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json(
-					{ message: 'Too many requests' },
-					{ status: 429, headers: { 'Retry-After': '2' } },
-				),
-			)
-			.mockResolvedValueOnce(Response.json(fixture));
-		const pending = api.contacts.list({
-			limit: 10,
-			offset: 0,
-			order_by: 'name_1',
-		});
-		await jest.advanceTimersByTimeAsync(1999);
-		expect(wire).toHaveBeenCalledTimes(1);
-		await jest.advanceTimersByTimeAsync(1);
-		expect(await pending).toEqual(fixture);
-		expect(wire).toHaveBeenCalledTimes(2);
-		expect(String(wire.mock.calls[1]?.[0])).toBe(
-			String(wire.mock.calls[0]?.[0]),
-		);
-	} finally {
-		jest.useRealTimers();
-	}
-});
+it.each([
+	[{ 'Retry-After': '2' }, 2000],
+	[{ 'RateLimit-Reset': '20' }, 20000],
+	[{ 'RateLimit-Reset': '6', 'Retry-After': '2' }, 6000],
+	[{ 'RateLimit-Reset': '2', 'Retry-After': '6' }, 6000],
+	[{ 'RateLimit-Reset': 'invalid' }, 1000],
+] as const)(
+	'waits until the indicated retry window before replaying a read (%#)',
+	async (headers, delay) => {
+		jest.useFakeTimers();
+		try {
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json(
+						{ message: 'Too many requests' },
+						{ status: 429, headers },
+					),
+				)
+				.mockResolvedValueOnce(Response.json(fixture));
+			const pending = api.contacts.list({
+				limit: 10,
+				offset: 0,
+				order_by: 'name_1',
+			});
+			await jest.advanceTimersByTimeAsync(delay - 1);
+			expect(wire).toHaveBeenCalledTimes(1);
+			await jest.advanceTimersByTimeAsync(1);
+			expect(await pending).toEqual(fixture);
+			expect(wire).toHaveBeenCalledTimes(2);
+			expect(String(wire.mock.calls[1]?.[0])).toBe(
+				String(wire.mock.calls[0]?.[0]),
+			);
+		} finally {
+			jest.useRealTimers();
+		}
+	},
+);
 it('stops after three retries and returns the final rate limit', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -346,4 +355,23 @@ it('requires positive relationship request IDs', async () => {
 		/Invalid/,
 	);
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('returns the reset delay without replaying a request beyond the wait budget', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response('Too many requests', {
+				status: 429,
+				headers: { 'RateLimit-Reset': '60' },
+			}),
+	);
+	jest.useFakeTimers();
+	try {
+		const pending = api.contacts.list({}).catch(rejection);
+		await jest.advanceTimersByTimeAsync(7000);
+		expect(wire).toHaveBeenCalledTimes(1);
+		expect(await pending).toMatchObject({ status: 429, retryAfter: 60000 });
+	} finally {
+		jest.useRealTimers();
+	}
 });

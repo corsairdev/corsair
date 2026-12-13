@@ -14,6 +14,26 @@ function diagnosis(status: number) {
 	};
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
+
+function retryDelayMs(response: Response) {
+	const retry = response.headers.get('Retry-After');
+	const delay = retry
+		? /^\d+$/.test(retry)
+			? Number(retry) * 1000
+			: Date.parse(retry) - Date.now()
+		: NaN;
+	const retryAfter = Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+	if (response.status !== 429) return retryAfter;
+
+	// Bexio reports seconds remaining. Respect both deadlines to avoid a temporary ban.
+	const reset = response.headers.get('RateLimit-Reset');
+	if (!reset || !/^\d+$/.test(reset)) return retryAfter;
+	const resetMs = Number(reset) * 1000;
+	return Number.isFinite(resetMs)
+		? Math.max(resetMs, retryAfter ?? 0)
+		: retryAfter;
+}
+
 // Only the endpoint schema can establish the shape of untrusted vendor JSON.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
@@ -115,13 +135,7 @@ export async function send(
 		if (response.ok && failed)
 			throw new Error('Bexio API response: ' + diagnosis(response.status));
 		if (response.ok) return body;
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
-		const retryAfter = Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+		const retryAfter = retryDelayMs(response);
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
 		// Only inspect complete, bounded error bodies. Never retry an exhausted quota.
 		if (
