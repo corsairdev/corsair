@@ -16,12 +16,11 @@ jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-24.04
-    # Allow a full scan to finish on main and on PRs with a cold cache.
     timeout-minutes: 120
     env:
-      # Opt in to CodeQL's managed cache. Main builds the base database and
-      # PRs reuse it when compatible, falling back to a full scan on a miss.
-      CODEQL_ACTION_OVERLAY_ANALYSIS: 'true'
+      # The full database exceeds the action's 7,500 MB overlay upload limit.
+      # Keep diff-informed queries and the standard extraction cache.
+      CODEQL_ACTION_OVERLAY_ANALYSIS: 'false'
     permissions:
       actions: read
       contents: read
@@ -36,13 +35,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: '24.x'
+
+      - name: Select CodeQL paths
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          # Run only the base branch's classifier, outside the PR checkout.
+          # No config output means a full scan, including on the rollout PR.
+          if ! git cat-file -e "$BASE_SHA:scripts/pr-review/codeql-scope.ts" 2>/dev/null; then
+            echo "CodeQL: no base classifier available. Scanning the full repository."
+            exit 0
+          fi
+          scope=$(mktemp -d)
+          if [[ "$(git rev-parse HEAD^1)" != "$BASE_SHA" ]] ||
+             ! git archive "$BASE_SHA" scripts/pr-review | tar -x -C "$scope" ||
+             ! node --experimental-strip-types "$scope/scripts/pr-review/codeql-scope.ts"; then
+            echo "::warning::Could not determine CodeQL scope. Scanning the full repository."
+          fi
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          config: ${{ steps.scope.outputs.config }}
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
