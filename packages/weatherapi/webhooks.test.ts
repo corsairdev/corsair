@@ -128,3 +128,47 @@ it('does not borrow the option API key for a partially stored account', async ()
 		).rejects.toBeInstanceOf(AuthMissingError);
 	}
 });
+
+it.each(['get_webhook_id', 'get_webhook_secret'] as const)(
+	'returns a sanitized retryable response if %s fails',
+	async (field) => {
+		const { webhooks } = await import('./webhooks');
+		const keys = {
+			get_webhook_id: async () => '12',
+			get_webhook_secret: async () => 'mock-harbor',
+			[field]: async () => {
+				throw new Error('private storage error');
+			},
+		};
+		const handler = webhooks.weather.alert.handler;
+		const request = { headers: sign(), rawBody: raw, payload: body, query };
+		await expect(
+			handler({ keys } as unknown as Parameters<typeof handler>[0], request),
+		).resolves.toEqual({
+			success: false,
+			statusCode: 503,
+			error: 'Webhook credentials unavailable',
+		});
+	},
+);
+it.each([undefined, 'uninitialized'])(
+	'keeps missing credentials non-retryable %#',
+	async (state) => {
+		const { webhooks } = await import('./webhooks');
+		const keys = {
+			get_webhook_id: async () => {
+				if (state) throw new Error('No DEK found for account');
+				return undefined;
+			},
+		};
+		const handler = webhooks.weather.alert.handler;
+		await expect(
+			handler({ keys } as unknown as Parameters<typeof handler>[0], {
+				headers: sign(),
+				rawBody: raw,
+				payload: body,
+				query,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	},
+);

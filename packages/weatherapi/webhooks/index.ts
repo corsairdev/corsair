@@ -69,29 +69,40 @@ function event(
 				statusCode: 401,
 				error: 'Webhook authentication failed',
 			};
+			let id: string | null | undefined;
+			let secret: string | null | undefined;
 			try {
-				const id = await ctx.keys?.get_webhook_id();
+				id = await ctx.keys?.get_webhook_id();
 				if (!id) return denied;
-				if (request.hubVerified !== true) {
-					const secret = await ctx.keys?.get_webhook_secret();
-					if (!secret || !verify(request, secret)) return denied;
-				}
-				const data = parse(request.rawBody ?? request.payload);
+				if (request.hubVerified !== true)
+					secret = await ctx.keys?.get_webhook_secret();
+			} catch (error) {
 				if (
-					!data ||
-					data.type !== type ||
-					JSON.stringify(data) !== JSON.stringify(parse(request.payload))
+					error instanceof Error &&
+					/^No DEK found for (account|integration)/i.test(error.message)
 				)
-					return {
-						success: false,
-						statusCode: 400,
-						error: 'Invalid webhook event',
-					};
-				if (String(data.webhook.id) !== id) return denied;
-				return { success: true, data };
-			} catch {
-				return denied;
+					return denied;
+				return {
+					success: false,
+					statusCode: 503,
+					error: 'Webhook credentials unavailable',
+				};
 			}
+			if (request.hubVerified !== true && (!secret || !verify(request, secret)))
+				return denied;
+			const data = parse(request.rawBody ?? request.payload);
+			if (
+				!data ||
+				data.type !== type ||
+				JSON.stringify(data) !== JSON.stringify(parse(request.payload))
+			)
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid webhook event',
+				};
+			if (String(data.webhook.id) !== id) return denied;
+			return { success: true, data };
 		},
 	};
 }
