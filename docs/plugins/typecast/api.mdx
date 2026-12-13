@@ -1,0 +1,295 @@
+---
+title: "Typecast API reference"
+sidebarTitle: "API"
+description: "API reference for the Typecast plugin in Corsair: every `typecast.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### subscription
+
+`account.subscription`
+
+Read plan credits, concurrency limits and generation usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.typecast.api.account.subscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `limits` | `object` | Yes | — |
+| `credits` | `object` | Yes | — |
+| `professional_clone_generations` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  concurrency_limit: number,
+  custom_voice_slot?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  plan_credits: number,
+  used_credits: number
+}
+```
+</Accordion>
+
+<Accordion title="professional_clone_generations full type">
+
+```text
+{
+  plan_generations?: number | null,
+  used_generations?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Custom Voices
+
+### get
+
+`customVoices.get`
+
+Check one custom voice by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.typecast.api.customVoices.get({ voice_id: 'tc_demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `voice_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`customVoices.list`
+
+List existing custom voices and their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.typecast.api.customVoices.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  model: string,
+  source: string,
+  status: string,
+  voice_id: string,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Voices
+
+### get
+
+`voices.get`
+
+Inspect localized names and model capabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.typecast.api.voices.get({ voice_id: 'tc_sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `age` | `string \| null \| null` | No | — |
+| `gender` | `string \| null \| null` | No | — |
+| `models` | `object[]` | Yes | — |
+| `voice_id` | `string` | Yes | — |
+| `use_cases` | `string[] \| null` | No | — |
+| `voice_name` | `object` | Yes | — |
+| `voice_type` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  version: string,
+  emotions: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="voice_name full type">
+
+```text
+{
+  eng: string,
+  kor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`voices.list`
+
+Filter the voice catalog by model, use case, age, gender or type.
+
+**Risk:** `read`
+
+```ts
+await corsair.typecast.api.voices.list({ model: 'ssfm-v30', use_cases: 'Ads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `ssfm-v31 \| ssfm-v30 \| ssfm-v21` | No | — |
+| `gender` | `male \| female` | No | — |
+| `age` | `child \| teenager \| young_adult \| middle_age \| elder` | No | — |
+| `use_cases` | `string` | No | — |
+| `voice_type` | `original \| custom` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  age?: string | null | null,
+  gender?: string | null | null,
+  models: {
+    version: string,
+    emotions: string[]
+  }[],
+  voice_id: string,
+  use_cases?: string[] | null,
+  voice_name: {
+    eng: string,
+    kor: string
+  },
+  voice_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### recommend
+
+`voices.recommend`
+
+Rank voices for a short style description.
+
+**Risk:** `read`
+
+```ts
+await corsair.typecast.api.voices.recommend({ query: 'clear and bright', count: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `count` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  score: number,
+  voice_id: string,
+  voice_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

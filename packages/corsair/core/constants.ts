@@ -1342,6 +1342,7 @@ export const BaseProviders = [
 	'twittrapi',
 	'twocaptcha',
 	'twochat',
+	'typecast',
 	'typeform',
 	'typefully',
 	'typesafe',
@@ -2797,6 +2798,7 @@ export const ProviderDisplayNames = {
 	twittrapi: 'TwittrAPI',
 	twocaptcha: '2Captcha',
 	twochat: 'TwoChat',
+	typecast: 'Typecast',
 	typeform: 'Typeform',
 	typefully: 'Typefully',
 	typesafe: 'TypeSafe',
@@ -4259,6 +4261,7 @@ export type AllProviders =
 	| 'twittrapi'
 	| 'twocaptcha'
 	| 'twochat'
+	| 'typecast'
 	| 'typeform'
 	| 'typefully'
 	| 'typesafe'
