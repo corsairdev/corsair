@@ -1,0 +1,594 @@
+---
+title: "MailerCheck API reference"
+sidebarTitle: "API"
+description: "API reference for the MailerCheck plugin in Corsair: every `mailercheck.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read account details
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `credits` | `number` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `postal_code` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `vat` | `string \| null` | No | — |
+| `registration` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+
+
+
+---
+
+### getCredits
+
+`account.getCredits`
+
+Read the remaining credit balance
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+
+
+
+---
+
+### getUser
+
+`account.getUser`
+
+Read the user associated with the token
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.account.getUser({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string` | Yes | — |
+| `email_verified_at` | `string \| null` | No | — |
+| `subscribed_newsletter` | `0 \| 1` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `terms_accepted_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Email
+
+### getResult
+
+`email.getResult`
+
+Poll a queued verification
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.email.getResult({ verification_id: 'queue123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `result` | `valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error \| null` | Yes | — |
+| `errors` | `string[] \| null` | No | — |
+
+
+
+---
+
+### submit
+
+`email.submit`
+
+Queue one verification using a credit
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.email.submit({ email: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `result` | `valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error \| null` | Yes | — |
+| `errors` | `string[] \| null` | No | — |
+
+
+
+---
+
+### verify
+
+`email.verify`
+
+Verify one address using a credit
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.email.verify({ email: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error` | Yes | — |
+
+
+
+---
+
+## Lists
+
+### create
+
+`lists.create`
+
+Create a list from email addresses without starting verification
+
+**Risk:** `write`
+
+```ts
+await corsair.mailercheck.api.lists.create({
+	name: 'Customers',
+	emails: ['reader@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `account_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `verification_started` | `string \| null` | No | — |
+| `verification_ended` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `statistics` | `Record<valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error, number> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  name: string,
+  count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Permanently delete a list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailercheck.api.lists.delete({ id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`lists.get`
+
+Get list details and verification statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.lists.get({ id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `account_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `verification_started` | `string \| null` | No | — |
+| `verification_ended` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `statistics` | `Record<valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error, number> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  name: string,
+  count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getResults
+
+`lists.getResults`
+
+Page through results with an optional verification filter
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.lists.getResults({
+	id: 15,
+	limit: 3,
+	page: 1,
+	result: 'valid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `result` | `valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `page` | `number \| string` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `has_more_pages` | `boolean` | Yes | — |
+| `last_page` | `number` | Yes | — |
+| `result` | `string \| null` | No | — |
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  id: number,
+  address: string,
+  line: number,
+  checked: 0 | 1,
+  result: valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`lists.list`
+
+Page through account lists
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercheck.api.lists.list({ limit: 10, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  account_id?: number,
+  user_id?: number,
+  name: string,
+  count?: number | null,
+  source?: string | null,
+  type?: string | null,
+  verification_started?: string | null,
+  verification_ended?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status: {
+    name: string,
+    count?: number | null
+  },
+  statistics?: Record<valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error, number> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page: number,
+  last_page: number,
+  total: number,
+  per_page: number,
+  from?: number | null,
+  to?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`lists.upload`
+
+Upload a CSV or TXT list without starting verification
+
+**Risk:** `write`
+
+```ts
+await corsair.mailercheck.api.lists.upload({ filename: 'readers.csv', content: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `account_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `verification_started` | `string \| null` | No | — |
+| `verification_ended` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `statistics` | `Record<valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error, number> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  name: string,
+  count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`lists.verify`
+
+Start bulk verification and spend credits for the list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailercheck.api.lists.verify({ id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `account_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `verification_started` | `string \| null` | No | — |
+| `verification_ended` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `statistics` | `Record<valid \| unknown \| catch_all \| mailbox_full \| role \| syntax_error \| typo \| mailbox_not_found \| disposable \| blocked \| error, number> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  name: string,
+  count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
