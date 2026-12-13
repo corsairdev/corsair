@@ -85,8 +85,11 @@ export function opik<const T extends OpikPluginOptions>(
 		) => {
 			if (source !== 'endpoint') return '';
 
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const setting = await storedValue(() => ctx.keys?.get_workspace?.());
+			// Concurrent getters share the key manager's in-flight account read.
+			const [saved, setting] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_workspace?.()),
+			]);
 			const local =
 				!saved &&
 				!setting &&
