@@ -256,7 +256,7 @@ it('accepts an empty flat result and strips echoed request data', async () => {
 		data: [],
 	});
 });
-it('protects both quota-consuming batches and never replays a failed POST', async () => {
+it('marks both quota-consuming batches destructive and never replays a failed POST', async () => {
 	for (const id of [
 		'geocoding.forwardBatch',
 		'geocoding.reverseBatch',
