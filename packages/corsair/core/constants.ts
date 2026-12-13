@@ -385,6 +385,7 @@ export const BaseProviders = [
 	'discord',
 	'discourse',
 	'dnsfilter',
+	'docamatic',
 	'dockerhub',
 	'docmosis',
 	'docparser',
@@ -1840,6 +1841,7 @@ export const ProviderDisplayNames = {
 	discord: 'Discord',
 	discourse: 'Discourse',
 	dnsfilter: 'DNSFilter',
+	docamatic: 'Docamatic',
 	dockerhub: 'Docker Hub',
 	docmosis: 'Docmosis',
 	docparser: 'Docparser',
@@ -3302,6 +3304,7 @@ export type AllProviders =
 	| 'discord'
 	| 'discourse'
 	| 'dnsfilter'
+	| 'docamatic'
 	| 'dockerhub'
 	| 'docmosis'
 	| 'docparser'
