@@ -15,6 +15,29 @@ function diagnosis(body: unknown, status: number) {
 		.safeParse(body);
 	if (error.success) {
 		const { code, type } = error.data.error;
+		if (typeof code === 'number') {
+			const reason: Record<number, string> = {
+				101: 'invalid_access_key',
+				102: 'inactive_user',
+				103: 'invalid_api_function',
+				104: 'usage_limit_reached',
+				105: 'function_access_restricted',
+				106: 'no_results',
+				201: 'invalid_source_currency',
+				202: 'invalid_currency_codes',
+				301: 'missing_date',
+				302: 'invalid_date',
+				401: 'invalid_from_currency',
+				402: 'invalid_to_currency',
+				403: 'invalid_amount',
+				501: 'missing_time_frame',
+				502: 'invalid_start_date',
+				503: 'invalid_end_date',
+				504: 'invalid_time_frame',
+				505: 'time_frame_too_long',
+			};
+			if (reason[code]) return reason[code];
+		}
 		const label = type ?? code;
 		if (
 			typeof label === 'string' &&
@@ -85,46 +108,63 @@ export async function send(
 	}
 
 	url.searchParams.set('access_key', key);
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(30000),
-		});
-	} catch {
-		throw new Error('Currencylayer connection failed or timed out');
+	// Query credentials must stay on the original host. Only retry refused reads.
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30000),
+			});
+		} catch {
+			throw new Error('Currencylayer connection failed or timed out');
+		}
+		const body = await read(response).catch(() => undefined);
+		const failed =
+			body !== null &&
+			typeof body === 'object' &&
+			('error' in body || ('success' in body && body.success === false));
+		if (response.ok && failed)
+			throw new Error(
+				'Currencylayer API response: ' + diagnosis(body, response.status),
+			);
+		if (!response.ok) {
+			const retry = response.headers.get('Retry-After');
+			const delay = retry
+				? /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry) - Date.now()
+				: NaN;
+			const reason = diagnosis(body, response.status);
+			if (
+				response.status === 429 &&
+				attempt < 3 &&
+				reason !== 'usage_limit_reached'
+			) {
+				const wait = Number.isFinite(delay)
+					? Math.max(0, delay)
+					: 1000 * 2 ** attempt;
+				// Let the caller schedule long waits instead of exceeding the request budget.
+				if (wait <= 30000) {
+					await new Promise((resolve) => setTimeout(resolve, wait));
+					continue;
+				}
+			}
+			throw new ApiError(
+				{ method, url: path },
+				{
+					url: path,
+					ok: false,
+					status: response.status,
+					statusText: reason,
+					body: { error: reason },
+				},
+				`Currencylayer ${response.status}: ${reason}`,
+				{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			);
+		}
+		return body;
 	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error(
-			'Currencylayer API response: ' + diagnosis(body, response.status),
-		);
-	if (!response.ok) {
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
-		const reason = diagnosis(body, response.status);
-		throw new ApiError(
-			{ method, url: path },
-			{
-				url: path,
-				ok: false,
-				status: response.status,
-				statusText: reason,
-				body: { error: reason },
-			},
-			`Currencylayer ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
-		);
-	}
-	return body;
 }

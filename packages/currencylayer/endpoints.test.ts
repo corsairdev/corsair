@@ -101,7 +101,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				Response.json(
-					{ error: echo, message: echo },
+					{ error: { code: 104, info: echo }, message: echo },
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
@@ -244,4 +244,54 @@ it('accepts mid-rate-only spread quotes when bid and ask are unavailable', async
 	const result = { ...fixture, quotes: { USDEUR: { rate: 0.96 } } };
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
 	expect(await api.rates.live({ spread: 1 })).toEqual(result);
+});
+
+it.each([200, 429])(
+	'diagnoses numeric quota errors without retries or vendor text at HTTP %i',
+	async (status) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ success: false, error: { code: 104, info: key } },
+					{ status },
+				),
+			);
+		const error = await api.rates.live({}).catch((e: unknown) => e);
+		expect(String(error)).toContain('usage_limit_reached');
+		expect(String(error) + JSON.stringify(error)).not.toContain(key);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('waits for Retry-After before retrying a transient throttle', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '17' } }),
+			)
+			.mockResolvedValueOnce(Response.json(fixture));
+		const pending = expect(api.rates.live({})).resolves.toEqual(fixture);
+		await jest.advanceTimersByTimeAsync(16999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await pending;
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+it('stops after three retries and preserves the final delay', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(api.rates.live({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(4);
 });
