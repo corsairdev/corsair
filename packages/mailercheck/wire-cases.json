@@ -1,0 +1,299 @@
+[
+  {
+    "id": "account.getCredits",
+    "args": {},
+    "url": "https://app.mailercheck.com/api/credits",
+    "response": {
+      "total": 123
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "account.get",
+    "args": {},
+    "url": "https://app.mailercheck.com/api/account",
+    "response": {
+      "id": 3,
+      "name": "Studio",
+      "credits": 123,
+      "company": null
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "account.getUser",
+    "args": {},
+    "url": "https://app.mailercheck.com/api/user",
+    "response": {
+      "id": 5,
+      "name": "River",
+      "email": "reader@example.org"
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "email.verify",
+    "args": {
+      "email": "reader@example.org"
+    },
+    "url": "https://app.mailercheck.com/api/check/single",
+    "response": {
+      "status": "valid"
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01",
+      "content-type": "application/json"
+    },
+    "risk": "read",
+    "body": "{\"email\":\"reader@example.org\"}"
+  },
+  {
+    "id": "email.submit",
+    "args": {
+      "email": "reader@example.org"
+    },
+    "url": "https://app.mailercheck.com/api/check/single-async",
+    "response": {
+      "id": "queue123",
+      "state": "queued",
+      "errors": null,
+      "result": null
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01",
+      "content-type": "application/json"
+    },
+    "risk": "read",
+    "body": "{\"email\":\"reader@example.org\"}"
+  },
+  {
+    "id": "email.getResult",
+    "args": {
+      "verification_id": "queue123"
+    },
+    "url": "https://app.mailercheck.com/api/check/single-async/queue123",
+    "response": {
+      "id": "queue123",
+      "state": "completed",
+      "errors": null,
+      "result": "valid"
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "lists.list",
+    "args": {
+      "limit": 10,
+      "page": 1
+    },
+    "url": "https://app.mailercheck.com/api/lists?limit=10&page=1",
+    "response": {
+      "data": [
+        {
+          "id": 15,
+          "name": "Customers",
+          "count": 1,
+          "status": {
+            "name": "done"
+          },
+          "statistics": {
+            "valid": 1
+          }
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "last_page": 1,
+        "total": 1,
+        "per_page": 10
+      }
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "lists.get",
+    "args": {
+      "id": 15
+    },
+    "url": "https://app.mailercheck.com/api/lists/15",
+    "response": {
+      "id": 15,
+      "name": "Customers",
+      "count": 1,
+      "status": {
+        "name": "done"
+      },
+      "statistics": {
+        "valid": 1
+      }
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "lists.create",
+    "args": {
+      "name": "Customers",
+      "emails": ["reader@example.org"]
+    },
+    "url": "https://app.mailercheck.com/api/lists",
+    "response": {
+      "id": 15,
+      "name": "Customers",
+      "count": 1,
+      "status": {
+        "name": "not_started",
+        "count": null
+      },
+      "statistics": {
+        "valid": 1
+      }
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01",
+      "content-type": "application/json"
+    },
+    "risk": "write",
+    "status": 201,
+    "body": "{\"name\":\"Customers\",\"emails\":[\"reader@example.org\"]}"
+  },
+  {
+    "id": "lists.upload",
+    "args": {
+      "filename": "readers.csv",
+      "content": "reader@example.org"
+    },
+    "url": "https://app.mailercheck.com/api/lists/upload",
+    "response": {
+      "id": 15,
+      "name": "readers.csv",
+      "count": 1,
+      "status": {
+        "name": "done"
+      },
+      "statistics": {
+        "valid": 1
+      }
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "write",
+    "file": true,
+    "status": 201
+  },
+  {
+    "id": "lists.verify",
+    "args": {
+      "id": 15
+    },
+    "url": "https://app.mailercheck.com/api/lists/15/verify",
+    "response": {
+      "id": 15,
+      "name": "Customers",
+      "count": 1,
+      "status": {
+        "name": "processing",
+        "count": 1
+      },
+      "statistics": {
+        "valid": 1
+      }
+    },
+    "method": "PUT",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "destructive",
+    "status": 202
+  },
+  {
+    "id": "lists.getResults",
+    "args": {
+      "id": 15,
+      "limit": 3,
+      "page": 1,
+      "result": "valid"
+    },
+    "url": "https://app.mailercheck.com/api/lists/15/results?limit=3&page=1&result=valid",
+    "response": {
+      "total": 1,
+      "page": "1",
+      "limit": "3",
+      "has_more_pages": false,
+      "last_page": 1,
+      "result": "valid",
+      "emails": [
+        {
+          "id": 19,
+          "address": "reader@example.org",
+          "line": 0,
+          "checked": 1,
+          "result": "valid"
+        }
+      ]
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "lists.delete",
+    "args": {
+      "id": 15
+    },
+    "url": "https://app.mailercheck.com/api/lists/15",
+    "response": null,
+    "method": "DELETE",
+    "headers": {
+      "authorization": "Bearer stored-fixture",
+      "x-version": "2022-10-01"
+    },
+    "risk": "destructive",
+    "status": 204,
+    "expected": {
+      "deleted": true
+    }
+  }
+]
