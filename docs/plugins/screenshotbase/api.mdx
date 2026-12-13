@@ -1,0 +1,388 @@
+---
+title: "Screenshotbase API reference"
+sidebarTitle: "API"
+description: "API reference for Screenshotbase: every `screenshotbase.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### quota
+
+`account.quota`
+
+Check monthly usage and remaining quota.
+
+**Risk:** `read`
+
+```ts
+await corsair.screenshotbase.api.account.quota({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotas` | `object` | Yes | — |
+| `plan` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotas full type">
+
+```text
+{
+  month: {
+    total: number,
+    used: number,
+    remaining: number
+  },
+  grace?: {
+    total: number,
+    used: number,
+    remaining: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  free?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Devices
+
+### list
+
+`devices.list`
+
+Find supported device IDs and viewport sizes.
+
+**Risk:** `read`
+
+```ts
+await corsair.screenshotbase.api.devices.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  viewport_width: number,
+  viewport_height: number,
+  device_scale_factor: number,
+  mobile: boolean,
+  has_touch: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### createHosted
+
+`jobs.createHosted`
+
+Spend quota to capture a public URL asynchronously and host the result publicly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.screenshotbase.api.jobs.createHosted({
+	url: 'https://example.org/',
+	format: 'png',
+	full_page: true,
+	viewport_device: 'iphone-15-pro',
+	idempotencyKey: 'catalog-shot-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `format` | `png \| jpg \| webp \| avif \| pdf` | Yes | — |
+| `idempotencyKey` | `string` | Yes | — |
+| `viewport_device` | `string` | No | — |
+| `full_page` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `status` | `queued \| processing \| completed \| failed` | Yes | — |
+| `format` | `string` | Yes | — |
+| `sandbox` | `boolean` | Yes | — |
+| `quota` | `object` | Yes | — |
+| `links` | `object` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quota full type">
+
+```text
+{
+  charged?: number,
+  refunded?: number
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  result?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  url?: string,
+  content_type?: string,
+  bytes?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  status?: number,
+  code?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Check job status, quota and result availability.
+
+**Risk:** `read`
+
+```ts
+await corsair.screenshotbase.api.jobs.get({ job_id: '631442883836252160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `status` | `queued \| processing \| completed \| failed` | Yes | — |
+| `format` | `string` | Yes | — |
+| `sandbox` | `boolean` | Yes | — |
+| `quota` | `object` | Yes | — |
+| `links` | `object` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quota full type">
+
+```text
+{
+  charged?: number,
+  refunded?: number
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  result?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  url?: string,
+  content_type?: string,
+  bytes?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  status?: number,
+  code?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List jobs newest first. Use the last job ID as the next before cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.screenshotbase.api.jobs.list({ before: '631442883836252161', limit: 10, status: 'queued' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `queued \| processing \| completed \| failed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id: string,
+  status: queued | processing | completed | failed,
+  format: string,
+  sandbox: boolean,
+  quota: {
+    charged?: number,
+    refunded?: number
+  },
+  links: {
+    self?: string,
+    result?: string | null
+  },
+  result?: {
+    url?: string,
+    content_type?: string,
+    bytes?: number
+  } | null,
+  error?: {
+    status?: number,
+    code?: string
+  } | null,
+  created_at?: string,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### result
+
+`jobs.result`
+
+Retrieve public file metadata for a completed hosted JSON capture.
+
+**Risk:** `read`
+
+```ts
+await corsair.screenshotbase.api.jobs.result({ job_id: '631442883836252160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `width` | `number \| null` | Yes | — |
+| `height` | `number \| null` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `format` | `png \| jpg \| webp \| avif \| pdf` | Yes | — |
+
+
+
+---
