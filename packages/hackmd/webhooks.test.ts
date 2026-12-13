@@ -193,3 +193,14 @@ it('dispatches only to the linked tenant with a minimal after-hook result', asyn
 		db.cleanup();
 	}
 });
+
+it('rejects a string trust flag on an unsigned request', async () => {
+	const unsigned = {
+		...request,
+		headers: route,
+		hubVerified: 'true' as unknown as boolean,
+	};
+	await expect(handle(ctx, unsigned)).resolves.toMatchObject({
+		success: false,
+	});
+});
