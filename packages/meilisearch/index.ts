@@ -8,7 +8,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { resolveApiKey } from './client';
 
 import {
 	meilisearchEndpointMeta,
@@ -53,6 +53,8 @@ export type MeilisearchPlugin<T extends MeilisearchPluginOptions> =
 
 export { meilisearchEndpointSchemas };
 
+// All plugin options are optional. The empty default needs the same generic
+// type as supplied options so callers keep their inferred hook types.
 export function meilisearch<const T extends MeilisearchPluginOptions>(
 	incoming: MeilisearchPluginOptions & T = {} as MeilisearchPluginOptions & T,
 ): MeilisearchPlugin<T> {
@@ -89,24 +91,7 @@ export function meilisearch<const T extends MeilisearchPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key || !/^[\x21-\x7e]+(?: [\x21-\x7e]+)*$/.test(key))
-				throw new AuthMissingError('meilisearch', 'api_key');
-			return key;
+			return resolveApiKey(ctx, options.key);
 		},
 	};
 }
