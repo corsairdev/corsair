@@ -69,53 +69,65 @@ export async function send(
 		if (value !== undefined) url.searchParams.set(field, String(value));
 	}
 
-	let response: Response;
-	try {
-		url.searchParams.set('key', key);
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(60000),
-		});
-	} catch {
-		throw new Error('Data247 connection failed or timed out');
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			url.searchParams.set('key', key);
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(60000),
+			});
+		} catch {
+			throw new Error('Data247 connection failed or timed out');
+		}
+		const body = await read(response).catch(() => undefined);
+		const failed =
+			body !== null &&
+			typeof body === 'object' &&
+			('error' in body || ('success' in body && body.success === false));
+		const envelope = z
+			.object({ response: z.object({ status: z.string() }) })
+			.safeParse(body);
+		if (
+			response.ok &&
+			(failed || (envelope.success && envelope.data.response.status !== 'OK'))
+		)
+			throw new Error(
+				'Data247 API response: ' + diagnosis(body, response.status),
+			);
+		if (!response.ok) {
+			const retry = response.headers.get('Retry-After');
+			const delay = retry
+				? /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry) - Date.now()
+				: NaN;
+			const reason = diagnosis(body, response.status);
+			// Retry explicit throttling only. Never replay an ambiguous connection failure.
+			if (response.status === 429 && attempt < 3) {
+				const wait = Number.isFinite(delay)
+					? Math.max(0, delay)
+					: 1000 * 2 ** attempt;
+				if (wait <= 30000) {
+					await new Promise((resolve) => setTimeout(resolve, wait));
+					continue;
+				}
+			}
+			throw new ApiError(
+				{ method, url: path },
+				{
+					url: path,
+					ok: false,
+					status: response.status,
+					statusText: reason,
+					body: { error: reason },
+				},
+				`Data247 ${response.status}: ${reason}`,
+				{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			);
+		}
+		return body;
 	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
-	const envelope = z
-		.object({ response: z.object({ status: z.string() }) })
-		.safeParse(body);
-	if (
-		response.ok &&
-		(failed || (envelope.success && envelope.data.response.status !== 'OK'))
-	)
-		throw new Error(
-			'Data247 API response: ' + diagnosis(body, response.status),
-		);
-	if (!response.ok) {
-		const retry = response.headers.get('Retry-After');
-		const delay = retry
-			? /^\d+$/.test(retry)
-				? Number(retry) * 1000
-				: Date.parse(retry) - Date.now()
-			: NaN;
-		const reason = diagnosis(body, response.status);
-		throw new ApiError(
-			{ method, url: path },
-			{
-				url: path,
-				ok: false,
-				status: response.status,
-				statusText: reason,
-				body: { error: reason },
-			},
-			`Data247 ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
-		);
-	}
-	return body;
 }
