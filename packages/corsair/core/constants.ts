@@ -108,6 +108,7 @@ export const BaseProviders = [
 	'athenahealth',
 	'attentive',
 	'attio',
+	'audd',
 	'auth0',
 	'autobound',
 	'autodesk',
@@ -1587,6 +1588,7 @@ export const ProviderDisplayNames = {
 	athenahealth: 'athenahealth',
 	attentive: 'Attentive',
 	attio: 'Attio',
+	audd: 'AudD',
 	auth0: 'Auth0',
 	autobound: 'Autobound',
 	autodesk: 'Autodesk Platform Services',
@@ -3073,6 +3075,7 @@ export type AllProviders =
 	| 'athenahealth'
 	| 'attentive'
 	| 'attio'
+	| 'audd'
 	| 'auth0'
 	| 'autobound'
 	| 'autodesk'
