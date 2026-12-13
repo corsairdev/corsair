@@ -24,7 +24,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up for Speechmatics Batch and issue a portal API key. When submitting through your own trusted server, set [notification_config](https://docs.speechmatics.com/api-ref/batch/create-a-new-job) to a single POST destination on an HTTPS host you control, with `contents: []` and `auth_headers: ["X-Speechmatics-Token: YOUR_TOKEN"]`. Generate a random base64url token without padding and store it as `webhook_secret`. The plugin's `jobs.submit` never accepts callback destinations or forwards this token. The receiver handles empty-body `jobs.done` and `jobs.rejected` notifications using only the id and status query fields. The fixed header authenticates the sender without signing the query. Confirm state with `jobs.get` before acting and deduplicate by job ID and status. Hub retries strip the header. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
 
 ## Reference
 

@@ -17,15 +17,24 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { SpeechmaticsSchema } from './schema';
+import { matches, webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 export const speechmaticsAuthConfig = {
-	api_key: { account: [] as const },
+	api_key: { account: ['webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
+type EventHooks = NonNullable<
+	NonNullable<SpeechmaticsPlugin<{}>['webhookHooks']>['jobs']
+>;
 export type SpeechmaticsPluginOptions = {
 	authType?: 'api_key';
 	/** API key for the default tenant. */
 	key?: string;
+	webhookHooks?: {
+		jobs?: {
+			[K in keyof EventHooks]: Pick<NonNullable<EventHooks[K]>, 'after'>;
+		};
+	};
 	hooks?: SpeechmaticsPlugin<SpeechmaticsPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof speechmaticsEndpoints>;
@@ -46,7 +55,7 @@ export type SpeechmaticsPlugin<T extends SpeechmaticsPluginOptions> =
 		'speechmatics',
 		typeof SpeechmaticsSchema,
 		typeof speechmaticsEndpoints,
-		{},
+		typeof webhooks,
 		T,
 		'api_key',
 		typeof speechmaticsAuthConfig
@@ -67,12 +76,20 @@ export function speechmatics<const T extends SpeechmaticsPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: speechmaticsEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: {
+			jobs: {
+				done: { after: options.webhookHooks?.jobs?.done?.after },
+				rejected: { after: options.webhookHooks?.jobs?.rejected?.after },
+			},
+		},
 		endpointMeta: speechmaticsEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof speechmaticsEndpoints
 		>,
 		endpointSchemas: speechmaticsEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -89,8 +106,15 @@ export function speechmatics<const T extends SpeechmaticsPluginOptions>(
 			>,
 			source,
 		) => {
+			if (source === 'webhook')
+				return (
+					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
+				);
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+			// A partially configured account must never inherit the factory API key.
+			if (!saved && (await storedValue(() => ctx.keys?.get_webhook_secret?.())))
+				throw new AuthMissingError('speechmatics', 'api_key');
 			const key =
 				saved ??
 				(ctx.tenantId === 'default' &&
