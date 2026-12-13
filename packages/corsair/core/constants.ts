@@ -1242,6 +1242,7 @@ export const BaseProviders = [
 	'starton',
 	'statsig',
 	'statuscake',
+	'statuspal',
 	'steel',
 	'stepfun',
 	'storeganise',
@@ -2714,6 +2715,7 @@ export const ProviderDisplayNames = {
 	starton: 'Starton',
 	statsig: 'Statsig',
 	statuscake: 'StatusCake',
+	statuspal: 'StatusPal',
 	steel: 'Steel',
 	stepfun: 'StepFun',
 	storeganise: 'Storeganise',
@@ -4193,6 +4195,7 @@ export type AllProviders =
 	| 'starton'
 	| 'statsig'
 	| 'statuscake'
+	| 'statuspal'
 	| 'steel'
 	| 'stepfun'
 	| 'storeganise'
