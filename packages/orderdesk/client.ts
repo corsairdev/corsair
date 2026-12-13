@@ -35,7 +35,9 @@ function headersFor(pair: string) {
 }
 
 function retryAfter(response: Response) {
-	const value = response.headers.get('Retry-After');
+	const value =
+		response.headers.get('X-Retry-After') ??
+		response.headers.get('Retry-After');
 	if (!value) return undefined;
 	const ms = Number.isFinite(Number(value))
 		? Number(value) * 1000

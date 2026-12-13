@@ -224,3 +224,46 @@ if (mutation)
 		await expect(invoke(mutation)).rejects.toMatchObject({ status: 503 });
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+
+it('prefers the vendor retry delay in seconds and preserves it on a blocked write', async () => {
+	const write = cases.find((c) => c.method === 'POST')!;
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: { 'x-retry-after': '8', 'Retry-After': '90' },
+		}),
+	);
+	await expect(invoke(write)).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 8000,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('uses the vendor delay for a throttled read', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 429,
+				headers: { 'X-Retry-After': '0', 'Retry-After': '90' },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json(first.response));
+	await expect(invoke(first)).resolves.toEqual(first.response);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('preserves order_shipments on order responses', async () => {
+	const fixture = cases.find((c) => c.id === 'orders.get')!;
+	const result = {
+		status: 'success',
+		order: {
+			id: '123',
+			order_shipments: [
+				{ id: 51, carrier_code: 'UPS', tracking_number: '1Z999AA10123456784' },
+			],
+		},
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
+	await expect(invoke(fixture)).resolves.toEqual(result);
+});

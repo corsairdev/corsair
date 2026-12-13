@@ -83,7 +83,7 @@ const order = z.object({
 	folder_id: z.int().optional(),
 	order_total: z.number().optional(),
 	order_items: z.array(item).optional(),
-	shipments: z.array(parcel).optional(),
+	order_shipments: z.array(parcel).optional(),
 });
 const one = success.extend({ order });
 const stock = z.object({
