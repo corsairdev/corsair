@@ -18,6 +18,7 @@ it('retains operation-specific schema types for images.edit', () => {
 		pngBase64:
 			'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
 	};
+	// Only a top type accepts unknown. A concrete fixture alone would also fit a widened schema.
 	type IsSpecific<T> = 0 extends 1 & T
 		? false
 		: unknown extends T
