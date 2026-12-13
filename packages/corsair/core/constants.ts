@@ -1198,6 +1198,7 @@ export const BaseProviders = [
 	'skyvern',
 	'slack',
 	'slackbot',
+	'slazzer',
 	'slite',
 	'smartlead',
 	'smartrecruiters',
@@ -2653,6 +2654,7 @@ export const ProviderDisplayNames = {
 	skyvern: 'Skyvern',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
+	slazzer: 'Slazzer',
 	slite: 'Slite',
 	smartlead: 'Smartlead',
 	smartrecruiters: 'SmartRecruiters',
@@ -4115,6 +4117,7 @@ export type AllProviders =
 	| 'skyvern'
 	| 'slack'
 	| 'slackbot'
+	| 'slazzer'
 	| 'slite'
 	| 'smartlead'
 	| 'smartrecruiters'

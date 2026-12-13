@@ -1,0 +1,147 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { z } from 'zod';
+import { imageType, send } from '../client';
+import type { SlazzerContext } from '../index';
+
+function operation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST',
+	path: string,
+	input: I,
+	output: O,
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		SlazzerContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const parsed = input.safeParse(raw);
+		if (!parsed.success) {
+			const issue = parsed.error.issues[0];
+			const field = issue?.path[0];
+			const detail =
+				issue?.code === 'unrecognized_keys'
+					? 'unknown fields'
+					: 'invalid value';
+			throw new Error(
+				`Invalid Slazzer ${id} ${String(field ?? 'input')}: ${detail}`,
+			);
+		}
+		const response = await send(ctx.key, method, path, parsed.data);
+		const result = output.safeParse(response);
+		if (!result.success) throw new Error(`Invalid Slazzer ${id} response`);
+		return result.data;
+	};
+	return {
+		endpoint,
+		input,
+		output,
+		description,
+		riskLevel: 'destructive' as const,
+	};
+}
+
+const source = z.url({ protocol: /^https$/ }).refine((value) => {
+	const url = new URL(value);
+	return !url.username && !url.password;
+});
+const file = z
+	.base64()
+	.min(12)
+	.max(48 * 1024 * 1024)
+	.refine((value) => imageType(Buffer.from(value, 'base64')) !== undefined);
+const cutout = {
+	preview: z.boolean().optional(),
+	crop: z.boolean().optional(),
+	channel: z.enum(['rgba', 'alpha']).optional(),
+	bg_color_code: z
+		.string()
+		.regex(/^#[0-9A-Fa-f]{6}$/)
+		.optional(),
+	bg_image_url: source.optional(),
+};
+const output = z.object({
+	base64: z.base64().min(12),
+	mediaType: z.enum(['image/png', 'image/jpeg']),
+});
+
+const operations = {
+	'images.removeBackground': operation(
+		'images.removeBackground',
+		'POST',
+		'/v2.0/remove_image_background',
+		z
+			.union([
+				z.strictObject({ ...cutout, source_image_url: source }),
+				z.strictObject({ ...cutout, base64: file }),
+			])
+			.refine((v) => !(v.bg_color_code && v.bg_image_url)),
+		output,
+		'Spend credits to remove or replace the background or extract an alpha mask.',
+	),
+	'images.enhance': operation(
+		'images.enhance',
+		'POST',
+		'/v2.0/color_enhance',
+		z.strictObject({ base64: file }),
+		output,
+		'Spend credits to enhance color and contrast.',
+	),
+	'images.upscale': operation(
+		'images.upscale',
+		'POST',
+		'/v2.0/upscale',
+		z.strictObject({
+			base64: file,
+			scale: z.union([z.literal(2), z.literal(4)]).optional(),
+		}),
+		output,
+		'Spend credits to enlarge a photo by two or four times.',
+	),
+	'images.colorize': operation(
+		'images.colorize',
+		'POST',
+		'/v2.0/de-oldify',
+		z.strictObject({
+			base64: file,
+			render_factor: z.int().min(7).max(40).optional(),
+		}),
+		output,
+		'Spend credits to add color to a black and white photo.',
+	),
+};
+export const slazzerEndpoints = {
+	images: {
+		removeBackground: operations['images.removeBackground'].endpoint,
+		enhance: operations['images.enhance'].endpoint,
+		upscale: operations['images.upscale'].endpoint,
+		colorize: operations['images.colorize'].endpoint,
+	},
+};
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+function project<K extends keyof Operations[OperationId]>(field: K) {
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
+}
+export const slazzerEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const slazzerEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const slazzerEndpointInputSchemas = project('input');
+export const slazzerEndpointOutputSchemas = project('output');
