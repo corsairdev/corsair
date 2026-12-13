@@ -906,6 +906,7 @@ export const BaseProviders = [
 	'mux',
 	'mxtechnologies',
 	'mxtoolbox',
+	'myemailverifier',
 	'myob',
 	'n8n',
 	'namely',
@@ -2402,6 +2403,7 @@ export const ProviderDisplayNames = {
 	mux: 'Mux',
 	mxtechnologies: 'MX Technologies',
 	mxtoolbox: 'MXToolbox',
+	myemailverifier: 'MyEmailVerifier',
 	myob: 'MYOB',
 	n8n: 'n8n',
 	namely: 'Namely',
@@ -3905,6 +3907,7 @@ export type AllProviders =
 	| 'mux'
 	| 'mxtechnologies'
 	| 'mxtoolbox'
+	| 'myemailverifier'
 	| 'myob'
 	| 'n8n'
 	| 'namely'
