@@ -173,6 +173,7 @@ export const BaseProviders = [
 	'botpenguin',
 	'botpress',
 	'botsonic',
+	'bounceban',
 	'bouncer',
 	'bouncify',
 	'box',
@@ -1626,6 +1627,7 @@ export const ProviderDisplayNames = {
 	botpenguin: 'BotPenguin',
 	botpress: 'Botpress',
 	botsonic: 'Botsonic',
+	bounceban: 'BounceBan',
 	bouncer: 'Bouncer',
 	bouncify: 'Bouncify',
 	box: 'Box',
@@ -3086,6 +3088,7 @@ export type AllProviders =
 	| 'botpenguin'
 	| 'botpress'
 	| 'botsonic'
+	| 'bounceban'
 	| 'bouncer'
 	| 'bouncify'
 	| 'box'
