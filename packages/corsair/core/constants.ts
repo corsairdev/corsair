@@ -367,6 +367,7 @@ export const BaseProviders = [
 	'detrack',
 	'devcycle',
 	'devinmcp',
+	'devto',
 	'dialmycalls',
 	'dialpad',
 	'diffbot',
@@ -1786,6 +1787,7 @@ export const ProviderDisplayNames = {
 	detrack: 'Detrack',
 	devcycle: 'DevCycle',
 	devinmcp: 'Devin MCP',
+	devto: 'DEV Community',
 	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
@@ -3212,6 +3214,7 @@ export type AllProviders =
 	| 'detrack'
 	| 'devcycle'
 	| 'devinmcp'
+	| 'devto'
 	| 'dialmycalls'
 	| 'dialpad'
 	| 'diffbot'
