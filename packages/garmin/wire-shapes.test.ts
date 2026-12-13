@@ -7,6 +7,7 @@ import { getGarminOutputSchema } from './endpoints/openapi-schema';
 // - dailyHeartRate's calendarDate is a plain date string, not ConnectDate's object
 // - sleep timestamps are epoch milliseconds, not strings
 // - fitnessAge answers one object, not an array
+// `unknown` is necessary because each fixture is a different raw reply; the schema under test is what types it.
 const wire: Record<string, unknown> = {
 	'bodyBattery.listDaily': [
 		{
