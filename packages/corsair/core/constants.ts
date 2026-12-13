@@ -836,6 +836,7 @@ export const BaseProviders = [
 	'mailslurp',
 	'mailsso',
 	'mailtrap',
+	'mailvalid',
 	'maintainx',
 	'make',
 	'malwarebytes',
@@ -2342,6 +2343,7 @@ export const ProviderDisplayNames = {
 	mailslurp: 'MailSlurp',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
+	mailvalid: 'MailValid',
 	maintainx: 'MaintainX',
 	make: 'Make',
 	malwarebytes: 'Malwarebytes',
@@ -3855,6 +3857,7 @@ export type AllProviders =
 	| 'mailslurp'
 	| 'mailsso'
 	| 'mailtrap'
+	| 'mailvalid'
 	| 'maintainx'
 	| 'make'
 	| 'malwarebytes'
