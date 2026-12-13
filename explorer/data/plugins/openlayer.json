@@ -1,0 +1,534 @@
+{
+  "id": "openlayer",
+  "displayName": "Openlayer",
+  "description": "Review Openlayer project versions, production pipelines and failing tests.",
+  "npmPackageName": "@corsair-dev/openlayer",
+  "authTypes": [],
+  "counts": {
+    "api": 10,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [],
+  "api": [
+    {
+      "path": "openlayer.api.pipelines.get",
+      "shortPath": "pipelines.get",
+      "description": "Check one pipeline and its test counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inferencePipelineId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "passingGoalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failingGoalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalGoalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dateLastEvaluated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalRecordsCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.pipelines.list",
+      "shortPath": "pipelines.list",
+      "description": "List monitoring pipelines by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, projectId: string, status: string, dateCreated?: string | null, passingGoalCount?: number | null, failingGoalCount?: number | null, totalGoalCount?: number | null, name: string, dateLastEvaluated?: string | null, totalRecordsCount?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.pipelines.results",
+      "shortPath": "pipelines.results",
+      "description": "Inspect production test results by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inferencePipelineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "integrity | consistency | performance | fairness | robustness"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | passing | failing | skipped | error"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, goalId?: string | null, projectVersionId?: string | null, inferencePipelineId?: string | null, dateCreated?: string | null, dateDataStarts?: string | null, dateDataEnds?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Browse projects by name or task by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "taskType",
+            "optional": true,
+            "type": "llm-base | tabular-classification | tabular-regression | text-classification"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, workspaceId: string | null, name: string, taskType: string, versionCount?: number | null, goalCount?: number | null, inferencePipelineCount?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.tests.list",
+      "shortPath": "tests.list",
+      "description": "Filter tests for a project by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "integrity | consistency | performance | fairness | robustness"
+          },
+          {
+            "key": "suggested",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeArchived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "originVersionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usesProductionData",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string, type: string, subtype?: string | null, suggested?: boolean | null, archived?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.tests.results",
+      "shortPath": "tests.results",
+      "description": "Review the history of a test by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "testId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectVersionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inferencePipelineId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, goalId?: string | null, projectVersionId?: string | null, inferencePipelineId?: string | null, dateCreated?: string | null, dateDataStarts?: string | null, dateDataEnds?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Check one version and its test counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectVersionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "passingGoalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failingGoalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalGoalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deploymentStatus",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "List project commits by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, projectId: string, status: string, dateCreated?: string | null, passingGoalCount?: number | null, failingGoalCount?: number | null, totalGoalCount?: number | null, archived?: boolean | null, deploymentStatus?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.versions.results",
+      "shortPath": "versions.results",
+      "description": "Inspect commit test results by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "projectVersionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "integrity | consistency | performance | fairness | robustness"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | passing | failing | skipped | error"
+          },
+          {
+            "key": "includeArchived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, goalId?: string | null, projectVersionId?: string | null, inferencePipelineId?: string | null, dateCreated?: string | null, dateDataStarts?: string | null, dateDataEnds?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openlayer.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Read workspace status and project count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "openlayer.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Receive signed project changes and test suite results.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ timestamp: string, type: project.created | project.updated | project.deleted | project.restored | project.intake.updated | project.risk.assessed | project.risk_exception.updated | project.lifecycle.changed | project.lifecycle.approved, data: { project: { id: string, workspaceId?: string, retired?: boolean } } } | { timestamp: string, type: tests.result.updated, data: { tests: { projectId: string, projectVersionId: string | null, inferencePipelineId: string | null, total: number, passing: number, failing: number, skipped: number, running: number } } }"
+      },
+      "usageExample": "openlayer({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

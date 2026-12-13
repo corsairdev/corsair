@@ -1,0 +1,483 @@
+{
+  "id": "docamatic",
+  "displayName": "Docamatic",
+  "description": "Check Docamatic credits, render PDFs and screenshots, fill templates, add text and merge PDFs.",
+  "npmPackageName": "@corsair-dev/docamatic",
+  "authTypes": [],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [],
+  "api": [
+    {
+      "path": "docamatic.api.credits.get",
+      "shortPath": "credits.get",
+      "description": "Check production and test balances for this billing period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "production",
+            "optional": false,
+            "type": "{ limit: number, used: number, remaining: number }"
+          },
+          {
+            "key": "test",
+            "optional": false,
+            "type": "{ limit: number, used: number, remaining: number }"
+          },
+          {
+            "key": "period_start",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "period_end",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docamatic.api.documents.generate",
+      "shortPath": "documents.generate",
+      "description": "Generate a PDF from HTML or a URL using print or screen styles.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "encode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "landscape",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "px | in | cm | mm"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "Letter | Legal | Tabloid | Ledger | A0 | A1 | A2 | A3 | A4 | A5"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "screen | print"
+          },
+          {
+            "key": "margin_top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "margin_left",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "margin_right",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "margin_bottom",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "margin_unit",
+            "optional": true,
+            "type": "px | in | cm | mm"
+          },
+          {
+            "key": "page_numbers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docamatic.api.documents.merge",
+      "shortPath": "documents.merge",
+      "description": "Combine two or more PDF URLs or base64 documents in order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "encode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docamatic.api.documents.writeText",
+      "shortPath": "documents.writeText",
+      "description": "Place text at millimeter coordinates on pages of an existing PDF.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "encode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "{ text_value: string, text_x: number, text_y: number, text_color?: string, font_size?: number, text_page_number?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docamatic.api.images.generate",
+      "shortPath": "images.generate",
+      "description": "Capture HTML or a webpage as a PNG, WebP or JPG.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "encode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "landscape",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "px | in | cm | mm"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "screen | print"
+          },
+          {
+            "key": "file_type",
+            "optional": true,
+            "type": "png | webp | jpg"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "full_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "grayscale",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "clip",
+            "optional": true,
+            "type": "{ x: number, y: number, width: number, height: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docamatic.api.templates.generate",
+      "shortPath": "templates.generate",
+      "description": "Fill a predefined template with JSON data and return a PDF or image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "encode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "landscape",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "px | in | cm | mm"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "Letter | Legal | Tabloid | Ledger | A0 | A1 | A2 | A3 | A4 | A5"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_type",
+            "optional": true,
+            "type": "png | webp | jpg | pdf"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

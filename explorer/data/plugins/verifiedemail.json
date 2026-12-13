@@ -1,0 +1,244 @@
+{
+  "id": "verifiedemail",
+  "displayName": "VerifiedEmail",
+  "description": "Check VerifiedEmail credits, verify up to ten addresses and inspect existing lists and download jobs.",
+  "npmPackageName": "@corsair-dev/verifiedemail",
+  "authTypes": [],
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [],
+  "api": [
+    {
+      "path": "verifiedemail.api.account.entitlements",
+      "shortPath": "account.entitlements",
+      "description": "Check standard verification credits and automatic verification allowances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entitlements",
+            "optional": false,
+            "type": "{ payAsYouGo: { credits: number, needed?: number | null }, autoVerify?: { credits: number, needed?: number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "verifiedemail.api.downloads.get",
+      "shortPath": "downloads.get",
+      "description": "Read one download and its processing status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "download",
+            "optional": false,
+            "type": "{ id: string, listId?: string | null, include?: string[] | null, status: string, dateAdded?: string | null, dateReady?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "verifiedemail.api.downloads.list",
+      "shortPath": "downloads.list",
+      "description": "Page through downloads with offset, a limit of 1 to 10 and sorting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloads",
+            "optional": false,
+            "type": "{ id: string, listId?: string | null, include?: string[] | null, status: string, dateAdded?: string | null, dateReady?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ count?: number | null, limit?: number | null, offset?: number | null, sortField?: string | null, sortOrder?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "verifiedemail.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify one address using account credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "verifications",
+            "optional": false,
+            "type": "{ email: string, score?: number | null, result: string, role?: string | null, alias?: string | null, canonical?: string | null, isGhost?: boolean | null, isMX?: boolean | null, isSubdomain?: boolean | null, isCatchAll?: boolean | null, isFree?: boolean | null, isDisposable?: boolean | null, isGovernment?: boolean | null, isAcademic?: boolean | null, isMilitary?: boolean | null, isGoogleWorkspace?: boolean | null, isOutlook365?: boolean | null, dateAdded?: string | null, dateLastVerified?: string | null, dateLastValid?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ listId?: string | null, count?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "verifiedemail.api.emails.verifyBatch",
+      "shortPath": "emails.verifyBatch",
+      "description": "Verify two to ten addresses in one request. Uses credits per address and requires approval in the default cautious mode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "verifications",
+            "optional": false,
+            "type": "{ email: string, score?: number | null, result: string, role?: string | null, alias?: string | null, canonical?: string | null, isGhost?: boolean | null, isMX?: boolean | null, isSubdomain?: boolean | null, isCatchAll?: boolean | null, isFree?: boolean | null, isDisposable?: boolean | null, isGovernment?: boolean | null, isAcademic?: boolean | null, isMilitary?: boolean | null, isGoogleWorkspace?: boolean | null, isOutlook365?: boolean | null, dateAdded?: string | null, dateLastVerified?: string | null, dateLastValid?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ listId?: string | null, count?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "verifiedemail.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Read one list and its processing status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, status: string, isAutoRefill?: boolean | null, score?: number | null, type?: string | null, autoVerify?: string | null, records?: { isOverlapping?: boolean | null, total?: number | null, duplicate?: number | null, malformed?: number | null, billable?: number | null, pending?: number | null, unknown?: number | null, nonexistent?: number | null, inactive?: number | null, full?: number | null, ghosts?: number | null, failed?: number | null, undeliverable?: number | null, deliverable?: number | null, free?: number | null, government?: number | null, academic?: number | null, military?: number | null, disposable?: number | null, catchall?: number | null, role?: number | null, googleworkspace?: number | null, outlook365?: number | null } | null, dateAdded?: string | null, dateLastVerified?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "verifiedemail.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Page through lists with offset, a limit of 1 to 10 and sorting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, status: string, isAutoRefill?: boolean | null, score?: number | null, type?: string | null, autoVerify?: string | null, records?: { isOverlapping?: boolean | null, total?: number | null, duplicate?: number | null, malformed?: number | null, billable?: number | null, pending?: number | null, unknown?: number | null, nonexistent?: number | null, inactive?: number | null, full?: number | null, ghosts?: number | null, failed?: number | null, undeliverable?: number | null, deliverable?: number | null, free?: number | null, government?: number | null, academic?: number | null, military?: number | null, disposable?: number | null, catchall?: number | null, role?: number | null, googleworkspace?: number | null, outlook365?: number | null } | null, dateAdded?: string | null, dateLastVerified?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ count?: number | null, limit?: number | null, offset?: number | null, sortField?: string | null, sortOrder?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
