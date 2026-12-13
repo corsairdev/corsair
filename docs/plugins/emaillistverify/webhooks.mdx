@@ -20,18 +20,29 @@ The EmailListVerify plugin handles incoming webhooks. Point your provider’s su
 
 ## HTTP handler setup
 
+Enable `multiTenancy` and `multiAccount` on the server. For this dedicated route, set `ELV_RECEIVER_TENANT_ID` to the tenant and `ELV_RECEIVER_ACCOUNT_ID` to the Corsair account row ID saved during setup. For multiple subscriptions, look up the pair in a server-side routing table for each receiver. Store the provider schedule ID separately with `keys.set_webhook_id`.
+
 ```ts app/api/webhook/route.ts
 import { processWebhook } from "corsair";
 import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
-    // the query says whose account, secret and hooks handle the delivery.
-    const query = Object.fromEntries(new URL(request.url).searchParams);
-    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    // This route belongs to one schedule. Use trusted server configuration for
+    // query.tenantId and options.accountId, independent of the incoming URL.
+    const tenantId = process.env.ELV_RECEIVER_TENANT_ID?.trim();
+    const accountId = process.env.ELV_RECEIVER_ACCOUNT_ID?.trim();
+    if (!tenantId || !accountId) {
+        return Response.json({ success: false }, { status: 503 });
+    }
     const body = await request.text();
-    const result = await processWebhook(corsair, headers, body, query);
+    const result = await processWebhook(
+        corsair,
+        headers,
+        body,
+        { tenantId },
+        { plugin: "emaillistverify", accountId, accountRequired: true },
+    );
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }

@@ -139,3 +139,64 @@ it('does not borrow the option API key for a partially stored account', async ()
 		).rejects.toBeInstanceOf(AuthMissingError);
 	}
 });
+
+it('binds the receiver to its configured account and refuses cross-tenant rows', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'emaillistverify', 'harbor');
+		const first = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		const accountId = 'scheduled-account';
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...first, id: accountId })
+			.execute();
+		const after = jest.fn();
+		const client = createCorsair({
+			plugins: [
+				emaillistverify({
+					webhookHooks: { schedules: { completed: { after } } },
+				}),
+			],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			multiTenancy: true,
+			multiAccount: true,
+		});
+		for (const [id, secret] of [
+			[first.id, 'wrong-secret'],
+			[accountId, 'mock-harbor'],
+		] as const) {
+			const keys = client.withTenant('harbor', {
+				accounts: { emaillistverify: id },
+			}).emaillistverify.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_id('12');
+			await keys.set_webhook_secret(secret);
+		}
+		const options = {
+			plugin: 'emaillistverify',
+			accountId,
+			accountRequired: true,
+		};
+		for (const tenantId of ['ridge', 'harbor']) {
+			const binding =
+				tenantId === 'ridge' ? options : { ...options, accountId: first.id };
+			await expect(
+				processWebhook(client, sign(), raw, { tenantId }, binding),
+			).resolves.toMatchObject({ response: { success: false } });
+		}
+		expect(after).not.toHaveBeenCalled();
+		await expect(
+			processWebhook(client, sign(), raw, { tenantId: 'harbor' }, options),
+		).resolves.toMatchObject({
+			action: 'schedules.completed',
+			response: { success: true },
+		});
+		expect(after).toHaveBeenCalledTimes(1);
+	} finally {
+		cleanup();
+	}
+});
