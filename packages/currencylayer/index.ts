@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './auth';
 
 import {
 	currencylayerEndpointMeta,
@@ -53,6 +52,8 @@ export type CurrencylayerPlugin<T extends CurrencylayerPluginOptions> =
 
 export { currencylayerEndpointSchemas };
 
+// All factory settings are optional. The empty default needs the generic
+// type because callers can narrow individual settings to literal values.
 export function currencylayer<const T extends CurrencylayerPluginOptions>(
 	incoming: CurrencylayerPluginOptions & T = {} as CurrencylayerPluginOptions &
 		T,
@@ -83,33 +84,7 @@ export function currencylayer<const T extends CurrencylayerPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				CurrencylayerPluginOptions,
-				typeof currencylayerAuthConfig
-			>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('currencylayer', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options.key),
 	};
 }
 

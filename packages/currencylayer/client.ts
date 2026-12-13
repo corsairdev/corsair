@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
+// An error can have a different shape than a successful response. Only trust a validated code.
 function diagnosis(body: unknown, status: number) {
 	const error = z
 		.object({
@@ -63,18 +64,17 @@ function diagnosis(body: unknown, status: number) {
 			return label;
 	}
 
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The response can contain success data or an error envelope. The operation
+// schema determines the result type after decoding.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -97,6 +97,7 @@ export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
+	// Each operation validates different fields before calling this shared transport.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('currencylayer', 'api_key');
