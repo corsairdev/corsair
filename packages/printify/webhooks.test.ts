@@ -27,8 +27,9 @@ it('routes verified raw events to the owning shop only', async () => {
 				dek: undefined,
 			} as never)
 			.execute();
+		const after = jest.fn();
 		const app = createCorsair({
-			plugins: [printify()],
+			plugins: [printify({ webhookHooks: { events: { receive: { after } } } })],
 			database: db,
 			kek: Buffer.alloc(32, 8).toString('base64'),
 			multiTenancy: true,
@@ -39,7 +40,7 @@ it('routes verified raw events to the owning shop only', async () => {
 			await keys.issue_new_dek();
 			const shop = tenant === 'east' ? 832 : 831;
 			await keys.set_webhook_shop_id(String(shop));
-			await keys.set_webhook_signing_secret('mock-' + tenant);
+
 			const body = JSON.stringify(
 				{
 					id: 'evt',
@@ -50,10 +51,108 @@ it('routes verified raw events to the owning shop only', async () => {
 				null,
 				2,
 			);
+			const scope = { tenantId: tenant };
+			const accountId =
+				tenant === 'east' ? 'printify-account-east' : 'printify-account';
+			const trusted = {
+				plugin: 'printify',
+				accountId,
+				accountRequired: true,
+				hubVerified: true,
+			};
+			const payload = JSON.parse(body);
+			const enriched = {
+				...payload,
+				resource: {
+					...payload.resource,
+					customer_email: 'private@example.invalid',
+				},
+			};
+			after.mockClear();
+			await expect(
+				processWebhook(app, {}, enriched, scope, trusted),
+			).resolves.toMatchObject({
+				plugin: 'printify',
+				action: 'events.receive',
+				response: { success: true },
+			});
+			expect(after).toHaveBeenCalledTimes(1);
+			expect(after.mock.calls[0][0]).toMatchObject({
+				tenantId: tenant,
+				hasExplicitAccount: true,
+			});
+			expect(after.mock.calls[0][1].data).toEqual(payload);
+			after.mockClear();
+			await expect(
+				processWebhook(app, {}, { ...payload, resource: null }, scope, trusted),
+			).resolves.toMatchObject({ plugin: null });
+			await expect(
+				processWebhook(
+					app,
+					{},
+					payload,
+					{ tenantId: tenant === 'east' ? 'west' : 'east' },
+					trusted,
+				),
+			).resolves.toMatchObject({ response: { statusCode: 503 } });
+			await expect(
+				processWebhook(app, sign(body, 'mock-' + tenant), body, scope),
+			).resolves.toMatchObject({ response: { statusCode: 401 } });
+			await expect(
+				processWebhook(
+					app,
+					{ hubVerified: 'true' },
+					{ ...payload, hubVerified: true },
+					scope,
+					{ plugin: 'printify' },
+				),
+			).resolves.toMatchObject({ response: { statusCode: 401 } });
+			await expect(
+				processWebhook(app, {}, payload, scope),
+			).resolves.toMatchObject({ plugin: null });
+			await expect(
+				processWebhook(
+					app,
+					{},
+					{
+						...payload,
+						resource: { ...payload.resource, data: { shop_id: 999 } },
+					},
+					scope,
+					trusted,
+				),
+			).resolves.toMatchObject({ response: { statusCode: 401 } });
+			expect(after).not.toHaveBeenCalled();
+			await keys.set_webhook_signing_secret('mock-' + tenant);
 			await expect(
 				processWebhook(app, sign(body, 'mock-' + tenant), body),
 			).resolves.toMatchObject({ response: { success: true } });
+			expect(after).toHaveBeenCalledTimes(1);
+			const publish = JSON.stringify({
+				...payload,
+				type: 'product:publish:started',
+				resource: {
+					id: 'product',
+					type: 'product',
+					data: {
+						shop_id: shop,
+						action: 'create',
+						publish_details: { title: true },
+					},
+				},
+			});
+			await expect(
+				processWebhook(app, sign(publish, 'mock-' + tenant), publish),
+			).resolves.toMatchObject({ response: { success: true } });
+			expect(after.mock.calls[1][1].data.resource.data).toEqual({
+				shop_id: shop,
+			});
+			after.mockClear();
 			for (const headers of [
+				{
+					'X-Pfy-Signature':
+						sign(body, 'mock-' + tenant)['X-Pfy-Signature'] + ',duplicate',
+				},
 				sign(body, tenant === 'east' ? 'mock-west' : 'mock-east'),
 				sign(body + ' ', 'mock-' + tenant),
 				{ 'X-Pfy-Signature': 'invalid' },
@@ -62,6 +161,7 @@ it('routes verified raw events to the owning shop only', async () => {
 					{ response: { statusCode: 401 } },
 				);
 			}
+			expect(after).not.toHaveBeenCalled();
 		}
 	} finally {
 		cleanup();

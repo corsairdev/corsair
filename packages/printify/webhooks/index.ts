@@ -10,6 +10,7 @@ const event = z.object({
 		'product:created',
 		'product:updated',
 		'product:deleted',
+		'product:publish:started',
 		'order:created',
 		'order:updated',
 		'order:line-item:canceled',
@@ -28,10 +29,8 @@ const event = z.object({
 	}),
 });
 export function match(req: RawWebhookRequest) {
-	return (
-		Object.keys(req.headers).some(
-			(k) => k.toLowerCase() === 'x-pfy-signature',
-		) && event.safeParse(readBodyRecord(req)).success
+	return Object.keys(req.headers).some(
+		(k) => k.toLowerCase() === 'x-pfy-signature',
 	);
 }
 export function route(req: RawWebhookRequest) {
@@ -48,35 +47,41 @@ const receive: CorsairWebhook<
 	unknown,
 	z.output<typeof event>
 > = {
-	match,
+	match: (req) => event.safeParse(readBodyRecord(req)).success,
 	handler: async (ctx, req) => {
-		const [shop, secret] = ctx.key.split('\n');
-		const signature = Object.entries(req.headers).find(
-			([name]) => name.toLowerCase() === 'x-pfy-signature',
-		)?.[1];
+		const [shop, secret] = (ctx.key ?? '').split('\n');
 		const invalid = {
 			success: false,
 			statusCode: 401,
 			error: 'Invalid Printify signature or shop',
 		};
-		if (
-			!secret ||
-			!req.rawBody ||
-			typeof signature !== 'string' ||
-			!/^sha256=[a-f0-9]{64}$/.test(signature)
-		)
-			return invalid;
-		const mac = createHmac('sha256', secret).update(req.rawBody).digest();
-		if (!timingSafeEqual(mac, Buffer.from(signature.slice(7), 'hex')))
-			return invalid;
-		try {
-			const data = event.safeParse(JSON.parse(req.rawBody));
-			if (!data.success || String(data.data.resource.data.shop_id) !== shop)
+		let payload = req.payload;
+		if (req.hubVerified !== true) {
+			const signatures = Object.entries(req.headers).filter(
+				([name]) => name.toLowerCase() === 'x-pfy-signature',
+			);
+			const signature =
+				signatures.length === 1 ? signatures[0]?.[1] : undefined;
+			if (
+				!secret ||
+				!req.rawBody ||
+				typeof signature !== 'string' ||
+				!/^sha256=[a-f0-9]{64}$/.test(signature)
+			)
 				return invalid;
-			return { success: true, data: data.data };
-		} catch {
-			return invalid;
+			const mac = createHmac('sha256', secret).update(req.rawBody).digest();
+			if (!timingSafeEqual(mac, Buffer.from(signature.slice(7), 'hex')))
+				return invalid;
+			try {
+				payload = JSON.parse(req.rawBody);
+			} catch {
+				return invalid;
+			}
 		}
+		const data = event.safeParse(payload);
+		if (!data.success || String(data.data.resource.data.shop_id) !== shop)
+			return invalid;
+		return { success: true, data: data.data };
 	},
 };
 export const webhooks = { events: { receive } };

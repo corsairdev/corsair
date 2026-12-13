@@ -6,7 +6,13 @@ description: "Browse Printify blueprints, prepare products, quote shipping and m
 
 Use **Printify** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Use a personal access token from My Profile → Connections for one merchant. Grant shops read access for the smoke test and only the resource scopes needed. Order submission and production can charge the merchant. Store webhook_shop_id and a unique webhook_signing_secret for each shop, configure signed order and product events in Printify and pass the original request body to processWebhook. Deduplicate by event id. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+Use a personal access token from My Profile → Connections for one merchant. Grant shops read access for the smoke test and only the resource scopes needed. Order submission and production can charge the merchant. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+Create a Printify account and register a webhook for each shop with a unique secret. Store the numeric shop ID using `set_webhook_shop_id` even for Hub deliveries. Direct callbacks require `set_webhook_signing_secret` and the original body for `X-Pfy-Signature` verification. Deduplicate by `id`.
+
+`events.receive` accepts `product:created`, `product:updated`, `product:deleted`, `product:publish:started`, `order:created`, `order:updated`, `order:line-item:canceled`, `order:sent-to-production`, `order:shipment:created` and `order:shipment:delivered` with a matching shop ID.
+
+Reject duplicate signature headers before SDK normalization. Only the verified Hub adapter may set `hubVerified` with a trusted plugin ID, tenant and selected account. It skips local HMAC verification. Use `webhookHooks.events.receive.after` for the validated event.
 
 **What you get:**
 

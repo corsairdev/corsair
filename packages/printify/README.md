@@ -48,7 +48,11 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+Create a Printify account and register a webhook for each shop with a unique secret. Store the numeric shop ID using `set_webhook_shop_id` even for Hub deliveries. Direct callbacks require `set_webhook_signing_secret` and the original body for `X-Pfy-Signature` verification. Deduplicate by `id`.
+
+`events.receive` accepts `product:created`, `product:updated`, `product:deleted`, `product:publish:started`, `order:created`, `order:updated`, `order:line-item:canceled`, `order:sent-to-production`, `order:shipment:created` and `order:shipment:delivered` with a matching shop ID.
+
+Reject duplicate signature headers before SDK normalization. Only the verified Hub adapter may set `hubVerified` with a trusted plugin ID, tenant and selected account. It skips local HMAC verification. Use `webhookHooks.events.receive.after` for the validated event.
 
 ## Reference
 

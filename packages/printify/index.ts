@@ -27,6 +27,7 @@ export type PrintifyPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
 	hooks?: PrintifyPlugin<PrintifyPluginOptions>['hooks'];
+	webhookHooks?: PrintifyPlugin<PrintifyPluginOptions>['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof printifyEndpoints>;
 };
@@ -63,6 +64,7 @@ export function printify<const T extends PrintifyPluginOptions>(
 		schema: PrintifySchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: printifyEndpoints,
 		webhooks,
 		webhookSchemas,
@@ -90,9 +92,9 @@ export function printify<const T extends PrintifyPluginOptions>(
 					storedValue(() => ctx.keys?.get_webhook_shop_id?.()),
 					storedValue(() => ctx.keys?.get_webhook_signing_secret?.()),
 				]);
-				return shop && secret && /^\d+$/.test(shop) && !/[\r\n]/.test(secret)
-					? shop + '\n' + secret
-					: '';
+				if (!shop || !/^\d+$/.test(shop)) return '';
+				// Hub deliveries still need the selected shop when no local secret is set.
+				return secret && !/[\r\n]/.test(secret) ? shop + '\n' + secret : shop;
 			}
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
