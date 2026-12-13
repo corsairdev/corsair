@@ -51,6 +51,8 @@ const space = z.object({
 	id: text,
 	name: z.string(),
 	slug: z.string().nullish(),
+	logo: z.object({ type: text }).catchall(z.json()).nullish(),
+	settings: z.record(z.string(), z.json()).nullish(),
 	createdAt: z.string().nullish(),
 });
 const directory = z.strictObject({
@@ -66,6 +68,7 @@ const entity = z.object({
 	parentId: z.string().nullish(),
 	manageSpace: z.boolean().nullish(),
 });
+const role = entity.extend({ permissions: z.array(z.string()).nullish() });
 const page = z.object({
 	pageNo: z.number(),
 	pageSize: z.number(),
@@ -113,16 +116,18 @@ const operations = {
 		'teams.list',
 		'GET',
 		'/api/openapi/bika/v1/spaces/{spaceId}/teams',
-		directory.extend({ parentTeamId: text.optional() }),
+		directory.extend({
+			parentTeamId: z.union([z.literal(''), text]).optional(),
+		}),
 		response(page.extend({ teams: z.array(entity) })),
-		'List teams in a space by page number.',
+		'List teams in a space by page number. Pass an empty parentTeamId for root teams.',
 	),
 	'roles.list': operation(
 		'roles.list',
 		'GET',
 		'/api/openapi/bika/v1/spaces/{spaceId}/roles',
 		directory.extend({ name: text.optional() }),
-		response(page.extend({ roles: z.array(entity) })),
+		response(page.extend({ roles: z.array(role) })),
 		'List roles in a space by page number.',
 	),
 	'records.list': operation(

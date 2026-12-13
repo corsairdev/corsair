@@ -3,6 +3,9 @@ import { bikaai } from './index';
 
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [bikaai({ key })] }).bikaai.api;
+const openApi = createCorsair({
+	plugins: [bikaai({ permissions: { mode: 'open' }, key })],
+}).bikaai.api;
 
 it('spaces.list sends the documented GET request', async () => {
 	const fixture = {
@@ -37,7 +40,12 @@ it('spaces.get sends the documented GET request', async () => {
 	const fixture = {
 		success: true,
 		code: 200,
-		data: { id: 'spcOperations', name: 'Operations' },
+		data: {
+			id: 'spcOperations',
+			name: 'Operations',
+			logo: { type: 'COLOR', color: '#abcdef' },
+			settings: { watermark: true },
+		},
 	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -112,7 +120,13 @@ it('roles.list sends the documented GET request', async () => {
 		success: true,
 		code: 200,
 		data: {
-			roles: [{ id: 'directoryId', name: 'Operations' }],
+			roles: [
+				{
+					id: 'directoryId',
+					name: 'Operations',
+					permissions: ['member', 'resource'],
+				},
+			],
 			pageNo: 1,
 			pageSize: 10,
 			total: 1,
@@ -271,7 +285,7 @@ it('records.create sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.records.create({
+		await openApi.records.create({
 			spaceId: 'spcOperations',
 			databaseId: 'datIntake',
 			fieldKey: 'name',
@@ -298,7 +312,7 @@ it('records.create sends the documented POST request', async () => {
 it('records.create rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.records.create({
+		openApi.records.create({
 			spaceId: 'spcOperations',
 			databaseId: 'datIntake',
 			fieldKey: 'name',
@@ -306,3 +320,20 @@ it('records.create rejects a response with no result fields', async () => {
 		}),
 	).rejects.toThrow(/response/);
 });
+
+it.each(['', 'teamOps'])(
+	'sends the parent team selector %j unchanged',
+	async (parentTeamId) => {
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				success: true,
+				code: 200,
+				data: { teams: [], pageNo: 1, pageSize: 10, total: 0 },
+			}),
+		);
+		await api.teams.list({ spaceId: 'spcOperations', parentTeamId });
+		expect(
+			new URL(String(wire.mock.calls[0]![0])).searchParams.get('parentTeamId'),
+		).toBe(parentTeamId);
+	},
+);

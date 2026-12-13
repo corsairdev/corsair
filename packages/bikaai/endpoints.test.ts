@@ -10,6 +10,9 @@ const fixture = {
 	data: [{ id: 'spcOperations', name: 'Operations' }],
 };
 const api = createCorsair({ plugins: [bikaai({ key })] }).bikaai.api;
+const openApi = createCorsair({
+	plugins: [bikaai({ permissions: { mode: 'open' }, key })],
+}).bikaai.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -192,11 +195,33 @@ it('does not replay a record creation after an ambiguous failure', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 503 }));
 	await expect(
-		api.records.create({
+		openApi.records.create({
 			spaceId: 'spcExample',
 			databaseId: 'datExample',
 			records: [{ fields: { Stage: 'New' } }],
 		}),
 	).rejects.toMatchObject({ status: 503 });
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('requires approval for records.create by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.records.create({
+			spaceId: 'spcOperations',
+			databaseId: 'datIntake',
+			fieldKey: 'name',
+			records: [{ fields: { Stage: 'Review' } }],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'records.create': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(bikaai({ permissions }).options?.permissions).toEqual(permissions);
 });

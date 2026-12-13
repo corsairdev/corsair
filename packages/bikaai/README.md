@@ -18,7 +18,7 @@ pnpm add @corsair-dev/bikaai
 | `roles.list` | `bikaai.api.roles.list` | `read` | List roles in a space by page number. |
 | `spaces.get` | `bikaai.api.spaces.get` | `read` | Look up a space. |
 | `spaces.list` | `bikaai.api.spaces.list` | `read` | List accessible spaces. |
-| `teams.list` | `bikaai.api.teams.list` | `read` | List teams in a space by page number. |
+| `teams.list` | `bikaai.api.teams.list` | `read` | List teams in a space by page number. Pass an empty parentTeamId for root teams. |
 
 ## Auth
 
