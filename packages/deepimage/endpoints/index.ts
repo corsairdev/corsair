@@ -52,6 +52,7 @@ const size = z.int().positive();
 const settings = z
 	.strictObject({
 		url: z.url({ protocol: /^https$/ }).refine((value) => {
+			if (!URL.canParse(value)) return false;
 			const source = new URL(value);
 			return !source.username && !source.password;
 		}),

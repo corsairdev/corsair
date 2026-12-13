@@ -207,3 +207,15 @@ it('distinguishes pending jobs from malformed completed results', async () => {
 	});
 	await expect(api.images.result({ job })).rejects.toThrow(/response/);
 });
+
+it('rejects malformed URLs without exposing input or contacting the provider', async () => {
+	const url = 'https://[private-input';
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const error = await api.images
+		.submit({ url, width: 300 })
+		.catch((reason: unknown) => reason);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).toContain('Invalid');
+	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');
+	expect(wire).not.toHaveBeenCalled();
+});
