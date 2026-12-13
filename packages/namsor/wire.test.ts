@@ -3,6 +3,9 @@ import { namsor } from './index';
 
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [namsor({ key })] }).namsor.api;
+const openApi = createCorsair({
+	plugins: [namsor({ permissions: { mode: 'open' }, key })],
+}).namsor.api;
 
 it('service.version sends the documented GET request', async () => {
 	const fixture = {
@@ -70,6 +73,7 @@ it('names.splitBatch sends the documented POST request', async () => {
 	const fixture = {
 		personalNames: [
 			{
+				id: ' row-1 ',
 				name: 'John Smith',
 				script: 'LATIN',
 				nameParserType: 'FN1LN1',
@@ -83,7 +87,9 @@ it('names.splitBatch sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.names.splitBatch({ personalNames: [{ name: 'John Smith' }] }),
+		await openApi.names.splitBatch({
+			personalNames: [{ id: ' row-1 ', name: 'John Smith' }],
+		}),
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -98,13 +104,13 @@ it('names.splitBatch sends the documented POST request', async () => {
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(JSON.parse(String(init?.body))).toEqual({
-		personalNames: [{ name: 'John Smith' }],
+		personalNames: [{ id: ' row-1 ', name: 'John Smith' }],
 	});
 });
 it('names.splitBatch rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.names.splitBatch({ personalNames: [{ name: 'John Smith' }] }),
+		openApi.names.splitBatch({ personalNames: [{ name: 'John Smith' }] }),
 	).rejects.toThrow(/response/);
 });
 
@@ -161,7 +167,7 @@ it('names.splitGeoBatch sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.names.splitGeoBatch({
+		await openApi.names.splitGeoBatch({
 			personalNames: [{ name: 'Ricardo Dar\u00edn', countryIso2: 'AR' }],
 		}),
 	).toMatchObject(fixture);
@@ -184,7 +190,7 @@ it('names.splitGeoBatch sends the documented POST request', async () => {
 it('names.splitGeoBatch rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.names.splitGeoBatch({
+		openApi.names.splitGeoBatch({
 			personalNames: [{ name: 'Ricardo Dar\u00edn', countryIso2: 'AR' }],
 		}),
 	).rejects.toThrow(/response/);

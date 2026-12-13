@@ -9,6 +9,9 @@ const fixture = {
 	softwareVersion: [2, 0, 14],
 };
 const api = createCorsair({ plugins: [namsor({ key })] }).namsor.api;
+const openApi = createCorsair({
+	plugins: [namsor({ permissions: { mode: 'open' }, key })],
+}).namsor.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -187,14 +190,51 @@ it('prefers stored credentials in the default scope', async () => {
 it('bounds billed batches and requires a country on each geo entry', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
 	await expect(
-		api.names.splitBatch({
+		openApi.names.splitBatch({
 			personalNames: Array(101).fill({ name: 'John Smith' }),
 		}),
 	).rejects.toThrow(/Invalid/);
 	await expect(
-		api.names.splitGeoBatch({
+		openApi.names.splitGeoBatch({
 			personalNames: [{ name: 'John Smith', countryIso2: 'USA' }],
 		}),
 	).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval for names.splitBatch by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.names.splitBatch({ personalNames: [{ name: 'John Smith' }] }),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval for names.splitGeoBatch by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.names.splitGeoBatch({
+			personalNames: [{ name: 'Ricardo Dar\u00edn', countryIso2: 'AR' }],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'names.splitBatch': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(namsor({ permissions }).options?.permissions).toEqual(permissions);
+});
+
+it('preserves the timeout classification without transport details', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new DOMException(key, 'TimeoutError'));
+	await expect(api.service.version({})).rejects.toMatchObject({
+		name: 'TimeoutError',
+		message: 'Namsor request timed out',
+	});
 });

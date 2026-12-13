@@ -55,7 +55,7 @@ const fullName = z
 	);
 const country = z.string().regex(/^[A-Z]{2}$/);
 const entry = z.strictObject({
-	id: z.string().trim().min(1).optional(),
+	id: z.string().regex(/\S/).optional(),
 	name: fullName,
 });
 const text = z.string().nullish();
@@ -101,7 +101,7 @@ const operations = {
 		'/NamSorAPIv2/api2/json/parseNameBatch',
 		z.strictObject({ personalNames: z.array(entry).min(1).max(100) }),
 		batch,
-		'Parse up to 100 names for one credit each. Requires approval.',
+		'Parse up to 100 names for one credit each. Requires approval in the default cautious mode.',
 	),
 	'names.splitGeo': operation(
 		'names.splitGeo',
@@ -122,7 +122,7 @@ const operations = {
 				.max(100),
 		}),
 		batch,
-		'Parse up to 100 names with country context for one credit each. Requires approval.',
+		'Parse up to 100 names with country context for one credit each. Requires approval in the default cautious mode.',
 	),
 };
 export const namsorEndpoints = {

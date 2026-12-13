@@ -64,8 +64,15 @@ export async function send(
 			signal: AbortSignal.timeout(60000),
 			body: method === 'POST' ? JSON.stringify(args) : undefined,
 		});
-	} catch {
-		throw new Error('Namsor connection failed or timed out');
+	} catch (error) {
+		if (
+			typeof error === 'object' &&
+			error !== null &&
+			'name' in error &&
+			error.name === 'TimeoutError'
+		)
+			throw new DOMException('Namsor request timed out', 'TimeoutError');
+		throw new Error('Namsor connection failed');
 	}
 	const body = await read(response).catch(() => undefined);
 	const failed =
