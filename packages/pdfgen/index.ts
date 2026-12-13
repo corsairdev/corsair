@@ -53,7 +53,11 @@ export { pdfgenEndpointSchemas };
 export function pdfgen<const T extends PDFgenPluginOptions>(
 	incoming: PDFgenPluginOptions & T = {} as PDFgenPluginOptions & T,
 ): PDFgenPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		permissions: { mode: 'cautious' as const, ...incoming.permissions },
+		authType: 'api_key' as const,
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {

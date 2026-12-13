@@ -7,7 +7,9 @@ const key = 'stored+/?&';
 const fixture = {
 	data: { id: 'clx123', plan: 'starter', usage: { used: 42, limit: 1000 } },
 };
-const api = createCorsair({ plugins: [pdfgen({ key })] }).pdfgen.api;
+const api = createCorsair({
+	plugins: [pdfgen({ key, permissions: { mode: 'open' } })],
+}).pdfgen.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -217,4 +219,33 @@ it('rejects ambiguous render sources before spending credits', async () => {
 	};
 	await expect(api.pdf.fromHtml(args)).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval before spending credits by default', async () => {
+	const client = createCorsair({ plugins: [pdfgen({ key })] });
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ url: 'https://example.org/doc.pdf' }),
+		);
+	await expect(
+		client.pdfgen.api.pdf.fromMarkdown({
+			markdown: 'Report',
+			export_type: 'url',
+			expiry_time: 10,
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+it('keeps indentation and final line breaks on an authorized render', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ url: 'https://example.org/doc.pdf' }),
+		);
+	const markdown = '    code\n';
+	await api.pdf.fromMarkdown({ markdown, export_type: 'url', expiry_time: 10 });
+	expect(JSON.parse(String(wire.mock.calls[0]![1]?.body)).markdown).toBe(
+		markdown,
+	);
 });

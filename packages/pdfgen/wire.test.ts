@@ -2,7 +2,9 @@ import { createCorsair } from 'corsair/core';
 import { pdfgen } from './index';
 
 const key = 'mock +/?&';
-const api = createCorsair({ plugins: [pdfgen({ key })] }).pdfgen.api;
+const api = createCorsair({
+	plugins: [pdfgen({ key, permissions: { mode: 'open' } })],
+}).pdfgen.api;
 
 it('account.get sends the documented GET request', async () => {
 	const fixture = {

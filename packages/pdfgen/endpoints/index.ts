@@ -55,6 +55,9 @@ const paging = z.strictObject({
 	offset: z.int().nonnegative().optional(),
 });
 const page = { limit: z.int(), offset: z.int() };
+const source = z
+	.string()
+	.refine((v) => v.trim().length > 0, 'Expected nonempty content');
 const text = z.string().trim().min(1);
 const template = z.object({
 	id: text,
@@ -140,7 +143,7 @@ const operations = {
 		'/api/v1/generate',
 		z.strictObject({
 			...link,
-			html: text,
+			html: source,
 			data,
 			engine: z.enum(['handlebars', 'legacy']).optional(),
 		}),
@@ -151,7 +154,7 @@ const operations = {
 		'pdf.fromMarkdown',
 		'POST',
 		'/api/v1/generate',
-		z.strictObject({ ...link, markdown: text }),
+		z.strictObject({ ...link, markdown: source }),
 		result,
 		'Render a Markdown document.',
 	),
@@ -159,7 +162,15 @@ const operations = {
 		'pdf.fromPrompt',
 		'POST',
 		'/api/v1/generate',
-		z.strictObject({ ...link, prompt: z.string().trim().min(20) }),
+		z.strictObject({
+			...link,
+			prompt: z
+				.string()
+				.refine(
+					(v) => v.trim().length >= 20,
+					'Enter at least 20 non-space-padded characters',
+				),
+		}),
 		result,
 		'Generate a document from a prompt at twice the standard page rate.',
 	),
