@@ -5,6 +5,7 @@ import type { APITemplateContext } from '../index';
 
 // Zod drops own __proto__ keys in records and catchalls. Reject the request
 // before parsing so a paid render cannot silently omit template data.
+// Inspect raw input before Zod can discard keys. Nested values have no validated type yet.
 function hasUnsupportedKey(
 	value: unknown,
 	ancestors = new Set<object>(),
@@ -23,6 +24,7 @@ function hasUnsupportedKey(
 }
 
 function operation<
+	// Constrain the parsed input to an object while preserving each schema’s own field types.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -242,6 +244,8 @@ export const apitemplateEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between each operation ID and its value.
+// All three projections below preserve every ID and select fields from that same entry.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),

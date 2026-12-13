@@ -4,18 +4,17 @@ import { ApiError } from 'corsair/http';
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The response can contain success data or an error envelope. The operation
+// schema determines the result type after decoding.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -44,6 +43,7 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
+	// Each operation validates different fields before calling this shared transport.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('apitemplate', 'api_key');
@@ -55,16 +55,21 @@ export async function send(
 		}
 	} else headers.set('Content-Type', 'application/json');
 	headers.set('X-API-KEY', '' + key);
-	let payload = args;
+	let payload: object = args;
 	if (method === 'POST' && path !== '/v2/merge-pdfs') {
 		const { template_id, expiration, ...content } = args;
 		url.searchParams.set('expiration', String(expiration));
 		if (template_id !== undefined)
 			url.searchParams.set('template_id', String(template_id));
-		payload =
-			path === '/v2/create-pdf'
-				? (args.data as Record<string, unknown>)
-				: content;
+		if (path === '/v2/create-pdf') {
+			if (
+				!args.data ||
+				typeof args.data !== 'object' ||
+				Array.isArray(args.data)
+			)
+				throw new Error('Expected template data');
+			payload = args.data;
+		} else payload = content;
 	}
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;

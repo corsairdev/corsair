@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './auth';
 
 import {
 	apitemplateEndpointMeta,
@@ -59,6 +58,8 @@ const paidOperations = new Set(
 		.map(([path]) => path),
 );
 
+// All factory settings are optional. The empty default needs the generic
+// type because callers can narrow individual settings to literal values.
 export function apitemplate<const T extends APITemplatePluginOptions>(
 	incoming: APITemplatePluginOptions & T = {} as APITemplatePluginOptions & T,
 ): APITemplatePlugin<T> {
@@ -93,8 +94,9 @@ export function apitemplate<const T extends APITemplatePluginOptions>(
 			[guardName]: {
 				match: (_, ctx) => paidOperations.has(ctx.operation),
 				handler: async (error, ctx) => {
-					const matched = Object.values(caller as CorsairErrorHandler).find(
-						(entry) => entry?.match(error, ctx),
+					const handlers: CorsairErrorHandler = caller;
+					const matched = Object.values(handlers).find((entry) =>
+						entry?.match(error, ctx),
 					);
 					await (matched ?? callerDefault)?.handler(error, ctx);
 					return { maxRetries: 0 };
@@ -108,33 +110,7 @@ export function apitemplate<const T extends APITemplatePluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				APITemplatePluginOptions,
-				typeof apitemplateAuthConfig
-			>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('apitemplate', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options.key),
 	};
 }
 
