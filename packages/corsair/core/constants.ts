@@ -173,6 +173,7 @@ export const BaseProviders = [
 	'botpress',
 	'botsonic',
 	'bouncer',
+	'bouncify',
 	'box',
 	'boxd',
 	'boxhero',
@@ -222,6 +223,7 @@ export const BaseProviders = [
 	'carbone',
 	'cardly',
 	'carta',
+	'cartesia',
 	'castingwords',
 	'cdrplatform',
 	'celigo',
@@ -352,6 +354,7 @@ export const BaseProviders = [
 	'dayforce',
 	'daytona',
 	'dbtcloud',
+	'debounce',
 	'deel',
 	'deepgram',
 	'deepl',
@@ -367,6 +370,7 @@ export const BaseProviders = [
 	'detrack',
 	'devcycle',
 	'devinmcp',
+	'devto',
 	'dialmycalls',
 	'dialpad',
 	'diffbot',
@@ -673,6 +677,7 @@ export const BaseProviders = [
 	'instacart',
 	'instagram',
 	'instantly',
+	'instatus',
 	'intercom',
 	'interzoid',
 	'ip2location',
@@ -789,6 +794,7 @@ export const BaseProviders = [
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
+	'mailercheck',
 	'mailercloud',
 	'mailerlite',
 	'mailersend',
@@ -914,6 +920,7 @@ export const BaseProviders = [
 	'onepassword',
 	'onesignal',
 	'openai',
+	'openalex',
 	'opencage',
 	'opengraph',
 	'openrouter',
@@ -1049,6 +1056,7 @@ export const BaseProviders = [
 	'reapi',
 	'rebrandly',
 	'recallai',
+	'recraft',
 	'recruitcrm',
 	'recruitee',
 	'redcircle',
@@ -1243,6 +1251,7 @@ export const BaseProviders = [
 	'teamviewer',
 	'telnyx',
 	'teltel',
+	'templatefox',
 	'tempo',
 	'thanksio',
 	'tavily',
@@ -1350,6 +1359,7 @@ export const BaseProviders = [
 	'wati',
 	'wave',
 	'wealthbox',
+	'weatherapi',
 	'web3career',
 	'webcrawlerapi',
 	'webex',
@@ -1593,6 +1603,7 @@ export const ProviderDisplayNames = {
 	botpress: 'Botpress',
 	botsonic: 'Botsonic',
 	bouncer: 'Bouncer',
+	bouncify: 'Bouncify',
 	box: 'Box',
 	boxd: 'boxd',
 	boxhero: 'BoxHero',
@@ -1642,6 +1653,7 @@ export const ProviderDisplayNames = {
 	carbone: 'Carbone',
 	cardly: 'Cardly',
 	carta: 'Carta',
+	cartesia: 'Cartesia',
 	castingwords: 'CastingWords',
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
@@ -1772,6 +1784,7 @@ export const ProviderDisplayNames = {
 	dayforce: 'Dayforce',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
+	debounce: 'DeBounce',
 	deel: 'Deel',
 	deepgram: 'Deepgram',
 	deepl: 'DeepL',
@@ -1787,6 +1800,7 @@ export const ProviderDisplayNames = {
 	detrack: 'Detrack',
 	devcycle: 'DevCycle',
 	devinmcp: 'Devin MCP',
+	devto: 'DEV Community',
 	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
@@ -2093,6 +2107,7 @@ export const ProviderDisplayNames = {
 	instacart: 'Instacart',
 	instagram: 'Instagram',
 	instantly: 'Instantly',
+	instatus: 'Instatus',
 	intercom: 'Intercom',
 	interzoid: 'Interzoid',
 	ip2location: 'IP2Location.io',
@@ -2209,6 +2224,7 @@ export const ProviderDisplayNames = {
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
+	mailercheck: 'MailerCheck',
 	mailercloud: 'Mailercloud',
 	mailerlite: 'MailerLite',
 	mailersend: 'MailerSend',
@@ -2334,6 +2350,7 @@ export const ProviderDisplayNames = {
 	onepassword: '1Password',
 	onesignal: 'OneSignal',
 	openai: 'OpenAI',
+	openalex: 'OpenAlex',
 	opencage: 'OpenCage',
 	opengraph: 'OpenGraph.io',
 	openrouter: 'OpenRouter',
@@ -2469,6 +2486,7 @@ export const ProviderDisplayNames = {
 	reapi: 'Reapi',
 	rebrandly: 'Rebrandly',
 	recallai: 'Recall.ai',
+	recraft: 'Recraft',
 	recruitcrm: 'Recruit CRM',
 	recruitee: 'Recruitee',
 	redcircle: 'RedCircle API',
@@ -2663,6 +2681,7 @@ export const ProviderDisplayNames = {
 	teamviewer: 'TeamViewer',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
+	templatefox: 'TemplateFox',
 	tempo: 'Tempo Timesheets',
 	thanksio: 'Thanks.io',
 	tavily: 'Tavily',
@@ -2770,6 +2789,7 @@ export const ProviderDisplayNames = {
 	wati: 'Wati',
 	wave: 'Wave',
 	wealthbox: 'Wealthbox',
+	weatherapi: 'WeatherAPI',
 	web3career: 'Web3Career',
 	webcrawlerapi: 'WebCrawlerAPI',
 	webex: 'Webex',
@@ -3020,6 +3040,7 @@ export type AllProviders =
 	| 'botpress'
 	| 'botsonic'
 	| 'bouncer'
+	| 'bouncify'
 	| 'box'
 	| 'boxd'
 	| 'boxhero'
@@ -3069,6 +3090,7 @@ export type AllProviders =
 	| 'carbone'
 	| 'cardly'
 	| 'carta'
+	| 'cartesia'
 	| 'castingwords'
 	| 'cdrplatform'
 	| 'celigo'
@@ -3199,6 +3221,7 @@ export type AllProviders =
 	| 'dayforce'
 	| 'daytona'
 	| 'dbtcloud'
+	| 'debounce'
 	| 'deel'
 	| 'deepgram'
 	| 'deepl'
@@ -3214,6 +3237,7 @@ export type AllProviders =
 	| 'detrack'
 	| 'devcycle'
 	| 'devinmcp'
+	| 'devto'
 	| 'dialmycalls'
 	| 'dialpad'
 	| 'diffbot'
@@ -3520,6 +3544,7 @@ export type AllProviders =
 	| 'instacart'
 	| 'instagram'
 	| 'instantly'
+	| 'instatus'
 	| 'intercom'
 	| 'interzoid'
 	| 'ip2location'
@@ -3636,6 +3661,7 @@ export type AllProviders =
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
+	| 'mailercheck'
 	| 'mailercloud'
 	| 'mailerlite'
 	| 'mailersend'
@@ -3761,6 +3787,7 @@ export type AllProviders =
 	| 'onepassword'
 	| 'onesignal'
 	| 'openai'
+	| 'openalex'
 	| 'opencage'
 	| 'opengraph'
 	| 'openrouter'
@@ -3896,6 +3923,7 @@ export type AllProviders =
 	| 'reapi'
 	| 'rebrandly'
 	| 'recallai'
+	| 'recraft'
 	| 'recruitcrm'
 	| 'recruitee'
 	| 'redcircle'
@@ -4090,6 +4118,7 @@ export type AllProviders =
 	| 'teamviewer'
 	| 'telnyx'
 	| 'teltel'
+	| 'templatefox'
 	| 'tempo'
 	| 'thanksio'
 	| 'tavily'
@@ -4197,6 +4226,7 @@ export type AllProviders =
 	| 'wati'
 	| 'wave'
 	| 'wealthbox'
+	| 'weatherapi'
 	| 'web3career'
 	| 'webcrawlerapi'
 	| 'webex'

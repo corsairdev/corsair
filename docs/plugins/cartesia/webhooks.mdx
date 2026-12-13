@@ -1,0 +1,292 @@
+---
+title: "Cartesia webhooks"
+sidebarTitle: "Webhooks"
+description: "Cartesia incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Cartesia plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/cartesia/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calls`
+  - `analysis` (`calls.analysis`)
+  - `completed` (`calls.completed`)
+  - `ended` (`calls.ended`)
+  - `failed` (`calls.failed`)
+  - `started` (`calls.started`)
+  - `turn` (`calls.turn`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Calls
+
+### Analysis
+
+`calls.analysis`
+
+Legacy call analysis is ready.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `post_call_analysis` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `webhook_id` | `string` | Yes | — |
+| `webhook_request_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+cartesia({
+    webhookHooks: {
+        calls: {
+            analysis: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`calls.completed`
+
+Legacy call completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call_completed` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `webhook_id` | `string` | Yes | — |
+| `webhook_request_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+cartesia({
+    webhookHooks: {
+        calls: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ended
+
+`calls.ended`
+
+A call ended with completed or failed status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call_ended` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  agent_id: string,
+  status: completed | failed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cartesia({
+    webhookHooks: {
+        calls: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`calls.failed`
+
+Legacy call failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call_failed` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `webhook_id` | `string` | Yes | — |
+| `webhook_request_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+cartesia({
+    webhookHooks: {
+        calls: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`calls.started`
+
+Legacy call connected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call_started` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `webhook_id` | `string` | Yes | — |
+| `webhook_request_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+cartesia({
+    webhookHooks: {
+        calls: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Turn
+
+`calls.turn`
+
+Legacy conversation turn finished.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call_turn` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `agent_id` | `string` | Yes | — |
+| `webhook_id` | `string` | Yes | — |
+| `webhook_request_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+cartesia({
+    webhookHooks: {
+        calls: {
+            turn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
