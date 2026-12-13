@@ -350,28 +350,28 @@ export const recraftEndpoints = {
 		generate: operations['images.generate'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+// Object.fromEntries loses literal keys. Each projection below keeps the original
+// operation name paired with fields taken only from that operation.
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const recraftEndpointSchemas = selectOperations(({ input, output }) => ({
-	input,
-	output,
-}));
-export const recraftEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const recraftEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const recraftEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const recraftEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const recraftEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const recraftEndpointInputSchemas = project('input');
+export const recraftEndpointOutputSchemas = project('output');

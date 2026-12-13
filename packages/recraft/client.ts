@@ -15,10 +15,11 @@ export type Request = {
 	path: string;
 	method?: 'POST' | 'DELETE' | 'PATCH' | 'PUT';
 	query?: Record<string, string | boolean | number | undefined>;
-	body?: unknown;
+	body?: object;
 	binary?: boolean;
 };
 
+// The response shape depends on the operation. Its output schema validates the decoded value.
 export async function send(key: string, request: Request): Promise<unknown> {
 	if (!key || !/^[!-~]+$/.test(key))
 		throw new AuthMissingError('recraft', 'api_key');
