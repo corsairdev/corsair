@@ -530,6 +530,7 @@ export const BaseProviders = [
 	'gamma',
 	'garmin',
 	'gatherup',
+	'gelato',
 	'gem',
 	'gemini',
 	'genderapi',
@@ -1949,6 +1950,7 @@ export const ProviderDisplayNames = {
 	gamma: 'Gamma',
 	garmin: 'Garmin',
 	gatherup: 'GatherUp',
+	gelato: 'Gelato',
 	gem: 'Gem',
 	gemini: 'Gemini',
 	genderapi: 'Gender API',
@@ -3375,6 +3377,7 @@ export type AllProviders =
 	| 'gamma'
 	| 'garmin'
 	| 'gatherup'
+	| 'gelato'
 	| 'gem'
 	| 'gemini'
 	| 'genderapi'

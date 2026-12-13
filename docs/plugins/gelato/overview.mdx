@@ -1,0 +1,142 @@
+---
+title: "Gelato plugin"
+sidebarTitle: "Overview"
+description: "Find Gelato products and prices, quote shipping, create drafts and submit print orders."
+---
+
+Use **Gelato** through Corsair: one client, typed API calls.
+
+Use a Gelato API key from an authorized merchant account. Search the catalog for a product UID, quote delivery to the recipient, then create a draft with publicly accessible HTTPS artwork. Review the draft before calling submit. Submission incurs production, shipping and applicable taxes. Use your order reference to reconcile any uncertain result. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gelato better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gelato better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gelato better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gelato better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gelato } from '@corsair-dev/gelato';
+
+export const corsair = createCorsair({
+	plugins: [
+		gelato(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `gelato({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gelato',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List available print catalogs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gelato.api.catalogs.list({});
+```
+
+
+**Save an editable draft with public artwork URLs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gelato.api.orders.createDraft({
+	body: {
+		orderReferenceId: 'print-51',
+		customerReferenceId: 'customer-21',
+		currency: 'USD',
+		orderType: 'draft',
+		shippingAddress: {
+			firstName: 'Alex',
+			lastName: 'Example',
+			addressLine1: '101 Example St',
+			city: 'New York',
+			state: 'NY',
+			postCode: '10001',
+			country: 'US',
+			email: 'buyer@example.com',
+			phone: '+12025550123',
+		},
+		shipmentMethodUid: 'ups_surepost',
+		items: [{
+			itemReferenceId: 'cards-1',
+			productUid: 'cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor',
+			quantity: 30,
+			files: [{ type: 'default', url: 'https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf' }],
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/gelato/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gelato/api">
+    Every `gelato.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
