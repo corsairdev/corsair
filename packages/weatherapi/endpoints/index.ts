@@ -50,7 +50,7 @@ const flag = z.enum(['yes', 'no']).optional();
 const hour = z.int().min(0).max(23).optional();
 const lang = z
 	.string()
-	.regex(/^[a-z]{2,3}(_[a-z]{2})?$/i)
+	.regex(/^[a-z]{2,3}(_[a-z]{2,3})?$/i)
 	.optional();
 const date = z.iso.date();
 const location = z.looseObject({

@@ -191,3 +191,16 @@ it('preserves numeric measurements even when they match the key', async () => {
 		(await client.weatherapi.api.current.get({ q: 'London' })).current.humidity,
 	).toBe(76);
 });
+
+it.each(['zh_cmn', 'zh_hsn', 'zh_wuu', 'zh_yue', 'zh_tw', 'en'])(
+	'passes the language code %s to current conditions',
+	async (lang) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture));
+		await api.current.get({ q: 'London', lang });
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('lang'),
+		).toBe(lang);
+	},
+);
