@@ -4,8 +4,9 @@ import { send } from '../client';
 import type { HLRLookupContext } from '../index';
 
 function operation<
+	// Operations have different nested inputs. I retains each concrete schema while the transport needs named fields.
 	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
+	O extends z.ZodType<object>,
 >(
 	id: string,
 	method: 'GET' | 'POST',
@@ -32,14 +33,14 @@ function operation<
 		const response = await send(ctx.key, method, path, parsed.data);
 		const result = output.safeParse(response);
 		if (!result.success) throw new Error(`Invalid HLRLookup ${id} response`);
-		if ('results' in (result.data as object)) {
+		if ('results' in result.data) {
 			const expected = Array.isArray(parsed.data.requests)
 				? parsed.data.requests.length
 				: 1;
-			const batchResult = z
-				.object({ results: z.array(z.unknown()).length(expected) })
-				.safeParse(result.data);
-			if (!batchResult.success)
+			if (
+				!Array.isArray(result.data.results) ||
+				result.data.results.length !== expected
+			)
 				throw new Error('Invalid HLRLookup response count');
 		}
 		return result.data;
@@ -198,6 +199,8 @@ export const hlrlookupEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between an operation ID and its value.
+// Each projection below keeps every ID and selects only fields from that same operation.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),

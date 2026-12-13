@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './client';
 
 import {
 	hlrlookupEndpointMeta,
@@ -52,8 +51,11 @@ export type HLRLookupPlugin<T extends HLRLookupPluginOptions> = CorsairPlugin<
 export { hlrlookupEndpointSchemas };
 
 export function hlrlookup<const T extends HLRLookupPluginOptions>(
-	incoming: HLRLookupPluginOptions & T = {} as HLRLookupPluginOptions & T,
-): HLRLookupPlugin<T> {
+	incoming?: HLRLookupPluginOptions & T,
+): HLRLookupPlugin<T>;
+export function hlrlookup(
+	incoming: HLRLookupPluginOptions = {},
+): HLRLookupPlugin<HLRLookupPluginOptions> {
 	const options = {
 		...incoming,
 		authType: 'api_key' as const,
@@ -86,31 +88,7 @@ export function hlrlookup<const T extends HLRLookupPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				HLRLookupPluginOptions,
-				typeof hlrlookupAuthConfig
-			>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-
-			const [storedKey, storedSecret] = await Promise.all([
-				storedValue(() => ctx.keys?.get_api_key?.()),
-				storedValue(() => ctx.keys?.get_api_secret?.()),
-			]);
-			const fallback =
-				!storedKey &&
-				!storedSecret &&
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			const key = fallback ? options.key : storedKey;
-			const secret = fallback ? options.secret : storedSecret;
-			if (!key?.trim() || !secret?.trim() || /[\r\n\x00]/.test(key + secret))
-				throw new AuthMissingError('hlrlookup', 'api_key');
-			return JSON.stringify({ api_key: key, api_secret: secret });
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
@@ -118,15 +96,3 @@ export {
 	hlrlookupEndpointInputSchemas,
 	hlrlookupEndpointOutputSchemas,
 } from './endpoints/types';
-
-async function storedValue(
-	get: () => Promise<string | null | undefined> | undefined,
-): Promise<string | undefined> {
-	try {
-		return (await get()) || undefined;
-	} catch (error) {
-		if (error instanceof Error && /no dek found/i.test(error.message))
-			return undefined;
-		throw error;
-	}
-}

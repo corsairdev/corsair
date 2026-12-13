@@ -1,26 +1,27 @@
+import type { KeyBuilderContext } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { HLRLookupPluginOptions, hlrlookupAuthConfig } from './index';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
+// Error bodies bypass the success schema, so check their shape before reading a code.
 function diagnosis(body: unknown, status: number) {
 	const known = z
 		.object({ error: z.enum(['UNAUTHORIZED', 'BAD_REQUEST']) })
 		.safeParse(body);
 	if (known.success) return known.data.error;
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -43,6 +44,7 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST',
 	path: string,
+	// Each endpoint validates its own fields, including nested request bodies. The transport only serializes them.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
@@ -103,4 +105,48 @@ export async function send(
 		);
 	}
 	return body;
+}
+
+type Context = KeyBuilderContext<
+	HLRLookupPluginOptions,
+	typeof hlrlookupAuthConfig
+>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<Pick<Context['keys'], 'get_api_key' | 'get_api_secret'>>;
+};
+
+export function createKeyBuilder(options: HLRLookupPluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source !== 'endpoint') return '';
+
+		const [storedKey, storedSecret] = await Promise.all([
+			storedValue(() => ctx.keys?.get_api_key?.()),
+			storedValue(() => ctx.keys?.get_api_secret?.()),
+		]);
+		const fallback =
+			!storedKey &&
+			!storedSecret &&
+			ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false;
+		const key = fallback ? options.key : storedKey;
+		const secret = fallback ? options.secret : storedSecret;
+		if (!key?.trim() || !secret?.trim() || /[\r\n\x00]/.test(key + secret))
+			throw new AuthMissingError('hlrlookup', 'api_key');
+		return JSON.stringify({ api_key: key, api_secret: secret });
+	};
+}
+
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+): Promise<string | undefined> {
+	try {
+		return (await get()) || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
 }

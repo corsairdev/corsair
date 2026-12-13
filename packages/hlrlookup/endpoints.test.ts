@@ -1,7 +1,13 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './client';
 import { hlrlookup } from './index';
 import { smoke } from './smoke';
+
+// A promise can reject with any value. Keep it untrusted for the redaction assertions.
+function rejection(reason: unknown) {
+	return reason;
+}
 
 const key = 'stored+/?&';
 const fixture = { Status: 'OK', Credits: 1234.5 };
@@ -80,23 +86,19 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = hlrlookup({ key, secret: 'paired' }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
+		const build = createKeyBuilder({ key, secret: 'paired' });
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 		).resolves.toBe(JSON.stringify({ api_key: key, api_secret: 'paired' }));
 	},
 );
@@ -116,7 +118,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);
-		const error = await api.account.balance({}).catch((e: unknown) => e);
+		const error = await api.account.balance({}).catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -169,7 +171,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 			error: { code: 400, type: 'request_failed', info: key },
 		}),
 	);
-	const error = await api.account.balance({}).catch((e: unknown) => e);
+	const error = await api.account.balance({}).catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -185,8 +187,7 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = hlrlookup({ key, secret: 'paired' }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({ key, secret: 'paired' });
 	await expect(
 		build(
 			{
@@ -196,7 +197,7 @@ it('prefers stored credentials in the default scope', async () => {
 					get_api_key: async () => 'stored',
 					get_api_secret: async () => 'saved-secret',
 				},
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe(
@@ -206,9 +207,10 @@ it('prefers stored credentials in the default scope', async () => {
 });
 
 it('never completes a partial stored pair with options', async () => {
-	const build = hlrlookup({ key: 'fallback', secret: 'fallback-secret' })
-		.keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder({
+		key: 'fallback',
+		secret: 'fallback-secret',
+	});
 	for (const keys of [
 		{ get_api_key: async () => 'one' },
 		{ get_api_secret: async () => 'two' },
@@ -219,7 +221,7 @@ it('never completes a partial stored pair with options', async () => {
 					tenantId: 'default',
 					hasExplicitAccount: false,
 					keys,
-				} as unknown as Context,
+				},
 				'endpoint',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
