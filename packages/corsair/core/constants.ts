@@ -1278,6 +1278,7 @@ export const BaseProviders = [
 	'tldv',
 	'todoist',
 	'tomba',
+	'tomorrowio',
 	'tomtom',
 	'toggl',
 	'tokenmetrics',
@@ -2697,6 +2698,7 @@ export const ProviderDisplayNames = {
 	tldv: 'tl;dv',
 	todoist: 'Todoist',
 	tomba: 'Tomba',
+	tomorrowio: 'TomorrowIO',
 	tomtom: 'TomTom',
 	toggl: 'Toggl',
 	tokenmetrics: 'Token Metrics',
@@ -4123,6 +4125,7 @@ export type AllProviders =
 	| 'tldv'
 	| 'todoist'
 	| 'tomba'
+	| 'tomorrowio'
 	| 'tomtom'
 	| 'toggl'
 	| 'tokenmetrics'

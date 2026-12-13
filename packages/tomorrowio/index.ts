@@ -1,0 +1,116 @@
+import type {
+	BindEndpoints,
+	CorsairErrorHandler,
+	CorsairPlugin,
+	CorsairPluginContext,
+	KeyBuilderContext,
+	PluginAuthConfig,
+	PluginPermissionsConfig,
+	RequiredPluginEndpointMeta,
+} from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+
+import {
+	tomorrowioEndpointMeta,
+	tomorrowioEndpointSchemas,
+	tomorrowioEndpoints,
+} from './endpoints';
+import { errorHandlers } from './error-handlers';
+import { TomorrowIOSchema } from './schema';
+
+export const tomorrowioAuthConfig = {
+	api_key: {},
+} as const satisfies PluginAuthConfig;
+
+export type TomorrowIOPluginOptions = {
+	authType?: 'api_key';
+	key?: string;
+	hooks?: TomorrowIOPlugin<TomorrowIOPluginOptions>['hooks'];
+	errorHandlers?: CorsairErrorHandler;
+	permissions?: PluginPermissionsConfig<typeof tomorrowioEndpoints>;
+};
+
+export type TomorrowIOContext = CorsairPluginContext<
+	typeof TomorrowIOSchema,
+	TomorrowIOPluginOptions,
+	undefined,
+	typeof tomorrowioAuthConfig
+>;
+export type TomorrowIOBoundEndpoints = BindEndpoints<
+	typeof tomorrowioEndpoints
+>;
+
+export type TomorrowIOPlugin<T extends TomorrowIOPluginOptions> = CorsairPlugin<
+	'tomorrowio',
+	typeof TomorrowIOSchema,
+	typeof tomorrowioEndpoints,
+	{},
+	T,
+	'api_key',
+	typeof tomorrowioAuthConfig
+>;
+
+export { tomorrowioEndpointSchemas };
+
+export function tomorrowio<const T extends TomorrowIOPluginOptions>(
+	incoming: TomorrowIOPluginOptions & T = {} as TomorrowIOPluginOptions & T,
+): TomorrowIOPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
+	const { DEFAULT, ...specific } = errorHandlers;
+	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
+	return {
+		id: 'tomorrowio',
+		authConfig: tomorrowioAuthConfig,
+		schema: TomorrowIOSchema,
+		options,
+		hooks: options.hooks,
+		endpoints: tomorrowioEndpoints,
+		webhooks: {},
+		endpointMeta: tomorrowioEndpointMeta satisfies RequiredPluginEndpointMeta<
+			typeof tomorrowioEndpoints
+		>,
+		endpointSchemas: tomorrowioEndpointSchemas,
+		pluginWebhookMatcher: () => false,
+		errorHandlers: {
+			...caller,
+			...Object.fromEntries(
+				Object.entries(specific).filter(
+					([name]) => !Object.hasOwn(caller, name),
+				),
+			),
+			DEFAULT: callerDefault ?? DEFAULT,
+		},
+		keyBuilder: async (
+			ctx: KeyBuilderContext<
+				TomorrowIOPluginOptions,
+				typeof tomorrowioAuthConfig
+			>,
+			source,
+		) => {
+			if (source !== 'endpoint') return '';
+			let saved: string | null | undefined;
+			try {
+				saved = await ctx.keys?.get_api_key?.();
+			} catch (error) {
+				if (!(error instanceof Error && /no dek found/i.test(error.message)))
+					throw error;
+			}
+			// Older SDKs cannot confirm that an unnamed account wasn't selected.
+			const key =
+				saved ||
+				(ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options.key
+					: undefined);
+			if (!key?.trim() || /[\r\n\x00]/.test(key))
+				throw new AuthMissingError('tomorrowio', 'api_key');
+			return key;
+		},
+	};
+}
+
+export {
+	tomorrowioEndpointInputSchemas,
+	tomorrowioEndpointOutputSchemas,
+} from './endpoints/types';
