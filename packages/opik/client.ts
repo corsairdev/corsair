@@ -17,7 +17,9 @@ function diagnosis(status: number) {
 }
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
-	if (!reader) return;
+	// An absent body is a complete empty response. An interrupted or oversized
+	// body remains undefined, so a quota notice cannot be ruled out.
+	if (!reader) return response.ok ? undefined : '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
@@ -26,7 +28,7 @@ async function read(response: Response): Promise<unknown> {
 		if (done) break;
 		size += value.length;
 		if (size > limit) {
-			await reader.cancel();
+			void reader.cancel().catch(() => undefined);
 			return;
 		}
 		chunks.push(value);
@@ -108,6 +110,7 @@ export async function send(
 			response.status === 429 &&
 			attempt < 3 &&
 			(delay === undefined || delay <= 30000) &&
+			typeof body === 'string' &&
 			!exhaustedQuota(body)
 		) {
 			await new Promise((resolve) =>
