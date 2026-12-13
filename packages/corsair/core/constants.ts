@@ -1246,6 +1246,7 @@ export const BaseProviders = [
 	'teamviewer',
 	'telnyx',
 	'teltel',
+	'templatefox',
 	'tempo',
 	'thanksio',
 	'tavily',
@@ -2670,6 +2671,7 @@ export const ProviderDisplayNames = {
 	teamviewer: 'TeamViewer',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
+	templatefox: 'TemplateFox',
 	tempo: 'Tempo Timesheets',
 	thanksio: 'Thanks.io',
 	tavily: 'Tavily',
@@ -4101,6 +4103,7 @@ export type AllProviders =
 	| 'teamviewer'
 	| 'telnyx'
 	| 'teltel'
+	| 'templatefox'
 	| 'tempo'
 	| 'thanksio'
 	| 'tavily'
