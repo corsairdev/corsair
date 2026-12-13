@@ -398,19 +398,19 @@ it('publishers.list sends the documented GET request', async () => {
 
 it('awards.get sends the documented GET request', async () => {
 	const fixture = {
-		id: 'https://openalex.org/G123456789',
+		id: 'https://openalex.org/G5066037109',
 		display_name: 'genomics',
 		cited_by_count: 123,
 	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
-	expect(await api.awards.get({ id: 'G123456789' })).toMatchObject(fixture);
+	expect(await api.awards.get({ id: 'G5066037109' })).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.openalex.org/awards/G123456789',
+		'https://api.openalex.org/awards/G5066037109',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -424,7 +424,7 @@ it('awards.list sends the documented GET request', async () => {
 		meta: { count: 1 },
 		results: [
 			{
-				id: 'https://openalex.org/G123456789',
+				id: 'https://openalex.org/G5066037109',
 				display_name: 'genomics',
 				cited_by_count: 123,
 			},

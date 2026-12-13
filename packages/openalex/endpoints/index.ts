@@ -248,30 +248,26 @@ export const openalexEndpoints = {
 		list: operations['awards.list'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const openalexEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const openalexEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const openalexEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const openalexEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const openalexEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const openalexEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const openalexEndpointInputSchemas = project('input');
+export const openalexEndpointOutputSchemas = project('output');

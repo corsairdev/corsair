@@ -1,6 +1,12 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { openalex } from './index';
+import type { z } from 'zod';
+import { openalexEndpointSchemas } from './endpoints';
+import {
+	openalex,
+	openalexEndpointInputSchemas,
+	openalexEndpointOutputSchemas,
+} from './index';
 import { smoke } from './smoke';
 
 const key = 'stored+/?&';
@@ -190,4 +196,25 @@ it('follows opaque cursors and respects the basic paging window', async () => {
 	await expect(api.works.list({ page: 1, cursor: '*' })).rejects.toThrow(
 		'cursor',
 	);
+});
+
+it('preserves required work IDs and typed results in public schema maps', () => {
+	type GetInput = z.input<(typeof openalexEndpointInputSchemas)['works.get']>;
+	// @ts-expect-error A list input cannot stand in for a get input.
+	const missingId: GetInput = {};
+	expect(
+		openalexEndpointSchemas['works.get'].input.safeParse(missingId).success,
+	).toBe(false);
+	const args: GetInput = { id: 'W2741809807' };
+	expect(openalexEndpointInputSchemas['works.get'].parse(args)).toEqual(args);
+	const data = {
+		meta: { count: 1 },
+		results: [{ ...fixture, title: 'Example' }],
+	};
+	const page = openalexEndpointOutputSchemas['works.list'].parse(data);
+	const title: string | null | undefined = page.results[0]?.title;
+	expect(title).toBe('Example');
+	expect(
+		openalexEndpointSchemas['works.list'].output.parse(data).results[0]?.id,
+	).toBe(fixture.id);
 });
