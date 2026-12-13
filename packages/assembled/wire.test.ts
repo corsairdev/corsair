@@ -333,6 +333,7 @@ it('activities.list sends the documented GET request', async () => {
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
+	expect(new Headers(init?.headers).get('API-Version')).toBe('2025-04-15');
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic ' + Buffer.from(key + ':').toString('base64'),
 	);
