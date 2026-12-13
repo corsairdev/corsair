@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { WeatherAPIContext } from '../index';
 
 function operation<
+	// Only the schema supplied by the individual operation knows the field types.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -211,30 +212,28 @@ export const weatherapiEndpoints = {
 	timezone: { get: operations['timezone.get'].endpoint },
 	alerts: { list: operations['alerts.list'].endpoint },
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+// Object.fromEntries loses literal keys. Each projection below keeps the original
+// operation name paired with fields taken only from that operation.
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const weatherapiEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const weatherapiEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const weatherapiEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const weatherapiEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const weatherapiEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const weatherapiEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const weatherapiEndpointInputSchemas = project('input');
+export const weatherapiEndpointOutputSchemas = project('output');
