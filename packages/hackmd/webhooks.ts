@@ -46,6 +46,7 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 	const value = entries.length === 1 ? entries[0]?.[1] : undefined;
 	return typeof value === 'string' ? value : undefined;
 }
+// Adapters may supply raw text or unvalidated JSON. Check the shape before dispatch.
 function decode(body: unknown): unknown {
 	if (typeof body !== 'string') return body;
 	try {

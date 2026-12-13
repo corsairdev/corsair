@@ -27,6 +27,7 @@ const headers = {
 	'X-HackMD-Timestamp': String(Math.floor(Date.now() / 1000)),
 	'X-HackMD-Event': payload.eventType,
 };
+// Supply only the fields read by the handler so missing credentials can be tested in isolation.
 const ctx = {
 	key: secret,
 	keys: { get_webhook_id: async () => 'north' },
