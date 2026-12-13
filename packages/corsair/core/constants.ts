@@ -1317,6 +1317,7 @@ export const BaseProviders = [
 	'timecamp',
 	'timelink',
 	'timely',
+	'timetastic',
 	'tinyfish',
 	'tinypng',
 	'tinyurl',
@@ -2791,6 +2792,7 @@ export const ProviderDisplayNames = {
 	timecamp: 'TimeCamp',
 	timelink: 'Timelink',
 	timely: 'Timely',
+	timetastic: 'Timetastic',
 	tinyfish: 'TinyFish',
 	tinypng: 'TinyPNG',
 	tinyurl: 'TinyURL',
@@ -4272,6 +4274,7 @@ export type AllProviders =
 	| 'timecamp'
 	| 'timelink'
 	| 'timely'
+	| 'timetastic'
 	| 'tinyfish'
 	| 'tinypng'
 	| 'tinyurl'
