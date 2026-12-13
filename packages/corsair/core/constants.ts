@@ -971,6 +971,7 @@ export const BaseProviders = [
 	'paystack',
 	'pdf4me',
 	'pdfapi',
+	'pdfblocks',
 	'pdfco',
 	'pdfless',
 	'pdfmonkey',
@@ -2426,6 +2427,7 @@ export const ProviderDisplayNames = {
 	paystack: 'Paystack',
 	pdf4me: 'PDF4me',
 	pdfapi: 'PDF-API.io',
+	pdfblocks: 'PDFBlocks',
 	pdfco: 'PDF.co',
 	pdfless: 'PDFLess',
 	pdfmonkey: 'PDFMonkey',
@@ -3888,6 +3890,7 @@ export type AllProviders =
 	| 'paystack'
 	| 'pdf4me'
 	| 'pdfapi'
+	| 'pdfblocks'
 	| 'pdfco'
 	| 'pdfless'
 	| 'pdfmonkey'
