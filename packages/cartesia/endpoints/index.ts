@@ -80,7 +80,10 @@ const speech = z.strictObject({
 		.min(1)
 		.max(5000)
 		.refine((s) => !!s.trim()),
-	voice: z.union([id, z.strictObject({ mode: z.literal('id'), id })]),
+	voice: z.union([
+		id,
+		z.strictObject({ mode: z.literal('id').optional(), id }),
+	]),
 	language: text.optional(),
 	locale: text.optional(),
 	pronunciation_dict_id: id.optional(),

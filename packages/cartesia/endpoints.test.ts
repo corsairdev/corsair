@@ -167,3 +167,17 @@ it('rejects unknown inputs without sending them', async () => {
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
 });
+
+it('sends a voice object with only its ID without adding a mode', async () => {
+	const test = cases.find((c) => c.id === 'speech.generate')!;
+	const voice = { id: '694f9389-aac1-45b6-b726-9d9369183238' };
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(test.response));
+	await expect(
+		invoke({ ...test, args: { ...test.args, voice } }),
+	).resolves.toEqual(test.response);
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).voice).toEqual(
+		voice,
+	);
+});
