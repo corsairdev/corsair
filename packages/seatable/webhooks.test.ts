@@ -2,9 +2,10 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import type { SeaTableContext } from './index';
+import { createKeyBuilder } from './client';
+
 import { seatable } from './index';
-import { webhooks } from './webhooks';
+import { handle } from './webhooks';
 
 const secret = 'offline-north';
 const accountId = 'a86f97d21f4342a9b33edcee8a38666f';
@@ -33,8 +34,8 @@ const headers = sign(rawBody);
 const ctx = {
 	key: secret,
 	keys: { get_webhook_id: async () => accountId },
-} as unknown as SeaTableContext;
-const handle = webhooks.events.received.handler;
+};
+
 const request = { payload, rawBody, headers };
 it('accepts the documented delivery and excludes private content', async () => {
 	const result = await handle(ctx, request);
@@ -98,14 +99,11 @@ it('keeps validation and routing on trusted deliveries', async () => {
 		{ success: false },
 	);
 	await expect(
-		handle(
-			{ ...ctx, keys: { get_webhook_id: async () => 'south' } as never },
-			trusted,
-		),
+		handle({ ...ctx, keys: { get_webhook_id: async () => 'south' } }, trusted),
 	).resolves.toMatchObject({ success: false });
 });
 it('never fills partial account credentials from options', async () => {
-	const build = seatable({ key: 'option' }).keyBuilder!;
+	const build = createKeyBuilder({ key: 'option' });
 	for (const keys of [
 		{ get_webhook_secret: async () => secret },
 		{ get_webhook_id: async () => accountId },
@@ -116,7 +114,7 @@ it('never fills partial account credentials from options', async () => {
 					tenantId: 'default',
 					hasExplicitAccount: false,
 					keys,
-				} as unknown as Parameters<typeof build>[0],
+				},
 				'endpoint',
 			),
 		).rejects.toThrow();
@@ -136,7 +134,7 @@ it('dispatches only to the linked tenant with a minimal after-hook result', asyn
 				integration_id: 'seatable-integration',
 				config: {},
 				dek: undefined,
-			} as never)
+			})
 			.execute();
 		const after = jest.fn();
 		const client = createCorsair({

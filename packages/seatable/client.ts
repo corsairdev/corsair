@@ -1,21 +1,23 @@
+import type { KeyBuilderContext } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { SeaTablePluginOptions, seatableAuthConfig } from './index';
 
 // Do not surface error bodies or headers that may echo credentials or personal data.
 function diagnosis(status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+export type RequestArgs = Record<string, string | number | boolean | undefined>;
+
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -38,7 +40,7 @@ async function request(
 	key: string,
 	method: 'GET',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('seatable', 'api_key');
 	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
@@ -125,7 +127,7 @@ export async function send(
 	key: string,
 	method: 'GET',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	const base = await request(key, 'GET', exchangePath, {});
 	if (path === exchangePath) return base;
@@ -137,4 +139,40 @@ export async function send(
 		...args,
 		base_uuid: dtable_uuid,
 	});
+}
+
+type Context = KeyBuilderContext<
+	SeaTablePluginOptions,
+	typeof seatableAuthConfig
+>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<
+		Pick<
+			Context['keys'],
+			'get_api_key' | 'get_webhook_id' | 'get_webhook_secret'
+		>
+	>;
+};
+
+export function createKeyBuilder(options: SeaTablePluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		const local =
+			ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false;
+		if (source === 'webhook')
+			return (await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? '';
+		const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+		const allowOption =
+			!saved &&
+			local &&
+			!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
+			!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
+		const key = saved || (allowOption ? options.key : undefined);
+		if (!key || !key.trim() || /[\r\n\x00]/.test(key))
+			throw new AuthMissingError('seatable', 'api_key');
+		return key;
+	};
 }

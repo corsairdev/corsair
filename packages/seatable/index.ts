@@ -3,13 +3,12 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { createKeyBuilder } from './client';
+
 import {
 	seatableEndpointMeta,
 	seatableEndpointSchemas,
@@ -53,8 +52,11 @@ export type SeaTablePlugin<T extends SeaTablePluginOptions> = CorsairPlugin<
 export { seatableEndpointSchemas };
 
 export function seatable<const T extends SeaTablePluginOptions>(
-	incoming: SeaTablePluginOptions & T = {} as SeaTablePluginOptions & T,
-): SeaTablePlugin<T> {
+	incoming?: SeaTablePluginOptions & T,
+): SeaTablePlugin<T>;
+export function seatable(
+	incoming: SeaTablePluginOptions = {},
+): SeaTablePlugin<SeaTablePluginOptions> {
 	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -83,29 +85,7 @@ export function seatable<const T extends SeaTablePluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<SeaTablePluginOptions, typeof seatableAuthConfig>,
-			source,
-		) => {
-			const local =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
-				);
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const allowOption =
-				!saved &&
-				local &&
-				!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
-				!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
-			const key = saved || (allowOption ? options.key : undefined);
-			if (!key || !key.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('seatable', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
