@@ -3,12 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { createKeyBuilder } from './auth';
 
 import {
 	slazzerEndpointMeta,
@@ -50,6 +49,8 @@ export type SlazzerPlugin<T extends SlazzerPluginOptions> = CorsairPlugin<
 
 export { slazzerEndpointSchemas };
 
+// All factory settings are optional. The empty default needs the generic
+// type because callers can narrow individual settings to literal values.
 export function slazzer<const T extends SlazzerPluginOptions>(
 	incoming: SlazzerPluginOptions & T = {} as SlazzerPluginOptions & T,
 ): SlazzerPlugin<T> {
@@ -85,30 +86,7 @@ export function slazzer<const T extends SlazzerPluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<SlazzerPluginOptions, typeof slazzerAuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('slazzer', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options.key),
 	};
 }
 

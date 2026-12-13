@@ -4,6 +4,7 @@ import { imageType, send } from '../client';
 import type { SlazzerContext } from '../index';
 
 function operation<
+	// Constrain the parsed input to an object while preserving each schema’s own field types.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -94,6 +95,7 @@ type BackgroundInput = Omit<
 		| { source_image_url: string; base64?: never }
 		| { base64: string; source_image_url?: never }
 	);
+// The refinement enforces the exclusive choice at runtime. Zod does not narrow the input type of refinements.
 const backgroundInput = backgroundForm as z.ZodType<
 	BackgroundInput,
 	BackgroundInput
@@ -149,6 +151,8 @@ export const slazzerEndpoints = {
 };
 type Operations = typeof operations;
 type OperationId = keyof Operations;
+// Object.fromEntries loses the link between each operation ID and its value.
+// All three projections below preserve every ID and select fields from that same entry.
 function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
 		Object.entries(operations).map(([name, op]) => [name, op[field]]),

@@ -1,8 +1,14 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createKeyBuilder } from './auth';
 import { slazzer } from './index';
 import { smoke } from './smoke';
 
+// Promise rejection values can be arbitrary. Assert the public error shape
+// in each test before relying on its fields.
+function rejection(reason: unknown) {
+	return reason;
+}
 const key = 'stored+/?&';
 const fixture = {
 	base64:
@@ -89,23 +95,19 @@ it.each([false, true])(
 it.each([undefined, { get_api_key: async () => '' }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
-		const build = slazzer({ key }).keyBuilder!;
-		type Context = Parameters<typeof build>[0];
+		const build = createKeyBuilder(key);
 		const scope = { tenantId: 'default', keys };
 		for (const ctx of [
 			scope,
 			{ ...scope, hasExplicitAccount: true },
 			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
 		]) {
-			await expect(
-				build(ctx as unknown as Context, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		}
 		await expect(
-			build(
-				{ ...scope, hasExplicitAccount: false } as unknown as Context,
-				'endpoint',
-			),
+			build({ ...scope, hasExplicitAccount: false }, 'endpoint'),
 		).resolves.toBe(key);
 	},
 );
@@ -131,7 +133,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 				preview: true,
 				crop: true,
 			})
-			.catch((e: unknown) => e);
+			.catch(rejection);
 		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
 		for (const value of [
 			secret,
@@ -215,7 +217,7 @@ it('rejects a 200 error envelope even alongside result fields', async () => {
 			preview: true,
 			crop: true,
 		})
-		.catch((e: unknown) => e);
+		.catch(rejection);
 	expect(String(error)).toContain('API response');
 	expect(String(error)).not.toContain(key);
 });
@@ -237,15 +239,14 @@ it('does not follow a redirect carrying account credentials', async () => {
 });
 it('prefers stored credentials in the default scope', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
-	const build = slazzer({ key }).keyBuilder!;
-	type Context = Parameters<typeof build>[0];
+	const build = createKeyBuilder(key);
 	await expect(
 		build(
 			{
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Context,
+			},
 			'endpoint',
 		),
 	).resolves.toBe('stored');
@@ -275,7 +276,9 @@ it('sends an upload as the only source and preserves alpha requests', async () =
 			channel: 'alpha',
 		}),
 	).toEqual(fixture);
-	const data = wire.mock.calls[0]?.[1]?.body as FormData;
+	const data = wire.mock.calls[0]?.[1]?.body;
+	if (!(data instanceof FormData))
+		throw new Error('Expected multipart request');
 	expect(data.has('source_image_url')).toBe(false);
 	expect(data.get('source_image_file')).toBeInstanceOf(Blob);
 	expect(data.get('channel')).toBe('alpha');
@@ -286,7 +289,7 @@ it('rejects malformed URLs without exposing input or contacting the provider', a
 	const wire = jest.spyOn(globalThis, 'fetch');
 	const error = await api.images
 		.removeBackground({ source_image_url: url })
-		.catch((reason: unknown) => reason);
+		.catch(rejection);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).toContain('Invalid');
 	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');

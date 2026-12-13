@@ -86,7 +86,9 @@ it('images.removeBackground sends the documented POST request', async () => {
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
-	const data = init?.body as FormData;
+	const data = init?.body;
+	if (!(data instanceof FormData))
+		throw new Error('Expected multipart request');
 	expect(Object.fromEntries(data)).toEqual({
 		source_image_url: 'https://example.com/image.png',
 		preview: 'true',
@@ -134,8 +136,11 @@ it('images.enhance sends the documented POST request', async () => {
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
-	const data = init?.body as FormData;
-	const upload = data.get('source_image_file') as Blob;
+	const data = init?.body;
+	if (!(data instanceof FormData))
+		throw new Error('Expected multipart request');
+	const upload = data.get('source_image_file');
+	if (!(upload instanceof Blob)) throw new Error('Expected image file');
 	expect(upload.type).toBe('image/png');
 	expect(Buffer.from(await upload.arrayBuffer()).toString('base64')).toBe(
 		fixture.base64,
@@ -184,8 +189,11 @@ it('images.upscale sends the documented POST request', async () => {
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
-	const data = init?.body as FormData;
-	const upload = data.get('source_image_file') as Blob;
+	const data = init?.body;
+	if (!(data instanceof FormData))
+		throw new Error('Expected multipart request');
+	const upload = data.get('source_image_file');
+	if (!(upload instanceof Blob)) throw new Error('Expected image file');
 	expect(upload.type).toBe('image/png');
 	expect(Buffer.from(await upload.arrayBuffer()).toString('base64')).toBe(
 		fixture.base64,
@@ -235,8 +243,11 @@ it('images.colorize sends the documented POST request', async () => {
 
 	expect(Object.fromEntries(url.searchParams)).toEqual({});
 	expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
-	const data = init?.body as FormData;
-	const upload = data.get('source_image_file') as Blob;
+	const data = init?.body;
+	if (!(data instanceof FormData))
+		throw new Error('Expected multipart request');
+	const upload = data.get('source_image_file');
+	if (!(upload instanceof Blob)) throw new Error('Expected image file');
 	expect(upload.type).toBe('image/png');
 	expect(Buffer.from(await upload.arrayBuffer()).toString('base64')).toBe(
 		fixture.base64,

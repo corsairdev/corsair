@@ -3,19 +3,16 @@ import { ApiError } from 'corsair/http';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(_body: unknown, status: number) {
-	return (
-		(
-			{
-				400: 'Invalid request',
-				402: 'Insufficient credits',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+function diagnosis(status: number) {
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		402: 'Insufficient credits',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
 export function imageType(bytes: Buffer) {
 	if (
@@ -32,6 +29,8 @@ export function imageType(bytes: Buffer) {
 		return 'image/jpeg';
 	return undefined;
 }
+// The response can contain success data or an error envelope. The operation
+// schema determines the result type after decoding.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -52,6 +51,7 @@ async function read(response: Response): Promise<unknown> {
 	const mediaType = imageType(bytes);
 	if (response.ok && mediaType)
 		return { mediaType, base64: bytes.toString('base64') };
+	// A non-image response is untrusted JSON. Check for an error before accessing fields.
 	const error: unknown = JSON.parse(bytes.toString('utf8'));
 	return error && typeof error === 'object' && 'error' in error
 		? { error: true }
@@ -61,6 +61,7 @@ export async function send(
 	key: string,
 	method: 'POST',
 	path: string,
+	// Each operation validates different fields before calling this shared transport.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('slazzer', 'api_key');
@@ -102,9 +103,7 @@ export async function send(
 		(('error' in body && Boolean(body.error)) ||
 			('success' in body && body.success === false));
 	if (response.ok && failed)
-		throw new Error(
-			'Slazzer API response: ' + diagnosis(body, response.status),
-		);
+		throw new Error('Slazzer API response: ' + diagnosis(response.status));
 	if (!response.ok) {
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
@@ -112,7 +111,7 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{

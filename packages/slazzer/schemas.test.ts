@@ -19,7 +19,8 @@ it('retains operation-specific schema types for images.upscale', () => {
 	};
 	type IsSpecific<T> = 0 extends 1 & T
 		? false
-		: unknown extends T
+		: // A schema accepting arbitrary output would make this type check vacuous.
+			unknown extends T
 			? false
 			: true;
 	const typed: IsSpecific<
