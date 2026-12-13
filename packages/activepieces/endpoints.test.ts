@@ -344,3 +344,19 @@ it.each(['oversize', 'interrupted'])(
 		expect(String(error) + JSON.stringify(error)).not.toContain(key);
 	},
 );
+
+it('preserves empty table names on single and paginated reads', async () => {
+	const table = { id: 'a'.repeat(21), projectId: 'b'.repeat(21), name: '' };
+	const page = {
+		data: [table, { ...table, id: 'c'.repeat(21), name: 'Orders' }],
+		next: null,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(table))
+		.mockResolvedValueOnce(Response.json(page));
+	await expect(api.tables.get({ id: table.id })).resolves.toEqual(table);
+	await expect(
+		api.tables.list({ projectId: table.projectId }),
+	).resolves.toEqual(page);
+});

@@ -90,7 +90,7 @@ const connection = base.extend({
 });
 const table = base.extend({
 	projectId: text,
-	name: text,
+	name: z.string(),
 	folderId: text.nullish(),
 });
 
