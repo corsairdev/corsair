@@ -752,6 +752,7 @@ export const BaseProviders = [
 	'laposta',
 	'lark',
 	'launchdarkly',
+	'layerre',
 	'leadfeeder',
 	'leadmagic',
 	'leadocean',
@@ -2207,6 +2208,7 @@ export const ProviderDisplayNames = {
 	laposta: 'Laposta',
 	lark: 'Lark',
 	launchdarkly: 'LaunchDarkly',
+	layerre: 'Layerre',
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
 	leadocean: 'LeadOcean',
@@ -3669,6 +3671,7 @@ export type AllProviders =
 	| 'laposta'
 	| 'lark'
 	| 'launchdarkly'
+	| 'layerre'
 	| 'leadfeeder'
 	| 'leadmagic'
 	| 'leadocean'
