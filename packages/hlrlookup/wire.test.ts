@@ -4,6 +4,11 @@ import { hlrlookup } from './index';
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [hlrlookup({ key, secret: 'paired' })] })
 	.hlrlookup.api;
+const openApi = createCorsair({
+	plugins: [
+		hlrlookup({ permissions: { mode: 'open' }, key, secret: 'paired' }),
+	],
+}).hlrlookup.api;
 
 it('account.balance sends the documented POST request', async () => {
 	const fixture = { Status: 'OK', Credits: 1234.5 };
@@ -66,7 +71,8 @@ it('numbers.validate sends the documented POST request', async () => {
 		await api.numbers.validate({
 			telephone_number: '12025550123',
 			save_to_cache: 'NO',
-			output_format: 'PLUS_E164',
+			input_format: '',
+			output_format: '',
 		}),
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(1);
@@ -89,7 +95,8 @@ it('numbers.validate sends the documented POST request', async () => {
 		api_secret: 'paired',
 		telephone_number: '12025550123',
 		save_to_cache: 'NO',
-		output_format: 'PLUS_E164',
+		input_format: '',
+		output_format: '',
 	});
 });
 it('numbers.validate rejects a response with no result fields', async () => {
@@ -131,7 +138,7 @@ it('numbers.validateBatch sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.numbers.validateBatch({
+		await openApi.numbers.validateBatch({
 			requests: [
 				{
 					telephone_number: '12025550123',
@@ -183,7 +190,7 @@ it('numbers.validateBatch sends the documented POST request', async () => {
 it('numbers.validateBatch rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.numbers.validateBatch({
+		openApi.numbers.validateBatch({
 			requests: [
 				{
 					telephone_number: '12025550123',
@@ -316,7 +323,7 @@ it('numbers.mnpBatch sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.numbers.mnpBatch({
+		await openApi.numbers.mnpBatch({
 			requests: [
 				{
 					telephone_number: '12025550123',
@@ -366,7 +373,7 @@ it('numbers.mnpBatch sends the documented POST request', async () => {
 it('numbers.mnpBatch rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.numbers.mnpBatch({
+		openApi.numbers.mnpBatch({
 			requests: [
 				{
 					telephone_number: '12025550123',
@@ -501,7 +508,7 @@ it('numbers.hlrBatch sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture));
 	expect(
-		await api.numbers.hlrBatch({
+		await openApi.numbers.hlrBatch({
 			requests: [
 				{
 					telephone_number: '12025550123',
@@ -551,7 +558,7 @@ it('numbers.hlrBatch sends the documented POST request', async () => {
 it('numbers.hlrBatch rejects a response with no result fields', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api.numbers.hlrBatch({
+		openApi.numbers.hlrBatch({
 			requests: [
 				{
 					telephone_number: '12025550123',

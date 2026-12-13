@@ -62,12 +62,11 @@ function operation<
 const entry = z.strictObject({
 	telephone_number: z.string().regex(/^[0-9]{1,15}$/),
 	input_format: z
-		.string()
-		.regex(/^[A-Z]{3}$/)
+		.union([z.literal(''), z.string().regex(/^[A-Z]{3}$/)])
 		.optional(),
 	output_format: z
 		.union([
-			z.enum(['E164', 'PLUS_E164', 'NATIONAL']),
+			z.enum(['', 'E164', 'PLUS_E164', 'NATIONAL']),
 			z.string().regex(/^[A-Z]{3}$/),
 		])
 		.optional(),
@@ -151,7 +150,7 @@ const operations = {
 		'/apiv2/validate',
 		batch,
 		validation,
-		'Validate format and issuing network for up to 80 numbers. Charges apply per number and require approval.',
+		'Validate format and issuing network for up to 80 numbers. Charges apply per number and require approval in the default cautious mode.',
 	),
 	'numbers.mnp': operation(
 		'numbers.mnp',
@@ -167,7 +166,7 @@ const operations = {
 		'/apiv2/mnp',
 		batch,
 		lookup,
-		'Check mobile number portability for up to 80 numbers. Charges apply per number and require approval.',
+		'Check mobile number portability for up to 80 numbers. Charges apply per number and require approval in the default cautious mode.',
 	),
 	'numbers.hlr': operation(
 		'numbers.hlr',
@@ -183,7 +182,7 @@ const operations = {
 		'/apiv2/hlr',
 		batch,
 		lookup,
-		'Check live network status for up to 80 numbers. Charges apply per number and require approval.',
+		'Check live network status for up to 80 numbers. Charges apply per number and require approval in the default cautious mode.',
 	),
 };
 export const hlrlookupEndpoints = {

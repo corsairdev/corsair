@@ -7,6 +7,11 @@ const key = 'stored+/?&';
 const fixture = { Status: 'OK', Credits: 1234.5 };
 const api = createCorsair({ plugins: [hlrlookup({ key, secret: 'paired' })] })
 	.hlrlookup.api;
+const openApi = createCorsair({
+	plugins: [
+		hlrlookup({ permissions: { mode: 'open' }, key, secret: 'paired' }),
+	],
+}).hlrlookup.api;
 it('runs the stored-account smoke path', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -223,7 +228,7 @@ it('never completes a partial stored pair with options', async () => {
 it('limits bulk charges before transport', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch');
 	await expect(
-		api.numbers.hlrBatch({
+		openApi.numbers.hlrBatch({
 			requests: Array(81).fill({ telephone_number: '12025550123' }),
 		}),
 	).rejects.toThrow(/Invalid/);
@@ -237,11 +242,59 @@ it('rejects partial batch envelopes', async () => {
 			Response.json({ results: [{ error: 'NULL_RESULT' }] }),
 		);
 	await expect(
-		api.numbers.hlrBatch({
+		openApi.numbers.hlrBatch({
 			requests: [
 				{ telephone_number: '12025550123' },
 				{ telephone_number: '12025550124' },
 			],
 		}),
 	).rejects.toThrow(/response count/);
+});
+
+it('requires approval for numbers.validateBatch by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.numbers.validateBatch({
+			requests: [
+				{ telephone_number: '12025550123' },
+				{ telephone_number: '12025550124' },
+			],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval for numbers.mnpBatch by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.numbers.mnpBatch({
+			requests: [
+				{ telephone_number: '12025550123' },
+				{ telephone_number: '12025550124' },
+			],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires approval for numbers.hlrBatch by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.numbers.hlrBatch({
+			requests: [
+				{ telephone_number: '12025550123' },
+				{ telephone_number: '12025550124' },
+			],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'numbers.validateBatch': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(hlrlookup({ permissions }).options?.permissions).toEqual(permissions);
 });
