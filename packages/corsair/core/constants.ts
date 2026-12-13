@@ -647,6 +647,7 @@ export const BaseProviders = [
 	'hitpay',
 	'hive',
 	'holded',
+	'holidayapi',
 	'honeybadger',
 	'honeycomb',
 	'honeyhive',
@@ -2102,6 +2103,7 @@ export const ProviderDisplayNames = {
 	hitpay: 'HitPay',
 	hive: 'Hive',
 	holded: 'Holded',
+	holidayapi: 'HolidayAPI',
 	honeybadger: 'Honeybadger',
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
@@ -3564,6 +3566,7 @@ export type AllProviders =
 	| 'hitpay'
 	| 'hive'
 	| 'holded'
+	| 'holidayapi'
 	| 'honeybadger'
 	| 'honeycomb'
 	| 'honeyhive'

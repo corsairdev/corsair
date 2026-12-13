@@ -1,0 +1,337 @@
+---
+title: "HolidayAPI API reference"
+sidebarTitle: "API"
+description: "API reference for the HolidayAPI plugin in Corsair: every `holidayapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Countries
+
+### list
+
+`countries.list`
+
+List supported countries and subdivisions.
+
+**Risk:** `read`
+
+```ts
+await corsair.holidayapi.api.countries.list({ country: 'GB', public: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | — |
+| `search` | `string` | No | — |
+| `public` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+| `requests` | `object` | No | — |
+| `countries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  available: number,
+  used: number,
+  resets: string
+}
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  code: string,
+  name: string,
+  languages?: string[],
+  codes?: {
+    alpha-2: string,
+    alpha-3: string,
+    numeric: number | string
+  },
+  currencies?: {
+    alpha: string
+  }[],
+  flag?: string | null,
+  subdivisions?: {
+    code: string,
+    name: string,
+    languages?: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Holidays
+
+### list
+
+`holidays.list`
+
+Find holidays by region, date, name or direction.
+
+**Risk:** `read`
+
+```ts
+await corsair.holidayapi.api.holidays.list({
+	year: 2025,
+	country: 'US',
+	month: 1,
+	day: 1,
+	public: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | — |
+| `year` | `number` | Yes | — |
+| `month` | `number` | No | — |
+| `day` | `number` | No | — |
+| `public` | `boolean` | No | — |
+| `subdivisions` | `boolean` | No | — |
+| `search` | `string` | No | — |
+| `language` | `string` | No | — |
+| `previous` | `boolean` | No | — |
+| `upcoming` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+| `requests` | `object` | No | — |
+| `holidays` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  available: number,
+  used: number,
+  resets: string
+}
+```
+</Accordion>
+
+<Accordion title="holidays full type">
+
+```text
+{
+  name: string,
+  date: string,
+  observed?: string | null,
+  public: boolean,
+  country: string,
+  uuid?: string,
+  weekday?: {
+    date: {
+      name: string,
+      numeric: string | number
+    },
+    observed?: {
+      name: string,
+      numeric: string | number
+    } | null
+  },
+  subdivisions?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Languages
+
+### list
+
+`languages.list`
+
+Look up language codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.holidayapi.api.languages.list({ language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+| `requests` | `object` | No | — |
+| `languages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  available: number,
+  used: number,
+  resets: string
+}
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  code: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workdays
+
+### count
+
+`workdays.count`
+
+Count working days for a region over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.holidayapi.api.workdays.count({ country: 'US', start: '2025-01-06', end: '2025-01-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+| `requests` | `object` | No | — |
+| `workdays` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  available: number,
+  used: number,
+  resets: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### offset
+
+`workdays.offset`
+
+Move forward or backward by a nonzero number of business days.
+
+**Risk:** `read`
+
+```ts
+await corsair.holidayapi.api.workdays.offset({ country: 'US', start: '2025-01-06', days: -1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `days` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+| `requests` | `object` | No | — |
+| `workday` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  available: number,
+  used: number,
+  resets: string
+}
+```
+</Accordion>
+
+<Accordion title="workday full type">
+
+```text
+{
+  date: string,
+  weekday?: {
+    name: string,
+    numeric: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
