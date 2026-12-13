@@ -128,6 +128,11 @@ export function integrationMcpFaqs(
 			question: `Can I use ${displayName} in Claude Duet?`,
 			answer: `Yes. Claude Duet uses the connectors on your Claude account. Add \`${MCP_URL}\` once as a custom connector under Customize > Connectors in Claude, sign in to Corsair, and ${displayName} is there when you ask Duet in a chat. On Team plans, an owner adds the connector first.`,
 		},
+		{
+			id: 'mcp-accounts',
+			question: `Can I connect more than one ${displayName} account?`,
+			answer: `Yes. You can connect up to five ${displayName} accounts, for example a work one and a personal one.`,
+		},
 	];
 }
 
