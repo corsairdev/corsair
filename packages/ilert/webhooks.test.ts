@@ -51,6 +51,7 @@ const rawBody = JSON.stringify(payload);
 const route = {};
 const credential = 'X-Ilert-Token';
 const headers = { [credential]: secret };
+// Supply only the fields read by the handler so missing credentials can be tested in isolation.
 const ctx = {
 	key: secret,
 	keys: { get_webhook_id: async () => 'north' },

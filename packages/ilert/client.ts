@@ -26,6 +26,7 @@ export type RequestSpec = {
 	path: string;
 	fields: object;
 };
+// The response shape depends on the operation. Its output schema validates the decoded value.
 export async function send(
 	key: string,
 	{ method, path, fields }: RequestSpec,
