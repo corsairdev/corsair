@@ -1165,6 +1165,7 @@ export const BaseProviders = [
 	'sevenshifts',
 	'sharefile',
 	'sharepoint',
+	'shipbob',
 	'shipday',
 	'shipengine',
 	'shippo',
@@ -2615,6 +2616,7 @@ export const ProviderDisplayNames = {
 	sevenshifts: '7shifts',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
+	shipbob: 'ShipBob',
 	shipday: 'Shipday',
 	shipengine: 'ShipStation API (formerly ShipEngine)',
 	shippo: 'Shippo',
@@ -4072,6 +4074,7 @@ export type AllProviders =
 	| 'sevenshifts'
 	| 'sharefile'
 	| 'sharepoint'
+	| 'shipbob'
 	| 'shipday'
 	| 'shipengine'
 	| 'shippo'

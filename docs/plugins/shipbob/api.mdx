@@ -1,0 +1,1073 @@
+---
+title: "ShipBob API reference"
+sidebarTitle: "API"
+description: "API reference for the ShipBob plugin in Corsair: every `shipbob.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Billing
+
+### invoices
+
+`billing.invoices`
+
+List invoice totals and currencies for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.billing.invoices({ PageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PageSize` | `number` | No | — |
+| `Cursor` | `string` | No | — |
+| `FromDate` | `string` | No | — |
+| `ToDate` | `string` | No | — |
+| `SortOrder` | `Ascending \| Descending` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `prev` | `string \| null` | No | — |
+| `items` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  invoice_id: number,
+  invoice_date: string,
+  amount: number,
+  currency_code?: string | null,
+  invoice_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channels
+
+### list
+
+`channels.list`
+
+List sales channels accessible to the merchant.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.channels.list({ RecordsPerPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordsPerPage` | `number` | No | — |
+| `Cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `prev` | `string \| null` | No | — |
+| `items` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  application_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Inventory
+
+### get
+
+`inventory.get`
+
+Get one inventory record.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.inventory.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `barcode` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`inventory.list`
+
+Search inventory by keyword. Use Cursor from the next page link.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.inventory.list({ PageSize: 10, SearchBy: 'MUG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PageSize` | `number` | No | — |
+| `Cursor` | `string` | No | — |
+| `SearchBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `prev` | `string \| null` | No | — |
+| `items` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  inventory_id: number,
+  name?: string | null,
+  sku?: string | null,
+  barcode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Levels
+
+### get
+
+`levels.get`
+
+Get available and on-hand quantities by inventory ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.levels.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `barcode` | `string \| null` | No | — |
+| `total_on_hand_quantity` | `number` | Yes | — |
+| `total_fulfillable_quantity` | `number` | Yes | — |
+| `total_backordered_quantity` | `number` | No | — |
+| `total_committed_quantity` | `number` | No | — |
+
+
+
+---
+
+### list
+
+`levels.list`
+
+Search stock levels by keyword. Use Cursor from the next page link.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.levels.list({ PageSize: 10, SearchBy: 'MUG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PageSize` | `number` | No | — |
+| `Cursor` | `string` | No | — |
+| `SearchBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `prev` | `string \| null` | No | — |
+| `items` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  inventory_id: number,
+  name?: string | null,
+  sku?: string | null,
+  barcode?: string | null,
+  total_on_hand_quantity: number,
+  total_fulfillable_quantity: number,
+  total_backordered_quantity?: number,
+  total_committed_quantity?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### centers
+
+`locations.centers`
+
+Find fulfillment centers and time zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.locations.centers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  city?: string | null,
+  country?: string | null,
+  timezone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`locations.list`
+
+List available fulfillment locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.locations.list({ AccessGranted: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeInactive` | `boolean` | No | — |
+| `ReceivingEnabled` | `boolean` | No | — |
+| `AccessGranted` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  is_active?: boolean,
+  is_receiving_enabled?: boolean,
+  access_granted?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Orders
+
+### cancel
+
+`orders.cancel`
+
+Cancel eligible shipments for the order. Inspect partial success before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipbob.api.orders.cancel({ id: 123, channel: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `channel` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | — |
+| `status` | `Success \| Failure \| PartialSuccess` | Yes | — |
+| `canceled_shipment_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="canceled_shipment_results full type">
+
+```text
+{
+  shipment_id: number,
+  is_success: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cancelled
+
+`orders.cancelled`
+
+Find cancelled orders for reconciliation.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.orders.cancelled({ Page: 1, Limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | — |
+| `Limit` | `number` | No | — |
+| `IsTrackingUploaded` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  order_number?: string | null,
+  reference_id?: string | null,
+  shipment_ids?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`orders.get`
+
+Get an order and its fulfillment status.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.orders.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `reference_id` | `string \| null` | No | — |
+| `order_number` | `string \| null` | No | — |
+| `created_date` | `string` | No | — |
+| `shipments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  id: number,
+  order_id?: number,
+  status: string,
+  delivery_date?: string | null,
+  tracking?: {
+    carrier?: string | null,
+    tracking_number?: string | null,
+    shipping_date?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orders.list`
+
+Page through orders by creation date, last update or tracking availability.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.orders.list({ Page: 1, Limit: 10, HasTracking: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | — |
+| `Limit` | `number` | No | — |
+| `StartDate` | `string` | No | — |
+| `EndDate` | `string` | No | — |
+| `HasTracking` | `boolean` | No | — |
+| `SortOrder` | `Newest \| Oldest` | No | — |
+| `LastUpdateStartDate` | `string` | No | — |
+| `LastUpdateEndDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  reference_id?: string | null,
+  order_number?: string | null,
+  created_date?: string,
+  shipments?: {
+    id: number,
+    order_id?: number,
+    status: string,
+    delivery_date?: string | null,
+    tracking?: {
+      carrier?: string | null,
+      tracking_number?: string | null,
+      shipping_date?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Products
+
+### get
+
+`products.get`
+
+Get one product record.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.products.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`products.list`
+
+Search products by keyword. Use Cursor from the next page link.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.products.list({ PageSize: 10, Search: 'MUG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PageSize` | `number` | No | — |
+| `Cursor` | `string` | No | — |
+| `Search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `prev` | `string \| null` | No | — |
+| `items` | `object[] \| null` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  type?: string | null,
+  created_on?: string | null,
+  updated_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Receiving
+
+### get
+
+`receiving.get`
+
+Get a warehouse receiving order.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.receiving.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `expected_arrival_date` | `string \| null` | No | — |
+| `purchase_order_number` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`receiving.list`
+
+List warehouse receiving orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.receiving.list({ Page: 1, Limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | — |
+| `Limit` | `number` | No | — |
+| `InsertStartDate` | `string` | No | — |
+| `InsertEndDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  expected_arrival_date?: string | null,
+  purchase_order_number?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Returns
+
+### get
+
+`returns.get`
+
+Check a return status.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.returns.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `original_shipment_id` | `number \| null` | No | — |
+| `tracking_number` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`returns.list`
+
+List returns using a numeric page cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.returns.list({ Cursor: 1, Limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Cursor` | `number` | No | — |
+| `Limit` | `number` | No | — |
+| `SortOrder` | `Asc \| Desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `prev` | `string \| null` | No | — |
+| `items` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  reference_id?: string | null,
+  original_shipment_id?: number | null,
+  tracking_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shipments
+
+### cancel
+
+`shipments.cancel`
+
+Cancel a shipment on an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipbob.api.shipments.cancel({ orderId: 123, id: 234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `order_id` | `number` | No | — |
+| `status` | `string` | Yes | — |
+| `delivery_date` | `string \| null` | No | — |
+| `tracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  carrier?: string | null,
+  tracking_number?: string | null,
+  shipping_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forOrder
+
+`shipments.forOrder`
+
+List shipments for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.shipments.forOrder({ orderId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  order_id?: number,
+  status: string,
+  delivery_date?: string | null,
+  tracking?: {
+    carrier?: string | null,
+    tracking_number?: string | null,
+    shipping_date?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`shipments.get`
+
+Get a shipment and its carrier tracking number.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.shipments.get({ id: 234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `order_id` | `number` | No | — |
+| `status` | `string` | Yes | — |
+| `delivery_date` | `string \| null` | No | — |
+| `tracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  carrier?: string | null,
+  tracking_number?: string | null,
+  shipping_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### logs
+
+`shipments.logs`
+
+Get shipment logs with timestamps and event types.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.shipments.logs({ id: 234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  log_type_id: number,
+  log_type_name?: string | null,
+  timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### timeline
+
+`shipments.timeline`
+
+Get shipment timeline with timestamps and event types.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.shipments.timeline({ id: 234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  log_type_id: number,
+  log_type_name?: string | null,
+  timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Shipping
+
+### methods
+
+`shipping.methods`
+
+List merchant shipping methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.shipbob.api.shipping.methods({ Page: 1, Limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | — |
+| `Limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  active: boolean,
+  service_level?: {
+    id: number,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
