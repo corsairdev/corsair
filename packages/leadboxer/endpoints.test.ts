@@ -210,3 +210,20 @@ it('accepts an empty dataset list', async () => {
 		.mockResolvedValueOnce(Response.json({ data: [], metaData: null }));
 	await expect(api.datasets.list({})).resolves.toEqual({ data: [] });
 });
+
+it('reports a credit limit without replaying the lookup or exposing provider details', async () => {
+	const domain = 'private.example.com';
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message: key + ' ' + domain }, { status: 402 }),
+		);
+	const error = await api.companies.byDomain({ domain }).catch(rejectedError);
+	expect(error).toMatchObject({
+		status: 402,
+		message: 'LeadBoxer 402: Credit limit exceeded',
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+	for (const secret of [key, domain])
+		expect(String(error) + JSON.stringify(error)).not.toContain(secret);
+});

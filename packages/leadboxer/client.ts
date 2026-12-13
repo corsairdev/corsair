@@ -6,6 +6,7 @@ import { ApiError } from 'corsair/http';
 const diagnostics: Partial<Record<number, string>> = {
 	400: 'Invalid request',
 	401: 'Invalid credentials',
+	402: 'Credit limit exceeded',
 	403: 'Access denied',
 	404: 'Resource not found',
 	429: 'Rate limit or quota exceeded',
