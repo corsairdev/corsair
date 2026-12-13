@@ -192,7 +192,7 @@ it('preserves numeric intensity with a matching key and hides coordinates on err
 		.mockResolvedValueOnce(Response.json(loc, { status: 400 }));
 	expect(
 		(await client.electricitymaps.api.carbonIntensity.getLatest(loc)).data
-			.value,
+			?.value,
 	).toBe(129.47);
 	const error = await api.carbonIntensity
 		.getLatest(loc)

@@ -328,3 +328,47 @@ it('carbonFreeEnergy.getRange sends the documented GET request', async () => {
 	});
 	expect(init?.body).toBeUndefined();
 });
+
+const noData = {
+	zone: 'DK-DK2',
+	unit: '%',
+	temporalGranularity: 'hourly',
+	data: null,
+};
+it.each([
+	[
+		'carbon intensity',
+		() => api.carbonIntensity.getLatest({ zone: noData.zone }),
+	],
+	[
+		'past carbon intensity',
+		() =>
+			api.carbonIntensity.getPast({
+				zone: noData.zone,
+				datetime: '2026-10-29T08:00:00Z',
+			}),
+	],
+	[
+		'renewable share',
+		() => api.renewableEnergy.getLatest({ zone: noData.zone }),
+	],
+	[
+		'carbon-free share',
+		() => api.carbonFreeEnergy.getLatest({ zone: noData.zone }),
+	],
+] as const)('preserves null data for %s', async (_, run) => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(noData));
+	await expect(run()).resolves.toEqual(noData);
+});
+it('still requires an array for range data', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(noData));
+	await expect(
+		api.carbonIntensity.getRange({
+			zone: noData.zone,
+			start: '2026-10-29T08:00:00Z',
+			end: '2026-10-29T10:00:00Z',
+		}),
+	).rejects.toThrow(
+		'Invalid ElectricityMaps carbonIntensity.getRange response',
+	);
+});

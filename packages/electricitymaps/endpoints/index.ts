@@ -97,7 +97,7 @@ const latest = z.looseObject({
 	zone: z.string().min(1),
 	unit: z.string(),
 	temporalGranularity: z.string(),
-	data: point,
+	data: point.nullable(),
 });
 const series = latest.extend({ data: z.array(point) });
 
