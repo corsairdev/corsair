@@ -27,6 +27,7 @@ export type RequestSpec = {
 	body?: string | FormData;
 	public?: boolean;
 };
+// Decoding only removes the wire encoding. The selected endpoint validates the result.
 function decode(text: string): unknown {
 	return JSON.parse(text);
 }
