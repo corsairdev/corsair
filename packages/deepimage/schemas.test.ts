@@ -13,6 +13,7 @@ it('retains operation-specific schema types for images.submit', () => {
 		output_format: 'png',
 	};
 	const data = { job: '44d46e9a-c3d5-11ed-af64-0242ac1f000f' };
+	// Only a top type accepts unknown. A concrete fixture alone would also fit a widened schema.
 	type IsSpecific<T> = 0 extends 1 & T
 		? false
 		: unknown extends T

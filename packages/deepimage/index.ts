@@ -3,13 +3,11 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-
+import { createKeyBuilder } from './client';
 import {
 	deepimageEndpointMeta,
 	deepimageEndpointSchemas,
@@ -50,6 +48,8 @@ export type DeepImagePlugin<T extends DeepImagePluginOptions> = CorsairPlugin<
 
 export { deepimageEndpointSchemas };
 
+// All plugin options are optional. TypeScript cannot infer the caller’s narrower
+// option type from an omitted argument, so only the empty default needs a cast.
 export function deepimage<const T extends DeepImagePluginOptions>(
 	incoming: DeepImagePluginOptions & T = {} as DeepImagePluginOptions & T,
 ): DeepImagePlugin<T> {
@@ -85,33 +85,7 @@ export function deepimage<const T extends DeepImagePluginOptions>(
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
-		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				DeepImagePluginOptions,
-				typeof deepimageAuthConfig
-			>,
-			source,
-		) => {
-			if (source !== 'endpoint') return '';
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			// Older SDKs cannot confirm that an unnamed account wasn't selected.
-			const key =
-				saved ||
-				(ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			if (!key?.trim() || /[\r\n\x00]/.test(key))
-				throw new AuthMissingError('deepimage', 'api_key');
-			return key;
-		},
+		keyBuilder: createKeyBuilder(options),
 	};
 }
 
