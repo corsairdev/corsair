@@ -35,6 +35,16 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 
 const uuid = z.uuid();
 const name = z.string().trim().min(1);
+const patch = z
+	.strictObject({
+		id: uuid,
+		name: name.optional(),
+		description: z.string().nullish(),
+	})
+	.refine(
+		({ name, description }) => name !== undefined || description !== undefined,
+		'Supply a name or description',
+	);
 const object = z.object({
 	id: uuid,
 	name: z.string(),
@@ -124,7 +134,7 @@ const operations = {
 	'projects.update': operation(
 		'write',
 		'Rename or describe one project',
-		z.strictObject({ id: uuid, name, description: z.string().nullish() }),
+		patch,
 		project,
 		({ id, ...fields }) => ({
 			method: 'PATCH',
@@ -187,7 +197,7 @@ const operations = {
 	'datasets.update': operation(
 		'write',
 		'Rename or describe one dataset',
-		z.strictObject({ id: uuid, name, description: z.string().nullish() }),
+		patch,
 		dataset,
 		({ id, ...fields }) => ({
 			method: 'PATCH',
@@ -266,7 +276,7 @@ const operations = {
 	'experiments.update': operation(
 		'write',
 		'Rename or describe one experiment',
-		z.strictObject({ id: uuid, name, description: z.string().nullish() }),
+		patch,
 		experiment,
 		({ id, ...fields }) => ({
 			method: 'PATCH',

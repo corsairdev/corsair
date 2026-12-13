@@ -174,3 +174,21 @@ it('rejects opposing cursors and unspecified experiment visibility', async () =>
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it.each(['projects', 'datasets', 'experiments'] as const)(
+	'allows description-only edits to %s but refuses empty patches',
+	async (resource) => {
+		const fixture = cases[`${resource}.update`];
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture.reply));
+		const { id } = fixture.input;
+		const { update } = braintrustEndpoints[resource];
+		await expect(update(ctx, { id })).rejects.toThrow('Invalid');
+		await update(ctx, { id, description: 'New summary' });
+		expect(wire).toHaveBeenCalledTimes(1);
+		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual({
+			description: 'New summary',
+		});
+	},
+);
