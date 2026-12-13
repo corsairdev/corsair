@@ -1184,6 +1184,7 @@ export const BaseProviders = [
 	'snyk',
 	'sophoscentral',
 	'sourcegraph',
+	'speechmatics',
 	'spendesk',
 	'spider',
 	'splitwise',
@@ -2603,6 +2604,7 @@ export const ProviderDisplayNames = {
 	snyk: 'Snyk',
 	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
+	speechmatics: 'Speechmatics',
 	spendesk: 'Spendesk',
 	spider: 'Spider',
 	splitwise: 'Splitwise',
@@ -4029,6 +4031,7 @@ export type AllProviders =
 	| 'snyk'
 	| 'sophoscentral'
 	| 'sourcegraph'
+	| 'speechmatics'
 	| 'spendesk'
 	| 'spider'
 	| 'splitwise'
