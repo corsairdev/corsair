@@ -115,6 +115,7 @@ it('authenticates scoped deliveries and forwards only the allowed fields', async
 it('does not borrow the option API key for a partially stored account', async () => {
 	const build = tomorrowio({ key: 'configured' }).keyBuilder!;
 	for (const field of ['get_webhook_secret', 'get_webhook_id']) {
+		// Supply only the fields read by the handler so missing credentials can be tested in isolation.
 		const ctx = {
 			tenantId: 'default',
 			hasExplicitAccount: false,

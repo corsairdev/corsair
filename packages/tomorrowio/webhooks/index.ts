@@ -16,6 +16,7 @@ const envelope = z.object({
 });
 const delivery = z.object({ type: z.literal('alert.received') });
 type Event = z.infer<typeof delivery>;
+// Adapters may supply raw text or unvalidated JSON. Check the shape before dispatch.
 function parse(input: unknown) {
 	try {
 		const body = typeof input === 'string' ? JSON.parse(input) : input;
