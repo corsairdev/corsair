@@ -144,7 +144,7 @@ it('customVoices.list sends the documented GET request', async () => {
 			name: 'Example',
 			model: 'ssfm-v30',
 			source: 'instant',
-			status: 'ready',
+			status: 'completed',
 			created_at: '2026-01-01T00:00:00Z',
 		},
 	];
@@ -177,7 +177,7 @@ it('customVoices.get sends the documented GET request', async () => {
 		name: 'Example',
 		model: 'ssfm-v30',
 		source: 'instant',
-		status: 'ready',
+		status: 'completed',
 		created_at: '2026-01-01T00:00:00Z',
 	};
 	const wire = jest

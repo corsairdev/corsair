@@ -202,3 +202,47 @@ it('enforces recommendation limits before sending text', async () => {
 	).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
 });
+it.each([
+	['completed', null],
+	['failed', 'Audio too short'],
+])('preserves %s voice state and failure details', async (status, error) => {
+	const voice = {
+		voice_id: 'tc_demo',
+		name: 'Example',
+		model: 'ssfm-v30',
+		source: 'instant',
+		status,
+		error,
+		created_at: '2026-01-01T00:00:00Z',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(voice))
+		.mockResolvedValueOnce(Response.json([voice]));
+	expect(await api.customVoices.get({ voice_id: 'tc_demo' })).toEqual(voice);
+	expect(await api.customVoices.list({})).toEqual([voice]);
+});
+it('retains preview links and explicit nulls on both voice routes', async () => {
+	const voice = {
+		voice_id: 'tc_demo',
+		voice_name: { eng: 'Example', kor: '예시' },
+		voice_type: 'original',
+		models: [],
+		preview_url: 'https://example.org/demo.mp3',
+	};
+	const voiceWithoutPreview = { ...voice, preview_url: null };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(voice))
+		.mockResolvedValueOnce(Response.json([voice, voiceWithoutPreview]));
+	expect(await api.voices.get({ voice_id: 'tc_demo' })).toEqual(voice);
+	expect(await api.voices.list({})).toEqual([voice, voiceWithoutPreview]);
+});
+it('still rejects an error without voice metadata', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ error: 'unavailable' }));
+	await expect(api.customVoices.get({ voice_id: 'tc_demo' })).rejects.toThrow(
+		/response/,
+	);
+});

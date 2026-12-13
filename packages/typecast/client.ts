@@ -69,7 +69,15 @@ export async function send(
 	const failed =
 		body !== null &&
 		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
+		// A custom voice carries its training failure reason as metadata.
+		(('error' in body &&
+			!(
+				path === '/v1/custom-voices/{voice_id}' &&
+				'voice_id' in body &&
+				'status' in body &&
+				(body.error === null || typeof body.error === 'string')
+			)) ||
+			('success' in body && body.success === false));
 	if (response.ok && failed)
 		throw new Error(
 			'Typecast API response: ' + diagnosis(body, response.status),

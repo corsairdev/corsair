@@ -85,6 +85,7 @@ const schemaVoiceV3 = z.object({
 	use_cases: z.array(z.string()).nullish(),
 	voice_name: schemaVoiceName,
 	voice_type: schemaVoiceType,
+	preview_url: z.string().nullable().nullish(),
 });
 
 const schemaRecommendedVoice = z.object({
@@ -97,6 +98,7 @@ const schemaCustomVoiceStatus = z.string();
 
 const schemaCustomVoiceItem = z.object({
 	name: z.string(),
+	error: z.string().nullable().nullish(),
 	model: z.string(),
 	source: z.string(),
 	status: schemaCustomVoiceStatus,
