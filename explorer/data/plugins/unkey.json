@@ -1,0 +1,530 @@
+{
+  "id": "unkey",
+  "displayName": "Unkey",
+  "description": "List Unkey projects, apps, environments, deployments and domains, and create or rename projects.",
+  "npmPackageName": "@corsair-dev/unkey",
+  "authTypes": [],
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [],
+  "api": [
+    {
+      "path": "unkey.api.apps.get",
+      "shortPath": "apps.get",
+      "description": "Get one app",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, slug: string, createdAt: number, deleteProtection: boolean, isRolledBack: boolean, currentDeploymentId?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.apps.list",
+      "shortPath": "apps.list",
+      "description": "List apps",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, slug: string, createdAt: number, deleteProtection: boolean, isRolledBack: boolean, currentDeploymentId?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ cursor?: string | null, hasMore: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.deployments.get",
+      "shortPath": "deployments.get",
+      "description": "Get one deployment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: string, isCurrent: boolean, environment: string, app: string, project: string, createdAt: number, finishedAt?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.deployments.list",
+      "shortPath": "deployments.list",
+      "description": "List deployments",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(pending | starting | building | deploying | network | finalizing | ready | failed | skipped | awaiting_approval | stopped | superseded | cancelled)[]"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: string, isCurrent: boolean, environment: string, app: string, project: string, createdAt: number, finishedAt?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ cursor?: string | null, hasMore: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.domains.get",
+      "shortPath": "domains.get",
+      "description": "Get one domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, domain: string, status: string, projectId: string, appId: string, environmentId: string, createdAt: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List domains",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, domain: string, status: string, projectId: string, appId: string, environmentId: string, createdAt: number }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ cursor?: string | null, hasMore: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.environments.get",
+      "shortPath": "environments.get",
+      "description": "Get one environment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, kind: string, createdAt: number, deleteProtection: boolean, currentDeploymentId?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "List environments",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, slug: string, kind: string, createdAt: number, deleteProtection: boolean, currentDeploymentId?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a project",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get one project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, slug: string, createdAt: number, deleteProtection: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, slug: string, createdAt: number, deleteProtection: boolean }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ cursor?: string | null, hasMore: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unkey.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Rename a project",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ requestId: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, slug: string, createdAt: number, deleteProtection: boolean }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

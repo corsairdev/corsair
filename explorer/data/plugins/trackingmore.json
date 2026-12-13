@@ -1,0 +1,372 @@
+{
+  "id": "trackingmore",
+  "displayName": "TrackingMore",
+  "description": "Detect couriers, register shipments, track deliveries and look up air waybills in TrackingMore.",
+  "npmPackageName": "@corsair-dev/trackingmore",
+  "authTypes": [],
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [],
+  "api": [
+    {
+      "path": "trackingmore.api.airlines.list",
+      "shortPath": "airlines.list",
+      "description": "List airlines and cargo prefixes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ airline_name: string, airline_three_digit_code: string, airline_IATA_code?: string | null, airline_country_iso2?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.couriers.detect",
+      "shortPath": "couriers.detect",
+      "description": "Find couriers matching a tracking number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ courier_name: string, courier_code: string, courier_country_iso2?: string | null, tracking_required_fields?: string[] | null, optional_fields?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.couriers.list",
+      "shortPath": "couriers.list",
+      "description": "List supported couriers and required tracking fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ courier_name: string, courier_code: string, courier_country_iso2?: string | null, tracking_required_fields?: string[] | null, optional_fields?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.trackings.batch",
+      "shortPath": "trackings.batch",
+      "description": "Register up to 40 packages at one credit per new pair. Inspect the error array for partial failures.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, courier_code: string, order_number?: string, title?: string, origin_country_iso2?: string, destination_country_iso2?: string, recipient_postcode?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success: { id: string, tracking_number: string, courier_code: string, title?: string | null, delivery_status?: string | null, order_number?: string | null, created_at?: string, updating?: boolean }[], error: { tracking_number: string, courier_code: string, errorCode: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.trackings.create",
+      "shortPath": "trackings.create",
+      "description": "Start tracking a package. Costs one credit per new tracking number and courier combination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, courier_code: string, order_number?: string, title?: string, origin_country_iso2?: string, destination_country_iso2?: string, recipient_postcode?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, courier_code: string, title?: string | null, delivery_status?: string | null, order_number?: string | null, created_at?: string, updating?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.trackings.delete",
+      "shortPath": "trackings.delete",
+      "description": "Permanently delete a tracking. Re-registering costs one credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, courier_code: string, title?: string | null, delivery_status?: string | null, order_number?: string | null, created_at?: string, updating?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.trackings.list",
+      "shortPath": "trackings.list",
+      "description": "List tracking results. Separate up to 40 tracking numbers with commas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "courier_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived_status",
+            "optional": true,
+            "type": "true | tracking"
+          },
+          {
+            "key": "items_amount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pages_amount",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, courier_code: string, title?: string | null, delivery_status?: string | null, order_number?: string | null, created_at?: string, updating?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.trackings.retrack",
+      "shortPath": "trackings.retrack",
+      "description": "Resume an expired tracking. Check your credit balance before resubmitting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, courier_code: string, title?: string | null, delivery_status?: string | null, order_number?: string | null, created_at?: string, updating?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.trackings.update",
+      "shortPath": "trackings.update",
+      "description": "Update order metadata for a tracking.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ order_number?: string, title?: string, origin_country_iso2?: string, destination_country_iso2?: string, recipient_postcode?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, courier_code: string, title?: string | null, delivery_status?: string | null, order_number?: string | null, created_at?: string, updating?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.waybills.create",
+      "shortPath": "waybills.create",
+      "description": "Create and track an air waybill for 50 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ awb_number: string, note?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ awb_number: string, awb_status?: string | null, awb_substatus?: string | null, origin?: string | null, destination?: string | null, last_event?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trackingmore.api.waybills.get",
+      "shortPath": "waybills.get",
+      "description": "Look up a registered air waybill.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "awb_numbers",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ code: 200 | 201 | 200 | 201 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success: { awb_number: string, awb_status?: string | null, awb_substatus?: string | null, origin?: string | null, destination?: string | null, last_event?: string | null }[], error: { awb_number: string, errorcode?: number | string }[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

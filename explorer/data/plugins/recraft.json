@@ -1,0 +1,823 @@
+{
+  "id": "recraft",
+  "displayName": "Recraft",
+  "description": "Check Recraft credits, generate raster and vector images, edit images and create styles.",
+  "npmPackageName": "@corsair-dev/recraft",
+  "authTypes": [],
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [],
+  "api": [
+    {
+      "path": "recraft.api.account.balance",
+      "shortPath": "account.balance",
+      "description": "Read the API unit balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.creativeUpscale",
+      "shortPath": "images.creativeUpscale",
+      "description": "Upscale and regenerate detail. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_format",
+            "optional": true,
+            "type": "webp | png"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ image_id?: string, url: string } | { image_id?: string, b64_json: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.crispUpscale",
+      "shortPath": "images.crispUpscale",
+      "description": "Increase resolution while preserving image content. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_format",
+            "optional": true,
+            "type": "webp | png"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ image_id?: string, url: string } | { image_id?: string, b64_json: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.enhance",
+      "shortPath": "images.enhance",
+      "description": "Sharpen textures with V4.1 Pro. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "refinement",
+            "optional": true,
+            "type": "moderate | subtle"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ image_id?: string, url: string } | { image_id?: string, b64_json: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.eraseRegion",
+      "shortPath": "images.eraseRegion",
+      "description": "Erase a masked region. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mask_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ image_id?: string, url: string } | { image_id?: string, b64_json: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.generate",
+      "shortPath": "images.generate",
+      "description": "Generate up to six images from a prompt. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv4_styles | recraftv4_styles_pro | recraftv4_1 | recraftv4_1_vector | recraftv4_1_pro | recraftv4_1_pro_vector | recraftv4 | recraftv4_vector | recraftv4_pro | recraftv4_pro_vector | recraftv3 | recraftv3_vector | recraftv2 | recraftv2_vector | recraftv4_1_flash_v2"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "1:1 | 2:1 | 1:2 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 6:10 | 14:10 | 10:14 | 16:9 | 9:16 | 1024x1024 | 1536x768 | 768x1536 | 1280x832 | 832x1280 | 1216x896 | 896x1216 | 1152x896 | 896x1152 | 832x1344 | 1280x896 | 896x1280 | 1344x768 | 768x1344 | 2048x2048 | 3072x1536 | 1536x3072 | 2560x1664 | 1664x2560 | 2432x1792 | 1792x2432 | 2304x1792 | 1792x2304 | 1664x2688 | 2560x1792 | 1792x2560 | 2688x1536 | 1536x2688 | 2048x1024 | 1024x2048 | 1536x1024 | 1024x1536 | 1365x1024 | 1024x1365 | 1280x1024 | 1024x1280 | 1024x1707 | 1434x1024 | 1024x1434 | 1820x1024 | 1024x1820"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "random_seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "image_format",
+            "optional": true,
+            "type": "webp | png"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "url | b64_json"
+          },
+          {
+            "key": "zdr",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.generateBackground",
+      "shortPath": "images.generateBackground",
+      "description": "Generate the masked background. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv3 | recraftv3_vector"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "negative_prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mask_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.inpaint",
+      "shortPath": "images.inpaint",
+      "description": "Regenerate the masked region. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv3 | recraftv3_vector"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "negative_prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mask_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.outpaint",
+      "shortPath": "images.outpaint",
+      "description": "Extend the image to a new aspect ratio. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv3 | recraftv3_vector"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "negative_prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "1:1 | 2:1 | 1:2 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 6:10 | 14:10 | 10:14 | 16:9 | 9:16"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.removeBackground",
+      "shortPath": "images.removeBackground",
+      "description": "Make the background transparent. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_format",
+            "optional": true,
+            "type": "webp | png"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ image_id?: string, url: string } | { image_id?: string, b64_json: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.replaceBackground",
+      "shortPath": "images.replaceBackground",
+      "description": "Replace the background from a prompt. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv3 | recraftv3_vector"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "negative_prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.transform",
+      "shortPath": "images.transform",
+      "description": "Generate from a reference image and prompt. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv4_1 | recraftv4"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "strength",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.variations",
+      "shortPath": "images.variations",
+      "description": "Remix an image without a prompt. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "1:1 | 2:1 | 1:2 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 6:10 | 14:10 | 10:14 | 16:9 | 9:16"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "random_seed",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ image_id?: string, url: string } | { image_id?: string, b64_json: string })[]"
+          },
+          {
+            "key": "style_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.images.vectorize",
+      "shortPath": "images.vectorize",
+      "description": "Convert a raster image to SVG. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "v1 | v1_pro"
+          },
+          {
+            "key": "shape_stacking",
+            "optional": true,
+            "type": "hierarchical | cut_out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ image_id?: string, url: string } | { image_id?: string, b64_json: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.prompts.enhance",
+      "shortPath": "prompts.enhance",
+      "description": "Expand an image prompt. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "zdr",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enhanced_prompt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recraft.api.styles.create",
+      "shortPath": "styles.create",
+      "description": "Create a reusable style from reference images. Spends API units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_urls",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "recraftv4_styles | recraftv4_styles_pro | recraftv4_1 | recraftv4"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "flexible | precise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
