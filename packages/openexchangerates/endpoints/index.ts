@@ -48,7 +48,7 @@ const code = z.string().regex(/^[A-Z]{3}$/);
 const symbol = z
 	.string()
 	.max(32)
-	.regex(/^[A-Z]{3,}(?:_[A-Z0-9]+)*$/);
+	.regex(/^[A-Z]+(?:_[A-Z0-9]+)*$/);
 const flag = z.boolean().optional();
 const query = z.strictObject({
 	base: code.optional(),

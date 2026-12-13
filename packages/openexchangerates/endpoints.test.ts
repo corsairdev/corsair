@@ -212,23 +212,36 @@ it('keeps monetary amounts out of HTTP errors', async () => {
 it('accepts alternative symbols for names, rates and explicit filters', async () => {
 	const names = {
 		EUR: 'Euro',
+		X: 'Single-letter fixture',
+		XY: 'Two-letter fixture',
 		DOGE: 'Dogecoin',
 		VEF_DIPRO: 'Venezuelan bolivar',
 	};
-	const rates = { EUR: 0.91, DOGE: 3.5, VEF_DIPRO: 10 };
+	const rates = { EUR: 0.91, X: 1, XY: 2, DOGE: 3.5, VEF_DIPRO: 10 };
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(names))
+		.mockResolvedValueOnce(Response.json({ ...fixture, rates }))
 		.mockResolvedValueOnce(Response.json({ ...fixture, rates }));
 	await expect(
 		api.currencies.list({ show_alternative: true }),
 	).resolves.toEqual(names);
-	const symbols = 'EUR,DOGE,VEF_DIPRO';
+	const symbols = 'EUR,X,XY,DOGE,VEF_DIPRO';
 	await expect(
 		api.rates.getLatest({ show_alternative: true, symbols }),
 	).resolves.toMatchObject({ rates });
 	expect(
 		new URL(String(wire.mock.calls[1]?.[0])).searchParams.get('symbols'),
+	).toBe(symbols);
+	await expect(
+		api.rates.getHistorical({
+			date: '2015-12-11',
+			show_alternative: true,
+			symbols,
+		}),
+	).resolves.toMatchObject({ rates });
+	expect(
+		new URL(String(wire.mock.calls[2]?.[0])).searchParams.get('symbols'),
 	).toBe(symbols);
 });
 it.each(['EUR,,USD', 'EUR,', 'eur', 'EUR,../USD', 'USD_'])(
@@ -239,3 +252,11 @@ it.each(['EUR,,USD', 'EUR,', 'eur', 'EUR,../USD', 'USD_'])(
 		expect(wire).not.toHaveBeenCalled();
 	},
 );
+
+it('keeps the base currency restricted to three letters', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.rates.getLatest({ base: 'XY', show_alternative: true }),
+	).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});
