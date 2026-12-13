@@ -123,6 +123,7 @@ const operations = {
 		z
 			.strictObject({
 				url: https.refine((v) => {
+					if (!URL.canParse(v)) return false;
 					const u = new URL(v);
 					return !u.username && !u.password;
 				}),

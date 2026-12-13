@@ -224,3 +224,15 @@ it('refuses embedded credentials and invalid idempotency keys', async () => {
 	).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('rejects malformed URLs without exposing input or contacting the provider', async () => {
+	const url = 'https://[private-input';
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const error = await api.jobs
+		.createHosted({ url, format: 'png', idempotencyKey: 'test' })
+		.catch((reason: unknown) => reason);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).toContain('Invalid');
+	expect(String(error) + JSON.stringify(error)).not.toContain('private-input');
+	expect(wire).not.toHaveBeenCalled();
+});
