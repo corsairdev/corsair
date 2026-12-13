@@ -266,30 +266,28 @@ export const trackingmoreEndpoints = {
 		get: operations['waybills.get'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+// Object.fromEntries loses literal keys. Each projection below keeps the original
+// operation name paired with fields taken only from that operation.
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const trackingmoreEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const trackingmoreEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const trackingmoreEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const trackingmoreEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const trackingmoreEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const trackingmoreEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const trackingmoreEndpointInputSchemas = project('input');
+export const trackingmoreEndpointOutputSchemas = project('output');

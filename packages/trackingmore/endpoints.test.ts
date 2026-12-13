@@ -4,7 +4,7 @@ import { reason } from './client';
 import { trackingmore, trackingmoreEndpointSchemas } from './index';
 
 const key = 'mock-credential';
-const plugin = trackingmore({ key: 'option' });
+const plugin = trackingmore({ authType: 'api_key', key: 'option' });
 const { db, cleanup } = createTestDatabase();
 const { trackingmore: account } = createCorsair({
 	plugins: [plugin],
@@ -18,9 +18,13 @@ beforeAll(async () => {
 	await account.keys.set_api_key(key);
 });
 afterAll(cleanup);
+type Schemas = typeof trackingmoreEndpointSchemas;
 type Fixture = {
-	id: keyof typeof trackingmoreEndpointSchemas;
-	args: Record<string, unknown>;
+	[K in keyof Schemas]: {
+		id: K;
+		args: import('zod').input<Schemas[K]['input']>;
+	};
+}[keyof Schemas] & {
 	method: string;
 	path: string;
 	body: object | null;
@@ -28,16 +32,36 @@ type Fixture = {
 	status: number;
 	risk: string;
 };
-const cases = require('./wire-cases.json') as Fixture[];
-type Call = (args: object) => Promise<unknown>;
-function invoke(test: Fixture) {
-	const [group, name] = test.id.split('.');
-	const tree = account.api as unknown as Record<string, Record<string, Call>>;
-	const call = group && name ? tree[group]?.[name] : undefined;
-	if (!call) throw new Error('Unknown endpoint');
-	return call(test.args);
+const cases: Fixture[] = require('./wire-cases.json');
+function invoke(test: Fixture, api = account.api) {
+	switch (test.id) {
+		case 'couriers.list':
+			return api.couriers.list(test.args);
+		case 'couriers.detect':
+			return api.couriers.detect(test.args);
+		case 'trackings.create':
+			return api.trackings.create(test.args);
+		case 'trackings.batch':
+			return api.trackings.batch(test.args);
+		case 'trackings.list':
+			return api.trackings.list(test.args);
+		case 'trackings.update':
+			return api.trackings.update(test.args);
+		case 'trackings.delete':
+			return api.trackings.delete(test.args);
+		case 'trackings.retrack':
+			return api.trackings.retrack(test.args);
+		case 'airlines.list':
+			return api.airlines.list(test.args);
+		case 'waybills.create':
+			return api.waybills.create(test.args);
+		case 'waybills.get':
+			return api.waybills.get(test.args);
+		default:
+			throw new Error('Unknown fixture operation');
+	}
 }
-const first = cases[0] as Fixture;
+const first = cases.find((c) => c.id === 'couriers.list')!;
 it('covers the complete API surface', () =>
 	expect(cases.map((c) => c.id).sort()).toEqual(
 		Object.keys(trackingmoreEndpointSchemas).sort(),
@@ -77,7 +101,8 @@ it.each(cases)('$id rejects empty responses without replay', async (c) => {
 });
 it('rejects unknown inputs before transport', async () => {
 	await expect(
-		invoke({ ...first, args: { ...first.args, extra: '' } }),
+		// @ts-expect-error Exercise the runtime guard with an undeclared property.
+		account.api.couriers.list({ ...first.args, extra: '' }),
 	).rejects.toThrow(/Invalid/);
 });
 it.each([302, 429, 503])(
@@ -134,12 +159,25 @@ it.each([true, false])(
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		type Context = Parameters<typeof build>[0];
-		const scope = (tenantId: string, selected?: boolean, saved?: string) =>
-			({
+		const scope = (
+			tenantId: string,
+			selected?: boolean,
+			saved?: string,
+		): Context => {
+			const ctx = {
+				authType: 'api_key' as const,
+				options: plugin.options!,
 				tenantId,
 				...(selected === undefined ? {} : { hasExplicitAccount: selected }),
-				keys: storage ? { get_api_key: async () => saved ?? null } : undefined,
-			}) as unknown as Context;
+			};
+			if (storage)
+				return {
+					...ctx,
+					keys: { ...account.keys, get_api_key: async () => saved ?? null },
+				};
+			// @ts-expect-error Older runtimes can omit storage despite the current SDK type.
+			return ctx;
+		};
 		for (const ctx of [
 			scope('default', true),
 			scope('default'),
@@ -184,14 +222,7 @@ it.each(['123', '!!!'])(
 			await account.keys.issue_new_dek();
 
 			await account.keys.set_api_key(value);
-			const [group, name] = first.id.split('.');
-			const tree = account.api as unknown as Record<
-				string,
-				Record<string, Call>
-			>;
-			const call = group && name ? tree[group]?.[name] : undefined;
-			if (!call) throw new Error('Missing smoke operation');
-			await expect(call(first.args)).resolves.toEqual(first.response);
+			await expect(invoke(first, account.api)).resolves.toEqual(first.response);
 			expect(
 				new Headers(fetcher.mock.lastCall?.[1]?.headers).get(
 					'Tracking-Api-Key',
@@ -212,7 +243,7 @@ if (mutation)
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
 
-it.each(['true', 'tracking'])(
+it.each(['true', 'tracking'] as const)(
 	'sends the archive selector %s unchanged',
 	async (archived_status) => {
 		const c = cases.find((c) => c.id === 'trackings.list')!;
@@ -233,7 +264,8 @@ it.each([true, false, 'false', 'archived'])(
 		const c = cases.find((c) => c.id === 'trackings.list')!;
 		const wire = jest.spyOn(globalThis, 'fetch');
 		await expect(
-			invoke({ ...c, args: { ...c.args, archived_status } }),
+			// @ts-expect-error Send an invalid archive selector to test runtime validation.
+			account.api.trackings.list({ ...c.args, archived_status }),
 		).rejects.toThrow(/Invalid/);
 		expect(wire).not.toHaveBeenCalled();
 	},
