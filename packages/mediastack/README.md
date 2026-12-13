@@ -12,7 +12,7 @@ pnpm add @corsair-dev/mediastack
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `news.list` | `mediastack.api.news.list` | `read` | Find current articles or pass a date or inclusive date range for historical news. |
+| `news.list` | `mediastack.api.news.list` | `read` | Find articles for a named period, a date or an inclusive date range. |
 | `sources.search` | `mediastack.api.sources.search` | `read` | Search news outlets by name and use a source identifier to filter articles. |
 
 ## Auth

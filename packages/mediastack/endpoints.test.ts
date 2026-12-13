@@ -282,3 +282,27 @@ it('validates page limits, search terms and date ordering', async () => {
 	await expect(api.sources.search({ search: ' ' })).rejects.toThrow(/Invalid/);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it.each([
+	'today',
+	'thisweek',
+	'thismonth',
+	'last7days',
+	'last30days',
+	'last3months',
+	'yeartodate',
+])('sends the named news period %s unchanged', async (date) => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture));
+	await api.news.list({ date });
+	expect(new URL(String(wire.mock.calls[0]![0])).searchParams.get('date')).toBe(
+		date,
+	);
+});
+it('rejects unsupported periods and mixed ranges before fetching', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const date of ['yesterday', 'today,2026-01-01', 'last7days,today'])
+		await expect(api.news.list({ date })).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});

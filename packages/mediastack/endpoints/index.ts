@@ -45,14 +45,24 @@ const filters = {
 	limit: z.int().min(1).max(100).optional(),
 	offset: z.int().nonnegative().optional(),
 };
+const namedPeriod = z.enum([
+	'today',
+	'thisweek',
+	'thismonth',
+	'last7days',
+	'last30days',
+	'last3months',
+	'yeartodate',
+]);
 const date = text.refine((value) => {
+	if (namedPeriod.safeParse(value).success) return true;
 	const parts = value.split(',');
 	return (
 		parts.length <= 2 &&
 		parts.every((day) => z.iso.date().safeParse(day).success) &&
 		(!parts[1] || parts[0]! <= parts[1])
 	);
-}, 'Use YYYY-MM-DD or an ordered pair separated by a comma');
+}, 'Use a named period, YYYY-MM-DD or two ordered dates separated by a comma');
 const news = z.strictObject({
 	...filters,
 	sources: text.optional(),
@@ -99,7 +109,7 @@ const operations = {
 		'/v1/news',
 		news,
 		z.object({ pagination, data: z.array(article) }),
-		'Find current articles or pass a date or inclusive date range for historical news.',
+		'Find articles for a named period, a date or an inclusive date range.',
 	),
 	'sources.search': operation(
 		'sources.search',
@@ -114,30 +124,26 @@ export const mediastackEndpoints = {
 	news: { list: operations['news.list'].endpoint },
 	sources: { search: operations['sources.search'].endpoint },
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+type OperationId = keyof Operations;
+function project<K extends keyof Operations[OperationId]>(field: K) {
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as {
+		[Id in OperationId]: Operations[Id][K];
+	};
 }
-export const mediastackEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const mediastackEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const mediastackEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const mediastackEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const mediastackEndpointSchemas = Object.fromEntries(
+	Object.entries(operations).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+export const mediastackEndpointMeta = Object.fromEntries(
+	Object.entries(operations).map(([name, { riskLevel, description }]) => [
+		name,
+		{ riskLevel, description },
+	]),
+) as { [Id in OperationId]: Pick<Operations[Id], 'riskLevel' | 'description'> };
+export const mediastackEndpointInputSchemas = project('input');
+export const mediastackEndpointOutputSchemas = project('output');
