@@ -35,7 +35,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up at [DEV](https://dev.to/), then create an API key under Settings → Extensions. There are no inbound events to configure. [Forem removed its webhook implementation](https://github.com/forem/forem/commit/06d6b68d9d51bc293c57bce3e0758c5341303dae), and the [current v1 API](https://developers.forem.com/api/v1) documents no authenticated callback for articles or comments. Use the read endpoints to check for changes.
 
 ## Reference
 
