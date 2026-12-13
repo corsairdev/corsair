@@ -119,14 +119,12 @@ it('does not use the signing key of a different tenant', async () => {
 	}
 });
 
+import { processWebhook } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { mailvalid } from './index';
 import { webhookContract } from './webhooks';
 
-// Load the same SDK source as the package's Jest mappings, including this PR's provider registration.
-const { processWebhook } =
-	require('../corsair/webhooks') as typeof import('corsair');
 it('dispatches only the authenticated account and exposes minimal data', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {

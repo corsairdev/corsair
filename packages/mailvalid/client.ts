@@ -1,24 +1,29 @@
+import type { KeyBuilderContext } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type { MailValidPluginOptions, mailvalidAuthConfig } from './index';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(_body: unknown, status: number) {
+function diagnosis(status: number) {
 	if (status === 402) return 'Insufficient credits';
 	if (status === 413) return 'Job exceeds plan limit';
 	if (status === 422) return 'Invalid fields';
-	return (
-		(
-			{
-				400: 'Invalid request',
-				401: 'Invalid credentials',
-				403: 'Access denied',
-				404: 'Resource not found',
-				429: 'Rate limit or quota exceeded',
-			} as Record<number, string>
-		)[status] ?? 'Unexpected HTTP response'
-	);
+	const reasons: Partial<Record<number, string>> = {
+		400: 'Invalid request',
+		401: 'Invalid credentials',
+		403: 'Access denied',
+		404: 'Resource not found',
+		429: 'Rate limit or quota exceeded',
+	};
+	return reasons[status] ?? 'Unexpected HTTP response';
 }
+export type RequestArgs = Record<
+	string,
+	string | number | string[] | undefined
+>;
+
+// The transport can receive any JSON value. Only the caller knows the response schema.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return;
@@ -41,7 +46,7 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST' | 'DELETE',
 	path: string,
-	args: Record<string, unknown>,
+	args: RequestArgs,
 ) {
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
 		throw new AuthMissingError('mailvalid', 'api_key');
@@ -75,9 +80,7 @@ export async function send(
 		typeof body === 'object' &&
 		('error' in body || ('success' in body && body.success === false));
 	if (response.ok && failed)
-		throw new Error(
-			'MailValid API response: ' + diagnosis(body, response.status),
-		);
+		throw new Error('MailValid API response: ' + diagnosis(response.status));
 	if (!response.ok) {
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
@@ -85,7 +88,7 @@ export async function send(
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
-		const reason = diagnosis(body, response.status);
+		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{
@@ -100,4 +103,55 @@ export async function send(
 		);
 	}
 	return body;
+}
+
+type Context = KeyBuilderContext<
+	MailValidPluginOptions,
+	typeof mailvalidAuthConfig
+>;
+// Older runtimes can omit account selection or individual credential getters.
+type KeyScope = Pick<Context, 'tenantId'> & {
+	hasExplicitAccount?: boolean;
+	keys?: Partial<
+		Pick<Context['keys'], 'get_api_key' | 'get_webhook_signature'>
+	>;
+};
+
+export function createKeyBuilder(options: MailValidPluginOptions) {
+	return async (ctx: KeyScope, source: 'endpoint' | 'webhook') => {
+		if (source === 'webhook')
+			return (
+				(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ?? ''
+			);
+		if (source !== 'endpoint') return '';
+		const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+		// A partially configured account must never inherit the factory API key.
+		if (
+			!saved &&
+			(await storedValue(() => ctx.keys?.get_webhook_signature?.()))
+		)
+			throw new AuthMissingError('mailvalid', 'api_key');
+		const key =
+			saved ??
+			(ctx.tenantId === 'default' &&
+			'hasExplicitAccount' in ctx &&
+			ctx.hasExplicitAccount === false
+				? options.key
+				: undefined);
+		if (!key?.trim() || /[\r\n\x00]/.test(key))
+			throw new AuthMissingError('mailvalid', 'api_key');
+		return key;
+	};
+}
+
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+): Promise<string | undefined> {
+	try {
+		return (await get()) || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
 }

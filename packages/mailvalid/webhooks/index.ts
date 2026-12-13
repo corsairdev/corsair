@@ -36,6 +36,7 @@ const paths = {
 	'job.cancelled': 'jobs.cancelled',
 } as const;
 
+// Adapters may supply raw text or unvalidated JSON. Only the event schema can establish its shape.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
@@ -73,6 +74,7 @@ export const webhookContract: PluginWebhookContract = {
 export function matches({ headers, body }: RawWebhookRequest) {
 	return Boolean(signature(headers) && parse(body));
 }
+// The adapter supplies an unvalidated payload. Each event parser checks its own shape.
 function receive(
 	type: Event['event'],
 ): CorsairWebhook<MailValidContext, unknown, Event> {
