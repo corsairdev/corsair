@@ -34,7 +34,9 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Sign up at [HackMD](https://hackmd.io/). In personal or team Settings, open Webhooks and create a workspace or folder subscription pointing to your HTTPS endpoint. On the same Corsair account, use `set_webhook_id` for the public hook ID and `set_webhook_secret` for the one-time signing secret. Use a distinct subscription per account. Preserve the raw JSON and HackMD headers. Reject repeated headers before SDK normalization.
+
+`events.received` accepts `ping`, `note.created`, `note.updated`, `note.moved`, `note.deleted`, `note.published`, `note.unpublished`, `folder.created`, `folder.updated`, `folder.moved` and `folder.deleted`. The result includes only event metadata and the resource ID. Deduplicate by eventId. Direct requests require a raw-body HMAC-SHA256 and a matching hook ID and event header. Corsair applies a five-minute window to the delivery timestamp and signed creation time. Trusted Hub retries still require the hook ID. See the [setup guide](https://hackmd.io/@docs/webhooks-guide) and [event catalog](https://hackmd.io/@docs/webhooks-events).
 
 ## Reference
 

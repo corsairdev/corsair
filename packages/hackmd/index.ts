@@ -17,14 +17,16 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { HackmdSchema } from './schema';
+import { matchTenant, webhookSchemas, webhooks } from './webhooks';
 
 export const hackmdAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_id', 'webhook_secret'] },
 } as const satisfies PluginAuthConfig;
 
 export type HackmdPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: HackmdPlugin<HackmdPluginOptions>['webhookHooks'];
 	hooks?: HackmdPlugin<HackmdPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof hackmdEndpoints>;
@@ -42,7 +44,7 @@ export type HackmdPlugin<T extends HackmdPluginOptions> = CorsairPlugin<
 	'hackmd',
 	typeof HackmdSchema,
 	typeof hackmdEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof hackmdAuthConfig
@@ -63,12 +65,15 @@ export function hackmd<const T extends HackmdPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: hackmdEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: hackmdEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof hackmdEndpoints
 		>,
 		endpointSchemas: hackmdEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: webhooks.events.received.match,
+		pluginTenantWebhookMatcher: matchTenant,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -86,9 +91,17 @@ export function hackmd<const T extends HackmdPluginOptions>(
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
+			if (source === 'webhook')
+				return (
+					(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ?? ''
+				);
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			if (source !== 'endpoint') return '';
-			const key = saved || (local ? options.key : undefined);
+			const allowOption =
+				!saved &&
+				local &&
+				!(await storedValue(() => ctx.keys?.get_webhook_id?.())) &&
+				!(await storedValue(() => ctx.keys?.get_webhook_secret?.()));
+			const key = saved || (allowOption ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('hackmd', 'api_key');
 			return key;

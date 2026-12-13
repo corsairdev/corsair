@@ -4,13 +4,18 @@ sidebarTitle: "Overview"
 description: "Organize HackMD folders, create and revise notes, name versions and restore trashed notes."
 ---
 
-Use **HackMD** through Corsair: one client, typed API calls.
+Use **HackMD** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Create a bearer token in Settings → API. Use only authorized workspaces and follow the HackMD API policy on access and retention. Choose read and write permissions explicitly. Guest access can expose a note publicly. A 202 means accepted. A partial creation returns the note and a warning flag. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.
+
+Sign up at [HackMD](https://hackmd.io/). In personal or team Settings, open Webhooks and create a workspace or folder subscription pointing to your HTTPS endpoint. On the same Corsair account, use `set_webhook_id` for the public hook ID and `set_webhook_secret` for the one-time signing secret. Use a distinct subscription per account. Preserve the raw JSON and HackMD headers. Reject repeated headers before SDK normalization.
+
+`events.received` accepts `ping`, `note.created`, `note.updated`, `note.moved`, `note.deleted`, `note.published`, `note.unpublished`, `folder.created`, `folder.updated`, `folder.moved` and `folder.deleted`. The result includes only event metadata and the resource ID. Deduplicate by eventId. Direct requests require a raw-body HMAC-SHA256 and a matching hook ID and event header. Corsair applies a five-minute window to the delivery timestamp and signed creation time. Trusted Hub retries still require the hook ID. See the [setup guide](https://hackmd.io/@docs/webhooks-guide) and [event catalog](https://hackmd.io/@docs/webhooks-events).
 
 **What you get:**
 
 - 15 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -102,11 +107,20 @@ await tenant.hackmd.api.folders.create({ name: 'Notes' });
 
 See the full list on the [API](/plugins/hackmd/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hackmd/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/hackmd/api">
     Every `hackmd.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hackmd/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
