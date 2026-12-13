@@ -183,3 +183,58 @@ it('prefers stored credentials in the default scope', async () => {
 	).resolves.toBe('stored');
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('preserves standardization and review references on a job with a default type', async () => {
+	const job = {
+		jobId: 'j',
+		status: 'completed',
+		standardizationId: 'std',
+		reviewId: 'rev',
+		schemaId: 'sch',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(job));
+	expect(await api.jobs.get({ job_id: 'j' })).toEqual(job);
+});
+it('returns ordered page sections with their bounding boxes and table rows', async () => {
+	const document = {
+		documentId: 'doc',
+		result: {
+			pages: [
+				{
+					pageNum: 1,
+					sections: [
+						{
+							type: 'table',
+							text: 'A',
+							bbox: [1, 2, 3, 4],
+							tableList: [['A']],
+						},
+					],
+				},
+			],
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(document));
+	expect(await api.documents.get({ document_id: 'doc' })).toEqual(document);
+});
+it('retains billing regime and invoice totals without coercing currency amounts', async () => {
+	const account = {
+		planName: 'Example',
+		pricingRegime: 'overage',
+		remainingCredits: 3,
+		overageCredits: 0,
+		renewalDate: null,
+		upcomingInvoice: {
+			currency: 'USD',
+			amountPaid: '1.00',
+			amountRemaining: '2.00',
+			total: '3.00',
+			startDate: '2026-01-01',
+			endDate: '2026-02-01',
+		},
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(account));
+	expect(await api.account.get({})).toEqual(account);
+});

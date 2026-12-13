@@ -16,7 +16,7 @@ const success = z.object({
 const failure = z.object({
 	...fields,
 	eventType: z.literal('document.processed.error'),
-	errorMessage: z.string(),
+	errorMessage: z.string().nullish(),
 });
 const EVENTS = {
 	'document.processed.success': success,
@@ -110,7 +110,10 @@ function webhookFor<Name extends EventName>(
 	return {
 		match: (request) => docupipeEventName(request) === name,
 		handler: async (ctx, request) => {
-			if (!verifyDocuPipeSignature(request, ctx.key)) {
+			if (
+				request.hubVerified !== true &&
+				!verifyDocuPipeSignature(request, ctx.key)
+			) {
 				return {
 					success: false,
 					statusCode: 401,
@@ -119,12 +122,15 @@ function webhookFor<Name extends EventName>(
 			}
 			// Parse the verified bytes, not a separately parsed payload.
 			try {
-				if (!request.rawBody) throw new Error('Missing raw body');
+				const verified =
+					request.rawBody !== undefined
+						? JSON.parse(request.rawBody)
+						: request.hubVerified === true
+							? request.payload
+							: undefined;
 				return {
 					success: true,
-					data: schema.parse(JSON.parse(request.rawBody)) as z.infer<
-						(typeof EVENTS)[Name]
-					>,
+					data: schema.parse(verified) as z.infer<(typeof EVENTS)[Name]>,
 				};
 			} catch {
 				return {

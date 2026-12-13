@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import type { RawWebhookRequest, WebhookRequest } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
 import { docupipe } from './index';
 import {
 	docupipeWebhooks,
@@ -100,4 +101,44 @@ it('never substitutes the API key for the account webhook secret', async () => {
 		}) as unknown as Parameters<typeof build>[0];
 	await expect(build(context(''), 'webhook')).rejects.toThrow();
 	await expect(build(context(SECRET), 'webhook')).resolves.toBe(SECRET);
+});
+
+it('accepts signed failure payloads without a diagnostic or with null', async () => {
+	const event = { ...payload, eventType: 'document.processed.error' };
+	for (const body of [event, { ...event, errorMessage: null }]) {
+		expect(await failed.handler(ctx, signed(body) as never)).toEqual({
+			success: true,
+			data: body,
+		});
+	}
+});
+it('accepts authenticated Hub deliveries only with a valid document payload', async () => {
+	const headers = {};
+	const trusted = { headers, payload, hubVerified: true };
+	expect(await processed.handler({} as never, trusted as never)).toEqual({
+		success: true,
+		data: payload,
+	});
+	expect(
+		(await processed.handler({} as never, { ...trusted, payload: {} } as never))
+			.success,
+	).toBe(false);
+	expect(
+		(
+			await processed.handler(ctx, {
+				headers,
+				payload: { ...payload, hubVerified: true },
+			} as never)
+		).success,
+	).toBe(false);
+});
+
+it('exposes both handlers through the bound client', () => {
+	const client = createCorsair({ plugins: [docupipe()] });
+	expect(client.docupipe.webhooks.documents.processed.handler).toBeInstanceOf(
+		Function,
+	);
+	expect(client.docupipe.webhooks.documents.failed.handler).toBeInstanceOf(
+		Function,
+	);
 });

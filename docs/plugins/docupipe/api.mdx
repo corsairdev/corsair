@@ -30,9 +30,27 @@ await corsair.docupipe.api.account.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `planName` | `string` | Yes | — |
+| `pricingRegime` | `string \| null` | No | — |
+| `upcomingInvoice` | `object \| null` | No | — |
 | `remainingCredits` | `number` | Yes | — |
 | `overageCredits` | `number` | Yes | — |
 | `renewalDate` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="upcomingInvoice full type">
+
+```text
+{
+  currency?: string | null,
+  amountRemaining: string,
+  amountPaid: string,
+  total: string,
+  startDate: string,
+  endDate: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -147,6 +165,18 @@ await corsair.docupipe.api.documents.get({ document_id: 'doc_1' });
 {
   text?: string | null,
   language?: string | null,
+  pages?: {
+    pageNum?: number | null,
+    orientation?: string | null,
+    text?: string | null,
+    sections?: {
+      type: string,
+      text: string,
+      bbox: number[],
+      header?: string | null,
+      tableList?: string[][] | null
+    }[] | null
+  }[] | null,
   numPages?: number | null
 } | null
 ```
@@ -203,6 +233,18 @@ await corsair.docupipe.api.documents.list({
   result?: {
     text?: string | null,
     language?: string | null,
+    pages?: {
+      pageNum?: number | null,
+      orientation?: string | null,
+      text?: string | null,
+      sections?: {
+        type: string,
+        text: string,
+        bbox: number[],
+        header?: string | null,
+        tableList?: string[][] | null
+      }[] | null
+    }[] | null,
     numPages?: number | null
   } | null
 }[]
@@ -252,6 +294,18 @@ await corsair.docupipe.api.documents.search({ limit: 5, offset: 0, query: 'Recei
   result?: {
     text?: string | null,
     language?: string | null,
+    pages?: {
+      pageNum?: number | null,
+      orientation?: string | null,
+      text?: string | null,
+      sections?: {
+        type: string,
+        text: string,
+        bbox: number[],
+        header?: string | null,
+        tableList?: string[][] | null
+      }[] | null
+    }[] | null,
     numPages?: number | null
   } | null
 }[]
@@ -289,7 +343,13 @@ await corsair.docupipe.api.jobs.get({ job_id: 'job_1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `jobId` | `string` | Yes | — |
-| `jobType` | `string` | Yes | — |
+| `jobType` | `string` | No | — |
+| `standardizationId` | `string` | No | — |
+| `schemaId` | `string` | No | — |
+| `reviewId` | `string` | No | — |
+| `analysisId` | `string` | No | — |
+| `documentIds` | `string[] \| null` | No | — |
+| `classIds` | `string[] \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `documentId` | `string \| null` | No | — |
 | `filename` | `string \| null` | No | — |
@@ -338,7 +398,13 @@ await corsair.docupipe.api.jobs.list({ limit: 5, offset: 0, status: 'completed' 
 ```text
 {
   jobId: string,
-  jobType: string,
+  jobType?: string,
+  standardizationId?: string,
+  schemaId?: string,
+  reviewId?: string,
+  analysisId?: string,
+  documentIds?: string[] | null,
+  classIds?: string[] | null,
   status: string,
   documentId?: string | null,
   filename?: string | null,

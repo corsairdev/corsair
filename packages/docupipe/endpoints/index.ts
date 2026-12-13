@@ -47,7 +47,13 @@ const opt = text.optional();
 const exclude_payload = z.boolean().optional();
 const job = z.object({
 	jobId: text,
-	jobType: text,
+	jobType: opt,
+	standardizationId: opt,
+	schemaId: opt,
+	reviewId: opt,
+	analysisId: opt,
+	documentIds: z.array(text).nullish(),
+	classIds: z.array(text).nullish(),
 	status: z.string(),
 	documentId: z.string().nullish(),
 	filename: z.string().nullish(),
@@ -57,6 +63,19 @@ const job = z.object({
 	progress: z.number().nullish(),
 });
 const content = z.record(z.string(), z.unknown());
+const section = z.object({
+	type: text,
+	text: z.string(),
+	bbox: z.array(z.number()),
+	header: z.string().nullish(),
+	tableList: z.array(z.array(z.string())).nullish(),
+});
+const analyzedPage = z.object({
+	pageNum: z.int().nullish(),
+	orientation: z.string().nullish(),
+	text: z.string().nullish(),
+	sections: z.array(section).nullish(),
+});
 const documentSchema = z.object({
 	documentId: text,
 	filename: z.string().nullish(),
@@ -68,6 +87,7 @@ const documentSchema = z.object({
 		.object({
 			text: z.string().nullish(),
 			language: z.string().nullish(),
+			pages: z.array(analyzedPage).nullish(),
 			numPages: z.int().nullish(),
 		})
 		.nullish(),
@@ -123,6 +143,17 @@ const operations = {
 		z.strictObject({}),
 		z.object({
 			planName: text,
+			pricingRegime: z.string().nullish(),
+			upcomingInvoice: z
+				.object({
+					currency: z.string().nullish(),
+					amountRemaining: z.string(),
+					amountPaid: z.string(),
+					total: z.string(),
+					startDate: z.string(),
+					endDate: z.string(),
+				})
+				.nullish(),
 			remainingCredits: z.number(),
 			overageCredits: z.number(),
 			renewalDate: z.string().nullable(),

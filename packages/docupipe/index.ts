@@ -48,7 +48,7 @@ export type DocuPipePlugin<T extends DocuPipePluginOptions> = CorsairPlugin<
 	'docupipe',
 	typeof DocuPipeSchema,
 	typeof docupipeEndpoints,
-	{},
+	typeof docupipeWebhooks,
 	T,
 	'api_key',
 	typeof docupipeAuthConfig
