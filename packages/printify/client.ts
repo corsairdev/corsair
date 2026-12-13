@@ -40,6 +40,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
+// Decoding only removes the wire encoding. The selected endpoint validates the result.
 async function decode(response: Response): Promise<unknown> {
 	if (!response.body) return;
 	const reader = response.body.getReader();
@@ -65,6 +66,7 @@ async function decode(response: Response): Promise<unknown> {
 
 // Only expose recognized reasons. Provider text can include customer records
 // and request credentials, even when the server reports a validation error.
+// Errors need not match the success schema. Narrow the body before reading vendor fields.
 export function reason(body: unknown, key: string, status: number) {
 	const envelope = z
 		.object({

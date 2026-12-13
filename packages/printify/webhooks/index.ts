@@ -54,6 +54,7 @@ export function route(req: RawWebhookRequest) {
 			}
 		: null;
 }
+// The request payload is untrusted. Only the validated event has a known shape.
 const receive: CorsairWebhook<
 	PrintifyContext,
 	unknown,
