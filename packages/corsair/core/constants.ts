@@ -1286,6 +1286,7 @@ export const BaseProviders = [
 	'snipeit',
 	'snowflake',
 	'snyk',
+	'softr',
 	'sophoscentral',
 	'sourcegraph',
 	'speechmatics',
@@ -2831,6 +2832,7 @@ export const ProviderDisplayNames = {
 	snipeit: 'Snipe-IT',
 	snowflake: 'Snowflake',
 	snyk: 'Snyk',
+	softr: 'Softr',
 	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
 	speechmatics: 'Speechmatics',
@@ -4383,6 +4385,7 @@ export type AllProviders =
 	| 'snipeit'
 	| 'snowflake'
 	| 'snyk'
+	| 'softr'
 	| 'sophoscentral'
 	| 'sourcegraph'
 	| 'speechmatics'
