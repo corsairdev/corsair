@@ -1,0 +1,1993 @@
+---
+title: "Surge webhooks"
+sidebarTitle: "Webhooks"
+description: "Surge incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Surge plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/surge/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `ended` (`call.ended`)
+- `callerIdName`
+  - `approved` (`callerIdName.approved`)
+  - `rejected` (`callerIdName.rejected`)
+  - `submitted` (`callerIdName.submitted`)
+- `callFlowEvent`
+  - `created` (`callFlowEvent.created`)
+- `campaign`
+  - `approved` (`campaign.approved`)
+  - `rejected` (`campaign.rejected`)
+  - `submitted` (`campaign.submitted`)
+  - `warning` (`campaign.warning`)
+- `contact`
+  - `optedIn` (`contact.optedIn`)
+  - `optedOut` (`contact.optedOut`)
+- `conversation`
+  - `created` (`conversation.created`)
+- `link`
+  - `followed` (`link.followed`)
+- `message`
+  - `delivered` (`message.delivered`)
+  - `failed` (`message.failed`)
+  - `received` (`message.received`)
+  - `sent` (`message.sent`)
+- `numberImport`
+  - `failed` (`numberImport.failed`)
+- `phoneNumber`
+  - `attachedToCampaign` (`phoneNumber.attachedToCampaign`)
+  - `imported` (`phoneNumber.imported`)
+- `recording`
+  - `completed` (`recording.completed`)
+- `voicemail`
+  - `received` (`voicemail.received`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Ended
+
+`call.ended`
+
+Surge reported call.ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call.ended` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: call.ended,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        call: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Caller Id Name
+
+### Approved
+
+`callerIdName.approved`
+
+Surge reported caller_id_name.approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `caller_id_name.approved` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: caller_id_name.approved,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        callerIdName: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`callerIdName.rejected`
+
+Surge reported caller_id_name.rejected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `caller_id_name.rejected` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: caller_id_name.rejected,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        callerIdName: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Submitted
+
+`callerIdName.submitted`
+
+Surge reported caller_id_name.submitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `caller_id_name.submitted` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: caller_id_name.submitted,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        callerIdName: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Call Flow Event
+
+### Created
+
+`callFlowEvent.created`
+
+Surge reported call_flow_event.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `call_flow_event.created` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: call_flow_event.created,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        callFlowEvent: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Campaign
+
+### Approved
+
+`campaign.approved`
+
+Surge reported campaign.approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `campaign.approved` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.approved,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        campaign: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`campaign.rejected`
+
+Surge reported campaign.rejected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `campaign.rejected` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.rejected,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        campaign: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Submitted
+
+`campaign.submitted`
+
+Surge reported campaign.submitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `campaign.submitted` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.submitted,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        campaign: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Warning
+
+`campaign.warning`
+
+Surge reported campaign.warning.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `campaign.warning` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.warning,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        campaign: {
+            warning: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Opted In
+
+`contact.optedIn`
+
+Surge reported contact.opted_in.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact.opted_in` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact.opted_in,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        contact: {
+            optedIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opted Out
+
+`contact.optedOut`
+
+Surge reported contact.opted_out.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact.opted_out` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact.opted_out,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        contact: {
+            optedOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversation
+
+### Created
+
+`conversation.created`
+
+Surge reported conversation.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation.created` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: conversation.created,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        conversation: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Link
+
+### Followed
+
+`link.followed`
+
+Surge reported link.followed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `link.followed` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: link.followed,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        link: {
+            followed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Delivered
+
+`message.delivered`
+
+Surge reported message.delivered.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message.delivered` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: message.delivered,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        message: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`message.failed`
+
+Surge reported message.failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message.failed` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: message.failed,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        message: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`message.received`
+
+Surge reported message.received.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message.received` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: message.received,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        message: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`message.sent`
+
+Surge reported message.sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message.sent` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: message.sent,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        message: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Number Import
+
+### Failed
+
+`numberImport.failed`
+
+Surge reported number_import.failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `number_import.failed` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: number_import.failed,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        numberImport: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Phone Number
+
+### Attached To Campaign
+
+`phoneNumber.attachedToCampaign`
+
+Surge reported phone_number.attached_to_campaign.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `phone_number.attached_to_campaign` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: phone_number.attached_to_campaign,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        phoneNumber: {
+            attachedToCampaign: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Imported
+
+`phoneNumber.imported`
+
+Surge reported phone_number.imported.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `phone_number.imported` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: phone_number.imported,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        phoneNumber: {
+            imported: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recording
+
+### Completed
+
+`recording.completed`
+
+Surge reported recording.completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `recording.completed` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: recording.completed,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        recording: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Voicemail
+
+### Received
+
+`voicemail.received`
+
+Surge reported voicemail.received.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `voicemail.received` | Yes | — |
+| `id` | `string` | No | — |
+| `account_id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  call?: {
+    id: string
+  },
+  conversation?: {
+    id: string
+  },
+  status?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  recording_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: voicemail.received,
+  id?: string,
+  account_id: string,
+  timestamp: string,
+  data: {
+    id?: string,
+    call?: {
+      id: string
+    },
+    conversation?: {
+      id: string
+    },
+    status?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    recording_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+surge({
+    webhookHooks: {
+        voicemail: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
