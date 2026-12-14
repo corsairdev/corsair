@@ -112,8 +112,13 @@ export function dictionary<const T extends DictionaryPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: DictionaryKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			// A selected account must use its own stored key, never the configured default.
-			if (!ctx.hasExplicitAccount && options.key?.trim()) {
+			// The configured key belongs to the default account: a tenant or an
+			// explicitly selected account must use its own stored key.
+			if (
+				(ctx.tenantId ?? 'default') === 'default' &&
+				!ctx.hasExplicitAccount &&
+				options.key?.trim()
+			) {
 				return options.key.trim();
 			}
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
