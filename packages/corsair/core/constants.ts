@@ -220,6 +220,7 @@ export const BaseProviders = [
 	'byteforms',
 	'cal',
 	'calendly',
+	'callerapi',
 	'callingly',
 	'callpage',
 	'callrail',
@@ -1745,6 +1746,7 @@ export const ProviderDisplayNames = {
 	byteforms: 'ByteForms',
 	cal: 'Cal',
 	calendly: 'Calendly',
+	callerapi: 'CallerAPI',
 	callingly: 'Callingly',
 	callpage: 'CallPage',
 	callrail: 'CallRail',
@@ -3277,6 +3279,7 @@ export type AllProviders =
 	| 'byteforms'
 	| 'cal'
 	| 'calendly'
+	| 'callerapi'
 	| 'callingly'
 	| 'callpage'
 	| 'callrail'
