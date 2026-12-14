@@ -160,9 +160,16 @@ export function oksignRecord(
 	return value as Record<string, unknown>;
 }
 
-export function oksignOk(value: unknown): Record<string, unknown> {
+export function oksignOk(
+	value: unknown,
+	options: { allowBare?: boolean } = {},
+): Record<string, unknown> {
 	const row = oksignRecord(value);
 	if (!row) throw new Error('OKSign response is invalid');
 	if (row.status === 'FAILED') throw new Error('OKSign request failed');
+	// Every documented reply carries status OK, except the bare credits example.
+	if (row.status !== 'OK' && !(options.allowBare && row.status === undefined)) {
+		throw new Error('OKSign response is invalid');
+	}
 	return row;
 }

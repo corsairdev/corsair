@@ -333,6 +333,25 @@ describe('oksign endpoints', () => {
 		).rejects.toThrow('pdf is invalid');
 	});
 
+	it('rejects an object reply without status OK', async () => {
+		global.fetch = jest.fn(async () => json({})) as never;
+		await expect(
+			calls().documents.remove(ctx(), { document_id: doc }),
+		).rejects.toThrow('OKSign response is invalid');
+		await expect(calls().credits.retrieve(ctx())).rejects.toThrow(
+			'OKSign response is invalid',
+		);
+	});
+
+	it('rejects input that fails the declared schema', async () => {
+		const api = createCorsair({ plugins: [oksign({ key })] }).oksign.api;
+		global.fetch = jest.fn(async () => json({ status: 'OK' })) as never;
+		await expect(
+			api.forms.upload({ document_id: doc, field_name: 'bad name!' }),
+		).rejects.toThrow();
+		expect(global.fetch).not.toHaveBeenCalled();
+	});
+
 	it('rejects a malformed response', async () => {
 		global.fetch = jest.fn(
 			async () =>

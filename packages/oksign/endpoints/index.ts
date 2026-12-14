@@ -12,7 +12,7 @@ import {
 	oksignSignerId,
 	oksignUrl,
 } from '../client';
-import { EndpointInputSchemas } from './types';
+import { EndpointInputSchemas, EndpointOutputSchemas } from './types';
 
 function text(value: unknown, max = 80): string {
 	return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -34,6 +34,7 @@ async function read(
 	ctx: OksignContext,
 	path: string,
 	headers: Record<string, string> = {},
+	allowBare = false,
 ): Promise<Record<string, unknown>> {
 	return oksignOk(
 		await oksignCall({
@@ -42,10 +43,11 @@ async function read(
 			path,
 			headers,
 		}),
+		{ allowBare },
 	);
 }
 
-export const oksignEndpointsNested = {
+const handlers = {
 	documents: {
 		exists: async (ctx: OksignContext, input: { document_id: string }) => {
 			const body = await oksignCall({
@@ -258,8 +260,11 @@ export const oksignEndpointsNested = {
 	},
 	credits: {
 		retrieve: async (ctx: OksignContext) => {
-			const row = await read(ctx, '/credits/retrieve');
+			const row = await read(ctx, '/credits/retrieve', {}, true);
 			const reason = oksignRecord(row.reason) ?? row;
+			if (typeof reason.quantity !== 'number') {
+				throw new Error('OKSign response is invalid');
+			}
 			return {
 				quantity: count(reason.quantity),
 				subscription: text(reason.subscription, 20),
@@ -356,3 +361,27 @@ export const oksignEndpointsNested = {
 		},
 	},
 } as const;
+
+type Handler = (ctx: OksignContext, input: unknown) => Promise<unknown>;
+
+// Handlers receive the caller's raw input and return a projection of the
+// provider's JSON, so both sides are parsed here against the declared schemas.
+function withSchemas<T extends Record<string, Record<string, unknown>>>(
+	nested: T,
+): T {
+	const checked: Record<string, Record<string, Handler>> = {};
+	for (const [group, operations] of Object.entries(nested)) {
+		const wrapped: Record<string, Handler> = {};
+		for (const [name, handler] of Object.entries(operations)) {
+			const id = `${group}.${name}` as keyof typeof EndpointInputSchemas;
+			const input = EndpointInputSchemas[id];
+			const output = EndpointOutputSchemas[id];
+			wrapped[name] = async (ctx, raw) =>
+				output.parse(await (handler as Handler)(ctx, input.parse(raw ?? {})));
+		}
+		checked[group] = wrapped;
+	}
+	return checked as T;
+}
+
+export const oksignEndpointsNested = withSchemas(handlers);
