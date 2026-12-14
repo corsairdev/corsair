@@ -2505,7 +2505,18 @@ const appCard = {
 	app: { name: 'Test', team_id: 'AB12345678', bundle_id: 'example.test' },
 	layout,
 };
-const content = (...parts: unknown[]) =>
+// Fixtures intentionally include unsupported combinations of decorations and sources.
+type TestPart = {
+	type: string;
+	value?: string;
+	inline_stickers?: { range: number[]; url?: string; attachment_id?: string }[];
+	text_decorations?: { range: number[]; style?: string; animation?: string }[];
+	attachment_id?: string;
+	app?: typeof appCard.app;
+	layout?: typeof layout;
+	url?: string;
+};
+const content = (...parts: TestPart[]) =>
 	linqEndpointInputSchemas['messages.send'].safeParse({
 		body: { to: ['+12025550120'], message: { parts } },
 	}).success;
@@ -2548,7 +2559,10 @@ it('applies separate data and HTTPS limits for new cards', () => {
 	expect(valid('http://example.com')).toBe(false);
 });
 it('requires a single app-card update source and limits update URLs to 2048', () => {
-	const valid = (body: Record<string, unknown>) =>
+	const valid = (body: {
+		url?: string;
+		experience?: { name: string; action: string };
+	}) =>
 		linqEndpointInputSchemas['messages.updateIMessageAppCard'].safeParse({
 			messageId: referenceId,
 			body: { layout, ...body },
@@ -2563,7 +2577,11 @@ it('requires a single app-card update source and limits update URLs to 2048', ()
 	expect(valid({ url: 'data:text/plain,'.padEnd(2049, 'a') })).toBe(false);
 });
 it('requires one attachment or HTTPS audio URL for voice memos', () => {
-	const valid = (body: Record<string, unknown>) =>
+	const valid = (body: {
+		force_notify?: boolean;
+		attachment_id?: string;
+		voice_memo_url?: string;
+	}) =>
 		linqEndpointInputSchemas['messages.sendVoiceMemoToChat'].safeParse({
 			chatId: referenceId,
 			body,

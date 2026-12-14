@@ -2038,10 +2038,12 @@ it.each(routes.filter(([type]) => type.startsWith('location.sharing.')))(
 			}),
 		).toMatchObject({ action, response: { success: true } });
 		expect(linqWebhookSchemas[action].payload.parse(event)).toEqual(event);
+		const noStart = { ...event, data: { ...data, began_at: null } };
+		expect(linqWebhookSchemas[action].payload.parse(noStart)).toEqual(noStart);
 		expect(
 			linqWebhookSchemas[action].payload.safeParse({
 				...event,
-				data: { ...data, began_at: null },
+				data: { ...data, began_at: undefined },
 			}).success,
 		).toBe(false);
 	},

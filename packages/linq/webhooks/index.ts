@@ -158,7 +158,7 @@ const receivedCard = z
 	}));
 const location = z.object({
 	chat_id: identifier.nullable(),
-	began_at: identifier,
+	began_at: identifier.nullable(),
 	ends_at: identifier.nullish(),
 	ended_at: identifier.nullish(),
 });
