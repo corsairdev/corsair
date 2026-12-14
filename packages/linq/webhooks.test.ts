@@ -34,7 +34,37 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+					},
+				},
+				id: 'id-123',
+				direction: 'outbound',
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+					service: 'iMessage',
+					status: 'active',
+				},
+				parts: [{ type: 'text' }],
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: null,
+				read_at: null,
+				service: 'iMessage',
+				preferred_service: null,
+			},
 		},
 	],
 	[
@@ -48,7 +78,36 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+					},
+				},
+				id: 'id-123',
+				direction: 'inbound',
+				sender_handle: {
+					id: 'id-123',
+					is_me: false,
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+					service: 'iMessage',
+					status: 'active',
+				},
+				parts: [{ type: 'text' }],
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: null,
+				read_at: null,
+				service: 'iMessage',
+			},
 		},
 	],
 	[
@@ -62,7 +121,37 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+					},
+				},
+				id: 'id-123',
+				direction: 'outbound',
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+					service: 'iMessage',
+					status: 'active',
+				},
+				parts: [{ type: 'text' }],
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: '2026-11-18T12:00:00Z',
+				read_at: '2026-11-18T12:00:00Z',
+				service: 'iMessage',
+				preferred_service: null,
+			},
 		},
 	],
 	[
@@ -76,7 +165,37 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+					},
+				},
+				id: 'id-123',
+				direction: 'outbound',
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+					service: 'iMessage',
+					status: 'active',
+				},
+				parts: [{ type: 'text' }],
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: '2026-11-18T12:00:00Z',
+				read_at: null,
+				service: 'iMessage',
+				preferred_service: null,
+			},
 		},
 	],
 	[
@@ -90,7 +209,15 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				message_id: 'message_id-123',
+				code: 4002,
+				detail_code: 100003,
+				service: null,
+				preferred_service: 'RCS',
+				failed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -104,7 +231,24 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				message_id: 'message_id-123',
+				part_index: 0,
+				reaction_id: 'reaction_id-123',
+				reaction_type: 'love',
+				is_from_me: false,
+				from_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				service: 'iMessage',
+				reacted_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -118,7 +262,24 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				message_id: 'message_id-123',
+				part_index: 0,
+				reaction_id: 'reaction_id-123',
+				reaction_type: 'love',
+				is_from_me: false,
+				from_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				service: 'iMessage',
+				reacted_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -132,7 +293,52 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'inbound',
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+					},
+				},
+				sender_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+				poll: {
+					options: [
+						{
+							option_id: 'option_id-123',
+							can_be_edited: true,
+							creator_handle: {
+								id: 'id-123',
+								is_me: false,
+								service: 'iMessage',
+								status: 'active',
+								joined_at: '2026-11-18T12:00:00Z',
+								left_at: null,
+							},
+						},
+					],
+					total_voters: 0,
+				},
+				service: 'iMessage',
+				received_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -146,7 +352,54 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'outbound',
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+					},
+				},
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+				poll: {
+					options: [
+						{
+							option_id: 'option_id-123',
+							can_be_edited: true,
+							creator_handle: {
+								id: 'id-123',
+								is_me: true,
+								service: 'iMessage',
+								status: 'active',
+								joined_at: '2026-11-18T12:00:00Z',
+								left_at: null,
+							},
+						},
+					],
+					total_voters: 0,
+				},
+				service: 'iMessage',
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: null,
+				read_at: null,
+			},
 		},
 	],
 	[
@@ -160,7 +413,35 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'outbound',
+				chat: { id: 'id-123', is_group: false, owner_handle: null },
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+				poll: {
+					options: [
+						{
+							option_id: 'option_id-123',
+							can_be_edited: true,
+							creator_handle: null,
+						},
+					],
+					total_voters: 0,
+				},
+				service: 'iMessage',
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: '2026-11-18T12:00:00Z',
+				read_at: null,
+			},
 		},
 	],
 	[
@@ -174,7 +455,35 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'outbound',
+				chat: { id: 'id-123', is_group: false, owner_handle: null },
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+				poll: {
+					options: [
+						{
+							option_id: 'option_id-123',
+							can_be_edited: true,
+							creator_handle: null,
+						},
+					],
+					total_voters: 0,
+				},
+				service: 'iMessage',
+				sent_at: '2026-11-18T12:00:00Z',
+				delivered_at: '2026-11-18T12:00:00Z',
+				read_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -188,7 +497,34 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'inbound',
+				chat: { id: 'id-123', is_group: false, owner_handle: null },
+				sender_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				added_options: [
+					{
+						option_id: 'option_id-123',
+						can_be_edited: true,
+						creator_handle: {
+							id: 'id-123',
+							is_me: false,
+							service: 'iMessage',
+							status: 'active',
+							joined_at: '2026-11-18T12:00:00Z',
+							left_at: null,
+						},
+					},
+				],
+				service: 'iMessage',
+			},
 		},
 	],
 	[
@@ -202,7 +538,25 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'outbound',
+				chat: { id: 'id-123', is_group: false, owner_handle: null },
+				sender_handle: null,
+				poll: {
+					options: [
+						{
+							option_id: 'option_id-123',
+							can_be_edited: true,
+							creator_handle: null,
+						},
+					],
+					total_voters: 0,
+				},
+				service: 'iMessage',
+				error: { code: 4001 },
+				failed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -216,7 +570,21 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'inbound',
+				chat: { id: 'id-123', is_group: false, owner_handle: null },
+				sender_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				option_id: 'option_id-123',
+				service: 'iMessage',
+			},
 		},
 	],
 	[
@@ -230,7 +598,21 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				message_id: 'message_id-123',
+				direction: 'inbound',
+				chat: { id: 'id-123', is_group: false, owner_handle: null },
+				sender_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				option_id: 'option_id-123',
+				service: 'iMessage',
+			},
 		},
 	],
 	[
@@ -244,7 +626,24 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				message_id: 'message_id-123',
+				part_index: 0,
+				reaction_id: 'reaction_id-123',
+				reaction_type: 'love',
+				is_from_me: false,
+				from_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				service: 'iMessage',
+				reacted_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -258,7 +657,18 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				participant: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				added_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -272,7 +682,18 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				participant: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'removed',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: '2026-11-18T12:00:00Z',
+				},
+				removed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -286,7 +707,18 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				changed_by_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -300,7 +732,18 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				changed_by_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -314,7 +757,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				error_code: 3007,
+				failed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -328,7 +775,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				error_code: 3007,
+				failed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -342,7 +793,23 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				service: 'iMessage',
+				handles: [
+					{
+						id: 'id-123',
+						is_me: true,
+						service: 'iMessage',
+						status: 'active',
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+					},
+				],
+				is_group: false,
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -356,7 +823,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { chat_id: 'chat_id-123' },
 		},
 	],
 	[
@@ -370,7 +837,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { chat_id: 'chat_id-123' },
 		},
 	],
 	[
@@ -384,7 +851,30 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+					},
+				},
+				background: { type: 'dynamic', style: 'water', variant: 'dark' },
+				actor_handle: {
+					id: 'id-123',
+					is_me: false,
+					service: 'iMessage',
+					status: 'active',
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+				},
+			},
 		},
 	],
 	[
@@ -398,7 +888,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat_id: 'chat_id-123',
+				error_code: 4001,
+				failed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -412,7 +906,33 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				chat: {
+					id: 'id-123',
+					is_group: false,
+					owner_handle: {
+						id: 'id-123',
+						is_me: true,
+						joined_at: '2026-11-18T12:00:00Z',
+						left_at: null,
+						line_type: 'iMessage',
+						service: 'iMessage',
+						status: 'active',
+					},
+				},
+				id: 'id-123',
+				direction: 'outbound',
+				sender_handle: {
+					id: 'id-123',
+					is_me: true,
+					joined_at: '2026-11-18T12:00:00Z',
+					left_at: null,
+					service: 'iMessage',
+					status: 'active',
+				},
+				part: { index: 0 },
+				edited_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -426,7 +946,16 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				previous_status: 'ACTIVE',
+				new_status: 'FLAGGED',
+				previous_reputation: 'AT_RISK',
+				new_reputation: 'CRITICAL',
+				previous_state: 'NEEDS_ATTENTION',
+				new_state: 'DELIVERY_LIMITED',
+				reason_codes: ['flagged'],
+				changed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -440,7 +969,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { changed_at: '2026-11-18T12:00:00Z' },
 		},
 	],
 	[
@@ -454,7 +983,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { changed_at: '2026-11-18T12:00:00Z' },
 		},
 	],
 	[
@@ -468,7 +997,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				previous_line_type: 'iMessage',
+				new_line_type: 'RCS',
+				changed_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -482,7 +1015,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { hasMedia: true },
 		},
 	],
 	[
@@ -496,7 +1029,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				began_at: '2026-11-18T12:00:00Z',
+				ends_at: '2026-11-18T12:00:00Z',
+				chat_id: 'chat_id-123',
+			},
 		},
 	],
 	[
@@ -510,7 +1047,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				began_at: '2026-11-18T12:00:00Z',
+				ended_at: '2026-11-18T12:00:00Z',
+				chat_id: 'chat_id-123',
+			},
 		},
 	],
 	[
@@ -524,7 +1065,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: null,
+				started_at: null,
+				ended_at: null,
+			},
 		},
 	],
 	[
@@ -538,7 +1085,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: null,
+				started_at: null,
+				ended_at: null,
+			},
 		},
 	],
 	[
@@ -552,7 +1105,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: null,
+				started_at: '2026-11-18T12:00:00Z',
+				ended_at: null,
+			},
 		},
 	],
 	[
@@ -566,7 +1125,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: 'completed',
+				started_at: '2026-11-18T12:00:00Z',
+				ended_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -580,7 +1145,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: 'failed',
+				started_at: null,
+				ended_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -594,7 +1165,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: 'busy',
+				started_at: null,
+				ended_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -608,7 +1185,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				direction: 'inbound',
+				status: 'no_answer',
+				started_at: null,
+				ended_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -622,7 +1205,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				change: { from: false, to: true },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -636,7 +1224,11 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -650,7 +1242,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				change: { from: { type: 'environment' }, to: { type: 'environment' } },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -664,7 +1261,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				contact_card: { id: 'id-123' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -678,7 +1280,14 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				contact_card: {
+					id: 'id-123',
+				},
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -692,7 +1301,14 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				contact_card: {
+					id: 'id-123',
+				},
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -706,7 +1322,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				api_token: { id: 'id-123', expires_at: '2026-11-18T12:00:00Z' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -720,7 +1341,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				api_token: { id: 'id-123', expires_at: null },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -734,7 +1360,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				api_token: { id: 'id-123', expires_at: '2026-11-18T12:00:00Z' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -748,7 +1379,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				api_token: { id: 'id-123', expires_at: '2026-11-18T12:00:00Z' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -762,7 +1398,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				api_token: { id: 'id-123', expires_at: null },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -776,7 +1417,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				api_token: { id: 'id-123', expires_at: '2026-11-18T12:00:00Z' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -790,7 +1436,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				environment: { type: 'environment' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -804,7 +1455,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				environment: { type: 'environment' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -818,7 +1474,14 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				environment: { type: 'environment' },
+				lines_moved_to_production: 3,
+				tokens_revoked: 2,
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -832,7 +1495,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123', events: ['message.received'] },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -846,7 +1514,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -860,7 +1533,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -874,7 +1552,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -888,7 +1571,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -902,7 +1590,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				change: { from: ['message.received'], to: ['message.received'] },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -916,7 +1610,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -930,7 +1629,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -944,7 +1648,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				webhook_subscription: { id: 'id-123' },
+				actor: { type: 'api' },
+				origin: 'api',
+			},
 		},
 	],
 	[
@@ -958,7 +1667,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				team_member: { id: 'id-123', role: 'member' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -972,7 +1686,13 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				team_member: { id: 'id-123' },
+				method: 'sso',
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -986,7 +1706,12 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				occurred_at: '2026-11-18T12:00:00Z',
+				team_member: { id: 'id-123' },
+				actor: { type: 'team_member', id: 'id-123' },
+				origin: 'dashboard',
+			},
 		},
 	],
 	[
@@ -1000,7 +1725,18 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				object: 'payment_request',
+				status: 'succeeded',
+				mode: 'payment',
+				amount: 497,
+				currency: 'usd',
+				metadata: { chat_id: 'chat_id-123' },
+				stripe: { payment_intent_id: 'payment_intent_id-123' },
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -1014,7 +1750,15 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				object: 'payment_request',
+				status: 'canceled',
+				amount: 497,
+				currency: 'usd',
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -1028,7 +1772,15 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				object: 'payment_request',
+				status: 'expired',
+				amount: 497,
+				currency: 'usd',
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -1042,7 +1794,15 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				object: 'payment_request',
+				status: 'declined',
+				amount: 497,
+				currency: 'usd',
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -1056,7 +1816,15 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: {
+				id: 'id-123',
+				object: 'payment_request',
+				status: 'authorized',
+				amount: 497,
+				currency: 'usd',
+				created_at: '2026-11-18T12:00:00Z',
+				updated_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -1070,7 +1838,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { object: 'connection', status: 'connected' },
 		},
 	],
 	[
@@ -1084,7 +1852,7 @@ const routes = [
 			created_at: '2026-11-18T12:00:00Z',
 			trace_id: 'trace',
 			partner_id: 'partner',
-			data: { id: 'resource-123' },
+			data: { object: 'connection', status: 'revoked' },
 		},
 	],
 ] as const;
@@ -1099,14 +1867,18 @@ it.each(routes)(
 		expect(webhookContract.eventName(req)).toBe(action);
 		expect(
 			linqWebhookSchemas[action].payload.parse(JSON.parse(req.rawBody)),
-		).not.toHaveProperty('privateField');
+		).toEqual(payload);
 		const app = createCorsair({ plugins: [linq()] });
 		expect(
 			await processWebhook(app, {}, req.rawBody, undefined, {
 				plugin: 'linq',
 				hubVerified: true,
 			}),
-		).toMatchObject({ plugin: 'linq', action, response: { success: true } });
+		).toMatchObject({
+			plugin: 'linq',
+			action,
+			response: { success: true },
+		});
 	},
 );
 const payload = routes[0][2];
@@ -1146,11 +1918,14 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 						message: {
 							sent: {
 								before(context, args) {
+									expect(args.payload.data.parts[0]?.type).toBe('text');
+									expect(args.payload.data.chat.id).toBe('id-123');
 									calls.push('before');
 									return { ctx: context, args, passToAfter: 'verified' };
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
+									expect(response.data).toEqual(payload);
 									calls.push('after-' + marker);
 								},
 							},
@@ -1193,4 +1968,54 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 	} finally {
 		cleanup();
 	}
+});
+
+it('strips content and credentials but keeps typed delivery and token metadata', () => {
+	const data = {
+		...payload.data,
+		parts: [{ type: 'text', value: 'private' }],
+		sender_handle: { id: 'person', handle: 'private' },
+	};
+	const sent = linqWebhookSchemas['message.sent'].payload.parse({
+		...payload,
+		data,
+	});
+	expect(sent.data.parts).toEqual([{ type: 'text' }]);
+	expect(sent.data.sender_handle).toEqual({ id: 'person' });
+	const audit = linqWebhookSchemas['apiToken.created'].payload.parse({
+		...payload,
+		event_type: 'api_token.created',
+		data: {
+			occurred_at: payload.created_at,
+			origin: 'dashboard',
+			actor: { type: 'system' },
+			api_token: { id: 'token-id', token_prefix: 'private' },
+		},
+	});
+	expect(audit.data.api_token).toEqual({ id: 'token-id' });
+});
+it('summarizes contact media without exposing the address', () => {
+	const schema = linqWebhookSchemas['contactCard.received'].payload;
+	const received = schema.parse({
+		...payload,
+		event_type: 'contact_card.received',
+		data: { media_url: 'https://example.test/photo', first_name: 'private' },
+	});
+	expect(received.data).toEqual({ hasMedia: true });
+	expect(schema.parse(received)).toEqual(received);
+});
+it('rejects invalid error codes and incomplete polls', () => {
+	expect(
+		linqWebhookSchemas['message.failed'].payload.safeParse({
+			...payload,
+			event_type: 'message.failed',
+			data: { code: 'invalid', failed_at: payload.created_at },
+		}).success,
+	).toBe(false);
+	expect(
+		linqWebhookSchemas['poll.voteAdded'].payload.safeParse({
+			...payload,
+			event_type: 'poll.vote.added',
+		}).success,
+	).toBe(false);
 });

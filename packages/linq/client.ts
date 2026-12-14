@@ -127,10 +127,20 @@ export async function send(
 			// Preserve HTTP status and Retry-After even when the diagnostic body is incomplete.
 		}
 		const body = response.ok ? parseJson(text) : text;
+		// Linq reports a completed audit with status 'error' as an HTTP success.
+		// The audit output schema retains the job status and strips vendor diagnostics.
+		const failedAudit =
+			path === '/v3/phone_numbers/{phoneNumber}/reputation_audit/{auditId}' &&
+			body !== null &&
+			typeof body === 'object' &&
+			'status' in body &&
+			body.status === 'error' &&
+			'audit_id' in body &&
+			typeof body.audit_id === 'string';
 		const failed =
 			body !== null &&
 			typeof body === 'object' &&
-			(('error' in body && !!body.error) ||
+			(('error' in body && !!body.error && !failedAudit) ||
 				('success' in body && body.success === false));
 		if (response.ok && failed)
 			throw new Error('Linq API response: ' + diagnosis(response.status));

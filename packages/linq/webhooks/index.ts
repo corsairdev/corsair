@@ -11,7 +11,221 @@ import { z } from 'zod';
 import type { LinqContext, LinqPluginOptions } from '../index';
 
 const identifier = z.string().min(1);
-function event<T extends string>(name: T) {
+
+// Project the 2026-02-03 events to operational details. Never forward message
+// content, addresses, checkout links, routing headers or token prefixes.
+const handle = z.object({
+	id: identifier,
+	is_me: z.boolean().nullish(),
+	service: z.string().nullish(),
+	status: z.string().nullish(),
+	line_type: z.string().nullish(),
+	joined_at: identifier.nullish(),
+	left_at: identifier.nullish(),
+});
+const chat = z.object({
+	id: identifier,
+	is_group: z.boolean().nullish(),
+	owner_handle: handle.nullish(),
+});
+const messageBase = z.object({
+	id: identifier,
+	chat,
+	direction: identifier,
+	sender_handle: handle.nullish(),
+});
+const delivery = {
+	sent_at: identifier.nullish(),
+	delivered_at: identifier.nullish(),
+	read_at: identifier.nullish(),
+};
+const message = messageBase.extend({
+	service: identifier,
+	preferred_service: identifier.nullish(),
+	parts: z.array(z.object({ type: identifier })),
+	...delivery,
+});
+const messageEdit = messageBase.extend({
+	part: z.object({ index: z.int() }),
+	edited_at: identifier,
+});
+const messageFailure = z.object({
+	chat_id: identifier.nullish(),
+	message_id: identifier.nullish(),
+	code: z.int(),
+	detail_code: z.int().nullish(),
+	service: identifier.nullish(),
+	preferred_service: identifier.nullish(),
+	failed_at: identifier,
+});
+const reaction = z.object({
+	chat_id: identifier.nullish(),
+	message_id: identifier.nullish(),
+	part_index: z.int().nullish(),
+	reaction_id: identifier.nullish(),
+	reaction_type: identifier,
+	is_from_me: z.boolean(),
+	from_handle: handle.nullish(),
+	service: identifier.nullish(),
+	reacted_at: identifier.nullish(),
+});
+
+const pollBase = z.object({
+	message_id: identifier,
+	direction: identifier,
+	chat,
+	sender_handle: handle.nullish(),
+	service: identifier,
+});
+const options = z.array(
+	z.object({
+		option_id: identifier,
+		can_be_edited: z.boolean(),
+		creator_handle: handle.nullish(),
+	}),
+);
+const poll = z.object({ options, total_voters: z.int() });
+const pollDelivery = pollBase.extend({
+	poll,
+	created_at: identifier,
+	updated_at: identifier,
+	received_at: identifier.nullish(),
+	...delivery,
+});
+const pollUpdate = pollBase.extend({ added_options: options });
+const pollFailure = pollBase.extend({
+	poll,
+	error: z.object({ code: z.int() }),
+	failed_at: identifier,
+});
+const vote = pollBase.extend({ option_id: identifier });
+
+const participantChange = z.object({
+	chat_id: identifier.nullish(),
+	participant: handle.nullish(),
+	added_at: identifier.nullish(),
+	removed_at: identifier.nullish(),
+});
+const groupUpdate = z.object({
+	chat_id: identifier,
+	changed_by_handle: handle.nullish(),
+	updated_at: identifier,
+});
+const chatFailure = z.object({
+	chat_id: identifier,
+	error_code: z.int(),
+	failed_at: identifier,
+});
+const createdChat = z.object({
+	id: identifier,
+	service: identifier.nullish(),
+	handles: z.array(handle),
+	is_group: z.boolean(),
+	created_at: identifier,
+	updated_at: identifier,
+});
+const typing = z.object({ chat_id: identifier });
+const background = z.object({
+	chat,
+	background: z
+		.object({
+			type: identifier,
+			style: identifier.nullish(),
+			variant: identifier.nullish(),
+		})
+		.nullish(),
+	actor_handle: handle.nullish(),
+});
+
+const numberChange = z.object({ changed_at: identifier });
+const numberType = numberChange.extend({
+	previous_line_type: identifier,
+	new_line_type: identifier,
+});
+const numberStatus = numberChange.extend({
+	previous_status: identifier,
+	new_status: identifier,
+	previous_reputation: identifier,
+	new_reputation: identifier,
+	previous_state: identifier.nullish(),
+	new_state: identifier.nullish(),
+	reason_codes: z.array(identifier).nullish(),
+});
+const receivedCard = z
+	.object({ media_url: z.string().nullish(), hasMedia: z.boolean().optional() })
+	.transform((card) => ({
+		hasMedia: card.hasMedia ?? Boolean(card.media_url),
+	}));
+const location = z.object({
+	chat_id: identifier,
+	began_at: identifier,
+	ends_at: identifier.nullish(),
+	ended_at: identifier.nullish(),
+});
+const call = z.object({
+	id: identifier,
+	direction: identifier,
+	status: identifier.nullish(),
+	started_at: identifier.nullish(),
+	ended_at: identifier.nullish(),
+});
+
+const audit = z.object({
+	occurred_at: identifier,
+	origin: identifier,
+	actor: z.object({ id: identifier.nullish(), type: identifier }),
+});
+const retention = audit.extend({
+	change: z.object({ from: z.boolean(), to: z.boolean() }).nullish(),
+});
+const environment = z.object({ type: identifier });
+const move = audit.extend({
+	change: z.object({ from: environment, to: environment }).nullish(),
+});
+const card = audit.extend({
+	contact_card: z.object({ id: identifier }).nullish(),
+});
+const token = audit.extend({
+	api_token: z
+		.object({ id: identifier, expires_at: identifier.nullish() })
+		.nullish(),
+});
+const environmentChange = audit.extend({
+	environment: environment.nullish(),
+	lines_moved_to_production: z.int().nullish(),
+	tokens_revoked: z.int().nullish(),
+});
+const subscription = audit.extend({
+	webhook_subscription: z
+		.object({ id: identifier, events: z.array(identifier).nullish() })
+		.nullish(),
+});
+const subscriptionEvents = subscription.extend({
+	change: z
+		.object({ from: z.array(identifier), to: z.array(identifier) })
+		.nullish(),
+});
+const member = audit.extend({
+	team_member: z
+		.object({ id: identifier, role: identifier.nullish() })
+		.nullish(),
+	method: identifier.nullish(),
+});
+const payment = z.object({
+	id: identifier,
+	object: identifier,
+	status: identifier,
+	mode: identifier.nullish(),
+	amount: z.int(),
+	currency: identifier,
+	created_at: identifier,
+	updated_at: identifier.nullish(),
+	stripe: z.object({ payment_intent_id: identifier.nullish() }).nullish(),
+	metadata: z.object({ chat_id: identifier.nullish() }).nullish(),
+});
+const connection = z.object({ object: identifier, status: identifier });
+
+function event<T extends string, S extends z.ZodType>(name: T, data: S) {
 	return z.object({
 		event_type: z.literal(name),
 		api_version: z.literal('v3'),
@@ -20,17 +234,7 @@ function event<T extends string>(name: T) {
 		created_at: identifier,
 		trace_id: identifier,
 		partner_id: identifier,
-		data: z.object({
-			id: identifier.nullish(),
-			message_id: identifier.nullish(),
-			chat_id: identifier.nullish(),
-			chat: z.object({ id: identifier }).nullish(),
-			status: z.string().nullish(),
-			direction: z.string().nullish(),
-			poll_id: identifier.nullish(),
-			call_voice_id: identifier.nullish(),
-			phone_number_id: identifier.nullish(),
-		}),
+		data,
 	});
 }
 function metadata<S extends z.ZodType>(schema: S, description: string) {
@@ -38,307 +242,307 @@ function metadata<S extends z.ZodType>(schema: S, description: string) {
 }
 export const linqWebhookSchemas = {
 	'message.sent': metadata(
-		event('message.sent'),
+		event('message.sent', message),
 		'Receive the signed message.sent event.',
 	),
 	'message.received': metadata(
-		event('message.received'),
+		event('message.received', message),
 		'Receive the signed message.received event.',
 	),
 	'message.read': metadata(
-		event('message.read'),
+		event('message.read', message),
 		'Receive the signed message.read event.',
 	),
 	'message.delivered': metadata(
-		event('message.delivered'),
+		event('message.delivered', message),
 		'Receive the signed message.delivered event.',
 	),
 	'message.failed': metadata(
-		event('message.failed'),
+		event('message.failed', messageFailure),
 		'Receive the signed message.failed event.',
 	),
 	'reaction.added': metadata(
-		event('reaction.added'),
+		event('reaction.added', reaction),
 		'Receive the signed reaction.added event.',
 	),
 	'reaction.removed': metadata(
-		event('reaction.removed'),
+		event('reaction.removed', reaction),
 		'Receive the signed reaction.removed event.',
 	),
 	'poll.received': metadata(
-		event('poll.received'),
+		event('poll.received', pollDelivery),
 		'Receive the signed poll.received event.',
 	),
 	'poll.sent': metadata(
-		event('poll.sent'),
+		event('poll.sent', pollDelivery),
 		'Receive the signed poll.sent event.',
 	),
 	'poll.delivered': metadata(
-		event('poll.delivered'),
+		event('poll.delivered', pollDelivery),
 		'Receive the signed poll.delivered event.',
 	),
 	'poll.read': metadata(
-		event('poll.read'),
+		event('poll.read', pollDelivery),
 		'Receive the signed poll.read event.',
 	),
 	'poll.updated': metadata(
-		event('poll.updated'),
+		event('poll.updated', pollUpdate),
 		'Receive the signed poll.updated event.',
 	),
 	'poll.failed': metadata(
-		event('poll.failed'),
+		event('poll.failed', pollFailure),
 		'Receive the signed poll.failed event.',
 	),
 	'poll.voteAdded': metadata(
-		event('poll.vote.added'),
+		event('poll.vote.added', vote),
 		'Receive the signed poll.vote.added event.',
 	),
 	'poll.voteRemoved': metadata(
-		event('poll.vote.removed'),
+		event('poll.vote.removed', vote),
 		'Receive the signed poll.vote.removed event.',
 	),
 	'poll.reactionAdded': metadata(
-		event('poll.reaction.added'),
+		event('poll.reaction.added', reaction),
 		'Receive the signed poll.reaction.added event.',
 	),
 	'participant.added': metadata(
-		event('participant.added'),
+		event('participant.added', participantChange),
 		'Receive the signed participant.added event.',
 	),
 	'participant.removed': metadata(
-		event('participant.removed'),
+		event('participant.removed', participantChange),
 		'Receive the signed participant.removed event.',
 	),
 	'chat.groupNameUpdated': metadata(
-		event('chat.group_name_updated'),
+		event('chat.group_name_updated', groupUpdate),
 		'Receive the signed chat.group_name_updated event.',
 	),
 	'chat.groupIconUpdated': metadata(
-		event('chat.group_icon_updated'),
+		event('chat.group_icon_updated', groupUpdate),
 		'Receive the signed chat.group_icon_updated event.',
 	),
 	'chat.groupNameUpdateFailed': metadata(
-		event('chat.group_name_update_failed'),
+		event('chat.group_name_update_failed', chatFailure),
 		'Receive the signed chat.group_name_update_failed event.',
 	),
 	'chat.groupIconUpdateFailed': metadata(
-		event('chat.group_icon_update_failed'),
+		event('chat.group_icon_update_failed', chatFailure),
 		'Receive the signed chat.group_icon_update_failed event.',
 	),
 	'chat.created': metadata(
-		event('chat.created'),
+		event('chat.created', createdChat),
 		'Receive the signed chat.created event.',
 	),
 	'chat.typingIndicatorStarted': metadata(
-		event('chat.typing_indicator.started'),
+		event('chat.typing_indicator.started', typing),
 		'Receive the signed chat.typing_indicator.started event.',
 	),
 	'chat.typingIndicatorStopped': metadata(
-		event('chat.typing_indicator.stopped'),
+		event('chat.typing_indicator.stopped', typing),
 		'Receive the signed chat.typing_indicator.stopped event.',
 	),
 	'chat.backgroundUpdated': metadata(
-		event('chat.background_updated'),
+		event('chat.background_updated', background),
 		'Receive the signed chat.background_updated event.',
 	),
 	'chat.backgroundUpdateFailed': metadata(
-		event('chat.background_update_failed'),
+		event('chat.background_update_failed', chatFailure),
 		'Receive the signed chat.background_update_failed event.',
 	),
 	'message.edited': metadata(
-		event('message.edited'),
+		event('message.edited', messageEdit),
 		'Receive the signed message.edited event.',
 	),
 	'phoneNumber.statusUpdated': metadata(
-		event('phone_number.status_updated'),
+		event('phone_number.status_updated', numberStatus),
 		'Receive the signed phone_number.status_updated event.',
 	),
 	'phoneNumber.assigned': metadata(
-		event('phone_number.assigned'),
+		event('phone_number.assigned', numberChange),
 		'Receive the signed phone_number.assigned event.',
 	),
 	'phoneNumber.released': metadata(
-		event('phone_number.released'),
+		event('phone_number.released', numberChange),
 		'Receive the signed phone_number.released event.',
 	),
 	'phoneNumber.lineTypeUpdated': metadata(
-		event('phone_number.line_type_updated'),
+		event('phone_number.line_type_updated', numberType),
 		'Receive the signed phone_number.line_type_updated event.',
 	),
 	'contactCard.received': metadata(
-		event('contact_card.received'),
+		event('contact_card.received', receivedCard),
 		'Receive the signed contact_card.received event.',
 	),
 	'location.sharingStarted': metadata(
-		event('location.sharing.started'),
+		event('location.sharing.started', location),
 		'Receive the signed location.sharing.started event.',
 	),
 	'location.sharingStopped': metadata(
-		event('location.sharing.stopped'),
+		event('location.sharing.stopped', location),
 		'Receive the signed location.sharing.stopped event.',
 	),
 	'callVoice.initiated': metadata(
-		event('call_voice.initiated'),
+		event('call_voice.initiated', call),
 		'Receive the signed call_voice.initiated event.',
 	),
 	'callVoice.ringing': metadata(
-		event('call_voice.ringing'),
+		event('call_voice.ringing', call),
 		'Receive the signed call_voice.ringing event.',
 	),
 	'callVoice.answered': metadata(
-		event('call_voice.answered'),
+		event('call_voice.answered', call),
 		'Receive the signed call_voice.answered event.',
 	),
 	'callVoice.ended': metadata(
-		event('call_voice.ended'),
+		event('call_voice.ended', call),
 		'Receive the signed call_voice.ended event.',
 	),
 	'callVoice.failed': metadata(
-		event('call_voice.failed'),
+		event('call_voice.failed', call),
 		'Receive the signed call_voice.failed event.',
 	),
 	'callVoice.declined': metadata(
-		event('call_voice.declined'),
+		event('call_voice.declined', call),
 		'Receive the signed call_voice.declined event.',
 	),
 	'callVoice.noAnswer': metadata(
-		event('call_voice.no_answer'),
+		event('call_voice.no_answer', call),
 		'Receive the signed call_voice.no_answer event.',
 	),
 	'zeroDayRetention.updated': metadata(
-		event('zero_day_retention.updated'),
+		event('zero_day_retention.updated', retention),
 		'Receive the signed zero_day_retention.updated event.',
 	),
 	'phoneNumber.forwardingUpdated': metadata(
-		event('phone_number.forwarding_updated'),
+		event('phone_number.forwarding_updated', audit),
 		'Receive the signed phone_number.forwarding_updated event.',
 	),
 	'environment.lineMoved': metadata(
-		event('environment.line_moved'),
+		event('environment.line_moved', move),
 		'Receive the signed environment.line_moved event.',
 	),
 	'contactCard.created': metadata(
-		event('contact_card.created'),
+		event('contact_card.created', card),
 		'Receive the signed contact_card.created event.',
 	),
 	'contactCard.updated': metadata(
-		event('contact_card.updated'),
+		event('contact_card.updated', card),
 		'Receive the signed contact_card.updated event.',
 	),
 	'contactCard.deleted': metadata(
-		event('contact_card.deleted'),
+		event('contact_card.deleted', card),
 		'Receive the signed contact_card.deleted event.',
 	),
 	'apiToken.created': metadata(
-		event('api_token.created'),
+		event('api_token.created', token),
 		'Receive the signed api_token.created event.',
 	),
 	'apiToken.renamed': metadata(
-		event('api_token.renamed'),
+		event('api_token.renamed', token),
 		'Receive the signed api_token.renamed event.',
 	),
 	'apiToken.expiryScheduled': metadata(
-		event('api_token.expiry_scheduled'),
+		event('api_token.expiry_scheduled', token),
 		'Receive the signed api_token.expiry_scheduled event.',
 	),
 	'apiToken.expired': metadata(
-		event('api_token.expired'),
+		event('api_token.expired', token),
 		'Receive the signed api_token.expired event.',
 	),
 	'apiToken.activated': metadata(
-		event('api_token.activated'),
+		event('api_token.activated', token),
 		'Receive the signed api_token.activated event.',
 	),
 	'apiToken.deleted': metadata(
-		event('api_token.deleted'),
+		event('api_token.deleted', token),
 		'Receive the signed api_token.deleted event.',
 	),
 	'environment.created': metadata(
-		event('environment.created'),
+		event('environment.created', environmentChange),
 		'Receive the signed environment.created event.',
 	),
 	'environment.renamed': metadata(
-		event('environment.renamed'),
+		event('environment.renamed', environmentChange),
 		'Receive the signed environment.renamed event.',
 	),
 	'environment.deleted': metadata(
-		event('environment.deleted'),
+		event('environment.deleted', environmentChange),
 		'Receive the signed environment.deleted event.',
 	),
 	'webhookSubscription.created': metadata(
-		event('webhook_subscription.created'),
+		event('webhook_subscription.created', subscription),
 		'Receive the signed webhook_subscription.created event.',
 	),
 	'webhookSubscription.deleted': metadata(
-		event('webhook_subscription.deleted'),
+		event('webhook_subscription.deleted', subscription),
 		'Receive the signed webhook_subscription.deleted event.',
 	),
 	'webhookSubscription.targetUrlChanged': metadata(
-		event('webhook_subscription.target_url_changed'),
+		event('webhook_subscription.target_url_changed', subscription),
 		'Receive the signed webhook_subscription.target_url_changed event.',
 	),
 	'webhookSubscription.enabled': metadata(
-		event('webhook_subscription.enabled'),
+		event('webhook_subscription.enabled', subscription),
 		'Receive the signed webhook_subscription.enabled event.',
 	),
 	'webhookSubscription.disabled': metadata(
-		event('webhook_subscription.disabled'),
+		event('webhook_subscription.disabled', subscription),
 		'Receive the signed webhook_subscription.disabled event.',
 	),
 	'webhookSubscription.eventsUpdated': metadata(
-		event('webhook_subscription.events.updated'),
+		event('webhook_subscription.events.updated', subscriptionEvents),
 		'Receive the signed webhook_subscription.events.updated event.',
 	),
 	'webhookSubscription.phoneNumbersUpdated': metadata(
-		event('webhook_subscription.phone_numbers.updated'),
+		event('webhook_subscription.phone_numbers.updated', subscription),
 		'Receive the signed webhook_subscription.phone_numbers.updated event.',
 	),
 	'webhookSubscription.routingHeadersSet': metadata(
-		event('webhook_subscription.routing_headers_set'),
+		event('webhook_subscription.routing_headers_set', subscription),
 		'Receive the signed webhook_subscription.routing_headers_set event.',
 	),
 	'webhookSubscription.routingHeadersCleared': metadata(
-		event('webhook_subscription.routing_headers_cleared'),
+		event('webhook_subscription.routing_headers_cleared', subscription),
 		'Receive the signed webhook_subscription.routing_headers_cleared event.',
 	),
 	'teamMember.added': metadata(
-		event('team_member.added'),
+		event('team_member.added', member),
 		'Receive the signed team_member.added event.',
 	),
 	'teamMember.signedIn': metadata(
-		event('team_member.signed_in'),
+		event('team_member.signed_in', member),
 		'Receive the signed team_member.signed_in event.',
 	),
 	'teamMember.signedOut': metadata(
-		event('team_member.signed_out'),
+		event('team_member.signed_out', member),
 		'Receive the signed team_member.signed_out event.',
 	),
 	'payment.succeeded': metadata(
-		event('payment.succeeded'),
+		event('payment.succeeded', payment),
 		'Receive the signed payment.succeeded event.',
 	),
 	'payment.canceled': metadata(
-		event('payment.canceled'),
+		event('payment.canceled', payment),
 		'Receive the signed payment.canceled event.',
 	),
 	'payment.expired': metadata(
-		event('payment.expired'),
+		event('payment.expired', payment),
 		'Receive the signed payment.expired event.',
 	),
 	'payment.declined': metadata(
-		event('payment.declined'),
+		event('payment.declined', payment),
 		'Receive the signed payment.declined event.',
 	),
 	'payment.authorized': metadata(
-		event('payment.authorized'),
+		event('payment.authorized', payment),
 		'Receive the signed payment.authorized event.',
 	),
 	'connection.created': metadata(
-		event('connection.created'),
+		event('connection.created', connection),
 		'Receive the signed connection.created event.',
 	),
 	'connection.revoked': metadata(
-		event('connection.revoked'),
+		event('connection.revoked', connection),
 		'Receive the signed connection.revoked event.',
 	),
 };

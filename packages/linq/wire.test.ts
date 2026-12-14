@@ -2438,3 +2438,40 @@ it('rejects an empty or mixed message before sending', () => {
 			}).success,
 		).toBe(false);
 });
+
+it('accepts background changes with a non-null empty 202 stream', async () => {
+	const chatId = 'e85fe415-70f1-4aab-84b7-387ffa301ffa';
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('', { status: 202 }))
+		.mockResolvedValueOnce(new Response('', { status: 202 }));
+	expect(
+		await api.chats.setChatBackground({
+			chatId,
+			body: {
+				type: 'color',
+				variant: 'custom',
+				shades: ['#112233', '#ddeeff'],
+			},
+		}),
+	).toEqual({ status: 202 });
+	expect(await api.chats.removeChatBackground({ chatId })).toEqual({
+		status: 202,
+	});
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('returns a failed audit job with its ID and no diagnostic text', async () => {
+	const request = { phoneNumber: '+12025550120', auditId: 'audit_1' };
+	const result = { audit_id: 'audit_1', status: 'error' };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ ...result, error: 'sensitive ' + key }),
+		)
+		.mockResolvedValueOnce(Response.json({ error: 'sensitive ' + key }));
+	expect(await api.phoneNumbers.getReputationAudit(request)).toEqual(result);
+	await expect(api.phoneNumbers.getReputationAudit(request)).rejects.toThrow(
+		/response/,
+	);
+	expect(wire).toHaveBeenCalledTimes(2);
+});

@@ -741,7 +741,7 @@ const inputUpdatePhoneNumberRequest = z.strictObject({
 	forwarding_number: z.string().nullable(),
 });
 const outputReputationAuditStarted = z.object({
-	audit_id: z.string(),
+	audit_id: z.string().min(1),
 	status: z.enum(['pending', 'complete', 'error']),
 });
 const outputReputationDriver = z.object({
@@ -778,12 +778,11 @@ const outputReputationReport = z.object({
 	evidence: outputReputationEvidence.nullish(),
 });
 const outputReputationAudit = z.object({
-	audit_id: z.string(),
+	audit_id: z.string().min(1),
 	phone: z.string().nullish(),
 	status: z.enum(['pending', 'complete', 'error']),
 	generated_at: z.string().nullish(),
 	report: outputReputationReport.nullish(),
-	error: z.string().nullish(),
 });
 const outputBlockedHandleEntry = z.object({
 	handle: z.string(),
