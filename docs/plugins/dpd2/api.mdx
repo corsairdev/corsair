@@ -1,0 +1,354 @@
+---
+title: "DPD API reference"
+sidebarTitle: "API"
+description: "API reference for the DPD plugin in Corsair: every `dpd2.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### ping
+
+`account.ping`
+
+Check that the DPD API accepts the credentials
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.account.ping({});
+```
+
+**Input:** _empty object_
+
+Checks that the API is up and the credentials work.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+---
+
+## Customers
+
+### list
+
+`customers.list`
+
+List DPD customers
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.customers.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `email` | `string` | No | — |
+
+Returns customer ids. Email addresses and names are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notifications
+
+### verify
+
+`notifications.verify`
+
+Verify a DPD purchase notification
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.notifications.verify({
+	fields: [{ key: 'verify_sign', value: 'abc123signature' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+Posts the notification fields back to DPD and returns VERIFIED or INVALID.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+---
+
+## Purchases
+
+### list
+
+`purchases.list`
+
+List DPD purchases
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.purchases.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+Returns purchase ids and statuses.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="purchases full type">
+
+```text
+{
+  id?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Storefronts
+
+### get
+
+`storefronts.get`
+
+Get a DPD storefront
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.storefronts.get({ storefront_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefront_id` | `string` | Yes | — |
+
+Returns one storefront id, name, type, and currency.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefronts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="storefronts full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  type?: string,
+  currency?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`storefronts.list`
+
+List DPD storefronts
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.storefronts.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+Returns storefront ids, names, types, and currencies.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefronts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="storefronts full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  type?: string,
+  currency?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscribers
+
+### list
+
+`subscribers.list`
+
+List subscribers on a storefront
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.subscribers.list({ storefront_id: '12', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefront_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+Returns subscriber ids and subscription statuses. Usernames are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`subscribers.verify`
+
+Read a subscriber status
+
+**Risk:** `read`
+
+```ts
+await corsair.dpd2.api.subscribers.verify({ storefront_id: '12', subscriber_id: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefront_id` | `string` | Yes | — |
+| `subscriber_id` | `string` | No | — |
+| `username` | `string` | No | — |
+
+Returns a subscription status. The username is not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+---
+

@@ -1,0 +1,129 @@
+import type { Dpd2Context } from '..';
+import {
+	dpdEmailPrefix,
+	dpdForm,
+	dpdId,
+	dpdPage,
+	dpdRequest,
+	projectCustomers,
+	projectPlain,
+	projectPurchases,
+	projectStorefronts,
+	projectSubscribers,
+} from '../client';
+
+function keyOf(ctx: Dpd2Context): string {
+	return ctx.key;
+}
+
+export const dpd2EndpointsNested = {
+	account: {
+		ping: async (ctx: Dpd2Context) =>
+			projectPlain(
+				await dpdRequest({
+					method: 'GET',
+					path: '/',
+					key: keyOf(ctx),
+				}),
+			),
+	},
+	notifications: {
+		verify: async (
+			ctx: Dpd2Context,
+			input: { fields: { key: string; value: string }[] },
+		) =>
+			projectPlain(
+				await dpdRequest({
+					method: 'POST',
+					path: '/notification/verify',
+					key: keyOf(ctx),
+					body: dpdForm(input.fields),
+				}),
+			),
+	},
+	storefronts: {
+		list: async (ctx: Dpd2Context, input: { page?: number }) =>
+			projectStorefronts(
+				await dpdRequest({
+					method: 'GET',
+					path: '/storefronts',
+					key: keyOf(ctx),
+					query: { page: dpdPage(input.page) },
+					emptyOnNotFound: true,
+				}),
+			),
+		get: async (ctx: Dpd2Context, input: { storefront_id: string }) =>
+			projectStorefronts(
+				await dpdRequest({
+					method: 'GET',
+					path: `/storefronts/${dpdId(input.storefront_id, 'storefront_id')}`,
+					key: keyOf(ctx),
+				}),
+			),
+	},
+	customers: {
+		list: async (ctx: Dpd2Context, input: { page?: number; email?: string }) =>
+			projectCustomers(
+				await dpdRequest({
+					method: 'GET',
+					path: '/customers',
+					key: keyOf(ctx),
+					query: {
+						page: dpdPage(input.page),
+						email: dpdEmailPrefix(input.email),
+					},
+					emptyOnNotFound: true,
+				}),
+			),
+	},
+	purchases: {
+		list: async (ctx: Dpd2Context, input: { page?: number }) =>
+			projectPurchases(
+				await dpdRequest({
+					method: 'GET',
+					path: '/purchases',
+					key: keyOf(ctx),
+					query: { page: dpdPage(input.page) },
+					emptyOnNotFound: true,
+				}),
+			),
+	},
+	subscribers: {
+		list: async (
+			ctx: Dpd2Context,
+			input: { storefront_id: string; page?: number },
+		) =>
+			projectSubscribers(
+				await dpdRequest({
+					method: 'GET',
+					path: `/storefronts/${dpdId(input.storefront_id, 'storefront_id')}/subscribers`,
+					key: keyOf(ctx),
+					query: { page: dpdPage(input.page) },
+					emptyOnNotFound: true,
+				}),
+			),
+		verify: async (
+			ctx: Dpd2Context,
+			input: {
+				storefront_id: string;
+				subscriber_id?: string;
+				username?: string;
+			},
+		) => {
+			const subscriberId = input.subscriber_id
+				? dpdId(input.subscriber_id, 'subscriber_id')
+				: undefined;
+			const username = dpdEmailPrefix(input.username);
+			if (!subscriberId && !username)
+				throw new Error('subscriber_id is invalid');
+			return projectPlain(
+				await dpdRequest({
+					method: 'GET',
+					path: `/storefronts/${dpdId(input.storefront_id, 'storefront_id')}/subscribers/verify`,
+					key: keyOf(ctx),
+					query: { id: subscriberId, username },
+				}),
+			);
+		},
+	},
+} as const;

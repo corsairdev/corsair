@@ -425,6 +425,7 @@ export const BaseProviders = [
 	'doppler',
 	'dopplermarketingautomation',
 	'dovetail',
+	'dpd2',
 	'draftable',
 	'dreamstudio',
 	'dribbble',
@@ -1950,6 +1951,7 @@ export const ProviderDisplayNames = {
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dovetail: 'Dovetail',
+	dpd2: 'DPD',
 	draftable: 'Draftable',
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
@@ -3482,6 +3484,7 @@ export type AllProviders =
 	| 'doppler'
 	| 'dopplermarketingautomation'
 	| 'dovetail'
+	| 'dpd2'
 	| 'draftable'
 	| 'dreamstudio'
 	| 'dribbble'
