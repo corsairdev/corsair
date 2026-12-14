@@ -1,0 +1,282 @@
+displayName: Sequenzy
+description: "Manage Sequenzy subscribers, lists, tags, campaigns, sequences and transactional email."
+category: email
+domain: sequenzy.com
+recommendedAuth: api_key
+overviewNote: |
+  Use a scoped Sequenzy bearer key for the [v1 API](https://www.sequenzy.com/openapi.json). Configure [outbound webhooks](https://docs.sequenzy.com/integrations/outbound-webhooks) and store the full whsec_ secret, including the prefix. Preserve X-Sequenzy-Signature and X-Sequenzy-Timestamp. Deduplicate on the event ID. Use the dashboard to create the signing secret for a receiver. Signing secrets are omitted from webhook management results.
+  Store the API key with set_api_key and the webhook secret separately with set_webhook_signature on each account. The key option works only on the default tenant without an explicit account. Preserve the exact raw request body for verification.
+  Requests use path and query fields at the top level. Pass the JSON payload under body. The SDK blocks mutations in readonly mode. Confirm held actions before continuing. Do not retry a send after a network timeout until you have checked its delivery status.
+examples:
+  read:
+    path: subscribers.list
+    title: "List subscribers."
+    args: {"page":1,"limit":1}
+  write:
+    path: tags.create
+    args: {"body":{"name":"Weekly updates"}}
+apiExamples:
+  emails.create:
+    args: {"body":{"name":"Weekly updates","subject":"example"}}
+  emails.update:
+    args: {"emailId":"example","body":{"html":"example"}}
+  emails.updateEmailBlocks:
+    args: {"emailId":"example","body":{"html":"example"}}
+  emailSends.list:
+    args: {"page":1,"limit":1}
+  emailSends.get:
+    args: {"emailSendId":"example"}
+  suppressions.listRecipientSuppressions:
+    args: {"page":1,"limit":1}
+  suppressions.getRecipientSuppression:
+    args: {"email":"customer@example.com"}
+  suppressions.removeRecipientSuppression:
+    args: {"email":"customer@example.com"}
+  subscribers.list:
+    args: {"page":1,"limit":1}
+  subscribers.create:
+    args: {"body":{"email":"customer@example.com"}}
+  subscribers.previewSubscriberSequences:
+    args: {"body":{"listIds":["example"]}}
+  subscribers.getSubscriberByExternalId:
+    args: {"externalId":"example"}
+  subscribers.updateSubscriberByExternalId:
+    args: {"externalId":"example","body":{"email":"customer@example.com"}}
+  subscribers.deleteSubscriberByExternalId:
+    args: {"externalId":"example"}
+  subscribers.getSubscriberByExternalIdPath:
+    args: {"externalId":"example"}
+  subscribers.updateSubscriberByExternalIdPath:
+    args: {"externalId":"example","body":{"email":"customer@example.com"}}
+  subscribers.deleteSubscriberByExternalIdPath:
+    args: {"externalId":"example"}
+  subscribers.listSubscriberNotesByExternalId:
+    args: {"externalId":"example"}
+  subscribers.createSubscriberNoteByExternalId:
+    args: {"externalId":"example","body":{"body":"example"}}
+  subscribers.deleteSubscriberNote:
+    args: {"noteId":"example"}
+  subscribers.listSubscriberNotes:
+    args: {"email":"customer@example.com"}
+  subscribers.createSubscriberNote:
+    args: {"email":"customer@example.com","body":{"body":"example"}}
+  subscribers.get:
+    args: {"email":"customer@example.com"}
+  subscribers.update:
+    args: {"email":"customer@example.com","body":{"email":"customer@example.com"}}
+  subscribers.delete:
+    args: {"email":"customer@example.com"}
+  subscribers.addTag:
+    args: {"body":{"tag":"example","email":"customer@example.com"}}
+  subscribers.addTagsBulk:
+    args: {"body":{"tags":["example"],"email":"customer@example.com"}}
+  subscribers.removeTag:
+    args: {"body":{"tag":"example","email":"customer@example.com"}}
+  subscribers.bulkUpdate:
+    args: {"body":{"subscribers":[{"email":"customer@example.com","firstName":"Alex"}]}}
+  subscribers.bulkAddSubscriberTags:
+    args: {"body":{"tags":["example"]}}
+  subscribers.bulkRemoveSubscriberTags:
+    args: {"body":{"tags":["example"]}}
+  subscribers.triggerEvent:
+    args: {"body":{"event":"example","email":"customer@example.com"}}
+  subscribers.triggerEventsBulk:
+    args: {"body":{"events":[{"name":"Weekly updates"}]}}
+  subscribers.importSubscriberEvents:
+    args: {"body":{"events":[{"name":"Weekly updates","eventId":"example"}]}}
+  segments.list:
+    args: {}
+  segments.create:
+    args: {"body":{"name":"Weekly updates"}}
+  segments.update:
+    args: {"segmentId":"example","body":{"name":"Weekly updates"}}
+  segments.delete:
+    args: {"segmentId":"example"}
+  segments.getSegmentCount:
+    args: {"segmentId":"example"}
+  transactional.listEmails:
+    args: {}
+  transactional.createEmail:
+    args: {"body":{"name":"Weekly updates"}}
+  transactional.getEmail:
+    args: {"idOrSlug":"example"}
+  transactional.updateEmail:
+    args: {"idOrSlug":"example","body":{"html":"example"}}
+  transactional.deleteEmail:
+    args: {"idOrSlug":"example"}
+  transactional.sendEmail:
+    args: {"Idempotency-Key":"request-1234","body":{"to":"customer@example.com","slug":"welcome"}}
+  subscribers.listSubscriberAttributes:
+    args: {}
+  subscribers.getAccountInfo:
+    args: {}
+  events.getEventSample:
+    args: {"eventName":"example"}
+  events.getEventSchemas:
+    args: {}
+  senderProfiles.list:
+    args: {}
+  senderProfiles.update:
+    args: {"id":"example","body":{"name":"Weekly updates"}}
+  senderProfiles.delete:
+    args: {"id":"example"}
+  tags.list:
+    args: {}
+  tags.create:
+    args: {"body":{"name":"Weekly updates"}}
+  tags.update:
+    args: {"tagId":"example","body":{"name":"Weekly updates"}}
+  tags.delete:
+    args: {"tagId":"example"}
+  tags.merge:
+    args: {"tagId":"example","body":{"targetTagId":"example"}}
+  lists.list:
+    args: {}
+  lists.create:
+    args: {"body":{"name":"Weekly updates"}}
+  lists.addSubscribersToList:
+    args: {"listId":"example","body":{"emails":["customer@example.com"]}}
+  lists.update:
+    args: {"listId":"example","body":{"name":"Weekly updates"}}
+  lists.delete:
+    args: {"listId":"example"}
+  lists.removeSubscribersFromList:
+    args: {"listId":"example","body":{"emails":["customer@example.com"]}}
+  campaigns.createCampaignForAudience:
+    args: {"body":{"selection":{"source":"contacts"}}}
+  campaigns.list:
+    args: {"limit":1,"page":1}
+  campaigns.create:
+    args: {"body":{"name":"Weekly updates"}}
+  campaigns.get:
+    args: {"campaignId":"example"}
+  campaigns.update:
+    args: {"campaignId":"example","body":{"name":"Weekly updates"}}
+  campaigns.delete:
+    args: {"campaignId":"example"}
+  campaigns.getCampaignAudience:
+    args: {"campaignId":"example"}
+  campaigns.schedule:
+    args: {"campaignId":"example","body":{"scheduledAt":"2026-08-02T00:00:00Z"}}
+  campaigns.send:
+    args: {"campaignId":"example","body":{"listIds":["list_123"]}}
+  campaigns.check:
+    args: {"campaignId":"example","body":{"subscriberId":"example"}}
+  campaigns.render:
+    args: {"campaignId":"example","body":{"subscriberId":"example"}}
+  templates.check:
+    args: {"templateId":"example","body":{"subscriberId":"example"}}
+  templates.render:
+    args: {"templateId":"example","body":{"subscriberId":"example"}}
+  campaigns.sendCampaignTest:
+    args: {"campaignId":"example","body":{"to":"customer@example.com"}}
+  campaigns.unschedule:
+    args: {"campaignId":"example"}
+  campaigns.cancel:
+    args: {"campaignId":"example"}
+  campaigns.pause:
+    args: {"campaignId":"example"}
+  campaigns.saveCampaignAudienceAsSegment:
+    args: {"campaignId":"example","body":{"name":"Weekly updates"}}
+  campaigns.resume:
+    args: {"campaignId":"example","body":{}}
+  campaigns.duplicate:
+    args: {"campaignId":"example","body":{}}
+  campaigns.resendCampaignToNonOpeners:
+    args: {"campaignId":"example"}
+  sequences.list:
+    args: {"limit":1,"page":1}
+  sequences.create:
+    args: {"body":{"name":"Weekly updates"}}
+  sequences.editSequenceEmails:
+    args: {"sequenceId":"example","body":{"prompt":"example"}}
+  sequences.get:
+    args: {"sequenceId":"example"}
+  sequences.update:
+    args: {"sequenceId":"example","body":{"description":"example"}}
+  sequences.delete:
+    args: {"sequenceId":"example"}
+  sequences.simulate:
+    args: {"sequenceId":"example","limit":1}
+  sequences.sendSequenceTestEmail:
+    args: {"sequenceId":"example","nodeId":"example","body":{"recipients":["customer@example.com"]}}
+  sequences.enable:
+    args: {"sequenceId":"example"}
+  sequences.pauseSequenceEnrollments:
+    args: {"sequenceId":"example"}
+  sequences.resumeSequenceEnrollments:
+    args: {"sequenceId":"example"}
+  sequences.disable:
+    args: {"sequenceId":"example"}
+  sequences.duplicate:
+    args: {"sequenceId":"example","body":{"name":"Weekly updates"}}
+  sequences.archive:
+    args: {"sequenceId":"example"}
+  sequences.unarchive:
+    args: {"sequenceId":"example"}
+  sequences.listSequenceEnrollments:
+    args: {"sequenceId":"example","limit":1}
+  sequences.getSequenceEnrollment:
+    args: {"sequenceId":"example","enrollmentId":"example"}
+  sequences.cancelSequenceEnrollments:
+    args: {"sequenceId":"example","body":{"cancelAll":true}}
+  sequences.moveSequenceEnrollments:
+    args: {"sequenceId":"example","body":{"fromNodeId":"example"}}
+  sequences.pauseSequenceSubscribers:
+    args: {"sequenceId":"example","body":{"subscriberIds":["example"]}}
+  sequences.resumeSequenceSubscribers:
+    args: {"sequenceId":"example","body":{"subscriberIds":["example"]}}
+  sequences.enrollSubscribersInSequence:
+    args: {"sequenceId":"example","body":{"emails":["customer@example.com"]}}
+  sequences.estimateSequenceAudienceEnrollment:
+    args: {"sequenceId":"example","body":{"audience":{"type":"all"}}}
+  sequences.enrollSequenceAudience:
+    args: {"sequenceId":"example","body":{"audience":{"type":"all"}}}
+  sequences.listSequenceAudienceEnrollments:
+    args: {"sequenceId":"example","limit":1}
+  sequences.getSequenceAudienceEnrollment:
+    args: {"sequenceId":"example","runId":"example"}
+  sequences.cancelSequenceAudienceEnrollment:
+    args: {"sequenceId":"example","runId":"example"}
+  sequences.getSequenceStats:
+    args: {"sequenceId":"example"}
+  templates.list:
+    args: {"limit":1,"page":1}
+  templates.create:
+    args: {"body":{"name":"Weekly updates"}}
+  templates.get:
+    args: {"templateId":"example"}
+  templates.update:
+    args: {"templateId":"example","body":{"name":"Weekly updates"}}
+  templates.delete:
+    args: {"templateId":"example"}
+  sequences.listSequenceTemplates:
+    args: {}
+  sequences.createSequenceFromTemplate:
+    args: {"body":{"templateId":"example"}}
+  sms.getSmsSettings:
+    args: {}
+  sms.updateSmsNumberLabel:
+    args: {"numberId":"example","body":{"label":"Weekly updates"}}
+  sms.releaseSmsNumber:
+    args: {"numberId":"example"}
+  sms.getSmsUsage:
+    args: {}
+  sms.sendTest:
+    args: {"body":{"to":"+12025550120"}}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args: {"body":{"name":"Weekly updates","url":"https://example.com/hook"}}
+  webhooks.update:
+    args: {"id":"example","body":{"name":"Weekly updates"}}
+  webhooks.delete:
+    args: {"id":"example"}
+  webhooks.test:
+    args: {"id":"example"}
+  webhooks.listWebhookDeliveries:
+    args: {"id":"example","limit":1}
+  webhooks.listWebhookDeliveryAttempts:
+    args: {"id":"example","deliveryId":"example"}
+  webhooks.replayWebhookDelivery:
+    args: {"id":"example","deliveryId":"example"}

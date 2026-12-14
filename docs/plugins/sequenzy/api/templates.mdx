@@ -1,0 +1,632 @@
+---
+title: "Sequenzy API: Templates"
+sidebarTitle: "Templates"
+description: "Sequenzy API reference for Templates: 7 `sequenzy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`templates.check`
+
+Check template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.templates.check({
+	templateId: 'example',
+	body: { subscriberId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberId?: string,
+  subscriber?: {
+    email: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    customAttributes?: Record<string, JsonValue>,
+    tags?: string[]
+  },
+  variables?: Record<string, JsonValue>,
+  locale?: string,
+  variantId?: string,
+  variationId?: string,
+  links?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `score` | `number \| null` | No | — |
+| `grade` | `A \| B \| C \| D \| F \| null` | No | — |
+| `placement` | `Primary \| Promotions \| Spam \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `issues` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `linkSummary` | `object \| null` | No | — |
+| `linksChecked` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `previewText` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `unresolvedMergeTags` | `object[] \| null` | No | — |
+| `unevaluatedConditions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  subject?: {
+    score?: number | null,
+    maxScore?: number | null
+  } | null,
+  preview?: {
+    score?: number | null,
+    maxScore?: number | null
+  } | null,
+  content?: {
+    score?: number | null,
+    maxScore?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  category: subject | preview | content,
+  severity: error | warning | info,
+  message: string,
+  rule?: string | null,
+  blockId?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  url?: string | null,
+  kind?: link | image | null,
+  label?: string | null,
+  blockId?: string | null,
+  blockType?: string | null,
+  status: ok | broken | invalid | server_error | unreachable | restricted | personalized | not_checked,
+  httpStatus?: number | null,
+  finalUrl?: string | null,
+  message?: string | null,
+  findings?: {
+    rule?: string | null,
+    severity?: error | warning | info | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linkSummary full type">
+
+```text
+{
+  total?: number | null,
+  checked?: number | null,
+  ok?: number | null,
+  broken?: number | null,
+  warnings?: number | null,
+  restricted?: number | null,
+  notChecked?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedMergeTags full type">
+
+```text
+{
+  tag?: string | null,
+  reason?: unknown | no_value | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  type?: campaign | sequence_step | template | null,
+  id: string,
+  variantId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`templates.create`
+
+Create template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.templates.create({
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subject?: string,
+  previewText?: string | null,
+  html?: string,
+  blocks?: Record<string, JsonValue>[],
+  prompt?: string,
+  style?: string,
+  tone?: string,
+  labels?: string[],
+  label?: string[],
+  isTemplate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `template` | `object \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  labels?: string[] | null,
+  isTemplate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.templates.delete({ templateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `templateId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Get template.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.templates.get({ templateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `template` | `object \| null` | No | — |
+| `transactional` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  previewText?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  labels?: string[] | null,
+  isTemplate?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  localizations?: Record<string, JsonValue>[] | null,
+  companyId?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  fontFamily?: string | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  shareUrl?: string | null,
+  emailLocalizationConfig?: Record<string, JsonValue> | null,
+  abTests?: {
+    abTestId: string,
+    variants: {
+      variantId: string,
+      variantLabel: string
+    }[],
+    contentEditing: {
+      readTool: string,
+      writeTool: string,
+      requiredScopes: string[],
+      note: string
+    }
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.templates.list({ limit: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isTemplate` | `boolean` | No | — |
+| `label` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `companyId` | `string \| null` | No | — |
+| `emailLocalizationConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `templates` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  previewText?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  labels?: string[] | null,
+  isTemplate?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  localizations?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  count: number,
+  total?: number | null,
+  hasMore?: boolean | null,
+  page?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`templates.render`
+
+Render template HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.templates.render({
+	templateId: 'example',
+	body: { subscriberId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberId?: string,
+  subscriber?: {
+    email: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    customAttributes?: Record<string, JsonValue>,
+    tags?: string[]
+  },
+  variables?: Record<string, JsonValue>,
+  locale?: string,
+  variantId?: string,
+  variationId?: string,
+  tracking?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `html` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `previewText` | `string \| null` | Yes | — |
+| `locale` | `string` | Yes | — |
+| `personalized` | `boolean` | Yes | — |
+| `trackingApplied` | `boolean` | Yes | — |
+| `unresolvedMergeTags` | `object[]` | Yes | — |
+| `unevaluatedConditions` | `object[]` | Yes | — |
+| `warnings` | `string[] \| null` | No | — |
+| `entity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="unresolvedMergeTags full type">
+
+```text
+{
+  tag: string,
+  reason: unknown | no_value
+}[]
+```
+</Accordion>
+
+<Accordion title="unevaluatedConditions full type">
+
+```text
+{
+  field: string,
+  operator: string,
+  value: string,
+  description: string,
+  reason: requires_stored_subscriber | invalid_filter | evaluation_failed,
+  hint: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  type: campaign | sequence_step | template | inline,
+  id: string | null,
+  variantId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Update template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.templates.update({
+	templateId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subject?: string,
+  previewText?: string | null,
+  html?: string,
+  blocks?: Record<string, JsonValue>[],
+  labels?: string[],
+  label?: string[],
+  isTemplate?: boolean,
+  updates?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `template` | `object \| null` | No | — |
+| `transactional` | `Record<string, JsonValue> \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  previewText?: string | null,
+  labels?: string[] | null,
+  isTemplate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
