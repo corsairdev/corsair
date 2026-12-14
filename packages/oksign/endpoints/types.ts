@@ -86,7 +86,10 @@ export const EndpointOutputSchemas = {
 	}),
 	'forms.upload': ok,
 	'notifications.upload': ok,
-	'sessions.create': z.object({ token: z.string() }),
+	'sessions.create': z.object({
+		token: z.string(),
+		url: z.string().optional(),
+	}),
 	'briefcases.retrieve': z.object({
 		name: z.string(),
 		document_ids: z.array(z.string()),

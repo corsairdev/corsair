@@ -11,7 +11,10 @@ describe('oksign live', () => {
 		const plugin = oksign({ key: secret });
 		if (!plugin.endpoints || !plugin.keyBuilder)
 			throw new Error('plugin is incomplete');
-		const built = await plugin.keyBuilder({} as never, 'endpoint');
+		const built = await plugin.keyBuilder(
+			{ tenantId: 'default', hasExplicitAccount: false } as never,
+			'endpoint',
+		);
 		const result = await plugin.endpoints.credits.retrieve({
 			key: built,
 			options: { key: secret },

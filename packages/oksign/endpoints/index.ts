@@ -206,9 +206,15 @@ export const oksignEndpointsNested = {
 					mediaType: 'application/json',
 				}),
 			);
-			const token = idOrEmpty(oksignRecord(row.reason)?.token);
+			const reason = oksignRecord(row.reason);
+			const token = idOrEmpty(reason?.token);
 			if (!token) throw new Error('OKSign request failed');
-			return { token };
+			const url =
+				typeof reason?.url === 'string' &&
+				reason.url.startsWith('https://www.oksign.be/')
+					? reason.url
+					: undefined;
+			return url ? { token, url } : { token };
 		},
 	},
 	briefcases: {

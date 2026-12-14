@@ -169,10 +169,13 @@ describe('oksign endpoints', () => {
 		[
 			'sessions.create',
 			{ document_id: doc },
-			{ status: 'OK', reason: { token: doc } },
+			{
+				status: 'OK',
+				reason: { token: doc, url: 'https://www.oksign.be/edit/100292/abc' },
+			},
 			'POST',
 			'/editorexpress/create',
-			{ token: doc },
+			{ token: doc, url: 'https://www.oksign.be/edit/100292/abc' },
 		],
 		[
 			'briefcases.retrieve',
