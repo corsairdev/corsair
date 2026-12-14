@@ -1,0 +1,270 @@
+{
+  "id": "fooddatacentral",
+  "displayName": "FoodDataCentral",
+  "description": "Search USDA FoodData Central and compare nutrient amounts, ingredient lists and serving sizes by FDC ID.",
+  "npmPackageName": "@corsair-dev/fooddatacentral",
+  "authTypes": [],
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [],
+  "api": [
+    {
+      "path": "fooddatacentral.api.foods.get",
+      "shortPath": "foods.get",
+      "description": "Read one food by FDC ID with optional nutrient filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": true,
+            "type": "abridged | full"
+          },
+          {
+            "key": "nutrients",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "fdcId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fdcId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "foodCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ndbNumber",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "publicationDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scientificName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "brandOwner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "brandName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gtinUpc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ingredients",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "servingSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "servingSizeUnit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "householdServingFullText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "foodNutrients",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null, nutrientId?: number | null, nutrientName?: string | null, nutrientNumber?: string | number | null, value?: number | null, amount?: number | null, derivationCode?: string | null, nutrient?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fooddatacentral.api.foods.getMany",
+      "shortPath": "foods.getMany",
+      "description": "Compare up to 20 foods in a single lookup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": true,
+            "type": "abridged | full"
+          },
+          {
+            "key": "nutrients",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "fdcIds",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fdcId: number, description: string, dataType?: string | null, foodCode?: string | number | null, ndbNumber?: string | number | null, publicationDate?: string | null, publishedDate?: string | null, scientificName?: string | null, brandOwner?: string | null, brandName?: string | null, gtinUpc?: string | null, ingredients?: string | null, servingSize?: number | null, servingSizeUnit?: string | null, householdServingFullText?: string | null, foodNutrients?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null, nutrientId?: number | null, nutrientName?: string | null, nutrientNumber?: string | number | null, value?: number | null, amount?: number | null, derivationCode?: string | null, nutrient?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null } | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "fooddatacentral.api.foods.list",
+      "shortPath": "foods.list",
+      "description": "Browse a page of abridged food records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dataType",
+            "optional": true,
+            "type": "(Branded | Foundation | Survey (FNDDS) | SR Legacy)[]"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "dataType.keyword | lowercaseDescription.keyword | fdcId | publishedDate"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fdcId: number, description: string, dataType?: string | null, foodCode?: string | number | null, ndbNumber?: string | number | null, publicationDate?: string | null, publishedDate?: string | null, scientificName?: string | null, brandOwner?: string | null, brandName?: string | null, gtinUpc?: string | null, ingredients?: string | null, servingSize?: number | null, servingSizeUnit?: string | null, householdServingFullText?: string | null, foodNutrients?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null, nutrientId?: number | null, nutrientName?: string | null, nutrientNumber?: string | number | null, value?: number | null, amount?: number | null, derivationCode?: string | null, nutrient?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null } | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "fooddatacentral.api.foods.search",
+      "shortPath": "foods.search",
+      "description": "Search for foods by keyword, data type or brand owner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dataType",
+            "optional": true,
+            "type": "(Branded | Foundation | Survey (FNDDS) | SR Legacy)[]"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "dataType.keyword | lowercaseDescription.keyword | fdcId | publishedDate"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "brandOwner",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalHits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "foods",
+            "optional": false,
+            "type": "{ fdcId: number, description: string, dataType?: string | null, foodCode?: string | number | null, ndbNumber?: string | number | null, publicationDate?: string | null, publishedDate?: string | null, scientificName?: string | null, brandOwner?: string | null, brandName?: string | null, gtinUpc?: string | null, ingredients?: string | null, servingSize?: number | null, servingSizeUnit?: string | null, householdServingFullText?: string | null, foodNutrients?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null, nutrientId?: number | null, nutrientName?: string | null, nutrientNumber?: string | number | null, value?: number | null, amount?: number | null, derivationCode?: string | null, nutrient?: { id?: number | null, name?: string | null, number?: string | number | null, unitName?: string | null } | null }[] | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
