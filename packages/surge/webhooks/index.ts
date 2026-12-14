@@ -248,9 +248,12 @@ export function matchTenant({ body }: RawWebhookRequest) {
 
 // Core can fall back to default, or select the first of several matches.
 // A shared project secret alone never establishes account ownership.
-async function ownsDelivery(ctx: SurgeContext, id: string) {
+async function deliveryAccountId(
+	ctx: SurgeContext,
+	id: string,
+): Promise<string | undefined> {
 	if (!ctx.database || (await ctx.keys?.get_webhook_account_id()) !== id)
-		return false;
+		return undefined;
 	const accounts = ctx.database.db
 		.selectFrom('corsair_accounts as a')
 		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
@@ -266,12 +269,16 @@ async function ownsDelivery(ctx: SurgeContext, id: string) {
 		// Without a mapping, require exactly one Surge account across all tenants.
 		const rows = await accounts.limit(2).execute();
 		const only = rows[0];
-		if (rows.length !== 1 || !only || only.tenant_id !== tenant) return false;
-		return unscoped || only.id === (await ctx.$getAccountId());
+		if (rows.length !== 1 || !only || only.tenant_id !== tenant)
+			return undefined;
+		return unscoped || only.id === (await ctx.$getAccountId())
+			? only.id
+			: undefined;
 	}
 	const mapped = await resolve(id);
-	if (!mapped) return false;
-	if (!unscoped) return mapped === (await ctx.$getAccountId());
+	if (!mapped) return undefined;
+	if (!unscoped)
+		return mapped === (await ctx.$getAccountId()) ? mapped : undefined;
 	// Match the key manager's unscoped selection (findAccountRow), including
 	// its tie-breaker. The resolver cannot switch to a different connection.
 	const local = await accounts
@@ -279,7 +286,7 @@ async function ownsDelivery(ctx: SurgeContext, id: string) {
 		.orderBy('a.created_at', 'asc')
 		.orderBy('a.id', 'asc')
 		.executeTakeFirst();
-	return local?.id === mapped;
+	return local?.id === mapped ? mapped : undefined;
 }
 export const webhookContract = {
 	verify,
@@ -290,7 +297,20 @@ export const webhookContract = {
 
 // A one-use handoff between the guard and this receiver. Only a fresh,
 // internal request can carry verification across an asynchronous caller hook.
-const verified = new WeakSet<WebhookRequest>();
+// Hub-verified requests have no plugin-side account lookup.
+const verified = new WeakMap<WebhookRequest, string | null>();
+
+// A retained client's unscoped resolver can cache a deleted row. Keep the
+// accepted row private to this response, even for an after-only hook.
+const deliveryRows = new WeakMap<WebhookResponse, string>();
+
+function hookContext(
+	ctx: SurgeContext,
+	response: WebhookResponse,
+): SurgeContext {
+	const row = deliveryRows.get(response);
+	return row ? { ...ctx, $getAccountId: async () => row } : { ...ctx };
+}
 
 function receiver<T>(
 	action: Action,
@@ -300,7 +320,9 @@ function receiver<T>(
 		// Hub can identify the plugin and remove the provider signature before routing.
 		match: (request) => actionOf(request.body) === action,
 		handler: async (ctx, request): Promise<WebhookResponse<T>> => {
-			const fromHook = verified.delete(request);
+			const accepted = verified.get(request);
+			verified.delete(request);
+			const fromHook = accepted !== undefined;
 			if (
 				!fromHook &&
 				request.hubVerified !== true &&
@@ -323,22 +345,26 @@ function receiver<T>(
 					statusCode: 400,
 					error: 'Invalid webhook payload',
 				};
+			const response = { success: true, data: parsed.data };
 			if (!request.hubVerified) {
 				const signed = account.safeParse(parseBody(request.rawBody));
 				const received = account.safeParse(parsed.data);
-				if (
-					!signed.success ||
-					!received.success ||
-					signed.data.account_id !== received.data.account_id ||
-					!(await ownsDelivery(ctx, signed.data.account_id))
-				)
+				const row =
+					signed.success &&
+					received.success &&
+					signed.data.account_id === received.data.account_id
+						? await deliveryAccountId(ctx, signed.data.account_id)
+						: undefined;
+				// Refuse a connection swap during a caller's asynchronous hook.
+				if (!row || (fromHook && row !== accepted))
 					return {
 						success: false,
 						statusCode: 403,
 						error: 'Surge webhook account mismatch or ambiguous routing',
 					};
+				deliveryRows.set(response, row);
 			}
-			return { success: true, data: parsed.data };
+			return response;
 		},
 	};
 }
@@ -467,32 +493,33 @@ function guard<T>(
 		) => void | Promise<void>;
 	},
 ) {
-	const before = hooks?.before;
-	if (!before) return hooks;
+	if (!hooks) return;
+	const { before, after } = hooks;
 	return {
-		...hooks,
-		async before(ctx: SurgeContext, args: WebhookRequest<T>) {
-			// Core invokes before first. These receivers only authenticate and parse.
-			// On failure, let the normal handler return its original 401 or 400.
-			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
+		after:
+			after &&
+			((ctx: SurgeContext, response: WebhookResponse<T>, marker?: string) =>
+				after(hookContext(ctx, response), response, marker)),
+		before:
+			before &&
+			(async (ctx: SurgeContext, args: WebhookRequest<T>) => {
+				// Core invokes before first. These receivers only authenticate and parse.
+				// On failure, let the normal handler return its original 401 or 400.
+				const result = await receiver.handler(ctx, args);
+				if (!result.success || result.data === undefined) return { ctx, args };
 
-			const next = await before(
-				{ ...ctx },
-				{
+				const next = await before(hookContext(ctx, result), {
 					...args,
 					headers: structuredClone(args.headers),
 					payload: result.data,
-				},
-			);
-			if (next.continue === false) return next;
-			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
-			const request = { ...args, payload: next.args.payload };
-			// This internal request was authenticated before the hook changed its working key.
-
-			verified.add(request);
-			return { ...next, args: request };
-		},
+				});
+				if (next.continue === false) return next;
+				// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+				const request = { ...args, payload: next.args.payload };
+				// This internal request was authenticated before the hook changed its working key.
+				verified.set(request, deliveryRows.get(result) ?? null);
+				return { ...next, args: request };
+			}),
 	};
 }
 

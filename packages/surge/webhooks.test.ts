@@ -275,11 +275,13 @@ it('routes by the signed Surge account, rejecting missing, conflicting and ambig
 						webhookHooks: {
 							call: {
 								ended: {
-									before(ctx, args) {
-										before(ctx.tenantId);
+									async before(ctx, args) {
+										before(ctx.tenantId, await ctx.$getAccountId());
 										return { ctx: { ...ctx, key: 'hook-working-key' }, args };
 									},
-									after,
+									async after(ctx) {
+										after(ctx.tenantId, await ctx.$getAccountId());
+									},
 								},
 							},
 						},
@@ -300,7 +302,8 @@ it('routes by the signed Surge account, rejecting missing, conflicting and ambig
 		expect(
 			(await processWebhook(app, req.headers, req.rawBody)).response?.success,
 		).toBe(true);
-		expect(before).toHaveBeenCalledWith('second');
+		expect(before).toHaveBeenCalledWith('second', 'second-row');
+		expect(after).toHaveBeenCalledWith('second', 'second-row');
 		const unknown = signed(
 			JSON.stringify({ ...payload, account_id: 'missing' }),
 		);
@@ -332,9 +335,14 @@ it('routes by the signed Surge account, rejecting missing, conflicting and ambig
 	}
 });
 
-it.each([false, true])(
-	'follows a reconnected Surge account on a retained client (resolver %s)',
-	async (mapped) => {
+it.each([
+	[false, false],
+	[true, false],
+	[false, true],
+	[true, true],
+] as const)(
+	'follows a reconnected Surge account on a retained client (resolver %s, after only %s)',
+	async (mapped, afterOnly) => {
 		const { db, cleanup } = createTestDatabase();
 		try {
 			await createIntegrationAndAccount(db, 'surge');
@@ -355,11 +363,15 @@ it.each([false, true])(
 							webhookHooks: {
 								call: {
 									ended: {
-										before(ctx, args) {
-											before();
-											return { ctx, args };
+										before: afterOnly
+											? undefined
+											: async (ctx, args) => {
+													before(await ctx.$getAccountId());
+													return { ctx, args };
+												},
+										async after(ctx) {
+											after(await ctx.$getAccountId());
 										},
-										after,
 									},
 								},
 							},
@@ -376,7 +388,11 @@ it.each([false, true])(
 			const req = signed(JSON.stringify(payload));
 			const deliver = async () =>
 				(await processWebhook(client, req.headers, req.rawBody)).response;
+			expect(
+				(await processWebhook(client, req.headers, req.rawBody + ' ')).response,
+			).toMatchObject({ success: false, statusCode: 401 });
 			expect(await deliver()).toMatchObject({ success: true });
+			expect(after.mock.calls).toEqual([[original.id]]);
 			await db
 				.deleteFrom('corsair_accounts')
 				.where('id', '=', original.id)
@@ -402,10 +418,64 @@ it.each([false, true])(
 				success: false,
 				statusCode: 403,
 			});
-			expect(before).toHaveBeenCalledTimes(2);
-			expect(after).toHaveBeenCalledTimes(2);
+			const accepted = [[original.id], [replacement]];
+			expect(before.mock.calls).toEqual(afterOnly ? [] : accepted);
+			expect(after.mock.calls).toEqual(accepted);
 		} finally {
 			cleanup();
 		}
 	},
 );
+
+it('does not switch the accepted account between before and after', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'surge');
+		const replacement = 'replacement';
+		const before = jest.fn(),
+			after = jest.fn();
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [
+				surge({
+					webhookHooks: {
+						call: {
+							ended: {
+								async before(ctx, args) {
+									const id = await ctx.$getAccountId();
+									before(id);
+									if (id !== replacement) {
+										// Simulate reconnection to a new row carrying the same credentials.
+										await db
+											.updateTable('corsair_accounts')
+											.set({ id: replacement })
+											.where('id', '=', id)
+											.execute();
+									}
+									return { ctx, args, passToAfter: 'verified' };
+								},
+								async after(ctx, _response, marker) {
+									after(await ctx.$getAccountId(), marker);
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		await app.surge.keys.issue_new_dek();
+		await app.surge.keys.set_webhook_signature(secret);
+		await app.surge.keys.set_webhook_account_id('acct_1');
+		const req = signed(JSON.stringify(payload));
+		const deliver = async () =>
+			(await processWebhook(app, req.headers, req.rawBody)).response;
+		expect(await deliver()).toMatchObject({ success: false, statusCode: 403 });
+		expect(after).not.toHaveBeenCalled();
+		expect(await deliver()).toMatchObject({ success: true });
+		expect(before.mock.calls).toEqual([['surge-account'], [replacement]]);
+		expect(after.mock.calls).toEqual([[replacement, 'verified']]);
+	} finally {
+		cleanup();
+	}
+});
