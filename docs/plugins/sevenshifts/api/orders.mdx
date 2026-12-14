@@ -1,0 +1,449 @@
+---
+title: "7shifts API: Orders"
+sidebarTitle: "Orders"
+description: "7shifts API reference for Orders: 4 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`orders.delete`
+
+Delete an order and its payments and line items. The records are kept with a status of deleted and are excluded from sales totals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.orders.delete({ company_id: 1, location_id: 1, external_id: 'order-1007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `location_id` | `number` | Yes | The 7shifts location this order belongs to. |
+| `external_id` | `string` | Yes | The POS system's unique identifier for the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Retrieve a single order previously sent by your integration, including its payments and line items. Returns 404 if no match exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.orders.get({ company_id: 1, location_id: 1, external_id: 'order-1007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `location_id` | `number` | Yes | The 7shifts location this order belongs to. |
+| `external_id` | `string` | Yes | The POS system's unique identifier for the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string | null,
+  location_id?: number | null,
+  revenue_center_external_id?: string | null | null,
+  dining_option_external_id?: string | null | null,
+  external_user_id?: string | null | null,
+  order_date?: string | null | null,
+  closed_date?: string | null | null,
+  external_business_date?: string | null | null,
+  net_total?: number | null,
+  gross_total?: number | null,
+  tax?: number | null | null,
+  discounts?: number | null | null,
+  fees?: number | null | null,
+  non_revenue_total?: number | null | null,
+  item_count?: number | null | null,
+  status?: string | null,
+  external_created?: string | null | null,
+  external_modified?: string | null | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  payments?: {
+    external_id?: string | null | null,
+    order_external_id?: string | null | null,
+    external_user_id?: string | null | null,
+    total?: number | null,
+    tips?: number | null | null,
+    gratuities?: number | null | null,
+    fees?: number | null | null,
+    discounts?: number | null | null,
+    payment_type?: string | null | null,
+    payment_source_type?: string | null | null,
+    status?: string | null | null,
+    external_created?: string | null | null,
+    external_modified?: string | null | null,
+    created?: string | null | null,
+    modified?: string | null | null
+  }[] | null,
+  line_items?: {
+    external_id?: string | null | null,
+    order_external_id?: string | null | null,
+    sales_category_external_ids?: string[] | null,
+    quantity?: number | null,
+    net_total?: number | null,
+    gross_total?: number | null,
+    discounts?: number | null | null,
+    fees?: number | null | null,
+    is_revenue_item?: boolean | null,
+    status?: string | null,
+    external_created?: string | null | null,
+    external_modified?: string | null | null,
+    created?: string | null | null,
+    modified?: string | null | null
+  }[] | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List the orders for this location, from any integration, including their payments and line items. The order_date range is always bounded to the last 90 days, regardless of any other filters supplied.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.orders.list({ company_id: 1, location_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `location_id` | `number` | Yes | The 7shifts location these orders belong to. |
+| `order_date_gte` | `string` | No | Only return orders with an order_date on or after this date. Bounded to at most 90 days in the past. |
+| `order_date_lte` | `string` | No | Only return orders with an order_date on or before this date. |
+| `modified_gte` | `string` | No | Only return orders modified on or after this date. Cannot be combined with modified_since. |
+| `modified_lte` | `string` | No | Only return orders modified on or before this date. Cannot be combined with modified_since. |
+| `modified_since` | `string` | No | Only return orders modified on or after this date. Cannot be combined with modified_gte or modified_lte. |
+| `status` | `open \| closed \| voided \| deleted \| refund` | No | Only return orders with this status. |
+| `external_user_id` | `string \| null` | No | Only return orders for this external user id. |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string | null,
+  location_id?: number | null,
+  revenue_center_external_id?: string | null | null,
+  dining_option_external_id?: string | null | null,
+  external_user_id?: string | null | null,
+  order_date?: string | null | null,
+  closed_date?: string | null | null,
+  external_business_date?: string | null | null,
+  net_total?: number | null,
+  gross_total?: number | null,
+  tax?: number | null | null,
+  discounts?: number | null | null,
+  fees?: number | null | null,
+  non_revenue_total?: number | null | null,
+  item_count?: number | null | null,
+  status?: string | null,
+  external_created?: string | null | null,
+  external_modified?: string | null | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  payments?: {
+    external_id?: string | null | null,
+    order_external_id?: string | null | null,
+    external_user_id?: string | null | null,
+    total?: number | null,
+    tips?: number | null | null,
+    gratuities?: number | null | null,
+    fees?: number | null | null,
+    discounts?: number | null | null,
+    payment_type?: string | null | null,
+    payment_source_type?: string | null | null,
+    status?: string | null | null,
+    external_created?: string | null | null,
+    external_modified?: string | null | null,
+    created?: string | null | null,
+    modified?: string | null | null
+  }[] | null,
+  line_items?: {
+    external_id?: string | null | null,
+    order_external_id?: string | null | null,
+    sales_category_external_ids?: string[] | null,
+    quantity?: number | null,
+    net_total?: number | null,
+    gross_total?: number | null,
+    discounts?: number | null | null,
+    fees?: number | null | null,
+    is_revenue_item?: boolean | null,
+    status?: string | null,
+    external_created?: string | null | null,
+    external_modified?: string | null | null,
+    created?: string | null | null,
+    modified?: string | null | null
+  }[] | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    external_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`orders.upsert`
+
+Create or fully replace an order and its payments and line items. The request body is the complete order: any payments or line items left out are removed. Returns 200 for both create and update, with the saved order and a warnings array for any references that could not be resolved. The first order sent for a location sets that location's cutover date from its order_date, and the cutover date cannot be changed afterwards. Orders dated before the cutover date are not readable, so send historical orders oldest first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.orders.upsert({
+	company_id: 1,
+	external_id: 'order-1007',
+	location_id: 1,
+	order_date: '2025-06-01',
+	net_total: 1,
+	gross_total: 1,
+	status: 'closed',
+	payments: [{ total: 1 }],
+	line_items: [{
+		sales_category_external_ids: ['food-01'],
+		quantity: 1,
+		net_total: 1,
+		gross_total: 1,
+		is_revenue_item: true,
+		status: 'closed',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `external_id` | `string` | Yes | The POS system's unique identifier for the order. |
+| `location_id` | `number` | Yes | The 7shifts location this order belongs to. |
+| `revenue_center_external_id` | `string \| null` | No | The external_id of the revenue center this order belongs to. |
+| `dining_option_external_id` | `string \| null` | No | The external_id of the dining option for this order. |
+| `external_user_id` | `string \| null` | No | The POS system's identifier for the employee who owns the order. |
+| `order_date` | `string` | Yes | When the order was placed. Sets the cutover date on a location's first order. ISO 8601 with a UTC offset; stored and returned in UTC. |
+| `closed_date` | `string \| null` | No | When the order was closed. Set this when status becomes closed. ISO 8601 with a UTC offset; stored and returned in UTC. |
+| `external_business_date` | `string \| null` | No | The POS business date, used for daily sales roll-ups that can run past midnight. Send a full ISO 8601 date-time with a UTC offset; stored and returned in UTC. |
+| `net_total` | `number` | Yes | Order net total in cents, as calculated by the POS. |
+| `gross_total` | `number` | Yes | Order gross total in cents, as calculated by the POS. |
+| `tax` | `number \| null` | No | Tax total in cents. |
+| `discounts` | `number \| null` | No | Discount total in cents. |
+| `fees` | `number \| null` | No | Fee total in cents. |
+| `non_revenue_total` | `number \| null` | No | Total in cents of non-revenue items on the order, such as gift card sales. |
+| `item_count` | `number \| null` | No | Number of items on the order. |
+| `status` | `string` | Yes | Order status: open, closed, voided, deleted, or refund. Orders that are open, closed, or refund count toward sales. Voided and deleted orders are excluded regardless of the totals sent. |
+| `external_created` | `string \| null` | No | When this record was created in the POS. |
+| `external_modified` | `string \| null` | No | When this record was last modified in the POS. |
+| `payments` | `object[]` | Yes | The payments |
+| `line_items` | `object[]` | Yes | The line_items |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  external_id?: string | null,
+  order_external_id?: string | null,
+  external_user_id?: string | null,
+  total: number,
+  tips?: number | null,
+  gratuities?: number | null,
+  fees?: number | null,
+  discounts?: number | null,
+  payment_type?: string | null,
+  payment_source_type?: string | null,
+  status?: string | null,
+  external_created?: string | null,
+  external_modified?: string | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  external_id?: string | null,
+  order_external_id?: string | null,
+  sales_category_external_ids: string[],
+  quantity: number,
+  net_total: number,
+  gross_total: number,
+  discounts?: number | null,
+  fees?: number | null,
+  is_revenue_item: boolean,
+  status: string,
+  external_created?: string | null,
+  external_modified?: string | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string | null,
+  location_id?: number | null,
+  revenue_center_external_id?: string | null | null,
+  dining_option_external_id?: string | null | null,
+  external_user_id?: string | null | null,
+  order_date?: string | null | null,
+  closed_date?: string | null | null,
+  external_business_date?: string | null | null,
+  net_total?: number | null,
+  gross_total?: number | null,
+  tax?: number | null | null,
+  discounts?: number | null | null,
+  fees?: number | null | null,
+  non_revenue_total?: number | null | null,
+  item_count?: number | null | null,
+  status?: string | null,
+  external_created?: string | null | null,
+  external_modified?: string | null | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  payments?: {
+    external_id?: string | null | null,
+    order_external_id?: string | null | null,
+    external_user_id?: string | null | null,
+    total?: number | null,
+    tips?: number | null | null,
+    gratuities?: number | null | null,
+    fees?: number | null | null,
+    discounts?: number | null | null,
+    payment_type?: string | null | null,
+    payment_source_type?: string | null | null,
+    status?: string | null | null,
+    external_created?: string | null | null,
+    external_modified?: string | null | null,
+    created?: string | null | null,
+    modified?: string | null | null
+  }[] | null,
+  line_items?: {
+    external_id?: string | null | null,
+    order_external_id?: string | null | null,
+    sales_category_external_ids?: string[] | null,
+    quantity?: number | null,
+    net_total?: number | null,
+    gross_total?: number | null,
+    discounts?: number | null | null,
+    fees?: number | null | null,
+    is_revenue_item?: boolean | null,
+    status?: string | null,
+    external_created?: string | null | null,
+    external_modified?: string | null | null,
+    created?: string | null | null,
+    modified?: string | null | null
+  }[] | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

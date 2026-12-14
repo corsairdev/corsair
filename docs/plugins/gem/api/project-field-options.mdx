@@ -1,0 +1,264 @@
+---
+title: "Gem API: Project Field Options"
+sidebarTitle: "Project Field Options"
+description: "Gem API reference for Project Field Options: 6 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`projectFieldOptions.assign`
+
+Add a project field option to a project field.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.projectFieldOptions.assign({
+	project_id: '5f43a1f4b0b1853d687d15c3',
+	operation: 'add',
+	project_field_id: '5da18c6849a96a399be9c4dc',
+	text: 'Ready for team review',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `project_field_id` | `string` | Yes | — |
+| `operation` | `add \| remove` | Yes | Specifies the operation on project field options: `add` or `remove`. For `remove` operations on `single_select` or `text` fields, `options` is not required. For `multi_select`, specify option values to remove. |
+| `options` | `string[]` | No | List of option id values. Required for `add` operations on `single_select` and `multi_select` fields. For `remove` on `multi_select`, include values to be removed. |
+| `text` | `string` | No | The text of the project field. Required for `add` operations on `text` fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gem accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`projectFieldOptions.create`
+
+Creates a new project field option.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.projectFieldOptions.create({
+	project_field_id: '5da18c6849a96a399be9c4dc',
+	options: ['North America'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_field_id` | `string` | Yes | — |
+| `options` | `string[]` | Yes | Only applicable when `value_type` is one of (`single_select`, `multi_select`). An array of new option values to be created. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projectFieldOptions.get`
+
+Returns a project field option by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.projectFieldOptions.get({ project_field_id: '5da18c6849a96a399be9c4dc', project_field_option_id: '26b937d7af77c4aeb814ea07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_field_id` | `string` | Yes | — |
+| `project_field_option_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | When `is_hidden` is `true`, field options are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+
+
+---
+
+## list
+
+`projectFieldOptions.list`
+
+Returns a list of all project fields options in a `single_select` or `multi_select` project field.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.projectFieldOptions.list({ project_field_id: '5da18c6849a96a399be9c4dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_field_id` | `string` | Yes | — |
+| `value` | `string` | No | The value of the project field option. |
+| `is_hidden` | `boolean` | No | When `is_hidden` is `true`, field options are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignments
+
+`projectFieldOptions.listAssignments`
+
+Returns a list of all options of a project field.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.projectFieldOptions.listAssignments({ project_id: '5f43a1f4b0b1853d687d15c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  project_field_id?: string | null,
+  option_id?: string | null,
+  text?: string | null,
+  field_type?: string | null,
+  is_hidden?: boolean | null,
+  is_required?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projectFieldOptions.update`
+
+Updates a project field option's visibility by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.projectFieldOptions.update({ project_field_id: '5da18c6849a96a399be9c4dc', project_field_option_id: '26b937d7af77c4aeb814ea07', is_hidden: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_field_id` | `string` | Yes | — |
+| `project_field_option_id` | `string` | Yes | — |
+| `is_hidden` | `boolean` | No | When `is_hidden` is `true`, field options are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | When `is_hidden` is `true`, field options are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+
+
+---
+

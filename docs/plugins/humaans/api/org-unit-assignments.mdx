@@ -1,0 +1,241 @@
+---
+title: "Humaans API: Org Unit Assignments"
+sidebarTitle: "Org Unit Assignments"
+description: "Humaans API reference for Org Unit Assignments: 2 `humaans.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orgUnitAssignments.get`
+
+Retrieves the org unit assignment with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.orgUnitAssignments.get({ id: 'x3F5Q3cPpSHg1p53bAwZPVFv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `orgUnitId` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `any \| null` | No | — |
+| `orgHierarchyId` | `string \| null` | No | — |
+| `isPrimaryHierarchy` | `boolean \| null` | No | — |
+| `isPrimaryAssignment` | `boolean \| null` | No | — |
+| `reportingTo` | `string \| null` | No | — |
+| `reportingRelationship` | `object \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reportingRelationship full type">
+
+```text
+{
+  source?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  costCentre?: {
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgUnitAssignments.list`
+
+Returns a list of org unit assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.orgUnitAssignments.list({ isPrimaryHierarchy: true, orgHierarchyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effectiveDate` | `string \| object` | No | The date when this assignment took effect. Can be a past or future date. |
+| `isPrimaryAssignment` | `boolean` | No | Restrict the assignments to only the primary ones, or only the non-primary ones. |
+| `isPrimaryHierarchy` | `boolean` | Yes | Restrict the assignments to the company’s primary hierarchy, or to every hierarchy except it. Cannot be combined with orgHierarchyId . |
+| `orgHierarchyId` | `string \| object` | Yes | The id of the hierarchy this assignment belongs to. |
+| `orgUnitId` | `string \| object` | No | The id of the org unit the person is assigned to. |
+| `personId` | `string \| object` | No | The id of the person this assignment belongs to. |
+| `createdAt` | `string \| object` | No | Filter by createdAt. |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `deletedAt` | `string \| null \| object` | No | Filter records by deletion status. Use with $includeDeleted . |
+| `$asOf` | `string \| ""` | No | Restrict the assignments to those in effect on the given date. Cannot be combined with $includeDeleted . |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="effectiveDate full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="orgHierarchyId full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="orgUnitId full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="personId full type">
+
+```text
+string | {
+  $in?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="deletedAt full type">
+
+```text
+string | null | {
+  $ne?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  effectiveDate?: number,
+  orgUnitId?: number,
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  orgUnitId?: string | null,
+  effectiveDate?: string | null,
+  endDate?: any | null,
+  orgHierarchyId?: string | null,
+  isPrimaryHierarchy?: boolean | null,
+  isPrimaryAssignment?: boolean | null,
+  reportingTo?: string | null,
+  reportingRelationship?: {
+    source?: {
+    } | null
+  } | null,
+  custom?: {
+    costCentre?: {
+      value?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

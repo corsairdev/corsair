@@ -1,0 +1,1086 @@
+---
+title: "Firstbase API: Orders"
+sidebarTitle: "Orders"
+description: "Firstbase API reference for Orders: 6 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`orders.approve`
+
+Transitions an order from AWAITING_APPROVAL to APPROVED status. Optionally accepts an approvedByPersonId to record who approved the order. Sends an approval notification email for person orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.orders.approve({ orderId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `approvedByPersonId` | `string` | No | Optional person ID to record as the approver |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order's ID |
+| `personId` | `string \| null` | No | The ID of the Person |
+| `officeId` | `string \| null` | No | The ID of the Office |
+| `status` | `string \| null` | No | Order's status |
+| `orderItems` | `object[] \| null` | No | All order item rows on the order, including lines in terminal states such as CANCELLED. Replacing products via PATCH cancels superseded rows rather than deleting them, so consumers should filter by each item's `status` when they care only about active lines. |
+| `statusHistory` | `object[] \| null` | No | Chronological history of status changes |
+| `shippingAddress` | `object \| null` | No | — |
+| `orderType` | `string \| null` | No | Type of order based on lifecycle context |
+| `submittedBy` | `string \| null` | No | Name of the person who submitted the order |
+| `approvedBy` | `string \| null` | No | Name of the person who approved the order |
+| `approvedAt` | `string \| null` | No | Date when the order was approved |
+| `deliverToOffice` | `object \| null` | No | Office to which the order is delivered |
+| `deliverToPerson` | `object \| null` | No | Person to whom the order is delivered |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was last updated. |
+| `expectedBy` | `string \| null \| null` | No | Date by which the order is expected to be delivered (calendar date, no time component). |
+| `packageSlug` | `string \| null \| null` | No | Slug of the product package this order was created from, if any. |
+| `deliveryLocation` | `string \| null \| null` | No | The order's delivery location type (mirrors the FE Orders 'Delivery location' column, where PERSON is shown as 'Employee'). Derived from `deliverToOffice` / `deliverToPerson`: OFFICE when `deliverToOffice` is set, otherwise PERSON when `deliverToPerson` is set. |
+
+<AccordionGroup>
+<Accordion title="orderItems full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  title?: string | null,
+  categoryCode?: string | null,
+  status?: string | null,
+  shipment?: {
+    trackingUrl?: string | null | null,
+    trackingCode?: string | null,
+    carrier?: string | null,
+    status?: string | null,
+    trackingHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null
+  } | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  fulfillmentMethod?: string | null,
+  vendorSku?: string | null | null,
+  vendorCode?: string | null | null,
+  serialNumber?: string | null | null,
+  justification?: string | null | null,
+  purchaseOrderNumber?: string | null | null,
+  type?: string | null | null,
+  intendedFulfillmentMethod?: string | null | null,
+  orderedPricing?: {
+    id?: string | null | null,
+    unitPrice?: number | null | null,
+    currencyCode?: string | null | null
+  } | null,
+  discountedPrice?: number | null | null,
+  orderedWarrantyItem?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: (recursive) | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  } | null,
+  firstbaseManaged?: boolean | null | null,
+  productGroupId?: string | null | null,
+  productGroupComponentId?: string | null | null,
+  productGroupInstanceId?: string | null | null,
+  productGroupFriendlyId?: string | null | null,
+  productGroupName?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusHistory full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode?: string | null,
+  locality?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToOffice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToPerson full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Places a new order for one or more SKUs or product-group bundles, delivered to either a person or an office. Exactly one of `personId` or `officeId` must be provided. Shipping address is auto-resolved from the recipient when not explicitly supplied. Returns the newly created order, including its ID and initial status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.orders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingAddress` | `object` | No | Shipping address |
+| `personId` | `string \| null` | No | The ID of the person receiving the order. Either this or `officeId` must be set, but not both. |
+| `officeId` | `string \| null` | No | The ID of the office receiving the order. Either this or `personId` must be set, but not both. |
+| `deliverToPersonId` | `string \| null` | No | The ID of the person to whom the order should be delivered. Used to auto-resolve the shipping address when shippingAddress is not provided. |
+| `deliverToOfficeId` | `string \| null` | No | The ID of the office to which the order should be delivered. Used to auto-resolve the shipping address when shippingAddress is not provided. |
+| `skus` | `object[]` | No | A list of SKUs (items) to include in the order. At least one of `skus` or `productGroupIds` must be non-empty. |
+| `productGroupIds` | `string[]` | No | Product-group bundle UUIDs to order. Each expands to SKU lines with the same fulfillability rules as the admin UI (required unfulfillable blocks; optional drops). At least one of `skus` or `productGroupIds` must be non-empty. Requires the product-groups-bundles feature flag. |
+
+<AccordionGroup>
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressLine1?: string,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode: string,
+  dependentLocality?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  sortingCode?: string | null,
+  phoneNumber?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="skus full type">
+
+```text
+{
+  id: string,
+  expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+  preferredCondition?: NEW | USED,
+  intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| null` | No | UUID of the created order |
+| `itemIds` | `string[] \| null` | No | UUIDs of PHYSICAL order line items created with this order. SERVICE warranty lines are omitted; they appear nested under orderedWarrantyItem on GET. |
+
+
+
+---
+
+## decline
+
+`orders.decline`
+
+Rejects an order that is awaiting approval. Transitions AWAITING_APPROVAL → DECLINED. All non-cancelled order items are also set to DECLINED. Sends a decline notification email for person orders. Not for cancelling ORDERED or APPROVED orders. To cancel an active order, use PATCH /api/v1/orders/&#123;orderId&#125; with `{"status": "CANCELLED"}` instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.orders.decline({ orderId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order's ID |
+| `personId` | `string \| null` | No | The ID of the Person |
+| `officeId` | `string \| null` | No | The ID of the Office |
+| `status` | `string \| null` | No | Order's status |
+| `orderItems` | `object[] \| null` | No | All order item rows on the order, including lines in terminal states such as CANCELLED. Replacing products via PATCH cancels superseded rows rather than deleting them, so consumers should filter by each item's `status` when they care only about active lines. |
+| `statusHistory` | `object[] \| null` | No | Chronological history of status changes |
+| `shippingAddress` | `object \| null` | No | — |
+| `orderType` | `string \| null` | No | Type of order based on lifecycle context |
+| `submittedBy` | `string \| null` | No | Name of the person who submitted the order |
+| `approvedBy` | `string \| null` | No | Name of the person who approved the order |
+| `approvedAt` | `string \| null` | No | Date when the order was approved |
+| `deliverToOffice` | `object \| null` | No | Office to which the order is delivered |
+| `deliverToPerson` | `object \| null` | No | Person to whom the order is delivered |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was last updated. |
+| `expectedBy` | `string \| null \| null` | No | Date by which the order is expected to be delivered (calendar date, no time component). |
+| `packageSlug` | `string \| null \| null` | No | Slug of the product package this order was created from, if any. |
+| `deliveryLocation` | `string \| null \| null` | No | The order's delivery location type (mirrors the FE Orders 'Delivery location' column, where PERSON is shown as 'Employee'). Derived from `deliverToOffice` / `deliverToPerson`: OFFICE when `deliverToOffice` is set, otherwise PERSON when `deliverToPerson` is set. |
+
+<AccordionGroup>
+<Accordion title="orderItems full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  title?: string | null,
+  categoryCode?: string | null,
+  status?: string | null,
+  shipment?: {
+    trackingUrl?: string | null | null,
+    trackingCode?: string | null,
+    carrier?: string | null,
+    status?: string | null,
+    trackingHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null
+  } | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  fulfillmentMethod?: string | null,
+  vendorSku?: string | null | null,
+  vendorCode?: string | null | null,
+  serialNumber?: string | null | null,
+  justification?: string | null | null,
+  purchaseOrderNumber?: string | null | null,
+  type?: string | null | null,
+  intendedFulfillmentMethod?: string | null | null,
+  orderedPricing?: {
+    id?: string | null | null,
+    unitPrice?: number | null | null,
+    currencyCode?: string | null | null
+  } | null,
+  discountedPrice?: number | null | null,
+  orderedWarrantyItem?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: (recursive) | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  } | null,
+  firstbaseManaged?: boolean | null | null,
+  productGroupId?: string | null | null,
+  productGroupComponentId?: string | null | null,
+  productGroupInstanceId?: string | null | null,
+  productGroupFriendlyId?: string | null | null,
+  productGroupName?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusHistory full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode?: string | null,
+  locality?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToOffice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToPerson full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Returns full details for a single order belonging to the caller's organization, including order items, current status, and shipping address.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.orders.get({ orderId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order's ID |
+| `personId` | `string \| null` | No | The ID of the Person |
+| `officeId` | `string \| null` | No | The ID of the Office |
+| `status` | `string \| null` | No | Order's status |
+| `orderItems` | `object[] \| null` | No | All order item rows on the order, including lines in terminal states such as CANCELLED. Replacing products via PATCH cancels superseded rows rather than deleting them, so consumers should filter by each item's `status` when they care only about active lines. |
+| `statusHistory` | `object[] \| null` | No | Chronological history of status changes |
+| `shippingAddress` | `object \| null` | No | — |
+| `orderType` | `string \| null` | No | Type of order based on lifecycle context |
+| `submittedBy` | `string \| null` | No | Name of the person who submitted the order |
+| `approvedBy` | `string \| null` | No | Name of the person who approved the order |
+| `approvedAt` | `string \| null` | No | Date when the order was approved |
+| `deliverToOffice` | `object \| null` | No | Office to which the order is delivered |
+| `deliverToPerson` | `object \| null` | No | Person to whom the order is delivered |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was last updated. |
+| `expectedBy` | `string \| null \| null` | No | Date by which the order is expected to be delivered (calendar date, no time component). |
+| `packageSlug` | `string \| null \| null` | No | Slug of the product package this order was created from, if any. |
+| `deliveryLocation` | `string \| null \| null` | No | The order's delivery location type (mirrors the FE Orders 'Delivery location' column, where PERSON is shown as 'Employee'). Derived from `deliverToOffice` / `deliverToPerson`: OFFICE when `deliverToOffice` is set, otherwise PERSON when `deliverToPerson` is set. |
+
+<AccordionGroup>
+<Accordion title="orderItems full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  title?: string | null,
+  categoryCode?: string | null,
+  status?: string | null,
+  shipment?: {
+    trackingUrl?: string | null | null,
+    trackingCode?: string | null,
+    carrier?: string | null,
+    status?: string | null,
+    trackingHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null
+  } | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  fulfillmentMethod?: string | null,
+  vendorSku?: string | null | null,
+  vendorCode?: string | null | null,
+  serialNumber?: string | null | null,
+  justification?: string | null | null,
+  purchaseOrderNumber?: string | null | null,
+  type?: string | null | null,
+  intendedFulfillmentMethod?: string | null | null,
+  orderedPricing?: {
+    id?: string | null | null,
+    unitPrice?: number | null | null,
+    currencyCode?: string | null | null
+  } | null,
+  discountedPrice?: number | null | null,
+  orderedWarrantyItem?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: (recursive) | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  } | null,
+  firstbaseManaged?: boolean | null | null,
+  productGroupId?: string | null | null,
+  productGroupComponentId?: string | null | null,
+  productGroupInstanceId?: string | null | null,
+  productGroupFriendlyId?: string | null | null,
+  productGroupName?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusHistory full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode?: string | null,
+  locality?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToOffice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToPerson full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+Returns a paginated list of orders belonging to the caller's organization. Supports filtering by person, date range, status, and sorting. Results are sorted by creation date ascending by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to request (1 based) |
+| `size` | `number` | No | The number of results to return in a page |
+| `personId` | `string` | No | The ID of the person to return orders for |
+| `startDate` | `string` | No | UTC Date-time to filter orders created after (ISO-8601 without timezone) |
+| `endDate` | `string` | No | UTC Date-time to filter orders created before (ISO-8601 without timezone) |
+| `status` | `(AWAITING_APPROVAL \| ORDERED \| PROCESSING \| ORDERED_NOT_SHIPPED \| SHIPPED \| COMPLETED \| PARTIALLY_SHIPPED \| DECLINED \| AWAITING_DELIVERY_SCHEDULING \| DELIVERY_SCHEDULED \| DELIVERED \| ACTIVATED \| NONE \| APPROVED \| AWAITING_FULFILLMENT \| ACTION_REQUIRED \| PENDING \| RETURN_KIT_SENT \| RETURN_KIT_DELIVERED \| RETURN_KIT_SENT_BACK \| RECEIVED_IN_WAREHOUSE \| RETURNED \| NOT_RETURNED \| OUT_FOR_DELIVERY \| DELIVERY_EXCEPTION \| SUBMITTED \| CANCELLED \| CONFIRMED \| NOT_COMPLETED \| PARTIALLY_COMPLETED)[]` | No | Filter by order statuses |
+| `expectedByFrom` | `string` | No | Filter by earliest expected-by date (requires expectedByTo) |
+| `expectedByTo` | `string` | No | Filter by latest expected-by date (requires expectedByFrom) |
+| `updatedAtFrom` | `string` | No | UTC Date-time to filter orders last updated at or after (ISO-8601, trailing 'Z' accepted). If updatedAtTo is omitted, the current time is used as the end of the range. |
+| `updatedAtTo` | `string` | No | UTC Date-time to filter orders last updated at or before (ISO-8601, trailing 'Z' accepted). Requires updatedAtFrom. |
+| `packageSlug` | `string[]` | No | Filter by package slug |
+| `submittedBy` | `string[]` | No | Filter by person IDs who submitted the order |
+| `approvedBy` | `string[]` | No | Filter by person IDs who approved the order |
+| `country` | `string[]` | No | Filter by destination country codes |
+| `recipientType` | `PERSON \| OFFICE` | No | Filter by recipient type (PERSON, OFFICE) |
+| `deliveryLocation` | `PERSON \| OFFICE` | No | Filter by delivery location type (corresponds to the FE 'Delivery location' toggle on the Orders page, where PERSON is shown to users as 'Employee'). Allowed values: PERSON, OFFICE. |
+| `vendorSku` | `string[]` | No | Filter by vendor SKUs |
+| `skuId` | `string[]` | No | Filter by SKU IDs |
+| `serialNumber` | `string[]` | No | Filter by serial numbers |
+| `sortBy` | `string` | No | Field to sort by |
+| `sortDirection` | `string` | No | Sort direction (ASC, DESC) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  officeId?: string | null,
+  status?: string | null,
+  orderItems?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: {
+      id?: string | null,
+      skuId?: string | null,
+      title?: string | null,
+      categoryCode?: string | null,
+      status?: string | null,
+      shipment?: {
+        trackingUrl?: string | null | null,
+        trackingCode?: string | null,
+        carrier?: string | null,
+        status?: string | null,
+        trackingHistory?: {
+          status?: string | null,
+          timestamp?: string | null
+        }[] | null
+      } | null,
+      statusHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null,
+      fulfillmentMethod?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      serialNumber?: string | null | null,
+      justification?: string | null | null,
+      purchaseOrderNumber?: string | null | null,
+      type?: string | null | null,
+      intendedFulfillmentMethod?: string | null | null,
+      orderedPricing?: {
+        id?: string | null | null,
+        unitPrice?: number | null | null,
+        currencyCode?: string | null | null
+      } | null,
+      discountedPrice?: number | null | null,
+      orderedWarrantyItem?: (recursive) | null,
+      firstbaseManaged?: boolean | null | null,
+      productGroupId?: string | null | null,
+      productGroupComponentId?: string | null | null,
+      productGroupInstanceId?: string | null | null,
+      productGroupFriendlyId?: string | null | null,
+      productGroupName?: string | null | null
+    } | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  }[] | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  shippingAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null,
+  orderType?: string | null,
+  submittedBy?: string | null,
+  approvedBy?: string | null,
+  approvedAt?: string | null,
+  deliverToOffice?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      administrativeArea?: string | null,
+      countryCode?: string | null,
+      locality?: string | null,
+      postalCode?: string | null
+    } | null
+  } | null,
+  deliverToPerson?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  expectedBy?: string | null | null,
+  packageSlug?: string | null | null,
+  deliveryLocation?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`orders.update`
+
+Partially update an existing order. Allowed before fulfilment. All request body fields are optional — omit any field to leave it unchanged. Cancel an order: send only `{"status": "CANCELLED"}`. Works for orders in ORDERED, AWAITING_APPROVAL, or DECLINED status (not SHIPPED). This is the correct way to cancel an equipment order; there is no DELETE endpoint for `/api/v1/orders`. Other modifiable fields: products, shippingAddress, deliverToPersonId, deliverToOfficeId. Address validation workflow is unchanged by this endpoint (same as logistics modify-order: `addressValidationNeeded` is not set via PATCH). Each `products[]` line uses the same `preferredCondition` rules as create order (`skus[]`): NEW, USED, or omitted (defaults to NEW-only preference server-side). When `products` is sent, omitted existing line ids are left unchanged; cancel a line with `cancelled: true` and its `id`. New lines omit `id`. The response `orderItems` list includes cancelled rows—filter by `status` for active lines only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.orders.update({ orderId: '9c3efafb-101b-4279-a080-74d9ca231598', status: 'CANCELLED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `products` | `object[]` | No | When present, declares how order lines should look after this update (must contain at least one item). Lines that include `id` are kept for in-place edits (expedited / preferred condition) unless `cancelled` is true. Lines without `id` are treated as additions. Existing lines whose `id` is omitted from this array are left unchanged. To cancel a line, include its `id` with `cancelled: true`. Cancelled rows remain in storage and in GET/PATCH responses. |
+| `shippingAddress` | `object` | No | Shipping address for an order modification request |
+| `deliverToPersonId` | `string \| null` | No | Deliver-to person ID. Mutually exclusive with deliverToOfficeId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. |
+| `deliverToOfficeId` | `string \| null` | No | Deliver-to office ID. Mutually exclusive with deliverToPersonId when both are non-null. Omit to leave unchanged; explicit null is accepted but does not clear an existing deliver-to target. |
+| `status` | `CANCELLED` | No | Set to CANCELLED to cancel the entire order. Only CANCELLED is accepted. Omit the field to leave status unchanged; explicit null is invalid. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    vendorSku?: string | null,
+    vendorCode?: string | null,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED | null,
+    justification?: string | null,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null,
+    id: string,
+    cancelled: true
+  } | {
+    vendorSku: string,
+    vendorCode: string,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED | null,
+    justification?: string | null,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null,
+    cancelled?: false | null
+  } | {
+    vendorSku?: string | null,
+    vendorCode?: string | null,
+    expeditedShippingOption?: EXPEDITED_STANDARD | EXPEDITED_OVERNIGHT | null,
+    preferredCondition?: NEW | USED | null,
+    justification?: string | null,
+    intendedFulfillmentMethod?: WAREHOUSE | DROPSHIP | null,
+    id: string,
+    cancelled?: false | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode: string,
+  dependentLocality?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  sortingCode?: string | null,
+  phoneNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order's ID |
+| `personId` | `string \| null` | No | The ID of the Person |
+| `officeId` | `string \| null` | No | The ID of the Office |
+| `status` | `string \| null` | No | Order's status |
+| `orderItems` | `object[] \| null` | No | All order item rows on the order, including lines in terminal states such as CANCELLED. Replacing products via PATCH cancels superseded rows rather than deleting them, so consumers should filter by each item's `status` when they care only about active lines. |
+| `statusHistory` | `object[] \| null` | No | Chronological history of status changes |
+| `shippingAddress` | `object \| null` | No | — |
+| `orderType` | `string \| null` | No | Type of order based on lifecycle context |
+| `submittedBy` | `string \| null` | No | Name of the person who submitted the order |
+| `approvedBy` | `string \| null` | No | Name of the person who approved the order |
+| `approvedAt` | `string \| null` | No | Date when the order was approved |
+| `deliverToOffice` | `object \| null` | No | Office to which the order is delivered |
+| `deliverToPerson` | `object \| null` | No | Person to whom the order is delivered |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the order was last updated. |
+| `expectedBy` | `string \| null \| null` | No | Date by which the order is expected to be delivered (calendar date, no time component). |
+| `packageSlug` | `string \| null \| null` | No | Slug of the product package this order was created from, if any. |
+| `deliveryLocation` | `string \| null \| null` | No | The order's delivery location type (mirrors the FE Orders 'Delivery location' column, where PERSON is shown as 'Employee'). Derived from `deliverToOffice` / `deliverToPerson`: OFFICE when `deliverToOffice` is set, otherwise PERSON when `deliverToPerson` is set. |
+
+<AccordionGroup>
+<Accordion title="orderItems full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  title?: string | null,
+  categoryCode?: string | null,
+  status?: string | null,
+  shipment?: {
+    trackingUrl?: string | null | null,
+    trackingCode?: string | null,
+    carrier?: string | null,
+    status?: string | null,
+    trackingHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null
+  } | null,
+  statusHistory?: {
+    status?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  fulfillmentMethod?: string | null,
+  vendorSku?: string | null | null,
+  vendorCode?: string | null | null,
+  serialNumber?: string | null | null,
+  justification?: string | null | null,
+  purchaseOrderNumber?: string | null | null,
+  type?: string | null | null,
+  intendedFulfillmentMethod?: string | null | null,
+  orderedPricing?: {
+    id?: string | null | null,
+    unitPrice?: number | null | null,
+    currencyCode?: string | null | null
+  } | null,
+  discountedPrice?: number | null | null,
+  orderedWarrantyItem?: {
+    id?: string | null,
+    skuId?: string | null,
+    title?: string | null,
+    categoryCode?: string | null,
+    status?: string | null,
+    shipment?: {
+      trackingUrl?: string | null | null,
+      trackingCode?: string | null,
+      carrier?: string | null,
+      status?: string | null,
+      trackingHistory?: {
+        status?: string | null,
+        timestamp?: string | null
+      }[] | null
+    } | null,
+    statusHistory?: {
+      status?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    fulfillmentMethod?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    serialNumber?: string | null | null,
+    justification?: string | null | null,
+    purchaseOrderNumber?: string | null | null,
+    type?: string | null | null,
+    intendedFulfillmentMethod?: string | null | null,
+    orderedPricing?: {
+      id?: string | null | null,
+      unitPrice?: number | null | null,
+      currencyCode?: string | null | null
+    } | null,
+    discountedPrice?: number | null | null,
+    orderedWarrantyItem?: (recursive) | null,
+    firstbaseManaged?: boolean | null | null,
+    productGroupId?: string | null | null,
+    productGroupComponentId?: string | null | null,
+    productGroupInstanceId?: string | null | null,
+    productGroupFriendlyId?: string | null | null,
+    productGroupName?: string | null | null
+  } | null,
+  firstbaseManaged?: boolean | null | null,
+  productGroupId?: string | null | null,
+  productGroupComponentId?: string | null | null,
+  productGroupInstanceId?: string | null | null,
+  productGroupFriendlyId?: string | null | null,
+  productGroupName?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusHistory full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode?: string | null,
+  locality?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToOffice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    administrativeArea?: string | null,
+    countryCode?: string | null,
+    locality?: string | null,
+    postalCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverToPerson full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

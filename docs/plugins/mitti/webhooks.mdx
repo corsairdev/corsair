@@ -1,0 +1,369 @@
+---
+title: "Mitti webhooks"
+sidebarTitle: "Webhooks"
+description: "Mitti incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Mitti plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mitti/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `action`
+  - `assetUpdated` (`action.assetUpdated`)
+- `inspection`
+  - `assetUpdated` (`inspection.assetUpdated`)
+  - `completionChanged` (`inspection.completionChanged`)
+  - `started` (`inspection.started`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Action
+
+### Asset Updated
+
+`action.assetUpdated`
+
+The asset linked to an action changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `version` | `string` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered: string,
+  event_types: string[]
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id: string,
+  type: ACTION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_id: string,
+  version?: string,
+  event: {
+    date_triggered: string,
+    event_types: string[]
+  },
+  resource: {
+    id: string,
+    type: ACTION
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mitti({
+    webhookHooks: {
+        action: {
+            assetUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inspection
+
+### Asset Updated
+
+`inspection.assetUpdated`
+
+An inspection answer referencing an asset changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `version` | `string` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered: string,
+  event_types: string[]
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id: string,
+  type: INSPECTION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_id: string,
+  version?: string,
+  event: {
+    date_triggered: string,
+    event_types: string[]
+  },
+  resource: {
+    id: string,
+    type: INSPECTION
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mitti({
+    webhookHooks: {
+        inspection: {
+            assetUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completion Changed
+
+`inspection.completionChanged`
+
+An inspection was marked complete or incomplete.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `version` | `string` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered: string,
+  event_types: string[]
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id: string,
+  type: INSPECTION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_id: string,
+  version?: string,
+  event: {
+    date_triggered: string,
+    event_types: string[]
+  },
+  resource: {
+    id: string,
+    type: INSPECTION
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mitti({
+    webhookHooks: {
+        inspection: {
+            completionChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`inspection.started`
+
+An inspection started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `version` | `string` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered: string,
+  event_types: string[]
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id: string,
+  type: INSPECTION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhook_id: string,
+  version?: string,
+  event: {
+    date_triggered: string,
+    event_types: string[]
+  },
+  resource: {
+    id: string,
+    type: INSPECTION
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mitti({
+    webhookHooks: {
+        inspection: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

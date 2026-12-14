@@ -28,6 +28,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { KeapSchema } from './schema';
 import {
+	keapWebhookContract,
 	keapWebhookSchemas,
 	keapWebhooksNested,
 	matchKeapWebhook,
@@ -150,6 +151,7 @@ export function keap<const T extends KeapPluginOptions>(
 		endpointMeta: keapEndpointMeta,
 		endpointSchemas: keapEndpointSchemas,
 		pluginWebhookMatcher: matchKeapWebhook,
+		webhookContract: keapWebhookContract,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

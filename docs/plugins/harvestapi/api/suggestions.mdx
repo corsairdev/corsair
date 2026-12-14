@@ -1,0 +1,75 @@
+---
+title: "HarvestAPI API: Suggestions"
+sidebarTitle: "Suggestions"
+description: "HarvestAPI API reference for Suggestions: 1 `harvestapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HarvestAPI API reference](/plugins/harvestapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`suggestions.search`
+
+Get the suggestions LinkedIn's search bar gives for a text: companies, schools, members and suggested searches, usually up to 8, in LinkedIn's order, with names in lower case. With `type`, the suggestions of companies, schools or profiles only: 100 a page, up to 20 pages, with names as written.
+
+**Risk:** `read`
+
+```ts
+await corsair.harvestapi.api.suggestions.search({ search: 'google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The text typed into the search bar, up to 100 characters |
+| `type` | `company \| school \| profile` | No | Suggestions of one type only, 100 a page. Without it, the search bar's own suggestions: up to 8 of every type, suggested searches included, in one page |
+| `page` | `number` | No | Page number of one type's suggestions, from 1 to 20; only 1 without `type`. A page with fewer than 100 suggestions is the last |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  subtitle?: string | null | null,
+  id?: string | null | null,
+  urn?: string | null | null,
+  linkedinUrl?: string | null | null,
+  image?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

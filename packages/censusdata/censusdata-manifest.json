@@ -1,0 +1,277 @@
+{
+  "source": "https://censusdata.xyz/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "documentation.getSkill",
+      "method": "GET",
+      "path": "/skill",
+      "tag": "System",
+      "summary": "Get Skill File",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "id": "queries.get",
+      "method": "GET",
+      "path": "/query",
+      "tag": "Agent",
+      "summary": "Get Query",
+      "request": "none",
+      "response": "json",
+      "timeoutMs": 180000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The natural language query for Census data, e.g. 'Compare poverty rates in Utah and Idaho.'",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "QueryResponse"
+      }
+    },
+    {
+      "id": "queries.run",
+      "method": "POST",
+      "path": "/query",
+      "tag": "Agent",
+      "summary": "Post Query",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 180000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "QueryResponse"
+      }
+    },
+    {
+      "id": "service.getHealth",
+      "method": "GET",
+      "path": "/health",
+      "tag": "System",
+      "summary": "Health Check",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "signups_open": {
+            "type": "boolean"
+          }
+        },
+        "required": ["status"]
+      }
+    },
+    {
+      "id": "variables.explore",
+      "method": "GET",
+      "path": "/explore-variables",
+      "tag": "Discovery",
+      "summary": "Explore Variables",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "Topic keyword to search across all 28,000+ Census variables (e.g. 'veterans', 'internet', 'rent', 'disability')",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["keyword"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "total_found": {
+            "type": "integer"
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "table": {
+                  "type": "string"
+                },
+                "suggested_query": {
+                  "type": "string"
+                }
+              },
+              "required": ["id"]
+            }
+          }
+        },
+        "required": ["variables"]
+      }
+    },
+    {
+      "id": "variables.list",
+      "method": "GET",
+      "path": "/api/variables-list",
+      "tag": "Discovery",
+      "summary": "List Variables",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "Dataset endpoint: 'profile' (DP tables), 'subject' (S tables), or 'curated'",
+            "default": "profile",
+            "enum": ["profile", "subject", "curated"],
+            "x-corsair-in": "query"
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional table ID filter (e.g. 'DP02', 'S08', 'S17')",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional keyword search filter",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "description": "Max results to return (default 300, max 1000)",
+            "default": 300,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total_matches": {
+            "type": "integer"
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "table": {
+                  "type": "string"
+                },
+                "suggested_query": {
+                  "type": "string"
+                }
+              },
+              "required": ["id"]
+            }
+          }
+        },
+        "required": ["variables"]
+      }
+    }
+  ],
+  "definitions": {
+    "QueryResponse": {
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "error_details": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "query": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "raw_data": {
+          "items": {},
+          "type": "array"
+        },
+        "quota": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["success", "query", "summary", "raw_data"]
+    }
+  }
+}

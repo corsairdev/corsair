@@ -1,0 +1,763 @@
+---
+title: "Unkey API reference"
+sidebarTitle: "API"
+description: "API reference for the Unkey plugin in Corsair: every `unkey.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Apps
+
+### get
+
+`apps.get`
+
+Get one app
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.apps.get({ project: 'example', app: 'site' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string,
+  createdAt: number,
+  deleteProtection: boolean,
+  isRolledBack: boolean,
+  currentDeploymentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`apps.list`
+
+List apps
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.apps.list({ project: 'example', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string,
+  createdAt: number,
+  deleteProtection: boolean,
+  isRolledBack: boolean,
+  currentDeploymentId?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Deployments
+
+### get
+
+`deployments.get`
+
+Get one deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.deployments.get({ deploymentId: 'dep_test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  isCurrent: boolean,
+  environment: string,
+  app: string,
+  project: string,
+  createdAt: number,
+  finishedAt?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`deployments.list`
+
+List deployments
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.deployments.list({
+	project: 'example',
+	limit: 5,
+	status: ['ready'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `project` | `string` | No | — |
+| `app` | `string` | No | — |
+| `environment` | `string` | No | — |
+| `branch` | `string[]` | No | — |
+| `status` | `(pending \| starting \| building \| deploying \| network \| finalizing \| ready \| failed \| skipped \| awaiting_approval \| stopped \| superseded \| cancelled)[]` | No | — |
+| `startTime` | `number` | No | — |
+| `endTime` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  isCurrent: boolean,
+  environment: string,
+  app: string,
+  project: string,
+  createdAt: number,
+  finishedAt?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domains
+
+### get
+
+`domains.get`
+
+Get one domain
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.domains.get({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  domain: string,
+  status: string,
+  projectId: string,
+  appId: string,
+  environmentId: string,
+  createdAt: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`domains.list`
+
+List domains
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.domains.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+| `project` | `string` | No | — |
+| `app` | `string` | No | — |
+| `environment` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  domain: string,
+  status: string,
+  projectId: string,
+  appId: string,
+  environmentId: string,
+  createdAt: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Environments
+
+### get
+
+`environments.get`
+
+Get one environment
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.environments.get({ project: 'example', app: 'site', environment: 'preview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  kind: string,
+  createdAt: number,
+  deleteProtection: boolean,
+  currentDeploymentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`environments.list`
+
+List environments
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.environments.list({ project: 'example', app: 'site' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  kind: string,
+  createdAt: number,
+  deleteProtection: boolean,
+  currentDeploymentId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Create a project
+
+**Risk:** `write`
+
+```ts
+await corsair.unkey.api.projects.create({ name: 'Example', slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get one project
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.projects.get({ project: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string,
+  createdAt: number,
+  deleteProtection: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects
+
+**Risk:** `read`
+
+```ts
+await corsair.unkey.api.projects.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string,
+  createdAt: number,
+  deleteProtection: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Rename a project
+
+**Risk:** `write`
+
+```ts
+await corsair.unkey.api.projects.update({ project: 'example', name: 'Revised' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  requestId: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string,
+  createdAt: number,
+  deleteProtection: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

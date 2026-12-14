@@ -1,0 +1,327 @@
+---
+title: "Gem API: Scorecards"
+sidebarTitle: "Scorecards"
+description: "Gem API reference for Scorecards: 3 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scorecards.create`
+
+Create a scorecard based on the provided JSON body parameters. If no `interview_id` is provided, a prospect scorecard will be created. If an `interview_id` is provided, an interview scorecard will be submitted for the corresponding scheduled interview and interview; if a scorecard was already submitted, an error will be returned. Note, `interviewer_id` must correspond to an interviewer already associated with the scheduled interview. Pass `draft: true` to save the scorecard without submitting it; the draft can be revised by subsequent POSTs and finalized by re-posting with `draft: false` (the default).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.scorecards.create({
+	candidate_id: '5f43a1f4b0b1853d687d15c2',
+	interviewer_id: 'd24ac5c40090a836cad0aaa1',
+	overall_recommendation: 'strong_yes',
+	submitting_user_id: '27695401365a27fd7ad729c1',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `interviewer_id` | `string` | Yes | — |
+| `submitting_user_id` | `string` | Yes | — |
+| `candidate_id` | `string` | Yes | — |
+| `overall_recommendation` | `strong_yes \| weak_yes \| yes \| no_decision \| weak_no \| no \| strong_no` | Yes | — |
+| `interview_id` | `string` | No | — |
+| `overall_feedback` | `string` | No | — |
+| `scorecard_template_id` | `string` | No | — |
+| `draft` | `boolean` | No | If true, save the scorecard as a draft (autosave) without submitting. Re-posting with `draft: true` revises the same draft. Defaults to false, which submits the scorecard; submitted scorecards cannot be modified. |
+| `answers` | `Record<string, string \| null>` | No | A mapping of question IDs to answer values. Keys are question IDs from the scorecard template, and values are the answers provided by the interviewer. **Answer formats by question type:** - `short_text` / `long_text`: Free-form text string - `numeric_rating`: Numeric value as a string (e.g., "5") - `single_select`: The option ID as a string - `multi_select`: Comma-separated option IDs (e.g., "option_id_1,option_id_2") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `interview_id` | `string \| null` | No | — |
+| `interview` | `string \| null` | No | — |
+| `interview_step` | `object \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `interviewed_at` | `string \| null` | No | — |
+| `submitted_by` | `object \| null` | No | — |
+| `interviewer` | `object \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+| `overall_recommendation` | `string \| null` | No | — |
+| `overall_feedback` | `string \| null` | No | HTML-formatted string, e.g. `<p>Great Candidate</p>` |
+| `questions` | `object[] \| null` | No | — |
+| `success` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interview_step full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submitted_by full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interviewer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | null,
+  question?: string | null,
+  answer?: string | string[] | null | null,
+  type?: string | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`scorecards.get`
+
+Get a scorecard by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.scorecards.get({ scorecard_id: 'f2eac7c7b730fbe7c3c0b2b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scorecard_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `interview_id` | `string \| null` | No | — |
+| `interview` | `string \| null` | No | — |
+| `interview_step` | `object \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `interviewed_at` | `string \| null` | No | — |
+| `submitted_by` | `object \| null` | No | — |
+| `interviewer` | `object \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+| `overall_recommendation` | `string \| null` | No | — |
+| `overall_feedback` | `string \| null` | No | HTML-formatted string, e.g. `<p>Great Candidate</p>` |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interview_step full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submitted_by full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interviewer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | null,
+  question?: string | null,
+  answer?: string | string[] | null | null,
+  type?: string | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scorecards.list`
+
+Lists all of a team's scorecards.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.scorecards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  interview_id?: string | null,
+  interview?: string | null,
+  interview_step?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  candidate_id?: string | null,
+  application_id?: string | null,
+  interviewed_at?: string | null,
+  submitted_by?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null,
+  interviewer?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null,
+  submitted_at?: string | null,
+  overall_recommendation?: string | null,
+  overall_feedback?: string | null,
+  questions?: {
+    id?: string | null,
+    question?: string | null,
+    answer?: string | string[] | null | null,
+    type?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

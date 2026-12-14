@@ -1,0 +1,215 @@
+---
+title: "Documentero API reference"
+sidebarTitle: "API"
+description: "API reference for the Documentero plugin in Corsair: every `documentero.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the name of the account associated with the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.documentero.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  status?: number | null,
+  message?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Documents
+
+### generate
+
+`documents.generate`
+
+Merge the supplied template data, select Word, PDF, or Excel output, and optionally send the generated file to the specified recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documentero.api.documents.generate({
+	document: 'example-template',
+	data: { name: 'Example Customer' },
+	format: 'pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `format` | `docx \| pdf \| xlsx` | No | — |
+| `email` | `string` | No | — |
+| `emailCC` | `string` | No | — |
+| `emailBCC` | `string` | No | — |
+| `emailSubject` | `string` | No | — |
+| `emailMessage` | `string` | No | — |
+| `emailFooter` | `string` | No | — |
+| `emailSender` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `file` | `object` | No | — |
+| `fileUnavailable` | `true` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### getMetadata
+
+`templates.getMetadata`
+
+Retrieve the template fields and supported formats, or request its JSON Schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.documentero.api.templates.getMetadata({ documentId: 'example-template' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `format` | `jsonschema` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  status?: number | null,
+  data?: {
+  }[] | null,
+  outputFormat?: string | null,
+  outputFormats?: {
+  } | null,
+  type?: string | string[] | null,
+  properties?: {
+  } | null,
+  required?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`templates.list`
+
+List the document templates and their IDs for this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.documentero.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  label?: string | null,
+  value?: string | null
+}[] | {
+  status?: number | null,
+  data?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

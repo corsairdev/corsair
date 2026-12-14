@@ -1,0 +1,1561 @@
+---
+title: "Tripo API reference"
+sidebarTitle: "API"
+description: "API reference for the Tripo plugin in Corsair: every `tripo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getBalance
+
+`account.getBalance`
+
+Read available and frozen credits and the USD equivalents.
+
+**Risk:** `read`
+
+```ts
+await corsair.tripo.api.account.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    balance?: number | null,
+    frozen?: number | null,
+    currency?: string | null,
+    balance_amount?: string | null,
+    frozen_amount?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listUsage
+
+`account.listUsage`
+
+Read recent task credit usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.tripo.api.account.listUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null,
+    type?: string | null,
+    credits_consumed?: number | null,
+    cost_amount?: string | null,
+    currency?: string | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    external_task_id?: string | null,
+    metadata?: Record<string, string> | null,
+    status?: string | null,
+    model_version?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listUsageHistory
+
+`account.listUsageHistory`
+
+List successful billed tasks within a time window, with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.tripo.api.account.listUsageHistory({ start_time: '2026-12-01T00:00:00Z', end_time: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Window start, inclusive. RFC 3339 with a time zone offset, e.g. `2026-10-01T00:00:00Z` or `2026-10-01T08:00:00+08:00`. |
+| `end_time` | `string` | Yes | Window end, exclusive. Same format as start_time; must be later than start_time and at most 31 days after it. |
+| `page_size` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor from the previous page. Keep start_time and end_time unchanged while paging; omit for the first page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    items?: {
+      task_id?: string | null,
+      type?: string | null,
+      credits_consumed?: number | null,
+      cost_amount?: string | null,
+      currency?: string | null,
+      created_at?: string | null,
+      completed_at?: string | null,
+      external_task_id?: string | null,
+      metadata?: Record<string, string> | null,
+      status?: string | null,
+      model_version?: string | null | null
+    }[] | null,
+    has_more?: boolean | null,
+    next_cursor?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Animations
+
+### checkRig
+
+`animations.checkRig`
+
+Check whether a model can be rigged and return the recommended rig type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.animations.checkRig({ input: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### retarget
+
+`animations.retarget`
+
+Apply a preset animation to a rigged 3D model.The retargeting algorithm has been replaced in place with a faster, higher-quality version — there is no new version number and no request change is required. `bake_animation` has been removed upstream and never had any effect; it is still accepted but ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.animations.retarget({ input: '550e8400-e29b-41d4-a716-446655440000', animation: 'preset:walk', out_format: 'glb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | The task_id of a rigged model: the rigging task itself, or a later task run on the rigged model (for example texture, smart UV or segmentation). Whether the model still carries a usable skeleton is checked when the task runs; if it does not, the task fails. |
+| `animation` | `string` | No | Single preset animation identifier.**Mutually exclusive with `animations` — provide only one.** |
+| `animations` | `string[]` | No | List of multiple preset animation identifiers, up to 5. Sending more than 5 returns an error.**Mutually exclusive with `animation` — provide only one.** |
+| `out_format` | `string` | No | Output format. |
+| `bake_animation` | `boolean` | No | **Deprecated and ignored.** Accepted for backwards compatibility only; new integrations should not send it. |
+| `export_with_geometry` | `boolean` | No | Export with geometry included. |
+| `animate_in_place` | `boolean` | No | Play animation in place without displacement. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rig
+
+`animations.rig`
+
+Automatically add a skeleton rig to a 3D model. Run rig-check first to verify compatibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.animations.rig({
+	input: '550e8400-e29b-41d4-a716-446655440000',
+	model: 'v3.0-20260909',
+	rig_type: 'biped',
+	spec: 'mixamo',
+	out_format: 'glb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model` | `string` | No | Rigging model version. |
+| `rig_type` | `string` | No | Rig type. Recommend calling `rig-check` first. |
+| `spec` | `string` | No | Rigging specification. Only takes effect when `rig_type` is `biped`. |
+| `out_format` | `string` | No | Output format. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Files
+
+### upload
+
+`files.upload`
+
+Upload an image or model and return its reusable file token.
+
+**Risk:** `write`
+
+```ts
+await corsair.tripo.api.files.upload({
+	file: { base64: 'bW9jayBpbWFnZQ==', filename: 'sample.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    file_token?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Generation
+
+### editMultiview
+
+`generation.editMultiview`
+
+Edit existing multiview images. Apply consistent changes across all views.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.editMultiview({
+	input: '550e8400-e29b-41d4-a716-446655440000',
+	prompts: [{ prompt: 'change the shirt color to red', view: 'front' }, { prompt: 'add a logo on the back', view: 'back' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | The task ID returned by a successful Image to Multiview task under the same authenticated client. Pass it verbatim and replace the example value below with a real returned `task_id`. |
+| `prompts` | `object[]` | Yes | — |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  view: front | left | back | right,
+  prompt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### imageToImage
+
+`generation.imageToImage`
+
+Generate or edit an image from reference images. Supports editing, style transfer, and multi-image fusion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.imageToImage({
+	input: 'https://example.com/reference.png',
+	prompt: 'Change the silver outfit into transparent glass.',
+	model: 'seedream_v5',
+	size: '2K',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Image editing model. |
+| `input` | `string` | No | Primary reference image. Accepts a public URL, `file_token`, or `task_id`. When passing a `task_id`, the source task must be within the 7-day asset retention period (expired tasks return `400 / 2006`).**Choose exactly one** — do not pass multiple types simultaneously. |
+| `inputs` | `string[]` | No | Multiple reference images. Each item accepts a public URL or `file_token` (`task_id` is supported only in single-image `input`, not in `inputs`). |
+| `prompt` | `string` | No | Editing instruction. **Required when no template is specified.** |
+| `size` | `string` | No | Output image size. Accepts semantic keywords (e.g. 2K / 4K) or explicit WxH pixels (e.g. 2048x2048). Supported values vary by model — see tabs below. |
+| `quality` | `string` | No | Rendering quality tier. Only `chat_image_2`, `chat_image_2.5_flare` and `chat_image_2.5_sunburst` accept this parameter; passing it with any other model returns an error. |
+| `background` | `string` | No | Background handling. Only `chat_image_2.5_flare` and `chat_image_2.5_sunburst` support it — one of `auto`, `opaque` or `transparent`. |
+| `aspect_ratio` | `string` | No | Output aspect ratio. Default `1:1` when omitted (banana series only; filled by the gateway when both `size` and `aspect_ratio` are absent). |
+| `template` | `string` | No | Editing template. When set, `prompt` becomes optional. |
+| `output_format` | `string` | No | Output image format. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### imageToModel
+
+`generation.imageToModel`
+
+Generate a 3D model from an image. The system infers geometry and texture from the input. See also P Series.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.imageToModel({ input: 'https://example.com/lighthouse.png', model: 'v3.1-20260211' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Image source. The subject should be clearly visible with minimal occlusion. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model` | `string` | Yes | AI model version. |
+| `enable_image_autofix` | `boolean` | No | Whether to automatically optimize the input image before generation. Used for AI completion and 3D quality enhancement. When enabled, the system will enhance low-resolution or low-quality images to improve 3D generation results. Default is false. |
+| `texture_alignment` | `string` | No | Texture alignment priority. |
+| `orientation` | `string` | No | Model orientation. |
+| `face_limit` | `number` | No | Maximum polycount for the output mesh. |
+| `texture` | `boolean` | No | Whether to generate texture maps for the model. Set to false to get a bare geometry without any textures. Default is true. |
+| `pbr` | `boolean` | No | Enable PBR material maps (`base_color`, `metallic`, `roughness`, `normal`).When `pbr` is set to `true`, `texture` will be automatically forced to `true`. |
+| `texture_seed` | `number` | No | Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed. |
+| `texture_quality` | `string` | No | Texture quality level. |
+| `texture_version` | `string` | No | Pins the texture model independently of the geometry `model`. |
+| `delight` | `boolean` | No | Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins. |
+| `geometry_quality` | `string` | No | Geometry quality level. |
+| `auto_size` | `boolean` | No | Whether to automatically scale the generated model to real-world dimensions. When enabled, the model size will be in meters, suitable for AR/VR or game engine scenes. Default is false. |
+| `quad` | `boolean` | No | Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`. |
+| `smart_low_poly` | `boolean` | No | Whether to generate a low-poly model with hand-crafted, clean topology style. Best suited for simple, non-complex inputs. Complex models may occasionally fail. Default is false. |
+| `generate_parts` | `boolean` | No | Generate editable segmented parts.Not compatible with `texture`, `pbr`, `quad`, or `smart_low_poly`: |
+| `compress` | `string` | No | Compression type. |
+| `export_orientation` | `string` | No | Export orientation (forward axis). |
+| `model_seed` | `number` | No | Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time. |
+| `export_uv` | `boolean` | No | Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing. |
+| `upscale` | `boolean` | No | Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### imageToMultiview
+
+`generation.imageToMultiview`
+
+Generate multiview images from a single image. Useful as preprocessing for multiview-to-model, or for turntable previews.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.imageToMultiview({ input: 'https://example.com/character.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Source image for multiview generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** — do not pass multiple types simultaneously. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### imageToSplat
+
+`generation.imageToSplat`
+
+Generate a 3D Gaussian Splat (.splat) from a single image. Gaussian Splatting is a modern 3D representation well-suited for high-quality real-time rendering and photorealistic scene reconstruction. The output .splat file can be loaded by mainstream Gaussian Splat viewers and renderers. Choose this endpoint for real-time rendering or photorealistic capture; use Image to 3D Model when you need a mesh, textures, or an editable asset. Fixed cost: 30 credits per generation. Typical generation time is around 4 minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.imageToSplat({ input: 'https://example.com/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Source image for Gaussian Splat generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model_seed` | `number` | No | Random seed for Gaussian Splat generation. Using the same seed with the same input produces an identical .splat result. If not set, a random seed is used each time. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### multiviewToModel
+
+`generation.multiviewToModel`
+
+Generate a 3D model from multiview images. Multiple angles improve geometry accuracy and texture coverage. See also P Series.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.multiviewToModel({
+	inputs: [{ front: 'https://example.com/front.png' }, { back: 'https://example.com/back.png' }],
+	model: 'v3.1-20260211',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputs` | `object[] \| string[]` | Yes | **Three formats — use exactly one, do not mix.** |
+| `model` | `string` | Yes | AI model version. |
+| `texture_alignment` | `string` | No | Texture alignment priority. |
+| `orientation` | `string` | No | Model orientation. |
+| `face_limit` | `number` | No | Maximum polycount for the output mesh. |
+| `texture` | `boolean` | No | Whether to generate texture maps for the model. Set to false to get a bare geometry without any textures. Default is true. |
+| `pbr` | `boolean` | No | Enable PBR material maps (`base_color`, `metallic`, `roughness`, `normal`).When `pbr` is set to `true`, `texture` will be automatically forced to `true`. |
+| `texture_seed` | `number` | No | Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed. |
+| `texture_quality` | `string` | No | Texture quality level. |
+| `texture_version` | `string` | No | Pins the texture model independently of the geometry `model`. |
+| `delight` | `boolean` | No | Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins. |
+| `geometry_quality` | `string` | No | Geometry quality level. |
+| `auto_size` | `boolean` | No | Whether to automatically scale the generated model to real-world dimensions. When enabled, the model size will be in meters, suitable for AR/VR or game engine scenes. Default is false. |
+| `quad` | `boolean` | No | Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`. |
+| `smart_low_poly` | `boolean` | No | Whether to generate a low-poly model with hand-crafted, clean topology style. Best suited for simple, non-complex inputs. Complex models may occasionally fail. Default is false. |
+| `generate_parts` | `boolean` | No | Generate editable segmented parts.Not compatible with `texture`, `pbr`, `quad`, or `smart_low_poly`: |
+| `compress` | `string` | No | Compression type. |
+| `export_orientation` | `string` | No | Export orientation (forward axis). |
+| `model_seed` | `number` | No | Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time. |
+| `export_uv` | `boolean` | No | Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing. |
+| `upscale` | `boolean` | No | Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}[] | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### textToImage
+
+`generation.textToImage`
+
+Generate an image from a text prompt. Does not accept reference images — use image-to-image for that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.textToImage({
+	prompt: 'A high-fashion editorial portrait, dramatic studio lighting.',
+	model: 'seedream_v5',
+	size: '2K',
+	output_format: 'png',
+	watermark: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Image generation model. Available models: |
+| `prompt` | `string` | Yes | Text prompt for image generation. Supports Chinese and English. |
+| `size` | `string` | No | Output image size. Accepts semantic keywords (e.g. 2K / 4K) or explicit WxH pixels (e.g. 2048x2048). Supported values vary by model — see tabs below. |
+| `quality` | `string` | No | Rendering quality tier. Only `chat_image_2`, `chat_image_2.5_flare` and `chat_image_2.5_sunburst` accept this parameter; passing it with any other model returns an error. |
+| `background` | `string` | No | Background handling. Only `chat_image_2.5_flare` and `chat_image_2.5_sunburst` support it — one of `auto`, `opaque` or `transparent`. |
+| `aspect_ratio` | `string` | No | Output aspect ratio. Default `1:1` when omitted (banana series only; filled by the gateway when both `size` and `aspect_ratio` are absent). |
+| `output_format` | `string` | No | Output image format. |
+| `watermark` | `boolean` | No | Add an AI-generated content watermark. Only effective for the seedream series; the banana series always embeds a non-removable invisible watermark, and the chat_image series has no watermark control. |
+| `template` | `string` | No | Generation template. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### textToModel
+
+`generation.textToModel`
+
+Generate a 3D model from a text prompt. Produces geometry, optional textures, and optional PBR material maps. See also P Series.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.generation.textToModel({ prompt: 'A stylized low-poly lighthouse', model: 'v3.1-20260211' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Text prompt, up to 1024 characters. Describe shape, material, style, and scale. |
+| `model` | `string` | Yes | AI model version. |
+| `negative_prompt` | `string` | No | Negative prompt, up to 255 characters. Describe what you do NOT want in the generated model. For example: "blurry, low quality, broken mesh". |
+| `model_seed` | `number` | No | Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time. |
+| `image_seed` | `number` | No | Random seed for the internal text-to-image stage. Controls the reference image generated from your text prompt before 3D conversion. If not set, a random seed is used each time. |
+| `face_limit` | `number` | No | Maximum polycount for the output mesh. |
+| `texture` | `boolean` | No | Whether to generate texture maps for the model. Set to false to get a bare geometry without any textures. Default is true. |
+| `pbr` | `boolean` | No | Enable PBR material maps (`base_color`, `metallic`, `roughness`, `normal`).When `pbr` is set to `true`, `texture` will be automatically forced to `true`. |
+| `texture_seed` | `number` | No | Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed. |
+| `texture_quality` | `string` | No | Texture quality level. |
+| `texture_version` | `string` | No | Pins the texture model independently of the geometry `model`. |
+| `delight` | `boolean` | No | Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins. |
+| `geometry_quality` | `string` | No | Geometry quality level. |
+| `auto_size` | `boolean` | No | Whether to automatically scale the generated model to real-world dimensions. When enabled, the model size will be in meters, suitable for AR/VR or game engine scenes. Default is false. |
+| `quad` | `boolean` | No | Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`. |
+| `smart_low_poly` | `boolean` | No | Whether to generate a low-poly model with hand-crafted, clean topology style. Best suited for simple, non-complex inputs. Complex models may occasionally fail. Default is false. |
+| `generate_parts` | `boolean` | No | Generate editable segmented parts.Not compatible with `texture`, `pbr`, `quad`, or `smart_low_poly`: |
+| `compress` | `string` | No | Compression type. |
+| `export_orientation` | `string` | No | Export orientation (forward axis). |
+| `export_uv` | `boolean` | No | Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing. |
+| `upscale` | `boolean` | No | Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Mesh
+
+### complete
+
+`mesh.complete`
+
+Complete segmented mesh parts and repair missing regions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.mesh.complete({
+	input: '550e8400-e29b-41d4-a716-446655440000',
+	part_names: ['tripo_part_0', 'tripo_part_1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | The task_id returned by a `mesh/segment` task. |
+| `model` | `string` | No | Completion model version. |
+| `part_names` | `string[]` | No | List of part names to complete, taken from the node names in the mesh/segment output (e.g. tripo_part_0). If omitted, all parts are completed. |
+| `completion_mode` | `string` | No | Completion mode. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### decimate
+
+`mesh.decimate`
+
+Reduce model polycount with three algorithm tiers. Use model=v3.0 for the newest retopology, which can also unwrap UVs in the same task (smart_uv); model=v2.0 (default) for smart highpoly-to-lowpoly retopology with clean topology preservation; or model=v1.0 for basic decimation.`smart_uv` does **not** produce a UV atlas preview. If you need that image, use Smart UV instead — it is a separate task type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.mesh.decimate({
+	input: '550e8400-e29b-41d4-a716-446655440000',
+	model: 'v3.0',
+	smart_uv: true,
+	face_limit: 5000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model` | `string` | No | Retopology algorithm version. |
+| `face_limit` | `number` | No | Target polycount. |
+| `quad` | `boolean` | No | Output a quad mesh. Supported by v3.0, v2.0 and v1.0. On v3.0 a quad mesh is billed at 40 credits instead of 35. |
+| `smart_uv` | `boolean` | No | Unwrap UVs as part of retopology. **Only valid with `model=v3.0`** — passing it on v1.0 or v2.0 returns `400` with error code `1004` rather than being silently ignored. Does not change the price. |
+| `bake` | `boolean` | No | - **Note:** v1.0 does not support this parameter. |
+| `part_names` | `string[]` | No | - **Note:** v1.0 does not support this parameter. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fixForPrint
+
+`mesh.fixForPrint`
+
+Check whether a 3D model is printable (watertightness, non-manifold geometry, and ratio of walls thinner than 1 mm), and optionally repair the mesh geometry automatically (type: autofix_3d_printer).Pricing- **Check only (autofix_3d_printer omitted or false):** **Free** (no precharge, no billing transaction).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.mesh.fixForPrint({
+	input: '00000000-0000-0000-0000-000000000001',
+	max_size_3d_printer: 100,
+	model: 'default',
+	autofix_3d_printer: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source, accepting one of three formats:**Choose one** of the following formats. When a `file_token` or `URL` is provided, the server synchronously imports the model before running print check/repair (no extra credit cost, though request latency increases). |
+| `model` | `string` | No | Processing model version; only `default` is supported. Any other value returns `400 / 1004`. |
+| `autofix_3d_printer` | `boolean` | No | Whether to run automatic geometry repair. `false` runs printability check only (free). `true` runs geometry repair (precharges 10 credits, confirmed only if a repaired model file is produced; refunded in full otherwise). |
+| `max_size_3d_printer` | `number` | Yes | Target longest edge of the model in millimeters (mm). Used only to evaluate walls thinner than `1 mm` at scale; does **not** rescale the returned mesh. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### segment
+
+`mesh.segment`
+
+Perform semantic segmentation on a 3D model and automatically split it into semantic parts using `v2.0-20260430` (default). Legacy `v1.0-20250506` was retired on December 1, 2026 and returns HTTP 400 (`code=2015`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.mesh.segment({ input: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model` | `string` | No | Segmentation model version. |
+| `segmentation_granularity` | `string` | No | Segmentation granularity. |
+| `split_by_connectivity` | `boolean` | No | Whether to split by connected components. |
+| `ref_image` | `string` | No | Optional reference image for semantic analysis. Accepts `file_token` (from file upload), a public URL, or the `session_id` of a Conversational Segmentation Mask session that ended with `success` (the kept mask version is used; a session that did not end with `success` returns `400 / 2007`).When `ref_image` is provided, `segmentation_granularity` and `split_by_connectivity` are **ignored**. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### smartSegment
+
+`mesh.smartSegment`
+
+End-to-end smart segmentation pipeline. Submit via `task_id`, `file_token`, or URL. Supports `seg_type=image` and `seg_type=model` (GLB only). Differs from Mesh Segmentation: SmartSegment includes auto modeling; `/v3/mesh/segment` only segments an existing model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.mesh.smartSegment({
+	seg_type: 'image',
+	input: 'file_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	granularity: 'medium',
+	hint: 'game character with sword and armor',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seg_type` | `image \| model` | Yes | Segmentation pipeline type. |
+| `input` | `string` | Yes | Input source. Accepts the `task_id` of a successful task created with the same API key, a `file_token` (from File Upload or Presign Upload), or a public URL. When passing a `task_id`, the source task must be within the 7-day asset retention period.For `seg_type=model`, the file **must be GLB**. |
+| `granularity` | `string` | No | Segmentation granularity. |
+| `hint` | `string` | No | Optional hint text to help identify parts that should be segmented. |
+| `transform` | `number[]` | No | **Required when **`seg_type=model`. Column-major 4×4 transform matrix (16 floats). Identity example: `[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]` |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unwrapUv
+
+`mesh.unwrapUv`
+
+Re-unwrap a 3D model's UVs and remap the existing textures, rigging and animation onto the new layout. Besides the model, the result also carries a UV atlas preview image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.mesh.unwrapUv({ input: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model` | `string` | No | Smart UV model version. Only `default` is supported. |
+| `bake` | `boolean` | No | Bake the existing textures onto the new UV layout. Set to false to skip texture baking and return geometry with UVs only. |
+| `export_orientation` | `string` | No | Exported model facing. One of `+x`, `-x`, `+y`, `-y`. |
+| `compress` | `string` | No | Compression type. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Models
+
+### convert
+
+`models.convert`
+
+Convert a 3D model to another format with optional mesh processing, texture baking, and export settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.models.convert({
+	input: '550e8400-e29b-41d4-a716-446655440000',
+	format: 'FBX',
+	texture_size: 2048,
+	texture_format: 'PNG',
+	pivot_to_center_bottom: true,
+	fbx_preset: 'blender',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `format` | `string` | Yes | Target export format. |
+| `quad` | `boolean` | No | Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`. |
+| `force_symmetry` | `boolean` | No | Force symmetry. Only valid when quad is true. |
+| `face_limit` | `number` | No | Maximum polycount for the output mesh. If omitted, the original face count is preserved. |
+| `flatten_bottom` | `boolean` | No | Flatten the bottom of the model. |
+| `flatten_bottom_threshold` | `number` | No | Flattening depth threshold. |
+| `texture_size` | `number` | No | Diffuse texture size in pixels. |
+| `texture_format` | `string` | No | Texture image format. |
+| `bake` | `boolean` | No | Bake advanced materials into base textures. |
+| `pack_uv` | `boolean` | No | Pack all UVs into a unified layout. |
+| `export_vertex_colors` | `boolean` | No | Include vertex colors. **Only valid for `OBJ` and `GLTF`.** |
+| `pivot_to_center_bottom` | `boolean` | No | Move the pivot to the bottom center. |
+| `scale_mode` | `string` | No | How to scale the exported model. Must be sent together with `scale_value`, and cannot be combined with `scale_factor`. |
+| `scale_value` | `number` | No | Value for `scale_mode`. With `factor` it is a multiplier; with `height` or `longest_side` it is the target size **in meters** (for 100 mm, send `0.1`). Must be a JSON number greater than 0; a numeric string such as `"0.2"` is rejected. |
+| `scale_factor` | `number` | No | Legacy scale factor for the exported model, equivalent to `scale_mode` = `factor`. Cannot be combined with `scale_mode` / `scale_value`. Prefer `scale_mode` + `scale_value`, which also support a target height or longest side in meters. A value other than 1 is billed as Advanced Convert. |
+| `with_animation` | `boolean` | No | Include skeleton and animation data. |
+| `animate_in_place` | `boolean` | No | In-place animation (no root displacement). |
+| `part_names` | `string[]` | No | Names of parts to export, from mesh/segment data. |
+| `export_orientation` | `string` | No | Export orientation (forward axis). |
+| `fbx_preset` | `string` | No | FBX compatibility preset. |
+| `texture_packaging` | `string` | No | How FBX textures are delivered. Only for `format=FBX`; other formats return `400`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### import
+
+`models.import`
+
+Import an external 3D model file into the Tripo platform for downstream processing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.models.import({ input: 'file_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model file source. Accepts `file_token` (prefix `file_`, not subject to the 7-day asset retention period for generated task outputs) or a public URL. Passing a `task_id` is not supported and returns `400` (`code=1004`) — pass `task_id` directly to the target post-processing endpoint instead. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### texture
+
+`models.texture`
+
+Regenerate texture maps for an existing model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tripo.api.models.texture({ input: '550e8400-e29b-41d4-a716-446655440000', texture_quality: 'detailed', pbr: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `model` | `string` | No | Texture model version. |
+| `texture_prompt` | `object` | No | Texture guidance. Required for an uploaded file token or public model URL. Supply exactly one of text, image, or images. Text can include a style image. Multi-angle references require the front view and at least one other view. |
+| `pbr` | `boolean` | No | Enable PBR material generation. |
+| `texture_seed` | `number` | No | Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed. |
+| `texture_alignment` | `string` | No | Texture alignment priority. |
+| `texture_quality` | `string` | No | Texture quality level. |
+| `part_names` | `string[]` | No | List of part names from a previous mesh segmentation task. If omitted, all parts are textured. |
+| `compress` | `string` | No | Compression type. |
+| `bake` | `boolean` | No | Bake advanced material effects into base textures for broader compatibility. |
+| `delight` | `boolean` | No | Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
+
+<AccordionGroup>
+<Accordion title="texture_prompt full type">
+
+```text
+{
+  text: string,
+  style_image?: {
+    url: string
+  } | {
+    file_token: string
+  }
+} | {
+  image: string | {
+    url: string
+  } | {
+    file_token: string
+  }
+} | {
+  images: (
+    {
+      front: string | {
+        url: string
+      } | {
+        file_token: string
+      } | {
+        object: {
+          bucket: string,
+          key: string
+        }
+      }
+    } | {
+      left: string | {
+        url: string
+      } | {
+        file_token: string
+      } | {
+        object: {
+          bucket: string,
+          key: string
+        }
+      }
+    } | {
+      back: string | {
+        url: string
+      } | {
+        file_token: string
+      } | {
+        object: {
+          bucket: string,
+          key: string
+        }
+      }
+    } | {
+      right: string | {
+        url: string
+      } | {
+        file_token: string
+      } | {
+        object: {
+          bucket: string,
+          key: string
+        }
+      }
+    }
+  )[] | (string | null)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tasks
+
+### get
+
+`tasks.get`
+
+Read one asynchronous task’s status, billing and any available assets.
+
+**Risk:** `read`
+
+```ts
+await corsair.tripo.api.tasks.get({ task_id: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null,
+    type?: string | null,
+    status?: string | null,
+    progress?: number | null,
+    error_code?: number | null,
+    error_message?: string | null,
+    output?: {
+      model_url?: string | null,
+      rendered_image_url?: string | null,
+      image_url?: string | null,
+      splat_url?: string | null,
+      mask_url?: string | null,
+      riggable?: boolean | null,
+      rig_type?: string | null,
+      normalize_scale?: number | null,
+      normalize_translation?: number[] | null
+    } | null,
+    credits_consumed?: number | null,
+    cost_amount?: string | null,
+    currency?: string | null,
+    files_expired?: boolean | null,
+    files_expire_at?: string | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    external_task_id?: string | null,
+    metadata?: Record<string, string> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getMany
+
+`tasks.getMany`
+
+Read up to 100 asynchronous tasks and see any missing IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.tripo.api.tasks.getMany({
+	task_ids: ['123e4567-e89b-42d3-a456-426614174000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    tasks?: Record<string, {
+      task_id?: string | null,
+      type?: string | null,
+      status?: string | null,
+      progress?: number | null,
+      error_code?: number | null,
+      error_message?: string | null,
+      output?: {
+        model_url?: string | null,
+        rendered_image_url?: string | null,
+        image_url?: string | null,
+        splat_url?: string | null,
+        mask_url?: string | null,
+        riggable?: boolean | null,
+        rig_type?: string | null,
+        normalize_scale?: number | null,
+        normalize_translation?: number[] | null
+      } | null,
+      credits_consumed?: number | null,
+      cost_amount?: string | null,
+      currency?: string | null,
+      files_expired?: boolean | null,
+      files_expire_at?: string | null,
+      created_at?: string | null,
+      completed_at?: string | null,
+      external_task_id?: string | null,
+      metadata?: Record<string, string> | null
+    }> | null,
+    missed?: string[] | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

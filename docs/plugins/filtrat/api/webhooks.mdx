@@ -1,0 +1,326 @@
+---
+title: "Filtrat API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Filtrat API reference for Webhooks: 7 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Deletes it and its delivery log.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.webhooks.delete({ webhook_id: 'fabc0eab-3ef0-5bcf-ba99-fb2ae00ee10d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID (from `GET /webhooks`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.webhooks.get({ webhook_id: 'fabc0eab-3ef0-5bcf-ba99-fb2ae00ee10d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID (from `GET /webhooks`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook ID. |
+| `url` | `string \| null` | No | The `https://` URL events are posted to. |
+| `description` | `string \| null` | No | Your note about what it's for. |
+| `events` | `string[] \| null` | No | The events it subscribed to, e.g. `signal.created`. |
+| `status` | `string \| null` | No | `active`, or `disabled`: turned off by you or after failing for 3 days (`disabled_reason`). |
+| `disabled_reason` | `string \| null \| null` | No | Why it's turned off. Null while active. |
+| `secret_hint` | `string \| null` | No | The last 4 characters of the signing secret, to tell secrets apart. |
+| `previous_secret_expires_at` | `string \| null \| null` | No | After a rotation: until when the old secret also signs, ISO 8601 UTC. Null otherwise. |
+| `last_success_at` | `string \| null \| null` | No | When an event last got a 2xx answer, ISO 8601 UTC. |
+| `last_failure_at` | `string \| null \| null` | No | When a delivery last failed, ISO 8601 UTC. |
+| `failing_since` | `string \| null \| null` | No | The first failure since the last success, ISO 8601 UTC. Null while it works. |
+| `created_at` | `string \| null` | No | When it was added, ISO 8601 UTC. |
+| `workspace_id` | `string \| null \| null` | No | The workspace (client) whose events it gets; null: the account's default workspace. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+The workspace's webhooks and the events you can subscribe to.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | The workspace's webhooks. |
+| `events` | `Record<string, string> \| null` | No | Events you can subscribe to, with what each means. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  events?: string[] | null,
+  status?: string | null,
+  disabled_reason?: string | null | null,
+  secret_hint?: string | null,
+  previous_secret_expires_at?: string | null | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  failing_since?: string | null | null,
+  created_at?: string | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+Events sent to the webhook, newest first, with each one's attempts and your endpoint's last answer. Kept for 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.webhooks.listDeliveries({ webhook_id: 'fabc0eab-3ef0-5bcf-ba99-fb2ae00ee10d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID (from `GET /webhooks`). |
+| `status` | `string \| null` | No | Only deliveries with this status: `pending`, `delivered`, `failed` or `cancelled`. |
+| `limit` | `number` | No | How many to return (1 to 100, default 50). |
+| `offset` | `number` | No | How many to skip, for paging. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveries` | `object[] \| null` | No | Deliveries, newest first. |
+| `total` | `number \| null` | No | How many match. |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  status?: string | null,
+  attempts?: number | null,
+  next_attempt_at?: string | null | null,
+  last_status_code?: number | null | null,
+  last_error?: string | null | null,
+  last_response?: string | null | null,
+  created_at?: string | null,
+  delivered_at?: string | null | null,
+  payload?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendDelivery
+
+`webhooks.resendDelivery`
+
+Sends the same event (same id and body) again now, once. Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.webhooks.resendDelivery({ webhook_id: 'fabc0eab-3ef0-5bcf-ba99-fb2ae00ee10d', delivery_id: '524229de-ffb9-5f6f-9643-229e4547d736' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID (from `GET /webhooks`). |
+| `delivery_id` | `string` | Yes | Delivery ID (from the delivery log). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Delivery ID. |
+| `event_id` | `string \| null` | No | The event's ID, also sent as `Filtrat-Event-Id` and `id` in the body: the same on every retry. |
+| `event_type` | `string \| null` | No | The event, e.g. `signal.created` or `webhook.test`. |
+| `status` | `string \| null` | No | `pending` (waiting for a retry), `delivered`, `failed` (retries used up) or `cancelled` (the webhook was turned off). |
+| `attempts` | `number \| null` | No | How many times it was sent. |
+| `next_attempt_at` | `string \| null \| null` | No | When it's retried next, ISO 8601 UTC. Null unless pending. |
+| `last_status_code` | `number \| null \| null` | No | Your endpoint's last HTTP status. Null when it couldn't be reached. |
+| `last_error` | `string \| null \| null` | No | What went wrong on the last attempt (a status, a timeout, a connection error). Null when delivered. |
+| `last_response` | `string \| null \| null` | No | The start of your endpoint's last answer (500 characters). |
+| `created_at` | `string \| null` | No | When the event happened, ISO 8601 UTC. |
+| `delivered_at` | `string \| null \| null` | No | When it got a 2xx answer. Null otherwise. |
+| `payload` | `string \| null \| null` | No | The JSON body as sent. |
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Sends a `webhook.test` event now, once, and returns what your endpoint answered. Works on a webhook that's turned off, to check a fix. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.webhooks.test({ webhook_id: 'fabc0eab-3ef0-5bcf-ba99-fb2ae00ee10d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID (from `GET /webhooks`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Delivery ID. |
+| `event_id` | `string \| null` | No | The event's ID, also sent as `Filtrat-Event-Id` and `id` in the body: the same on every retry. |
+| `event_type` | `string \| null` | No | The event, e.g. `signal.created` or `webhook.test`. |
+| `status` | `string \| null` | No | `pending` (waiting for a retry), `delivered`, `failed` (retries used up) or `cancelled` (the webhook was turned off). |
+| `attempts` | `number \| null` | No | How many times it was sent. |
+| `next_attempt_at` | `string \| null \| null` | No | When it's retried next, ISO 8601 UTC. Null unless pending. |
+| `last_status_code` | `number \| null \| null` | No | Your endpoint's last HTTP status. Null when it couldn't be reached. |
+| `last_error` | `string \| null \| null` | No | What went wrong on the last attempt (a status, a timeout, a connection error). Null when delivered. |
+| `last_response` | `string \| null \| null` | No | The start of your endpoint's last answer (500 characters). |
+| `created_at` | `string \| null` | No | When the event happened, ISO 8601 UTC. |
+| `delivered_at` | `string \| null \| null` | No | When it got a 2xx answer. Null otherwise. |
+| `payload` | `string \| null \| null` | No | The JSON body as sent. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change the URL, events or description, or turn it off and on (`enabled`). Turning it off cancels the deliveries waiting for a retry. Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.webhooks.update({ webhook_id: 'fabc0eab-3ef0-5bcf-ba99-fb2ae00ee10d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID (from `GET /webhooks`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `url` | `string \| null` | No | Your endpoint: a public `https://` URL, port 443 or 1024 and up, without a username or password. |
+| `events` | `string[] \| null` | No | Events to send, replacing the current ones. |
+| `description` | `string \| null` | No | A note about what it's for. |
+| `enabled` | `boolean \| null` | No | `false` turns it off (deliveries waiting for a retry are cancelled); `true` turns it back on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook ID. |
+| `url` | `string \| null` | No | The `https://` URL events are posted to. |
+| `description` | `string \| null` | No | Your note about what it's for. |
+| `events` | `string[] \| null` | No | The events it subscribed to, e.g. `signal.created`. |
+| `status` | `string \| null` | No | `active`, or `disabled`: turned off by you or after failing for 3 days (`disabled_reason`). |
+| `disabled_reason` | `string \| null \| null` | No | Why it's turned off. Null while active. |
+| `secret_hint` | `string \| null` | No | The last 4 characters of the signing secret, to tell secrets apart. |
+| `previous_secret_expires_at` | `string \| null \| null` | No | After a rotation: until when the old secret also signs, ISO 8601 UTC. Null otherwise. |
+| `last_success_at` | `string \| null \| null` | No | When an event last got a 2xx answer, ISO 8601 UTC. |
+| `last_failure_at` | `string \| null \| null` | No | When a delivery last failed, ISO 8601 UTC. |
+| `failing_since` | `string \| null \| null` | No | The first failure since the last success, ISO 8601 UTC. Null while it works. |
+| `created_at` | `string \| null` | No | When it was added, ISO 8601 UTC. |
+| `workspace_id` | `string \| null \| null` | No | The workspace (client) whose events it gets; null: the account's default workspace. |
+
+
+
+---

@@ -1,0 +1,232 @@
+---
+title: "Firstbase API: Inventory Levels"
+sidebarTitle: "Inventory Levels"
+description: "Firstbase API reference for Inventory Levels: 4 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inventoryLevels.create`
+
+Creates an inventory level configuration that defines the minimum and maximum stock thresholds for a specific SKU at a specific warehouse. Optionally scoped to a region. Returns 409 if a level already exists for the same SKU + warehouse + region combination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.inventoryLevels.create({
+	autoCreate: true,
+	includeUsed: true,
+	maxQuantity: 1,
+	minQuantity: 1,
+	skuId: '9c3efafb-101b-4279-a080-74d9ca231598',
+	warehouseId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skuId` | `string` | Yes | ID of the SKU to set inventory levels for |
+| `warehouseId` | `string` | Yes | ID of the warehouse |
+| `minQuantity` | `number` | Yes | Minimum quantity threshold |
+| `maxQuantity` | `number` | Yes | Maximum quantity threshold |
+| `regionId` | `string` | No | ID of the region (optional; uses org default when not provided) |
+| `includeUsed` | `boolean` | Yes | Whether to include used inventory in stock calculations |
+| `autoCreate` | `boolean` | Yes | Whether to automatically create inventory orders when stock is low |
+| `customerPoNumber` | `string` | No | Customer purchase order number to apply to restock orders created from this level |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this inventory level configuration |
+| `skuId` | `string \| null` | No | ID of the SKU whose stock level this configuration controls |
+| `warehouseId` | `string \| null` | No | ID of the warehouse where this inventory level applies |
+| `regionId` | `string \| null` | No | ID of the region scope for this inventory level; null means the organization's default region |
+| `minQuantity` | `number \| null` | No | Minimum quantity threshold |
+| `maxQuantity` | `number \| null` | No | Maximum quantity threshold |
+| `includeUsed` | `boolean \| null` | No | Whether used inventory is included in stock calculations |
+| `autoCreate` | `boolean \| null` | No | Whether inventory orders are automatically created when stock is low |
+| `active` | `boolean \| null` | No | Whether this inventory level is active |
+| `customerPoNumber` | `string \| null` | No | Optional customer PO number copied to restock orders created from this level |
+| `stockDetails` | `object \| null` | No | Current stock availability details |
+| `createdInventoryOrderId` | `string \| null` | No | Inventory order id created by autoCreate; null when no restock was triggered. |
+
+<AccordionGroup>
+<Accordion title="stockDetails full type">
+
+```text
+{
+  newInventories?: number | null,
+  usedInventories?: number | null,
+  pendingInventoryOrders?: number | null,
+  totalAvailable?: number | null,
+  totalItemsToOrder?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`inventoryLevels.delete`
+
+Soft-deletes (deactivates) an inventory level configuration. The record is not permanently removed; reactivation requires creating a new configuration via POST.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.inventoryLevels.delete({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`inventoryLevels.list`
+
+Returns a paginated list of inventory level configurations (min/max stock rules) for the caller's organization. Each record defines the minimum and maximum quantity thresholds for a specific SKU at a specific warehouse. Supports filtering by SKU, warehouse, region, category, brand, and active status.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.inventoryLevels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (1-based, default: 1) |
+| `size` | `number` | No | Number of results per page (max: 1000, default: 100) |
+| `skuIds` | `string[]` | No | Filter by one or more SKU IDs |
+| `warehouseIds` | `string[]` | No | Filter by one or more warehouse IDs |
+| `regionIds` | `string[]` | No | Filter by one or more region IDs |
+| `categories` | `string[]` | No | Filter by one or more product category codes (e.g. COMPUTER, MONITOR) |
+| `brands` | `string[]` | No | Filter by one or more vendor/brand codes |
+| `searchString` | `string` | No | Search by product title (partial match) |
+| `active` | `boolean` | No | Filter by active status — true returns active levels only, false returns inactive only (default: true) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  warehouseId?: string | null,
+  regionId?: string | null,
+  minQuantity?: number | null,
+  maxQuantity?: number | null,
+  includeUsed?: boolean | null,
+  autoCreate?: boolean | null,
+  active?: boolean | null,
+  customerPoNumber?: string | null,
+  stockDetails?: {
+    newInventories?: number | null,
+    usedInventories?: number | null,
+    pendingInventoryOrders?: number | null,
+    totalAvailable?: number | null,
+    totalItemsToOrder?: number | null
+  } | null,
+  createdInventoryOrderId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inventoryLevels.update`
+
+Partial update for inventory level thresholds and reordering settings. Fields accepted: minQuantity, maxQuantity, includeUsed, autoCreate, active, customerPoNumber. skuId, warehouseId, and regionId are NOT accepted (immutable after creation) — sending any of them returns 400 with a per-field error message. Any other field name returns 400 'Unknown field: &lt;name&gt;'. Sending an empty body returns 400 'At least one modifiable field must be provided'. Setting active=false soft-deletes the level. Reactivating via PATCH (active=true on an inactive level) is not supported; use POST /api/inventory-levels. Sending active=true on an already-active level is a 200 no-op (no state change, no write).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.inventoryLevels.update({ id: '9c3efafb-101b-4279-a080-74d9ca231598', minQuantity: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `minQuantity` | `number` | No | New minimum quantity threshold (&gt;= 1). |
+| `maxQuantity` | `number` | No | New maximum quantity threshold (&gt;= 1; must be &gt; minQuantity unless both equal 1). |
+| `includeUsed` | `boolean` | No | Whether to include used inventory in stock calculations. |
+| `autoCreate` | `boolean` | No | Whether to automatically create restock orders when stock is low. |
+| `active` | `boolean` | No | Set to false to soft-delete the inventory level. Setting true on an inactive level is rejected. |
+| `customerPoNumber` | `string` | No | Customer purchase order number to apply to restock orders created from this level |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this inventory level configuration |
+| `skuId` | `string \| null` | No | ID of the SKU whose stock level this configuration controls |
+| `warehouseId` | `string \| null` | No | ID of the warehouse where this inventory level applies |
+| `regionId` | `string \| null` | No | ID of the region scope for this inventory level; null means the organization's default region |
+| `minQuantity` | `number \| null` | No | Minimum quantity threshold |
+| `maxQuantity` | `number \| null` | No | Maximum quantity threshold |
+| `includeUsed` | `boolean \| null` | No | Whether used inventory is included in stock calculations |
+| `autoCreate` | `boolean \| null` | No | Whether inventory orders are automatically created when stock is low |
+| `active` | `boolean \| null` | No | Whether this inventory level is active |
+| `customerPoNumber` | `string \| null` | No | Optional customer PO number copied to restock orders created from this level |
+| `stockDetails` | `object \| null` | No | Current stock availability details |
+| `createdInventoryOrderId` | `string \| null` | No | Inventory order id created by autoCreate; null when no restock was triggered. |
+
+<AccordionGroup>
+<Accordion title="stockDetails full type">
+
+```text
+{
+  newInventories?: number | null,
+  usedInventories?: number | null,
+  pendingInventoryOrders?: number | null,
+  totalAvailable?: number | null,
+  totalItemsToOrder?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

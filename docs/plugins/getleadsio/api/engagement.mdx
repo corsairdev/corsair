@@ -1,0 +1,358 @@
+---
+title: "GetLeads.io API: Engagement"
+sidebarTitle: "Engagement"
+description: "GetLeads.io API reference for Engagement: 5 `getleadsio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSettings
+
+`engagement.getSettings`
+
+Read contact column settings for engagement leads for the authenticated GetLeads account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.engagement.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `lead_columns` | `string[] \| null` | No | — |
+| `using_default` | `boolean \| null` | No | — |
+| `default_lead_columns` | `string[] \| null` | No | — |
+| `suggested_extra_columns` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getUsage
+
+`engagement.getUsage`
+
+By default each user can have 100 profile engagement and 50 keyword engagement signals, and scrape 100 distinct posts per UTC day and 1,000 per billing month. At the daily cap automatic scrapes wait. At the monthly cap additional posts are skipped.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.engagement.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts_limit` | `number \| null` | No | — |
+| `posts_used` | `number \| null` | No | — |
+| `posts_remaining` | `number \| null` | No | — |
+| `daily_posts_limit` | `number \| null` | No | — |
+| `daily_posts_used` | `number \| null` | No | — |
+| `daily_posts_remaining` | `number \| null` | No | — |
+| `likes_per_scrape` | `number \| null` | No | — |
+| `comments_per_scrape` | `number \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `period_start` | `string \| null` | No | — |
+| `resets_at` | `string \| null` | No | — |
+| `daily_resets_at` | `string \| null` | No | — |
+| `fair_use_exempt` | `boolean \| null` | No | — |
+| `ok` | `boolean \| null` | No | — |
+| `plan_terms` | `object \| null` | No | What engagement costs this account. Unlimited is included under fair use; trial and 10k plans pay credits_per_lead plan credits for each new lead and can have max_signals_per_type signals of each type. When the credits run out or the plan ends, signals are not checked and posts are not scraped until the account can pay again. The free trial gets trial_max_leads leads in all; then its signals stop until a plan is chosen. |
+| `signals` | `object \| null` | No | — |
+| `fair_use_limit` | `object \| null` | No | — |
+| `trial_leads` | `object \| null` | No | On the free trial only. Its engagement leads in all, used and remaining. |
+| `signals_paused` | `object \| null` | No | Present while the account's signals are paused because it cannot pay for leads, whatever each signal's own active switch says. code credits_exhausted covers running out of credits and a plan that has ended; trial_lead_limit means the free trial's engagement leads are used up. Show message to the user. |
+
+<AccordionGroup>
+<Accordion title="plan_terms full type">
+
+```text
+{
+  billing?: string | null,
+  credits_per_lead?: number | null,
+  max_signals_per_type?: number | null | null,
+  trial_max_leads?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signals full type">
+
+```text
+{
+  profile_engagement?: {
+    count?: number | null,
+    limit?: number | null
+  } | null,
+  keyword_engagement?: {
+    count?: number | null,
+    limit?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fair_use_limit full type">
+
+```text
+{
+  code?: string | null,
+  limit?: string | null,
+  resets_at?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trial_leads full type">
+
+```text
+{
+  limit?: number | null,
+  used?: number | null,
+  remaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signals_paused full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`engagement.listPosts`
+
+Review discovered posts and scheduled passes for the authenticated GetLeads account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.engagement.listPosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `profile \| keyword \| url` | No | — |
+| `status` | `found \| rejected \| queued \| scraped \| skipped_allowance` | No | — |
+| `signal_id` | `string` | No | Only posts this signal found. |
+| `label` | `string` | No | Only posts found by a signal with this label, matched ignoring case. |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `posts` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null | null,
+  status?: string | null,
+  skipped_code?: string | null | null,
+  skipped_reason?: string | null,
+  sources?: string[] | null,
+  signal_ids?: string[] | null,
+  author?: {
+    name?: string | null | null,
+    profile_url?: string | null | null,
+    headline?: string | null | null
+  } | null | null,
+  text?: string | null | null,
+  posted_at?: string | null,
+  like_count?: number | null | null,
+  comment_count?: number | null | null,
+  verdict?: {
+    relevant?: boolean | null,
+    probability?: number | null | null,
+    relevance_check?: string | null,
+    judged_at?: string | null
+  } | null | null,
+  found_at?: string | null,
+  queued_at?: string | null | null,
+  scrapes_delivered?: number | null,
+  leads_delivered?: number | null,
+  last_delivered_at?: string | null | null,
+  counted_toward_allowance?: boolean | null,
+  next_scrape_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceSettings
+
+`engagement.replaceSettings`
+
+Replace contact columns for future leads or restore defaults for the authenticated GetLeads account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.engagement.replaceSettings({
+	lead_columns: ['current_title', 'work_email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_columns` | `string[] \| null` | No | — |
+| `reset` | `true` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `lead_columns` | `string[] \| null` | No | — |
+| `using_default` | `boolean \| null` | No | — |
+| `default_lead_columns` | `string[] \| null` | No | — |
+| `suggested_extra_columns` | `string[] \| null` | No | — |
+
+
+
+---
+
+## scrapePost
+
+`engagement.scrapePost`
+
+A URL is scraped once. Selected posts are scheduled at age 3 and 10 days. A post first selected at 10 days or older gets one pass. Each pass reads up to 100 likes and 100 comments by default. The second pass uses the same monthly post slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.engagement.scrapePost({ post_url: 'https://www.linkedin.com/posts/alex-example_activity-7500000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_url` | `string` | No | — |
+| `post_ids` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  post_id?: string | null,
+  status?: string | null,
+  leads?: number | null,
+  leads_not_delivered?: number | null,
+  scraped_now?: boolean | null,
+  usage?: {
+    posts_limit?: number | null,
+    posts_used?: number | null,
+    posts_remaining?: number | null,
+    daily_posts_limit?: number | null,
+    daily_posts_used?: number | null,
+    daily_posts_remaining?: number | null,
+    likes_per_scrape?: number | null,
+    comments_per_scrape?: number | null,
+    period?: string | null,
+    period_start?: string | null,
+    resets_at?: string | null,
+    daily_resets_at?: string | null,
+    fair_use_exempt?: boolean | null
+  } | null,
+  message?: string | null
+} | {
+  ok?: boolean | null,
+  results?: {
+    id?: string | null,
+    result?: string | null
+  }[] | null,
+  usage?: {
+    posts_limit?: number | null,
+    posts_used?: number | null,
+    posts_remaining?: number | null,
+    daily_posts_limit?: number | null,
+    daily_posts_used?: number | null,
+    daily_posts_remaining?: number | null,
+    likes_per_scrape?: number | null,
+    comments_per_scrape?: number | null,
+    period?: string | null,
+    period_start?: string | null,
+    resets_at?: string | null,
+    daily_resets_at?: string | null,
+    fair_use_exempt?: boolean | null
+  } | null
+} | {
+  ok?: boolean | null,
+  post_id?: string | null,
+  status?: string | null,
+  leads?: null | null,
+  scraped_now?: boolean | null,
+  usage?: {
+    posts_limit?: number | null,
+    posts_used?: number | null,
+    posts_remaining?: number | null,
+    daily_posts_limit?: number | null,
+    daily_posts_used?: number | null,
+    daily_posts_remaining?: number | null,
+    likes_per_scrape?: number | null,
+    comments_per_scrape?: number | null,
+    period?: string | null,
+    period_start?: string | null,
+    resets_at?: string | null,
+    daily_resets_at?: string | null,
+    fair_use_exempt?: boolean | null
+  } | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

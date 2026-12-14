@@ -1,0 +1,319 @@
+---
+title: "Humaans API: Compensations"
+sidebarTitle: "Compensations"
+description: "Humaans API reference for Compensations: 5 `humaans.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`compensations.create`
+
+Any number of compensations can be created per each employee, but only the compensation with the highest effectiveDate that is not in the future will be considered as the active compensation of that compensation type. Note, that to preserve accurate records and history typically you want to create new compensations instead of editing existing ones when amounts, periods or other aspects of the compensation change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.compensations.create({
+	personId: 'IL3vneCYhIx0xrR6um2sy2nW',
+	amount: '70000',
+	period: 'annual',
+	effectiveDate: '2020-02-15',
+	compensationTypeId: 'aejf1oD4bZWNtEEnbFwrYGVg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of the person that this object is associated to. |
+| `compensationTypeId` | `string` | Yes | ID of the Compensation type this compensation is related to. |
+| `amount` | `string` | Yes | Compensation amount, can be a number (e.g. 70000 or 8.5), or a percentage (e.g. 12.5%). The fraction should be separated with a dot. Only compensations of a custom compensation type can be negative (e.g. -500). Exceptionally, this is #N/A — which does not match the format above — on a compensation of a computed compensation type whose formula could not be evaluated. In that case computationError says why, and no amount could be determined. |
+| `currency` | `string \| null` | No | Currency in 3 letter format (ISO 4217), e.g. EUR, USD, GBP, BTC. |
+| `note` | `string \| null` | No | An optional note about this particular compensation entry. |
+| `effectiveDate` | `string` | Yes | The date when this compensation took effect. Can be a past or future date. |
+| `endDate` | `string \| null` | No | Compensations of type bonus , commission and custom can have an endDate to indicate they are no longer in effect. |
+| `endReason` | `string \| null` | No | Compensations of type bonus , commission and custom can have an endDate to indicate they are no longer in effect. In that case, the endReason can be used to indicate why the compensation was ended. |
+| `period` | `string` | Yes | The period over which this compensation amount is paid. One of annual, biannual, quarterly, monthly, semimonthly, biweekly, weekly, daily, hourly, fixed, sale. Always null for compensations of a computed type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `compensationTypeId` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `computationError` | `any \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `any \| null` | No | — |
+| `endReason` | `any \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`compensations.delete`
+
+Permanently deletes a compensation. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.compensations.delete({ id: 'm54mmpqDwthFwiiMcY0ptJdz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`compensations.get`
+
+Retrieves the compensation with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.compensations.get({ id: 'm54mmpqDwthFwiiMcY0ptJdz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `compensationTypeId` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `computationError` | `any \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `any \| null` | No | — |
+| `endReason` | `any \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`compensations.list`
+
+Returns a list of compensations.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.compensations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compensationTypeId` | `string \| object` | No | ID of the Compensation type this compensation is related to. |
+| `personId` | `string \| object` | No | The person to filter queries by. |
+| `createdAt` | `string \| object` | No | Filter compensations by created at date. |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `deletedAt` | `string \| null \| object` | No | Filter records by deletion status. Use with $includeDeleted . |
+| `$asOf` | `string` | No | Filter the list of compensations to only one of each type per employee, finding the compensation of each type that was in effect on the provided date. Cannot be combined with $includeDeleted . |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="compensationTypeId full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="personId full type">
+
+```text
+string | {
+  $in?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="deletedAt full type">
+
+```text
+string | null | {
+  $ne?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  effectiveDate?: number,
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  compensationTypeId?: string | null,
+  amount?: string | null,
+  computationError?: any | null,
+  currency?: string | null,
+  period?: string | null,
+  note?: string | null,
+  effectiveDate?: string | null,
+  endDate?: any | null,
+  endReason?: any | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`compensations.update`
+
+Updates the compensation object. Note, that to preserve accurate records and history typically you want to create new compensations instead of editing existing ones when amounts, periods or other aspects of the compensation change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.compensations.update({ id: 'm54mmpqDwthFwiiMcY0ptJdz', amount: '70000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `compensationTypeId` | `string` | No | ID of the Compensation type this compensation is related to. |
+| `amount` | `string` | No | Compensation amount, can be a number (e.g. 70000 or 8.5), or a percentage (e.g. 12.5%). The fraction should be separated with a dot. Only compensations of a custom compensation type can be negative (e.g. -500). Exceptionally, this is #N/A — which does not match the format above — on a compensation of a computed compensation type whose formula could not be evaluated. In that case computationError says why, and no amount could be determined. |
+| `currency` | `string \| null` | No | Currency in 3 letter format (ISO 4217), e.g. EUR, USD, GBP, BTC. |
+| `note` | `string \| null` | No | An optional note about this particular compensation entry. |
+| `effectiveDate` | `string` | No | The date when this compensation took effect. Can be a past or future date. |
+| `endDate` | `string \| null` | No | Compensations of type bonus , commission and custom can have an endDate to indicate they are no longer in effect. |
+| `endReason` | `string \| null` | No | Compensations of type bonus , commission and custom can have an endDate to indicate they are no longer in effect. In that case, the endReason can be used to indicate why the compensation was ended. |
+| `period` | `string` | No | The period over which this compensation amount is paid. One of annual, biannual, quarterly, monthly, semimonthly, biweekly, weekly, daily, hourly, fixed, sale. Always null for compensations of a computed type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `compensationTypeId` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `computationError` | `any \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `endDate` | `any \| null` | No | — |
+| `endReason` | `any \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---

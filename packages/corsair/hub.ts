@@ -53,6 +53,7 @@ export {
 	type HubConfigInput,
 	type HubConnectSessionInput,
 	type HubConnectSessionResult,
+	type HubConnectSessionSetup,
 	HubCredentialsMissingError,
 	type HubDeliveryRequest,
 	type HubDeliveryResult,

@@ -1,0 +1,379 @@
+---
+title: "Leewou API: Lists"
+sidebarTitle: "Lists"
+description: "Leewou API reference for Lists: 8 `leewou.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leewou API reference](/plugins/leewou/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCreators
+
+`lists.addCreators`
+
+Add up to 50 creators by handle or profile link. Each is looked up on its platform first; creators already in the list, on another platform than the list's, or not found come back in `skipped` with the reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.lists.addCreators({
+	creators: [{ username: 'natgeo', platform: 'instagram' }, { username: '@nasa' }],
+	listId: '67bd73fee39f9f46eedb3f13',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id. |
+| `creators` | `object[]` | Yes | Up to 50 creators per call. |
+
+<AccordionGroup>
+<Accordion title="creators full type">
+
+```text
+{
+  username: string,
+  platform?: instagram | tiktok | youtube
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `number \| null` | No | — |
+| `skipped` | `object[] \| null` | No | Creators not added, and why (already in the list, wrong platform, not found…). |
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skipped full type">
+
+```text
+{
+  username?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  platform?: string | null | null,
+  creators_count?: number | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`lists.create`
+
+A new creator list in your workspace. Names are unique per workspace; the plan limits how many lists a workspace has (`limit_reached`).
+
+**Risk:** `write`
+
+```ts
+await corsair.leewou.api.lists.create({ name: 'Vegan food creators FR', platform: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique in the workspace. |
+| `description` | `string` | No | — |
+| `platform` | `instagram \| tiktok \| youtube` | No | Social platform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `platform` | `string \| null \| null` | No | The platform the list is for; null: creators from any platform. |
+| `creators_count` | `number \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list (for everyone in the workspace, app included). Its creators leave the workspace's All Creators view unless they are in another list; their status, labels and notes are kept and come back if they are saved to a list again. Exports made from the list stay downloadable until they expire.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.lists.delete({ listId: '67bd73fee39f9f46eedb3f13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Get a list for the connected workspace and return the documented API result.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.lists.get({ listId: '67bd73fee39f9f46eedb3f13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `platform` | `string \| null \| null` | No | The platform the list is for; null: creators from any platform. |
+| `creators_count` | `number \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+Your workspace's creator lists (the same as in the app), newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | No | Only lists for this platform. |
+| `query` | `string` | No | Part of the list name. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  platform?: string | null | null,
+  creators_count?: number | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreators
+
+`lists.listCreators`
+
+The creators in a list with the details saved in the app: profile snapshot, outreach status, labels, notes, and unlocked or added emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.lists.listCreators({ listId: '67bd73fee39f9f46eedb3f13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id. |
+| `query` | `string` | No | Part of a handle or name. |
+| `status` | `string` | No | Only creators with this outreach status. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `creators` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creators full type">
+
+```text
+{
+  id?: string | null,
+  platform?: string | null,
+  username?: string | null,
+  creator_id?: string | null | null,
+  full_name?: string | null | null,
+  picture?: string | null | null,
+  url?: string | null | null,
+  followers?: number | null | null,
+  avg_likes?: number | null | null,
+  engagement_rate?: number | null | null,
+  is_verified?: boolean | null | null,
+  status?: string | null,
+  labels?: string[] | null,
+  notes?: string | null,
+  custom_name?: string | null | null,
+  emails?: string[] | null,
+  added_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCreator
+
+`lists.removeCreator`
+
+Remove one entry (its `id` from the list's creators). Like deleting a list, a creator in no other list leaves All Creators, keeping its status, labels and notes for when it is saved again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.lists.removeCreator({ listId: '67bd73fee39f9f46eedb3f13', entryId: '67bd7400e39f9f46eedb3f14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id. |
+| `entryId` | `string` | Yes | The creator's entry id in the list (`id` of a ListCreator). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`lists.rename`
+
+Change a list's name or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.leewou.api.lists.rename({ name: 'Vegan food creators FR (Q1)', listId: '67bd73fee39f9f46eedb3f13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `platform` | `string \| null \| null` | No | The platform the list is for; null: creators from any platform. |
+| `creators_count` | `number \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+
+
+
+---
+

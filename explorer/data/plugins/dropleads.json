@@ -1,0 +1,796 @@
+{
+  "id": "dropleads",
+  "displayName": "DropLeads",
+  "description": "Search for leads and companies, enrich profiles, find work email and phone numbers, and verify email addresses.",
+  "npmPackageName": "@corsair-dev/dropleads",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "dropleads.api.companies.count",
+      "shortPath": "companies.count",
+      "description": "Get the total number of companies matching filters. Does not consume credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ companyNames?: string[], companyDomains?: string[], linkedinUrls?: string[], industries?: string[], industriesExclude?: string[], keywords?: string[], keywordsExclude?: string[], technologies?: string[], technologiesExclude?: string[], employeeRanges?: string[], customEmployeeRange?: { min?: number, max?: number }, revenueRange?: { min?: number | null, max?: number | null }, fundingRange?: { min?: number | null, max?: number | null }, foundedYear?: { min?: number | null, max?: number | null }, countries?: { include?: string[], exclude?: string[] }, states?: { include?: string[], exclude?: string[] }, cities?: { include?: string[], exclude?: string[] }, regions?: { include?: string[], exclude?: string[] }, lists?: { type?: include | exclude, listIds?: string[] } }",
+            "description": "All fields optional. Combined with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.companies.enrich",
+      "shortPath": "companies.enrich",
+      "description": "Get full company records by domain or company name. DropLeads charges credits per match. Submit at most 50 domains and names in total.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "companyNames",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ companies?: { id?: string | null, name?: string | null, domain?: string | null, websiteUrl?: string | null, linkedinUrl?: string | null, industry?: string | null, keywords?: string | null | null, employees?: number | null | null, foundedYear?: number | null | null, annualRevenue?: number | null | null, totalFunding?: number | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, phone?: string | null | null, technologyNames?: string | null | null }[] | null, notFoundDomains?: string[] | null, notFoundNames?: string[] | null, totalRequested?: number | null, totalFound?: number | null } | null"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "{ success?: boolean | null, creditsDeducted?: number | null, sourceUsed?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.companies.preview",
+      "shortPath": "companies.preview",
+      "description": "Preview a small sample of companies matching filters. No credits charged.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ companyNames?: string[], companyDomains?: string[], linkedinUrls?: string[], industries?: string[], industriesExclude?: string[], keywords?: string[], keywordsExclude?: string[], technologies?: string[], technologiesExclude?: string[], employeeRanges?: string[], customEmployeeRange?: { min?: number, max?: number }, revenueRange?: { min?: number | null, max?: number | null }, fundingRange?: { min?: number | null, max?: number | null }, foundedYear?: { min?: number | null, max?: number | null }, countries?: { include?: string[], exclude?: string[] }, states?: { include?: string[], exclude?: string[] }, cities?: { include?: string[], exclude?: string[] }, regions?: { include?: string[], exclude?: string[] }, lists?: { type?: include | exclude, listIds?: string[] } }",
+            "description": "All fields optional. Combined with AND."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ companies?: { id?: string | null, name?: string | null, domain?: string | null, websiteUrl?: string | null, linkedinUrl?: string | null, industry?: string | null, keywords?: string | null | null, employees?: number | null | null, foundedYear?: number | null | null, annualRevenue?: number | null | null, totalFunding?: number | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, phone?: string | null | null, technologyNames?: string | null | null }[] | null, total?: number | null } | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search for companies using filters. The public reference describes charges for returned companies.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ companyNames?: string[], companyDomains?: string[], linkedinUrls?: string[], industries?: string[], industriesExclude?: string[], keywords?: string[], keywordsExclude?: string[], technologies?: string[], technologiesExclude?: string[], employeeRanges?: string[], customEmployeeRange?: { min?: number, max?: number }, revenueRange?: { min?: number | null, max?: number | null }, fundingRange?: { min?: number | null, max?: number | null }, foundedYear?: { min?: number | null, max?: number | null }, countries?: { include?: string[], exclude?: string[] }, states?: { include?: string[], exclude?: string[] }, cities?: { include?: string[], exclude?: string[] }, regions?: { include?: string[], exclude?: string[] }, lists?: { type?: include | exclude, listIds?: string[] } }",
+            "description": "All fields optional. Combined with AND."
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ companies?: { id?: string | null, name?: string | null, domain?: string | null, websiteUrl?: string | null, linkedinUrl?: string | null, industry?: string | null, keywords?: string | null | null, employees?: number | null | null, foundedYear?: number | null | null, annualRevenue?: number | null | null, totalFunding?: number | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null, phone?: string | null | null, technologyNames?: string | null | null }[] | null, total?: number | null } | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, totalPages?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.credits.getBalance",
+      "shortPath": "credits.getBalance",
+      "description": "Get the current credit balance from the unified V2 credits table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "{ availableCredits?: number | null, paygCredits?: number | null, totalCredits?: number | null, usePayg?: boolean | null, totalAvailable?: number | null, creditRate?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.emails.find",
+      "shortPath": "emails.find",
+      "description": "Find a work email for a person given their name and company information. Required fields: `first_name`, `last_name`, and at least one of `company_domain` or `company_name`. Credits: 1 credit per successful lookup. No credits charged when status is `not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string",
+            "description": "Person's first name."
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string",
+            "description": "Person's last name."
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company website or domain. At least one of `company_domain` or `company_name` is required."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name. At least one of `company_domain` or `company_name` is required."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Found email address, or `null` if not found."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Verification status of the found email."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Echoed first name."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Echoed last name."
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Echoed company domain."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Company name (may be `null` if only domain was provided)."
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Company size range, if available."
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Company industry, if available."
+          },
+          {
+            "key": "mx_record",
+            "optional": true,
+            "type": "string | null",
+            "description": "MX record of the email domain."
+          },
+          {
+            "key": "mx_provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email provider name."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits deducted for this request. 0 if not found."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify the deliverability of a single email address. Required fields: `email` Credits: 0.1 credits for `valid` or `invalid` results. No credits charged for `catch_all` or `unknown`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address to verify."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Echoed email address."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Verification result."
+          },
+          {
+            "key": "mx_record",
+            "optional": true,
+            "type": "string | null",
+            "description": "MX record of the email domain."
+          },
+          {
+            "key": "mx_provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email provider name."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits deducted. 0.1 for valid/invalid, 0 for catch_all/unknown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.bulkEnrich",
+      "shortPath": "people.bulkEnrich",
+      "description": "Enrich up to 10 people in a single request. Each match is verified individually. Deducts 0.2 credits per verified lead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ id?: string, first_name?: string, last_name?: string, name?: string, email?: string, organization_name?: string, domain?: string, linkedin_url?: string }[]"
+          },
+          {
+            "key": "email_verification_type",
+            "optional": true,
+            "type": "valid_only | valid_and_catchall"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_requested_enrichments",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unique_enriched_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "verified_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "missing_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ id?: string | null, first_name?: string | null, last_name?: string | null, name?: string | null, title?: string | null, email?: string | null, linkedin_url?: string | null, organization_name?: string | null, organization_domain?: string | null, city?: string | null, state?: string | null, country?: string | null, seniority?: string | null, departments?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.count",
+      "shortPath": "people.count",
+      "description": "Get the total number of contacts matching filters. Does not consume credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ jobTitles?: string[], jobTitlesExclude?: string[], jobTitlesSimilar?: string[], industries?: string[], industriesExclude?: string[], keywords?: string[], keywordsExclude?: string[], technologies?: string[], technologiesExclude?: string[], departments?: (C-Suite | Product | Engineering & Technical | Design | Education | Finance | Human Resources | Information Technology | Legal | Marketing | Medical & Health | Operations | Sales | Consulting)[], departmentsExclude?: string[], seniority?: (Owner | Founder | C suite | Partner | Vp | Head | Director | Manager | Senior | Entry | Intern)[], seniorityExclude?: string[], companyNames?: string[], companyDomains?: string[], linkedinUrls?: string[], employeeRanges?: (1-10 | 11-20 | 21-50 | 51-100 | 101-200 | 201-500 | 501-1000 | 1001-2000 | 2001-5000 | 5001-10000 | 10001+)[], customEmployeeRange?: { min?: number, max?: number }, revenueRange?: { min?: number | null, max?: number | null }, fundingRange?: { min?: number | null, max?: number | null }, foundedYear?: { min?: number | null, max?: number | null }, countries?: string[], states?: string[], cities?: string[], locationScope?: personal | company | both, personalCountries?: { include?: string[], exclude?: string[] }, personalStates?: { include?: string[], exclude?: string[] }, personalCities?: { include?: string[], exclude?: string[] }, personalRegions?: { include?: string[], exclude?: string[] }, organizationCountries?: { include?: string[], exclude?: string[] }, organizationStates?: { include?: string[], exclude?: string[] }, organizationCities?: { include?: string[], exclude?: string[] }, organizationRegions?: { include?: string[], exclude?: string[] }, lists?: { type?: include | exclude, listIds?: string[] }, companyLists?: { listIds?: string[] }, segments?: string[], segmentsExclude?: string[], buyingIntent?: string, requireEmail?: boolean }",
+            "description": "All fields optional. Combined with AND. Most array filters support a parallel `*Exclude` key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.enrich",
+      "shortPath": "people.enrich",
+      "description": "Enrich a single person. Runs email verification and returns the record only if the email is verified. Deducts 0.2 credits per verified lead. At least one identifier is required: `id` (lead ID from search), LinkedIn URL alone, email + organization, or name + organization/domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Lead ID from search results. If provided, skips name/company matching and directly looks up the lead."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Full name (alternative to first_name+last_name)"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_verification_type",
+            "optional": true,
+            "type": "valid_only | valid_and_catchall"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ id?: string | null, first_name?: string | null, last_name?: string | null, name?: string | null, title?: string | null, email?: string | null, linkedin_url?: string | null, organization_name?: string | null, organization_domain?: string | null, city?: string | null, state?: string | null, country?: string | null, seniority?: string | null, departments?: string[] | null } | null"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.estimateExportCost",
+      "shortPath": "people.estimateExportCost",
+      "description": "Check the credit cost before saving/exporting leads by count or by explicit lead IDs. Does not consume credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of leads intended to save/export."
+          },
+          {
+            "key": "leadIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Alternative to count - explicit lead IDs."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ jobTitles?: string[], jobTitlesExclude?: string[], jobTitlesSimilar?: string[], industries?: string[], industriesExclude?: string[], keywords?: string[], keywordsExclude?: string[], technologies?: string[], technologiesExclude?: string[], departments?: (C-Suite | Product | Engineering & Technical | Design | Education | Finance | Human Resources | Information Technology | Legal | Marketing | Medical & Health | Operations | Sales | Consulting)[], departmentsExclude?: string[], seniority?: (Owner | Founder | C suite | Partner | Vp | Head | Director | Manager | Senior | Entry | Intern)[], seniorityExclude?: string[], companyNames?: string[], companyDomains?: string[], linkedinUrls?: string[], employeeRanges?: (1-10 | 11-20 | 21-50 | 51-100 | 101-200 | 201-500 | 501-1000 | 1001-2000 | 2001-5000 | 5001-10000 | 10001+)[], customEmployeeRange?: { min?: number, max?: number }, revenueRange?: { min?: number | null, max?: number | null }, fundingRange?: { min?: number | null, max?: number | null }, foundedYear?: { min?: number | null, max?: number | null }, countries?: string[], states?: string[], cities?: string[], locationScope?: personal | company | both, personalCountries?: { include?: string[], exclude?: string[] }, personalStates?: { include?: string[], exclude?: string[] }, personalCities?: { include?: string[], exclude?: string[] }, personalRegions?: { include?: string[], exclude?: string[] }, organizationCountries?: { include?: string[], exclude?: string[] }, organizationStates?: { include?: string[], exclude?: string[] }, organizationCities?: { include?: string[], exclude?: string[] }, organizationRegions?: { include?: string[], exclude?: string[] }, lists?: { type?: include | exclude, listIds?: string[] }, companyLists?: { listIds?: string[] }, segments?: string[], segmentsExclude?: string[], buyingIntent?: string, requireEmail?: boolean }",
+            "description": "All fields optional. Combined with AND. Most array filters support a parallel `*Exclude` key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ requiredCredits?: number | null, availableCredits?: number | null, canAfford?: boolean | null, newLeads?: number | null, availableSubscription?: number | null, availablePayg?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.search",
+      "shortPath": "people.search",
+      "description": "Search for contacts using filters. Returns masked data (no email/phone revealed). Does not consume credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ jobTitles?: string[], jobTitlesExclude?: string[], jobTitlesSimilar?: string[], industries?: string[], industriesExclude?: string[], keywords?: string[], keywordsExclude?: string[], technologies?: string[], technologiesExclude?: string[], departments?: (C-Suite | Product | Engineering & Technical | Design | Education | Finance | Human Resources | Information Technology | Legal | Marketing | Medical & Health | Operations | Sales | Consulting)[], departmentsExclude?: string[], seniority?: (Owner | Founder | C suite | Partner | Vp | Head | Director | Manager | Senior | Entry | Intern)[], seniorityExclude?: string[], companyNames?: string[], companyDomains?: string[], linkedinUrls?: string[], employeeRanges?: (1-10 | 11-20 | 21-50 | 51-100 | 101-200 | 201-500 | 501-1000 | 1001-2000 | 2001-5000 | 5001-10000 | 10001+)[], customEmployeeRange?: { min?: number, max?: number }, revenueRange?: { min?: number | null, max?: number | null }, fundingRange?: { min?: number | null, max?: number | null }, foundedYear?: { min?: number | null, max?: number | null }, countries?: string[], states?: string[], cities?: string[], locationScope?: personal | company | both, personalCountries?: { include?: string[], exclude?: string[] }, personalStates?: { include?: string[], exclude?: string[] }, personalCities?: { include?: string[], exclude?: string[] }, personalRegions?: { include?: string[], exclude?: string[] }, organizationCountries?: { include?: string[], exclude?: string[] }, organizationStates?: { include?: string[], exclude?: string[] }, organizationCities?: { include?: string[], exclude?: string[] }, organizationRegions?: { include?: string[], exclude?: string[] }, lists?: { type?: include | exclude, listIds?: string[] }, companyLists?: { listIds?: string[] }, segments?: string[], segmentsExclude?: string[], buyingIntent?: string, requireEmail?: boolean }",
+            "description": "All fields optional. Combined with AND. Most array filters support a parallel `*Exclude` key."
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ leads?: { id?: string | null, first_name?: string | null, last_name?: string | null, title?: string | null, email?: string | null, linkedin_url?: string | null, organization_name?: string | null, organization_industry?: string | null, city?: string | null, state?: string | null, country?: string | null, is_enriched?: boolean | null }[] | null, total?: number | null } | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, totalPages?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.simpleBulkEnrich",
+      "shortPath": "people.simpleBulkEnrich",
+      "description": "Enrich up to 10 people without email verification. Deducts 0.2 credits per lead. Each item in `details` accepts `id` (lead ID from search) as the fastest identifier, or LinkedIn URL, email + organization, or name + organization/domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ id?: string, first_name?: string, last_name?: string, name?: string, email?: string, organization_name?: string, domain?: string, linkedin_url?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total_requested_enrichments",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unique_enriched_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ id?: string | null, first_name?: string | null, last_name?: string | null, name?: string | null, title?: string | null, email?: string | null, linkedin_url?: string | null, organization_name?: string | null, organization_domain?: string | null, city?: string | null, state?: string | null, country?: string | null, seniority?: string | null, departments?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.people.simpleEnrich",
+      "shortPath": "people.simpleEnrich",
+      "description": "Enrich a single person without email verification - returns the match directly. Deducts 0.2 credits per lead. At least one identifier is required: `id` (lead ID from search), LinkedIn URL alone, email + organization, or name + organization/domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Lead ID from search results. If provided, skips name/company matching and directly looks up the lead."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Full name (alternative to first_name+last_name)"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ id?: string | null, first_name?: string | null, last_name?: string | null, name?: string | null, title?: string | null, email?: string | null, linkedin_url?: string | null, organization_name?: string | null, organization_domain?: string | null, city?: string | null, state?: string | null, country?: string | null, seniority?: string | null, departments?: string[] | null } | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dropleads.api.phones.findMobile",
+      "shortPath": "phones.findMobile",
+      "description": "Find a mobile phone number for a person using their LinkedIn profile URL. Required fields: `linkedin_url` Credits: 3 credits per successful lookup.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkedin_url",
+            "optional": false,
+            "type": "string",
+            "description": "LinkedIn profile URL of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Echoed LinkedIn URL."
+          },
+          {
+            "key": "mobile_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Found mobile phone number."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits deducted (3 per successful lookup)."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -10,6 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { getKrogerAppToken, KROGER_TOKEN_URL, krogerOAuthScopes } from './auth';
 import { krogerEndpointsNested } from './endpoints';
 import { krogerEndpointSchemas } from './endpoints/types';
@@ -17,7 +18,7 @@ import { errorHandlers } from './error-handlers';
 import { KrogerSchema } from './schema';
 
 export type KrogerPluginOptions = {
-	authType?: PickAuth<'oauth_2' | 'api_key'>;
+	authType?: PickAuth<'oauth_2' | 'api_key' | 'managed'>;
 	/** An inline shopper access token. */
 	key?: string;
 	/** The registered Kroger application ID for the client-credentials grant. */
@@ -36,6 +37,7 @@ export type KrogerPluginOptions = {
 export const krogerAuthConfig = {
 	api_key: { account: ['kroger_client_id', 'kroger_client_scope'] as const },
 	oauth_2: { account: [] as const },
+	managed: { account: [] as const },
 } as const satisfies PluginAuthConfig;
 const defaultAuthType = 'oauth_2' as const;
 export type KrogerContext = CorsairPluginContext<
@@ -132,6 +134,8 @@ export function kroger<const T extends KrogerPluginOptions>(
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: KrogerKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'kroger');
 			const authType = ctx.authType ?? options.authType;
 			const tenantOptions: KrogerPluginOptions =
 				ctx.tenantId === 'default' ? options : {};

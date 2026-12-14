@@ -1,0 +1,135 @@
+---
+title: "Feathery API: Computer Agents"
+sidebarTitle: "Computer Agents"
+description: "Feathery API reference for Computer Agents: 2 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRun
+
+`computerAgents.getRun`
+
+Retrieve the status and result of a computer agent run, along with the data stored on its user / submission. Poll this endpoint until status is succeeded, failed, or cancelled.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.computerAgents.getRun({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', run_id: 'c3d4e5f6-a7b8-9012-cdef-345678901234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  agent?: string | null,
+  status?: string | null,
+  result?: {
+    status?: string | null,
+    notes?: string | null,
+    confirmation_number?: string | null,
+    field_mismatches?: any[] | null
+  } | null,
+  error?: string | null,
+  run_url?: string | null,
+  user_id?: string | null,
+  data?: {
+    policy_number?: string | null,
+    loss_date?: string | null
+  } | null,
+  file_values?: {
+    claim_receipt?: {
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRuns
+
+`computerAgents.listRuns`
+
+List a computer agent's runs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.computerAgents.listRuns({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  count?: number | null,
+  next?: any | null,
+  previous?: any | null,
+  total_pages?: number | null,
+  current_page?: number | null,
+  results?: {
+    id?: string | null,
+    agent?: string | null,
+    status?: string | null,
+    result?: {
+    } | null,
+    error?: string | null,
+    run_url?: string | null,
+    user_id?: string | null,
+    data?: {
+    } | null,
+    file_values?: {
+    } | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    finished_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

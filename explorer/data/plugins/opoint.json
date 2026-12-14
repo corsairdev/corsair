@@ -1,0 +1,886 @@
+{
+  "id": "opoint",
+  "displayName": "Opoint",
+  "description": "Pull Opoint SafeFeed and StoredSearch news feeds and manage stored searches.",
+  "npmPackageName": "@corsair-dev/opoint",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_origin"]
+    }
+  ],
+  "api": [
+    {
+      "path": "opoint.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Read usage totals and activity for the token’s account and selected date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delivery",
+            "optional": true,
+            "type": "safefeed | search | storedsearch",
+            "description": "Default: search"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD, inclusive), default 14 days ago"
+          },
+          {
+            "key": "only_totals",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, omit per-entity breakdown and return totals only"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD, exclusive), default tomorrow"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delivery",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ from_ts?: number | null, to_ts?: number | null, requests?: number | null, articles?: number | null, tokens?: number | null, ratio?: number | null, gaps?: number | null, overlaps?: number | null, anomaly_scores?: Record<string, number> | null } | null"
+          },
+          {
+            "key": "deliveries",
+            "optional": true,
+            "type": "{ type?: string | null, id?: number | null, username?: string | null | null, data?: { from_ts?: number | null, to_ts?: number | null, requests?: number | null, articles?: number | null, tokens?: number | null, ratio?: number | null, gaps?: number | null, overlaps?: number | null, anomaly_scores?: Record<string, number> | null }[] | null }[] | null"
+          },
+          {
+            "key": "caps",
+            "optional": true,
+            "type": "{ id_user?: number | null, username?: string | null | null, users?: number[] | null, cap?: number | null, tokens?: number | null, from_ts?: number | null, to_ts?: number | null }[] | null",
+            "description": "Monthly search token caps (customers/self/usage/ only)"
+          },
+          {
+            "key": "translation_quotas",
+            "optional": true,
+            "type": "{ type?: string | null, id?: number | null, username?: string | null | null, quota?: number | null, used?: number | null, left?: number | null }[] | null",
+            "description": "Machine translation quotas; a user's own quota is used before the customer's"
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.safeFeeds.get",
+      "shortPath": "safeFeeds.get",
+      "description": "Retrieve configuration and metadata for a SafeFeed that the account can access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "list",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "playback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "client_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra_searchd_options",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "transform_file",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postprocess_file",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sleep",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "id_log",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "expected_rate",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "rate_limit",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.safeFeeds.getStats",
+      "shortPath": "safeFeeds.getStats",
+      "description": "Get statistics for a specific safefeed with timestamp filtering. Required query parameters: - start_time: Unix timestamp (seconds since epoch) - end_time: Unix timestamp (seconds since epoch).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "articles_requested",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "articles_returned",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_pulled",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_available",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.safeFeeds.list",
+      "shortPath": "safeFeeds.list",
+      "description": "List the SafeFeeds available to the current account. Use an ID to fetch its articles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, list?: number | null, name?: string | null, user?: number | null, playback?: number | null, client_name?: string | null, extra_searchd_options?: string | null | null, filters?: string | null | null, transform_file?: string | null, postprocess_file?: string | null | null, sleep?: number | null | null, id_log?: number | null | null, expected_rate?: number | null | null, rate_limit?: string | null | null, active?: boolean | null | null }[]"
+      }
+    },
+    {
+      "path": "opoint.api.safeFeeds.listCheckpoints",
+      "shortPath": "safeFeeds.listCheckpoints",
+      "description": "Get named last ids for a specific safefeed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, lastid?: number | null }[]"
+      }
+    },
+    {
+      "path": "opoint.api.safeFeeds.listLogs",
+      "shortPath": "safeFeeds.listLogs",
+      "description": "Get logs for a specific safefeed with timestamp filtering. Required query parameters: - start_time: Unix timestamp (seconds since epoch) - end_time: Unix timestamp (seconds since epoch) Optional query parameters: - limit: Maximum number of records to return (default: 100) - offset: Number of records to skip (default: 0).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: number | null, request_time?: number | null, response_time?: number | null, searchd_time?: number | null, ip?: string | null | null, articles_requested?: number | null, articles_returned?: number | null, doc_format?: string | null | null, dry_run?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.safeFeeds.pull",
+      "shortPath": "safeFeeds.pull",
+      "description": "Fetch SafeFeed articles. Set lastid to ? to obtain an initial checkpoint, then use the response searchresult.search_start value as the next lastid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc_format",
+            "optional": true,
+            "type": "json"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "lastid",
+            "optional": false,
+            "type": "string | number",
+            "description": "A SafeFeed checkpoint, or ? for the initial checkpoint."
+          },
+          {
+            "key": "num_art",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchresult",
+            "optional": true,
+            "type": "{ documents?: number | null, response_code?: number | null, generated_timestamp?: number | null, cache?: boolean | null, error?: string | null, nofreesearch?: boolean | null, missing_fields?: string[] | null, document?: { id_site?: number | null, id_article?: number | null, position?: number | null, unix_timestamp?: number | null, publish_time?: number | null, publish_time_trusted?: boolean | null, stimestamp?: number | null, stimestamp_index?: number | null, header?: { text?: string | null, matches?: boolean | null, compare?: number | null } | null, summary?: { text?: string | null, matches?: boolean | null, compare?: number | null, truncated?: boolean | null } | null, body?: { text?: string | null, matches?: boolean | null, readmore?: boolean | null, truncated?: boolean | null } | null, author?: string | null, word_count?: number | null, short_header?: { text?: string | null, matches?: boolean | null, length?: number | null, removed?: number | null } | null, short_summary?: { text?: string | null, matches?: boolean | null, length?: number | null, removed?: number | null } | null, short_body?: { text?: string | null, matches?: boolean | null, length?: number | null, removed?: number | null } | null, translated_header?: { text?: string | null, matches?: boolean | null, language?: string | null } | null, manual_summary?: { text?: string | null, matches?: boolean | null, language?: string | null } | null, extract?: boolean | null, matches?: { type?: string | null, text?: string | null, color?: number | null, play_offset?: number | null }[] | null, quotes?: { quote?: { matches?: boolean | null, text?: string | null } | null } | null, matches_table?: { rows?: number | null, columns?: number | null, row?: { rowspan?: number | null, colspan?: number | null, type?: string | null, color?: number | null, active?: boolean | null, length?: number | null, removed?: number | null, text?: string | null }[][] | null } | null, first_source?: { id?: number | null, name?: string | null, sitename?: string | null, url?: string | null, siteurl?: string | null } | null, sources?: { source?: { id?: number | null, name?: string | null, sitename?: string | null, url?: string | null, siteurl?: string | null, linktype_max?: number | null, linktype_now?: number | null } | null } | null, topics?: { id?: number | null, text?: string | null, linktype_max?: number | null, linktype_now?: number | null, metacat?: number | null, metacat_level?: number | null }[] | null, topics_and_entities?: { topics?: { label?: string | null, mediatopic_id?: string | null, score?: number | null }[] | null, entities?: { location?: { entity?: string | null, wikidata_id?: string | null, crunchbase?: string | null, permid?: string | null, lei?: string | null, figi?: string | null, confidence_score?: number | null, relevance_score?: number | null, sentiment?: string | null }[] | null, organization?: { entity?: string | null, wikidata_id?: string | null, crunchbase?: string | null, permid?: string | null, lei?: string | null, figi?: string | null, confidence_score?: number | null, relevance_score?: number | null, sentiment?: string | null }[] | null, person?: { entity?: string | null, wikidata_id?: string | null, crunchbase?: string | null, permid?: string | null, lei?: string | null, figi?: string | null, confidence_score?: number | null, relevance_score?: number | null, sentiment?: string | null }[] | null } | null, sentiment?: string | null, sentiment_score?: number | null } | null, iptc_topics?: { mediatopic_id?: string | null, label?: string | null, parent?: string | null, level?: number | null, score?: number | null, main?: boolean | null }[] | null, genres?: { genre?: string | null, score?: number | null }[] | null, language?: { encoding?: string | null, text?: string | null } | null, countryname?: string | null, countrycode?: string | null, local_time?: { text?: string | null, GMT?: number | null } | null, local_rcf822_time?: { text?: string | null } | null, timezone?: string | null, orig_url?: string | null, url_common?: string | null, url?: string | null, articleimages?: { count?: number | null, articleimage?: { url?: string | null, caption?: { text?: string | null, matches?: boolean | null } | null }[] | null } | null, caption?: { text?: string | null, matches?: boolean | null } | null, screenshots?: { id_type?: number | null, width?: number | null, height?: number | null, text?: string | null }[] | null, articlemedia?: { url?: string | null, localurl?: string | null, thumbnail?: string | null, text?: string | null }[] | null, playlength?: number | null, pdf_file?: { all?: string | null, args?: string | null, pdf_parts?: { pages?: number | null, args?: string | null, text?: string | null }[] | null } | null, mediatype?: { timemap?: boolean | null, duration?: number | null, clip?: boolean | null, hastext?: boolean | null, haslogo?: boolean | null, paywall?: boolean | null, fulltext?: boolean | null, text?: string | null } | null, similarweb?: { domain?: string | null, readership?: { P?: number | null, value?: number | null } | null, article_readership?: { value?: number | null, DeltaPValue?: number | null, ExpectedPValue?: number | null, StdExpectedPValue?: number | null, P?: number | null, DeltaP?: number | null, ExpectedP?: number | null, StdExpectedP?: number | null } | null } | null, site_rank?: { rank_global?: number | null, rank_country?: number | null } | null, identical_documents?: { cnt?: number | null, document?: Record<string, any>[] | null } | null, almost_identical?: { id_site?: number | null, id_article?: number | null, sim?: number | null } | null, equalgroup?: number | null, version_number?: number | null, last_update?: { unix_timestamp?: number | null, tokens_added?: number | null, tokens_removed?: number | null, tokens_common?: number | null } | null, previous_versions?: { cnt?: number | null, version?: Record<string, any>[] | null } | null, sort_group_ref?: number | null, list_states?: { id_list?: number | null, state?: number | null, state_name?: string | null }[] | null, tags?: { id?: number | null, is_owner?: number | null, sent?: number | null, set?: number | null, equal_sent?: number | null, weight?: number | null }[] | null, linkobs?: { cnt?: number | null, source?: { id?: number | null, depth?: number | null, name?: string | null, obs?: { level?: string | null, images?: Record<string, any> | null } | null } | null } | null, internal_search_reply?: { id_site?: number | null, id_article?: number | null, text?: string | null } | null, hidden?: boolean | null, exist_in_basket?: string | null, compare?: number | null, distribute_conditions?: string | null, circulation?: number | null, adprice?: number | null, reach?: number | null, tracking?: { partner_article_id?: string | null, percent_of_match?: number | null, percent_used?: number | null, score?: number | null } | null, icon?: string | null, active?: boolean | null, monitor_start?: string | null, monitor_end?: string | null, stored_search_id?: number | null, profile_id?: number | null, profile_name?: string | null }[] | null, debug?: { count?: number | null, lines?: { state?: number | null, query?: string | null }[] | null } | null, first_timestamp?: number | null, last_timestamp?: number | null, context?: string | null, search_start?: number | null, range_count?: number | null, range_start?: number | null, range_end?: number | null, range_id?: string | null, subquery_counts?: Record<string, number> | null, count?: number | null, cacheage?: number | null, cputime?: number | null, host?: string | null, compiledate?: string | null, branch?: string | null, notimeout?: boolean | null, wikinames?: Record<string, any> | null, wikidescriptions?: Record<string, any> | null, wikiwebsites?: Record<string, any> | null, entityinfo?: Record<string, any> | null, search_matches?: { type?: string | null, color?: number | null, text?: string | null }[] | null, matches_table?: { rows?: number | null, columns?: number | null, row?: { rowspan?: number | null, colspan?: number | null, type?: string | null, color?: number | null, active?: boolean | null, length?: number | null, removed?: number | null, text?: string | null }[][] | null } | null, watch_changes?: { id?: number | null, cnt?: number | null }[] | null, watch_id?: number | null, sort_groups?: { group?: number | null, weight?: number | null, count?: number | null, name?: string | null } | null, currency?: string | null, netsprintindextimer?: number | null, num_found?: number | null, queue_empty?: boolean | null, expected_rate?: number | null | null, covered?: number | null, next_from?: number | null } | null",
+            "description": "The search result. Contains either a successful response with documents, or an error."
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.create",
+      "shortPath": "storedSearches.create",
+      "description": "Register a search that matches newly crawled articles. Backfill can collect up to 25,000 past articles.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups: { name: string, enabled: boolean, value: number }[], sites: { name: string, enabled: boolean, value: number }[], sources: { name: string, enabled: boolean, value: number }[] }",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The stored search's id, given as stored_search_id in the feed."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string | null",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "last_new_article",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp of the last new article found for the search."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sites?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sources?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null } | null",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.createMany",
+      "shortPath": "storedSearches.createMany",
+      "description": "Register multiple StoredSearches in a single call. Each can include up to 25,000 past articles when backfill is enabled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searches",
+            "optional": false,
+            "type": "{ search: string, access_group?: { access_groups: { name: string, enabled: boolean, value: number }[], sites: { name: string, enabled: boolean, value: number }[], sources: { name: string, enabled: boolean, value: number }[] }, max_age?: number, get_old_articles?: boolean, use_syndicates?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, search?: string | null, last_new_article?: number | null, access_group?: { access_groups?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sites?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sources?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null } | null, max_age?: number | null, get_old_articles?: boolean | null, use_syndicates?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.delete",
+      "shortPath": "storedSearches.delete",
+      "description": "Delete an existing stored search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The stored search's id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Opoint accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.get",
+      "shortPath": "storedSearches.get",
+      "description": "Returns full details for a single stored search including access groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The stored search's id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The stored search's id, given as stored_search_id in the feed."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string | null",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "last_new_article",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp of the last new article found for the search."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sites?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sources?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null } | null",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.list",
+      "shortPath": "storedSearches.list",
+      "description": "Returns a list of the user's stored searches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, search?: string | null, last_new_article?: number | null, max_age?: number | null, get_old_articles?: boolean | null, use_syndicates?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.pull",
+      "shortPath": "storedSearches.pull",
+      "description": "Pull matching articles from stored searches within a time window. Use searchresult.next_from from the response to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "equalgroup",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include equal group IDs"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json",
+            "description": "Response format"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "number",
+            "description": "Start of the time window (Unix timestamp)"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of stored search IDs to include. If omitted, all active stored searches are used."
+          },
+          {
+            "key": "ignore_use_id_site",
+            "optional": true,
+            "type": "boolean",
+            "description": "Retain the original source instead of the parent source. If omitted, uses the requesting user's IGNORE_USE_ID_SITE setting."
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "0 | number",
+            "description": "Time interval in seconds (30-1800). Set to 0 when using explicit 'to'."
+          },
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include highlighted match data"
+          },
+          {
+            "key": "num_art",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of articles to return"
+          },
+          {
+            "key": "readership",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include readership data"
+          },
+          {
+            "key": "textrazor",
+            "optional": true,
+            "type": "number",
+            "description": "TextRazor enrichment level"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number",
+            "description": "End of the time window (Unix timestamp). If omitted, calculated from 'from' + interval."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include topic/subject data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchresult",
+            "optional": true,
+            "type": "{ documents?: number | null, response_code?: number | null, generated_timestamp?: number | null, cache?: boolean | null, error?: string | null, nofreesearch?: boolean | null, missing_fields?: string[] | null, document?: { id_site?: number | null, id_article?: number | null, position?: number | null, unix_timestamp?: number | null, publish_time?: number | null, publish_time_trusted?: boolean | null, stimestamp?: number | null, stimestamp_index?: number | null, header?: { text?: string | null, matches?: boolean | null, compare?: number | null } | null, summary?: { text?: string | null, matches?: boolean | null, compare?: number | null, truncated?: boolean | null } | null, body?: { text?: string | null, matches?: boolean | null, readmore?: boolean | null, truncated?: boolean | null } | null, author?: string | null, word_count?: number | null, short_header?: { text?: string | null, matches?: boolean | null, length?: number | null, removed?: number | null } | null, short_summary?: { text?: string | null, matches?: boolean | null, length?: number | null, removed?: number | null } | null, short_body?: { text?: string | null, matches?: boolean | null, length?: number | null, removed?: number | null } | null, translated_header?: { text?: string | null, matches?: boolean | null, language?: string | null } | null, manual_summary?: { text?: string | null, matches?: boolean | null, language?: string | null } | null, extract?: boolean | null, matches?: { type?: string | null, text?: string | null, color?: number | null, play_offset?: number | null }[] | null, quotes?: { quote?: { matches?: boolean | null, text?: string | null } | null } | null, matches_table?: { rows?: number | null, columns?: number | null, row?: { rowspan?: number | null, colspan?: number | null, type?: string | null, color?: number | null, active?: boolean | null, length?: number | null, removed?: number | null, text?: string | null }[][] | null } | null, first_source?: { id?: number | null, name?: string | null, sitename?: string | null, url?: string | null, siteurl?: string | null } | null, sources?: { source?: { id?: number | null, name?: string | null, sitename?: string | null, url?: string | null, siteurl?: string | null, linktype_max?: number | null, linktype_now?: number | null } | null } | null, topics?: { id?: number | null, text?: string | null, linktype_max?: number | null, linktype_now?: number | null, metacat?: number | null, metacat_level?: number | null }[] | null, topics_and_entities?: { topics?: { label?: string | null, mediatopic_id?: string | null, score?: number | null }[] | null, entities?: { location?: { entity?: string | null, wikidata_id?: string | null, crunchbase?: string | null, permid?: string | null, lei?: string | null, figi?: string | null, confidence_score?: number | null, relevance_score?: number | null, sentiment?: string | null }[] | null, organization?: { entity?: string | null, wikidata_id?: string | null, crunchbase?: string | null, permid?: string | null, lei?: string | null, figi?: string | null, confidence_score?: number | null, relevance_score?: number | null, sentiment?: string | null }[] | null, person?: { entity?: string | null, wikidata_id?: string | null, crunchbase?: string | null, permid?: string | null, lei?: string | null, figi?: string | null, confidence_score?: number | null, relevance_score?: number | null, sentiment?: string | null }[] | null } | null, sentiment?: string | null, sentiment_score?: number | null } | null, iptc_topics?: { mediatopic_id?: string | null, label?: string | null, parent?: string | null, level?: number | null, score?: number | null, main?: boolean | null }[] | null, genres?: { genre?: string | null, score?: number | null }[] | null, language?: { encoding?: string | null, text?: string | null } | null, countryname?: string | null, countrycode?: string | null, local_time?: { text?: string | null, GMT?: number | null } | null, local_rcf822_time?: { text?: string | null } | null, timezone?: string | null, orig_url?: string | null, url_common?: string | null, url?: string | null, articleimages?: { count?: number | null, articleimage?: { url?: string | null, caption?: { text?: string | null, matches?: boolean | null } | null }[] | null } | null, caption?: { text?: string | null, matches?: boolean | null } | null, screenshots?: { id_type?: number | null, width?: number | null, height?: number | null, text?: string | null }[] | null, articlemedia?: { url?: string | null, localurl?: string | null, thumbnail?: string | null, text?: string | null }[] | null, playlength?: number | null, pdf_file?: { all?: string | null, args?: string | null, pdf_parts?: { pages?: number | null, args?: string | null, text?: string | null }[] | null } | null, mediatype?: { timemap?: boolean | null, duration?: number | null, clip?: boolean | null, hastext?: boolean | null, haslogo?: boolean | null, paywall?: boolean | null, fulltext?: boolean | null, text?: string | null } | null, similarweb?: { domain?: string | null, readership?: { P?: number | null, value?: number | null } | null, article_readership?: { value?: number | null, DeltaPValue?: number | null, ExpectedPValue?: number | null, StdExpectedPValue?: number | null, P?: number | null, DeltaP?: number | null, ExpectedP?: number | null, StdExpectedP?: number | null } | null } | null, site_rank?: { rank_global?: number | null, rank_country?: number | null } | null, identical_documents?: { cnt?: number | null, document?: Record<string, any>[] | null } | null, almost_identical?: { id_site?: number | null, id_article?: number | null, sim?: number | null } | null, equalgroup?: number | null, version_number?: number | null, last_update?: { unix_timestamp?: number | null, tokens_added?: number | null, tokens_removed?: number | null, tokens_common?: number | null } | null, previous_versions?: { cnt?: number | null, version?: Record<string, any>[] | null } | null, sort_group_ref?: number | null, list_states?: { id_list?: number | null, state?: number | null, state_name?: string | null }[] | null, tags?: { id?: number | null, is_owner?: number | null, sent?: number | null, set?: number | null, equal_sent?: number | null, weight?: number | null }[] | null, linkobs?: { cnt?: number | null, source?: { id?: number | null, depth?: number | null, name?: string | null, obs?: { level?: string | null, images?: Record<string, any> | null } | null } | null } | null, internal_search_reply?: { id_site?: number | null, id_article?: number | null, text?: string | null } | null, hidden?: boolean | null, exist_in_basket?: string | null, compare?: number | null, distribute_conditions?: string | null, circulation?: number | null, adprice?: number | null, reach?: number | null, tracking?: { partner_article_id?: string | null, percent_of_match?: number | null, percent_used?: number | null, score?: number | null } | null, icon?: string | null, active?: boolean | null, monitor_start?: string | null, monitor_end?: string | null, stored_search_id?: number | null, profile_id?: number | null, profile_name?: string | null }[] | null, debug?: { count?: number | null, lines?: { state?: number | null, query?: string | null }[] | null } | null, first_timestamp?: number | null, last_timestamp?: number | null, context?: string | null, search_start?: number | null, range_count?: number | null, range_start?: number | null, range_end?: number | null, range_id?: string | null, subquery_counts?: Record<string, number> | null, count?: number | null, cacheage?: number | null, cputime?: number | null, host?: string | null, compiledate?: string | null, branch?: string | null, notimeout?: boolean | null, wikinames?: Record<string, any> | null, wikidescriptions?: Record<string, any> | null, wikiwebsites?: Record<string, any> | null, entityinfo?: Record<string, any> | null, search_matches?: { type?: string | null, color?: number | null, text?: string | null }[] | null, matches_table?: { rows?: number | null, columns?: number | null, row?: { rowspan?: number | null, colspan?: number | null, type?: string | null, color?: number | null, active?: boolean | null, length?: number | null, removed?: number | null, text?: string | null }[][] | null } | null, watch_changes?: { id?: number | null, cnt?: number | null }[] | null, watch_id?: number | null, sort_groups?: { group?: number | null, weight?: number | null, count?: number | null, name?: string | null } | null, currency?: string | null, netsprintindextimer?: number | null, num_found?: number | null, queue_empty?: boolean | null, expected_rate?: number | null | null, covered?: number | null, next_from?: number | null } | null",
+            "description": "The search result. Contains either a successful response with documents, or an error."
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.replace",
+      "shortPath": "storedSearches.replace",
+      "description": "Replace the configuration of a running StoredSearch. The request can backfill up to 25,000 existing articles.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The stored search's id."
+          },
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups: { name: string, enabled: boolean, value: number }[], sites: { name: string, enabled: boolean, value: number }[], sources: { name: string, enabled: boolean, value: number }[] }",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The stored search's id, given as stored_search_id in the feed."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string | null",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "last_new_article",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp of the last new article found for the search."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sites?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sources?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null } | null",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      }
+    },
+    {
+      "path": "opoint.api.storedSearches.update",
+      "shortPath": "storedSearches.update",
+      "description": "Update selected attributes of a running StoredSearch. The search determines which new articles enter the feed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The stored search's id."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups: { name: string, enabled: boolean, value: number }[], sites: { name: string, enabled: boolean, value: number }[], sources: { name: string, enabled: boolean, value: number }[] }",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The stored search's id, given as stored_search_id in the feed."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string | null",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          {
+            "key": "last_new_article",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp of the last new article found for the search."
+          },
+          {
+            "key": "access_group",
+            "optional": true,
+            "type": "{ access_groups?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sites?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null, sources?: { name?: string | null, enabled?: boolean | null, value?: number | null }[] | null } | null",
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          {
+            "key": "get_old_articles",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          {
+            "key": "use_syndicates",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

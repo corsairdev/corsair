@@ -1,0 +1,303 @@
+---
+title: "Fuse AI API: Research"
+sidebarTitle: "Research"
+description: "Fuse AI API reference for Research: 6 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelResearchRun
+
+`research.cancelResearchRun`
+
+Cancel an in-flight research run. Requests cancellation of an in-flight run and returns its new status (cancelled). Credits already settled for provider actions are not refunded; reserved credits are released. A run that has already finished (completed, failed or cancelled) cannot be cancelled and answers 409. Rate limit: 30 requests per minute, 1000 per day.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.research.cancelResearchRun({ runId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run?: {
+    runId?: string | null,
+    status?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getResearchRun
+
+`research.getResearchRun`
+
+A research run's state, report, and result list.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.research.getResearchRun({ runId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  runId?: string | null | null,
+  prompt?: string | null | null,
+  status?: string | null | null,
+  turnCount?: number | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  effort?: string | null | null,
+  spend?: {
+    reservedCredits?: number | null,
+    settledCredits?: number | null,
+    capCredits?: number | null
+  } | null,
+  resultListId?: string | null | null,
+  reportMarkdown?: string | null | null,
+  errorCode?: string | null | null,
+  cancelRequestedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResearchProviders
+
+`research.listResearchProviders`
+
+The research providers a run can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.research.listResearchProviders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  category?: string | null,
+  description?: any | null,
+  iconUrl?: any | null,
+  docsUrl?: string | null,
+  keyMode?: string | null,
+  hasUserKey?: boolean | null,
+  allowedInRuns?: boolean | null,
+  source?: string | null,
+  enrichment?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResearchRunEvents
+
+`research.listResearchRunEvents`
+
+A research run's progress events.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.research.listResearchRunEvents({ runId: 'aaaaaaaaaaaaaaaaaaaaaaaa', sinceSeq: 0, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `sinceSeq` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `nextSinceSeq` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  seq?: number | null,
+  type?: string | null,
+  payload?: Record<string, JsonValue> | null,
+  ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResearchRuns
+
+`research.listResearchRuns`
+
+Research runs currently in flight. The token owner's research runs still in flight (status queued, planning, plan_review, running, generating_csv or uploading), newest first, capped at 50. Finished runs are not listed — read them individually with GET /business/research/runs/&#123;runId&#125;. `prompt` is the text the run was started with and `turnCount` how many research turns it has taken so far. Rate limit: 30 requests per minute, 1000 per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.research.listResearchRuns({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  runId?: any | null,
+  prompt?: any | null,
+  status?: any | null,
+  turnCount?: number | null,
+  createdAt?: any | null,
+  updatedAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startResearchRun
+
+`research.startResearchRun`
+
+Start a Deep Research run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.research.startResearchRun({
+	body: { prompt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  effort?: low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run?: {
+    runId?: string | null,
+    status?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

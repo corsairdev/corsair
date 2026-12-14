@@ -118,7 +118,7 @@ export const garminEndpointMeta = {
 	'activities.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.',
+			'Retrieves one recorded activity in full (an `activityId` from activities.search): summary metrics, metadata, measurements and split summaries. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.',
 	},
 	'activities.listWorkouts': {
 		riskLevel: 'read',
@@ -127,7 +127,7 @@ export const garminEndpointMeta = {
 	'activities.search': {
 		riskLevel: 'read',
 		description:
-			"Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.",
+			"Lists the user's recorded activities and workouts (runs, trail runs, rides, hikes, swims, strength sessions), newest first. Filter by `startDate`/`endDate`, `activityType` (a parent type such as `running`), `activitySubType` (such as `trail_running`) or `search` text. Each summary carries distance, duration, pace, heart rate with time in each heart-rate zone (`hrTimeInZone_1` to `hrTimeInZone_5`), cadence, aerobic and anaerobic training effect, training load, VO2 max and `splitSummaries` (including run/walk detection splits `RWD_RUN`, `RWD_WALK`, `RWD_STAND`). Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.",
 	},
 	'activityTypes.list': {
 		riskLevel: 'read',
@@ -241,6 +241,6 @@ export const garminEndpointMeta = {
 	'wellnessActivities.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of wellness activity summaries for the given date range. The fromDate and untilDate are inclusive.',
+			'Returns wellness activity summaries (all-day wellness tracking) for the given date range. The fromDate and untilDate are inclusive. Recorded runs, rides, hikes and other workouts are not here; use activities.search for those.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof garminEndpointsNested>;

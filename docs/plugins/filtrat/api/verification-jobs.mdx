@@ -1,0 +1,517 @@
+---
+title: "Filtrat API: Verification Jobs"
+sidebarTitle: "Verification Jobs"
+description: "Filtrat API reference for Verification Jobs: 11 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`verificationJobs.delete`
+
+Deletes a job and its rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.verificationJobs.delete({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The verification job's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportCsv
+
+`verificationJobs.exportCsv`
+
+The job's rows as a CSV, with your original columns. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.verificationJobs.exportCsv({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The verification job's ID. |
+| `status` | `string \| null` | No | Filter by status (e.g. 'verified') |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`verificationJobs.get`
+
+Status, progress and the count of each result. `state` sums up the whole job, catch-all resolution included: poll until it is `done`. With `include=rows`, a done job's answer also carries every row (jobs up to 10,000 rows; larger ones: page through `GET /bulk/jobs/{job_id}/rows`). Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.verificationJobs.get({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The verification job's ID. |
+| `include` | `string \| null` | No | `rows`: once `state` is `done`, the response also has every row (jobs up to 10,000 rows) |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Unique job identifier |
+| `file_name` | `string \| null` | No | Original uploaded file name |
+| `total` | `number \| null` | No | Total emails in the job |
+| `processed` | `number \| null` | No | Emails verified so far |
+| `verified` | `number \| null` | No | Count of emails with deliverable mailbox |
+| `catchall` | `number \| null` | No | Count of emails on catch-all domains (domain accepts any address) |
+| `invalid` | `number \| null` | No | Count of emails with non-existent mailbox |
+| `unknown` | `number \| null` | No | Count of emails that could not be conclusively verified |
+| `skipped` | `number \| null` | No | Count of emails skipped (syntax error, duplicate, etc.) |
+| `status` | `string \| null` | No | Job status: `queued` (waits for the account's running job) \| `pending` \| `running` \| `completed` \| `failed` \| `stopped` |
+| `error` | `string \| null \| null` | No | Error message if the job failed |
+| `auto_resolve_catchall` | `boolean \| null` | No | Whether catch-all emails are automatically resolved as they are found |
+| `created_at` | `string \| null \| null` | No | ISO 8601 timestamp when the job was created (the file uploaded) |
+| `state` | `string \| null \| null` | No | The whole job in one word, catch-all resolution included: `queued` \| `pending` \| `running` \| `resolving` (catch-alls being resolved after the verification) \| `done` \| `failed` \| `stopped`. Poll until `done` |
+| `rows` | `object[] \| null` | No | With `include=rows` once `state` is `done`: every row, as `GET /jobs/{job_id}/rows` returns them (jobs up to 10,000 rows) |
+| `rows_omitted` | `string \| null \| null` | No | Why `rows` isn't included although asked for (a job over 10,000 rows: page through `GET /jobs/{job_id}/rows`) |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  email?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  mx_provider?: string | null,
+  deliverability_index?: string | null,
+  role?: boolean | null,
+  disposable?: boolean | null,
+  suggested_email?: string | null | null,
+  last_checked_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`verificationJobs.list`
+
+Your verification jobs, newest first. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.verificationJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Jobs per page (1 to 100, default 20). |
+| `offset` | `number` | No | Jobs to skip before the first one returned. |
+| `page` | `number \| null` | No | Page number, from 1. When set, it replaces `offset`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of bulk verification jobs |
+| `total` | `number \| null` | No | Total number of jobs matching the query |
+| `page` | `number \| null \| null` | No | Current page number (1-based) |
+| `per_page` | `number \| null \| null` | No | Items per page |
+| `total_pages` | `number \| null \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  file_name?: string | null,
+  total?: number | null,
+  processed?: number | null,
+  verified?: number | null,
+  catchall?: number | null,
+  invalid?: number | null,
+  unknown?: number | null,
+  status?: string | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRows
+
+`verificationJobs.listRows`
+
+The job's results, one row per address, paginated and filterable by status. Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.verificationJobs.listRows({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The verification job's ID. |
+| `offset` | `number` | No | Rows to skip before the first one returned. |
+| `limit` | `number` | No | Rows per page (1 to 500, default 200). |
+| `page` | `number \| null` | No | Page number, from 1. When set, it replaces `offset`. |
+| `status` | `string \| null` | No | Filter rows by verification status: `verified`, `catchall`, `invalid`, `unknown`, `skipped`, `queued` |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Verification result rows for the requested page |
+| `total` | `number \| null` | No | Total rows in the job |
+| `filtered_total` | `number \| null` | No | Total rows matching the current filter/search |
+| `next_offset` | `number \| null` | No | Offset value to pass for the next page |
+| `page` | `number \| null \| null` | No | Current page number (1-based) |
+| `per_page` | `number \| null \| null` | No | Rows per page |
+| `total_pages` | `number \| null \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  email?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  mx_provider?: string | null,
+  deliverability_index?: string | null,
+  role?: boolean | null,
+  disposable?: boolean | null,
+  suggested_email?: string | null | null,
+  last_checked_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewReverification
+
+`verificationJobs.previewReverification`
+
+How many of the job's addresses a re-verification would check, and what it would cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.verificationJobs.previewReverification({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The earlier verification job to re-verify. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `status_filter` | `string[] \| null` | No | Re-verify rows with these statuses. Accepted values: `verified`, `catchall`, `invalid`, `unknown`, `skipped`. Omit to re-verify all rows. |
+| `row_ids` | `string[] \| null` | No | Specific row IDs to re-verify. Takes priority over `status_filter` when both are provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_job_id` | `string \| null` | No | Job ID being re-verified |
+| `source_file_name` | `string \| null` | No | Original file name |
+| `total_in_job` | `number \| null` | No | Total rows in the source job |
+| `emails_to_reverify` | `number \| null` | No | Number of emails that will be re-verified |
+| `breakdown` | `Record<string, number> \| null` | No | Count by current status of emails to be re-verified |
+| `credit_cost` | `number \| null` | No | Estimated credit cost for re-verification |
+| `user_balance` | `number \| null` | No | Your current credit balance |
+| `can_afford` | `boolean \| null` | No | True if your balance covers the estimated cost |
+
+
+
+---
+
+## resolveCatchalls
+
+`verificationJobs.resolveCatchalls`
+
+Resolves the job's catch-all addresses to deliverable or bounce: +5 credits each, only when resolved. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.verificationJobs.resolveCatchalls({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The verification job's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `row_ids` | `string[] \| null` | No | Specific row IDs to resolve. Use `row_ids` or `emails`, not both. Omit both to resolve all catch-all rows in the job. |
+| `emails` | `string[] \| null` | No | Email addresses to resolve. Only emails with catch-all status are queued — others are skipped. Use `emails` or `row_ids`, not both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `number \| null` | No | Number of catch-all emails queued for resolution |
+| `skipped` | `number \| null` | No | Number of emails skipped (not catch-all status) |
+| `message` | `string \| null` | No | Human-readable summary |
+| `credits_estimated` | `number \| null \| null` | No | Estimated credit cost for this resolution batch (5 credits per email) |
+| `credits_remaining` | `number \| null \| null` | No | Your total credit balance |
+
+
+
+---
+
+## resumeResolve
+
+`verificationJobs.resumeResolve`
+
+Continues the rows a job skipped when it ran out of credits. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.verificationJobs.resumeResolve({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The verification job's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `number \| null` | No | Number of previously-skipped emails queued for processing |
+| `message` | `string \| null` | No | Human-readable summary |
+| `credits_estimated` | `number \| null \| null` | No | Estimated total credit cost |
+| `credits_remaining` | `number \| null \| null` | No | Your total credit balance |
+| `verify_count` | `number \| null` | No | Emails resuming verification (1 credit each) |
+| `resolve_count` | `number \| null` | No | Emails resuming catch-all resolution (5 credits each) |
+| `cached_count` | `number \| null` | No | Emails served from cache (free) |
+
+
+
+---
+
+## reVerify
+
+`verificationJobs.reVerify`
+
+Starts a new job re-checking the selected statuses of an earlier job (e.g. `unknown` and `catchall`), for lists you verified a while ago.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.verificationJobs.reVerify({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The earlier verification job to re-verify. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `status_filter` | `string[] \| null` | No | Re-verify rows with these statuses. Accepted values: `verified`, `catchall`, `invalid`, `unknown`, `skipped`. |
+| `row_ids` | `string[] \| null` | No | Specific row IDs to re-verify. Takes priority over `status_filter`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | New job ID for the re-verification run |
+| `file_name` | `string \| null` | No | File name (inherited from the source job) |
+| `total` | `number \| null` | No | Total emails queued for re-verification |
+| `status` | `string \| null` | No | Job status: `pending` |
+
+
+
+---
+
+## startFromFile
+
+`verificationJobs.startFromFile`
+
+Upload a CSV (multipart) and name the column holding the emails. The other columns are kept and come back in the export. Rate limit: 5 requests a minute. Each non-cached result costs up to 6 credits with catch-all resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.verificationJobs.startFromFile({
+	file: { base64: 'ZW1haWwKamFuZUBhY21lLmNvbQo=', filename: 'verificationJobs.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `file` | `string \| object \| custom` | Yes | CSV or XLSX file with email addresses. Must include a header row. |
+| `email_column` | `string \| null` | No | Name of the column containing email addresses. Required when auto-detection finds zero or multiple candidates. Must match a column header exactly (case-sensitive). |
+| `auto_resolve_catchall` | `string \| null` | No | Resolve catch-all addresses to deliverable or bounce as they are found. Accepted values: `true`, `1`, `yes`. +5 credits per address resolved. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Unique job identifier (UUID) |
+| `file_name` | `string \| null` | No | Original uploaded file name |
+| `total` | `number \| null` | No | Total unique email addresses extracted from the file |
+| `queued` | `number \| null` | No | Number of emails queued for verification |
+| `status` | `string \| null` | No | Job status: `pending` (starts now), or `queued` (starts when the account's running verification job ends) |
+| `credits_estimated` | `number \| null \| null` | No | Estimated credit cost assuming all results are billable (verified/invalid) |
+| `credits_remaining` | `number \| null \| null` | No | Your total credit balance after job creation |
+
+
+
+---
+
+## startFromList
+
+`verificationJobs.startFromList`
+
+Starts verifying a list of addresses (`emails`) in the background and returns the job. Poll `GET /bulk/jobs/{job_id}` for progress. Set `auto_resolve_catchall` to resolve catch-all addresses as part of the job. Rate limit: 5 requests a minute. Each non-cached result costs up to 6 credits with catch-all resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.verificationJobs.startFromList({
+	emails: ['jane@acme.com', 'john@globex.com'],
+	auto_resolve_catchall: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `emails` | `string[]` | Yes | Array of email addresses to verify (1–100,000). Duplicates are deduplicated automatically. |
+| `auto_resolve_catchall` | `boolean` | No | Resolve catch-all addresses to deliverable or bounce during verification (+5 credits per address resolved). |
+| `file_name` | `string \| null` | No | Optional label for this job (shown in the dashboard and history). Defaults to `Verify: N emails · 17 Oct` (the count and the date). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Unique job identifier (UUID) |
+| `file_name` | `string \| null` | No | Original uploaded file name |
+| `total` | `number \| null` | No | Total unique email addresses extracted from the file |
+| `queued` | `number \| null` | No | Number of emails queued for verification |
+| `status` | `string \| null` | No | Job status: `pending` (starts now), or `queued` (starts when the account's running verification job ends) |
+| `credits_estimated` | `number \| null \| null` | No | Estimated credit cost assuming all results are billable (verified/invalid) |
+| `credits_remaining` | `number \| null \| null` | No | Your total credit balance after job creation |
+
+
+
+---

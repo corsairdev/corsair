@@ -1,0 +1,267 @@
+---
+title: "Data247 API reference"
+sidebarTitle: "API"
+description: "API reference for the Data247 plugin in Corsair: every `data247.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### balance
+
+`account.balance`
+
+Get the current account balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.data247.api.account.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  status: OK,
+  results: {
+    balance: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Verification
+
+### carrier
+
+`verification.carrier`
+
+Look up the US or Canadian carrier at the Carrier247 USA rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.data247.api.verification.carrier({ phone: '15085551212' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  status: OK,
+  results: {
+    phone: string,
+    wless: y | n,
+    carrier_name?: string | null,
+    carrier_id?: number | string | null,
+    sms_address?: string | null,
+    mms_address?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### email
+
+`verification.email`
+
+Check email deliverability at the Verify247 email rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.data247.api.verification.email({ email: 'test+account@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  status: OK,
+  results: {
+    email: string,
+    valid: YES | NO,
+    reason?: string | null,
+    free_account?: YES | NO | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### phone
+
+`verification.phone`
+
+Check phone service and confidence at the Verify247 phone rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.data247.api.verification.phone({ phone: '12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  status: OK,
+  results: {
+    phone: string,
+    active: YES | NO,
+    confidence?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### postal
+
+`verification.postal`
+
+Validate one US postal address at the Verify247 postal rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.data247.api.verification.postal({
+	address: '24 Main Street',
+	city: 'Boston',
+	state: 'MA',
+	zip: '02134',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `city` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `zip` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  status: OK,
+  results: {
+    valid: YES | NO,
+    addr1?: string | null,
+    addr2?: string | null,
+    streetnum?: string | null,
+    predir?: string | null,
+    street?: string | null,
+    street_suffix?: string | null,
+    postdir?: string | null,
+    unit?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    zip4?: string | null,
+    PRUrbCode?: string | null,
+    county?: string | null,
+    country?: string | null,
+    FIPS?: string | null,
+    company_name?: string | null,
+    congress_dist?: string | null,
+    areacode?: string | null,
+    timezone?: string | null,
+    DPBC?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

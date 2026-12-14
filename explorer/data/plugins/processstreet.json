@@ -1,0 +1,525 @@
+{
+  "id": "processstreet",
+  "displayName": "Process Street",
+  "description": "Find Process Street workflows and audit active runs, tasks, approvals and comments.",
+  "npmPackageName": "@corsair-dev/processstreet",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "processstreet.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List comments for a run or a task in that run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "taskId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, taskId: string, workflowRunId: string, text: string, createdDate?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "Locate folders by name and parent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folderType",
+            "optional": true,
+            "type": "Standard | OrganizationHome | PrivateHome"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, folderType: string, status?: string | null, parentFolderId?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Get a workflow run and due date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "migrationStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "audit",
+            "optional": true,
+            "type": "{ createdDate: string, updatedDate: string } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.runs.list",
+      "shortPath": "runs.list",
+      "description": "List runs by workflow, status and update window.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedDateFrom",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedDateTo",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, workflowId: string, status: string, name?: string | null, shared?: boolean | null, dueDate?: string | null, migrationStatus?: string | null, audit?: { createdDate: string, updatedDate: string } | null, links?: { name: string, href: string, rel?: string | null, type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.runs.listApprovals",
+      "shortPath": "runs.listApprovals",
+      "description": "Review the approval state of tasks in a run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "approvals",
+            "optional": false,
+            "type": "{ id: string, workflowRunId: string, approvalTaskId: string, subjectTaskId: string, status: string, comment?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.runs.listAssignees",
+      "shortPath": "runs.listAssignees",
+      "description": "List assigned users for a workflow run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assignees",
+            "optional": false,
+            "type": "{ id: string, username?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get progress and completion details for one task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "stopped",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "taskType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks in workflow run order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "{ id: string, workflowRunId: string, name: string, status: string, updatedDate?: string | null, completedDate?: string | null, dueDate?: string | null, hidden?: boolean | null, stopped?: boolean | null, taskType?: string | null, links?: { name: string, href: string, rel?: string | null, type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Get a workflow by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, folderId: string, status: string, description?: string | null, referenceId?: string | null, links?: { name: string, href: string, rel?: string | null, type?: string | null }[] | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "List active workflows by name or folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflows",
+            "optional": false,
+            "type": "{ id: string, name: string, folderId: string, status: string, description?: string | null, referenceId?: string | null, links?: { name: string, href: string, rel?: string | null, type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "processstreet.api.workflows.listTasks",
+      "shortPath": "workflows.listTasks",
+      "description": "List task templates in a workflow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "{ id: string, workflowId: string, name?: string | null, stopTask?: boolean | null, hiddenByDefault?: boolean | null, taskType?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ name: string, href: string, rel?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

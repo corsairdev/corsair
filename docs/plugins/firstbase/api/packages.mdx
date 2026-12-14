@@ -1,0 +1,709 @@
+---
+title: "Firstbase API: Packages"
+sidebarTitle: "Packages"
+description: "Firstbase API reference for Packages: 5 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`packages.create`
+
+Creates a package using the redesigned body shape. Send package settings and category rules under `rules` (`rules.package` + `rules.categories`) — not as top-level fields. Omit `rules` to use defaults (booleans false, deliverySetting PERSON, no categories). Optional `skuLines` persist `package_sku_region` and re-sync `package_region` from saved line regions. Omit `skuLines` to use the legacy flat SKU path. Optional `bundleRefs` assigns org-scoped BUNDLE product groups (`productGroupId` + `sortOrder`); GET returns them as `bundleLines`. Returns 403 when the redesigned packages are not enabled for your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.packages.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the package |
+| `instructions` | `string` | No | Optional employee-facing instructions shown at order time (max 2000 characters). |
+| `skuIds` | `string[]` | No | SKU UUIDs included in this package (legacy flat SKU path). |
+| `skuLines` | `object[]` | No | Per-SKU region lines for the package (vendorCode, vendorSku, regionIds). |
+| `bundleRefs` | `object[]` | No | Bundle references to assign on create. Each entry is a product group id (BUNDLE type) and display sortOrder. Omit to create with no bundle lines. |
+| `rules` | `object` | No | Nested create rules for Packages V2. Both children are optional: omit `package` to use defaults; omit `categories` for no category rules. |
+| `usedEquipmentPreferences` | `object[]` | No | Used-equipment preferences per category (e.g. NEW_ONLY, used-first, in-stock-only). Omit to create with no preferences. |
+
+<AccordionGroup>
+<Accordion title="skuLines full type">
+
+```text
+{
+  vendorCode: string,
+  vendorSku: string,
+  regionIds: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="bundleRefs full type">
+
+```text
+{
+  productGroupId: string,
+  sortOrder: number
+}[]
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  package?: {
+    approvalRequired: boolean,
+    requireJustification: boolean,
+    automaticOrder: boolean,
+    defaultOfficeId?: string,
+    deliverySetting: PERSON | OFFICE | FLEXIBLE
+  },
+  categories?: {
+    categoryCode: string,
+    quantity: number,
+    optional: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  category_code: string,
+  preference: NEW_FIRST | NEW_ONLY | USED_FIRST | USED_ONLY,
+  in_stock_only?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the package |
+| `friendlyId` | `string \| null` | No | Human-friendly package identifier (PKG-*) |
+| `slug` | `string \| null` | No | URL-safe unique identifier for the package |
+| `name` | `string \| null` | No | Display name of the package |
+| `active` | `boolean \| null` | No | Whether the package is active |
+| `itCloset` | `boolean \| null` | No | When true, the package is intended for IT closet / office stock |
+| `regions` | `object[] \| null` | No | Stored regions for this package (from package_region) |
+| `skuLines` | `object[] \| null` | No | Category SKU lines with per-SKU region scoping |
+| `bundleLines` | `object[] \| null` | No | Bundle references attached to this package |
+| `rules` | `object \| null` | No | Nested package + category rules returned on V2 detail. JSON key `package` is a reserved keyword in Kotlin but serializes as "package". |
+| `usedEquipmentPreferences` | `object[] \| null` | No | Used-equipment preferences per category |
+| `instructions` | `string \| null` | No | Optional employee-facing instructions shown at order time (max 2000 characters). Null on the detail response when the package has none. |
+| `assignedTo` | `object \| null` | No | People assigned to a package |
+| `createdAt` | `string \| null` | No | Timestamp when the package was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the package was last updated |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skuLines full type">
+
+```text
+{
+  skuId?: string | null,
+  vendorCode?: string | null,
+  vendorSku?: string | null,
+  regions?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundleLines full type">
+
+```text
+{
+  productGroupId?: string | null,
+  friendlyId?: string | null,
+  name?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  package?: {
+    automaticOrder?: boolean | null,
+    approvalRequired?: boolean | null,
+    requireJustification?: boolean | null,
+    deliverySetting?: string | null,
+    defaultOfficeId?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    categoryCode?: string | null,
+    quantity?: number | null,
+    optional?: boolean | null,
+    allowedProductIds?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  categoryCode?: string | null,
+  preference?: string | null,
+  inStockOnly?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  people?: string[] | null,
+  peopleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`packages.duplicate`
+
+Creates a full copy of the package identified by its slug. Every configurable element is copied — SKU lines with their per-SKU regions, category rules, bundle references, used-equipment preferences, instructions and delivery settings. The copy starts active with no one assigned, gets a new slug and friendly id, and its name is suffixed with " (Copy)". PATCH the result to rename or adjust it. This mirrors the admin UI's Duplicate action, which pre-populates a new-package editor so integrators do not have to re-pick products.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.packages.duplicate({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the package |
+| `name` | `string \| null` | No | Display name of the package |
+| `automaticOrder` | `boolean \| null` | No | When true, assigning this package can trigger automatic equipment ordering |
+| `approvalRequired` | `boolean \| null` | No | When true, orders from this package require admin approval |
+| `requireJustification` | `boolean \| null` | No | When true, requesters must provide a justification when ordering |
+| `slug` | `string \| null` | No | URL-safe unique identifier for the package |
+| `active` | `boolean \| null` | No | Whether the package is active |
+| `skuIds` | `string[] \| null` | No | SKU UUIDs included in this package |
+| `assignedTo` | `object \| null` | No | People assigned to a package |
+| `notes` | `object[] \| null` | No | Instructions for the package (called notes in the API). |
+| `deliverySetting` | `string \| null` | No | Where package equipment should be delivered |
+| `defaultOfficeId` | `string \| null` | No | Default office UUID used when the delivery setting targets an office |
+| `regions` | `object[] \| null` | No | Regions stored on this package. Persisted in `package_region` rows and maintained when the package's SKU lines change — not derived at read time. |
+| `skuLines` | `object[] \| null` | No | Category SKU lines with per-SKU region scoping |
+| `rules` | `object[] \| null` | No | Category quantity rules for the package |
+| `bundleLines` | `object[] \| null` | No | Bundle references attached to this package |
+| `usedEquipmentPreferences` | `object[] \| null` | No | Used-equipment preferences per category |
+
+<AccordionGroup>
+<Accordion title="assignedTo full type">
+
+```text
+{
+  people?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  note?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skuLines full type">
+
+```text
+{
+  skuId?: string | null,
+  vendorCode?: string | null,
+  vendorSku?: string | null,
+  regions?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  category_code?: string | null,
+  quantity?: number | null,
+  optional?: boolean | null,
+  allowed_product_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundleLines full type">
+
+```text
+{
+  productGroupId?: string | null,
+  friendlyId?: string | null,
+  name?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  categoryCode?: string | null,
+  preference?: string | null,
+  inStockOnly?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`packages.get`
+
+Returns the redesigned package shape with stored regions, SKU lines, bundle references, nested `rules`, instructions, and assignment summary. `rules.package` holds automaticOrder / approvalRequired / requireJustification / deliverySetting / defaultOfficeId. `rules.categories` holds per-category quantity rules with camelCase `categoryCode`. Returns 403 when the redesigned packages are not enabled for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.packages.get({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the package |
+| `friendlyId` | `string \| null` | No | Human-friendly package identifier (PKG-*) |
+| `slug` | `string \| null` | No | URL-safe unique identifier for the package |
+| `name` | `string \| null` | No | Display name of the package |
+| `active` | `boolean \| null` | No | Whether the package is active |
+| `itCloset` | `boolean \| null` | No | When true, the package is intended for IT closet / office stock |
+| `regions` | `object[] \| null` | No | Stored regions for this package (from package_region) |
+| `skuLines` | `object[] \| null` | No | Category SKU lines with per-SKU region scoping |
+| `bundleLines` | `object[] \| null` | No | Bundle references attached to this package |
+| `rules` | `object \| null` | No | Nested package + category rules returned on V2 detail. JSON key `package` is a reserved keyword in Kotlin but serializes as "package". |
+| `usedEquipmentPreferences` | `object[] \| null` | No | Used-equipment preferences per category |
+| `instructions` | `string \| null` | No | Optional employee-facing instructions shown at order time (max 2000 characters). Null on the detail response when the package has none. |
+| `assignedTo` | `object \| null` | No | People assigned to a package |
+| `createdAt` | `string \| null` | No | Timestamp when the package was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the package was last updated |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skuLines full type">
+
+```text
+{
+  skuId?: string | null,
+  vendorCode?: string | null,
+  vendorSku?: string | null,
+  regions?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundleLines full type">
+
+```text
+{
+  productGroupId?: string | null,
+  friendlyId?: string | null,
+  name?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  package?: {
+    automaticOrder?: boolean | null,
+    approvalRequired?: boolean | null,
+    requireJustification?: boolean | null,
+    deliverySetting?: string | null,
+    defaultOfficeId?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    categoryCode?: string | null,
+    quantity?: number | null,
+    optional?: boolean | null,
+    allowedProductIds?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  categoryCode?: string | null,
+  preference?: string | null,
+  inStockOnly?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  people?: string[] | null,
+  peopleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`packages.list`
+
+Returns a paginated list of redesigned package summaries. List items keep package settings flat (`automaticOrder`, `approvalRequired`, `requireJustification`) for display/filter convenience — nested `rules` appear only on get-by-slug and write responses. Query filters for those settings also stay flat. Region filtering uses stored package_region rows. Returns 403 when the redesigned packages are not enabled for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.packages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `name` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `itCloset` | `boolean` | No | — |
+| `automaticOrder` | `boolean` | No | — |
+| `approvalRequired` | `boolean` | No | — |
+| `deliverySetting` | `PERSON \| OFFICE \| FLEXIBLE` | No | — |
+| `regionId` | `string` | No | — |
+| `brands` | `string[]` | No | — |
+| `categories` | `string[]` | No | — |
+| `sort` | `string` | No | — |
+| `sortDirection` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  friendlyId?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  automaticOrder?: boolean | null,
+  approvalRequired?: boolean | null,
+  requireJustification?: boolean | null,
+  regions?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  assignedTo?: {
+    people?: string[] | null,
+    peopleCount?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`packages.update`
+
+Partially update a package by slug. At least one modifiable field is required. Package settings and category rules live under `rules` (not top-level). Omit `rules` to leave both unchanged. When `rules` is present: omit `rules.package` to leave package settings unchanged; omit `rules.categories` to leave categories unchanged; send a partial `rules.package` object to update only included fields (siblings are not wiped). Empty `rules.package: {}` is rejected. When `skuLines` is present, replaces stored SKU line regions and re-syncs `package_region`. Omit `skuLines` to leave line regions unchanged. When `bundleRefs` is present, replaces stored package bundle lines (empty list clears); omit to leave unchanged. Returns 403 when the redesigned packages are not enabled for your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.packages.update({ slug: 'equipment-package', name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `name` | `string` | No | Package name |
+| `active` | `boolean` | No | Set to false to soft-delete the package |
+| `skuLines` | `object[]` | No | Per-SKU region lines. Omitted means no change; present list replaces stored lines. |
+| `bundleRefs` | `object[]` | No | Bundle references. Omitted means no change; present list replaces stored bundle lines; empty list clears all bundle refs. |
+| `instructions` | `string` | No | Employee-facing instructions shown at order time. Omit to leave unchanged; send null or a blank string to clear; a non-blank value creates or updates the package's instruction text. |
+| `usedEquipmentPreferences` | `object[]` | No | Used-equipment preferences per category (e.g. NEW_ONLY, used-first, in-stock-only). Omit to leave unchanged. |
+| `rules` | `object` | No | Nested PATCH rules for Packages V2. Omit `package` to leave package settings unchanged. Omit `categories` to leave category rules unchanged. Present `categories` list replaces all category rules. |
+
+<AccordionGroup>
+<Accordion title="skuLines full type">
+
+```text
+{
+  vendorCode: string,
+  vendorSku: string,
+  regionIds: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="bundleRefs full type">
+
+```text
+{
+  productGroupId: string,
+  sortOrder: number
+}[]
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  category_code: string,
+  preference: NEW_FIRST | NEW_ONLY | USED_FIRST | USED_ONLY,
+  in_stock_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  package?: {
+    approvalRequired?: boolean,
+    requireJustification?: boolean,
+    automaticOrder?: boolean,
+    defaultOfficeId?: string,
+    deliverySetting?: PERSON | OFFICE | FLEXIBLE
+  },
+  categories?: {
+    categoryCode: string,
+    quantity: number,
+    optional: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the package |
+| `friendlyId` | `string \| null` | No | Human-friendly package identifier (PKG-*) |
+| `slug` | `string \| null` | No | URL-safe unique identifier for the package |
+| `name` | `string \| null` | No | Display name of the package |
+| `active` | `boolean \| null` | No | Whether the package is active |
+| `itCloset` | `boolean \| null` | No | When true, the package is intended for IT closet / office stock |
+| `regions` | `object[] \| null` | No | Stored regions for this package (from package_region) |
+| `skuLines` | `object[] \| null` | No | Category SKU lines with per-SKU region scoping |
+| `bundleLines` | `object[] \| null` | No | Bundle references attached to this package |
+| `rules` | `object \| null` | No | Nested package + category rules returned on V2 detail. JSON key `package` is a reserved keyword in Kotlin but serializes as "package". |
+| `usedEquipmentPreferences` | `object[] \| null` | No | Used-equipment preferences per category |
+| `instructions` | `string \| null` | No | Optional employee-facing instructions shown at order time (max 2000 characters). Null on the detail response when the package has none. |
+| `assignedTo` | `object \| null` | No | People assigned to a package |
+| `createdAt` | `string \| null` | No | Timestamp when the package was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the package was last updated |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skuLines full type">
+
+```text
+{
+  skuId?: string | null,
+  vendorCode?: string | null,
+  vendorSku?: string | null,
+  regions?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundleLines full type">
+
+```text
+{
+  productGroupId?: string | null,
+  friendlyId?: string | null,
+  name?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  package?: {
+    automaticOrder?: boolean | null,
+    approvalRequired?: boolean | null,
+    requireJustification?: boolean | null,
+    deliverySetting?: string | null,
+    defaultOfficeId?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    categoryCode?: string | null,
+    quantity?: number | null,
+    optional?: boolean | null,
+    allowedProductIds?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  categoryCode?: string | null,
+  preference?: string | null,
+  inStockOnly?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  people?: string[] | null,
+  peopleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

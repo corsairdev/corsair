@@ -1,0 +1,223 @@
+---
+title: "Leapsome API: Employees"
+sidebarTitle: "Employees"
+description: "Leapsome API reference for Employees: 2 `leapsome.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`employees.list`
+
+Get a paginated list of employees with optional filtering by email, Leapsome ID, displayed name, or status. Returns basic employee information including teams, departments, and custom attributes. Field-level visibility follows the read-access configuration of the attribute for the calling token. Access is evaluated from the access roles assigned to the API key (e.g. the Super Admin or Admin system roles, or custom roles) plus the organisation-wide ("everyone") read defaults; user-scoped custom roles apply only to the users within their scope. Because an API token is not tied to a specific user, relationship-based roles (e.g. Manager) and self-scoped access never apply.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Filter by employee email address |
+| `employeeId` | `string` | No | Filter by Leapsome user ID. Note: despite the parameter name, this filters by the Leapsome user ID (the `id` field in the response), not by the HRIS `employeeId` field returned in the response body. |
+| `displayedName` | `string` | No | Filter by displayed name (partial match, case-insensitive) |
+| `status` | `created \| active \| invited \| removed \| deactivated \| preBoardingInvited \| preBoardingActive` | No | Filter by user status |
+| `page` | `number` | No | Page number for pagination (starts at 1) |
+| `pageSize` | `number` | No | Number of results per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  personalEmail?: string | null | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  middlename?: string | null,
+  fullname?: string | null,
+  displayedName?: string | null,
+  status?: string | null,
+  lifecycleStatus?: string | null,
+  employeeId?: string | null | null,
+  employmentType?: string | null | null,
+  gender?: string | null | null,
+  birthday?: string | null | null,
+  manager?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  additionalManagers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  indirectManagers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  phone?: string | null,
+  address?: {
+    street?: string | null | null,
+    addition?: string | null | null,
+    city?: string | null | null,
+    postcode?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  departments?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  businessUnits?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  costCenters?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  divisions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  otherGroups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  level?: string | null,
+  title?: string | null,
+  workLocation?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  compensation?: {
+    salary?: number | null,
+    currency?: string | null,
+    frequency?: string | null
+  } | null | null,
+  additionalCompensations?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null | null,
+    amountType?: string | null | null,
+    recurrence?: string | null,
+    comment?: string | null | null,
+    effectiveAt?: string | null,
+    validUntil?: string | null | null
+  }[] | null | null,
+  bankDetails?: {
+    nameOnAccount?: string | null | null,
+    differentAccountHolder?: string | null | null
+  } | null | null,
+  customAttributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccessRoles
+
+`employees.updateAccessRoles`
+
+Update the secondary access roles and user-specific access scope for one employee. Primary access roles cannot be updated through this endpoint. For roles with `userScopeType` set to `userSpecific`, provide a matching `accessRoleCustomConfigurations` entry. The public API only supports `include.users` in user-specific access scope configurations. Requires the standard Super Admin access role; for API tokens, assign that role to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.employees.updateAccessRoles({
+	userId: '5e3aa7a21b70585ef48d01c1',
+	accessRoleIds: ['5e3aa7a21b70585ef48d01c4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Employee ID whose secondary access roles are being updated |
+| `accessRoleIds` | `string[]` | Yes | Full desired set of secondary access role IDs for the employee. Primary access role IDs are not allowed. |
+| `accessRoleCustomConfigurations` | `object[]` | No | User-specific scope configurations for access roles with `userScopeType` set to `userSpecific`. Only `include.users` is supported. |
+
+<AccordionGroup>
+<Accordion title="accessRoleCustomConfigurations full type">
+
+```text
+{
+  accessRole: string,
+  userSpecificAccessScope: {
+    include: {
+      users: string[]
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `accessRoleIds` | `string[] \| null` | No | — |
+| `accessRoleCustomConfigurations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessRoleCustomConfigurations full type">
+
+```text
+{
+  accessRole?: string | null,
+  userSpecificAccessScope?: {
+    include?: {
+      users?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

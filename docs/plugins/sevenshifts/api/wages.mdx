@@ -1,0 +1,182 @@
+---
+title: "7shifts API: Wages"
+sidebarTitle: "Wages"
+description: "7shifts API reference for Wages: 2 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wages.create`
+
+Create User Wage for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.wages.create({
+	company_id: 1,
+	user_id: 1,
+	effective_date: '2025-06-01',
+	wage_type: 'hourly',
+	wage_cents: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `user_id` | `number` | Yes | User ID |
+| `effective_date` | `string` | Yes | A date with YYYY-MM-DD format |
+| `role_id` | `number` | No | Role ID |
+| `wage_type` | `hourly \| weekly_salary \| annual_salary` | Yes | The wage type |
+| `wage_cents` | `number` | Yes | The wage value. In cents |
+| `enabled_days` | `Record<string, boolean> \| null` | No | Days of the week when the wage is applicable (optional, defaults to all days). Days keyed by full name (Sunday-Saturday). |
+| `allocations` | `object[] \| null` | No | Salary allocation breakdown by location. Only applicable for salary wage types. All amount_tenths values must sum to 1000. |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  location_id: number,
+  amount_tenths: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  effective_date?: string | null,
+  role_id?: number | null | null,
+  wage_type?: string | null,
+  wage_cents?: number | null,
+  enabled_days?: {
+    Sunday?: boolean | null,
+    Monday?: boolean | null,
+    Tuesday?: boolean | null,
+    Wednesday?: boolean | null,
+    Thursday?: boolean | null,
+    Friday?: boolean | null,
+    Saturday?: boolean | null
+  } | null | null,
+  allocations?: {
+    location_id?: number | null,
+    amount_tenths?: number | null
+  }[] | null | null,
+  created?: string | null,
+  modified?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wages.list`
+
+List User Wages for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.wages.list({ company_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `user_id` | `number` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  wage_type?: string | null | null,
+  current_wages?: {
+    id?: number | null,
+    effective_date?: string | null,
+    role_id?: number | null | null,
+    wage_type?: string | null,
+    wage_cents?: number | null,
+    enabled_days?: {
+      Sunday?: boolean | null,
+      Monday?: boolean | null,
+      Tuesday?: boolean | null,
+      Wednesday?: boolean | null,
+      Thursday?: boolean | null,
+      Friday?: boolean | null,
+      Saturday?: boolean | null
+    } | null | null,
+    allocations?: {
+      location_id?: number | null,
+      amount_tenths?: number | null
+    }[] | null | null,
+    created?: string | null,
+    modified?: string | null
+  }[] | null,
+  upcoming_wages?: {
+    id?: number | null,
+    effective_date?: string | null,
+    role_id?: number | null | null,
+    wage_type?: string | null,
+    wage_cents?: number | null,
+    enabled_days?: {
+      Sunday?: boolean | null,
+      Monday?: boolean | null,
+      Tuesday?: boolean | null,
+      Wednesday?: boolean | null,
+      Thursday?: boolean | null,
+      Friday?: boolean | null,
+      Saturday?: boolean | null
+    } | null | null,
+    allocations?: {
+      location_id?: number | null,
+      amount_tenths?: number | null
+    }[] | null | null,
+    created?: string | null,
+    modified?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

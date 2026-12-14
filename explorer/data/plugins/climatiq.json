@@ -1,0 +1,211 @@
+{
+  "id": "climatiq",
+  "displayName": "Climatiq",
+  "description": "Find emission factors, check available units and data releases, and calculate single activity emissions with Climatiq.",
+  "npmPackageName": "@corsair-dev/climatiq",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "climatiq.api.emissions.estimate",
+      "shortPath": "emissions.estimate",
+      "description": "Calculate one estimate for weight, distance, freight, money, count, volume, area or energy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emission_factor",
+            "optional": false,
+            "type": "{ id: string } | { activity_id: string, data_version: string, region?: string, source?: string, year?: number, source_lca_activity?: string, year_fallback?: boolean }"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ money: number, money_unit: string } | { weight: number, weight_unit: g | kg | t | ton | lb } | { distance: number, distance_unit: m | km | ft | mi | nmi } | { weight: number, weight_unit: g | kg | t | ton | lb, distance: number, distance_unit: m | km | ft | mi | nmi } | { number: number } | { energy: number, energy_unit: Wh | kWh | MWh | GWh | MJ | GJ | TJ | BTU | MMBTU | therm } | { volume: number, volume_unit: ml | l | m3 | cubic_foot | gallon_us | bbl } | { area: number, area_unit: m2 | km2 | ft2 | ha }"
+          },
+          {
+            "key": "apply_inflation_adjustment",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "co2e",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "co2e_unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emission_factor",
+            "optional": false,
+            "type": "{ name: string, activity_id: string, id?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "climatiq.api.factors.search",
+      "shortPath": "factors.search",
+      "description": "Search a data release for emission factors. Advance page through last_page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "source_lca_activity",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "activity_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sector",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unit_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "results_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "last_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total_results",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, activity_id: string, name: string, year?: number | null, region?: string | null, source?: string | null, unit_type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "climatiq.api.units.list",
+      "shortPath": "units.list",
+      "description": "List the parameter names and units accepted by each unit type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unit_types",
+            "optional": false,
+            "type": "{ unit_type: string, units: Record<string, string[]> }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "climatiq.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Read the latest data release identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latest_release",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

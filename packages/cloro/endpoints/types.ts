@@ -1362,7 +1362,16 @@ const StatesInputSchema = z.object({ country: z.string().regex(/^[A-Z]{2}$/) });
 const CreditsInputSchema = z.object({});
 
 function monitorResponse<T extends z.ZodType>(result: T) {
-	return z.object({ success: z.literal(true), result });
+	return z.object({
+		success: z.literal(true),
+		result,
+		creditsCharged: z
+			.number()
+			.optional()
+			.describe(
+				'Credits cloro charged for the call, from its X-Credits-Charged header',
+			),
+	});
 }
 
 const ChatgptResponseSchema = monitorResponse(ChatgptMonitorResultSchema);

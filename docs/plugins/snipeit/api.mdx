@@ -1,0 +1,766 @@
+---
+title: "Snipe-IT API reference"
+sidebarTitle: "API"
+description: "API reference for the Snipe-IT plugin in Corsair: every `snipeit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### bySerial
+
+`assets.bySerial`
+
+Page through assets matching a serial number.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.assets.bySerial({ serial: 'TEST-1', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number,
+  asset_tag: string,
+  name?: string | null,
+  serial?: string | null,
+  model?: {
+    id: number,
+    name: string
+  } | null,
+  model_number?: string | null,
+  category?: {
+    id: number,
+    name: string
+  } | null,
+  manufacturer?: {
+    id: number,
+    name: string
+  } | null,
+  status_label?: {
+    id: number,
+    name: string,
+    status_type?: string | null,
+    status_meta?: string | null
+  } | null,
+  status?: {
+    id: number,
+    name: string,
+    status_type?: string | null,
+    status_meta?: string | null
+  } | null,
+  location?: {
+    id: number,
+    name: string
+  } | null,
+  requestable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### byTag
+
+`assets.byTag`
+
+Find an asset by tag and handle duplicate matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.assets.byTag({ tag: 'DEVICE-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  asset_tag: string,
+  name?: string | null,
+  serial?: string | null,
+  model?: {
+    id: number,
+    name: string
+  } | null,
+  model_number?: string | null,
+  category?: {
+    id: number,
+    name: string
+  } | null,
+  manufacturer?: {
+    id: number,
+    name: string
+  } | null,
+  status_label?: {
+    id: number,
+    name: string,
+    status_type?: string | null,
+    status_meta?: string | null
+  } | null,
+  status?: {
+    id: number,
+    name: string,
+    status_type?: string | null,
+    status_meta?: string | null
+  } | null,
+  location?: {
+    id: number,
+    name: string
+  } | null,
+  requestable?: boolean | null
+} | {
+  total: number,
+  current_page?: number | null,
+  per_page?: number | null,
+  total_pages?: number | null,
+  rows: {
+    id: number,
+    asset_tag: string,
+    name?: string | null,
+    serial?: string | null,
+    model?: {
+      id: number,
+      name: string
+    } | null,
+    model_number?: string | null,
+    category?: {
+      id: number,
+      name: string
+    } | null,
+    manufacturer?: {
+      id: number,
+      name: string
+    } | null,
+    status_label?: {
+      id: number,
+      name: string,
+      status_type?: string | null,
+      status_meta?: string | null
+    } | null,
+    status?: {
+      id: number,
+      name: string,
+      status_type?: string | null,
+      status_meta?: string | null
+    } | null,
+    location?: {
+      id: number,
+      name: string
+    } | null,
+    requestable?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`assets.get`
+
+Read an asset by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.assets.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `asset_tag` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `model` | `object \| null` | No | — |
+| `model_number` | `string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `manufacturer` | `object \| null` | No | — |
+| `status_label` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `requestable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id: number,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: number,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="manufacturer full type">
+
+```text
+{
+  id: number,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="status_label full type">
+
+```text
+{
+  id: number,
+  name: string,
+  status_type?: string | null,
+  status_meta?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id: number,
+  name: string,
+  status_type?: string | null,
+  status_meta?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id: number,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`assets.list`
+
+Search assets by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.assets.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+| `category_id` | `number` | No | — |
+| `model_id` | `number` | No | — |
+| `location_id` | `number` | No | — |
+| `status_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number,
+  asset_tag: string,
+  name?: string | null,
+  serial?: string | null,
+  model?: {
+    id: number,
+    name: string
+  } | null,
+  model_number?: string | null,
+  category?: {
+    id: number,
+    name: string
+  } | null,
+  manufacturer?: {
+    id: number,
+    name: string
+  } | null,
+  status_label?: {
+    id: number,
+    name: string,
+    status_type?: string | null,
+    status_meta?: string | null
+  } | null,
+  status?: {
+    id: number,
+    name: string,
+    status_type?: string | null,
+    status_meta?: string | null
+  } | null,
+  location?: {
+    id: number,
+    name: string
+  } | null,
+  requestable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Categories
+
+### get
+
+`categories.get`
+
+Read a category by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.categories.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `category_type` | `string \| null` | No | — |
+| `require_acceptance` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`categories.list`
+
+Search categories by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.categories.list({ offset: 0, limit: 10, search: 'Computers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number,
+  name: string,
+  category_type?: string | null,
+  require_acceptance?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### get
+
+`locations.get`
+
+Read a location by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.locations.get({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `assets_count` | `number \| null` | No | — |
+| `assigned_assets_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`locations.list`
+
+Search locations by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.locations.list({ offset: 0, limit: 10, search: 'Office' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number,
+  name: string,
+  assets_count?: number | null,
+  assigned_assets_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### get
+
+`models.get`
+
+Read a model by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.models.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `model_number` | `string \| null` | No | — |
+| `manufacturer` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `assets_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manufacturer full type">
+
+```text
+{
+  id: number,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: number,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`models.list`
+
+Search models by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.models.list({ offset: 0, limit: 10, search: 'Laptop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number,
+  name: string,
+  model_number?: string | null,
+  manufacturer?: {
+    id: number,
+    name: string
+  } | null,
+  category?: {
+    id: number,
+    name: string
+  } | null,
+  assets_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Statuses
+
+### get
+
+`statuses.get`
+
+Read a status label by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.statuses.get({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `assets_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`statuses.list`
+
+Search status labels by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.snipeit.api.statuses.list({ offset: 0, limit: 10, search: 'Ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type?: string | null,
+  color?: string | null,
+  assets_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

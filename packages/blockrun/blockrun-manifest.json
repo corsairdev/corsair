@@ -1,0 +1,2863 @@
+{
+  "source": "https://blockrun.ai/docs/getting-started/enterprise-api",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "audio.generateEffect",
+      "method": "POST",
+      "path": "/v1/audio/sound-effects",
+      "tag": "Other",
+      "summary": "Sound Effects (ElevenLabs)",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "elevenlabs/sound-effects"
+          },
+          "text": {
+            "type": "string",
+            "description": "Description of the sound effect."
+          },
+          "duration_seconds": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 22,
+            "default": 10,
+            "description": "Clip length in seconds. Defaults to 10."
+          },
+          "prompt_influence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "response_format": {
+            "type": "string",
+            "enum": ["mp3", "opus", "pcm", "wav"],
+            "default": "mp3"
+          }
+        },
+        "required": ["text"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "audio.listModels",
+      "method": "GET",
+      "path": "/v1/audio/models",
+      "tag": "Other",
+      "summary": "List audio models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "object": {
+                  "type": "string"
+                },
+                "owned_by": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "pricing": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "type": "number"
+                    },
+                    "output": {
+                      "type": "number"
+                    },
+                    "cache_read": {
+                      "type": "number"
+                    },
+                    "cache_write": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "audio.listVoices",
+      "method": "GET",
+      "path": "/v1/audio/voices",
+      "tag": "Other",
+      "summary": "List available speech voices",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "voice_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "alias": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "preview_url": {
+                  "type": "string"
+                },
+                "labels": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "object": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "audio.synthesize",
+      "method": "POST",
+      "path": "/v1/audio/speech",
+      "tag": "Other",
+      "summary": "Text-to-Speech (ElevenLabs)",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "elevenlabs/flash-v2.5"
+          },
+          "input": {
+            "type": "string",
+            "description": "Text to synthesize into speech."
+          },
+          "voice": {
+            "type": "string",
+            "description": "Voice alias (e.g. sarah, george) or raw ElevenLabs voice_id.",
+            "default": "sarah"
+          },
+          "response_format": {
+            "type": "string",
+            "enum": ["mp3", "opus", "pcm", "wav"],
+            "default": "mp3"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.7,
+            "maximum": 1.2
+          }
+        },
+        "required": ["input"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.exportUsage",
+      "method": "GET",
+      "path": "/v1/usage.csv",
+      "tag": "Other",
+      "summary": "Export usage as CSV",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["text/csv"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": ["today", "24h", "7d", "30d"],
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Start as an ISO 8601 date or timestamp, overriding the preset.",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "End as an ISO 8601 date or timestamp, overriding the preset.",
+            "x-corsair-in": "query"
+          }
+        }
+      }
+    },
+    {
+      "id": "billing.getCredits",
+      "method": "GET",
+      "path": "/v1/credits",
+      "tag": "Other",
+      "summary": "Get the account credit balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "billing_mode": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "granted_usd": {
+            "type": "number",
+            "nullable": true
+          },
+          "spent_usd": {
+            "type": "number"
+          },
+          "remaining_usd": {
+            "type": "number",
+            "nullable": true
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "blocked_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "total_credits": {
+                "type": "number",
+                "nullable": true
+              },
+              "total_usage": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.getGeneration",
+      "method": "GET",
+      "path": "/v1/generation",
+      "tag": "Other",
+      "summary": "Get cost for a recent generation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "total_cost": {
+                "type": "number"
+              },
+              "cost_state": {
+                "type": "string"
+              },
+              "job_id": {
+                "type": "string",
+                "nullable": true
+              },
+              "job_status": {
+                "type": "string",
+                "nullable": true
+              },
+              "complete": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.getKeyUsage",
+      "method": "GET",
+      "path": "/v1/key",
+      "tag": "Other",
+      "summary": "Get the current key usage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "usage": {
+                "type": "number"
+              },
+              "usage_daily": {
+                "type": "number"
+              },
+              "usage_weekly": {
+                "type": "number"
+              },
+              "usage_monthly": {
+                "type": "number"
+              },
+              "limit": {
+                "type": "number",
+                "nullable": true
+              },
+              "limit_remaining": {
+                "type": "number",
+                "nullable": true
+              },
+              "budgets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                }
+              },
+              "effective_budget": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true,
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "unavailable_days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counted_through": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.listActivity",
+      "method": "GET",
+      "path": "/v1/activity",
+      "tag": "Other",
+      "summary": "List daily account activity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "api_key_hash": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "endpoint_id": {
+                  "type": "string"
+                },
+                "provider_name": {
+                  "type": "string"
+                },
+                "usage": {
+                  "type": "number"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "prompt_tokens": {
+                  "type": "integer"
+                },
+                "completion_tokens": {
+                  "type": "integer"
+                },
+                "reasoning_tokens": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "unavailable_days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counted_through": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.listUsage",
+      "method": "GET",
+      "path": "/v1/usage",
+      "tag": "Other",
+      "summary": "List account usage ledger rows",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": ["today", "24h", "7d", "30d"],
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Start as an ISO 8601 date or timestamp, overriding the preset.",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "End as an ISO 8601 date or timestamp, overriding the preset.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "request_id": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "endpoint": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "job_id": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "job_status": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "input_tokens": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "output_tokens": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "cost_usd": {
+                  "type": "number"
+                },
+                "cost_state": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "integer"
+                },
+                "correction_of": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "unavailable_days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "billing.summarizeUsage",
+      "method": "GET",
+      "path": "/v1/usage/summary",
+      "tag": "Other",
+      "summary": "Summarize account usage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": ["today", "24h", "7d", "30d"],
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Start as an ISO 8601 date or timestamp, overriding the preset.",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "End as an ISO 8601 date or timestamp, overriding the preset.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "window": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "preset": {
+                "type": "string",
+                "nullable": true
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "day_aligned": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "usd": {
+                "type": "number"
+              },
+              "calls": {
+                "type": "integer"
+              },
+              "tokens": {
+                "type": "integer"
+              },
+              "unpriced_calls": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          },
+          "per_day": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number"
+                },
+                "calls": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "per_model": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "per_endpoint": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "unpriced": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "per_key": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key_prefix": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "unpriced": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "last_call_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "unavailable_days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counted_through": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "chat.create",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "tag": "Other",
+      "summary": "Chat Completions",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model ID to use for completion"
+          },
+          "messages": {
+            "type": "array",
+            "description": "Array of chat messages",
+            "items": {
+              "type": "object",
+              "required": ["role", "content"],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": ["system", "user", "assistant"]
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "description": "Maximum tokens to generate",
+            "minimum": 1,
+            "maximum": 128000
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Sampling temperature (0-2)",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "stream": {
+            "type": "boolean",
+            "const": false,
+            "description": "Return a single JSON response."
+          },
+          "service_tier": {
+            "type": "string",
+            "description": "Request the default, flex, fast or priority processing tier where the model and account support it."
+          }
+        },
+        "required": ["model", "messages"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "prompt_tokens": {
+                "type": "integer"
+              },
+              "completion_tokens": {
+                "type": "integer"
+              },
+              "total_tokens": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "decisions.create",
+      "method": "POST",
+      "path": "/v1/decisions",
+      "tag": "Other",
+      "summary": "Decisions — typed judgments from Gemini Decision 1 or gpt-6-luna",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": ["gpt-6-luna", "gemini-decision-1"],
+            "description": "Optional; gpt-6-luna when omitted."
+          },
+          "input": {
+            "description": "The evidence: a string, or messages whose content holds text and inline base64 (data:) images. At most 120000 characters of text and 8 images.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["type", "name", "instructions"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["predicate", "choice", "score"]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "instructions": {
+                  "type": "string"
+                },
+                "choices": {
+                  "type": "array",
+                  "description": "choice only.",
+                  "items": {
+                    "type": "object",
+                    "required": ["value", "description"],
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "levels": {
+                  "type": "array",
+                  "description": "score only, lowest first.",
+                  "items": {
+                    "type": "object",
+                    "required": ["label", "description"],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["input", "questions"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "probability": {
+                  "type": "number"
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "choice": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "probabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "probability": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exa.answer",
+      "method": "POST",
+      "path": "/v1/exa/answer",
+      "tag": "Other",
+      "summary": "Exa Answer",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Question to answer with grounded search."
+          },
+          "text": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include full text of cited pages in response."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exa.findSimilar",
+      "method": "POST",
+      "path": "/v1/exa/find-similar",
+      "tag": "Other",
+      "summary": "Exa Find Similar",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Source URL to find pages similar to."
+          },
+          "numResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "excludeSourceDomain": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "publishedDate": {
+                  "type": "string"
+                },
+                "highlights": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exa.getContents",
+      "method": "POST",
+      "path": "/v1/exa/contents",
+      "tag": "Other",
+      "summary": "Exa Contents",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "string"
+            },
+            "description": "List of URLs to extract content from. Price scales linearly with count: $0.003 for one, $0.201 for 100."
+          },
+          "text": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include extracted text."
+          },
+          "highlights": {
+            "type": "object",
+            "description": "Exa highlights config."
+          },
+          "summary": {
+            "type": "object",
+            "description": "Exa summary config."
+          }
+        },
+        "required": ["urls"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "publishedDate": {
+                  "type": "string"
+                },
+                "highlights": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "exa.search",
+      "method": "POST",
+      "path": "/v1/exa/search",
+      "tag": "Other",
+      "summary": "Exa Web Search",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["neural", "keyword", "auto"],
+            "default": "auto"
+          },
+          "numResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional category filter (company, research paper, news, pdf, github, personal site, linkedin profile, financial report)."
+          },
+          "includeDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludeDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "startPublishedDate": {
+            "type": "string",
+            "description": "ISO-8601 date."
+          },
+          "endPublishedDate": {
+            "type": "string",
+            "description": "ISO-8601 date."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "publishedDate": {
+                  "type": "string"
+                },
+                "highlights": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "images.edit",
+      "method": "POST",
+      "path": "/v1/images/image2image",
+      "tag": "Other",
+      "summary": "Image-to-Image Edit",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "openai/gpt-image-2"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Edit instructions for the image."
+          },
+          "image": {
+            "description": "Source image(s) as base64 data URI(s). Pass a single string, or an array (OpenAI-compatible image[]) to fuse multiple sources — e.g. a reference image + a brand logo. Max 4 for OpenAI, 3 for Google. Multi-image cannot be combined with mask.",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^data:image/"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^data:image/"
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            ]
+          },
+          "mask": {
+            "type": "string",
+            "description": "Optional mask as base64 data URI; transparent pixels mark the editable region. OpenAI models only — rejected for Google models.",
+            "pattern": "^data:image/"
+          },
+          "size": {
+            "type": "string",
+            "enum": ["1024x1024", "1792x1024", "1024x1792"],
+            "default": "1024x1024"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1
+          },
+          "quality": {
+            "type": "string"
+          }
+        },
+        "required": ["prompt", "image"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "images.generate",
+      "method": "POST",
+      "path": "/v1/images/generations",
+      "tag": "Other",
+      "summary": "Image Generation",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Image model to use"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text description of the image to generate",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "size": {
+            "type": "string",
+            "description": "Image dimensions",
+            "enum": ["1024x1024", "1792x1024", "1024x1792"],
+            "default": "1024x1024"
+          },
+          "n": {
+            "type": "integer",
+            "description": "Number of images to generate",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1
+          },
+          "quality": {
+            "type": "string"
+          }
+        },
+        "required": ["prompt"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "images.getResult",
+      "method": "GET",
+      "path": "/v1/images/generations/{id}",
+      "tag": "Other",
+      "summary": "Retrieve a stored image result",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "images.listHistory",
+      "method": "GET",
+      "path": "/v1/images",
+      "tag": "Other",
+      "summary": "List generated images",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "object": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "integer"
+                },
+                "poll_url": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "b64_json": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      },
+                      "duration_seconds": {
+                        "type": "number"
+                      },
+                      "credits": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "images.listModels",
+      "method": "GET",
+      "path": "/v1/images/models",
+      "tag": "Other",
+      "summary": "List image models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "object": {
+                  "type": "string"
+                },
+                "owned_by": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "pricing": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "type": "number"
+                    },
+                    "output": {
+                      "type": "number"
+                    },
+                    "cache_read": {
+                      "type": "number"
+                    },
+                    "cache_write": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "messages.create",
+      "method": "POST",
+      "path": "/v1/messages",
+      "tag": "Other",
+      "summary": "Anthropic Messages",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Anthropic model id (or any BlockRun-routable Anthropic alias)."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["role", "content"],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": ["user", "assistant"]
+                },
+                "content": {
+                  "description": "String, or array of Anthropic content blocks (text/image/tool_use/tool_result).",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "system": {
+            "description": "System prompt — string, or array of { type: 'text', text }.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum tokens to generate."
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stop_sequences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stream": {
+            "type": "boolean",
+            "const": false,
+            "description": "Return a single JSON response."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Anthropic tool definitions."
+          },
+          "tool_choice": {
+            "type": "object",
+            "description": "Anthropic tool_choice spec."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "user_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": ["model", "messages", "max_tokens"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "stop_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "models.list",
+      "method": "GET",
+      "path": "/v1/models",
+      "tag": "Other",
+      "summary": "List text models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "object": {
+                  "type": "string"
+                },
+                "owned_by": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "pricing": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "type": "number"
+                    },
+                    "output": {
+                      "type": "number"
+                    },
+                    "cache_read": {
+                      "type": "number"
+                    },
+                    "cache_write": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "music.generate",
+      "method": "POST",
+      "path": "/v1/audio/generations",
+      "tag": "Other",
+      "summary": "Music Generation",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "minimax/music-2.5+"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "High-level description of the song (genre, mood, instrumentation)."
+          },
+          "lyrics": {
+            "type": "string",
+            "description": "Optional song lyrics. Not accepted by elevenlabs/music-v2.5 (400 before payment); cannot be combined with instrumental=true."
+          },
+          "instrumental": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, generate an instrumental track."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 240,
+            "default": 30,
+            "description": "Target length. ElevenLabs Music is exactly this long and priced on it; MiniMax always returns ~3 min; Lyria 3.5 follows it approximately; Lyria 3 Clip is always 30 s."
+          }
+        },
+        "required": ["prompt"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "music.getJob",
+      "method": "GET",
+      "path": "/v1/audio/generations/{id}",
+      "tag": "Other",
+      "summary": "Get music generation status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "responses.create",
+      "method": "POST",
+      "path": "/v1/responses",
+      "tag": "Other",
+      "summary": "OpenAI Responses API",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "OpenAI model id (gpt-5.x, o-series, codex; with or without the openai/ prefix)."
+          },
+          "input": {
+            "description": "String, or array of Responses input items (messages, function_call_output, reasoning replays, …).",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "instructions": {
+            "type": "string",
+            "description": "System/developer instructions."
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum tokens to generate (bounds the x402 quote)."
+          },
+          "stream": {
+            "type": "boolean",
+            "const": false,
+            "description": "Return a single JSON response."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Responses tool definitions (function, web_search, …)."
+          },
+          "tool_choice": {
+            "description": "Responses tool_choice spec."
+          },
+          "reasoning": {
+            "type": "object",
+            "description": "Reasoning config, e.g. { effort: \"high\" }."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra output fields, e.g. reasoning.encrypted_content."
+          },
+          "text": {
+            "type": "object",
+            "description": "Text/format options (json_object, json_schema, verbosity)."
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "service_tier": {
+            "type": "string",
+            "description": "Request the default, flex, fast or priority processing tier where the model and account support it."
+          },
+          "background": {
+            "type": "boolean",
+            "const": false,
+            "description": "Return the response in the current request."
+          },
+          "store": {
+            "type": "boolean",
+            "const": false,
+            "description": "BlockRun does not store a response for subsequent requests."
+          }
+        },
+        "required": ["model", "input"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "search.live",
+      "method": "POST",
+      "path": "/v1/search",
+      "tag": "Other",
+      "summary": "Grok Live Search",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 300000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "sources": {
+            "type": "array",
+            "description": "Data sources to search",
+            "items": {
+              "type": "string",
+              "enum": ["web", "news"]
+            }
+          },
+          "max_results": {
+            "type": "integer",
+            "description": "Maximum number of results per source",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Grok-written summary of the results"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["url", "title"],
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "sources_used": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "poll_url": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "videos.generate",
+      "method": "POST",
+      "path": "/v1/videos/generations",
+      "tag": "Other",
+      "summary": "Submit Video Generation Job",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Video model to use",
+            "default": "xai/grok-imagine-video"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text description of the video to generate",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Optional seed image URL for image-to-video. Mutually exclusive with real_face_asset_id."
+          },
+          "real_face_asset_id": {
+            "type": "string",
+            "pattern": "^ta_[A-Za-z0-9]+$",
+            "description": "Optional BytePlus RealFace asset id (format `ta_xxxxxxxx`) for consistent real-person character video. Only Seedance 2.0 / 2.0-fast support it. Get the id from the RealFace enrollment flow (see /docs/video/real-person-ip). Mutually exclusive with image_url."
+          },
+          "last_frame_url": {
+            "type": "string",
+            "description": "Optional final-frame seed image for first-and-last-frame interpolation. Requires image_url and a Seedance model."
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional Seedance omni / multi-reference images (up to 9 on the 2.0 family, 30 on seedance-2.5). Cite them as \"image 1\", \"image 2\" in the prompt. Mutually exclusive with image_url, last_frame_url, and real_face_asset_id."
+          },
+          "input_type": {
+            "type": "string",
+            "enum": ["text", "image", "first_last_frame", "reference"],
+            "description": "Optional explicit mode assertion. If provided, it must match the seed fields: text=no seed inputs, image=image_url or real_face_asset_id, first_last_frame=image_url+last_frame_url, reference=reference_image_urls and/or reference_videos / reference_audios."
+          },
+          "reference_videos": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": ["reference"]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Optional declared clip length. Not used for pricing (every clip is quoted at the model's reference-clip ceiling); a declaration over that ceiling is refused with a free 400 before payment."
+                }
+              },
+              "required": ["url"]
+            },
+            "description": "Optional Seedance reference-to-video (r2v / multimodal_reference): up to 3 reference video clips that condition the generation, each within the model's ceiling (15.2s on the 2.0 family, 30.2s on seedance-2.5). Billed per reference second, quoted at that ceiling. Its own mode — combinable with reference_image_urls, mutually exclusive with image_url, last_frame_url, and real_face_asset_id."
+          },
+          "reference_audios": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": ["reference"]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Optional declared clip length. Not used for pricing (every clip is quoted at the model's reference-clip ceiling); a declaration over that ceiling is refused with a free 400 before payment."
+                }
+              },
+              "required": ["url"]
+            },
+            "description": "Optional Seedance reference audio (multimodal_reference): up to 3 reference audio clips, each within the model's ceiling. Requires a reference image or video alongside. Same mode as reference_videos."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Duration billed for (defaults to model default)"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "type": "string"
+          }
+        },
+        "required": ["prompt"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "videos.getJob",
+      "method": "GET",
+      "path": "/v1/videos/generations/{id}",
+      "tag": "Other",
+      "summary": "Get video generation status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "poll_url": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "b64_json": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "videos.listModels",
+      "method": "GET",
+      "path": "/v1/video/models",
+      "tag": "Other",
+      "summary": "List video models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "object": {
+                  "type": "string"
+                },
+                "owned_by": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "pricing": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "type": "number"
+                    },
+                    "output": {
+                      "type": "number"
+                    },
+                    "cache_read": {
+                      "type": "number"
+                    },
+                    "cache_write": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  ],
+  "definitions": {}
+}

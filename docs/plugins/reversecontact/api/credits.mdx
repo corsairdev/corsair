@@ -1,0 +1,147 @@
+---
+title: "Reverse Contact API: Credits"
+sidebarTitle: "Credits"
+description: "Reverse Contact API reference for Credits: 1 `reversecontact.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Reverse Contact API reference](/plugins/reversecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUsage
+
+`credits.getUsage`
+
+Returns workspace credit balance and rate limit status. For plans with cached allowances, data.cachedAllowance reports the daily allowance (day, allowance, used, billedResults, remaining, resetsAt and history). The optional historyDays query parameter selects 0 to 90 days of history and defaults to 30. Other plans return null for data. The balance and the rate limits are in the quotas block. Credits: 0 (free). Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.credits.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historyDays` | `number` | No | Number of prior UTC days to include in allowance history. The API defaults to 30. Use 0 to skip the history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & (
+  {
+    cachedAllowance?: {
+      day?: string | null,
+      allowance?: number | null | null,
+      used?: number | null,
+      billedResults?: number | null,
+      remaining?: number | null | null,
+      resetsAt?: string | null,
+      history?: {
+        day?: string | null,
+        allowance?: number | null | null,
+        used?: number | null,
+        billedResults?: number | null
+      }[] | null
+    } | null | null
+  } | null
+) | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

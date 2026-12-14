@@ -1,0 +1,122 @@
+---
+title: "Runway plugin"
+sidebarTitle: "Overview"
+description: "Check Runway credits and submit video, image and audio generation tasks."
+---
+
+Use **Runway** through Corsair: one client, typed API calls.
+
+Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. All generation tasks spend credits. Use HTTPS media inputs. Poll tasks.get at most once every five seconds per ID. Stop on FAILED or CANCELLED. On SUCCEEDED use tasks.outputLinks to obtain private temporary URLs and save the files promptly. Links expire within 24 to 48 hours. Follow Runway attribution requirements when publishing an app.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/runway better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/runway better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/runway better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/runway better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { runway } from '@corsair-dev/runway';
+
+export const corsair = createCorsair({
+	plugins: [
+		runway(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `runway({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'runway',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check available generation credits.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.runway.api.organization.balance({});
+```
+
+
+**Generate a 2 to 10 second clip with Gen-4.5. Spends credits.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.runway.api.videos.fromText({
+	model: 'gen4.5',
+	promptText: 'Clouds drift overhead',
+	duration: 5,
+	ratio: '1280:720',
+});
+```
+
+
+See the full list on the [API](/plugins/runway/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/runway/api">
+    Every `runway.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,495 @@
+---
+title: "Clerk webhooks"
+sidebarTitle: "Webhooks"
+description: "Clerk incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Clerk plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/clerk/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `organization`
+  - `created` (`organization.created`)
+  - `deleted` (`organization.deleted`)
+  - `updated` (`organization.updated`)
+- `organizationMembership`
+  - `created` (`organizationMembership.created`)
+  - `deleted` (`organizationMembership.deleted`)
+  - `updated` (`organizationMembership.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Organization
+
+### Created
+
+`organization.created`
+
+An organization was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `event` | Yes | — |
+| `type` | `organization.created` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `instance_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  object: event,
+  type: organization.created,
+  timestamp: number,
+  instance_id: string,
+  data: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clerk({
+    webhookHooks: {
+        organization: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`organization.deleted`
+
+An organization was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `event` | Yes | — |
+| `type` | `organization.deleted` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `instance_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  deleted: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  object: event,
+  type: organization.deleted,
+  timestamp: number,
+  instance_id: string,
+  data: {
+    id: string,
+    deleted: true
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clerk({
+    webhookHooks: {
+        organization: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`organization.updated`
+
+An organization was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `event` | Yes | — |
+| `type` | `organization.updated` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `instance_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  object: event,
+  type: organization.updated,
+  timestamp: number,
+  instance_id: string,
+  data: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clerk({
+    webhookHooks: {
+        organization: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization Membership
+
+### Created
+
+`organizationMembership.created`
+
+An organization membership was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `event` | Yes | — |
+| `type` | `organizationMembership.created` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `instance_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  organization: {
+    id: string
+  },
+  role: string,
+  public_user_data: {
+    user_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  object: event,
+  type: organizationMembership.created,
+  timestamp: number,
+  instance_id: string,
+  data: {
+    id: string,
+    organization: {
+      id: string
+    },
+    role: string,
+    public_user_data: {
+      user_id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clerk({
+    webhookHooks: {
+        organizationMembership: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`organizationMembership.deleted`
+
+An organization membership was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `event` | Yes | — |
+| `type` | `organizationMembership.deleted` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `instance_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  organization: {
+    id: string
+  },
+  role: string,
+  public_user_data: {
+    user_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  object: event,
+  type: organizationMembership.deleted,
+  timestamp: number,
+  instance_id: string,
+  data: {
+    id: string,
+    organization: {
+      id: string
+    },
+    role: string,
+    public_user_data: {
+      user_id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clerk({
+    webhookHooks: {
+        organizationMembership: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`organizationMembership.updated`
+
+An organization membership was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `event` | Yes | — |
+| `type` | `organizationMembership.updated` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `instance_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  organization: {
+    id: string
+  },
+  role: string,
+  public_user_data: {
+    user_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  object: event,
+  type: organizationMembership.updated,
+  timestamp: number,
+  instance_id: string,
+  data: {
+    id: string,
+    organization: {
+      id: string
+    },
+    role: string,
+    public_user_data: {
+      user_id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clerk({
+    webhookHooks: {
+        organizationMembership: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

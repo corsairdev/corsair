@@ -1,0 +1,774 @@
+{
+  "id": "orderdesk",
+  "displayName": "Order Desk",
+  "description": "Manage Order Desk orders, line items, shipments, folders and inventory.",
+  "npmPackageName": "@corsair-dev/orderdesk",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 21,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "store_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "orderdesk.api.inventory.create",
+      "shortPath": "inventory.create",
+      "description": "Create a SKU in inventory.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, code: string, stock?: number, price?: number, weight?: number, manufacturer_sku?: string, location?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "inventory_item",
+            "optional": false,
+            "type": "{ id: number, name: string, code: string, stock?: number, price?: number, manufacturer_sku?: string, location?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.inventory.delete",
+      "shortPath": "inventory.delete",
+      "description": "Delete an inventory record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.inventory.get",
+      "shortPath": "inventory.get",
+      "description": "Get a single inventory record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "inventory_item",
+            "optional": false,
+            "type": "{ id: number, name: string, code: string, stock?: number, price?: number, manufacturer_sku?: string, location?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.inventory.list",
+      "shortPath": "inventory.list",
+      "description": "Search inventory by SKU, location or keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "manufacturer_sku",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "total_records",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "records_returned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inventory_items",
+            "optional": false,
+            "type": "{ id: number, name: string, code: string, stock?: number, price?: number, manufacturer_sku?: string, location?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.items.create",
+      "shortPath": "items.create",
+      "description": "Add an order item and recalculate totals.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, code: string, quantity: number, price: number, weight?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.items.delete",
+      "shortPath": "items.delete",
+      "description": "Delete a recorded item from the order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.items.get",
+      "shortPath": "items.get",
+      "description": "Get one item for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "order_item",
+            "optional": false,
+            "type": "{ id: number, name?: string, code?: string, price?: number, quantity?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.items.list",
+      "shortPath": "items.list",
+      "description": "List items for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "total_records",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "order_items",
+            "optional": false,
+            "type": "{ id: number, name?: string, code?: string, price?: number, quantity?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.orders.addHistory",
+      "shortPath": "orders.addHistory",
+      "description": "Append a permanent note to the order history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, source_name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "{ id: string, source_id?: string, source_name?: string, folder_id?: number, order_total?: number, order_items?: { id: number, name?: string, code?: string, price?: number, quantity?: number }[], order_shipments?: { id: number, order_id?: number, carrier_code?: string, tracking_number?: string, status?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Create an order with shipping details. This may incur order fees and trigger fulfillment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ source_id: string, source_name: string, order_items: { name: string, code: string, quantity: number, price: number, weight?: number }[], shipping: { first_name: string, last_name: string, company?: string, address1: string, address2?: string, city: string, state: string, postal_code: string, country: string }, shipping_method?: string, folder_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "{ id: string, source_id?: string, source_name?: string, folder_id?: number, order_total?: number, order_items?: { id: number, name?: string, code?: string, price?: number, quantity?: number }[], order_shipments?: { id: number, order_id?: number, carrier_code?: string, tracking_number?: string, status?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.orders.delete",
+      "shortPath": "orders.delete",
+      "description": "Delete an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Read an order by internal ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "{ id: string, source_id?: string, source_name?: string, folder_id?: number, order_total?: number, order_items?: { id: number, name?: string, code?: string, price?: number, quantity?: number }[], order_shipments?: { id: number, order_id?: number, carrier_code?: string, tracking_number?: string, status?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Search orders by folder or external source.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "total_records",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "records_returned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ id: string, source_id?: string, source_name?: string, folder_id?: number, order_total?: number, order_items?: { id: number, name?: string, code?: string, price?: number, quantity?: number }[], order_shipments?: { id: number, order_id?: number, carrier_code?: string, tracking_number?: string, status?: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.orders.move",
+      "shortPath": "orders.move",
+      "description": "Move orders to a folder and trigger its rules.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ order_id_list: number[], destination_folder_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ order_id: number, original_folder_id?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.shipments.batch",
+      "shortPath": "shipments.batch",
+      "description": "Record multiple shipments and potentially trigger notifications. Inspect each result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ order_id: number, tracking_number: string, carrier_code: string, shipment_method?: string, cost?: number, weight?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ order_id: number, status: success | error }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.shipments.create",
+      "shortPath": "shipments.create",
+      "description": "Record a shipment. This may trigger notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, carrier_code: string, shipment_method?: string, cost?: number, weight?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.shipments.delete",
+      "shortPath": "shipments.delete",
+      "description": "Delete a recorded parcel from the order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.shipments.get",
+      "shortPath": "shipments.get",
+      "description": "Get one parcel for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "shipment",
+            "optional": false,
+            "type": "{ id: number, order_id?: number, carrier_code?: string, tracking_number?: string, status?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.shipments.list",
+      "shortPath": "shipments.list",
+      "description": "List shipments for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "total_records",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "shipments",
+            "optional": false,
+            "type": "{ id: number, order_id?: number, carrier_code?: string, tracking_number?: string, status?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.store.get",
+      "shortPath": "store.get",
+      "description": "Read store identity and folder IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "store",
+            "optional": false,
+            "type": "{ id: string, name: string, folders?: Record<string, string> }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "orderdesk.api.store.verify",
+      "shortPath": "store.verify",
+      "description": "Verify the connection and get the current server time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "current_date_time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "orderdesk.webhooks.orders.posted",
+      "shortPath": "orders.posted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ id: string }",
+      "usageExample": "orderdesk({\n    webhookHooks: {\n        orders: {\n            posted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

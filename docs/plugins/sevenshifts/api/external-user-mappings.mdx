@@ -1,0 +1,341 @@
+---
+title: "7shifts API: External User Mappings"
+sidebarTitle: "External User Mappings"
+description: "7shifts API reference for External User Mappings: 6 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`externalUserMappings.create`
+
+Create External User Mapping for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.externalUserMappings.create({ company_id: 1, user_id: 1, external_user_id: '555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID |
+| `user_id` | `number` | Yes | User ID in 7Shifts |
+| `external_user_id` | `string` | Yes | User ID in External System |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  external_user_id?: string | null | null,
+  company_id?: number | null | null,
+  location_id?: number | null | null,
+  application_name?: string | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  user_active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`externalUserMappings.createMany`
+
+Create User External Mappings for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.externalUserMappings.createMany({
+	company_id: 1,
+	data: [{ external_user_id: '555' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_user_id: string,
+  user_id?: number,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  phone_number?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mapped?: {
+    external_user_id?: string | null,
+    user_id?: number | null
+  }[] | null,
+  exceptions?: {
+    external_user_id?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`externalUserMappings.delete`
+
+Delete External User Mapping for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.externalUserMappings.delete({ company_id: 1, identifier: '555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `identifier` | `string` | Yes | User ID. Accepted values are 7Shifts user id, external user id or user email address. Use prefix ext: for external id or email: for email address |
+| `location_id` | `number` | No | Location ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`externalUserMappings.get`
+
+Retrieve User External Mapping for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.externalUserMappings.get({ company_id: 1, identifier: '555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `identifier` | `string` | Yes | User ID. Accepted values are 7Shifts user id or external user id. Use prefix ext: for external id |
+| `location_id` | `number` | No | Location ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  external_user_id?: string | null | null,
+  company_id?: number | null | null,
+  location_id?: number | null | null,
+  application_name?: string | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  user_active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`externalUserMappings.list`
+
+List External User Mapping for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.externalUserMappings.list({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID |
+| `user_id` | `number` | No | The 7shifts user ID |
+| `external_user_id` | `string` | No | The external user ID |
+| `modified_since` | `string` | No | Return records that have been modified since the specified date. Format YYYY-MM-DD |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  external_user_id?: string | null | null,
+  company_id?: number | null | null,
+  location_id?: number | null | null,
+  application_name?: string | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  user_active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`externalUserMappings.update`
+
+Update External User Mappings for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.externalUserMappings.update({ company_id: 1, identifier: '555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `identifier` | `string` | Yes | User ID. Accepted values are 7Shifts user id or external user id. Use prefix ext: for external id |
+| `location_id` | `number` | No | Location ID |
+| `user_id` | `number` | No | User ID in 7Shifts |
+| `external_user_id` | `string` | No | User ID in External System |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  external_user_id?: string | null | null,
+  company_id?: number | null | null,
+  location_id?: number | null | null,
+  application_name?: string | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  user_active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

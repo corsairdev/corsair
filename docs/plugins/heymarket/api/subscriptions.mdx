@@ -1,0 +1,351 @@
+---
+title: "Heymarket API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Heymarket API reference for Subscriptions: 6 `heymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`subscriptions.count`
+
+Count of opt-out rows (live rows and tombstones) for the team, matching exactly the rows
+`/v1/unsubscribed_numbers` returns for the same cursor. Send an empty body `{}` for the
+total, or the same `date` / `id` you would send to the feed to count only what remains
+after that cursor — useful for sizing the work still to sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.subscriptions.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Paginated sync feed of the team's opt-out rows. The feed includes both live rows and
+tombstones: rows that were re-subscribed are soft-deleted and remain visible here (and
+only here) so an external sync service can observe re-subscribes.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.subscriptions.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  id?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  op?: string | null,
+  team_id?: number | null,
+  user_id?: number | null,
+  number?: string | null,
+  target?: string | null,
+  set_from_contact?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  double_optin_restricted?: boolean | null,
+  inbox_id?: number | null,
+  inbox_scoped?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookupMany
+
+`subscriptions.lookupMany`
+
+Check the opt-out status of one or more phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.subscriptions.lookupMany({
+	body: {
+		numbers: ['14155551234'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  numbers?: string[],
+  target?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unsubscribed_numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="unsubscribed_numbers full type">
+
+```text
+{
+  number?: string | null,
+  is_unsubscribed?: boolean | null,
+  set_from_contact?: boolean | null,
+  inbox_opt_outs?: {
+    inbox_id?: any | null,
+    set_from_contact?: any | null
+  }[] | null,
+  global_opt_out?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`subscriptions.subscribe`
+
+Opt a phone number back in ("subscribe").
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.subscriptions.subscribe({ number: '14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+| `inbox_id` | `number[]` | No | — |
+| `user_id` | `number` | No | — |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  opted_in_inbox_ids?: number[] | null,
+  applied_scope?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsubscribe
+
+`subscriptions.unsubscribe`
+
+Opt a phone number out of messaging.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.subscriptions.unsubscribe({
+	body: { number: '12345678900' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number: string,
+  inbox_ids?: number[],
+  user_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  opted_out_inbox_ids?: number[] | null,
+  applied_scope?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsubscribeMany
+
+`subscriptions.unsubscribeMany`
+
+Opt many phone numbers out of messaging in a single request (bulk equivalent of
+`POST /v1/unsubscribe`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.subscriptions.unsubscribeMany({
+	body: {
+		phone_numbers: ['12345678900', '12345678901'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone_numbers: string[],
+  inbox_ids?: number[],
+  user_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total_requested?: number | null,
+  total_opted_out?: number | null,
+  total_skipped?: number | null,
+  failed_phone_numbers?: string[] | null,
+  failed_inbox_ids?: number[] | null,
+  partial?: boolean | null,
+  applied_scope?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

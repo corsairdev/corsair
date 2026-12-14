@@ -42,6 +42,8 @@ export type CorsairInternalConfig = {
 	hub?: HubConfig;
 	encryptDataAtRest: boolean;
 	encryptedSearch?: EncryptedSearchOptions;
+	/** Single-tenant only: a client held to the named accounts, for a hub envelope that names one. */
+	boundClient?: (accounts: Record<string, string>) => object;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -172,7 +174,7 @@ export function createCorsair<const Plugins extends readonly CorsairPlugin[]>(
 		return tenantWrapper;
 	}
 
-	const client = buildCorsairClient(config.plugins, {
+	const options = {
 		database: resolvedDatabase,
 		tenantId: undefined,
 		kek,
@@ -181,7 +183,10 @@ export function createCorsair<const Plugins extends readonly CorsairPlugin[]>(
 		manualConfig: config.manual,
 		hubConfig: internalConfig.hub,
 		internalConfig,
-	});
+	};
+	const client = buildCorsairClient(config.plugins, options);
+	internalConfig.boundClient = (accounts) =>
+		buildCorsairClient(config.plugins, { ...options, accounts });
 
 	const singleTenant = Object.assign({}, client, {
 		keys: integrationKeys,
@@ -499,12 +504,23 @@ export type {
 	CorsairWebhookHandler,
 	CorsairWebhookMatcher,
 	CorsairWebhookTenantMatcher,
+	PluginWebhookContract,
 	RawWebhookRequest,
+	WebhookContractRequest,
+	WebhookHandshakeResponse,
 	WebhookPathsOf,
 	WebhookRequest,
 	WebhookResponse,
+	WebhookSubscribeErrorCode,
+	WebhookSubscribeRequest,
+	WebhookSubscription,
 	WebhookTenantMatch,
 	WebhookTree,
+} from './webhooks';
+export {
+	getWebhookSubscription,
+	setWebhookSubscription,
+	WebhookSubscribeError,
 } from './webhooks';
 export type {
 	ApplyChangesResult,

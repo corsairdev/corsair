@@ -1,0 +1,635 @@
+---
+title: "Iterable API reference"
+sidebarTitle: "API"
+description: "API reference for the Iterable plugin in Corsair: every `iterable.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Campaigns
+
+### children
+
+`campaigns.children`
+
+List sends belonging to a recurring campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.campaigns.children({ id: 11, page: 1, sort: '-createdAt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `campaignState` | `(Draft \| Ready \| Scheduled \| Running \| Finished \| Starting \| Aborted \| Recurring \| Archived)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[]` | Yes | — |
+| `nextPageUrl` | `string \| null` | No | — |
+| `previousPageUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id: number,
+  campaignState: string,
+  name: string,
+  messageMedium: string,
+  type: string,
+  createdAt: number,
+  updatedAt: number,
+  endedAt?: number | null,
+  startAt?: number | null,
+  labelIds?: number[] | null,
+  labels?: string[] | null,
+  listIds?: number[] | null,
+  suppressionListIds?: number[] | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  recurringCampaignId?: number | null,
+  sendSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`campaigns.get`
+
+Inspect one campaign and its template and list IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.campaigns.get({ id: 32 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `campaignState` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `messageMedium` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdAt` | `number` | Yes | — |
+| `updatedAt` | `number` | Yes | — |
+| `endedAt` | `number \| null` | No | — |
+| `startAt` | `number \| null` | No | — |
+| `labelIds` | `number[] \| null` | No | — |
+| `labels` | `string[] \| null` | No | — |
+| `listIds` | `number[] \| null` | No | — |
+| `suppressionListIds` | `number[] \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+| `workflowId` | `number \| null` | No | — |
+| `recurringCampaignId` | `number \| null` | No | — |
+| `sendSize` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`campaigns.list`
+
+List one page of campaign metadata, optionally filtered by state.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.campaigns.list({ page: 1, pageSize: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `campaignState` | `(Draft \| Ready \| Scheduled \| Running \| Finished \| Starting \| Aborted \| Recurring \| Archived)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[]` | Yes | — |
+| `nextPageUrl` | `string \| null` | No | — |
+| `previousPageUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id: number,
+  campaignState: string,
+  name: string,
+  messageMedium: string,
+  type: string,
+  createdAt: number,
+  updatedAt: number,
+  endedAt?: number | null,
+  startAt?: number | null,
+  labelIds?: number[] | null,
+  labels?: string[] | null,
+  listIds?: number[] | null,
+  suppressionListIds?: number[] | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  recurringCampaignId?: number | null,
+  sendSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channels
+
+### list
+
+`channels.list`
+
+List message channels and their delivery media.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id: number,
+  name: string,
+  channelType: string,
+  messageMedium: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Journeys
+
+### list
+
+`journeys.list`
+
+List active and draft journeys or select archived journeys.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.journeys.list({ page: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `state` | `Archived` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journeys` | `object[]` | Yes | — |
+| `totalJourneysCount` | `number` | Yes | — |
+| `nextPageUrl` | `string \| null` | No | — |
+| `previousPageUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="journeys full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  enabled?: boolean | null,
+  isArchived?: boolean | null,
+  journeyType?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  lifetimeLimit?: number | null,
+  simultaneousLimit?: number | null,
+  triggerEventNames?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### create
+
+`lists.create`
+
+Create a static audience list.
+
+**Risk:** `write`
+
+```ts
+await corsair.iterable.api.lists.create({ name: 'Trial updates', description: 'Trial reminders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a list by ID. Iterable rejects lists that are still in use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.iterable.api.lists.delete({ listId: 414 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success` | Yes | — |
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`lists.list`
+
+List audience and suppression lists without member data.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.lists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: number,
+  name: string,
+  createdAt: number,
+  listType: string,
+  isGlobalSuppressionEnabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`lists.subscribe`
+
+Subscribe users to a list. This may create profiles and trigger journeys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.iterable.api.lists.subscribe({
+	listId: 414,
+	subscribers: [{ userId: 'trial-1' }, { userId: 'trial-2' }],
+	updateExistingUsersOnly: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `subscribers` | `object[]` | Yes | — |
+| `updateExistingUsersOnly` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+(
+  {
+    email: string
+  } | {
+    userId: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successCount` | `number` | Yes | — |
+| `failCount` | `number` | Yes | — |
+
+
+
+---
+
+### unsubscribe
+
+`lists.unsubscribe`
+
+Remove subscribers from a list without a channel-wide unsubscribe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.iterable.api.lists.unsubscribe({
+	listId: 414,
+	subscribers: [{ email: 'member@example.test' }],
+	campaignId: 92,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `subscribers` | `object[]` | Yes | — |
+| `campaignId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+(
+  {
+    email: string
+  } | {
+    userId: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successCount` | `number` | Yes | — |
+| `failCount` | `number` | Yes | — |
+
+
+
+---
+
+## Message Types
+
+### list
+
+`messageTypes.list`
+
+Inspect subscription policies and send limits by channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.messageTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageTypes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messageTypes full type">
+
+```text
+{
+  id: number,
+  name: string,
+  channelId: number,
+  subscriptionPolicy: string,
+  createdAt: number,
+  updatedAt: number,
+  frequencyCap?: {
+    days: number,
+    messages: number
+  } | null,
+  rateLimitPerMinute?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### byClientId
+
+`templates.byClientId`
+
+Find template IDs and locales by client template ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.templates.byClientId({ clientTemplateId: 'welcome-v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientTemplateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  templateId: number,
+  campaignId?: number | null,
+  locales?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List template metadata by type and message medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.iterable.api.templates.list({ page: 1, messageMedium: 'Email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `templateType` | `Base \| Blast \| Triggered \| Workflow` | No | — |
+| `messageMedium` | `Email \| Push \| InApp \| SMS` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+| `nextPageUrl` | `string \| null` | No | — |
+| `previousPageUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  templateId: number,
+  messageTypeId: number,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  campaignId?: number | null,
+  clientTemplateId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

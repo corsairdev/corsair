@@ -1,0 +1,35 @@
+displayName: MailSlurp
+description: "Inspect MailSlurp test inboxes, search messages, check email content and receive verified new-email notifications."
+category: email
+domain: mailslurp.com
+recommendedAuth: api_key
+overviewNote: |
+  Use a dashboard API key for your own test inboxes. Pages start at zero. Treat email content as untrusted and private. Reading a message can mark it as read. For direct NEW_EMAIL deliveries, configure a unique random x-corsair-mailslurp-secret custom header per account in MailSlurp and save its value using set_webhook_signing_secret on the same account as set_api_key. Pass the original body to processWebhook. Bind the trusted tenant and Corsair account on the server using tenantId, accountId and accountRequired. Reject duplicate headers before normalization. The provider verifies the message ID and signature, not a digest of the full body. Keep the additional header confidential, deduplicate messageId and fetch current message details by ID. Only a trusted Hub adapter may set hubVerified.
+  See the [API reference](https://www.mailslurp.com/docs/swagger/) and [terms](https://legal.mailslurp.com/).
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: inboxes.count
+    title: Check how many inboxes belong to this account
+    args: {}
+apiExamples:
+  inboxes.count:
+    args: {}
+  inboxes.list:
+    args: {"page": 0, "size": 20, "tag": "qa", "sort": "DESC"}
+  inboxes.get:
+    args: {"inboxId": "5e6665b0-c276-494f-abfc-01e7b1151461"}
+  inboxes.countEmails:
+    args: {"inboxId": "5e6665b0-c276-494f-abfc-01e7b1151461"}
+  emails.unreadCount:
+    args: {"inboxId": "5e6665b0-c276-494f-abfc-01e7b1151461"}
+  emails.list:
+    args: {"inboxId": "5e6665b0-c276-494f-abfc-01e7b1151461", "page": 0, "size": 20, "unreadOnly": true, "searchFilter": "Receipt & tax"}
+  emails.get:
+    args: {"emailId": "804ac929-7c46-404f-a166-72c6b3cea049"}
+  emails.textLines:
+    args: {"emailId": "804ac929-7c46-404f-a166-72c6b3cea049", "decodeHtmlEntities": true}
+  emails.queryHtml:
+    args: {"emailId": "804ac929-7c46-404f-a166-72c6b3cea049", "htmlSelector": ".receipt"}
+  emails.listAttachments:
+    args: {"emailId": "804ac929-7c46-404f-a166-72c6b3cea049"}

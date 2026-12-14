@@ -1,0 +1,286 @@
+---
+title: "EmailListVerify webhooks"
+sidebarTitle: "Webhooks"
+description: "EmailListVerify incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The EmailListVerify plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/emaillistverify/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `schedules`
+  - `completed` (`schedules.completed`)
+  - `failed` (`schedules.failed`)
+  - `skipped` (`schedules.skipped`)
+  - `test` (`schedules.test`)
+
+## HTTP handler setup
+
+Enable `multiTenancy` and `multiAccount` on the server. For this dedicated route, set `ELV_RECEIVER_TENANT_ID` to the tenant and `ELV_RECEIVER_ACCOUNT_ID` to the Corsair account row ID saved during setup. For multiple subscriptions, look up the pair in a server-side routing table for each receiver. Store the provider schedule ID separately with `keys.set_webhook_id`.
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // This route belongs to one schedule. Use trusted server configuration for
+    // query.tenantId and options.accountId, independent of the incoming URL.
+    const tenantId = process.env.ELV_RECEIVER_TENANT_ID?.trim();
+    const accountId = process.env.ELV_RECEIVER_ACCOUNT_ID?.trim();
+    if (!tenantId || !accountId) {
+        return Response.json({ success: false }, { status: 503 });
+    }
+    const body = await request.text();
+    const result = await processWebhook(
+        corsair,
+        headers,
+        body,
+        { tenantId },
+        { plugin: "emaillistverify", accountId, accountRequired: true },
+    );
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Schedules
+
+### Completed
+
+`schedules.completed`
+
+Receive scheduled_verification.completed notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `scheduled_verification.completed \| scheduled_verification.skipped \| scheduled_verification.failed \| scheduled_verification.test` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `run` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  listId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+emaillistverify({
+    webhookHooks: {
+        schedules: {
+            completed: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`schedules.failed`
+
+Receive scheduled_verification.failed notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `scheduled_verification.completed \| scheduled_verification.skipped \| scheduled_verification.failed \| scheduled_verification.test` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `run` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  listId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+emaillistverify({
+    webhookHooks: {
+        schedules: {
+            failed: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Skipped
+
+`schedules.skipped`
+
+Receive scheduled_verification.skipped notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `scheduled_verification.completed \| scheduled_verification.skipped \| scheduled_verification.failed \| scheduled_verification.test` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `run` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  listId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+emaillistverify({
+    webhookHooks: {
+        schedules: {
+            skipped: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Test
+
+`schedules.test`
+
+Receive scheduled_verification.test notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `scheduled_verification.completed \| scheduled_verification.skipped \| scheduled_verification.failed \| scheduled_verification.test` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `run` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  listId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+emaillistverify({
+    webhookHooks: {
+        schedules: {
+            test: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

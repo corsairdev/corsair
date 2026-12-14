@@ -1,0 +1,264 @@
+---
+title: "LeadOcean API: Account"
+sidebarTitle: "Account"
+description: "LeadOcean API reference for Account: 2 `leadocean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadOcean API reference](/plugins/leadocean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Free. With a key or a session. Composed from the same functions as the dashboard, so the API and the app cannot disagree. Billing here is the subscription STATE only — invoices and payment details stay behind sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | One document per account. `records.ceiling` is null on a fair-use plan (nothing to run out of); `records.whenOver` says what happens past it: throttled (paid, paced to 1 request a minute) or refused (free plan, 402). `pace` is the fair-use pace of the 2026-10 plans (Solo, Agency, Platform): the windows the account is bound by, separately for search and enrichment, and which one is slowing it right now, if any. `subscription` is null until the account has ever subscribed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    id?: string | null,
+    email?: string | null,
+    plan?: string | null | null,
+    fairUse?: boolean | null,
+    suspended?: boolean | null,
+    emailVerified?: boolean | null,
+    createdAt?: string | null | null
+  } | null,
+  team?: {
+    role?: string | null,
+    viewKeys?: boolean | null,
+    owner?: {
+      email?: string | null,
+      name?: string | null | null
+    } | null,
+    seats?: {
+      limit?: number | null,
+      used?: number | null,
+      pending?: number | null
+    } | null
+  } | null,
+  key?: {
+    id?: string | null,
+    prefix?: string | null | null,
+    scopes?: string[] | null,
+    maxDepth?: number | null | null
+  } | null | null,
+  records?: {
+    ceiling?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    addOn?: number | null,
+    period?: string | null,
+    periodKey?: string | null,
+    resetsAt?: string | null | null,
+    overLimit?: boolean | null,
+    whenOver?: string | null
+  } | null,
+  pace?: {
+    search?: {
+      window?: string | null,
+      windowLabel?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      resetsAt?: string | null
+    }[] | null,
+    enrich?: {
+      window?: string | null,
+      windowLabel?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      resetsAt?: string | null
+    }[] | null,
+    company?: {
+      window?: string | null,
+      windowLabel?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      resetsAt?: string | null
+    }[] | null,
+    enrichCounts?: string | null,
+    enrichCountsNote?: string | null,
+    paced?: {
+      kind?: string | null,
+      window?: string | null,
+      windowLabel?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      resetsAt?: string | null
+    } | null | null
+  } | null | null,
+  testPack?: {
+    size?: string | null,
+    search?: {
+      used?: number | null,
+      limit?: number | null
+    } | null,
+    enrich?: {
+      used?: number | null,
+      limit?: number | null
+    } | null,
+    exportRows?: number | null,
+    rps?: number | null | null,
+    days?: number | null,
+    startedAt?: string | null,
+    endsAt?: string | null
+  } | null | null,
+  grant?: {
+    planSlug?: string | null,
+    endsAt?: string | null | null,
+    daysLeft?: number | null | null,
+    discountPercent?: number | null,
+    discountMonths?: number | null | null,
+    active?: boolean | null,
+    awaitingVerification?: boolean | null,
+    discountUntil?: string | null | null
+  } | null | null,
+  subscription?: {
+    status?: string | null | null,
+    planSlug?: string | null | null,
+    currentPeriodEnd?: string | null | null,
+    cancelAtPeriodEnd?: boolean | null
+  } | null | null,
+  exports?: {
+    day?: {
+      used?: number | null,
+      limit?: number | null,
+      resetsAt?: string | null
+    } | null,
+    period?: {
+      used?: number | null,
+      limit?: number | null,
+      resetsAt?: string | null | null
+    } | null,
+    maxRows?: number | null,
+    override?: {
+    } | null | null,
+    week?: {
+      sharedWith?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      reserved?: number | null,
+      left?: number | null,
+      resetsAt?: string | null
+    } | null | null
+  } | null | null,
+  rate?: {
+    rps?: number | null | null,
+    rpm?: number | null | null,
+    throttledRpm?: number | null | null
+  } | null,
+  search?: {
+    view?: string | null,
+    maxDepth?: number | null,
+    companyMaxDepth?: number | null,
+    deepWalk?: {
+      people?: boolean | null,
+      companies?: boolean | null
+    } | null,
+    thinFields?: string[] | null | null,
+    companyPace?: boolean | null,
+    paceNotice?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`account.getUsage`
+
+Get records used this billing period and daily totals, without consuming records.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.account.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | Your own account. Counted over the PLAN’s period, which is not always a calendar month — read `period` and `resetsAt` rather than assuming. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  month?: string | null,
+  period?: string | null,
+  resetsAt?: string | null | null,
+  used?: number | null,
+  plan?: {
+    slug?: string | null,
+    rps?: number | null,
+    rpm?: number | null,
+    monthlyCredits?: number | null | null
+  } | null | null,
+  daily?: {
+    day?: string | null,
+    keyId?: string | null,
+    enrich?: number | null,
+    search?: number | null,
+    credits?: number | null,
+    r429?: number | null,
+    r402?: number | null,
+    records?: number | null,
+    recordsOwn?: number | null
+  }[] | null,
+  perKey?: {
+    key?: {
+    } | null,
+    enrich?: number | null,
+    search?: number | null,
+    credits?: number | null,
+    r429?: number | null,
+    r402?: number | null,
+    records?: number | null,
+    recordsOwn?: number | null
+  }[] | null,
+  perMember?: {
+    id?: string | null,
+    email?: string | null | null,
+    enrich?: number | null,
+    search?: number | null,
+    records?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

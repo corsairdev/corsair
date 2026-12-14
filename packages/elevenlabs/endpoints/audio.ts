@@ -5,6 +5,7 @@ import {
 	elevenLabsJson,
 	logQuietly,
 	pathId,
+	speechResultOptions,
 	TIMEOUTS_MS,
 	toBinaryResult,
 } from '../client';
@@ -158,6 +159,7 @@ export const changeVoice: ElevenLabsEndpoints['voiceChangerConvert'] = async (
 ) => {
 	const input =
 		ElevenLabsEndpointInputSchemas.voiceChangerConvert.parse(rawInput);
+	const resultOptions = speechResultOptions(ctx, 'voiceChanger.convert', input);
 	const form = new FormData();
 	appendFile(form, 'audio', input);
 	appendFields(form, {
@@ -182,7 +184,7 @@ export const changeVoice: ElevenLabsEndpoints['voiceChangerConvert'] = async (
 					timeoutMs: TIMEOUTS_MS.longGeneration,
 				},
 			),
-			input,
+			resultOptions,
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.voiceChanger.convert', {

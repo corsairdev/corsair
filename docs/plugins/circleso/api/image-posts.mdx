@@ -1,0 +1,669 @@
+---
+title: "Circle API: Image Posts"
+sidebarTitle: "Image Posts"
+description: "Circle API reference for Image Posts: 5 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`imagePosts.create`
+
+Creates an image post (a gallery of one or more images with an optional caption) in an image space. Each image is referenced by the signed_id of a file uploaded through a direct upload. The post is published by default. Invalid or expired image signed_ids, files that have not been uploaded, empty galleries, non-positive image dimensions and non-image spaces return a client validation error without creating a post. Image reference and missing-upload errors identify the zero-based index in gallery_attributes.images_attributes. Upload each file to direct_upload.url before creating the post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.imagePosts.create({
+	space_id: 1,
+	gallery_attributes: {
+		images_attributes: [{ image: 'mock-upload-signed-id', width: 640, height: 480 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | Image space ID |
+| `slug` | `string` | No | URL slug for the post. Generated automatically when omitted. |
+| `status` | `draft \| published \| scheduled` | No | Post status. Defaults to published. |
+| `is_liking_enabled` | `boolean` | No | Whether likes are shown on the post |
+| `is_comments_enabled` | `boolean` | No | Whether comments are shown on the post |
+| `topics` | `number[]` | No | IDs of topics to add to the post |
+| `tiptap_body` | `object` | No | Caption of the post in Tiptap JSON format. See https://api.circle.so/get-started/concepts/tiptap-editor |
+| `gallery_attributes` | `object` | Yes | — |
+| `user_email` | `string` | No | email of the author (preferred over user_id) |
+| `user_id` | `number` | No | id of the author |
+| `is_pinned` | `boolean` | No | whether the post should be pinned to the top |
+
+<AccordionGroup>
+<Accordion title="tiptap_body full type">
+
+```text
+{
+  body?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="gallery_attributes full type">
+
+```text
+{
+  images_attributes: {
+    id?: number,
+    image: string,
+    width: number,
+    height: number
+  }[],
+  downloadable_images?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  post?: {
+    id?: number | null,
+    status?: string | null,
+    name?: string | null | null,
+    tiptap_body?: {
+      body?: {
+        type?: string | null,
+        content?: {
+        }[] | null
+      } | null,
+      circle_ios_fallback_text?: string | null,
+      attachments?: any[] | null,
+      inline_attachments?: any[] | null,
+      sgids_to_object_map?: {
+      } | null,
+      format?: string | null,
+      community_members?: {
+        id?: number | null,
+        name?: string | null,
+        headline?: string | null,
+        avatar_url?: string | null | null,
+        roles?: {
+          admin?: boolean | null,
+          moderator?: boolean | null
+        } | string[] | null | null,
+        rich_text_field_sgid?: string | null,
+        member_tags?: {
+          id?: number | null,
+          name?: string | null,
+          emoji?: string | null,
+          color?: string | null,
+          is_public?: boolean | null,
+          is_background_enabled?: boolean | null,
+          display_format?: string | null,
+          display_locations?: string[] | null,
+          custom_emoji_dark_url?: string | null,
+          custom_emoji_url?: string | null
+        }[] | null
+      }[] | null,
+      entities?: any[] | null,
+      group_mentions?: any[] | null,
+      polls?: any[] | null
+    } | null | null,
+    body?: {
+      id?: number | null,
+      name?: string | null,
+      body?: string | null,
+      record_type?: string | null,
+      record_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    slug?: string | null,
+    url?: string | null,
+    space_name?: string | null,
+    space_slug?: string | null,
+    space_id?: number | null,
+    user_id?: number | null,
+    user_email?: string | null,
+    user_name?: string | null,
+    comments_count?: number | null,
+    community_id?: number | null,
+    hide_meta_info?: boolean | null,
+    user_avatar_url?: string | null | null,
+    published_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    cover_image?: string | null | null,
+    cover_image_url?: string | null | null,
+    cardview_thumbnail?: string | null | null,
+    cardview_thumbnail_url?: string | null | null,
+    is_pinned?: boolean | null,
+    is_comments_enabled?: boolean | null,
+    is_comments_closed?: boolean | null,
+    is_liking_enabled?: boolean | null,
+    flagged_for_approval_at?: string | null | null,
+    custom_html?: string | null | null,
+    likes_count?: number | null,
+    topics?: number[] | null,
+    member_posts_count?: number | null,
+    member_comments_count?: number | null,
+    member_likes_count?: number | null,
+    gallery?: {
+      id?: number | null,
+      downloadable_images?: boolean | null,
+      images?: {
+        id?: number | null,
+        signed_id?: string | null,
+        original_url?: string | null,
+        url?: string | null,
+        filename?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`imagePosts.delete`
+
+Deletes an image post from an image space. The post is soft-deleted and unpinned if it was the pinned post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.imagePosts.delete({ space_id: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | Image space ID |
+| `id` | `number` | Yes | Image post ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`imagePosts.duplicate`
+
+Creates a copy of an image post in the same image space, with the same author, images, caption and settings, and any of its topics that are still assigned to the space. Notifications for the copy are not sent unless post.send_notifications is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.imagePosts.duplicate({ space_id: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | Image space ID |
+| `id` | `number` | Yes | Image post ID |
+| `post` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  send_notifications?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  post?: {
+    id?: number | null,
+    status?: string | null,
+    name?: string | null | null,
+    tiptap_body?: {
+      body?: {
+        type?: string | null,
+        content?: {
+        }[] | null
+      } | null,
+      circle_ios_fallback_text?: string | null,
+      attachments?: any[] | null,
+      inline_attachments?: any[] | null,
+      sgids_to_object_map?: {
+      } | null,
+      format?: string | null,
+      community_members?: {
+        id?: number | null,
+        name?: string | null,
+        headline?: string | null,
+        avatar_url?: string | null | null,
+        roles?: {
+          admin?: boolean | null,
+          moderator?: boolean | null
+        } | string[] | null | null,
+        rich_text_field_sgid?: string | null,
+        member_tags?: {
+          id?: number | null,
+          name?: string | null,
+          emoji?: string | null,
+          color?: string | null,
+          is_public?: boolean | null,
+          is_background_enabled?: boolean | null,
+          display_format?: string | null,
+          display_locations?: string[] | null,
+          custom_emoji_dark_url?: string | null,
+          custom_emoji_url?: string | null
+        }[] | null
+      }[] | null,
+      entities?: any[] | null,
+      group_mentions?: any[] | null,
+      polls?: any[] | null
+    } | null | null,
+    body?: {
+      id?: number | null,
+      name?: string | null,
+      body?: string | null,
+      record_type?: string | null,
+      record_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    slug?: string | null,
+    url?: string | null,
+    space_name?: string | null,
+    space_slug?: string | null,
+    space_id?: number | null,
+    user_id?: number | null,
+    user_email?: string | null,
+    user_name?: string | null,
+    comments_count?: number | null,
+    community_id?: number | null,
+    hide_meta_info?: boolean | null,
+    user_avatar_url?: string | null | null,
+    published_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    cover_image?: string | null | null,
+    cover_image_url?: string | null | null,
+    cardview_thumbnail?: string | null | null,
+    cardview_thumbnail_url?: string | null | null,
+    is_pinned?: boolean | null,
+    is_comments_enabled?: boolean | null,
+    is_comments_closed?: boolean | null,
+    is_liking_enabled?: boolean | null,
+    flagged_for_approval_at?: string | null | null,
+    custom_html?: string | null | null,
+    likes_count?: number | null,
+    topics?: number[] | null,
+    member_posts_count?: number | null,
+    member_comments_count?: number | null,
+    member_likes_count?: number | null,
+    gallery?: {
+      id?: number | null,
+      downloadable_images?: boolean | null,
+      images?: {
+        id?: number | null,
+        signed_id?: string | null,
+        original_url?: string | null,
+        url?: string | null,
+        filename?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`imagePosts.get`
+
+Returns a single image post from an image space, including its gallery images.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.imagePosts.get({ space_id: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | Image space ID |
+| `id` | `number` | Yes | Image post ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `tiptap_body` | `object \| null` | No | — |
+| `body` | `object \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `space_name` | `string \| null` | No | — |
+| `space_slug` | `string \| null` | No | — |
+| `space_id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `community_id` | `number \| null` | No | — |
+| `hide_meta_info` | `boolean \| null` | No | — |
+| `user_avatar_url` | `string \| null \| null` | No | — |
+| `published_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `cover_image` | `string \| null \| null` | No | — |
+| `cover_image_url` | `string \| null \| null` | No | — |
+| `cardview_thumbnail` | `string \| null \| null` | No | — |
+| `cardview_thumbnail_url` | `string \| null \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+| `is_comments_enabled` | `boolean \| null` | No | — |
+| `is_comments_closed` | `boolean \| null` | No | — |
+| `is_liking_enabled` | `boolean \| null` | No | — |
+| `flagged_for_approval_at` | `string \| null \| null` | No | — |
+| `custom_html` | `string \| null \| null` | No | — |
+| `likes_count` | `number \| null` | No | — |
+| `topics` | `number[] \| null` | No | — |
+| `member_posts_count` | `number \| null` | No | — |
+| `member_comments_count` | `number \| null` | No | — |
+| `member_likes_count` | `number \| null` | No | — |
+| `gallery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tiptap_body full type">
+
+```text
+{
+  body?: {
+    type?: string | null,
+    content?: {
+    }[] | null
+  } | null,
+  circle_ios_fallback_text?: string | null,
+  attachments?: any[] | null,
+  inline_attachments?: any[] | null,
+  sgids_to_object_map?: {
+  } | null,
+  format?: string | null,
+  community_members?: {
+    id?: number | null,
+    name?: string | null,
+    headline?: string | null,
+    avatar_url?: string | null | null,
+    roles?: {
+      admin?: boolean | null,
+      moderator?: boolean | null
+    } | string[] | null | null,
+    rich_text_field_sgid?: string | null,
+    member_tags?: {
+      id?: number | null,
+      name?: string | null,
+      emoji?: string | null,
+      color?: string | null,
+      is_public?: boolean | null,
+      is_background_enabled?: boolean | null,
+      display_format?: string | null,
+      display_locations?: string[] | null,
+      custom_emoji_dark_url?: string | null,
+      custom_emoji_url?: string | null
+    }[] | null
+  }[] | null,
+  entities?: any[] | null,
+  group_mentions?: any[] | null,
+  polls?: any[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  body?: string | null,
+  record_type?: string | null,
+  record_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gallery full type">
+
+```text
+{
+  id?: number | null,
+  downloadable_images?: boolean | null,
+  images?: {
+    id?: number | null,
+    signed_id?: string | null,
+    original_url?: string | null,
+    url?: string | null,
+    filename?: string | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`imagePosts.list`
+
+Lists the active image posts in an image space. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.imagePosts.list({ space_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | Image space ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 60, max 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  name?: string | null | null,
+  tiptap_body?: {
+    body?: {
+      type?: string | null,
+      content?: {
+      }[] | null
+    } | null,
+    circle_ios_fallback_text?: string | null,
+    attachments?: any[] | null,
+    inline_attachments?: any[] | null,
+    sgids_to_object_map?: {
+    } | null,
+    format?: string | null,
+    community_members?: {
+      id?: number | null,
+      name?: string | null,
+      headline?: string | null,
+      avatar_url?: string | null | null,
+      roles?: {
+        admin?: boolean | null,
+        moderator?: boolean | null
+      } | string[] | null | null,
+      rich_text_field_sgid?: string | null,
+      member_tags?: {
+        id?: number | null,
+        name?: string | null,
+        emoji?: string | null,
+        color?: string | null,
+        is_public?: boolean | null,
+        is_background_enabled?: boolean | null,
+        display_format?: string | null,
+        display_locations?: string[] | null,
+        custom_emoji_dark_url?: string | null,
+        custom_emoji_url?: string | null
+      }[] | null
+    }[] | null,
+    entities?: any[] | null,
+    group_mentions?: any[] | null,
+    polls?: any[] | null
+  } | null | null,
+  body?: {
+    id?: number | null,
+    name?: string | null,
+    body?: string | null,
+    record_type?: string | null,
+    record_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  slug?: string | null,
+  url?: string | null,
+  space_name?: string | null,
+  space_slug?: string | null,
+  space_id?: number | null,
+  user_id?: number | null,
+  user_email?: string | null,
+  user_name?: string | null,
+  comments_count?: number | null,
+  community_id?: number | null,
+  hide_meta_info?: boolean | null,
+  user_avatar_url?: string | null | null,
+  published_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  cover_image?: string | null | null,
+  cover_image_url?: string | null | null,
+  cardview_thumbnail?: string | null | null,
+  cardview_thumbnail_url?: string | null | null,
+  is_pinned?: boolean | null,
+  is_comments_enabled?: boolean | null,
+  is_comments_closed?: boolean | null,
+  is_liking_enabled?: boolean | null,
+  flagged_for_approval_at?: string | null | null,
+  custom_html?: string | null | null,
+  likes_count?: number | null,
+  topics?: number[] | null,
+  member_posts_count?: number | null,
+  member_comments_count?: number | null,
+  member_likes_count?: number | null,
+  gallery?: {
+    id?: number | null,
+    downloadable_images?: boolean | null,
+    images?: {
+      id?: number | null,
+      signed_id?: string | null,
+      original_url?: string | null,
+      url?: string | null,
+      filename?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

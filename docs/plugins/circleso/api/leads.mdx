@@ -1,0 +1,118 @@
+---
+title: "Circle API: Leads"
+sidebarTitle: "Leads"
+description: "Circle API reference for Leads: 2 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leads.create`
+
+Creates a non-member contact (also called a lead) in the community from an email address. A non-member contact appears in the community's audience and can be reached by email marketing, but has no login and no access to the community. The email must not already belong to a member or to an existing non-member contact in this community - both cases return a 422.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.leads.create({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the contact. Must not already belong to a member or an existing non-member contact in this community. |
+| `name` | `string` | No | Display name of the contact. |
+| `member_tag_ids` | `number[]` | No | IDs of existing member tags to apply to the new contact. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  email?: string | null | null,
+  created_at?: string | null,
+  member_tags?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    is_public?: boolean | null,
+    is_background_enabled?: boolean | null,
+    tagged_members_count?: number | null,
+    color?: string | null,
+    display_format?: string | null,
+    emoji?: string | null | null,
+    custom_emoji_url?: string | null | null,
+    custom_emoji_dark_url?: string | null | null,
+    display_locations?: {
+      post_bio?: boolean | null,
+      profile_page?: boolean | null,
+      member_directory?: boolean | null
+    } | null | null
+  }[] | null,
+  sqid?: string | null,
+  public_uid?: string | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leads.delete`
+
+Deletes a non-member contact (also called a lead) from the community's audience. This is a soft delete: the contact is removed from the audience and no longer appears in listings, but is retained and is restored automatically if the same contact is re-added. It only removes non-member contacts: pass the numeric id of a non-member contact in this community. An id that belongs to a full community member (or to a contact in another community) returns a 404 and deletes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.leads.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the non-member contact to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

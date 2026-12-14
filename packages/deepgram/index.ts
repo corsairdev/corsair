@@ -11,6 +11,10 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	deepgramEndpointSchemas,
@@ -33,7 +37,12 @@ import {
 const deepgramWebhooks = { events: { transcription: deepgramCallback } };
 
 export type DeepgramPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs transcription, text-to-speech and text analysis on
+	 * Corsair's Deepgram key, billed in Corsair credits. Project routes are
+	 * refused there.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** The username and password from the Deepgram callback URL, joined with a colon. */
 	webhookSecret?: string;
 	webhookHooks?: InternalDeepgramPlugin['webhookHooks'];
@@ -87,6 +96,10 @@ const deepgramEndpointMeta =
 
 const defaultAuthType = 'api_key' as const;
 
+// Short-lived keys Hub mints for Corsair's own Deepgram project, one per
+// metered operation, cached until they expire.
+const deepgramManagedPricingCache = createManagedPricingCredentialCache();
+
 export type BaseDeepgramPlugin<T extends DeepgramPluginOptions> = CorsairPlugin<
 	'deepgram',
 	typeof DeepgramSchema,
@@ -110,6 +123,20 @@ export function deepgram<const T extends DeepgramPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently and
+	// the call billed to Corsair credits. A baseUrl would send Corsair's key to
+	// another host.
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"deepgram: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Deepgram key. Drop `key`, or use authType 'api_key' to call Deepgram with your own key.",
+		);
+	}
+	if (options.authType === 'managed_pricing' && options.baseUrl?.trim()) {
+		throw new Error(
+			"deepgram: `baseUrl` can't be used with authType 'managed_pricing', which calls Deepgram's own API on Corsair's key. Drop `baseUrl`, or use authType 'api_key' with your own key for a self-hosted server or proxy.",
+		);
+	}
 	return {
 		id: 'deepgram',
 		schema: DeepgramSchema,
@@ -142,6 +169,13 @@ export function deepgram<const T extends DeepgramPluginOptions>(
 		keyBuilder: async (ctx: DeepgramKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
+				// Callbacks are refused under managed pricing (operations.ts), so a
+				// delivery there isn't one of the caller's.
+				if (ctx.authType === 'managed_pricing') {
+					throw new Error(
+						"deepgram: callbacks aren't available with authType 'managed_pricing'.",
+					);
+				}
 				const configured = isDefaultTenant ? options.webhookSecret : undefined;
 				const secret = configured?.trim()
 					? configured
@@ -151,6 +185,13 @@ export function deepgram<const T extends DeepgramPluginOptions>(
 				return secret;
 			}
 			if (isDefaultTenant && options.key) return options.key;
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'deepgram',
+					cache: deepgramManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

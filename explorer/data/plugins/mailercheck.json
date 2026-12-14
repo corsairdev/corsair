@@ -1,0 +1,799 @@
+{
+  "id": "mailercheck",
+  "displayName": "MailerCheck",
+  "description": "Verify individual emails and manage MailerCheck lists, credits and paginated results.",
+  "npmPackageName": "@corsair-dev/mailercheck",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "mailercheck.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read account details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Read the remaining credit balance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.account.getUser",
+      "shortPath": "account.getUser",
+      "description": "Read the user associated with the token",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email_verified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribed_newsletter",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "terms_accepted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.email.getResult",
+      "shortPath": "email.getResult",
+      "description": "Poll a queued verification",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "verification_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.email.submit",
+      "shortPath": "email.submit",
+      "description": "Queue one verification using a credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.email.verify",
+      "shortPath": "email.verify",
+      "description": "Verify one address using a credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a list from email addresses without starting verification",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_ended",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ name: string, count?: number | null }"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "Record<valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error, number> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Permanently delete a list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Get list details and verification statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_ended",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ name: string, count?: number | null }"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "Record<valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error, number> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.getResults",
+      "shortPath": "lists.getResults",
+      "description": "Page through results with an optional verification filter",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "has_more_pages",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ id: number, address: string, line: number, checked: 0 | 1, result: valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Page through account lists",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, account_id?: number, user_id?: number, name: string, count?: number | null, source?: string | null, type?: string | null, verification_started?: string | null, verification_ended?: string | null, created_at?: string | null, updated_at?: string | null, status: { name: string, count?: number | null }, statistics?: Record<valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error, number> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ current_page: number, last_page: number, total: number, per_page: number, from?: number | null, to?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.upload",
+      "shortPath": "lists.upload",
+      "description": "Upload a CSV or TXT list without starting verification",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_ended",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ name: string, count?: number | null }"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "Record<valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error, number> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailercheck.api.lists.verify",
+      "shortPath": "lists.verify",
+      "description": "Start bulk verification and spend credits for the list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_ended",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ name: string, count?: number | null }"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "Record<valid | unknown | catch_all | mailbox_full | role | syntax_error | typo | mailbox_not_found | disposable | blocked | error, number> | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

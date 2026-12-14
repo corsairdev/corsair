@@ -1,0 +1,363 @@
+---
+title: "outbound.dev API: Saved Searches"
+sidebarTitle: "Saved Searches"
+description: "outbound.dev API reference for Saved Searches: 6 `outbounddev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedSearches.create`
+
+Create a saved search. Keeps a search's `filters` under a `title`, for people (the default) or for companies. To keep a search you ran, send the `filters` its page answered with.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.savedSearches.create({
+	body: {
+		title: 'example',
+		filters: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  type?: people | company,
+  filters: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  type?: string | null,
+  filters?: Record<string, JsonValue> | null,
+  ignoredFilterKeys?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`savedSearches.delete`
+
+Delete a saved search. Deletes a saved search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.savedSearches.delete({ savedSearchId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearchId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`savedSearches.get`
+
+Get a saved search. One saved search. Another organization's, or one that was deleted, answers `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.savedSearches.get({ savedSearchId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearchId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `filters` | `Record<string, JsonValue> \| null` | No | — |
+| `ignoredFilterKeys` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`savedSearches.list`
+
+List saved searches. The organization's saved searches, people and company alike, or one kind with `type`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.savedSearches.list({ type: 'people' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `people \| company` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="savedSearches full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  type?: string | null,
+  filters?: Record<string, JsonValue> | null,
+  ignoredFilterKeys?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`savedSearches.run`
+
+Run a saved search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.savedSearches.run({
+	savedSearchId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearchId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string,
+  linkedinUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    linkedinMemberId?: string | null,
+    linkedin_url?: string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_picture_url?: string | null,
+    job_title?: string | null,
+    job_title_levels?: string[] | null,
+    job_title_role?: string | null,
+    job_title_sub_role?: string | null,
+    industry?: string | null,
+    job_company_name?: string | null,
+    job_company_website?: string | null,
+    job_company_linkedin_url?: string | null,
+    job_company_industry?: string | null,
+    job_company_employee_count?: number | null,
+    job_end_date?: string | null,
+    is_open_to_work?: boolean | null,
+    location_name?: string | null,
+    summary?: string | null,
+    experience?: {
+      company?: any | null,
+      title?: any | null,
+      start_date?: any | null,
+      end_date?: any | null,
+      summary?: any | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    nextCursor?: string | null,
+    total?: number | null
+  } | null,
+  filters?: Record<string, JsonValue> | null,
+  unresolvedCriteria?: string[] | null,
+  closestCompanyMatches?: {
+    requestedName?: string | null,
+    name?: string | null,
+    domain?: string | null
+  }[] | null,
+  ignoredFilterKeys?: string[] | null,
+  unappliedCompanyNames?: Record<string, JsonValue>[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`savedSearches.update`
+
+Update a saved search. Renames a saved search, replaces its filters, or both. Its kind cannot change.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.savedSearches.update({
+	savedSearchId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearchId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  filters?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  type?: string | null,
+  filters?: Record<string, JsonValue> | null,
+  ignoredFilterKeys?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

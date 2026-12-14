@@ -1,0 +1,232 @@
+---
+title: "Bluebeam API: Sessions"
+sidebarTitle: "Sessions"
+description: "Bluebeam API reference for Sessions: 5 `bluebeam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bluebeam API reference](/plugins/bluebeam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sessions.create`
+
+Current user will be automatically added to Session's users. &lt;br /&gt;Notification boolean is used to subscribe to email notifications about changes to this Session. &lt;br /&gt;If permissions are not specified, they will be set to Deny.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessions.create({ Name: 'Design review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DefaultPermissions` | `object[]` | No | — |
+| `Name` | `string` | Yes | — |
+| `Notification` | `boolean` | No | — |
+| `Restricted` | `boolean` | No | — |
+| `SessionEndDate` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="DefaultPermissions full type">
+
+```text
+{
+  Allow: string,
+  Type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`sessions.delete`
+
+Delete a Studio Session. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessions.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sessions.get`
+
+Get a single Studio Session metadata. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessions.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `InviteUrl` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `OwnerEmail` | `string \| null` | No | — |
+| `Restricted` | `boolean \| null` | No | — |
+| `SessionEndDate` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Version` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+Get all Studio Sessions. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `includeDeleted` | `boolean` | No | — |
+| `ownedOrAttending` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Sessions` | `object[] \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Sessions full type">
+
+```text
+{
+  Created?: string | null,
+  ExpirationDate?: string | null,
+  Id?: string | null,
+  InviteUrl?: string | null,
+  Name?: string | null,
+  OwnerEmail?: string | null,
+  Restricted?: boolean | null,
+  SessionEndDate?: string | null,
+  Status?: string | null,
+  Version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sessions.update`
+
+Status options: Active, Archived, Finalizing . &lt;br /&gt;Archived Sessions may be deleted after a period of inactivity, and only the Session Owner or a user with FullControl can restore the Session to Active. &lt;br /&gt;Finalizing status will kick out users who are currently in the Session, and prevent changes from being made to Session Files or Markups. Read-only operations can still be used (such as downloading files or creating a Session File Snapshot). &lt;br /&gt;Notification boolean is used to subscribe to email notifications about changes to this Session. &lt;response code="204"&gt;Success&lt;/response&gt;&lt;param name="value"&gt;Status possible values: Active, Archived, Finalizing&lt;/param&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessions.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `Name` | `string` | No | — |
+| `Notification` | `boolean` | No | — |
+| `OwnerEmailOrId` | `string` | No | — |
+| `Restricted` | `boolean` | No | — |
+| `SessionEndDate` | `string` | No | — |
+| `Status` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Created?: string | null,
+  ExpirationDate?: string | null,
+  Id?: string | null,
+  InviteUrl?: string | null,
+  Name?: string | null,
+  OwnerEmail?: string | null,
+  Restricted?: boolean | null,
+  SessionEndDate?: string | null,
+  Status?: string | null,
+  Version?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,1483 @@
+{
+  "id": "evenium",
+  "displayName": "Evenium",
+  "description": "Manage Evenium events, contacts, guests, sessions and guest accommodations.",
+  "npmPackageName": "@corsair-dev/evenium",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_origin"]
+    }
+  ],
+  "api": [
+    {
+      "path": "evenium.api.accommodations.listByCustomId",
+      "shortPath": "accommodations.listByCustomId",
+      "description": "List an event guest’s accommodations by CRM custom ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ roomId?: number | null, checkinDate?: string | null, checkoutDate?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "evenium.api.accommodations.listForGuest",
+      "shortPath": "accommodations.listForGuest",
+      "description": "List the accommodation bookings tied to an event guest.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ roomId?: number | null, checkinDate?: string | null, checkoutDate?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "evenium.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact in the organizer’s address book.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "MALE | FEMALE"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name: string, value: string | number | boolean, eventOnly?: boolean | true | false }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ id?: string | number | null, customId?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, company?: string | null, fields?: { name?: string | null, value?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete the contact from the organizer’s address book.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Retrieve a contact by its Evenium ID or an ext:-prefixed CRM ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "customId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.contacts.getByCustomId",
+      "shortPath": "contacts.getByCustomId",
+      "description": "Retrieve one contact using its CRM custom ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "customId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.contacts.importMany",
+      "shortPath": "contacts.importMany",
+      "description": "Import contacts or update existing rows using the supplied external IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ customId?: string, firstName?: string, lastName?: string, gender?: MALE | FEMALE, email?: string, company?: string, fields?: { name: string, value: string | number | boolean, eventOnly?: boolean | true | false }[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processed",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ status?: string | null, details?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts. Page with firstResult and maxResults and use since for incremental synchronization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nbrResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "contacts",
+            "optional": true,
+            "type": "{ id?: string | number | null, customId?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, company?: string | null, fields?: { name?: string | null, value?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.contacts.listEvents",
+      "shortPath": "contacts.listEvents",
+      "description": "List events related to the contact, optionally within a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startsAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startsBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endsAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endsBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, title?: string | null, startDate?: string | null, endDate?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "evenium.api.contacts.listEventsByCustomId",
+      "shortPath": "contacts.listEventsByCustomId",
+      "description": "List events linked to a contact’s CRM custom ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "startsAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startsBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endsAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endsBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, title?: string | null, startDate?: string | null, endDate?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "evenium.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change a contact’s details and supplied custom fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "MALE | FEMALE"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name: string, value: string | number | boolean, eventOnly?: boolean | true | false }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | JsonValue"
+      }
+    },
+    {
+      "path": "evenium.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create an event with its dates, venue, cloning selections and optional paid modules.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cloningOptions",
+            "optional": true,
+            "type": "(ALL_EVENT_PARTS | ACTIVITIES | PROGRAM | LOCATIONS | REDUCTION_CODES | EMAILS | DOCUMENTS)[]"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ name?: string, street?: string, city?: string, countryCode?: string }"
+          },
+          {
+            "key": "moduleConfigs",
+            "optional": true,
+            "type": "(EVENT_CONNEXME | EVENT_GUEST_EXPENSES | EVENT_ONSITE | EVENT_HIERARCHY)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.events.get",
+      "shortPath": "events.get",
+      "description": "Retrieve the title, date range, state and custom fields of one event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.events.list",
+      "shortPath": "events.list",
+      "description": "List organizer events, with date, title and state filters and offset pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startsAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startsBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endsAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endsBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "FUTURE | OPEN | DRAFT | DELETED | CLOSED | ARCHIVED | CANCELED | CLONEABLE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nbrResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | null, startDate?: string | null, endDate?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.create",
+      "shortPath": "guests.create",
+      "description": "Invite an existing contact or add a new guest to the event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "guest",
+            "optional": false,
+            "type": "{ contactId: string | number, status?: DELETED | CANCELED | REPLACED | DECLINED | PENDING | UNANSWERED | VALID | RESERVED | OVERBOOKED | EXTRA | CONFIRMED } | { customId?: string, firstName: string, lastName: string, gender?: MALE | FEMALE, email: string, company?: string, fields?: { name: string, value: string | number | boolean, eventOnly?: boolean | true | false }[], status?: DELETED | CANCELED | REPLACED | DECLINED | PENDING | UNANSWERED | VALID | RESERVED | OVERBOOKED | EXTRA | CONFIRMED }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | JsonValue"
+      }
+    },
+    {
+      "path": "evenium.api.guests.get",
+      "shortPath": "guests.get",
+      "description": "Read a registered guest using the event ID and contact ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(REGISTRATION | PRESENCE)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "guestCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.getByCode",
+      "shortPath": "guests.getByCode",
+      "description": "Read a guest’s registration using the event’s guest code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "guestCode",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(REGISTRATION | PRESENCE)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "guestCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.getPostStatus",
+      "shortPath": "guests.getPostStatus",
+      "description": "Read whether the guest was present or a no-show.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "postStatus",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.getStatus",
+      "shortPath": "guests.getStatus",
+      "description": "Read the guest’s current event registration status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.importMany",
+      "shortPath": "guests.importMany",
+      "description": "Import guest records. MERGE updates matches and CREATE_ONLY keeps them unchanged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "MERGE | CREATE_ONLY"
+          },
+          {
+            "key": "guests",
+            "optional": false,
+            "type": "{ customId?: string, firstName?: string, lastName?: string, gender?: MALE | FEMALE, email?: string, company?: string, fields?: { name: string, value: string | number | boolean, eventOnly?: boolean | true | false }[], contactId?: string | number, lastUpdate?: string, status?: DELETED | CANCELED | REPLACED | DECLINED | PENDING | UNANSWERED | VALID | RESERVED | OVERBOOKED | EXTRA | CONFIRMED, category?: string | { id: string | number } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guests",
+            "optional": true,
+            "type": "{ customId?: string | null, firstName?: string | null, lastName?: string | null, gender?: string | null, email?: string | null, company?: string | null, category?: string | null, fields?: { name?: string | null, value?: string | number | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.list",
+      "shortPath": "guests.list",
+      "description": "List guests and filter by registration state, date of update or contact fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "DELETED | CANCELED | REPLACED | DECLINED | PENDING | UNANSWERED | VALID | RESERVED | OVERBOOKED | EXTRA | CONFIRMED"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nbrResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "guests",
+            "optional": true,
+            "type": "{ contactId?: string | number | null, eventId?: string | number | null, guestCode?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.guests.update",
+      "shortPath": "guests.update",
+      "description": "Update a guest’s profile, category or registration state.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "MALE | FEMALE"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name: string, value: string | number | boolean, eventOnly?: boolean | true | false }[]"
+          },
+          {
+            "key": "lastUpdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "DELETED | CANCELED | REPLACED | DECLINED | PENDING | UNANSWERED | VALID | RESERVED | OVERBOOKED | EXTRA | CONFIRMED"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | { id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | JsonValue"
+      }
+    },
+    {
+      "path": "evenium.api.guests.updatePhoto",
+      "shortPath": "guests.updatePhoto",
+      "description": "Upload a guest portrait as an image data URI. Supports JPEG, PNG and GIF.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "photo",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | JsonValue"
+      }
+    },
+    {
+      "path": "evenium.api.guests.updatePostStatus",
+      "shortPath": "guests.updatePostStatus",
+      "description": "Record a guest’s attendance state and optional update timestamp.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "UNKNOWN | NO_SHOW | PRESENT"
+          },
+          {
+            "key": "lastUpdate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | JsonValue"
+      }
+    },
+    {
+      "path": "evenium.api.guests.updateStatus",
+      "shortPath": "guests.updateStatus",
+      "description": "Change registration status, which can cancel or confirm the guest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "DELETED | CANCELED | REPLACED | DECLINED | PENDING | UNANSWERED | VALID | RESERVED | OVERBOOKED | EXTRA | CONFIRMED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | JsonValue"
+      }
+    },
+    {
+      "path": "evenium.api.hotels.list",
+      "shortPath": "hotels.list",
+      "description": "List event hotels. Request location or room details through the fields filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(location | rooms)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, group?: string | null, stars?: number | null, parking?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "evenium.api.sessionRegistrations.list",
+      "shortPath": "sessionRegistrations.list",
+      "description": "List registrations for an event session. SYNCHRONIZE also includes deleted registrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "eventPartId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "queryMode",
+            "optional": true,
+            "type": "SYNCHRONIZE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nbrResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "registrations",
+            "optional": true,
+            "type": "{ eventPartId?: number | null, contactId?: number | null, status?: string | null, postStatus?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evenium.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Retrieve a specific event session, its date range, and venue information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "eventPartId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "displayTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nature",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, eventId?: number | null, lastUpdate?: string | null } | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: boolean | string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
