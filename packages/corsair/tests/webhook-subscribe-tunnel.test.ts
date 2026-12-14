@@ -32,13 +32,19 @@ function signed(type: string, payload: unknown, secret = SECRET) {
 // `unknown`: the fake vendor records whatever the contract was called with, for the tests to compare.
 const seen: { key: unknown; request?: unknown }[] = [];
 let mode: 'ok' | 'scope' | 'boom' = 'ok';
+// Runs once when a key is read: lets a test change the accounts between the account check and the key.
+let beforeKey: (() => Promise<void>) | undefined;
 
 const vendor = {
 	id: 'vendor',
 	options: { authType: 'api_key' as const },
 	authConfig: { api_key: { account: [] as const } },
-	keyBuilder: async (ctx: { $getAccountId: () => Promise<string> }) =>
-		`key-of-${await ctx.$getAccountId()}`,
+	keyBuilder: async (ctx: { $getAccountId: () => Promise<string> }) => {
+		const hook = beforeKey;
+		beforeKey = undefined;
+		await hook?.();
+		return `key-of-${await ctx.$getAccountId()}`;
+	},
 	webhookContract: {
 		verify: () => true,
 		eventName: () => null,
@@ -141,6 +147,7 @@ describe('webhook.subscribe tunnel', () => {
 		env = createTestDatabase();
 		seen.length = 0;
 		mode = 'ok';
+		beforeKey = undefined;
 		corsair = makeMulti();
 		getCorsairInternal(corsair).database!.isPg = false;
 		await setupCorsair(corsair, { tenantId: 't1' });
@@ -314,6 +321,24 @@ describe('webhook.subscribe tunnel', () => {
 		expect(refused).toMatchObject({ status: 'failed', retryable: false });
 		expect(refused.error).toContain('multiTenancy');
 		expect(seen).toEqual([]);
+		const ok = await run(single, 'webhook.subscribe', sub('acct-a', 'default'));
+		expect(ok.status).toBe('ok');
+		expect(seen.map((s) => s.key)).toEqual(['key-of-acct-a']);
+	});
+
+	it('a single-tenant client keeps the checked account when another becomes the first', async () => {
+		const single = makeSingle();
+		getCorsairInternal(single).database!.isPg = false;
+		await env.db.deleteFrom('corsair_accounts').execute();
+		await addAccount('acct-a', 'default', '2026-01-01');
+		await addAccount('acct-b', 'default', '2026-02-01');
+		beforeKey = () =>
+			env.db
+				.updateTable('corsair_accounts')
+				.set({ created_at: new Date('2025-01-01') })
+				.where('id', '=', 'acct-b')
+				.execute()
+				.then(() => undefined);
 		const ok = await run(single, 'webhook.subscribe', sub('acct-a', 'default'));
 		expect(ok.status).toBe('ok');
 		expect(seen.map((s) => s.key)).toEqual(['key-of-acct-a']);

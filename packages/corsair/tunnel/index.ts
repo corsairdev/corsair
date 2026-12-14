@@ -192,6 +192,12 @@ async function subscriptionClientFor(
 				false,
 			);
 		}
+		// Held to the checked account: the client's own first account can change before the key is read.
+		const bound = internal.boundClient?.({ [payload.plugin]: accountId });
+		if (!bound) {
+			return noAccount('This client cannot be held to one account', false);
+		}
+		scoped = bound as typeof scoped;
 	}
 	const client = getWebhookSubscription(
 		(scoped as unknown as Record<string, object | undefined>)[payload.plugin],
