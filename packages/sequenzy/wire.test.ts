@@ -75,13 +75,31 @@ it('emails.update sends the documented PATCH request', async () => {
 });
 
 it('emails.updateEmailBlocks sends the documented PATCH request', async () => {
-	const fixture = { success: true };
+	const blocks = [
+		{
+			id: 'welcome',
+			type: 'heading',
+			content: 'Welcome',
+			styles: { textAlign: 'center', paddingTop: 12 },
+		},
+		{
+			id: 'intro',
+			type: 'text',
+			content: '<p>Start here.</p>',
+			variant: 'paragraph',
+			styles: { textColor: '#223344', backgroundOpacity: 80 },
+		},
+	];
+	const fixture = {
+		success: true,
+		email: { id: 'example', subject: 'Welcome', blocks },
+	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = sequenzyEndpointInputSchemas['emails.updateEmailBlocks'].parse({
 		emailId: 'example',
-		body: { html: 'example' },
+		body: { blocks },
 	});
 	expect(await api.emails.updateEmailBlocks(input)).toEqual(fixture);
 	expect(sequenzyEndpointMeta['emails.updateEmailBlocks'].riskLevel).toBe(
@@ -104,9 +122,41 @@ it('emails.updateEmailBlocks sends the documented PATCH request', async () => {
 	expect(init?.method).toBe('PATCH');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
-	expect(JSON.parse(String(init?.body))).toEqual({ html: 'example' });
+	expect(JSON.parse(String(init?.body))).toEqual({ blocks });
 });
 
+it('rejects unsupported block styles and out-of-range layout settings', () => {
+	const schema = sequenzyEndpointInputSchemas['emails.updateEmailBlocks'];
+	for (const block of [
+		{ type: 'text', styles: { unexpected: 'value' } },
+		{ type: 'text', styles: { backgroundOpacity: 101 } },
+		{ type: 'columns', columns: 5 },
+		{ type: 'group', children: [] },
+	]) {
+		expect(
+			schema.safeParse({ emailId: 'example', body: { blocks: [block] } })
+				.success,
+		).toBe(false);
+	}
+});
+it('rejects invalid structured email blocks returned after an edit', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			success: true,
+			email: {
+				id: 'example',
+				blocks: [{ type: 'text', styles: { backgroundOpacity: -1 } }],
+			},
+		}),
+	);
+	await expect(
+		api.emails.updateEmailBlocks({
+			emailId: 'example',
+			body: { blocks: [{ type: 'text', content: 'Welcome' }] },
+		}),
+	).rejects.toThrow(/response/);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
 it('emailSends.list sends the documented GET request', async () => {
 	const fixture = { success: true };
 	const wire = jest
