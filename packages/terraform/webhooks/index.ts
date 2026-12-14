@@ -1,12 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { TerraformContext } from '../index';
+import type { TerraformContext, TerraformPluginOptions } from '../index';
 
 // https://developer.hashicorp.com/terraform/cloud-docs/api-docs/notification-configurations/workspace
 const identifier = z.string().regex(/^[a-zA-Z0-9_-]+$/);
@@ -134,6 +136,10 @@ function verify(
 	return timingSafeEqual(expected, Buffer.from(value, 'hex'));
 }
 
+// A one-use handoff between the guard and this receiver. Only a fresh,
+// internal request can carry verification across an asynchronous caller hook.
+const verified = new WeakSet<WebhookRequest>();
+
 function receiver<T>(
 	schema: z.ZodType<T>,
 ): CorsairWebhook<TerraformContext, T, T> {
@@ -142,14 +148,19 @@ function receiver<T>(
 		// must authenticate before their event data is returned.
 		match: (request) => schema.safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			const fromHook = verified.delete(request);
+			if (
+				!fromHook &&
+				request.hubVerified !== true &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
 					error: 'Invalid webhook credential',
 				};
 			const payload =
-				request.rawBody === undefined
+				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
 			const result = schema.safeParse(payload);
@@ -224,3 +235,77 @@ export const webhookContract = {
 	},
 	eventName: (request) => eventName(request.rawBody),
 } as const satisfies PluginWebhookContract;
+
+type DeliveryResult<T> = BeforeHookResult<TerraformContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<TerraformContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: TerraformContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: TerraformContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: TerraformContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			if (next.ctx.key === signingKey) verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}
+
+export function authenticatedHooks(
+	hooks: TerraformPluginOptions['webhookHooks'],
+): TerraformPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		run: {
+			changed: guard(terraformWebhooks.run.changed, hooks.run?.changed),
+		},
+		notification: {
+			verification: guard(
+				terraformWebhooks.notification.verification,
+				hooks.notification?.verification,
+			),
+		},
+		workspace: {
+			assessment: guard(
+				terraformWebhooks.workspace.assessment,
+				hooks.workspace?.assessment,
+			),
+			destroyReminder: guard(
+				terraformWebhooks.workspace.destroyReminder,
+				hooks.workspace?.destroyReminder,
+			),
+			destroyResults: guard(
+				terraformWebhooks.workspace.destroyResults,
+				hooks.workspace?.destroyResults,
+			),
+		},
+	};
+}
