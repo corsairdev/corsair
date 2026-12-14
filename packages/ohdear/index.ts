@@ -1,16 +1,12 @@
 import type {
-	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	WebhookRequest,
-	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -22,6 +18,7 @@ import {
 import { errorHandlers } from './error-handlers';
 import { OhDearSchema } from './schema';
 import {
+	authenticatedHooks,
 	matchWebhook,
 	ohdearWebhookSchemas,
 	ohdearWebhooks,
@@ -113,94 +110,3 @@ export {
 	ohdearEndpointInputSchemas,
 	ohdearEndpointOutputSchemas,
 } from './endpoints/types';
-
-type DeliveryResult<T> = BeforeHookResult<OhDearContext, WebhookRequest<T>>;
-
-function guard<T>(
-	receiver: CorsairWebhook<OhDearContext, T, T>,
-	hooks?: {
-		before?: (
-			ctx: OhDearContext,
-			request: WebhookRequest<T>,
-		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
-		after?: (
-			ctx: OhDearContext,
-			response: WebhookResponse<T>,
-			marker?: string,
-		) => void | Promise<void>;
-	},
-) {
-	const before = hooks?.before;
-	if (!before) return hooks;
-	return {
-		...hooks,
-		async before(ctx: OhDearContext, args: WebhookRequest<T>) {
-			// Core invokes before first. These receivers only authenticate and parse.
-			// On failure, let the normal handler return its original 401 or 400.
-			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
-			return before(ctx, { ...args, payload: result.data });
-		},
-	};
-}
-
-function authenticatedHooks(
-	hooks: OhDearPluginOptions['webhookHooks'],
-): OhDearPluginOptions['webhookHooks'] {
-	if (!hooks) return;
-	return {
-		monitor: {
-			added: guard(ohdearWebhooks.monitor.added, hooks.monitor?.added),
-		},
-		uptime: {
-			failed: guard(ohdearWebhooks.uptime.failed, hooks.uptime?.failed),
-			recovered: guard(
-				ohdearWebhooks.uptime.recovered,
-				hooks.uptime?.recovered,
-			),
-		},
-		performance: {
-			exceeded: guard(
-				ohdearWebhooks.performance.exceeded,
-				hooks.performance?.exceeded,
-			),
-			recovered: guard(
-				ohdearWebhooks.performance.recovered,
-				hooks.performance?.recovered,
-			),
-			changed: guard(
-				ohdearWebhooks.performance.changed,
-				hooks.performance?.changed,
-			),
-		},
-		certificate: {
-			unhealthy: guard(
-				ohdearWebhooks.certificate.unhealthy,
-				hooks.certificate?.unhealthy,
-			),
-			fixed: guard(ohdearWebhooks.certificate.fixed, hooks.certificate?.fixed),
-			expiring: guard(
-				ohdearWebhooks.certificate.expiring,
-				hooks.certificate?.expiring,
-			),
-		},
-		application: {
-			problem: guard(
-				ohdearWebhooks.application.problem,
-				hooks.application?.problem,
-			),
-			fixed: guard(ohdearWebhooks.application.fixed, hooks.application?.fixed),
-			clientError: guard(
-				ohdearWebhooks.application.clientError,
-				hooks.application?.clientError,
-			),
-		},
-		domain: {
-			issue: guard(ohdearWebhooks.domain.issue, hooks.domain?.issue),
-		},
-		ai: {
-			failed: guard(ohdearWebhooks.ai.failed, hooks.ai?.failed),
-			succeeded: guard(ohdearWebhooks.ai.succeeded, hooks.ai?.succeeded),
-		},
-	};
-}

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
@@ -7,7 +8,7 @@ import type {
 	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { OhDearContext } from '../index';
+import type { OhDearContext, OhDearPluginOptions } from '../index';
 
 const id = z.int().positive();
 const monitor = z.object({ id, team_id: id.nullish() });
@@ -214,6 +215,10 @@ export const webhookContract = {
 	},
 } as const satisfies PluginWebhookContract;
 
+// A one-use handoff between the guard and this receiver. Only a fresh,
+// internal request can carry verification across an asynchronous caller hook.
+const verified = new WeakSet<WebhookRequest>();
+
 function receiver<T>(
 	action: Action,
 	schema: z.ZodType<T>,
@@ -222,7 +227,12 @@ function receiver<T>(
 		// Hub can identify the plugin and remove the provider signature before routing.
 		match: (request) => actionOf(request.body) === action,
 		handler: async (ctx, request): Promise<WebhookResponse<T>> => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			const fromHook = verified.delete(request);
+			if (
+				!fromHook &&
+				request.hubVerified !== true &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
@@ -230,7 +240,7 @@ function receiver<T>(
 				};
 			// A parsed payload may differ from the signed bytes. Prefer those bytes.
 			const body =
-				request.rawBody === undefined
+				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
 			const parsed = schema.safeParse(body);
@@ -318,3 +328,107 @@ export const ohdearWebhooks = {
 		),
 	},
 };
+
+type DeliveryResult<T> = BeforeHookResult<OhDearContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<OhDearContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: OhDearContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: OhDearContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: OhDearContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			if (next.ctx.key === signingKey) verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}
+
+export function authenticatedHooks(
+	hooks: OhDearPluginOptions['webhookHooks'],
+): OhDearPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		monitor: {
+			added: guard(ohdearWebhooks.monitor.added, hooks.monitor?.added),
+		},
+		uptime: {
+			failed: guard(ohdearWebhooks.uptime.failed, hooks.uptime?.failed),
+			recovered: guard(
+				ohdearWebhooks.uptime.recovered,
+				hooks.uptime?.recovered,
+			),
+		},
+		performance: {
+			exceeded: guard(
+				ohdearWebhooks.performance.exceeded,
+				hooks.performance?.exceeded,
+			),
+			recovered: guard(
+				ohdearWebhooks.performance.recovered,
+				hooks.performance?.recovered,
+			),
+			changed: guard(
+				ohdearWebhooks.performance.changed,
+				hooks.performance?.changed,
+			),
+		},
+		certificate: {
+			unhealthy: guard(
+				ohdearWebhooks.certificate.unhealthy,
+				hooks.certificate?.unhealthy,
+			),
+			fixed: guard(ohdearWebhooks.certificate.fixed, hooks.certificate?.fixed),
+			expiring: guard(
+				ohdearWebhooks.certificate.expiring,
+				hooks.certificate?.expiring,
+			),
+		},
+		application: {
+			problem: guard(
+				ohdearWebhooks.application.problem,
+				hooks.application?.problem,
+			),
+			fixed: guard(ohdearWebhooks.application.fixed, hooks.application?.fixed),
+			clientError: guard(
+				ohdearWebhooks.application.clientError,
+				hooks.application?.clientError,
+			),
+		},
+		domain: {
+			issue: guard(ohdearWebhooks.domain.issue, hooks.domain?.issue),
+		},
+		ai: {
+			failed: guard(ohdearWebhooks.ai.failed, hooks.ai?.failed),
+			succeeded: guard(ohdearWebhooks.ai.succeeded, hooks.ai?.succeeded),
+		},
+	};
+}

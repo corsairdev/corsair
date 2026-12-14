@@ -118,3 +118,51 @@ it('rejects a malformed success and never replays an ambiguous write', async () 
 	).rejects.toThrow(/connection failed/);
 	expect(wire).toHaveBeenCalledTimes(2);
 });
+
+describe('transient throttling', () => {
+	beforeEach(() => {
+		jest.useFakeTimers();
+	});
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+	const limited = (seconds: number) =>
+		Response.json(
+			{ message: 'Too many requests' },
+			{ status: 429, headers: { 'Retry-After': String(seconds) } },
+		);
+	const input = { monitorId: 1, tags: ['test'] };
+	it('retries a transient 429 with the original method and JSON body', async () => {
+		const result = { id: 1, type: 'http', team_id: 12, tags: ['test'] };
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(limited(2))
+			.mockResolvedValueOnce(Response.json(result));
+		const op = api.monitors.update(input);
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(op).resolves.toEqual(result);
+		expect(wire).toHaveBeenCalledTimes(2);
+		for (const [, init] of wire.mock.calls)
+			expect(init).toMatchObject({
+				method: 'PUT',
+				body: JSON.stringify({ tags: input.tags }),
+			});
+	});
+	it.each([
+		[1, 4],
+		[16, 2],
+	])('bounds retries with a %i second wait', async (seconds, count) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => limited(seconds));
+		const check = expect(api.monitors.update(input)).rejects.toMatchObject({
+			status: 429,
+			retryAfter: seconds * 1000,
+		});
+		await jest.advanceTimersByTimeAsync(31000);
+		await check;
+		expect(wire).toHaveBeenCalledTimes(count);
+	});
+});
